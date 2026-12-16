@@ -234,7 +234,7 @@ void EngineProcess::terminate() {
 	}
 	if (process_ != nullptr) {
 		HANDLE p = static_cast<HANDLE>(process_);
-		if (::WaitForSingleObject(p, 200) == WAIT_TIMEOUT) {
+		if (::WaitForSingleObject(p, 1000) == WAIT_TIMEOUT) {
 			::TerminateProcess(p, 1);
 			::WaitForSingleObject(p, 1000);
 		}
@@ -371,8 +371,9 @@ void EngineProcess::terminate() {
 	}
 	if (pid_ > 0) {
 		int status = 0;
-		for (int i = 0; i < 10; ++i) {
+		for (int i = 0; i < 50; ++i) {
 			pid_t r = ::waitpid(pid_, &status, WNOHANG);
+			if (r < 0 && errno == EINTR) continue;
 			if (r == pid_ || r < 0) {
 				pid_ = -1;
 				return;
@@ -380,10 +381,15 @@ void EngineProcess::terminate() {
 			::usleep(20000);
 		}
 		::kill(pid_, SIGTERM);
-		::usleep(50000);
-		if (::waitpid(pid_, &status, WNOHANG) == 0) {
+		::usleep(100000);
+		pid_t r = ::waitpid(pid_, &status, WNOHANG);
+		while (r < 0 && errno == EINTR) {
+			r = ::waitpid(pid_, &status, WNOHANG);
+		}
+		if (r == 0) {
 			::kill(pid_, SIGKILL);
-			::waitpid(pid_, &status, 0);
+			while (::waitpid(pid_, &status, 0) < 0 && errno == EINTR) {
+			}
 		}
 		pid_ = -1;
 	}

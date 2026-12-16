@@ -212,7 +212,7 @@ export const api = {
     multipv: number;
     threads?: number;
     hashMb?: number;
-  }): Promise<{ ok: boolean }> {
+  }): Promise<{ ok: boolean; engineId?: string; searchGen?: number }> {
     return reqJson(`${BASE_URL}/engine/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -226,5 +226,21 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId }),
     });
+  },
+
+  stopEngineKeepalive(sessionId: string): void {
+    const token = getSessionToken();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (token) {
+      headers["X-Scid-Token"] = token;
+    }
+    fetch(`${BASE_URL}/engine/stop`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ sessionId }),
+      keepalive: true,
+    }).catch(() => {});
   },
 };

@@ -104,6 +104,77 @@ std::optional<UciInfoLine> parseUciInfoLine(const std::string& line,
 	return info;
 }
 
+struct UciManager::ReaperControl {
+	std::mutex mu;
+	std::condition_variable cv;
+	bool stop = false;
+	bool wake = false;
+
+	void notify() {
+		{
+			std::lock_guard<std::mutex> lk(mu);
+			wake = true;
+		}
+		cv.notify_all();
+	}
+};
+
+struct UciManager::StreamLease::Impl {
+	std::shared_ptr<Session> session;
+	std::shared_ptr<ReaperControl> reaperCtrl;
+	std::atomic<bool> released{false};
+	bool searchingAtOpen = false;
+	std::string engineIdAtOpen;
+	uint64_t searchGenAtOpen = 0;
+};
+
+UciManager::StreamLease::~StreamLease() { release(); }
+
+UciManager::StreamLease::StreamLease(StreamLease&& other) noexcept = default;
+
+UciManager::StreamLease&
+UciManager::StreamLease::operator=(StreamLease&& other) noexcept {
+	if (this != &other) {
+		release();
+		impl_ = std::move(other.impl_);
+	}
+	return *this;
+}
+
+void UciManager::StreamLease::release() {
+	if (!impl_) return;
+	if (impl_->released.exchange(true, std::memory_order_acq_rel)) return;
+	if (impl_->session) {
+		bool wakeReaper = false;
+		{
+			std::lock_guard<std::mutex> lk(impl_->session->mu);
+			if (impl_->session->activeStreams > 0) {
+				impl_->session->activeStreams -= 1;
+			}
+			const auto now = Session::Clock::now();
+			impl_->session->lastActivity = now;
+			if (impl_->session->activeStreams == 0) {
+				impl_->session->disconnectedAt = now;
+				wakeReaper = true;
+			}
+		}
+		if (wakeReaper && impl_->reaperCtrl) {
+			impl_->reaperCtrl->notify();
+		}
+	}
+}
+
+nlohmann::json UciManager::StreamLease::initialStateJson() const {
+	if (!impl_) {
+		return {{"searching", false}, {"engineId", ""}, {"searchGen", 0}};
+	}
+	return {
+	    {"searching", impl_->searchingAtOpen},
+	    {"engineId", impl_->engineIdAtOpen},
+	    {"searchGen", impl_->searchGenAtOpen},
+	};
+}
+
 void UciManager::Session::pushEvent(const std::string& ev,
                                     const nlohmann::json& payload) {
 	{
@@ -132,27 +203,47 @@ void UciManager::Session::stopProcess() {
 	if (readerThread.joinable()) {
 		readerThread.join();
 	}
+	readerExited.store(false, std::memory_order_release);
 	{
 		std::lock_guard<std::mutex> lock(mu);
 		searching = false;
 		pendingBestmoves = 0;
 		currentFen.clear();
+		engineId.clear();
 	}
 	bestmoveCv.notify_all();
 	{
 		std::lock_guard<std::mutex> lock(sendMu);
 		proc.terminate();
 	}
-	engineId.clear();
 }
 
-UciManager::UciManager(std::vector<EngineSpec> engines)
-    : engines_(std::move(engines)) {}
+UciManager::UciManager(std::vector<EngineSpec> engines,
+                       UciLifecycleOptions lifecycle)
+    : engines_(std::move(engines)),
+      lifecycle_(lifecycle),
+      reaperCtrl_(std::make_shared<ReaperControl>()) {
+	reaperThread_ = std::thread([this]() { reaperLoop(); });
+}
 
 UciManager::~UciManager() { shutdown(); }
 
 void UciManager::shutdown() {
-	shuttingDown_.store(true, std::memory_order_relaxed);
+	bool expected = false;
+	if (!shuttingDown_.compare_exchange_strong(expected, true,
+	                                            std::memory_order_acq_rel)) {
+		return;
+	}
+	if (reaperCtrl_) {
+		{
+			std::lock_guard<std::mutex> lk(reaperCtrl_->mu);
+			reaperCtrl_->stop = true;
+		}
+		reaperCtrl_->cv.notify_all();
+	}
+	if (reaperThread_.joinable()) {
+		reaperThread_.join();
+	}
 	std::vector<std::shared_ptr<Session>> all;
 	{
 		std::lock_guard<std::mutex> lock(sessionsMu_);
@@ -163,6 +254,10 @@ void UciManager::shutdown() {
 	}
 	for (auto& s : all) {
 		std::lock_guard<std::mutex> lk(s->lifecycleMu);
+		{
+			std::lock_guard<std::mutex> slk(s->mu);
+			s->evicted = true;
+		}
 		s->stopProcess();
 		s->cv.notify_all();
 	}
@@ -200,6 +295,14 @@ UciManager::getOrCreateSession(const std::string& sessionId) {
 	return s;
 }
 
+std::shared_ptr<UciManager::Session>
+UciManager::findSession(const std::string& sessionId) const {
+	std::string key = sessionId.empty() ? "default" : sessionId;
+	std::lock_guard<std::mutex> lock(sessionsMu_);
+	auto it = sessions_.find(key);
+	return it == sessions_.end() ? nullptr : it->second;
+}
+
 bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
                               int threads, int hashMb, std::string& errorOut) {
 	s.stopProcess();
@@ -210,7 +313,10 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 			return false;
 		}
 	}
-	s.engineId = spec.id;
+	{
+		std::lock_guard<std::mutex> lock(s.mu);
+		s.engineId = spec.id;
+	}
 	s.currentMultiPV = multipv;
 	s.currentThreads = threads;
 	s.currentHashMb = hashMb;
@@ -229,8 +335,9 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 	Session* sp = &s;
 	std::string engName = spec.name;
 	std::string engId = spec.id;
+	std::shared_ptr<ReaperControl> reaperCtrl = reaperCtrl_;
 
-	s.readerThread = std::thread([sp, engName, engId]() {
+	s.readerThread = std::thread([sp, engName, engId, reaperCtrl]() {
 		std::string buf;
 		char chunk[4096];
 		while (!sp->stopReader.load(std::memory_order_relaxed)) {
@@ -307,6 +414,11 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 			sp->searching = false;
 		}
 		sp->bestmoveCv.notify_all();
+		if (reaperCtrl && !sp->stopReader.load(std::memory_order_relaxed)) {
+			// Engine exited unexpectedly (crash or external kill): wake the
+			// reaper so waitpid() runs promptly instead of leaving a zombie.
+			reaperCtrl->notify();
+		}
 	});
 
 	return true;
@@ -315,7 +427,12 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 bool UciManager::startAnalysis(const std::string& sessionId,
                                const std::string& engineId,
                                const std::string& fen, int multipv, int threads,
-                               int hashMb, std::string& errorOut) {
+                               int hashMb, std::string& errorOut,
+                               uint64_t* searchGenOut) {
+	if (shuttingDown_.load(std::memory_order_acquire)) {
+		errorOut = "Server is shutting down";
+		return false;
+	}
 	const EngineSpec* spec = findEngine(engineId);
 	if (!spec) {
 		errorOut = "Unknown engineId: " + engineId;
@@ -331,13 +448,32 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	threads = std::clamp(threads > 0 ? threads : spec->defaultThreads, 1, 32);
 	hashMb = std::clamp(hashMb > 0 ? hashMb : spec->defaultHashMb, 16, 4096);
 
-	auto s = getOrCreateSession(sessionId);
-	std::lock_guard<std::mutex> lifecycleLock(s->lifecycleMu);
+	std::shared_ptr<Session> s;
+	std::unique_lock<std::mutex> lifecycleLock;
+	for (;;) {
+		if (shuttingDown_.load(std::memory_order_acquire)) {
+			errorOut = "Server is shutting down";
+			return false;
+		}
+		s = getOrCreateSession(sessionId);
+		lifecycleLock = std::unique_lock<std::mutex>(s->lifecycleMu);
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (!s->evicted) break;
+		}
+		lifecycleLock = {};
+	}
 
 	bool needSpawn = false;
 	{
+		std::string currentEngineId;
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			currentEngineId = s->engineId;
+		}
 		std::lock_guard<std::mutex> lk(s->sendMu);
-		needSpawn = (!s->proc.started() || s->engineId != spec->id || !s->proc.inputOpen() ||
+		needSpawn = (!s->proc.started() || currentEngineId != spec->id ||
+		             !s->proc.inputOpen() ||
 		             s->readerExited.load(std::memory_order_acquire));
 	}
 	if (needSpawn) {
@@ -383,21 +519,62 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		}
 	}
 
+	bool alreadyDead = false;
+	uint64_t startedGen = 0;
 	{
+		const auto now = Session::Clock::now();
 		std::lock_guard<std::mutex> lk(s->mu);
-		s->currentFen = fen;
-		s->searching = true;
+		s->lastActivity = now;
+		if (s->activeStreams == 0) {
+			// Give a fresh /stream connection the full grace window when
+			// /analyze arrives slightly ahead of EventSource.
+			s->disconnectedAt = now;
+		}
+		if (s->readerExited.load(std::memory_order_acquire)) {
+			alreadyDead = true;
+			s->searching = false;
+			s->currentFen.clear();
+		} else {
+			startedGen = nextSearchGen_.fetch_add(1, std::memory_order_relaxed);
+			s->currentFen = fen;
+			s->searching = true;
+			s->searchGen = startedGen;
+			s->searchStartedAt = now;
+			// Discard any queued timeout events from an earlier search generation.
+			s->queue.erase(
+			    std::remove_if(s->queue.begin(), s->queue.end(),
+			                   [](const SseEvent& ev) {
+				                   return ev.event == "engine_timeout";
+			                   }),
+			    s->queue.end());
+		}
+	}
+	if (alreadyDead) {
+		lifecycleLock.unlock();
+		if (reaperCtrl_) reaperCtrl_->notify();
+		errorOut = "Engine process exited";
+		return false;
 	}
 	s->sendLine("position fen " + fen);
 	s->sendLine("go infinite");
+	if (s->readerExited.load(std::memory_order_acquire)) {
+		lifecycleLock.unlock();
+		if (reaperCtrl_) reaperCtrl_->notify();
+		errorOut = "Engine process exited";
+		return false;
+	}
+	if (searchGenOut) *searchGenOut = startedGen;
 	return true;
 }
 
 bool UciManager::stopAnalysis(const std::string& sessionId) {
-	auto s = getOrCreateSession(sessionId);
+	auto s = findSession(sessionId);
+	if (!s) return true;
+	std::lock_guard<std::mutex> lifecycleLock(s->lifecycleMu);
 	bool needStop = false;
 	{
 		std::lock_guard<std::mutex> lk(s->mu);
+		s->lastActivity = Session::Clock::now();
 		if (s->searching) {
 			s->pendingBestmoves += 1;
 			s->searching = false;
@@ -411,14 +588,52 @@ bool UciManager::stopAnalysis(const std::string& sessionId) {
 	return true;
 }
 
-bool UciManager::waitEvent(const std::string& sessionId, SseEvent& out,
-                           int timeoutMs) {
-	auto s = getOrCreateSession(sessionId);
+std::shared_ptr<UciManager::StreamLease>
+UciManager::openStream(const std::string& sessionId) {
+	if (shuttingDown_.load(std::memory_order_acquire)) {
+		return nullptr;
+	}
+	std::shared_ptr<Session> s;
+	bool searchingAtOpen = false;
+	std::string engineIdAtOpen;
+	uint64_t searchGenAtOpen = 0;
+	for (;;) {
+		if (shuttingDown_.load(std::memory_order_acquire)) {
+			return nullptr;
+		}
+		s = getOrCreateSession(sessionId);
+		std::lock_guard<std::mutex> lk(s->mu);
+		if (!s->evicted) {
+			s->activeStreams += 1;
+			s->lastActivity = Session::Clock::now();
+			searchingAtOpen = s->searching;
+			engineIdAtOpen = s->engineId;
+			searchGenAtOpen = s->searchGen;
+			break;
+		}
+	}
+	auto lease = std::make_shared<StreamLease>();
+	lease->impl_ = std::make_shared<StreamLease::Impl>();
+	lease->impl_->session = std::move(s);
+	lease->impl_->reaperCtrl = reaperCtrl_;
+	lease->impl_->searchingAtOpen = searchingAtOpen;
+	lease->impl_->engineIdAtOpen = std::move(engineIdAtOpen);
+	lease->impl_->searchGenAtOpen = searchGenAtOpen;
+	return lease;
+}
+
+bool UciManager::waitSessionEvent(const std::shared_ptr<Session>& s,
+                                  SseEvent& out, int timeoutMs) {
+	if (!s) return false;
 	std::unique_lock<std::mutex> lk(s->mu);
 	bool got = s->cv.wait_for(lk, std::chrono::milliseconds(timeoutMs), [&]() {
-		return shuttingDown_.load(std::memory_order_relaxed) || !s->queue.empty();
+		return shuttingDown_.load(std::memory_order_acquire) || s->evicted ||
+		       !s->queue.empty();
 	});
-	if (shuttingDown_.load(std::memory_order_relaxed)) {
+	if (shuttingDown_.load(std::memory_order_acquire)) {
+		return false;
+	}
+	if (s->evicted && s->queue.empty()) {
 		return false;
 	}
 	if (!got || s->queue.empty()) {
@@ -428,6 +643,155 @@ bool UciManager::waitEvent(const std::string& sessionId, SseEvent& out,
 	out = std::move(s->queue.front());
 	s->queue.pop_front();
 	return true;
+}
+
+bool UciManager::waitEvent(const std::string& sessionId, SseEvent& out,
+                           int timeoutMs) {
+	if (shuttingDown_.load(std::memory_order_acquire)) return false;
+	return waitSessionEvent(getOrCreateSession(sessionId), out, timeoutMs);
+}
+
+bool UciManager::waitEvent(const StreamLease& lease, SseEvent& out,
+                           int timeoutMs) {
+	if (!lease.impl_ || !lease.impl_->session) return false;
+	return waitSessionEvent(lease.impl_->session, out, timeoutMs);
+}
+
+std::size_t UciManager::sessionCount() const {
+	std::lock_guard<std::mutex> lock(sessionsMu_);
+	return sessions_.size();
+}
+
+bool UciManager::hasRunningProcess(const std::string& sessionId) const {
+	auto s = findSession(sessionId);
+	if (!s) return false;
+	std::lock_guard<std::mutex> lk(s->sendMu);
+	return s->proc.started() && !s->readerExited.load(std::memory_order_acquire);
+}
+
+bool UciManager::isSearching(const std::string& sessionId) const {
+	auto s = findSession(sessionId);
+	if (!s) return false;
+	std::lock_guard<std::mutex> lk(s->mu);
+	return s->searching;
+}
+
+void UciManager::reaperLoop() {
+	const auto interval = std::max(lifecycle_.reaperInterval,
+	                               std::chrono::milliseconds(10));
+	auto nextWait = interval;
+	for (;;) {
+		{
+			std::unique_lock<std::mutex> lk(reaperCtrl_->mu);
+			reaperCtrl_->cv.wait_for(lk, nextWait, [&]() {
+				return reaperCtrl_->stop || reaperCtrl_->wake;
+			});
+			if (reaperCtrl_->stop) return;
+			reaperCtrl_->wake = false;
+		}
+		const bool skippedLocked = reapOnce();
+		nextWait = skippedLocked
+		               ? std::min(interval, std::chrono::milliseconds(20))
+		               : interval;
+	}
+}
+
+bool UciManager::reapOnce() {
+	std::vector<std::pair<std::string, std::shared_ptr<Session>>> snapshot;
+	{
+		std::lock_guard<std::mutex> lock(sessionsMu_);
+		snapshot.reserve(sessions_.size());
+		for (const auto& [k, s] : sessions_) {
+			snapshot.emplace_back(k, s);
+		}
+	}
+
+	bool skippedLocked = false;
+	for (auto& [key, s] : snapshot) {
+		std::unique_lock<std::mutex> lifecycleLock(s->lifecycleMu,
+		                                           std::try_to_lock);
+		if (!lifecycleLock.owns_lock()) {
+			skippedLocked = true;
+			continue;
+		}
+
+		const auto now = Session::Clock::now();
+		bool stopForOrphan = false;
+		bool stopForTimeout = false;
+		bool reapDeadProc = false;
+		bool evictSession = false;
+		std::string engIdForEvent;
+		uint64_t genForEvent = 0;
+
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (s->evicted) continue;
+
+			const bool deadProc = s->readerExited.load(std::memory_order_acquire);
+			if (s->searching) {
+				if (s->activeStreams == 0 &&
+				    lifecycle_.orphanSearchGrace.count() >= 0 &&
+				    (now - s->disconnectedAt) >= lifecycle_.orphanSearchGrace) {
+					s->pendingBestmoves += 1;
+					s->searching = false;
+					s->currentFen.clear();
+					stopForOrphan = true;
+				} else if (lifecycle_.maxSearchDuration.count() > 0 &&
+				           (now - s->searchStartedAt) >= lifecycle_.maxSearchDuration) {
+					s->pendingBestmoves += 1;
+					s->searching = false;
+					s->currentFen.clear();
+					s->lastActivity = now;
+					stopForTimeout = true;
+					engIdForEvent = s->engineId;
+					genForEvent = s->searchGen;
+				}
+			}
+
+			if (s->activeStreams == 0 && !s->searching) {
+				const auto idleAnchor = std::max(s->lastActivity, s->disconnectedAt);
+				if (deadProc ||
+				    (lifecycle_.idleProcessTimeout.count() >= 0 &&
+				     (now - idleAnchor) >= lifecycle_.idleProcessTimeout)) {
+					s->evicted = true;
+					evictSession = true;
+				}
+			} else if (deadProc) {
+				reapDeadProc = true;
+			}
+		}
+
+		if (stopForOrphan && !evictSession) {
+			s->sendLine("stop");
+		}
+		if (stopForTimeout) {
+			if (!evictSession) {
+				s->sendLine("stop");
+			}
+			s->pushEvent("engine_timeout", {
+			    {"engineId", engIdForEvent},
+			    {"reason", "max_search_duration"},
+			    {"searchGen", genForEvent},
+			});
+		}
+
+		if (evictSession) {
+			{
+				std::lock_guard<std::mutex> mapLock(sessionsMu_);
+				auto it = sessions_.find(key);
+				if (it != sessions_.end() && it->second == s) {
+					sessions_.erase(it);
+				}
+			}
+			s->stopProcess();
+			s->cv.notify_all();
+		} else if (reapDeadProc) {
+			if (s->readerExited.load(std::memory_order_acquire)) {
+				s->stopProcess();
+			}
+		}
+	}
+	return skippedLocked;
 }
 
 } // namespace scidweb

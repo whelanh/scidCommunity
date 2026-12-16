@@ -824,4 +824,295 @@ TEST(UciManagerProcess, ReportsAnEngineThatCannotStart) {
 	}
 	uci.shutdown();
 }
+
+namespace {
+
+template <typename Pred>
+bool waitUntil(Pred pred, std::chrono::milliseconds timeout) {
+	const auto deadline = std::chrono::steady_clock::now() + timeout;
+	while (std::chrono::steady_clock::now() < deadline) {
+		if (pred()) return true;
+		std::this_thread::sleep_for(std::chrono::milliseconds(15));
+	}
+	return pred();
+}
+
+scidweb::EngineSpec makeFakeEngineSpec(const fs::path& workdir) {
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"plain", "with space", "with \"quotes\"", "trailing backslash\\", ""};
+	spec.workdir = workdir.string();
+	return spec;
+}
+
+} // namespace
+
+TEST(UciManagerProcess, StopsOrphanSearchAndEvictsIdleSessionOnStreamDisconnect) {
+	auto workdir = makeTempDir("fake_engine_reaper");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::UciLifecycleOptions opts;
+	opts.orphanSearchGrace = std::chrono::milliseconds(100);
+	opts.idleProcessTimeout = std::chrono::milliseconds(250);
+	opts.maxSearchDuration = std::chrono::milliseconds(0);
+	opts.reaperInterval = std::chrono::milliseconds(25);
+
+	scidweb::UciManager uci({makeFakeEngineSpec(workdir)}, opts);
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+
+	// Stopping an unknown session must not allocate a ghost session entry.
+	EXPECT_TRUE(uci.stopAnalysis("unknown-session"));
+	EXPECT_EQ(uci.sessionCount(), 0u);
+
+	auto lease = uci.openStream("s-orphan");
+	ASSERT_NE(lease, nullptr);
+
+	std::string error;
+	ASSERT_TRUE(uci.startAnalysis("s-orphan", "fake", fen, 1, 1, 16, error)) << error;
+	ASSERT_TRUE(waitUntil([&]() { return uci.isSearching("s-orphan"); },
+	                      std::chrono::milliseconds(500)));
+	EXPECT_TRUE(uci.hasRunningProcess("s-orphan"));
+	EXPECT_EQ(uci.sessionCount(), 1u);
+
+	// Client closes tab / SSE disconnects without calling /engine/stop.
+	lease->release();
+
+	// Search must stop once orphanSearchGrace elapses.
+	EXPECT_TRUE(waitUntil([&]() { return !uci.isSearching("s-orphan"); },
+	                      std::chrono::milliseconds(1500)));
+
+	// Engine process must shut down and session must be evicted after idleProcessTimeout.
+	EXPECT_TRUE(waitUntil(
+	    [&]() {
+		    return !uci.hasRunningProcess("s-orphan") && uci.sessionCount() == 0u;
+	    },
+	    std::chrono::milliseconds(2000)));
+
+	uci.shutdown();
+	std::error_code cleanupEc;
+	fs::remove_all(workdir, cleanupEc);
+}
+
+TEST(UciManagerProcess, BriefReconnectSurvivesGraceWindow) {
+	auto workdir = makeTempDir("fake_engine_reconnect");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::UciLifecycleOptions opts;
+	opts.orphanSearchGrace = std::chrono::milliseconds(200);
+	opts.idleProcessTimeout = std::chrono::milliseconds(400);
+	opts.maxSearchDuration = std::chrono::milliseconds(0);
+	opts.reaperInterval = std::chrono::milliseconds(25);
+
+	scidweb::UciManager uci({makeFakeEngineSpec(workdir)}, opts);
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+
+	auto lease1 = uci.openStream("s-reconn");
+	std::string error;
+	ASSERT_TRUE(uci.startAnalysis("s-reconn", "fake", fen, 1, 1, 16, error)) << error;
+
+	// Drop and immediately reconnect within orphanSearchGrace.
+	lease1->release();
+	auto lease2 = uci.openStream("s-reconn");
+	ASSERT_NE(lease2, nullptr);
+	EXPECT_TRUE(lease2->initialStateJson()["searching"].get<bool>());
+
+	std::this_thread::sleep_for(std::chrono::milliseconds(300));
+	EXPECT_TRUE(uci.isSearching("s-reconn"));
+	EXPECT_TRUE(uci.hasRunningProcess("s-reconn"));
+
+	lease2->release();
+	uci.shutdown();
+	std::error_code cleanupEc;
+	fs::remove_all(workdir, cleanupEc);
+}
+
+TEST(UciManagerProcess, MaxSearchDurationStopsSearchAndEmitsTimeout) {
+	auto workdir = makeTempDir("fake_engine_timeout");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::UciLifecycleOptions opts;
+	opts.orphanSearchGrace = std::chrono::seconds(10);
+	opts.idleProcessTimeout = std::chrono::seconds(10);
+	opts.maxSearchDuration = std::chrono::milliseconds(150);
+	opts.reaperInterval = std::chrono::milliseconds(25);
+
+	scidweb::UciManager uci({makeFakeEngineSpec(workdir)}, opts);
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+
+	auto lease = uci.openStream("s-timeout");
+	std::string error;
+	uint64_t gen1 = 0;
+	ASSERT_TRUE(uci.startAnalysis("s-timeout", "fake", fen, 1, 1, 16, error, &gen1))
+	    << error;
+	EXPECT_GT(gen1, 0u);
+
+	bool sawTimeout = false;
+	for (int i = 0; i < 40; ++i) {
+		scidweb::SseEvent ev;
+		if (!uci.waitEvent(*lease, ev, 100)) break;
+		if (ev.event == "engine_timeout") {
+			auto j = nlohmann::json::parse(ev.data);
+			EXPECT_EQ(j["engineId"], "fake");
+			EXPECT_EQ(j["reason"], "max_search_duration");
+			EXPECT_EQ(j["searchGen"].get<uint64_t>(), gen1);
+			sawTimeout = true;
+			break;
+		}
+	}
+	EXPECT_TRUE(sawTimeout);
+	EXPECT_FALSE(uci.isSearching("s-timeout"));
+
+	// Reconnecting after a search stopped reports searching=false.
+	auto stateLease = uci.openStream("s-timeout");
+	ASSERT_NE(stateLease, nullptr);
+	EXPECT_FALSE(stateLease->initialStateJson()["searching"].get<bool>());
+	stateLease->release();
+
+	// Starting a successor search assigns a strictly newer searchGen and
+	// purges any stale queued timeout from the earlier search.
+	uint64_t gen2 = 0;
+	ASSERT_TRUE(uci.startAnalysis("s-timeout", "fake", fen, 1, 1, 16, error, &gen2))
+	    << error;
+	EXPECT_GT(gen2, gen1);
+
+	lease->release();
+	uci.shutdown();
+	std::error_code cleanupEc;
+	fs::remove_all(workdir, cleanupEc);
+}
+
+TEST(UciManagerProcess, HttpSseDisconnectReapsEngineSession) {
+	auto workdir = makeTempDir("fake_engine_http_sse");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::ServerConfig cfg;
+	cfg.host = "127.0.0.1";
+	cfg.authToken = "sse-test-token";
+
+	scidweb::BaseManager bases(cfg);
+	scidweb::BookManager books(cfg.bookDirs);
+
+	scidweb::UciLifecycleOptions opts;
+	opts.orphanSearchGrace = std::chrono::milliseconds(100);
+	opts.idleProcessTimeout = std::chrono::milliseconds(200);
+	opts.maxSearchDuration = std::chrono::milliseconds(0);
+	opts.reaperInterval = std::chrono::milliseconds(25);
+	scidweb::UciManager uci({makeFakeEngineSpec(workdir)}, opts);
+	scidweb::SecurityGuard security(cfg);
+
+	httplib::Server server;
+	server.new_task_queue = [] { return new httplib::ThreadPool(4); };
+	scidweb::registerRoutes(server, bases, books, uci, &security);
+	int port = server.bind_to_any_port("127.0.0.1");
+	ASSERT_GT(port, 0);
+	std::thread serverThread([&]() { server.listen_after_bind(); });
+	std::atomic<bool> sawState{false};
+	std::atomic<bool> sawInfo{false};
+	std::thread sseClient;
+	struct Cleanup {
+		httplib::Server& srv;
+		std::thread& th;
+		std::thread& clientTh;
+		scidweb::UciManager& uci;
+		fs::path dir;
+		~Cleanup() {
+			uci.shutdown();
+			srv.stop();
+			if (clientTh.joinable()) clientTh.join();
+			if (th.joinable()) th.join();
+			std::error_code ec;
+			fs::remove_all(dir, ec);
+		}
+	} cleanup{server, serverThread, sseClient, uci, workdir};
+	server.wait_until_ready();
+
+	sseClient = std::thread([&]() {
+		httplib::Client cli("127.0.0.1", port);
+		cli.set_read_timeout(5, 0);
+		std::string acc;
+		cli.Get(
+		    "/api/v1/engine/stream?sessionId=http-s1&token=" + cfg.authToken,
+		    [&](const char* data, size_t len) {
+			    acc.append(data, len);
+			    if (acc.find("event: engine_state") != std::string::npos) {
+				    sawState.store(true, std::memory_order_release);
+			    }
+			    if (acc.find("event: info") != std::string::npos) {
+				    sawInfo.store(true, std::memory_order_release);
+				    return false; // abort stream to simulate closed browser tab
+			    }
+			    return true;
+		    });
+	});
+
+	// Wait briefly for SSE stream to register, then start analysis.
+	ASSERT_TRUE(waitUntil([&]() { return uci.sessionCount() == 1u; },
+	                      std::chrono::milliseconds(2000)));
+
+	httplib::Client apiCli("127.0.0.1", port);
+	const std::string sameOrigin = "http://127.0.0.1:" + std::to_string(port);
+	auto startRes = apiCli.Post(
+	    "/api/v1/engine/analyze",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    R"({"sessionId":"http-s1","engineId":"fake","fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1","multipv":1})",
+	    "application/json");
+	ASSERT_TRUE(startRes);
+	EXPECT_EQ(startRes->status, 200);
+	auto startJson = nlohmann::json::parse(startRes->body);
+	EXPECT_GT(startJson["searchGen"].get<uint64_t>(), 0u);
+
+	if (sseClient.joinable()) sseClient.join();
+	EXPECT_TRUE(sawState.load(std::memory_order_acquire));
+	EXPECT_TRUE(sawInfo.load(std::memory_order_acquire));
+
+	// After the SSE client disconnects, the server must stop and evict the engine.
+	EXPECT_TRUE(waitUntil(
+	    [&]() {
+		    return !uci.isSearching("http-s1") &&
+		           !uci.hasRunningProcess("http-s1") &&
+		           uci.sessionCount() == 0u;
+	    },
+	    std::chrono::milliseconds(3000)));
+}
+
+TEST(UciManagerProcess, ReapsExitedEngineProcessPromptly) {
+	// Passing unexpected args makes fake_uci_engine exit immediately (exit 2),
+	// exercising unexpected child exit / zombie reaping across platforms.
+	scidweb::EngineSpec spec;
+	spec.id = "exits-fast";
+	spec.name = "Exits Fast";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"unexpected-arg"};
+
+	scidweb::UciLifecycleOptions opts;
+	opts.orphanSearchGrace = std::chrono::seconds(30);
+	opts.idleProcessTimeout = std::chrono::seconds(30);
+	opts.reaperInterval = std::chrono::seconds(5);
+	scidweb::UciManager uci({spec}, opts);
+
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+	std::string error;
+	const bool started =
+	    uci.startAnalysis("s-dead", "exits-fast", fen, 1, 1, 16, error);
+	if (!started) {
+		EXPECT_FALSE(error.empty());
+	}
+
+	// Even with long idle/reaper timers (5s interval, 30s grace), reader EOF
+	// wakes the reaper (and retries promptly if lifecycleMu was busy) so
+	// waitpid() runs and the dead disconnected session is evicted immediately.
+	EXPECT_TRUE(waitUntil(
+	    [&]() {
+		    return !uci.hasRunningProcess("s-dead") && uci.sessionCount() == 0u;
+	    },
+	    std::chrono::milliseconds(2000)));
+
+	uci.shutdown();
+}
 #endif
