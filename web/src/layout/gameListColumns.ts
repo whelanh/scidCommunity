@@ -551,12 +551,28 @@ export function moveColumnByOffset(
   return moveColumn(state, id, state.order[targetIdx]);
 }
 
-export function buildGridTemplate(cols: readonly GameListColumnDef[]): string {
-  return cols.map((c) => c.track).join(" ");
+export function buildGridTemplate(
+  cols: readonly GameListColumnDef[],
+  scale = 1
+): string {
+  if (scale === 1) {
+    return cols.map((c) => c.track).join(" ");
+  }
+  return cols
+    .map((c) =>
+      c.track.replace(
+        /(\d+(?:\.\d+)?)px/g,
+        (_, n: string) => `${Math.round(Number(n) * scale)}px`
+      )
+    )
+    .join(" ");
 }
 
-export function computeMinTableWidth(cols: readonly GameListColumnDef[]): number {
+export function computeMinTableWidth(
+  cols: readonly GameListColumnDef[],
+  scale = 1
+): number {
   // 16px horizontal padding plus 18px reserved for the body's stable
   // scrollbar gutter so the last column is never clipped on narrow panes
-  return cols.reduce((sum, c) => sum + c.minPx, 16 + 18);
+  return cols.reduce((sum, c) => sum + Math.round(c.minPx * scale), 16 + 18);
 }

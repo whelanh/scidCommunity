@@ -111,7 +111,7 @@ export function CatalogDialog({
                 >
                   <div>
                     <div style={{ fontWeight: 600 }}>{db.name}</div>
-                    <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                    <div className="text-muted-sm">
                       {db.id}
                     </div>
                   </div>

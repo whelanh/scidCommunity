@@ -57,6 +57,13 @@ import {
   type LayoutPresetId,
   type PaneId,
 } from "./layout/dockLayout";
+import {
+  isCoarsePointer,
+  loadUiScalePref,
+  resolveUiScale,
+  saveUiScalePref,
+  type UiScalePref,
+} from "./layout/uiScale";
 
 // The session id scopes this tab's engine stream and search filters on the
 // server, so it must not be guessable. crypto.randomUUID() exists only in
@@ -89,6 +96,30 @@ export function App() {
     }
     localStorage.setItem("scid-web-theme", theme);
   }, [theme]);
+
+  // UI density / touch scale state
+  const [uiScalePref, setUiScalePref] = useState<UiScalePref>(() =>
+    loadUiScalePref()
+  );
+  const [coarsePointer, setCoarsePointer] = useState<boolean>(() =>
+    isCoarsePointer()
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(pointer: coarse)");
+    const update = () => setCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const resolvedUiScale = resolveUiScale(uiScalePref, coarsePointer);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-ui-scale", resolvedUiScale);
+    saveUiScalePref(uiScalePref);
+  }, [uiScalePref, resolvedUiScale]);
 
   // Databases & catalog
   const [catalogDbs, setCatalogDbs] = useState<CatalogDb[]>([]);
@@ -127,6 +158,10 @@ export function App() {
     if (typeof window === "undefined" || !window.matchMedia) return false;
     return window.matchMedia("(max-width: 860px), (max-height: 540px)").matches;
   });
+  const [isNarrowHeaderViewport, setIsNarrowHeaderViewport] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(max-width: 1120px)").matches;
+  });
   const [activeMobilePane, setActiveMobilePane] = useState<PaneId>("board");
   const [serverVersion, setServerVersion] = useState<string>("");
 
@@ -134,6 +169,15 @@ export function App() {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(max-width: 860px), (max-height: 540px)");
     const update = () => setIsCompactViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 1120px)");
+    const update = () => setIsNarrowHeaderViewport(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -1238,6 +1282,7 @@ export function App() {
             onSelectGame={handleSelectGame}
             onQuickPlayerSearch={handleQuickPlayer}
             onOpenHeaderSearch={() => setSearchOpen(true)}
+            uiScale={resolvedUiScale}
             collapsed={
               isSinglePane || tabbedPanes.has("gamelist")
                 ? false
@@ -1297,7 +1342,15 @@ export function App() {
         onResetLayout={handleResetLayout}
         isSinglePane={isSinglePane}
         onToggleSinglePane={handleToggleSinglePane}
-        compactHeader={isSinglePane || isCompactViewport}
+        uiScalePref={uiScalePref}
+        resolvedUiScale={resolvedUiScale}
+        onChangeUiScale={setUiScalePref}
+        compactHeader={
+          isSinglePane ||
+          isCompactViewport ||
+          ((resolvedUiScale === "tablet" || resolvedUiScale === "large") &&
+            isNarrowHeaderViewport)
+        }
         version={serverVersion}
         filterSummary={filterSummary}
         onResetFilter={

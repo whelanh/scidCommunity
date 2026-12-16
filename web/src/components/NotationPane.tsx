@@ -201,8 +201,7 @@ export function NotationPane({
           {onToggleCollapse && (
             <button
               type="button"
-              className="btn"
-              style={{ padding: "2px 7px", fontSize: 11.5 }}
+              className="btn btn-sm"
               onClick={onToggleCollapse}
               title={collapsed ? "Reveal solution and notation" : "Hide solution and notation"}
             >
@@ -212,8 +211,7 @@ export function NotationPane({
           {!collapsed && (
             <button
               type="button"
-              className={`btn ${editorOpen ? "btn-active" : ""}`}
-              style={{ padding: "2px 7px", fontSize: 11.5 }}
+              className={`btn btn-sm ${editorOpen ? "btn-active" : ""}`}
               onClick={() => setEditorOpen((v) => !v)}
               title="Toggle move annotations, variation editor, and database save controls"
             >
@@ -257,16 +255,14 @@ export function NotationPane({
               <div className="editor-row">
                 <button
                   type="button"
-                  className="btn"
-                  style={{ fontSize: 11.5, padding: "2px 7px" }}
+                  className="btn btn-sm"
                   onClick={onOpenHeadersDialog}
                 >
                   Tags
                 </button>
                 <button
                   type="button"
-                  className="btn"
-                  style={{ fontSize: 11.5, padding: "2px 7px" }}
+                  className="btn btn-sm"
                   disabled={!canPromote}
                   onClick={() => onPromoteVariation(currentNodeId)}
                   title="Promote current variation to mainline"
@@ -275,8 +271,7 @@ export function NotationPane({
                 </button>
                 <button
                   type="button"
-                  className="btn"
-                  style={{ fontSize: 11.5, padding: "2px 7px" }}
+                  className="btn btn-sm"
                   disabled={!hasChildren}
                   onClick={() => onTruncateAfterNode(currentNodeId)}
                   title="Delete all moves after the current position"
@@ -285,8 +280,7 @@ export function NotationPane({
                 </button>
                 <button
                   type="button"
-                  className="btn"
-                  style={{ fontSize: 11.5, padding: "2px 7px" }}
+                  className="btn btn-sm"
                   disabled={isAtRoot}
                   onClick={() => onDeleteFromNode(currentNodeId)}
                   title="Delete current move and its continuation"
@@ -346,7 +340,7 @@ export function NotationPane({
 
           <div className="editor-save-row">
             {writableBases.length === 0 ? (
-              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+              <span className="text-muted-sm">
                 Open a writable .si5 database to save changes.
               </span>
             ) : (
@@ -366,8 +360,7 @@ export function NotationPane({
                 {canReplaceExisting && (
                   <button
                     type="button"
-                    className="btn btn-primary"
-                    style={{ fontSize: 11.5, padding: "2px 9px" }}
+                    className="btn btn-sm btn-primary"
                     disabled={saving}
                     onClick={() => {
                       if (effectiveSaveBaseId !== null) {
@@ -380,8 +373,7 @@ export function NotationPane({
                 )}
                 <button
                   type="button"
-                  className={`btn ${canReplaceExisting ? "" : "btn-primary"}`}
-                  style={{ fontSize: 11.5, padding: "2px 9px" }}
+                  className={`btn btn-sm ${canReplaceExisting ? "" : "btn-primary"}`}
                   disabled={saving || effectiveSaveBaseId === null}
                   onClick={() => {
                     if (effectiveSaveBaseId !== null) {

@@ -460,8 +460,7 @@ export function HeaderSearchDialog({
                   <span>Target Position (FEN)</span>
                   <button
                     type="button"
-                    className="btn"
-                    style={{ padding: "1px 7px", fontSize: 11 }}
+                    className="btn btn-sm"
                     onClick={() => setPosFen(currentFen)}
                   >
                     Use Current Board
@@ -517,8 +516,7 @@ export function HeaderSearchDialog({
                   <button
                     key={p.id}
                     type="button"
-                    className="btn"
-                    style={{ fontSize: 11.5, padding: "2px 8px" }}
+                    className="btn btn-sm"
                     onClick={() => applyPreset(p)}
                   >
                     {p.label}
@@ -682,8 +680,7 @@ export function HeaderSearchDialog({
                   <span>Piece Placement Patterns ({matPatterns.length})</span>
                   <button
                     type="button"
-                    className="btn"
-                    style={{ fontSize: 11, padding: "2px 8px" }}
+                    className="btn btn-sm"
                     onClick={() =>
                       setMatPatterns((prev) => [
                         ...prev,
@@ -789,19 +786,12 @@ export function HeaderSearchDialog({
 
         <div className="modal-footer" style={{ justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <label style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <label className="text-muted-sm">
               Filter:
             </label>
             <select
               aria-label="Filter combination mode"
-              style={{
-                padding: "4px 7px",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                background: "var(--bg-app)",
-                color: "var(--text-primary)",
-                fontSize: 12,
-              }}
+              className="dialog-filter-select"
               value={filterOp}
               onChange={(e) =>
                 setFilterOp(e.target.value as "RESET" | "AND" | "OR")
