@@ -20,5 +20,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     sourcemap: false,
+    // One bundle served from localhost: splitting it would not make it load
+    // any faster, so the default 500 kB warning is only noise here.
+    chunkSizeWarningLimit: 700,
   },
 });

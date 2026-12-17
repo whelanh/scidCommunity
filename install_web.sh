@@ -134,7 +134,9 @@ make -j"$jobs_n"
 
 if [ "$with_web" = 1 ]; then
     echo "== building the web page"
-    ( cd web && npm ci && npm run build )
+    # npm warns that chessground is "no longer supported" (every published version
+    # carries that flag, so nothing newer exists to move to); errors still show.
+    ( cd web && npm ci --no-fund --no-audit --loglevel=error && npm run build --loglevel=warn )
     [ -f web/dist/index.html ] || fail "web/dist/index.html was not produced"
 
     echo "== building scid-web"
