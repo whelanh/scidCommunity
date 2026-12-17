@@ -743,6 +743,15 @@ proc ::enginedl::pathInDir_ {path dir} {
     return [expr {[lrange $pParts 0 [expr {$dLen - 1}]] eq $dParts}]
 }
 
+# True when preset $name is $expected, or $expected with the " (N)" suffix
+# ::enginecfg::uniquename adds when that name was already taken.
+proc ::enginedl::presetNameMatches_ {name expected} {
+    if {$name eq $expected} { return 1 }
+    set prefix "$expected ("
+    if {[string first $prefix $name] != 0} { return 0 }
+    return [regexp {^\d+\)$} [string range $name [string length $prefix] end]]
+}
+
 # Returns the preset name if installed in ::engines(list), or "" otherwise.
 # Pass optional $item dict to avoid rebuilding catalogs per row during refreshes.
 proc ::enginedl::installedPresetName {kind key {item ""}} {
@@ -774,7 +783,8 @@ proc ::enginedl::installedPresetName {kind key {item ""}} {
             if {$normCmd ne "" && [::enginedl::pathInDir_ $normCmd $expectedDir] && [file exists $normCmd]} {
                 set presetName [lindex $e 0]
                 if {$isDepthVariant} {
-                    if {$presetName eq $expectedName || $presetName eq $itemName} {
+                    if {[::enginedl::presetNameMatches_ $presetName $expectedName] ||
+                        [::enginedl::presetNameMatches_ $presetName $itemName]} {
                         return $presetName
                     }
                 } else {
@@ -805,8 +815,10 @@ proc ::enginedl::installedPresetName {kind key {item ""}} {
 # Register (or update) a local UCI engine in ::engines(list) and save engines.lis.
 # When $matchByName is 1, only updates an existing entry matching both $exePath and $name
 # (allowing depth-calibrated variants sharing one binary to coexist as distinct presets).
+# A non-empty $limits dict (e.g. {depth 4}) is stored as the preset's search
+# limits (element 9, see tcl/tools/engine_limits.tcl).
 # Rolls back ::engines(list) if ::enginecfg::write fails.
-proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {matchByName 0}} {
+proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {matchByName 0} {limits {}}} {
     set prevList $::engines(list)
     set existingIdx -1
     set normExe [file normalize $exePath]
@@ -816,7 +828,7 @@ proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {
             set cur ""
             catch { set cur [file normalize [lindex $e 1]] }
             if {$cur eq $normExe} {
-                if {!$matchByName || [lindex $e 0] eq $name} {
+                if {!$matchByName || [::enginedl::presetNameMatches_ [lindex $e 0] $name]} {
                     set existingIdx $i
                     break
                 }
@@ -830,6 +842,10 @@ proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {
         if {$elo > 0} { lset existing 4 $elo }
         lset existing 5 [clock seconds]
         if {[llength $uciOptions] > 0} { lset existing 8 $uciOptions }
+        if {[dict size $limits] > 0} {
+            while {[llength $existing] < 10} { lappend existing {} }
+            lset existing 9 $limits
+        }
         lset ::engines(list) $existingIdx $existing
         set resultName [lindex $existing 0]
     } else {
@@ -839,6 +855,7 @@ proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {
             set uniqueName $name
         }
         set entry [list $uniqueName $exePath {} $workDir $elo [clock seconds] {} 1 $uciOptions]
+        if {[dict size $limits] > 0} { lappend entry $limits }
         lappend ::engines(list) $entry
         set resultName $uniqueName
     }
@@ -1605,12 +1622,18 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
     set regName $displayName
     set regWorkDir [file dirname $launchPath]
     set matchByName 0
+    set limits {}
     if {$installKind eq "lucas_other"} {
         set regName "Lucas Chess $displayName"
         set matchByName 1
+        # A depth=N variant's Elo is calibrated at that depth: without the
+        # limit the preset would play at the engine's full strength.
+        if {[regexp {^depth=(\d+)$} [dict get $item lucasConfig] -> depth]} {
+            set limits [dict create depth $depth]
+        }
     }
     if {[catch {::enginedl::registerLocalEngine $regName $launchPath $regWorkDir \
-        [dict get $item elo] $uciOpts $matchByName} preset]} {
+        [dict get $item elo] $uciOpts $matchByName $limits} preset]} {
         return [list error $preset]
     }
     ::enginedl::reportProgress_ $progressCmd "Installed $preset" 1.0

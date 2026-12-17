@@ -218,6 +218,19 @@ checkEq "installedPresetName does not falsely match Fruit 2.1 (depth 4)" [::engi
 set pFruitD4 [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1 (depth 4)" $fruitBin [file dirname $fruitBin] 1876 {} 1]
 checkEq "installedPresetName detects Fruit 2.1 (depth 4) separately" [::enginedl::installedPresetName lucas_other fruit-d4] "Lucas Chess Fruit 2.1 (depth 4)"
 
+# A name ::enginecfg::uniquename disambiguated still counts as installed, and a
+# reinstall updates that preset instead of adding another.
+lappend ::engines(list) [list "Lucas Chess Fruit 2.1 (depth 3) (1)" $fruitBin {} [file dirname $fruitBin] 1737 0 {} 1 {}]
+checkEq "installedPresetName accepts a uniquename suffix" [::enginedl::installedPresetName lucas_other fruit-d3] "Lucas Chess Fruit 2.1 (depth 3) (1)"
+checkEq "the suffix does not match another depth" [::enginedl::installedPresetName lucas_other fruit-d2] ""
+set nBefore [llength $::engines(list)]
+set pFruitD3 [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1 (depth 3)" $fruitBin [file dirname $fruitBin] 1737 {} 1 {depth 3}]
+checkEq "reinstall reuses the suffixed preset" [list $pFruitD3 [llength $::engines(list)]] [list "Lucas Chess Fruit 2.1 (depth 3) (1)" $nBefore]
+checkEq "reinstall stores the calibrated depth" [lindex [lsearch -exact -inline -index 0 $::engines(list) $pFruitD3] 9] {depth 3}
+set pFruitD1 [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1 (depth 1)" $fruitBin [file dirname $fruitBin] 1478 {} 1 {depth 1}]
+checkEq "a new depth variant stores its depth as the preset limit" [lindex [lsearch -exact -inline -index 0 $::engines(list) $pFruitD1] 9] {depth 1}
+checkEq "a preset without limits keeps nine elements" [llength [lsearch -exact -inline -index 0 $::engines(list) $pFruit]] 9
+
 # Directory destination check
 set dirConflict [file join $work dir_dest]
 file mkdir $dirConflict
