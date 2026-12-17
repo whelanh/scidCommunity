@@ -201,7 +201,7 @@ proc ::reviewui::verifierOff {} {
 proc ::reviewui::verifierChoices {} {
     set out [list [::reviewui::verifierOff]]
     set names {}
-    catch { set names [::enginecfg::names] }
+    catch { set names [::enginecfg::localNames] }
     foreach name $names { lappend out $name }
     return $out
 }

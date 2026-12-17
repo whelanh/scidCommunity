@@ -1919,7 +1919,7 @@ proc ::woodpecker::ui::chooseEngine {count} {
     set names {}
     foreach n [::enginecfg::names] {
         set cfg [::enginecfg::get $n]
-        if {[lindex $cfg 7] ne "" && [lindex $cfg 7] ne 0} { lappend names $n }
+        if {[lindex $cfg 7] ni {"" 0 3}} { lappend names $n }
     }
     if {![llength $names]} {
         tk_messageBox -icon error -parent .woodpeckerWin -message [tr WoodpeckerNoEngine]

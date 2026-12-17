@@ -666,7 +666,7 @@ namespace eval epd {
     global engines
     set idx [$w.engine.combo current]
     set isUCI [lindex [lindex $engines(list) $idx] 7]
-    if {!$isUCI} {
+    if {$isUCI ni {1 2}} {
       tk_messageBox -type ok -icon info -title Oops \
           -message [tr EpdOnlyUci] -parent $w
       return

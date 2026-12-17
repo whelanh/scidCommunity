@@ -187,6 +187,8 @@ set ::engines(list) [list \
 source [file join $root tcl enginecfg.tcl]
 check "isCloud detects Lichess Cloud" [::enginecfg::isCloud [lindex $::engines(list) 2]]
 check "isCloud false for Stockfish" [expr {![::enginecfg::isCloud [lindex $::engines(list) 1]]}]
+checkEq "localNames leaves out the cloud presets, in last-used order" \
+    [::enginecfg::localNames] [list "Legacy Broken URL" "Stockfish"]
 proc ::options.store {args} {}
 source [file join $root tcl tools finish_game.tcl]
 checkEq "finishgame excludes cloud engines even with malformed legacy URL preset" \

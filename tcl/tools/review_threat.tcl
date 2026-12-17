@@ -295,7 +295,8 @@ proc ::reviewthreat::write {ply fen block {game ""}} {
 }
 
 # The engine preset the probe searches with: the one the first open engine
-# window is using, else the first configured preset. The probe owns its own
+# window is using, else the first configured preset, skipping cloud presets
+# (see ::enginecfg::localNames) either way. The probe owns its own
 # connection, so it needs no window of its own.
 proc ::reviewthreat::defaultEngine {} {
     foreach id {1 2} {
@@ -304,12 +305,12 @@ proc ::reviewthreat::defaultEngine {} {
             if {$name ne ""} {
                 set cfg ""
                 catch { set cfg [::enginecfg::get $name] }
-                if {[llength $cfg]} { return $cfg }
+                if {[llength $cfg] && ![::enginecfg::isCloud $cfg]} { return $cfg }
             }
         }
     }
     set names ""
-    catch { set names [::enginecfg::names] }
+    catch { set names [::enginecfg::localNames] }
     if {[llength $names]} {
         set cfg ""
         catch { set cfg [::enginecfg::get [lindex $names 0]] }
