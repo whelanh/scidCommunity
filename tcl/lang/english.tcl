@@ -2810,6 +2810,8 @@ Click Yes to also delete the downloaded engine folder on disk:
 
 Click No to remove only the Engine List preset, or Cancel to keep it.}
 translate E DmRemoved {Removed "%s".}
+translate E DmRemovedFolderLeft {Removed "%s" from your Engine List, but its folder could not be deleted (is the engine still running?). You can delete it yourself:
+%s}
 translate E DmInstallFailed {Failed to install "%s":
 
 %s}

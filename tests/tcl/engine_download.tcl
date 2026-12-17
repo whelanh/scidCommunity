@@ -190,7 +190,9 @@ checkEq "cancelRequested blocks subsequent downloadFileAsync step" $cSt "cancel"
 ::enginedl::resetCancel
 
 puts "\nrelease date age formatting and chronological sort keys"
-set refNow [clock scan "2026-12-17" -format "%Y-%m-%d" -gmt 1]
+# Local noon: formatReleaseAge reads the date in local time, and midnight UTC
+# is still the day before west of Greenwich.
+set refNow [clock scan "2026-12-17 12:00" -format "%Y-%m-%d %H:%M"]
 checkEq "under 1 month formats as <1m" [::enginedl::formatReleaseAge "2026-12-04" $refNow] "2026-12-04 (<1m)"
 checkEq "3 months formats as 3m" [::enginedl::formatReleaseAge "2026-09-05" $refNow] "2026-09-05 (3m)"
 checkEq "exact 3 years formats as 3y" [::enginedl::formatReleaseAge "2023-12-17" $refNow] "2023-12-17 (3y)"
@@ -262,9 +264,24 @@ checkEq "removing depth variant keeps base Arasan installed" \
     [::enginedl::installedPresetName lucas_other arasan] $pArasan
 check "canDeleteEngineFiles permits deletion once last preset in dir" \
     [expr {[::enginedl::canDeleteEngineFiles $pArasan] ne ""}]
-::enginedl::removeEnginePreset $pArasan 1
+checkEq "removeEnginePreset reports no folder left behind" \
+    [::enginedl::removeEnginePreset $pArasan 1] ""
 check "removeEnginePreset deletes managed folder when deleteFiles=1" \
     [expr {![file exists [file dirname $arasanBin]]}]
+
+# A folder that cannot be deleted is reported, not passed off as removed.
+if {$::tcl_platform(platform) eq "unix"} {
+    set lockedBin [file join $work engines lucaschess locked eng]
+    file mkdir [file dirname $lockedBin]
+    close [open $lockedBin w]
+    set pLocked [::enginedl::registerLocalEngine "Locked" $lockedBin [file dirname $lockedBin] 0]
+    set lucasDir [file join $work engines lucaschess]
+    file attributes $lucasDir -permissions 0555
+    set left [::enginedl::removeEnginePreset $pLocked 1]
+    file attributes $lucasDir -permissions 0755
+    checkEq "a folder that could not be deleted is returned" $left [file normalize [file dirname $lockedBin]]
+    checkEq "and the preset is removed anyway" [lsearch -exact -index 0 $::engines(list) $pLocked] -1
+}
 
 # UCI smoke-test probe & Load Local Engine (POSIX)
 if {$::tcl_platform(platform) eq "unix"} {
@@ -294,6 +311,23 @@ if {$::tcl_platform(platform) eq "unix"} {
     file attributes $badBin -permissions 0755
     lassign [::enginedl::registerUserLocalEngine $badBin] bSt bErr
     checkEq "registerUserLocalEngine rejects non-UCI binary" $bSt "error"
+
+    # Stop during the UCI check ends it at once and registers nothing.
+    set silentBin [file join $work silent_uci.sh]
+    set fh [open $silentBin w]
+    puts $fh "#!/bin/sh"
+    puts $fh {while read line; do :; done}
+    close $fh
+    file attributes $silentBin -permissions 0755
+    set nBefore [llength $::engines(list)]
+    after 200 ::enginedl::cancel
+    set t0 [clock milliseconds]
+    lassign [::enginedl::registerUserLocalEngine $silentBin] sSt
+    set waited [expr {[clock milliseconds] - $t0}]
+    checkEq "Stop during the UCI check returns cancel" $sSt "cancel"
+    check "and does not wait out the probe timeout" [expr {$waited < 5000}] "waited $waited ms"
+    checkEq "and registers no preset" [llength $::engines(list)] $nBefore
+    ::enginedl::resetCancel
 }
 
 # Directory destination check

@@ -1213,9 +1213,12 @@ proc ::downloadmgr::removeSelected {} {
             [format [tr DmRemoveConfirm] $preset]]
         if {$ans ne "yes"} { return }
     }
-    if {[catch {::enginedl::removeEnginePreset $preset $deleteFiles} err]} {
-        ::downloadmgr::msgBox_ error ok $err
+    if {[catch {::enginedl::removeEnginePreset $preset $deleteFiles} leftDir]} {
+        ::downloadmgr::msgBox_ error ok $leftDir
         return
+    }
+    if {$leftDir ne ""} {
+        ::downloadmgr::msgBox_ warning ok [format [tr DmRemovedFolderLeft] $preset $leftDir]
     }
     ::downloadmgr::populateLocalEngines_
     ::downloadmgr::populateCloudEngines_
@@ -1244,7 +1247,7 @@ proc ::downloadmgr::loadLocalEngine {} {
             ::downloadmgr::populateLucasEngines_
             ::downloadmgr::onTabChanged_
             ::downloadmgr::msgBox_ info ok [format [tr DmLocalEngineLoadedMsg] $res $exePath]
-        } else {
+        } elseif {$st eq "error"} {
             ::downloadmgr::msgBox_ error ok $res
         }
     } finally {

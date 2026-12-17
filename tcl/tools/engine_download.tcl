@@ -32,6 +32,10 @@ namespace eval ::enginedl {
     variable lucasGithubBase "https://raw.githubusercontent.com/lukasmonk/lucaschessR6/main/bin/OS"
     variable lucasGithubApi "https://api.github.com/repos/lukasmonk/lucaschessR6/contents"
     variable userAgent "scidCommunity-download-manager"
+    # How long a just-installed engine has to answer "uciok". The probe returns
+    # as soon as it does; the margin is for the first launch of a new binary,
+    # which antivirus (Windows Defender) may hold while it scans the file.
+    variable probeTimeoutMs 15000
 
     variable activeJob
     array set activeJob {}
@@ -1085,7 +1089,8 @@ proc ::enginedl::addCloudEngine {key} {
 
 # Smoke-test a local UCI engine binary ("uci" -> "uciok" -> "quit") with timeout.
 # Returns dict {ok 0|1 name <id name> author <id author> error <msg>}.
-proc ::enginedl::probeUciEngine {exePath {timeoutMs 4000} {workDir ""}} {
+proc ::enginedl::probeUciEngine {exePath {timeoutMs ""} {workDir ""}} {
+    if {$timeoutMs eq ""} { set timeoutMs $::enginedl::probeTimeoutMs }
     if {$exePath eq "" || ![file exists $exePath] || [file isdirectory $exePath]} {
         return [dict create ok 0 name "" author "" error "Executable not found: $exePath"]
     }
@@ -1164,6 +1169,7 @@ proc ::enginedl::onProbeReadable_ {chan} {
 # Probes UCI first to verify the binary runs and read its id name.
 # Returns {ok presetName exePath} | {error message}.
 proc ::enginedl::registerUserLocalEngine {exePath} {
+    ::enginedl::resetCancel
     set normExe [file normalize $exePath]
     if {![file exists $normExe] || [file isdirectory $normExe]} {
         return [list error "Selected file does not exist: $normExe"]
@@ -1174,7 +1180,8 @@ proc ::enginedl::registerUserLocalEngine {exePath} {
         }
     }
     set workDir [file dirname $normExe]
-    set probe [::enginedl::probeUciEngine $normExe 4000 $workDir]
+    set probe [::enginedl::probeUciEngine $normExe "" $workDir]
+    if {$::enginedl::cancelRequested} { return {cancel ""} }
     if {![dict get $probe ok]} {
         return [list error "UCI check failed for [file tail $normExe]: [dict get $probe error]"]
     }
@@ -1232,7 +1239,9 @@ proc ::enginedl::canDeleteEngineFiles {presetName} {
 
 # Remove an engine preset from ::engines(list) and save engines.lis (rolling back
 # on write failure). When $deleteFiles is 1, also deletes the managed engine dir
-# if ::enginedl::canDeleteEngineFiles permits it.
+# if ::enginedl::canDeleteEngineFiles permits it. Returns the folder that was to
+# be deleted but is still on disk (e.g. Windows holds a running engine's .exe
+# open), or "" - the preset is removed either way.
 proc ::enginedl::removeEnginePreset {presetName {deleteFiles 0}} {
     if {![info exists ::engines(list)] || $presetName eq ""} {
         error "Engine preset not found: $presetName"
@@ -1261,8 +1270,9 @@ proc ::enginedl::removeEnginePreset {presetName {deleteFiles 0}} {
     }
     if {$deleteDir ne "" && [file isdirectory $deleteDir]} {
         catch { file delete -force $deleteDir }
+        if {[file exists $deleteDir]} { return $deleteDir }
     }
-    return $deleteDir
+    return ""
 }
 
 # ########################################################################
@@ -1300,6 +1310,12 @@ proc ::enginedl::cancel {} {
         catch { uplevel #0 $activeJob(cancel) }
     }
     set activeJob(done) "cancel"
+    # A UCI check waits on its own variable; wake it so Stop does not have to
+    # sit out probeTimeoutMs, and so the install is not registered after Stop.
+    if {[info exists ::enginedl::probeState(done)] && $::enginedl::probeState(done) eq ""} {
+        set ::enginedl::probeState(err) "Cancelled"
+        set ::enginedl::probeState(done) "cancel"
+    }
 }
 
 proc ::enginedl::runAsync_ {cmd {poll ""}} {
@@ -1755,7 +1771,8 @@ proc ::enginedl::installGithubBinary_ {item progressCmd} {
         catch {file attributes $finalBin -permissions 0755}
     }
     ::enginedl::reportProgress_ $progressCmd "Verifying $relLabel (UCI)..." -1
-    set probe [::enginedl::probeUciEngine $finalBin 4000 $destDir]
+    set probe [::enginedl::probeUciEngine $finalBin "" $destDir]
+    if {$::enginedl::cancelRequested} { return {cancel ""} }
     if {![dict get $probe ok]} {
         return [list error "Downloaded binary failed UCI startup test: [dict get $probe error]"]
     }
@@ -1829,7 +1846,8 @@ proc ::enginedl::installStockfish_ {item progressCmd} {
             catch {file attributes $finalBin -permissions 0755}
         }
         ::enginedl::reportProgress_ $progressCmd "Verifying $relName (UCI)..." -1
-        set probe [::enginedl::probeUciEngine $finalBin 4000 $destDir]
+        set probe [::enginedl::probeUciEngine $finalBin "" $destDir]
+        if {$::enginedl::cancelRequested} { return {cancel ""} }
         if {![dict get $probe ok]} {
             return [list error "Downloaded Stockfish binary failed UCI startup test: [dict get $probe error]"]
         }
@@ -1998,7 +2016,8 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
     set regName $displayName
     set regWorkDir [file dirname $launchPath]
     ::enginedl::reportProgress_ $progressCmd "Verifying $displayName (UCI)..." -1
-    set probe [::enginedl::probeUciEngine $launchPath 4000 $regWorkDir]
+    set probe [::enginedl::probeUciEngine $launchPath "" $regWorkDir]
+    if {$::enginedl::cancelRequested} { return {cancel ""} }
     if {![dict get $probe ok]} {
         return [list error "Downloaded binary failed UCI startup test: [dict get $probe error]"]
     }
