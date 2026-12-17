@@ -68,6 +68,21 @@ proc ::menuHelp::isMenubar {m} {
     return [expr {$mb ne "" && $mb eq $m}]
 }
 
+# How deep a menu sits in its cascade chain: the number of consecutive
+# Menu-class ancestors (winfo parent while winfo class is Menu). A toplevel's
+# menubar is 0, a dropdown is 1, its submenu 2, and so on. Pure, so the harness
+# pins it on real menus.
+proc ::menuHelp::menuDepth {m} {
+    set depth 0
+    if {![winfo exists $m]} { return $depth }
+    set p [winfo parent $m]
+    while {$p ne "" && [winfo exists $p] && [winfo class $p] eq "Menu"} {
+        incr depth
+        set p [winfo parent $p]
+    }
+    return $depth
+}
+
 # Creates the persistent popup once.
 proc ::menuHelp::ensureWindow {} {
     variable win
@@ -228,42 +243,94 @@ proc ::menuHelp::placeAboveSubmenu {subRect reqw reqh bounds} {
     return [::menuHelp::clampXY $x $y $reqw $reqh $bounds]
 }
 
-# From the list of visible native menu popups (topmost first) and the pointer,
-# picks the parent popup rect (the one holding the pointer, else the first) and
-# the submenu rect when one is up. Each entry is "{{rect} parentIndex}", with
-# parentIndex the list index of the popup whose HMENU owns this popup's HMENU
-# (a plain 4-number rect is tolerated as a root entry with index -1). The
-# submenu is the entry whose parentIndex equals the parent's list index and
-# whose vertical span holds the pointer row, so a child opening to the left or
-# the right is found and the parent's own parent (also left-adjacent) is not.
-# Returns {parentRect submenuRect}; an empty submenuRect means no submenu is
-# up. Pure arithmetic, so the harness pins it.
-proc ::menuHelp::chooseRects {entries px py} {
+# From the list of visible native menu popups (topmost first), the pointer and
+# an optional target chain depth, picks the parent popup rect and the submenu
+# rect when one is up, and returns {parentRect submenuRect activeRect}. Each
+# entry is "{{rect} parentIndex own}", with parentIndex the list index of the
+# own popup whose HMENU owns this popup's HMENU (-1 for a root or a foreign
+# popup) and own 1 for Scid's own popup, 0 for another application's (a plain
+# 4-number rect or a 2-element entry is tolerated as an own root entry, index
+# -1). Own popups have a chain depth: 0 for a root (parentIndex -1), else the
+# parent's depth + 1; foreign entries have none. When the target depth names
+# an own popup, that popup is the parent rect (the active Tk menu's native
+# popup, keyboard submenu included) and activeRect is its rect; otherwise the
+# pointer rule picks the entry holding the pointer, else the first, and
+# activeRect is "". The submenu is the entry whose parentIndex equals the
+# parent's list index and whose vertical span holds the pointer row, so a
+# child opening to the left or the right is found and the parent's own parent
+# (also left-adjacent) is not. Returns {parentRect submenuRect activeRect}; an
+# empty submenuRect means no submenu is up and an empty activeRect means the
+# parent rect came from the pointer rule, not from the target depth. Pure
+# arithmetic, so the harness pins it.
+proc ::menuHelp::chooseRects {entries px py {depth ""}} {
     set rects {}
     set parents {}
+    set owns {}
     foreach e $entries {
         if {[llength $e] == 4} {
             lappend rects $e
             lappend parents -1
+            lappend owns 1
         } else {
             lappend rects [lindex $e 0]
             lappend parents [lindex $e 1]
+            if {[llength $e] >= 3} {
+                lappend owns [lindex $e 2]
+            } else {
+                lappend owns 1
+            }
         }
+    }
+    set n [llength $rects]
+    set depths {}
+    for {set i 0} {$i < $n} {incr i} {
+        set d ""
+        if {[lindex $owns $i]} {
+            set d 0
+            set p [lindex $parents $i]
+            set steps 0
+            while {$p != -1} {
+                if {$p < 0 || $p >= $n || $p == $i || $steps > $n ||
+                    ![lindex $owns $p]} {
+                    set d ""
+                    break
+                }
+                incr d
+                set p [lindex $parents $p]
+                incr steps
+            }
+        }
+        lappend depths $d
     }
     set parent ""
     set parentIndex -1
-    set i 0
-    foreach r $rects {
-        if {[::menuHelp::rectContains $r $px $py]} {
-            set parent $r
-            set parentIndex $i
-            break
+    set active ""
+    if {[string is integer -strict $depth]} {
+        set i 0
+        foreach d $depths {
+            if {$d ne "" && $d == $depth} {
+                set parent [lindex $rects $i]
+                set parentIndex $i
+                set active $parent
+                break
+            }
+            incr i
         }
-        incr i
     }
-    if {$parent eq "" && [llength $rects] > 0} {
-        set parent [lindex $rects 0]
-        set parentIndex 0
+    if {$parent eq ""} {
+        set i 0
+        foreach r $rects {
+            if {[::menuHelp::rectContains $r $px $py]} {
+                set parent $r
+                set parentIndex $i
+                break
+            }
+            incr i
+        }
+        if {$parent eq "" && $n > 0} {
+            set parent [lindex $rects 0]
+            set parentIndex 0
+        }
     }
     set sub ""
     if {$parent ne ""} {
@@ -279,7 +346,7 @@ proc ::menuHelp::chooseRects {entries px py} {
             incr i
         }
     }
-    return [list $parent $sub]
+    return [list $parent $sub $active]
 }
 
 # Windows placement for the highlighted entry, given its Tk type ("cascade"
@@ -453,17 +520,29 @@ proc ::menuHelp::select {w} {
         lassign [winfo pointerxy .] px py
         set tree ""
         catch { set tree [sc_menuPopupTree] }
+        set popupRect ""
         if {[llength $tree] > 0} {
-            lassign [::menuHelp::chooseRects $tree $px $py] rect sub
+            # A posted dropdown (menuDepth 1) owns the native popup at chain
+            # depth 0, its submenu (menuDepth 2) the one at depth 1, and so
+            # on. A menubar (or a standalone menu at depth 0) keeps the
+            # pointer rule: no own popup is targeted by depth.
+            set depth [::menuHelp::menuDepth $m]
+            if {$depth >= 1} {
+                lassign [::menuHelp::chooseRects $tree $px $py \
+                             [expr {$depth - 1}]] rect sub popupRect
+            } else {
+                lassign [::menuHelp::chooseRects $tree $px $py] rect sub
+            }
         }
         # The native popup lookup answers for the posted dropdown's item
         # index; a menubar entry's index is not an index into that popup, so
         # leave itemRect unknown and let placeCascade use its pointer estimate.
+        # The active menu's popup rect tells C++ which native popup to query.
         if {[string is integer -strict $idx] && ![::menuHelp::isMenubar $m]} {
             set count 0
             catch { set count [expr {[$m index end] + 1}] }
             if {$count > 0} {
-                catch { set itemRect [sc_menuPopupItemRect $idx $count] }
+                catch { set itemRect [sc_menuPopupItemRect $idx $count $popupRect] }
             }
         }
         # The work area of the monitor holding the menu, or of the monitor

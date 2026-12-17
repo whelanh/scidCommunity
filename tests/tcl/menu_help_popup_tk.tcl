@@ -697,6 +697,68 @@ lassign [::menuHelp::chooseRects \
 checkEq "plain rects: the pointer picks its rect" $pP "300 300 500 500"
 checkEq "plain rects: no identity, so no submenu" $pS ""
 
+puts "\nwin32 active-menu geometry: the active Tk menu's popup, not the pointer's"
+
+# The keyboard case: pointer stays on the parent's cascade row at (300, 250)
+# while the active menu is its submenu (Tk depth 2 -> chain depth 1). Entries
+# carry own=1; the child {400 150 560 400} is at chain depth 1 (parentIndex 1).
+lassign [::menuHelp::chooseRects \
+    {{{400 150 560 400} 1 1} {{200 150 400 500} -1 1}} 300 250 1] \
+    aP aS aA
+checkEq "active depth 1 picks the child over the pointer's parent" $aP \
+    "400 150 560 400"
+checkEq "and reports the child as the active popup rect" $aA "400 150 560 400"
+checkEq "the child has no submenu of its own" $aS ""
+
+# The same entries at active depth 0 (the parent dropdown itself) pick the
+# root even though the pointer holds over the parent too.
+lassign [::menuHelp::chooseRects \
+    {{{400 150 560 400} 1 1} {{200 150 400 500} -1 1}} 450 250 0] \
+    bP bS bA
+checkEq "active depth 0 picks the root popup, not the pointer's submenu" $bP \
+    "200 150 400 500"
+checkEq "and reports the root as the active popup rect" $bA "200 150 400 500"
+checkEq "with the pointer row inside the child, the child is the submenu" $bS \
+    "400 150 560 400"
+
+# No own popup at the target depth: the pointer rule is the fallback and no
+# active popup rect is reported.
+lassign [::menuHelp::chooseRects \
+    {{{200 150 400 500} -1 1}} 300 250 1] cP cS cA
+checkEq "no own popup at depth 1: the pointer entry is chosen" $cP \
+    "200 150 400 500"
+checkEq "and no active popup rect is reported" $cA ""
+
+# A three-level chain: grandchild {560 150 720 400} parentIndex 1 -> child
+# {400 150 560 400} parentIndex 2 -> root {200 150 400 500} parentIndex -1.
+lassign [::menuHelp::chooseRects \
+    {{{560 150 720 400} 1 1} {{400 150 560 400} 2 1} {{200 150 400 500} -1 1}} \
+    450 250 2] gdP gdS gdA
+checkEq "active depth 2 picks the grandchild" $gdP "560 150 720 400"
+checkEq "and reports it as the active popup rect" $gdA "560 150 720 400"
+
+# Foreign popups have no chain depth and are never the active popup: a foreign
+# window listed at the top is skipped for the depth pick, and a foreign entry
+# at depth 0 does not stand in for the own root.
+lassign [::menuHelp::chooseRects \
+    {{{700 300 900 500} -1 0} {{200 150 400 500} -1 1}} 300 250 1] fP fS fA
+checkEq "foreign entries are skipped: no own popup at depth 1, pointer picks" \
+    $fP "200 150 400 500"
+checkEq "foreign entries leave no active popup rect" $fA ""
+lassign [::menuHelp::chooseRects \
+    {{{700 300 900 500} -1 0} {{200 150 400 500} -1 1}} 350 350 0] \
+    f2P f2S f2A
+checkEq "a foreign entry is not picked as the own popup at depth 0" $f2P \
+    "200 150 400 500"
+checkEq "the own root is picked at depth 0 despite the foreign window above" \
+    $f2A "200 150 400 500"
+
+# A foreign marker still leaves the 2-element entry format working (own=1).
+lassign [::menuHelp::chooseRects \
+    {{{400 150 560 400} 1} {{200 150 400 500} -1}} 300 250 1] oP oS oA
+checkEq "2-element entries are own popups for the depth pick" $oP \
+    "400 150 560 400"
+
 puts "\nwin32 cascade fallback: fit-checked left, else below, else clamp"
 
 # The bot's case: parent {0 20 160 220}, row top 24, 100x30 box, work area
@@ -774,6 +836,9 @@ menu .mbwin.mb.file -tearoff 0
 menu .mbwin.mb.sub -tearoff 0
 .mbwin.mb.sub add command -label Two
 .mbwin.mb.file add cascade -label Sub -menu .mbwin.mb.sub
+menu .mbwin.mb.file.sub -tearoff 0
+.mbwin.mb.file.sub add command -label One
+.mbwin.mb.file add cascade -label Deep -menu .mbwin.mb.file.sub
 .mbwin.mb add cascade -label File -menu .mbwin.mb.file
 .mbwin configure -menu .mbwin.mb
 wm deiconify .mbwin
@@ -803,6 +868,22 @@ check "isMenubar is false for a menubutton's popup menu" \
 check "a menu dropped from its toplevel's -menu is not a menubar" \
     [expr {![::menuHelp::isMenubar .mbwin.mb]}]
 .mbwin configure -menu .mbwin.mb
+
+puts "\nmenu depth: the cascade chain counts consecutive Menu ancestors"
+
+checkEq "a menubar sits at depth 0" [::menuHelp::menuDepth .mbwin.mb] 0
+checkEq "a dropdown is depth 1" [::menuHelp::menuDepth .mbwin.mb.file] 1
+checkEq "its nested submenu is depth 2" \
+    [::menuHelp::menuDepth .mbwin.mb.file.sub] 2
+checkEq "a submenu widget parented at the menubar is depth 1" \
+    [::menuHelp::menuDepth .mbwin.mb.sub] 1
+checkEq "a menubutton's popup menu is depth 0" \
+    [::menuHelp::menuDepth .mbwin.btn.menu] 0
+checkEq "the standalone posted menu is depth 0" \
+    [::menuHelp::menuDepth .tmenu] 0
+checkEq "its submenu is depth 1" [::menuHelp::menuDepth .tmenu.sub] 1
+checkEq "a nonexistent menu is depth 0" \
+    [::menuHelp::menuDepth .mbwin.nosuch] 0
 
 proc warpto {x y} {
     event generate . <Motion> -warp 1 -x $x -y $y
@@ -843,10 +924,12 @@ puts "\nwin32 menubar skip: no native popup item-rect lookup for a menubar entry
 set ::itemRectCalls 0
 proc sc_menuPopupTree {} { return "" }
 proc sc_menuWorkArea {anchor} { return {0 0 1280 1024} }
-proc sc_menuPopupItemRect {idx count} {
+proc sc_menuPopupItemRect {idx count {popupRect ""}} {
     incr ::itemRectCalls
+    lappend ::itemRectPopupRects $popupRect
     return "10 10 20 20"
 }
+set ::itemRectPopupRects {}
 set ::menuHelp::windingsystem win32
 lassign [warpto 420 310] vpx vpy
 .mbwin.mb activate 0
@@ -869,6 +952,27 @@ event generate .tmenu <<MenuSelect>>
 checkEq "win32 dropdown entry: the item rect is looked up" $::itemRectCalls 1
 checkEq "win32 dropdown entry: text is the hovered entry's" \
     [.__menuHelp__.f.label cget -text] "Help for the first entry"
+checkEq "win32 dropdown entry with no popup tree: no active popup rect" \
+    [lindex $::itemRectPopupRects end] ""
+
+# The active Tk menu, not the pointer, names the native popup: a posted
+# submenu (menuDepth 1) selects the chain-depth-0 own popup and passes its
+# rectangle to the item lookup.
+proc sc_menuPopupTree {} {
+    return {{{400 150 560 400} 1 1} {{200 150 400 500} -1 1}}
+}
+set ::itemRectPopupRects {}
+.tmenu.sub post 400 150
+update
+.tmenu.sub activate 0
+event generate .tmenu.sub <<MenuSelect>>
+checkEq "win32 submenu entry: the active popup's rect is passed to the lookup" \
+    [lindex $::itemRectPopupRects end] "200 150 400 500"
+checkEq "win32 submenu entry: help shows for the submenu's active entry" \
+    [.__menuHelp__.f.label cget -text] "Open an existing Scid database"
+.tmenu.sub unpost
+update
+proc sc_menuPopupTree {} { return "" }
 .tmenu unpost
 update
 set ::menuHelp::windingsystem ""

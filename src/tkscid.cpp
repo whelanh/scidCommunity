@@ -11490,10 +11490,12 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_menuPopupTree:
 //    Tcl list of the visible native menu popup windows in EnumWindows order
-//    (topmost first), each entry "{{left top right bottom} parentIndex}":
-//    parentIndex is the list index of the popup whose HMENU owns this popup's
-//    HMENU as a direct submenu, or -1 for a root menu. Empty when no popup
-//    menu is open (or on platforms where Tk draws its own menus).
+//    (topmost first), each entry "{{left top right bottom} parentIndex own}":
+//    parentIndex is the list index of the own popup whose HMENU owns this
+//    popup's HMENU as a direct submenu, or -1 for a root menu (and for a
+//    foreign popup, whose HMENU is never queried); own is 1 when the window
+//    belongs to this process and 0 otherwise. Empty when no popup menu is
+//    open (or on platforms where Tk draws its own menus).
 int sc_menuPopupTree(ClientData, Tcl_Interp *ti, int, const char **) {
   const std::string tree = menuPopupTree();
   Tcl_SetObjResult(ti, Tcl_NewStringObj(tree.c_str(), -1));
@@ -11501,12 +11503,14 @@ int sc_menuPopupTree(ClientData, Tcl_Interp *ti, int, const char **) {
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// sc_menuPopupItemRect <idx> <count>:
+// sc_menuPopupItemRect <idx> <count> ?popupRect?:
 //    The screen rectangle of the active menu item, as "left top right bottom"
 //    in screen pixels, or "" when no popup menu is visible, the native item
 //    count does not match count, or the item has no rectangle (or on
 //    platforms where Tk draws its own menus). idx is the active Tk entry
-//    index and count the Tk entry count (end + 1). Used by
+//    index, count the Tk entry count (end + 1), and popupRect the active Tk
+//    menu's native popup rectangle "left top right bottom" (or "" when
+//    unknown; the pointer's popup is the fallback then). Used by
 //    tcl/menu_help.tcl to key the hover-help popup's vertical position off the
 //    active row's real top edge instead of the pointer.
 int sc_menuPopupItemRect(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
@@ -11518,7 +11522,8 @@ int sc_menuPopupItemRect(ClientData, Tcl_Interp *ti, int argc, const char **argv
     const long count = std::strtol(argv[2], &endCount, 10);
     if (endIdx != argv[1] && *endIdx == '\0' &&
         endCount != argv[2] && *endCount == '\0') {
-      rect = menuPopupItemRect(static_cast<int>(idx), static_cast<int>(count));
+      rect = menuPopupItemRect(static_cast<int>(idx), static_cast<int>(count),
+                               argc >= 4 ? argv[3] : "");
     }
   }
   Tcl_SetObjResult(ti, Tcl_NewStringObj(rect.c_str(), -1));

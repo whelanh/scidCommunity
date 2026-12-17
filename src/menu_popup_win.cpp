@@ -49,10 +49,33 @@ bool rectContains(const RECT &rect, const POINT &point) {
          point.y >= rect.top && point.y < rect.bottom;
 }
 
+// Parses "left top right bottom" (signed desktop pixels) into rect.
+bool parseRect(const std::string &text, RECT &rect) {
+  int left = 0;
+  int top = 0;
+  int right = 0;
+  int bottom = 0;
+  if (std::sscanf(text.c_str(), "%d %d %d %d", &left, &top, &right, &bottom) !=
+      4) {
+    return false;
+  }
+  rect.left = left;
+  rect.top = top;
+  rect.right = right;
+  rect.bottom = bottom;
+  return true;
+}
+
+bool sameRect(const RECT &a, const RECT &b) {
+  return a.left == b.left && a.top == b.top && a.right == b.right &&
+         a.bottom == b.bottom;
+}
+
 struct PopupWindow {
   HWND hwnd;
   RECT rect;
   HMENU hmenu;
+  bool own;
 };
 
 struct PopupWindowList {
@@ -73,18 +96,28 @@ BOOL CALLBACK collectMenuPopupWindows(HWND hwnd, LPARAM param) {
   if (!GetWindowRect(hwnd, &rect)) {
     return TRUE;
   }
+  // EnumWindows sees every process's menu popups. A synchronous SendMessageW
+  // to a foreign popup would block Scid's UI thread if that application stops
+  // pumping messages, so only our own popups get the MN_GETHMENU request; a
+  // foreign one keeps its rectangle with no HMENU.
+  DWORD pid = 0;
+  GetWindowThreadProcessId(hwnd, &pid);
   PopupWindow window;
   window.hwnd = hwnd;
   window.rect = rect;
-  window.hmenu = reinterpret_cast<HMENU>(
-      static_cast<INT_PTR>(SendMessageW(hwnd, MN_GETHMENU, 0, 0)));
+  window.own = (pid == GetCurrentProcessId());
+  window.hmenu = nullptr;
+  if (window.own) {
+    window.hmenu = reinterpret_cast<HMENU>(
+        static_cast<INT_PTR>(SendMessageW(hwnd, MN_GETHMENU, 0, 0)));
+  }
   list->windows.push_back(window);
   return TRUE;
 }
 
 // Every visible menu popup window in EnumWindows order (topmost first), with
-// its rectangle and HMENU so the menu items and parent/child links can be
-// queried.
+// its rectangle and (for Scid's own popups) HMENU so the menu items and
+// parent/child links can be queried.
 std::vector<PopupWindow> visibleMenuPopupWindows() {
   PopupWindowList list;
   EnumWindows(collectMenuPopupWindows, reinterpret_cast<LPARAM>(&list));
@@ -123,7 +156,8 @@ std::string menuPopupTree() {
   std::string out;
   for (size_t i = 0; i < windows.size(); ++i) {
     const std::string entry = "{" + rectString(windows[i].rect) + "} " +
-                              std::to_string(findParentIndex(windows, i));
+                              std::to_string(findParentIndex(windows, i)) +
+                              " " + (windows[i].own ? "1" : "0");
     if (!out.empty()) {
       out += " ";
     }
@@ -132,7 +166,7 @@ std::string menuPopupTree() {
   return out;
 }
 
-std::string menuPopupItemRect(int idx, int count) {
+std::string menuPopupItemRect(int idx, int count, const std::string &popupRect) {
   if (idx < 0 || count <= 0) {
     return std::string();
   }
@@ -140,15 +174,29 @@ std::string menuPopupItemRect(int idx, int count) {
   if (windows.empty()) {
     return std::string();
   }
-  // The popup holding the pointer in EnumWindows order is the one on top;
-  // when none holds it, the topmost visible one is used.
-  size_t chosen = 0;
-  POINT pointer = {0, 0};
-  if (GetCursorPos(&pointer)) {
+  // The active Tk menu names its native popup by its exact rectangle (the
+  // keyboard can highlight a submenu while the pointer stays on its parent).
+  // Fall back to the popup holding the pointer, else the topmost visible one,
+  // only when the rectangle is missing or matches no own popup.
+  size_t chosen = windows.size();
+  RECT wanted;
+  if (parseRect(popupRect, wanted)) {
     for (size_t i = 0; i < windows.size(); ++i) {
-      if (rectContains(windows[i].rect, pointer)) {
+      if (windows[i].own && sameRect(windows[i].rect, wanted)) {
         chosen = i;
         break;
+      }
+    }
+  }
+  if (chosen == windows.size()) {
+    chosen = 0;
+    POINT pointer = {0, 0};
+    if (GetCursorPos(&pointer)) {
+      for (size_t i = 0; i < windows.size(); ++i) {
+        if (rectContains(windows[i].rect, pointer)) {
+          chosen = i;
+          break;
+        }
       }
     }
   }
@@ -185,19 +233,10 @@ std::string menuWorkArea(const std::string &rect) {
     }
     monitor = MonitorFromPoint(pointer, MONITOR_DEFAULTTONEAREST);
   } else {
-    int left = 0;
-    int top = 0;
-    int right = 0;
-    int bottom = 0;
-    if (std::sscanf(rect.c_str(), "%d %d %d %d", &left, &top, &right,
-                    &bottom) != 4) {
+    RECT menuRect;
+    if (!parseRect(rect, menuRect)) {
       return std::string();
     }
-    RECT menuRect;
-    menuRect.left = left;
-    menuRect.top = top;
-    menuRect.right = right;
-    menuRect.bottom = bottom;
     monitor = MonitorFromRect(&menuRect, MONITOR_DEFAULTTONEAREST);
   }
   if (monitor == nullptr) {

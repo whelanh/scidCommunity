@@ -26,30 +26,38 @@
  * On Windows each visible menu dropdown is a Win32 popup menu window of class
  * "#32768"; an open submenu is a second such window and, being above its
  * parent, comes first. Tk's own TkMenu window is hidden, so Tk cannot describe
- * them. Returns a Tcl list of entries "{{left top right bottom} parentIndex}",
- * one per visible popup in EnumWindows order (topmost first), with screen
- * pixels in the rectangle. parentIndex is the index in that list of the popup
- * whose HMENU has this popup's HMENU as a direct submenu (GetSubMenu), or -1
- * when none does (a root menu, or an HMENU that could not be read). Returns ""
- * when no popup menu is open (the menu just closed). On other platforms it
- * always returns "".
+ * them. Returns a Tcl list of entries
+ * "{{left top right bottom} parentIndex own}", one per visible popup in
+ * EnumWindows order (topmost first), with screen pixels in the rectangle. own
+ * is 1 when the window belongs to this process and 0 for another application's
+ * popup (whose HMENU is never queried, so its parentIndex is -1). parentIndex
+ * is the index in that list of the own popup whose HMENU has this popup's
+ * HMENU as a direct submenu (GetSubMenu), or -1 when none does (a root menu, a
+ * foreign popup, or an HMENU that could not be read). Returns "" when no popup
+ * menu is open (the menu just closed). On other platforms it always returns
+ * "".
  */
 std::string menuPopupTree();
 
 /**
- * menuPopupItemRect(idx, count) - the screen rectangle of the active item.
+ * menuPopupItemRect(idx, count, popupRect) - the screen rectangle of the active
+ * item.
  *
- * idx is the active Tk entry index and count the Tk entry count (end + 1); the
- * popup is the visible popup window that holds the mouse pointer, or the
- * topmost visible one when none does. The Tk index is reconciled against the
- * native HMENU item count (equal: pos = idx; one less and idx > 0: pos = idx -
- * 1; anything else: no match) and GetMenuItemRect is asked for that position.
- * Returns "left top right bottom" (screen pixels), or "" when no popup menu is
- * visible, the HMENU cannot be read, the counts disagree, or the item has no
- * rectangle (the caller then falls back to its pointer estimate). On other
- * platforms it always returns "".
+ * idx is the active Tk entry index and count the Tk entry count (end + 1).
+ * popupRect is the active Tk menu's native popup rectangle "left top right
+ * bottom" (or "" when unknown): the visible own popup whose window rect
+ * matches it exactly is used, so a submenu highlighted from the keyboard is
+ * queried even while the pointer stays over its parent. When popupRect is
+ * empty or matches no own popup, the visible popup window that holds the mouse
+ * pointer is used, or the topmost visible one when none does. The Tk index is
+ * reconciled against the native HMENU item count (equal: pos = idx; one less
+ * and idx > 0: pos = idx - 1; anything else: no match) and GetMenuItemRect is
+ * asked for that position. Returns "left top right bottom" (screen pixels), or
+ * "" when no popup menu is visible, the HMENU cannot be read, the counts
+ * disagree, or the item has no rectangle (the caller then falls back to its
+ * pointer estimate). On other platforms it always returns "".
  */
-std::string menuPopupItemRect(int idx, int count);
+std::string menuPopupItemRect(int idx, int count, const std::string &popupRect);
 
 /**
  * menuWorkArea(rect) - the work area of the monitor holding rect.
