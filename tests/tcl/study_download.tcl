@@ -25,14 +25,14 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools study_download.tcl]
 
 puts "curated catalog integrity"
-foreach cat {endgames openings middlegames} {
+foreach cat {endgames openings middlegames game_collections tournaments} {
     set items [::studydl::catalog $cat]
-    check "$cat has curated studies" [expr {[llength $items] >= 4}] "got [llength $items]"
+    check "$cat has curated studies" [expr {[llength $items] >= 6}] "got [llength $items]"
     foreach item $items {
         check "entry [dict get $item id] has valid source" \
             [expr {[dict get $item source] in {lichess listudy}}]
-        check "entry [dict get $item id] has non-empty title and ref" \
-            [expr {[dict get $item title] ne "" && [dict get $item ref] ne ""}]
+        check "entry [dict get $item id] has non-empty title, ref, and releaseDate" \
+            [expr {[dict get $item title] ne "" && [dict get $item ref] ne "" && [dict get $item releaseDate] ne ""}]
     }
 }
 set allIds [lmap e [::studydl::catalog] {dict get $e id}]
@@ -41,6 +41,8 @@ foreach broken {lich_JwYNgfhV lich_FR3DAkft lich_2mGk5RiE lich_xs_8AFXz} {
     check "removed broken endgame study $broken" [expr {$broken ni $allIds}]
 }
 check "endgames has 9 verified public studies" [expr {[llength [::studydl::catalog endgames]] == 9}]
+check "game_collections has 10 verified player collections" [expr {[llength [::studydl::catalog game_collections]] == 10}]
+check "tournaments has 11 verified tournament studies" [expr {[llength [::studydl::catalog tournaments]] == 11}]
 
 puts "\nLichess & Listudy URL / ID detection"
 checkEq "Lichess full URL" [::studydl::parseLichessId "https://lichess.org/study/ZkCxh0nB"] "ZkCxh0nB"

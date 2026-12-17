@@ -189,10 +189,28 @@ lassign [::enginedl::downloadFileAsync "https://example.com/a" [file join $work 
 checkEq "cancelRequested blocks subsequent downloadFileAsync step" $cSt "cancel"
 ::enginedl::resetCancel
 
+puts "\nrelease date age formatting and chronological sort keys"
+set refNow [clock scan "2026-12-17" -format "%Y-%m-%d" -gmt 1]
+checkEq "under 1 month formats as <1m" [::enginedl::formatReleaseAge "2026-12-04" $refNow] "2026-12-04 (<1m)"
+checkEq "3 months formats as 3m" [::enginedl::formatReleaseAge "2026-09-05" $refNow] "2026-09-05 (3m)"
+checkEq "exact 3 years formats as 3y" [::enginedl::formatReleaseAge "2023-12-17" $refNow] "2023-12-17 (3y)"
+checkEq "5 years 3 months formats as 5y3m" [::enginedl::formatReleaseAge "2021-09-10" $refNow] "2021-09-10 (5y3m)"
+checkEq "year-only formats as Xy" [::enginedl::formatReleaseAge "2011" $refNow] "2011 (15y)"
+checkEq "Rolling label kept unchanged" [::enginedl::formatReleaseAge "Rolling (Weekly)" $refNow] "Rolling (Weekly)"
+checkEq "Rolling sort key sorts newest" [::enginedl::releaseDateSortKey "Rolling (Weekly)"] "9999-99-99"
+checkEq "year-only sort key pads month/day" [::enginedl::releaseDateSortKey "2022"] "2022-00-00"
+
 puts "\nOther (Lucas Chess) deduplicated catalog & registration"
 set lucasLinux [::enginedl::lucasOtherCatalog]
 set lucasLinuxKeys [lmap e $lucasLinux {dict get $e key}]
 check "Lucas Other catalog has archive engines" [expr {[llength $lucasLinux] > 40}]
+set missingLucasMeta {}
+foreach e $lucasLinux {
+    if {[dict get $e owner] eq "" || [dict get $e releaseDate] eq "" || [dict get $e source] ne "Lucas Chess R6"} {
+        lappend missingLucasMeta [dict get $e key]
+    }
+}
+checkEq "all Lucas Other engines have owner, releaseDate, and source" $missingLucasMeta ""
 check "Lucas Other excludes Stockfish (base & depth), Lc0, Maia" \
     [expr {"stockfish" ni $lucasLinuxKeys && "stockfish-d1" ni $lucasLinuxKeys && "lc0" ni $lucasLinuxKeys && "maia-1500" ni $lucasLinuxKeys && "maia-2200" ni $lucasLinuxKeys}]
 check "Lucas Other retains archive engines (arasan, fruit, fruit-d4)" \
@@ -208,7 +226,7 @@ checkEq "Lucas Other marks engines unavailable on macOS" [dict get [lindex $luca
 set lucasI686 [::enginedl::lucasOtherCatalog {unix Linux i686}]
 checkEq "Lucas Other marks engines unavailable on 32-bit Linux i686" [dict get [lindex $lucasI686 0] available] 0
 
-# Base vs depth variant preset coexistence & detection
+# Base vs depth variant preset coexistence & detection + safe remove
 set fruitBin [file join $work engines lucaschess fruit Fruit-2.1]
 file mkdir [file dirname $fruitBin]
 close [open $fruitBin w]
@@ -230,6 +248,53 @@ checkEq "reinstall stores the calibrated depth" [lindex [lsearch -exact -inline 
 set pFruitD1 [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1 (depth 1)" $fruitBin [file dirname $fruitBin] 1478 {} 1 {depth 1}]
 checkEq "a new depth variant stores its depth as the preset limit" [lindex [lsearch -exact -inline -index 0 $::engines(list) $pFruitD1] 9] {depth 1}
 checkEq "a preset without limits keeps nine elements" [llength [lsearch -exact -inline -index 0 $::engines(list) $pFruit]] 9
+
+# Safe remove: refuse deleting shared dir while sibling presets remain, allow once last preset removed
+set arasanBin [file join $work engines lucaschess arasan arasanx-64]
+file mkdir [file dirname $arasanBin]
+close [open $arasanBin w]
+set pArasan [::enginedl::registerLocalEngine "Lucas Chess Arasan 22.2" $arasanBin [file dirname $arasanBin] 3259 {} 1]
+set pArasanD4 [::enginedl::registerLocalEngine "Lucas Chess Arasan 22.2 (depth 4)" $arasanBin [file dirname $arasanBin] 2000 {} 1 {depth 4}]
+checkEq "canDeleteEngineFiles refuses deletion while sibling preset shares dir" \
+    [::enginedl::canDeleteEngineFiles $pArasanD4] ""
+::enginedl::removeEnginePreset $pArasanD4 0
+checkEq "removing depth variant keeps base Arasan installed" \
+    [::enginedl::installedPresetName lucas_other arasan] $pArasan
+check "canDeleteEngineFiles permits deletion once last preset in dir" \
+    [expr {[::enginedl::canDeleteEngineFiles $pArasan] ne ""}]
+::enginedl::removeEnginePreset $pArasan 1
+check "removeEnginePreset deletes managed folder when deleteFiles=1" \
+    [expr {![file exists [file dirname $arasanBin]]}]
+
+# UCI smoke-test probe & Load Local Engine (POSIX)
+if {$::tcl_platform(platform) eq "unix"} {
+    set mockUci [file join $work mock_uci.sh]
+    set fh [open $mockUci w]
+    puts $fh "#!/bin/sh"
+    puts $fh {while read line; do}
+    puts $fh {  if [ "$line" = "uci" ]; then echo "id name MockUCI 1.0"; echo "id author Tester"; echo "uciok"; fi}
+    puts $fh {  if [ "$line" = "quit" ]; then exit 0; fi}
+    puts $fh {done}
+    close $fh
+    file attributes $mockUci -permissions 0755
+    set pr [::enginedl::probeUciEngine $mockUci 3000]
+    checkEq "probeUciEngine succeeds on mock UCI binary" [dict get $pr ok] 1
+    checkEq "probeUciEngine reads id name" [dict get $pr name] "MockUCI 1.0"
+    lassign [::enginedl::registerUserLocalEngine $mockUci] uSt uPreset uPath
+    checkEq "registerUserLocalEngine registers probed binary" $uSt "ok"
+    checkEq "registerUserLocalEngine uses UCI id name" $uPreset "MockUCI 1.0"
+    checkEq "canDeleteEngineFiles refuses external user binary outside enginesRootDir" \
+        [::enginedl::canDeleteEngineFiles "MockUCI 1.0"] ""
+
+    set badBin [file join $work bad_uci.sh]
+    set fh [open $badBin w]
+    puts $fh "#!/bin/sh"
+    puts $fh "exit 1"
+    close $fh
+    file attributes $badBin -permissions 0755
+    lassign [::enginedl::registerUserLocalEngine $badBin] bSt bErr
+    checkEq "registerUserLocalEngine rejects non-UCI binary" $bSt "error"
+}
 
 # Directory destination check
 set dirConflict [file join $work dir_dest]

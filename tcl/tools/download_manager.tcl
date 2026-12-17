@@ -17,11 +17,14 @@
 #      1.3 Other (Lucas Chess) -> Archive & Elo-calibrated sparring engines
 #                                 from Lucas Chess R6 (deduplicated against Local)
 #   2. Databases
-#      2.1 Local  -> Lumbra's Gigabase, Ajedrez Data (Corr / OTB), MillionBase
+#      2.1 Local  -> Lumbra's Gigabase, Ajedrez Data (Corr / OTB), MillionBase,
+#                    The Week in Chess (TWIC) latest / current_year / all
 #   3. Studies
-#      3.1 Endgames    (Lichess Study & Listudy + URL/ID/Username import)
-#      3.2 Openings    (Lichess Study & Listudy + URL/ID/Username import)
-#      3.3 Middlegames (Lichess Study & Listudy + URL/ID/Username import)
+#      3.1 Endgames         (Lichess Study & Listudy + URL/ID/Username import)
+#      3.2 Openings         (Lichess Study & Listudy + URL/ID/Username import)
+#      3.3 Middlegames      (Lichess Study & Listudy + URL/ID/Username import)
+#      3.4 Game Collections (Single-player Lichess studies)
+#      3.5 Tournament Games (Official Lichess tournament studies)
 ########################################################################
 
 namespace eval ::downloadmgr {
@@ -29,6 +32,7 @@ namespace eval ::downloadmgr {
     variable busy 0
     variable activeBackend ""
     variable closing 0
+    variable autoProbeTwic 1
     variable statusText ""
     variable detailTitle ""
     variable detailMeta ""
@@ -39,39 +43,60 @@ namespace eval ::downloadmgr {
     # Filter & input variables per view
     variable filter
     array set filter {
-        engines_local ""
-        engines_lucas ""
-        databases     ""
-        endgames      ""
-        openings      ""
-        middlegames   ""
+        engines_local    ""
+        engines_lucas    ""
+        databases        ""
+        endgames         ""
+        openings         ""
+        middlegames      ""
+        game_collections ""
+        tournaments      ""
+    }
+    variable showAvailOnly
+    array set showAvailOnly {
+        engines_local 0
+        engines_lucas 0
     }
     variable sourceFilter
     array set sourceFilter {
-        endgames    "All"
-        openings    "All"
-        middlegames "All"
+        endgames         "All"
+        openings         "All"
+        middlegames      "All"
+        game_collections "All"
+        tournaments      "All"
     }
     variable directUrl
     array set directUrl {
-        endgames    ""
-        openings    ""
-        middlegames ""
+        endgames         ""
+        openings         ""
+        middlegames      ""
+        game_collections ""
+        tournaments      ""
     }
     variable lichessUser
     array set lichessUser {
-        endgames    ""
-        openings    ""
-        middlegames ""
+        endgames         ""
+        openings         ""
+        middlegames      ""
+        game_collections ""
+        tournaments      ""
     }
 
     # Extra studies fetched dynamically via Lichess user lookup, keyed by category.
     variable fetchedStudies
     array set fetchedStudies {
-        endgames    {}
-        openings    {}
-        middlegames {}
+        endgames         {}
+        openings         {}
+        middlegames      {}
+        game_collections {}
+        tournaments      {}
     }
+
+    # Treeview base headings and active sort state per tree widget.
+    variable colHeadings
+    array set colHeadings {}
+    variable sortState
+    array set sortState {}
 
     # Map row ID -> item dict for active treeviews.
     variable rowData
@@ -93,13 +118,17 @@ proc ::downloadmgr::open {{initialTab ""}} {
         focus $win
         ::downloadmgr::selectInitialTab_ $initialTab
         ::downloadmgr::refreshAll
+        if {$::downloadmgr::autoProbeTwic} {
+            ::dbdownload::probeTwicLatestAsync ::downloadmgr::onTwicInfoReady_
+            ::dbdownload::probeLumbraLatestAsync ::downloadmgr::onTwicInfoReady_
+        }
         return
     }
 
     set w $win
     win::createDialog $w 10 -remember 1
     ::setTitle $w "scidCommunity: [tr ToolsDownloadManager]"
-    wm minsize $w 780 520
+    wm minsize $w 880 540
 
     # Top-level 3-category notebook: Engines | Databases | Studies
     ttk::notebook $w.nb
@@ -147,9 +176,11 @@ proc ::downloadmgr::open {{initialTab ""}} {
 
     dialogbutton $w.actions.stop -text [tr Stop] -command ::downloadmgr::stopCurrent
     $w.actions.stop state disabled
+    dialogbutton $w.actions.remove -text [tr DmRemove] -command ::downloadmgr::removeSelected
+    $w.actions.remove state disabled
     dialogbutton $w.actions.install -text [tr DmInstall] -command ::downloadmgr::installSelected
     dialogbutton $w.actions.close -text [tr Close] -command ::downloadmgr::closeDialog
-    pack $w.actions.close $w.actions.install $w.actions.stop -side right -padx {4 0}
+    pack $w.actions.close $w.actions.install $w.actions.remove $w.actions.stop -side right -padx {4 0}
 
     ttk::progressbar $w.progress -mode determinate -maximum 1.0 -value 0.0
     pack $w.progress -side top -fill x
@@ -166,6 +197,20 @@ proc ::downloadmgr::open {{initialTab ""}} {
     ::downloadmgr::refreshAll
     ::downloadmgr::selectInitialTab_ $initialTab
     ::downloadmgr::onTabChanged_
+    if {$::downloadmgr::autoProbeTwic} {
+        ::dbdownload::probeTwicLatestAsync ::downloadmgr::onTwicInfoReady_
+        ::dbdownload::probeLumbraLatestAsync ::downloadmgr::onTwicInfoReady_
+    }
+}
+
+proc ::downloadmgr::onTwicInfoReady_ {} {
+    variable win
+    if {![winfo exists $win]} { return }
+    ::downloadmgr::populateDatabases_
+    lassign [::downloadmgr::activeTree_] activeKind activeTree
+    if {$activeKind eq "databases" && [winfo exists $activeTree]} {
+        ::downloadmgr::onTreeSelect_ databases $activeTree
+    }
 }
 
 proc ::downloadmgr::resizeWrap_ {lbl width} {
@@ -205,6 +250,14 @@ proc ::downloadmgr::selectInitialTab_ {tab} {
             $win.nb select $win.nb.studies
             $win.nb.studies.sub select $win.nb.studies.sub.middlegames
         }
+        game_collections - games - collections {
+            $win.nb select $win.nb.studies
+            $win.nb.studies.sub select $win.nb.studies.sub.game_collections
+        }
+        tournaments - tournament {
+            $win.nb select $win.nb.studies
+            $win.nb.studies.sub select $win.nb.studies.sub.tournaments
+        }
     }
 }
 
@@ -226,15 +279,22 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     ttk::frame $loc.bar
     pack $loc.bar -side top -fill x -pady {0 6}
     ttk::label $loc.bar.lbl -text "[tr DmFilter]:"
-    ttk::entry $loc.bar.entry -textvariable ::downloadmgr::filter(engines_local) -width 24
+    ttk::entry $loc.bar.entry -textvariable ::downloadmgr::filter(engines_local) -width 22
     bind $loc.bar.entry <KeyRelease> ::downloadmgr::populateLocalEngines_
+    ttk::checkbutton $loc.bar.availonly -text [tr DmShowAvailOnly] \
+        -variable ::downloadmgr::showAvailOnly(engines_local) \
+        -command ::downloadmgr::populateLocalEngines_
+    ttk::button $loc.bar.loadlocal -text [tr DmLoadLocalEngine] \
+        -command ::downloadmgr::loadLocalEngine
     pack $loc.bar.lbl -side left -padx {0 4}
-    pack $loc.bar.entry -side left -fill x -expand 1
+    pack $loc.bar.entry -side left -fill x -expand 1 -padx {0 8}
+    pack $loc.bar.availonly -side left -padx {0 8}
+    pack $loc.bar.loadlocal -side right
 
     set t [::downloadmgr::createTree_ $loc.list \
         {Name Version ReleaseDate Owner Elo Size Source Status} \
         [list [tr DmColName] [tr DmColVersion] [tr DmColReleaseDate] [tr DmColOwner] [tr EngineElo] [tr DmColSize] [tr DmColSource] [tr DmColStatus]] \
-        {150 92 92 165 55 70 150 85} \
+        {140 88 125 155 50 65 135 80} \
         {w w center w e e w center}]
     pack $loc.list -side top -fill both -expand 1
     bind $t <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_local $t]
@@ -248,10 +308,10 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     pack $cld.hint -side top -fill x -pady {0 6}
 
     set tc [::downloadmgr::createTree_ $cld.list \
-        {Name Url Type Status} \
-        [list [tr DmColName] [tr DmColProvider] [tr DmColType] [tr DmColStatus]] \
-        {180 220 90 120} \
-        {w w center center}]
+        {Name Owner Url Type Status} \
+        [list [tr DmColName] [tr DmColOwner] [tr DmColProvider] [tr DmColType] [tr DmColStatus]] \
+        {160 175 200 85 110} \
+        {w w w center center}]
     pack $cld.list -side top -fill both -expand 1
     bind $tc <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_cloud $tc]
     bind $tc <Double-1> ::downloadmgr::installSelected
@@ -263,16 +323,23 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     ttk::frame $luc.bar
     pack $luc.bar -side top -fill x -pady {0 6}
     ttk::label $luc.bar.lbl -text "[tr DmFilter]:"
-    ttk::entry $luc.bar.entry -textvariable ::downloadmgr::filter(engines_lucas) -width 24
+    ttk::entry $luc.bar.entry -textvariable ::downloadmgr::filter(engines_lucas) -width 22
     bind $luc.bar.entry <KeyRelease> ::downloadmgr::populateLucasEngines_
+    ttk::checkbutton $luc.bar.availonly -text [tr DmShowAvailOnly] \
+        -variable ::downloadmgr::showAvailOnly(engines_lucas) \
+        -command ::downloadmgr::populateLucasEngines_
+    ttk::button $luc.bar.loadlocal -text [tr DmLoadLocalEngine] \
+        -command ::downloadmgr::loadLocalEngine
     pack $luc.bar.lbl -side left -padx {0 4}
-    pack $luc.bar.entry -side left -fill x -expand 1
+    pack $luc.bar.entry -side left -fill x -expand 1 -padx {0 8}
+    pack $luc.bar.availonly -side left -padx {0 8}
+    pack $luc.bar.loadlocal -side right
 
     set tl [::downloadmgr::createTree_ $luc.list \
-        {Name Elo LucasElo Status} \
-        [list [tr DmColName] [tr EngineElo] [tr DmColLucasElo] [tr DmColStatus]] \
-        {210 65 270 95} \
-        {w e w center}]
+        {Name Version ReleaseDate Owner Elo LucasElo Source Status} \
+        [list [tr DmColName] [tr DmColVersion] [tr DmColReleaseDate] [tr DmColOwner] [tr EngineElo] [tr DmColLucasElo] [tr DmColSource] [tr DmColStatus]] \
+        {145 72 125 145 48 145 95 75} \
+        {w w center w e w w center}]
     pack $luc.list -side top -fill both -expand 1
     bind $tl <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_lucas $tl]
     bind $tl <Double-1> ::downloadmgr::installSelected
@@ -303,17 +370,17 @@ proc ::downloadmgr::buildDatabasesTab_ {nb} {
     pack $loc.bar.openlocal -side right
 
     set t [::downloadmgr::createTree_ $loc.list \
-        {Name Size Games Players Method} \
-        [list [tr DmColName] [tr DmColSize] [tr DmColGames] [tr DmColPlayers] [tr DmColMethod]] \
-        {210 85 110 100 95} \
-        {w e e e center}]
+        {Name ReleaseDate Owner Size Games Players Method Source} \
+        [list [tr DmColName] [tr DmColReleaseDate] [tr DmColOwner] [tr DmColSize] [tr DmColGames] [tr DmColPlayers] [tr DmColMethod] [tr DmColSource]] \
+        {245 120 115 70 80 80 55 115} \
+        {w center w e e e center w}]
     pack $loc.list -side top -fill both -expand 1
     bind $t <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ databases $t]
     bind $t <Double-1> ::downloadmgr::installSelected
 }
 
 # ########################################################################
-# Tab 3: Studies (Endgames | Openings | Middlegames)
+# Tab 3: Studies (Endgames | Openings | Middlegames | Game Collections | Tournament Games)
 # ########################################################################
 
 proc ::downloadmgr::buildStudiesTab_ {nb} {
@@ -324,9 +391,11 @@ proc ::downloadmgr::buildStudiesTab_ {nb} {
     pack $f.sub -fill both -expand 1
 
     foreach {cat trKey} {
-        endgames    DmTabEndgames
-        openings    DmTabOpenings
-        middlegames DmTabMiddlegames
+        endgames         DmTabEndgames
+        openings         DmTabOpenings
+        middlegames      DmTabMiddlegames
+        game_collections DmTabGameCollections
+        tournaments      DmTabTournaments
     } {
         ::downloadmgr::buildStudyCategoryTab_ $f.sub $cat [tr $trKey]
     }
@@ -336,12 +405,12 @@ proc ::downloadmgr::buildStudyCategoryTab_ {subNb cat label} {
     set tab [ttk::frame $subNb.$cat -padding 6]
     $subNb add $tab -text $label
 
-    # Top filter + web browse toolbar
+    # Top filter + web browse + local PGN toolbar
     ttk::frame $tab.bar
     pack $tab.bar -side top -fill x -pady {0 6}
 
     ttk::label $tab.bar.flbl -text "[tr DmFilter]:"
-    ttk::entry $tab.bar.fentry -textvariable ::downloadmgr::filter($cat) -width 20
+    ttk::entry $tab.bar.fentry -textvariable ::downloadmgr::filter($cat) -width 18
     bind $tab.bar.fentry <KeyRelease> [list ::downloadmgr::populateStudies_ $cat]
 
     ttk::label $tab.bar.slbl -text "[tr DmColSource]:"
@@ -350,6 +419,8 @@ proc ::downloadmgr::buildStudyCategoryTab_ {subNb cat label} {
         -textvariable ::downloadmgr::sourceFilter($cat)
     bind $tab.bar.src <<ComboboxSelected>> [list ::downloadmgr::populateStudies_ $cat]
 
+    ttk::button $tab.bar.openpgn -text [tr DmOpenLocalPgn] \
+        -command ::downloadmgr::openLocalPgn
     ttk::button $tab.bar.blish -text [tr DmBrowseLichess] \
         -command [list ::downloadmgr::browseStudies $cat lichess]
     ttk::button $tab.bar.blist -text [tr DmBrowseListudy] \
@@ -359,14 +430,14 @@ proc ::downloadmgr::buildStudyCategoryTab_ {subNb cat label} {
     pack $tab.bar.fentry -side left -fill x -expand 1 -padx {0 8}
     pack $tab.bar.slbl -side left -padx {0 4}
     pack $tab.bar.src -side left -padx {0 8}
-    pack $tab.bar.blist $tab.bar.blish -side right -padx {4 0}
+    pack $tab.bar.openpgn $tab.bar.blist $tab.bar.blish -side right -padx {4 0}
 
-    # Study list
+    # Study list (aligned with Engine columns: Name | Release Date | Owner | Source)
     set t [::downloadmgr::createTree_ $tab.list \
-        {Title Source Author} \
-        [list [tr DmColTitle] [tr DmColSource] [tr DmColAuthor]] \
-        {350 110 150} \
-        {w center w}]
+        {Name ReleaseDate Owner Source} \
+        [list [tr DmColName] [tr DmColReleaseDate] [tr DmColOwner] [tr DmColSource]] \
+        {340 135 160 115} \
+        {w center w center}]
     pack $tab.list -side top -fill both -expand 1
     bind $t <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ "study_$cat" $t]
     bind $t <Double-1> ::downloadmgr::installSelected
@@ -396,32 +467,86 @@ proc ::downloadmgr::buildStudyCategoryTab_ {subNb cat label} {
 # ########################################################################
 
 proc ::downloadmgr::createTree_ {framePath cols headings widths anchors} {
+    variable colHeadings
+    variable sortState
     ttk::frame $framePath
     set t $framePath.tree
     ttk::treeview $t -columns $cols -show headings -selectmode browse \
         -height 9 -yscrollcommand "$framePath.ybar set"
     foreach c $cols h $headings wd $widths an $anchors {
+        set colHeadings($t,$c) $h
         $t heading $c -text $h -command [list ::downloadmgr::sortTree_ $t $c]
         $t column $c -width $wd -anchor $an
     }
+    set sortState($t) {}
     ttk::scrollbar $framePath.ybar -command "$t yview"
     pack $t -side left -fill both -expand 1
     pack $framePath.ybar -side right -fill y
     return $t
 }
 
-proc ::downloadmgr::sortTree_ {tree col} {
-    set rows {}
-    foreach id [$tree children {}] {
-        lappend rows [list $id [$tree set $id $col]]
+proc ::downloadmgr::sizeSortKey_ {sizeStr} {
+    if {[regexp -nocase {([0-9]+(?:\.[0-9]+)?)\s*(GB|MB|KB)} $sizeStr -> num unit]} {
+        set mult 1.0
+        switch -- [string toupper $unit] {
+            GB { set mult 1024.0 }
+            MB { set mult 1.0 }
+            KB { set mult 0.001 }
+        }
+        return [expr {double($num) * $mult}]
     }
-    set sorted [lsort -dictionary -index 1 $rows]
-    # Toggle descending if already ascending.
-    if {$sorted eq $rows} {
-        set sorted [lsort -dictionary -decreasing -index 1 $rows]
+    return -1.0
+}
+
+proc ::downloadmgr::sortTree_ {tree col} {
+    variable rowData
+    variable colHeadings
+    variable sortState
+
+    set prevCol ""
+    set prevDir ""
+    if {[info exists sortState($tree)] && [llength $sortState($tree)] == 2} {
+        lassign $sortState($tree) prevCol prevDir
+    }
+    if {$prevCol eq $col && $prevDir eq "asc"} {
+        set dir "desc"
+    } else {
+        set dir "asc"
+    }
+    set sortState($tree) [list $col $dir]
+
+    set rows {}
+    set isNumeric 0
+    if {$col eq "Size"} { set isNumeric 1 }
+    foreach id [$tree children {}] {
+        if {$col eq "ReleaseDate" && [info exists rowData($id)] && [dict exists $rowData($id) releaseDate]} {
+            set key [::enginedl::releaseDateSortKey [dict get $rowData($id) releaseDate]]
+        } elseif {$col eq "Size"} {
+            set key [::downloadmgr::sizeSortKey_ [$tree set $id $col]]
+        } else {
+            set key [$tree set $id $col]
+        }
+        lappend rows [list $id $key]
+    }
+    set orderOpt [expr {$dir eq "desc" ? "-decreasing" : "-increasing"}]
+    if {$isNumeric} {
+        set sorted [lsort -real $orderOpt -index 1 $rows]
+    } else {
+        set sorted [lsort -dictionary $orderOpt -index 1 $rows]
     }
     foreach r $sorted {
         $tree move [lindex $r 0] {} end
+    }
+
+    # Update column heading sort indicator arrows (▲ ascending / ▼ descending).
+    set arrow [expr {$dir eq "asc" ? " \u25b2" : " \u25bc"}]
+    foreach c [$tree cget -columns] {
+        set base [expr {[info exists colHeadings($tree,$c)] ? $colHeadings($tree,$c) : $c}]
+        if {$c eq $col} {
+            $tree heading $c -text "${base}${arrow}"
+        } else {
+            $tree heading $c -text $base
+        }
     }
 }
 
@@ -436,7 +561,7 @@ proc ::downloadmgr::refreshAll {} {
     ::downloadmgr::populateCloudEngines_
     ::downloadmgr::populateLucasEngines_
     ::downloadmgr::populateDatabases_
-    foreach cat {endgames openings middlegames} {
+    foreach cat {endgames openings middlegames game_collections tournaments} {
         ::downloadmgr::populateStudies_ $cat
     }
     ::downloadmgr::onTabChanged_
@@ -445,23 +570,29 @@ proc ::downloadmgr::refreshAll {} {
 proc ::downloadmgr::populateLocalEngines_ {} {
     variable win
     variable filter
+    variable showAvailOnly
     variable rowData
     set t $win.nb.engines.sub.local.list.tree
     if {![winfo exists $t]} { return }
     set prevSel [lindex [$t selection] 0]
     $t delete [$t children {}]
     set q [string tolower [string trim $filter(engines_local)]]
+    set availOnly $showAvailOnly(engines_local)
 
     foreach item [::enginedl::localCatalog] {
         set key [dict get $item key]
         set name [dict get $item name]
         set owner [dict get $item owner]
         set relDate [dict get $item releaseDate]
+        set relDisplay [::enginedl::formatReleaseAge $relDate]
         set desc [dict get $item description]
-        if {$q ne "" && [string first $q [string tolower "$name $owner $relDate $desc"]] < 0} {
+        set preset [::enginedl::installedPresetName local $key $item]
+        if {$availOnly && ![dict get $item available] && $preset eq ""} {
             continue
         }
-        set preset [::enginedl::installedPresetName local $key $item]
+        if {$q ne "" && [string first $q [string tolower "$name $owner $relDate $relDisplay $desc"]] < 0} {
+            continue
+        }
         if {$preset ne ""} {
             set status [tr DmStatusInstalled]
         } elseif {![dict get $item available]} {
@@ -470,9 +601,9 @@ proc ::downloadmgr::populateLocalEngines_ {} {
             set status [tr DmStatusAvailable]
         }
         set rowId "eng_local_$key"
-        set rowData($rowId) [dict merge $item [dict create _kind engines_local _preset $preset _status $status]]
+        set rowData($rowId) [dict merge $item [dict create _kind engines_local _preset $preset _status $status _relDisplay $relDisplay]]
         $t insert {} end -id $rowId -values [list \
-            $name [dict get $item version] $relDate $owner [dict get $item elo] \
+            $name [dict get $item version] $relDisplay $owner [dict get $item elo] \
             [dict get $item size] [dict get $item source] $status]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
@@ -488,12 +619,13 @@ proc ::downloadmgr::populateCloudEngines_ {} {
 
     foreach item [::enginedl::cloudCatalog] {
         set key [dict get $item key]
+        set owner [expr {[dict exists $item owner] ? [dict get $item owner] : ""}]
         set preset [::enginedl::installedPresetName cloud $key $item]
         set status [expr {$preset ne "" ? [tr DmStatusAdded] : [tr DmStatusAvailable]}]
         set rowId "eng_cloud_$key"
-        set rowData($rowId) [dict merge $item [dict create _kind engines_cloud _preset $preset _status $status]]
+        set rowData($rowId) [dict merge $item [dict create _kind engines_cloud owner $owner _preset $preset _status $status]]
         $t insert {} end -id $rowId -values [list \
-            [dict get $item name] [dict get $item url] [tr DmTabCloud] $status]
+            [dict get $item name] $owner [dict get $item url] [tr DmTabCloud] $status]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
 }
@@ -501,22 +633,32 @@ proc ::downloadmgr::populateCloudEngines_ {} {
 proc ::downloadmgr::populateLucasEngines_ {} {
     variable win
     variable filter
+    variable showAvailOnly
     variable rowData
     set t $win.nb.engines.sub.lucas.list.tree
     if {![winfo exists $t]} { return }
     set prevSel [lindex [$t selection] 0]
     $t delete [$t children {}]
     set q [string tolower [string trim $filter(engines_lucas)]]
+    set availOnly $showAvailOnly(engines_lucas)
 
     foreach item [::enginedl::lucasOtherCatalog] {
         set key [dict get $item key]
         set name [dict get $item name]
+        set ver [dict get $item version]
+        set relDate [dict get $item releaseDate]
+        set relDisplay [::enginedl::formatReleaseAge $relDate]
+        set owner [dict get $item owner]
         set elo [dict get $item elo]
         set lucasElo [dict get $item lucasElo]
-        if {$q ne "" && [string first $q [string tolower "$name $elo $lucasElo"]] < 0} {
+        set src [dict get $item source]
+        set preset [::enginedl::installedPresetName lucas_other $key $item]
+        if {$availOnly && ![dict get $item available] && $preset eq ""} {
             continue
         }
-        set preset [::enginedl::installedPresetName lucas_other $key $item]
+        if {$q ne "" && [string first $q [string tolower "$name $ver $owner $relDate $elo $lucasElo"]] < 0} {
+            continue
+        }
         if {$preset ne ""} {
             set status [tr DmStatusInstalled]
         } elseif {![dict get $item available]} {
@@ -525,8 +667,8 @@ proc ::downloadmgr::populateLucasEngines_ {} {
             set status [tr DmStatusAvailable]
         }
         set rowId "eng_lucas_$key"
-        set rowData($rowId) [dict merge $item [dict create _kind engines_lucas _preset $preset _status $status]]
-        $t insert {} end -id $rowId -values [list $name $elo $lucasElo $status]
+        set rowData($rowId) [dict merge $item [dict create _kind engines_lucas _preset $preset _status $status _relDisplay $relDisplay]]
+        $t insert {} end -id $rowId -values [list $name $ver $relDisplay $owner $elo $lucasElo $src $status]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
 }
@@ -544,15 +686,19 @@ proc ::downloadmgr::populateDatabases_ {} {
     foreach item [::dbdownload::catalog] {
         set key [dict get $item key]
         set name [dict get $item name]
+        set relDate [expr {[dict exists $item releaseDate] ? [dict get $item releaseDate] : ""}]
+        set relDisplay [::enginedl::formatReleaseAge $relDate]
+        set owner [expr {[dict exists $item owner] ? [dict get $item owner] : ""}]
+        set src [expr {[dict exists $item source] ? [dict get $item source] : ""}]
         set desc [dict get $item description]
-        if {$q ne "" && [string first $q [string tolower "$name $desc"]] < 0} {
+        if {$q ne "" && [string first $q [string tolower "$name $owner $relDate $src $desc"]] < 0} {
             continue
         }
         set rowId "db_$key"
-        set rowData($rowId) [dict merge $item [dict create _kind databases]]
+        set rowData($rowId) [dict merge $item [dict create _kind databases releaseDate $relDate owner $owner source $src _relDisplay $relDisplay]]
         $t insert {} end -id $rowId -values [list \
-            $name [dict get $item size] [dict get $item games] \
-            [dict get $item players] [dict get $item method]]
+            $name $relDisplay $owner [dict get $item size] [dict get $item games] \
+            [dict get $item players] [dict get $item method] $src]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
 }
@@ -577,15 +723,17 @@ proc ::downloadmgr::populateStudies_ {cat} {
         if {$srcF ne "all" && $src ne $srcF} { continue }
         set title [dict get $item title]
         set author [dict get $item author]
+        set relDate [expr {[dict exists $item releaseDate] ? [dict get $item releaseDate] : ""}]
+        set relDisplay [::enginedl::formatReleaseAge $relDate]
         set desc [dict get $item description]
-        if {$q ne "" && [string first $q [string tolower "$title $author $desc"]] < 0} {
+        if {$q ne "" && [string first $q [string tolower "$title $author $relDate $desc"]] < 0} {
             continue
         }
         set srcLabel [expr {$src eq "listudy" ? "Listudy" : "Lichess Study"}]
         set rowId "study_${cat}_[dict get $item id]"
         set url [::studydl::studyWebUrl $src [dict get $item ref]]
-        set rowData($rowId) [dict merge $item [dict create _kind "study_$cat" url $url]]
-        $t insert {} end -id $rowId -values [list $title $srcLabel $author]
+        set rowData($rowId) [dict merge $item [dict create _kind "study_$cat" url $url releaseDate $relDate _relDisplay $relDisplay]]
+        $t insert {} end -id $rowId -values [list $title $relDisplay $author $srcLabel]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
 }
@@ -623,7 +771,7 @@ proc ::downloadmgr::activeTree_ {} {
         return [list databases $win.nb.databases.sub.local.list.tree]
     } elseif {$top eq "$win.nb.studies"} {
         set sub [$win.nb.studies.sub select]
-        foreach cat {endgames openings middlegames} {
+        foreach cat {endgames openings middlegames game_collections tournaments} {
             if {$sub eq "$win.nb.studies.sub.$cat"} {
                 return [list "study_$cat" $win.nb.studies.sub.$cat.list.tree]
             }
@@ -667,7 +815,7 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
     switch -glob -- $kind {
         engines_local {
             set ::downloadmgr::detailTitle "[dict get $item name] ([dict get $item version])"
-            set meta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColReleaseDate]: [dict get $item releaseDate]  |  ELO: [dict get $item elo]  |  [tr DmColSize]: [dict get $item size]  |  [tr DmColSource]: [dict get $item source]"
+            set meta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColReleaseDate]: [dict get $item _relDisplay]  |  ELO: [dict get $item elo]  |  [tr DmColSize]: [dict get $item size]  |  [tr DmColSource]: [dict get $item source]"
             set preset [dict get $item _preset]
             if {$preset ne ""} {
                 append meta "  |  [tr DmStatusInstalled]: $preset"
@@ -690,7 +838,7 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
         engines_cloud {
             set ::downloadmgr::detailTitle [dict get $item name]
             set preset [dict get $item _preset]
-            set meta "[tr DmColProvider]: [dict get $item url]  |  [tr DmColStatus]: [dict get $item _status]"
+            set meta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColProvider]: [dict get $item url]  |  [tr DmColStatus]: [dict get $item _status]"
             if {$preset ne ""} {
                 set ::downloadmgr::detailEnginePreset $preset
             }
@@ -706,7 +854,7 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
         }
         engines_lucas {
             set ::downloadmgr::detailTitle [dict get $item name]
-            set meta "ELO: [dict get $item elo]  |  [tr DmColSource]: Lucas Chess R6"
+            set meta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColReleaseDate]: [dict get $item _relDisplay]  |  ELO: [dict get $item elo]  |  [tr DmColSource]: [dict get $item source]"
             set lucasElo [dict get $item lucasElo]
             if {$lucasElo ne ""} {
                 append meta "  |  [tr DmColLucasElo]: $lucasElo"
@@ -732,7 +880,7 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
         }
         databases {
             set ::downloadmgr::detailTitle [dict get $item name]
-            set ::downloadmgr::detailMeta "[tr DmColSize]: [dict get $item size]  |  [tr DmColGames]: [dict get $item games]  |  [tr DmColPlayers]: [dict get $item players]  |  [tr DmColMethod]: [dict get $item method]"
+            set ::downloadmgr::detailMeta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColReleaseDate]: [dict get $item _relDisplay]  |  [tr DmColSize]: [dict get $item size]  |  [tr DmColGames]: [dict get $item games]  |  [tr DmColPlayers]: [dict get $item players]  |  [tr DmColMethod]: [dict get $item method]"
             set ::downloadmgr::detailDesc [dict get $item description]
             set ::downloadmgr::detailUrl [dict get $item url]
             $win.actions.install configure -text [tr DmInstall]
@@ -746,7 +894,11 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
             set src [dict get $item source]
             set srcLabel [expr {$src eq "listudy" ? "Listudy" : "Lichess Study"}]
             set ::downloadmgr::detailTitle [dict get $item title]
-            set ::downloadmgr::detailMeta "[tr DmColSource]: $srcLabel  |  [tr DmColAuthor]: [dict get $item author]  |  [dict get $item url]"
+            set meta "[tr DmColOwner]: [dict get $item author]"
+            set rd [dict get $item _relDisplay]
+            if {$rd ne ""} { append meta "  |  [tr DmColReleaseDate]: $rd" }
+            append meta "  |  [tr DmColSource]: $srcLabel  |  [dict get $item url]"
+            set ::downloadmgr::detailMeta $meta
             set ::downloadmgr::detailDesc [dict get $item description]
             set ::downloadmgr::detailUrl [dict get $item url]
             $win.actions.install configure -text [tr DmInstall]
@@ -765,8 +917,14 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
     }
     if {$::downloadmgr::detailEnginePreset ne ""} {
         $win.detail.head.openeng state !disabled
+        if {!$::downloadmgr::busy && [winfo exists $win.actions.remove]} {
+            $win.actions.remove state !disabled
+        }
     } else {
         $win.detail.head.openeng state disabled
+        if {[winfo exists $win.actions.remove]} {
+            $win.actions.remove state disabled
+        }
     }
 }
 
@@ -781,6 +939,9 @@ proc ::downloadmgr::clearDetail_ {} {
     set ::downloadmgr::detailEnginePreset ""
     if {[winfo exists $win.actions.install]} {
         $win.actions.install state disabled
+    }
+    if {[winfo exists $win.actions.remove]} {
+        $win.actions.remove state disabled
     }
     if {[winfo exists $win.detail.head.web]} {
         $win.detail.head.web state disabled
@@ -805,6 +966,7 @@ proc ::downloadmgr::setBusy_ {flag {finalStatus ""} {backend ""}} {
         if {[winfo exists $win]} {
             $win.actions.stop state !disabled
             $win.actions.install state disabled
+            if {[winfo exists $win.actions.remove]} { $win.actions.remove state disabled }
         }
     } else {
         if {$activeBackend eq "enginedl"} { catch { ::enginedl::resetCancel } }
@@ -1005,9 +1167,16 @@ proc ::downloadmgr::fetchLichessUser {cat} {
             foreach s $res {
                 set sid [dict get $s id]
                 set sname [dict get $s name]
+                set sDate ""
+                if {[dict exists $s updatedAt]} {
+                    set upd [dict get $s updatedAt]
+                    if {[string is wideinteger -strict $upd] && $upd > 0} {
+                        set sDate [clock format [expr {$upd / 1000}] -format "%Y-%m-%d" -gmt 1]
+                    }
+                }
                 lappend added [dict create \
                     id "user_${user}_${sid}" category $cat source lichess ref $sid \
-                    title $sname author $user \
+                    title $sname author $user releaseDate $sDate \
                     description "Public Lichess study by $user (fetched via Lichess Study API)."]
             }
             set fetchedStudies($cat) $added
@@ -1023,6 +1192,81 @@ proc ::downloadmgr::fetchLichessUser {cat} {
         }
     } finally {
         ::downloadmgr::setBusy_ 0 $doneStatus
+    }
+}
+
+proc ::downloadmgr::removeSelected {} {
+    variable busy
+    variable detailEnginePreset
+    variable win
+    if {$busy || $detailEnginePreset eq ""} { return }
+    set preset $detailEnginePreset
+    set delDir [::enginedl::canDeleteEngineFiles $preset]
+    set deleteFiles 0
+    if {$delDir ne ""} {
+        set ans [::downloadmgr::msgBox_ question yesnocancel \
+            [format [tr DmRemoveConfirmFiles] $preset $delDir]]
+        if {$ans eq "cancel" || $ans eq ""} { return }
+        if {$ans eq "yes"} { set deleteFiles 1 }
+    } else {
+        set ans [::downloadmgr::msgBox_ question yesno \
+            [format [tr DmRemoveConfirm] $preset]]
+        if {$ans ne "yes"} { return }
+    }
+    if {[catch {::enginedl::removeEnginePreset $preset $deleteFiles} err]} {
+        ::downloadmgr::msgBox_ error ok $err
+        return
+    }
+    ::downloadmgr::populateLocalEngines_
+    ::downloadmgr::populateCloudEngines_
+    ::downloadmgr::populateLucasEngines_
+    ::downloadmgr::onTabChanged_
+    set ::downloadmgr::statusText [format [tr DmRemoved] $preset]
+}
+
+proc ::downloadmgr::loadLocalEngine {} {
+    variable busy
+    variable win
+    if {$busy} { return }
+    if {[info exists ::windowsOS] && $::windowsOS} {
+        set ftypes [list [list "Executable Files" {.exe .bat .cmd}] [list "All Files" *]]
+    } else {
+        set ftypes [list [list "All Files" *]]
+    }
+    set path [tk_getOpenFile -parent $win -title [tr DmLoadLocalEngine] -filetypes $ftypes]
+    if {$path eq ""} { return }
+    ::downloadmgr::setBusy_ 1 "" enginedl
+    try {
+        ::downloadmgr::setProgress "Verifying [file tail $path] (UCI)..." -1
+        lassign [::enginedl::registerUserLocalEngine $path] st res exePath
+        if {$st eq "ok"} {
+            ::downloadmgr::populateLocalEngines_
+            ::downloadmgr::populateLucasEngines_
+            ::downloadmgr::onTabChanged_
+            ::downloadmgr::msgBox_ info ok [format [tr DmLocalEngineLoadedMsg] $res $exePath]
+        } else {
+            ::downloadmgr::msgBox_ error ok $res
+        }
+    } finally {
+        ::downloadmgr::setBusy_ 0
+    }
+}
+
+proc ::downloadmgr::openLocalPgn {} {
+    variable busy
+    variable win
+    if {$busy} { return }
+    set ftypes [list [list "PGN Files" {.pgn .PGN}] [list "All Files" *]]
+    set path [tk_getOpenFile -parent $win -title [tr DmOpenLocalPgn] -filetypes $ftypes]
+    if {$path eq ""} { return }
+    ::downloadmgr::setBusy_ 1 "" enginedl
+    try {
+        lassign [::studydl::importLocalPgn $path ::downloadmgr::setProgress] st err
+        if {$st eq "error"} {
+            ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] [file tail $path] $err]
+        }
+    } finally {
+        ::downloadmgr::setBusy_ 0
     }
 }
 
@@ -1068,13 +1312,13 @@ proc ::downloadmgr::onReturn_ {} {
     set foc [focus]
     # Handle Return inside the Direct Import or Lichess User entries.
     if {[string match "*.direct.uentry" $foc]} {
-        if {[regexp {studies\.sub\.([a-z]+)\.direct} $foc -> cat]} {
+        if {[regexp {studies\.sub\.([a-z_]+)\.direct} $foc -> cat]} {
             ::downloadmgr::importDirectStudy $cat
             return
         }
     }
     if {[string match "*.direct.nentry" $foc]} {
-        if {[regexp {studies\.sub\.([a-z]+)\.direct} $foc -> cat]} {
+        if {[regexp {studies\.sub\.([a-z_]+)\.direct} $foc -> cat]} {
             ::downloadmgr::fetchLichessUser $cat
             return
         }

@@ -39,6 +39,7 @@ proc ::cloudengine::providers {} {
         [dict create \
             key lichess \
             name "Lichess Cloud" \
+            owner "Lichess.org" \
             cmd "cloud://lichess" \
             url "https://lichess.org" \
             api "https://lichess.org/api/cloud-eval" \
@@ -46,6 +47,7 @@ proc ::cloudengine::providers {} {
         [dict create \
             key chessdb \
             name "ChessDB" \
+            owner "ChessDB (noobpwnftw)" \
             cmd "cloud://chessdb" \
             url "https://chessdb.cn" \
             api "https://www.chessdb.cn/cdb.php" \

@@ -83,7 +83,8 @@ namespace eval ::enginecfg {}
 proc ::enginecfg::write {} {}
 proc ::enginecfg::uniquename {name} { return $name }
 set ::msgs {}
-proc tk_messageBox {args} { lappend ::msgs [dict get $args -message]; return ok }
+set ::msgReply "ok"
+proc tk_messageBox {args} { lappend ::msgs [dict get $args -message]; return $::msgReply }
 
 source [file join $root tcl tools lucaschess.tcl]
 source [file join $root tcl tools dbdownload.tcl]
@@ -92,6 +93,7 @@ source [file join $root tcl tools engine_download.tcl]
 source [file join $root tcl tools study_download.tcl]
 source [file join $root tcl tools download_manager.tcl]
 
+set ::downloadmgr::autoProbeTwic 0
 ::downloadmgr::open
 update
 set w .downloadManager
@@ -99,7 +101,7 @@ check "dialog created" [winfo exists $w]
 checkEq "3 top-level category tabs" [llength [$w.nb tabs]] 3
 checkEq "Engines has 3 sub-tabs (Local/Cloud/Other)" [llength [$w.nb.engines.sub tabs]] 3
 checkEq "Databases has 1 sub-tab (Local)" [llength [$w.nb.databases.sub tabs]] 1
-checkEq "Studies has 3 sub-tabs (Endgames/Openings/Middlegames)" [llength [$w.nb.studies.sub tabs]] 3
+checkEq "Studies has 5 sub-tabs (Endgames/Openings/Middlegames/Game Collections/Tournaments)" [llength [$w.nb.studies.sub tabs]] 5
 
 # Check populated items in every section
 set localTree $w.nb.engines.sub.local.list.tree
@@ -109,24 +111,86 @@ set dbTree    $w.nb.databases.sub.local.list.tree
 set endTree   $w.nb.studies.sub.endgames.list.tree
 set openTree  $w.nb.studies.sub.openings.list.tree
 set midTree   $w.nb.studies.sub.middlegames.list.tree
+set gcTree    $w.nb.studies.sub.game_collections.list.tree
+set trnTree   $w.nb.studies.sub.tournaments.list.tree
 
 checkEq "Local engines populated with 12 FOSS engines" [llength [$localTree children {}]] 12
 checkEq "Local engines table has ReleaseDate and Owner columns" \
     [$localTree cget -columns] {Name Version ReleaseDate Owner Elo Size Source Status}
-checkEq "Stockfish row shows ISO release date" [$localTree set eng_local_stockfish ReleaseDate] "2026-09-05"
+check "Stockfish row shows ISO release date with relative age" \
+    [regexp {^2026-09-05 \([^)]+\)$} [$localTree set eng_local_stockfish ReleaseDate]]
 checkEq "Stockfish row shows The Stockfish Project owner" [$localTree set eng_local_stockfish Owner] "The Stockfish Project"
+check "Load Local Engine button exists on Local & Other tabs" \
+    [expr {[winfo exists $w.nb.engines.sub.local.bar.loadlocal] && [winfo exists $w.nb.engines.sub.lucas.bar.loadlocal]}]
+check "Show available only checkbox exists on Local tab" \
+    [winfo exists $w.nb.engines.sub.local.bar.availonly]
+check "Open Local PGN button exists on Studies tab" \
+    [winfo exists $w.nb.studies.sub.endgames.bar.openpgn]
 check "No Komodo entries in local engines tree" [expr {![$localTree exists eng_local_dragon] && ![$localTree exists eng_local_komodo13]}]
 check "No separate Lucas Chess popup button in Local bar" [expr {![winfo exists $w.nb.engines.sub.local.bar.lucas]}]
 checkEq "Cloud engines has Lichess Cloud and ChessDB" [llength [$cloudTree children {}]] 2
+checkEq "Cloud engines table includes Owner column" [$cloudTree cget -columns] {Name Owner Url Type Status}
 check "Other (Lucas Chess) populated with deduplicated archive engines" [expr {[llength [$lucasTree children {}]] > 40}]
+checkEq "Other (Lucas Chess) table has aligned Engine columns" \
+    [$lucasTree cget -columns] {Name Version ReleaseDate Owner Elo LucasElo Source Status}
 check "Other (Lucas Chess) excludes Stockfish, Lc0, Maia" \
     [expr {![$lucasTree exists eng_lucas_stockfish] && ![$lucasTree exists eng_lucas_lc0] && ![$lucasTree exists eng_lucas_maia-1500]}]
 check "Other (Lucas Chess) includes archive engines like Fruit and Arasan" \
     [expr {[$lucasTree exists eng_lucas_fruit] && [$lucasTree exists eng_lucas_arasan]}]
-checkEq "Databases has 4 collections" [llength [$dbTree children {}]] 4
+checkEq "Databases has 7 collections (including TWIC latest/current_year/all)" [llength [$dbTree children {}]] 7
+check "TWIC latest, current_year, and all rows present in Databases" \
+    [expr {[$dbTree exists db_twic_latest] && [$dbTree exists db_twic_current_year] && [$dbTree exists db_twic_all]}]
+# Simulate live TWIC network probe finishing and verify rows refresh dynamically
+set twicSample {
+  <tr><td>1675</td><td>2026-12-14</td><td><a href="https://theweekinchess.com/zips/twic1675g.zip">PGN</a></td><td>7978</td></tr>
+  <tr><td>1626</td><td>2026-01-05</td><td><a href="https://theweekinchess.com/zips/twic1626g.zip">PGN</a></td><td>8412</td></tr>
+  <tr><td>1625</td><td>2025-12-29</td><td><a href="https://theweekinchess.com/zips/twic1625g.zip">PGN</a></td><td>8400</td></tr>
+}
+::dbdownload::twicApplyParsed_ [::dbdownload::twicParseArchiveHtml $twicSample] 1
+::downloadmgr::onTwicInfoReady_
+checkEq "TWIC latest row shows live issue number" \
+    [$dbTree set db_twic_latest Name] "The Week in Chess (TWIC) latest (#1675)"
+check "TWIC latest row shows live ISO release date with age" \
+    [regexp {^2026-12-14 \([^)]+\)$} [$dbTree set db_twic_latest ReleaseDate]]
+checkEq "TWIC latest row shows live game count" [$dbTree set db_twic_latest Games] "7,978"
+checkEq "TWIC all row shows #920-#1675" \
+    [$dbTree set db_twic_all Name] "The Week in Chess (TWIC) all (#920-#1675)"
+check "TWIC current_year row shows current year" \
+    [string match "The Week in Chess (TWIC) current_year (*)" [$dbTree set db_twic_current_year Name]]
+set allDbIso 1
+foreach dbRow [$dbTree children {}] {
+    if {![regexp {^[0-9]{4}-[0-9]{2}-[0-9]{2} \([^)]+\)$} [$dbTree set $dbRow ReleaseDate]]} {
+        set allDbIso 0
+    }
+}
+check "Every database row displays YYYY-MM-DD (timeago) release date" $allDbIso
+checkEq "Databases table has aligned Engine + DB columns" \
+    [$dbTree cget -columns] {Name ReleaseDate Owner Size Games Players Method Source}
+checkEq "Studies table has aligned columns (Name/ReleaseDate/Owner/Source)" \
+    [$endTree cget -columns] {Name ReleaseDate Owner Source}
 checkEq "Endgames populated with 9 verified studies" [llength [$endTree children {}]] 9
 check "Openings populated" [expr {[llength [$openTree children {}]] >= 6}]
-check "Middlegames populated" [expr {[llength [$midTree children {}]] >= 4}]
+check "Middlegames populated" [expr {[llength [$midTree children {}]] >= 6}]
+checkEq "Game Collections populated with 10 player collections" [llength [$gcTree children {}]] 10
+checkEq "Tournament Games populated with 11 tournament studies" [llength [$trnTree children {}]] 11
+
+# Test Show available only toggle hides unavailable engines on Linux
+set allLocalCount [llength [$localTree children {}]]
+set ::downloadmgr::showAvailOnly(engines_local) 1
+::downloadmgr::populateLocalEngines_
+set availLocalCount [llength [$localTree children {}]]
+check "Show available only hides unavailable Linux engines (Obsidian/Caissa/Berserk)" \
+    [expr {$availLocalCount < $allLocalCount && ![$localTree exists eng_local_obsidian]}]
+set ::downloadmgr::showAvailOnly(engines_local) 0
+::downloadmgr::populateLocalEngines_
+
+# Test chronological ReleaseDate sorting and heading sort arrow indicators
+::downloadmgr::sortTree_ $localTree ReleaseDate
+check "ReleaseDate heading shows ascending arrow" [string match "*\u25b2" [$localTree heading ReleaseDate -text]]
+checkEq "Oldest engine sorted first ascending (Maia 2021-01-14)" [lindex [$localTree children {}] 0] "eng_local_maia"
+::downloadmgr::sortTree_ $localTree ReleaseDate
+check "ReleaseDate heading shows descending arrow on second click" [string match "*\u25bc" [$localTree heading ReleaseDate -text]]
+checkEq "Newest engine sorted first descending (Gaia 2026-12-04)" [lindex [$localTree children {}] 0] "eng_local_gaia"
 
 # Regression: hidden-tab <<TreeviewSelect>> after refreshAll must not overwrite
 # the active tab's Details panel (Stockfish must remain shown on Engines > Local).
@@ -177,6 +241,14 @@ checkEq "ChessDB added to ::engines(list)" [llength $::engines(list)] 1
 checkEq "ChessDB status updated to DmStatusAdded" [$cloudTree set eng_cloud_chessdb Status] "DmStatusAdded"
 check "Open Engine Window button enabled for added cloud engine" \
     [expr {![$w.detail.head.openeng instate disabled]}]
+check "Remove button enabled for added cloud engine" \
+    [expr {![$w.actions.remove instate disabled]}]
+set ::msgReply "yes"
+::downloadmgr::removeSelected
+update
+checkEq "Remove button removes ChessDB from ::engines(list)" [llength $::engines(list)] 0
+checkEq "ChessDB status reverted to DmStatusAvailable" [$cloudTree set eng_cloud_chessdb Status] "DmStatusAvailable"
+set ::msgReply "ok"
 
 # Test progress bar determinate/indeterminate updates
 ::downloadmgr::setProgress "Working..." -1

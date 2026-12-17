@@ -4,10 +4,12 @@
 ########################################################################
 # study_download.tcl: Download chess studies from Lichess Study & Listudy
 #
-# Supports three study categories:
+# Supports five study categories:
 #   * endgames
 #   * openings
 #   * middlegames
+#   * game_collections (single-player annotated game collections)
+#   * tournaments      (specific major tournament game collections)
 #
 # Sources:
 #   * Lichess Study (official API: GET /api/study/{id}.pgn and
@@ -27,12 +29,16 @@ namespace eval ::studydl {
     # Web discovery URLs (opened in user's browser for full interactive search).
     variable browseUrls
     array set browseUrls {
-        endgames,lichess    "https://lichess.org/study/topic/Endgame/popular"
-        openings,lichess    "https://lichess.org/study/topic/Opening/popular"
-        middlegames,lichess "https://lichess.org/study/topic/Middlegame/popular"
-        endgames,listudy    "https://listudy.org/en/endgames"
-        openings,listudy    "https://listudy.org/en/studies/search"
-        middlegames,listudy "https://listudy.org/en/studies/search"
+        endgames,lichess         "https://lichess.org/study/topic/Endgame/popular"
+        openings,lichess         "https://lichess.org/study/topic/Opening/popular"
+        middlegames,lichess      "https://lichess.org/study/topic/Middlegame/popular"
+        game_collections,lichess "https://lichess.org/study/topic/Game%20Collection/popular"
+        tournaments,lichess      "https://lichess.org/study/topic/Tournament/popular"
+        endgames,listudy         "https://listudy.org/en/endgames"
+        openings,listudy         "https://listudy.org/en/studies/search"
+        middlegames,listudy      "https://listudy.org/en/studies/search"
+        game_collections,listudy "https://listudy.org/en/studies/search"
+        tournaments,listudy      "https://listudy.org/en/studies/search"
     }
 }
 
@@ -44,104 +50,196 @@ proc ::studydl::catalog {{category ""}} {
     set all [list \
         [dict create \
             id "lich_vMmllPNw" category endgames source lichess ref "vMmllPNw" \
-            title "Endgames" author "Lichess Community" \
+            title "Endgames" author "Lichess Community" releaseDate "2018-12-03" \
             description "Core endgame course covering rook-and-pawn endings, opposition, Lucena, Philidor, and essential theoretical positions."] \
         [dict create \
             id "lich_dWUwAWzA" category endgames source lichess ref "dWUwAWzA" \
-            title "Practice: Endgame Practice With Computer" author "Lichess Community" \
+            title "Practice: Endgame Practice With Computer" author "Lichess Community" releaseDate "2020-04-10" \
             description "Practical endgame positions designed for conversion and defensive drill against an engine."] \
         [dict create \
             id "lich_wukLYIXj" category endgames source lichess ref "wukLYIXj" \
-            title "Beginner Endgames You Must Know!" author "noseknowsall" \
+            title "Beginner Endgames You Must Know!" author "noseknowsall" releaseDate "2021-05-24" \
             description "21 annotated chapters covering essential beginner endgames: basic checkmates, opposition, key squares, rule of the square, and pawn races."] \
         [dict create \
             id "lich_UsqmCsgC" category endgames source lichess ref "UsqmCsgC" \
-            title "Intermediate Endgames You Must Know!" author "noseknowsall" \
+            title "Intermediate Endgames You Must Know!" author "noseknowsall" releaseDate "2021-05-28" \
             description "25 annotated chapters on intermediate theoretical endings: Lucena, Philidor, triangulation, bishop vs. knight, and queen vs. pawn."] \
         [dict create \
             id "lich_UO2zqigQ" category endgames source lichess ref "UO2zqigQ" \
-            title "Advanced Endgames You Must Know!" author "noseknowsall" \
+            title "Advanced Endgames You Must Know!" author "noseknowsall" releaseDate "2021-08-01" \
             description "27 master-level endgame chapters covering Vancura defense, fortresses, opposite-colored bishops, and complex rook endings."] \
         [dict create \
             id "lich_bnboDhFM" category endgames source lichess ref "bnboDhFM" \
-            title "Rook Endgames You Must Know!" author "noseknowsall" \
+            title "Rook Endgames You Must Know!" author "noseknowsall" releaseDate "2021-10-10" \
             description "29 dedicated rook-endgame chapters covering cutting off the king, short/long-side defenses, active rooks, and practical conversion."] \
         [dict create \
             id "lich_xtDSXkyi" category endgames source lichess ref "xtDSXkyi" \
-            title "More Endgames You Must Know!" author "noseknowsall" \
+            title "More Endgames You Must Know!" author "noseknowsall" releaseDate "2021-06-27" \
             description "22 additional annotated endgame studies expanding on practical minor-piece, rook, and pawn endings."] \
         [dict create \
             id "lich_cCLpN3rC" category endgames source lichess ref "cCLpN3rC" \
-            title "Basic Endgames" author "dubear504" \
+            title "Basic Endgames" author "dubear504" releaseDate "2025-06-02" \
             description "57 concise drills and annotated reference chapters for foundational king, pawn, minor-piece, and rook endings."] \
         [dict create \
             id "lich_kSK7Uq54" category endgames source lichess ref "kSK7Uq54" \
-            title "Tactics in Pawn Endgames" author "njswift" \
+            title "Tactics in Pawn Endgames" author "njswift" releaseDate "2023-02-11" \
             description "64 pawn-endgame chapters focusing on breakthroughs, zugzwang, distant passed pawns, corresponding squares, and tactical tricks."] \
         [dict create \
             id "lich_ZkCxh0nB" category openings source lichess ref "ZkCxh0nB" \
-            title "Ruy Lopez (Spanish Opening)" author "LeninPerez" \
+            title "Ruy Lopez (Spanish Opening)" author "LeninPerez" releaseDate "2021-02-26" \
             description "Annotated introduction to the Ruy Lopez covering Exchange traps, Morphy Defense, Closed main lines, and classic model games."] \
         [dict create \
             id "lich_A4EBp7Ds" category openings source lichess ref "A4EBp7Ds" \
-            title "French Defence Repertoire" author "Mr_Pennings" \
+            title "French Defence Repertoire" author "Mr_Pennings" releaseDate "2020-08-12" \
             description "Structured French Defence lines and ideas against the Advance, Exchange, Tarrasch, and Classical systems."] \
         [dict create \
             id "lich_ePMOV5k4" category openings source lichess ref "ePMOV5k4" \
-            title "Vienna Opening Repertoire" author "Lichess Community" \
+            title "Vienna Opening Repertoire" author "Lichess Community" releaseDate "2020-07-30" \
             description "Complete Vienna Game & Gambit repertoire for White with key tactical ideas and sidelines."] \
         [dict create \
             id "lich_r7IsnoO1" category openings source lichess ref "r7IsnoO1" \
-            title "Pirc Defense" author "Lichess Community" \
+            title "Pirc Defense" author "Lichess Community" releaseDate "2020-10-10" \
             description "Hypermodern Pirc Defense counterattacking repertoire against 1.e4."] \
         [dict create \
             id "list_4gr5df" category openings source listudy ref "4gr5df-london-system-repertoire" \
-            title "London System Repertoire" author "Listudy Community" \
+            title "London System Repertoire" author "Listudy Community" releaseDate "2018-05-18" \
             description "Popular Listudy opening repertoire for White featuring solid London System setups and typical plans."] \
         [dict create \
             id "list_4l04wl" category openings source listudy ref "4l04wl-caro-kann-black" \
-            title "Caro-Kann Defense (Black)" author "Listudy Community" \
+            title "Caro-Kann Defense (Black)" author "Listudy Community" releaseDate "2019-03-19" \
             description "Black repertoire against 1.e4 covering Classical, Advance, Exchange, and Fantasy variations."] \
         [dict create \
             id "list_3bwkcd" category openings source listudy ref "3bwkcd-ruy-lopez" \
-            title "Ruy Lopez Repertoire" author "Listudy Community" \
+            title "Ruy Lopez Repertoire" author "Listudy Community" releaseDate "2021-02-26" \
             description "Popular Listudy Spanish Opening study with annotated chapters and Capablanca/Kasparov model games."] \
         [dict create \
             id "list_gxvxy0" category openings source listudy ref "gxvxy0-kings-indian-defense" \
-            title "King's Indian Defense" author "Listudy Community" \
+            title "King's Indian Defense" author "Listudy Community" releaseDate "2020" \
             description "Dynamic King's Indian Defense repertoire against 1.d4 with kingside attacking plans."] \
         [dict create \
             id "list_7ouhva" category openings source listudy ref "7ouhva-the-italian-game" \
-            title "The Italian Game" author "Listudy Community" \
+            title "The Italian Game" author "Listudy Community" releaseDate "2020-12-27" \
             description "Core Giuoco Piano, Two Knights Defense, and Evans Gambit lines for club and tournament players."] \
         [dict create \
             id "list_f863te" category openings source listudy ref "f863te-sicilian-dragon" \
-            title "Sicilian Dragon" author "Listudy Community" \
+            title "Sicilian Dragon" author "Listudy Community" releaseDate "2020-02-13" \
             description "Sharp Sicilian Dragon repertoire covering the Yugoslav Attack and Classical setups."] \
         [dict create \
             id "list_lqioku" category middlegames source listudy ref "lqioku-queens-gambit-structures" \
-            title "Queen's Gambit Pawn Structures" author "Listudy Community" \
+            title "Queen's Gambit Pawn Structures" author "Listudy Community" releaseDate "2017-12-12" \
             description "Strategic middlegame guide to Queen's Gambit structures: Carlsbad minority attack, IQP, and hanging pawns."] \
         [dict create \
             id "list_vqaup7" category middlegames source listudy ref "vqaup7-opening-traps" \
-            title "Opening & Early Middlegame Traps" author "Listudy Community" \
+            title "Opening & Early Middlegame Traps" author "Listudy Community" releaseDate "2016-07-21" \
             description "High-frequency tactical traps and punishments transitioning from the opening into the middlegame."] \
         [dict create \
-            id "lich_iCORwmvf" category middlegames source lichess ref "iCORwmvf" \
-            title "FIDE World Chess Championship 2026 | Annotations" author "lichess" \
-            description "Official Lichess annotated World Championship games showcasing deep grandmaster middlegame strategy and calculation."] \
+            id "lich_Wn7aMkPy" category middlegames source lichess ref "Wn7aMkPy" \
+            title "Logical Chess: Move by Move (Chernev)" author "jomega" releaseDate "2020-04-15" \
+            description "Annotated move-by-move instructional games teaching classical middlegame strategy, piece activity, and kingside attacks."] \
         [dict create \
-            id "lich_LF4x850G" category middlegames source lichess ref "LF4x850G" \
-            title "World Championship 2024: Annotated Games" author "lichess" \
-            description "Full annotated games from the 2024 World Chess Championship with commentary on critical middlegame turning points."] \
+            id "lich_3EUMrN8q" category middlegames source lichess ref "3EUMrN8q" \
+            title "Calculation: Stock Forcing Moves" author "njswift" releaseDate "2021-11-04" \
+            description "Middlegame calculation exercises focused on checks, captures, and forcing tactical sequences."] \
         [dict create \
-            id "lich_Y1yXP80U" category middlegames source lichess ref "Y1yXP80U" \
-            title "FIDE Candidates 2026 | Annotations" author "lichess" \
-            description "Annotated grandmaster battles from the 2026 FIDE Candidates tournament."] \
+            id "lich_QBD3NlHM" category middlegames source lichess ref "QBD3NlHM" \
+            title "Calculation: Stock Mating Attacks" author "njswift" releaseDate "2021-11-05" \
+            description "Direct middlegame mating attacks, king-hunt motifs, and sacrificial patterns."] \
         [dict create \
-            id "lich_Zwqt6BdF" category middlegames source lichess ref "Zwqt6BdF" \
-            title "46th FIDE Chess Olympiad 2026 | Puzzle Pack" author "lichess" \
-            description "Curated tactical and middlegame puzzle pack drawn from the 46th FIDE Chess Olympiad."]]
+            id "lich_OcWyptbH" category middlegames source lichess ref "OcWyptbH" \
+            title "Exchange Sacrifices" author "njswift" releaseDate "2021-10-20" \
+            description "Positional and dynamic middlegame exchange sacrifices from master practice."] \
+        [dict create \
+            id "lich_FnXCOa3E" category middlegames source lichess ref "FnXCOa3E" \
+            title "Magnet Combinations" author "njswift" releaseDate "2021-03-16" \
+            description "Tactical attraction and decoy combinations that pull the enemy king or pieces onto fatal squares."] \
+        [dict create \
+            id "lich_EZYSOH4X" category middlegames source lichess ref "EZYSOH4X" \
+            title "Anand's Knights" author "njswift" releaseDate "2021-10-19" \
+            description "Middlegame knight outposts, maneuvers, and tactical leaps from Viswanathan Anand's games."] \
+        [dict create \
+            id "lich_miI3fn8S" category game_collections source lichess ref "miI3fn8S" \
+            title "Bobby Fischer: My 60 Memorable Games" author "noseknowsall" releaseDate "2021-06-17" \
+            description "Complete annotated collection of Bobby Fischer's landmark 60 Memorable Games."] \
+        [dict create \
+            id "lich_r072zv4F" category game_collections source lichess ref "r072zv4F" \
+            title "Mikhail Tal's Brilliant Games (Annotated)" author "bosburp" releaseDate "2024-05-20" \
+            description "Annotated attacking masterpieces and dazzling tactical sacrifices by the 8th World Champion Mikhail Tal."] \
+        [dict create \
+            id "lich_VQEFoO70" category game_collections source lichess ref "VQEFoO70" \
+            title "Paul Morphy's Best Games (Annotated)" author "wannaberomantic" releaseDate "2021-05-07" \
+            description "Classic annotated Paul Morphy games demonstrating rapid development, open lines, and initiative."] \
+        [dict create \
+            id "lich_QbbshyfO" category game_collections source lichess ref "QbbshyfO" \
+            title "64 Best Games of José Raúl Capablanca" author "haurtlags64" releaseDate "2021-04-06" \
+            description "64 annotated games showcasing Capablanca's crystal-clear positional judgment and endgame technique."] \
+        [dict create \
+            id "lich_HUaYfhh5" category game_collections source lichess ref "HUaYfhh5" \
+            title "Garry Kasparov: Kasparov on Kasparov (Games 1-60)" author "njswift" releaseDate "2022-07-23" \
+            description "Curated game collection spanning Garry Kasparov's rise and dynamic world championship battles."] \
+        [dict create \
+            id "lich_oZOHOcQ3" category game_collections source lichess ref "oZOHOcQ3" \
+            title "Magnus Carlsen: Best Games & Highlights" author "incognito18" releaseDate "2021-12-14" \
+            description "Selected signature victories and endgame squeezes by Magnus Carlsen."] \
+        [dict create \
+            id "lich_MxX6IgVD" category game_collections source lichess ref "MxX6IgVD" \
+            title "Anatoly Karpov: Master Games (Caro-Kann)" author "njswift" releaseDate "2021-11-11" \
+            description "Anatoly Karpov's prophylactic masterpieces and positional squeezes from his Caro-Kann repertoire."] \
+        [dict create \
+            id "lich_3xc85vdV" category game_collections source lichess ref "3xc85vdV" \
+            title "Alexander Alekhine: Alekhine Defense Games" author "njswift" releaseDate "2021-03-22" \
+            description "Original attacking games by 4th World Champion Alexander Alekhine in his signature defense."] \
+        [dict create \
+            id "lich_YEYKDn7Q" category game_collections source lichess ref "YEYKDn7Q" \
+            title "Vladimir Kramnik: Selected Games" author "njswift" releaseDate "2021-11-15" \
+            description "Strategic and endgame-focused game collection from 14th World Champion Vladimir Kramnik."] \
+        [dict create \
+            id "lich_5ftUqVrg" category game_collections source lichess ref "5ftUqVrg" \
+            title "Alireza Firouzja: Selected Games" author "njswift" releaseDate "2021-11-16" \
+            description "Modern tactical and creative grandmaster battles by Alireza Firouzja."] \
+        [dict create \
+            id "lich_iCORwmvf" category tournaments source lichess ref "iCORwmvf" \
+            title "FIDE World Chess Championship 2026 | Annotations" author "lichess" releaseDate "2026-11-24" \
+            description "Official Lichess annotated games from the 2026 FIDE World Chess Championship match."] \
+        [dict create \
+            id "lich_Zwqt6BdF" category tournaments source lichess ref "Zwqt6BdF" \
+            title "46th FIDE Chess Olympiad 2026 | Puzzle Pack" author "lichess" releaseDate "2026-10-05" \
+            description "Curated tactical moments and critical positions from the 46th FIDE Chess Olympiad."] \
+        [dict create \
+            id "lich_Y1yXP80U" category tournaments source lichess ref "Y1yXP80U" \
+            title "FIDE Candidates 2026 | Annotations" author "lichess" releaseDate "2026-03-30" \
+            description "Official Lichess annotated grandmaster games from the 2026 FIDE Candidates Tournament."] \
+        [dict create \
+            id "lich_y4CM41x8" category tournaments source lichess ref "y4CM41x8" \
+            title "Tata Steel Chess 2026 | Annotations" author "lichess" releaseDate "2026-01-22" \
+            description "Annotated games from Wijk aan Zee's prestigious Tata Steel Chess 2026 super-tournament."] \
+        [dict create \
+            id "lich_9c2VHkcn" category tournaments source lichess ref "9c2VHkcn" \
+            title "FIDE World Cup 2025 | Annotations" author "lichess" releaseDate "2025-11-25" \
+            description "Annotated knockout encounters from the 2025 FIDE World Cup."] \
+        [dict create \
+            id "lich_4kgBurog" category tournaments source lichess ref "4kgBurog" \
+            title "FIDE Grand Swiss 2025 | Annotations" author "lichess" releaseDate "2025-09-04" \
+            description "Official Lichess annotated key games from the 2025 FIDE Grand Swiss."] \
+        [dict create \
+            id "lich_LF4x850G" category tournaments source lichess ref "LF4x850G" \
+            title "World Championship 2024: Annotated Games" author "lichess" releaseDate "2024-11-25" \
+            description "Full annotated games from the 2024 World Chess Championship (Ding Liren vs. Gukesh D)."] \
+        [dict create \
+            id "lich_Mj0wdEVK" category tournaments source lichess ref "Mj0wdEVK" \
+            title "Candidates & Women's Candidates 2024 | Annotations" author "lichess" releaseDate "2024-04-05" \
+            description "Annotated games from the 2024 FIDE Candidates and Women's Candidates Tournaments in Toronto."] \
+        [dict create \
+            id "lich_eN0uvvNe" category tournaments source lichess ref "eN0uvvNe" \
+            title "1961 World Championship: Botvinnik - Tal II" author "lichess" releaseDate "2021-11-29" \
+            description "Historic 1961 World Chess Championship rematch between Mikhail Botvinnik and Mikhail Tal."] \
+        [dict create \
+            id "lich_G5ogxOsz" category tournaments source lichess ref "G5ogxOsz" \
+            title "1927 World Championship: Capablanca - Alekhine" author "lichess" releaseDate "2021-11-29" \
+            description "Complete historic 1927 Buenos Aires World Championship match between Capablanca and Alekhine."] \
+        [dict create \
+            id "lich_beM3pwZa" category tournaments source lichess ref "beM3pwZa" \
+            title "1886 World Championship: Steinitz - Zukertort" author "lichess" releaseDate "2021-11-29" \
+            description "The first official World Chess Championship match (Wilhelm Steinitz vs. Johannes Zukertort, 1886)."]]
 
     if {$category eq ""} { return $all }
     set filtered {}
@@ -470,4 +568,28 @@ proc ::studydl::installStudy {source ref title {progressCmd ""}} {
     } finally {
         catch {file delete -force $work}
     }
+}
+
+# Import a user-selected local PGN file into a new or open Scid .si5 database.
+# Returns {ok ""} | {cancel ""} | {error message}.
+proc ::studydl::importLocalPgn {pgnPath {progressCmd ""}} {
+    if {$pgnPath eq "" || ![file exists $pgnPath] || [file isdirectory $pgnPath]} {
+        return [list error "Selected PGN file does not exist: $pgnPath"]
+    }
+    set title [file rootname [file tail $pgnPath]]
+    set defaultName [::studydl::sanitizeFilename $title]
+    set dlgTitle "Import Local PGN: $title"
+    lassign [::dbdownload::chooseTarget $dlgTitle $defaultName] target newFile
+    if {$target eq ""} { return {cancel ""} }
+    set targetIdentity [::dbdownload::targetIdentity $target]
+    if {$progressCmd ne ""} {
+        catch { {*}$progressCmd "Importing $title into Scid database..." -1 }
+    }
+    set impRes [::dbdownload::importPgn $target $newFile [list $pgnPath] $dlgTitle $targetIdentity]
+    if {$impRes eq "cancel"} { return {cancel ""} }
+    if {$impRes ne "ok"} { return [list error "PGN import did not complete cleanly."] }
+    if {$progressCmd ne ""} {
+        catch { {*}$progressCmd "Imported $title" 1.0 }
+    }
+    return {ok ""}
 }

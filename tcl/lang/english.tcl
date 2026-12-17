@@ -963,6 +963,12 @@ translate E DbDlLumbraThenChoose {When the download has finished, you will choos
 translate E DbDlLumbraWaiting {Click OK when the download has finished, then choose the downloaded file.}
 translate E DbDlLumbraFiles {Lumbra's Gigabase files}
 translate E DbDlChooseFile {Choose the downloaded Lumbra's Gigabase file}
+translate E DbImportTwicLatest {Import TWIC (Latest)}
+translate E DbImportTwicCurrentYear {Import TWIC (Current Year)}
+translate E DbImportTwicAll {Import TWIC (All Issues)}
+translate E DbDlTwicChecking {Checking latest TWIC issue...}
+translate E DbDlTwicProgress {Downloading TWIC #%d (%d of %d)...}
+translate E DbDlTwicUnpacking {Unpacking and merging TWIC #%d (%d of %d)...}
 
 # Import games (skip duplicates):
 translate E ImportInto {Import into:}
@@ -2738,10 +2744,15 @@ translate E DmTabOtherLucas {Other (Lucas Chess)}
 translate E DmTabEndgames {Endgames}
 translate E DmTabOpenings {Openings}
 translate E DmTabMiddlegames {Middlegames}
+translate E DmTabGameCollections {Game Collections}
+translate E DmTabTournaments {Tournament Games}
 translate E DmDetails {Details}
 translate E DmOpenWebsite {Open Website}
 translate E DmFilter {Filter}
+translate E DmShowAvailOnly {Show available only}
+translate E DmLoadLocalEngine {Load Local Engine...}
 translate E DmOpenLocalDb {Open Local File...}
+translate E DmOpenLocalPgn {Open Local PGN...}
 translate E DmCloudHint {Add a cloud evaluation service to your Engine List to analyze positions directly inside the Engine Window (F2 / F3).}
 translate E DmCloudEngine {Cloud Engine}
 translate E DmColName {Name}
@@ -2765,6 +2776,7 @@ translate E DmStatusAvailable {Available}
 translate E DmStatusUnavailable {Unavailable}
 translate E DmInstall {Install}
 translate E DmReinstall {Reinstall}
+translate E DmRemove {Remove}
 translate E DmAdd {Add}
 translate E DmReady {Ready.}
 translate E DmCancelling {Stopping...}
@@ -2783,6 +2795,17 @@ You can open it from Tools > Configure Engines or directly via the "Open Engine 
 translate E DmEngineInstalledMsg {Engine "%s" has been installed and added to your Engine List.
 
 Location: %s}
+translate E DmLocalEngineLoadedMsg {Loaded local UCI engine "%s" and added it to your Engine List.
+
+Location: %s}
+translate E DmRemoveConfirm {Remove "%s" from your Engine List?}
+translate E DmRemoveConfirmFiles {Remove "%s" from your Engine List?
+
+Click Yes to also delete the downloaded engine folder on disk:
+%s
+
+Click No to remove only the Engine List preset, or Cancel to keep it.}
+translate E DmRemoved {Removed "%s".}
 translate E DmInstallFailed {Failed to install "%s":
 
 %s}

@@ -165,6 +165,152 @@ if {$sh ne ""} {
     set ::env(PATH) $oldPath
 }
 
+puts "\nTWIC archive parsing, filenames, and multi-issue merge"
+set sampleTwicHtml {
+  <p><a href="https://theweekinchess.com/twic-archive-2">Issues before 1600</a></p>
+  <table>
+  <tr>
+  <td>1675</td>
+  <td>2026-12-14</td>
+  <td><a href="https://theweekinchess.com/html/twic1675.html">HTML</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1675g.zip">PGN</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1675c6.zip">Chessbase</a></td>
+  <td>7978</td>
+  <td>66</td>
+  </tr>
+  <td>1674</td>
+  <td>2026-12-07</td>
+  <td><a href="https://theweekinchess.com/html/twic1674.html">HTML</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1674g.zip">PGN</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1674c6.zip">Chessbase</a></td>
+  <td>8710</td>
+  <td>33</td>
+  </tr>
+  <tr>
+  <td>1626</td>
+  <td>2026-01-05</td>
+  <td><a href="https://theweekinchess.com/html/twic1626.html">HTML</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1626g.zip">PGN</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1626c6.zip">Chessbase</a></td>
+  <td>8412</td>
+  <td>40</td>
+  </tr>
+  <tr>
+  <td>1625</td>
+  <td>2025-12-29</td>
+  <td><a href="https://theweekinchess.com/html/twic1625.html">HTML</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1625g.zip">PGN</a></td>
+  <td><a href="https://theweekinchess.com/zips/twic1625c6.zip">Chessbase</a></td>
+  <td>8400</td>
+  <td>38</td>
+  </tr>
+  </table>
+}
+set parsed [::dbdownload::twicParseArchiveHtml $sampleTwicHtml]
+checkEq "twicParseArchiveHtml extracts latestIssue" [dict get $parsed latestIssue] 1675
+checkEq "twicParseArchiveHtml extracts latestDate" [dict get $parsed latestDate] "2026-12-14"
+checkEq "twicParseArchiveHtml extracts latestGames" [dict get $parsed latestGames] 7978
+checkEq "twicParseArchiveHtml extracts archive2Url" [dict get $parsed archive2Url] "https://theweekinchess.com/twic-archive-2"
+checkEq "twicParseArchiveHtml handles rows missing leading <tr>" [dict size [dict get $parsed entries]] 4
+
+checkEq "twicFormatInt formats thousands" [::dbdownload::twicFormatInt 374380] "374,380"
+checkEq "lumbraParseReleaseDate picks newest ISO date" \
+    [::dbdownload::lumbraParseReleaseDate {<p class="lgb-download__version">Version: 2026-11-01</p><p class="lgb-download__version">Version: 2026-12-01</p>}] \
+    "2026-12-01"
+checkEq "twicDefaultStem latest" [::dbdownload::twicDefaultStem latest 920 1675 2026] "TWIC_1675"
+checkEq "twicDefaultStem all" [::dbdownload::twicDefaultStem all 920 1675 2026] "TWIC_920_1675"
+checkEq "twicDefaultStem current_year" [::dbdownload::twicDefaultStem current_year 920 1675 2026] "TWIC_2026"
+
+::dbdownload::twicApplyParsed_ $parsed 1
+set y2026 [::dbdownload::twicCurrentYearInfo [clock scan "2026-12-17" -format "%Y-%m-%d" -gmt 1]]
+checkEq "current_year resolves year 2026" [dict get $y2026 year] "2026"
+checkEq "current_year resolves first issue 1626" [dict get $y2026 firstIssue] 1626
+checkEq "current_year resolves last issue 1675" [dict get $y2026 lastIssue] 1675
+checkEq "current_year resolves 50 weekly issues" [dict get $y2026 count] 50
+checkEq "current_year sums parsed games" [dict get $y2026 totalGames] 25100
+checkEq "current_year needsArchive2 is 0 when 2025 row present" [dict get $y2026 needsArchive2] 0
+
+# Early January fallback when no issue of the new year exists yet
+set y2027 [::dbdownload::twicCurrentYearInfo [clock scan "2027-01-02" -format "%Y-%m-%d" -gmt 1]]
+checkEq "early Jan falls back to latest published year 2026" [dict get $y2027 year] "2026"
+
+# Catalog reflects live TWIC issue number and all 3 TWIC entries
+set catKeys {}
+set catByKey [dict create]
+foreach item [::dbdownload::catalog] {
+    set k [dict get $item key]
+    lappend catKeys $k
+    dict set catByKey $k $item
+}
+check "catalog has twic_latest, twic_current_year, twic_all" \
+    [expr {"twic_latest" in $catKeys && "twic_current_year" in $catKeys && "twic_all" in $catKeys}]
+checkEq "twic_latest displays live latest issue number" \
+    [dict get [dict get $catByKey twic_latest] name] "The Week in Chess (TWIC) latest (#1675)"
+checkEq "twic_all displays range #920-#1675" \
+    [dict get [dict get $catByKey twic_all] name] "The Week in Chess (TWIC) all (#920-#1675)"
+checkEq "twic_current_year displays current year" \
+    [dict get [dict get $catByKey twic_current_year] name] "The Week in Chess (TWIC) current_year (2026)"
+
+# End-to-end offline merge test for importTwic (stubbing network, chooseTarget, unpack, importPgn)
+set ::twicTestTargetName ""
+set ::twicTestImportedFiles {}
+set ::twicTestMergedContent ""
+rename ::dbdownload::chooseTarget ::dbdownload::chooseTarget_orig
+rename ::dbdownload::downloadTwicZip_ ::dbdownload::downloadTwicZip_orig
+rename ::dbdownload::unpackCommand ::dbdownload::unpackCommand_orig
+rename ::dbdownload::importPgn ::dbdownload::importPgn_orig
+rename ::dbdownload::twicCurrentYearInfo ::dbdownload::twicCurrentYearInfo_orig
+
+proc ::dbdownload::chooseTarget {title defaultName} {
+    set ::twicTestTargetName $defaultName
+    return [list new [file join $::work $defaultName]]
+}
+proc ::dbdownload::twicCurrentYearInfo {{nowSec ""}} {
+    return [dict create year 2026 firstIssue 1674 lastIssue 1675 issues {1674 1675} count 2 totalGames 16688 needsArchive2 0]
+}
+proc ::dbdownload::downloadTwicZip_ {url file label} {
+    set fh [open $file wb]
+    puts -nonewline $fh "FAKEZIP_$label"
+    close $fh
+    return ""
+}
+proc ::dbdownload::unpackCommand {archive dir} {
+    set sh [auto_execok sh]
+    if {$sh eq ""} { return "" }
+    set base [file rootname [file tail $archive]]
+    return [list {*}$sh -c "printf '\[Event \"%s\"\]\n\n1. e4 e5 1-0\n' '$base' > '$dir/${base}.pgn'"]
+}
+proc ::dbdownload::importPgn {target newFile pgnFiles title {expectedIdentity ""}} {
+    set ::twicTestImportedFiles $pgnFiles
+    if {[llength $pgnFiles] == 1 && [file exists [lindex $pgnFiles 0]]} {
+        set fh [open [lindex $pgnFiles 0] r]
+        set ::twicTestMergedContent [read $fh]
+        close $fh
+    }
+    return ok
+}
+
+if {$sh ne ""} {
+    ::dbdownload::importTwic current_year
+    checkEq "importTwic current_year uses TWIC_2026.si5 default filename" $::twicTestTargetName "TWIC_2026.si5"
+    checkEq "importTwic merges all issues into a single PGN for O(N) import" [llength $::twicTestImportedFiles] 1
+    checkEq "merged PGN filename is TWIC_2026.pgn" [file tail [lindex $::twicTestImportedFiles 0]] "TWIC_2026.pgn"
+    check "merged PGN contains both issues separated cleanly" \
+        [expr {[string first {Event "twic1674g"} $::twicTestMergedContent] >= 0 && \
+               [string first {Event "twic1675g"} $::twicTestMergedContent] >= 0}]
+}
+
+rename ::dbdownload::chooseTarget ""
+rename ::dbdownload::chooseTarget_orig ::dbdownload::chooseTarget
+rename ::dbdownload::downloadTwicZip_ ""
+rename ::dbdownload::downloadTwicZip_orig ::dbdownload::downloadTwicZip_
+rename ::dbdownload::unpackCommand ""
+rename ::dbdownload::unpackCommand_orig ::dbdownload::unpackCommand
+rename ::dbdownload::importPgn ""
+rename ::dbdownload::importPgn_orig ::dbdownload::importPgn
+rename ::dbdownload::twicCurrentYearInfo ""
+rename ::dbdownload::twicCurrentYearInfo_orig ::dbdownload::twicCurrentYearInfo
+
 file delete -force $work
 puts ""
 puts "$checks checks, $fails failures"

@@ -45,6 +45,58 @@ namespace eval ::enginedl {
 }
 
 # ########################################################################
+# Release date formatting & chronological sort helpers
+# ########################################################################
+
+# Format an ISO release date ("YYYY-MM-DD" or "YYYY") with its relative age,
+# e.g. "2026-09-05 (3m)", "2021-09-10 (5y3m)", "2026-12-04 (<1m)", "2011 (15y)".
+# Rolling/non-date labels (e.g. "Rolling (Weekly)") are returned unchanged.
+proc ::enginedl::formatReleaseAge {isoDate {nowSec ""}} {
+    set s [string trim $isoDate]
+    if {$s eq ""} { return "" }
+    if {$nowSec eq ""} { set nowSec [clock seconds] }
+    lassign [clock format $nowSec -format {%Y %m %d}] curYs curMs curDs
+    scan $curYs %d curY
+    scan $curMs %d curM
+    scan $curDs %d curD
+
+    if {[regexp {^(\d{4})-(\d{2})-(\d{2})$} $s -> ys ms ds]} {
+        scan $ys %d y
+        scan $ms %d m
+        scan $ds %d d
+        set totalMonths [expr {($curY - $y) * 12 + ($curM - $m)}]
+        if {$curD < $d} { incr totalMonths -1 }
+        if {$totalMonths <= 0} {
+            set age "<1m"
+        } elseif {$totalMonths < 12} {
+            set age "${totalMonths}m"
+        } else {
+            set yrs [expr {$totalMonths / 12}]
+            set rem [expr {$totalMonths % 12}]
+            set age [expr {$rem == 0 ? "${yrs}y" : "${yrs}y${rem}m"}]
+        }
+        return "$s ($age)"
+    }
+    if {[regexp {^(\d{4})$} $s -> ys]} {
+        scan $ys %d y
+        set yrs [expr {$curY - $y}]
+        set age [expr {$yrs <= 0 ? "<1y" : "${yrs}y"}]
+        return "$s ($age)"
+    }
+    return $s
+}
+
+# Chronological sort key for release dates (YYYY-MM-DD / YYYY / Rolling).
+proc ::enginedl::releaseDateSortKey {isoDate} {
+    set s [string trim $isoDate]
+    if {$s eq ""} { return "0000-00-00" }
+    if {[regexp {^\d{4}-\d{2}-\d{2}$} $s]} { return $s }
+    if {[regexp {^\d{4}$} $s]} { return "${s}-00-00" }
+    if {[string match -nocase "rolling*" $s]} { return "9999-99-99" }
+    return "0000-00-00"
+}
+
+# ########################################################################
 # Platform helpers & asset selection (pure / testable)
 # ########################################################################
 
@@ -642,11 +694,111 @@ proc ::enginedl::findCloudItem {key} {
     return {}
 }
 
+# Verified metadata (owner, releaseDate, version, website) for non-duplicate
+# Lucas Chess R6 engines (derived from lucaschessR6 OSEngines.py & upstream releases).
+variable ::enginedl::lucasMeta
+array set ::enginedl::lucasMeta {
+    alaric       {"Peter Fendrich"                           "2007-08-29" "707"        "https://alaric.fendrich.se/index.html"}
+    amoeba       {"Richard Delorme"                          "2017-09-22" "2.6"        "https://github.com/abulmo/amoeba"}
+    amyan        {"Antonio Dieguez R."                       "2010-05-03" "1.72"       "https://www.pincha.cl/amyan/amyane.html"}
+    andscacs     {"Daniel José Queraltó"                     "2019-01-13" "0.95"       "https://www.andscacs.com/"}
+    arasan       {"Jon Dart"                                 "2020-11-29" "22.2"       "https://www.arasanchess.org/"}
+    arminius     {"Volker Annus"                             "2017-01-01" "2017-01-01" "https://github.com/lukasmonk/lucaschessR6"}
+    asymptote    {"Maximilian Lupke"                         "2020-05-02" "0.8"        "https://github.com/malu/asymptote"}
+    beef         {"Jonathan Tseng"                           "2020-09-25" "0.36"       "https://github.com/jtseng20/Beef"}
+    bikjump      {"Aart J.C. Bik"                            "2008-05-11" "2.01"       "https://www.aartbik.com/strategy.php"}
+    cassandre    {"Jean-François Romang & Contributors"      "2009"       "0.24"       "https://sourceforge.net/projects/cassandre/"}
+    cdrill-1800  {"Ferdinand Mosca"                          "2019"       "1800"       "https://sites.google.com/view/cdrill"}
+    cdrill-2000  {"Ferdinand Mosca"                          "2019"       "2000"       "https://sites.google.com/view/cdrill"}
+    ceechess     {"Tom Reinitz"                              "2020-02-24" "1.3.2"      "https://github.com/bctboi23/CeeChess"}
+    cheng        {"Martin Sedlák"                            "2020-10-16" "4.40"       "https://www.vlasak.biz/cheng"}
+    chessika     {"Laurent Chea"                             "2020"       "2.21"       "https://gitlab.com/MrPingouin/chessika"}
+    chispa       {"Federico Corigliano"                      "2005"       "4.0.3"      "https://chispachess.blogspot.com/"}
+    cinnamon     {"Giuseppe Cannella"                        "2014-08-12" "1.2b"       "https://cinnamonchess.altervista.org/"}
+    clarabit     {"Salvador Pallares Bejarano"               "2007-12-07" "1.00"       "https://sites.google.com/site/sapabe/"}
+    counter      {"Vadim Chizhov"                            "2021"       "3.7"        "https://github.com/ChizhovVadim/CounterGo"}
+    critter      {"Richard Vida"                             "2012-05-06" "1.6a"       "https://www.vlasak.biz/critter"}
+    ct800        {"Rasmus Althoff"                           "2024-03-18" "1.46"       "https://www.ct800.net/"}
+    cyrano       {"Harald Johnsen"                           "2008-04-12" "0.6b17"     "https://sites.estvideo.net/tipunch/cyrano/"}
+    daydreamer   {"Aaron Becker"                             "2010-04-28" "1.75"       "https://github.com/AaronBecker/daydreamer"}
+    delfi        {"Fabio Cavicchio"                          "2008-07-14" "5.4"        "https://www.msbsoftware.it/delfi/"}
+    delocto      {"Moritz Terink"                            "2021"       "0.61n"      "https://github.com/moterink/Delocto"}
+    demolito     {"Lucas Braesch"                            "2021-10-07" "2021"       "https://github.com/lucasart/Demolito"}
+    discocheck   {"Lucas Braesch"                            "2014"       "5.2.1"      "https://github.com/lucasart/"}
+    dragon       {"Komodo Chess (Dailey, Kaufman, Lefler)"   "2020-11-11" "1.0"        "https://komodochess.com/"}
+    dragontooth  {"Dylan Hunn"                               "2017-05-24" "0.2"        "https://github.com/dylhunn/dragontooth"}
+    drofa        {"Rhys Rustad-Elliott & Alexander Litov"    "2022-01-23" "3.3.0"      "https://github.com/justNo4b/Drofa"}
+    eguzki       {"Lucas Monge"                              "2020"       "1.0"        "https://github.com/lukasmonk/lucaschessR6"}
+    eguzkilore   {"Lucas Monge"                              "2020"       "1.0"        "https://github.com/lukasmonk/lucaschessR6"}
+    ethereal     {"Andrew Grant, Alayan & Laldon"            "2020-10-09" "12.75"      "https://github.com/AndyGrant/Ethereal"}
+    fractal      {"Visan Alexandru"                          "2020-06-19" "1.0"        "https://github.com/visanalexandru/FracTal-ChessEngine"}
+    fruit        {"Fabien Letouzey"                          "2005-06-17" "2.1"        "https://www.fruitchess.com/"}
+    gambitfruit  {"Ryan Benitez, Thomas Gaksch, F. Letouzey" "2006"       "1.0"        "https://github.com/lazydroid/gambit-fruit"}
+    garbochess   {"Gary Linscott"                            "2009"       "2.20"       "https://forwardcoding.com/projects/chess/chess.html"}
+    gaviota      {"Miguel Ballicora"                         "2011-06-29" "0.84"       "https://sites.google.com/site/gaviotachessengine/Home"}
+    glaurung     {"Tord Romstad"                             "2008-12-21" "2.2"        "https://www.glaurungchess.com/"}
+    godel        {"Juan Manuel Vazquez"                      "2020-08-29" "7.0"        "https://sites.google.com/site/godelchessengine"}
+    goldfish     {"Bendik Samseth"                           "2019-04-09" "1.13.0"     "https://github.com/bsamseth/Goldfish"}
+    greko        {"Vladimir Medvedev"                        "2020-03-01" "2020.03"    "https://greko.su/index_en.html"}
+    greko98      {"Vladimir Medvedev"                        "2012-08-19" "9.8"        "https://sourceforge.net/projects/greko"}
+    gull         {"Vadim Demichev"                           "2014-01-12" "3"          "https://sourceforge.net/projects/gullchess/"}
+    gunborg      {"Torbjorn Nilsson"                         "2015-07-15" "1.35"       "https://github.com/torgnil/gunborg"}
+    hactar       {"Jost Triller"                             "2018-01-13" "0.9.0"      "https://github.com/tsoj/hactar"}
+    hamsters     {"Alessandro Scotti"                        "2007-09-21" "0.5"        "https://walkofmind.com/programming/chess/hamsters.htm"}
+    hannibal     {"Samuel N. Hamilton & Edsel G. Apostol"    "2013-08-01" "1.4b"       "https://sites.google.com/site/edapostol/hannibal"}
+    houdini      {"Robert Houdart"                           "2011-01-15" "1.5a"       "https://www.cruxis.com/chess/houdini.htm"}
+    igel         {"Volodymyr Shcherbyna"                     "2021-04-04" "3.0.0"      "https://github.com/vshcherbyna/igel"}
+    irina        {"Lucas Monge"                              "2017"       "0.23"       "https://github.com/lukasmonk/irina"}
+    jabba        {"Richard Allbert"                          "2010-06-26" "1.0"        "https://jabbachess.blogspot.com/"}
+    k2           {"Sergey Meus"                              "2021-01-01" "0.99"       "https://github.com/serg-meus/k2"}
+    komodo       {"Komodo Chess (Dailey, Kaufman, Lefler)"   "2020-11-11" "1.0"        "https://komodochess.com/"}
+    laser        {"Jeffrey An & Michael An"                  "2019-02-07" "1.7"        "https://github.com/jeffreyan11/laser-chess-engine"}
+    lime         {"Richard Allbert"                          "2008"       "v66"        "https://github.com/lukasmonk/lucaschessR6"}
+    marvin       {"Martin Danielsson"                        "2021-01-12" "5.0.0"      "https://github.com/bmdanielsson/marvin-chess"}
+    monarch      {"Steve Maughan"                            "2006-05-09" "1.7"        "https://www.monarchchess.com/"}
+    monochrome   {"Dan Ravensloft & Contributors"            "2019-03-13" "1.0"        "https://github.com/cpirc/Monochrome"}
+    monolith     {"Jonas Mayr"                               "2020-05-03" "2.01"       "https://github.com/cimarronOST/Monolith"}
+    octochess    {"Tim Kosse"                                "2013-07-07" "r5190"      "https://octochess.org/"}
+    paladin      {"Ankan Banerjee"                           "2016-07-11" "0.1"        "https://github.com/ankan-ban/chess_cpu"}
+    patricia     {"Adam Kulju"                               "2024-12-03" "4 v2"       "https://github.com/Adam-Kulju/Patricia"}
+    pawny        {"Mincho Georgiev"                          "2014-09-10" "1.2"        "https://pawny.netii.net/"}
+    pigeon       {"Stuart Riffle"                            "2016-10-25" "1.5.1"      "https://github.com/StuartRiffle/pigeon"}
+    pulse        {"Phokham Nonava"                           "2015-07-06" "1.6.1"      "https://github.com/fluxroot/pulse"}
+    quokka       {"Matt Palmer"                              "2015"       "2.1"        "https://github.com/mattbruv/Quokka"}
+    rhetoric     {"Alberto Sanjuan"                          "2015-05-12" "1.4.3"      "https://www.chessrhetoric.com/"}
+    roce         {"Roman Hartmann"                           "2009-09-09" "0.0390"     "https://www.rocechess.ch/rocee.html"}
+    rocinante    {"Antonio Torrecillas"                      "2010-08-22" "2.0"        "https://sites.google.com/site/barajandotrebejos/"}
+    rodentii     {"Pawel Koziol"                             "2016-03-11" "0.9.64"     "https://www.pkoziol.cal24.pl/rodent/rodent.htm"}
+    rybka        {"Vasik Rajlich"                            "2007-06-29" "2.3.2a"     "https://rybkachess.com/"}
+    shallow-blue {"Rhys Rustad-Elliott"                      "2019-01-16" "2.0.0"      "https://github.com/GunshipPenguin/shallow-blue"}
+    simplex      {"Antonio Torrecillas"                      "2012-01-17" "0.9.8"      "https://sites.google.com/site/barajandotrebejos"}
+    sissa        {"Christophe J. Mandin"                     "2013"       "2.0"        "https://devzero.fr/~mnc/SISSA/fr/index_fr.html"}
+    spacedog     {"Eric Silverman"                           "2019-03-24" "0.97.7"     "https://github.com/thorsilver/SpaceDog"}
+    stash        {"Morgan Houppin"                           "2021-02-07" "29.0"       "https://gitlab.com/mhouppin/stash-bot"}
+    supernova    {"Minkai Yang"                              "2021-01-06" "2.3"        "https://github.com/MichaeltheCoder7/Supernova"}
+    tarrasch     {"Bill Forster"                             "2012"       "0.906"      "https://www.triplehappy.com/"}
+    teki         {"Manik Charan"                             "2018-03-29" "2"          "https://github.com/Mk-Chan/Teki"}
+    texel        {"Peter Österlund"                          "2023-06-10" "1.08"       "https://github.com/peterosterlund2/texel"}
+    toga         {"W. H. Mowery Jr., T. Gaksch, F. Letouzey" "2010"       "1.9.6nps"   "https://github.com/lukasmonk/lucaschessR6"}
+    tucano       {"Alcides Schulz"                           "2020-11-01" "9.00"       "https://sites.google.com/site/tucanochess"}
+    tunguska     {"Fernando Tenorio"                         "2021"       "1.1"        "https://github.com/fernandotenorio/Tunguska"}
+    ufim         {"Niyas Khasanov"                           "2007-07-05" "8.02"       "https://wbec-ridderkerk.nl/html/details1/Ufim.html"}
+    umko         {"Borko Boskovic"                           "2010-07-15" "0.7"        "https://umko.sourceforge.net/"}
+    velvet       {"Martin Honert"                            "2021-02-19" "1.2.0"      "https://github.com/mhonert/velvet-chess"}
+    weiss        {"Terje Kirstihagen"                        "2020-10-17" "1.2"        "https://github.com/TerjeKir/weiss"}
+    wildcat      {"Igor Korshunov"                           "2008-02-01" "8"          "https://github.com/lukasmonk/lucaschessR6"}
+    wowl         {"Eric Yip"                                 "2018-09-24" "1.3.7"      "https://github.com/eric-ycw/wowl"}
+    wyldchess    {"Manik Charan"                             "2017-07-03" "1.51"       "https://github.com/Mk-Chan/WyldChess"}
+    zappa        {"Anthony Cozzie"                           "2005-09-12" "1.1"        "https://www.acoz.net/zappa/"}
+    zurichess    {"Alexandru Mosoi"                          "2016-10-01" "1.7.4"      "https://bitbucket.org/zurichess/zurichess/"}
+}
+
 # Returns list of dicts describing archive / sparring engines from the
 # Lucas Chess R collection, excluding entries already covered by the curated
 # Local FOSS catalog (Stockfish, Lc0, Maia, Gaia).
 proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
     variable lucasExcludedFolders
+    variable lucasMeta
     if {$platformInfo eq ""} {
         set pInfo [::enginedl::currentPlatform]
     } else {
@@ -679,6 +831,34 @@ proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
         set lowFolder [string tolower $folder]
         if {$lowFolder in $lucasExcludedFolders} { continue }
 
+        # Resolve base key for depth-calibrated variants (e.g. fruit-d4 -> fruit)
+        set baseKey $key
+        regsub -- {-d\d+$} $baseKey "" baseKey
+        set owner "Lucas Chess R6"
+        set relDate ""
+        set ver ""
+        set site "https://github.com/lukasmonk/lucaschessR6"
+        if {[info exists lucasMeta($baseKey)]} {
+            lassign $lucasMeta($baseKey) owner relDate ver site
+        } elseif {[info exists lucasMeta($lowFolder)]} {
+            lassign $lucasMeta($lowFolder) owner relDate ver site
+        }
+        # Adjust Windows-specific version differences where distinct from Linux
+        if {$isWin} {
+            switch -- $baseKey {
+                komodo   { set ver "13.02"; set relDate "2019-09-23" }
+                cheng    { set ver "4.41"; set relDate "2021-01-19" }
+                gaviota  { set ver "1.0"; set relDate "2014-03-09" }
+                fruit    { set ver "2.3.1"; set relDate "2007-06-21" }
+                greko    { set ver "12.9"; set relDate "2016-01-01" }
+                pawny    { set ver "0.3.1"; set relDate "2011" }
+                cinnamon { set ver "1.2c"; set relDate "2014-09-01" }
+            }
+        }
+        if {[regexp {\(depth (\d+)\)} $name -> dNum]} {
+            set ver [expr {$ver ne "" ? "$ver (d$dNum)" : "d$dNum"}]
+        }
+
         set lucasElo ""
         if {$lelo_min ne "" && $lelo_max ne ""} {
             set lucasElo "$lelo_min - $lelo_max"
@@ -688,7 +868,7 @@ proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
         }
 
         if {$avail} {
-            set desc "Archive / sparring UCI engine from the Lucas Chess R6 collection (ELO $elo)."
+            set desc "Archive / sparring UCI engine by $owner from the Lucas Chess R6 collection (ELO $elo)."
             if {$config ne ""} {
                 append desc " Lucas ELO config: $config."
             }
@@ -700,11 +880,15 @@ proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
             key $key \
             installKind lucas_other \
             name $name \
+            version $ver \
+            releaseDate $relDate \
+            owner $owner \
+            source "Lucas Chess R6" \
             elo $elo \
             lucasElo $lucasElo \
             lucasConfig $config \
             available $avail \
-            website "https://github.com/lukasmonk/lucaschessR6" \
+            website $site \
             installDir [file join "lucaschess" $folder] \
             lucasFolder $folder \
             lucasExe $exe \
@@ -897,6 +1081,188 @@ proc ::enginedl::addCloudEngine {key} {
     }
     if {[llength [info commands ::enginelist::sort]]} { catch { ::enginelist::sort } }
     return $name
+}
+
+# Smoke-test a local UCI engine binary ("uci" -> "uciok" -> "quit") with timeout.
+# Returns dict {ok 0|1 name <id name> author <id author> error <msg>}.
+proc ::enginedl::probeUciEngine {exePath {timeoutMs 4000} {workDir ""}} {
+    if {$exePath eq "" || ![file exists $exePath] || [file isdirectory $exePath]} {
+        return [dict create ok 0 name "" author "" error "Executable not found: $exePath"]
+    }
+    set oldPwd [pwd]
+    set changedDir 0
+    if {$workDir ne "" && [file isdirectory $workDir]} {
+        if {![catch {cd $workDir}]} { set changedDir 1 }
+    }
+    set chan ""
+    set openErr ""
+    if {[catch {open [list | $exePath] r+} chan]} {
+        set openErr $chan
+        set chan ""
+    }
+    if {$changedDir} { catch {cd $oldPwd} }
+    if {$chan eq ""} {
+        return [dict create ok 0 name "" author "" error "Failed to launch engine: $openErr"]
+    }
+
+    set ::enginedl::probeState(done) ""
+    set ::enginedl::probeState(name) ""
+    set ::enginedl::probeState(author) ""
+    set ::enginedl::probeState(err) ""
+
+    fconfigure $chan -blocking 0 -buffering line
+    fileevent $chan readable [list ::enginedl::onProbeReadable_ $chan]
+    set tid [after $timeoutMs {
+        if {$::enginedl::probeState(done) eq ""} {
+            set ::enginedl::probeState(err) "Timed out waiting for uciok"
+            set ::enginedl::probeState(done) "timeout"
+        }
+    }]
+    if {[catch {puts $chan "uci"; flush $chan} wErr]} {
+        set ::enginedl::probeState(err) $wErr
+        set ::enginedl::probeState(done) "error"
+    } else {
+        vwait ::enginedl::probeState(done)
+    }
+    after cancel $tid
+    catch {fileevent $chan readable {}}
+    if {$::enginedl::probeState(done) eq "ok"} {
+        catch {puts $chan "quit"; flush $chan}
+    }
+    ::enginedl::killChan_ $chan
+    catch {close $chan}
+
+    set ok [expr {$::enginedl::probeState(done) eq "ok"}]
+    return [dict create \
+        ok $ok \
+        name $::enginedl::probeState(name) \
+        author $::enginedl::probeState(author) \
+        error $::enginedl::probeState(err)]
+}
+
+proc ::enginedl::onProbeReadable_ {chan} {
+    while {[gets $chan line] >= 0} {
+        set t [string trim $line]
+        if {[regexp {^id\s+name\s+(.+)$} $t -> n]} {
+            set ::enginedl::probeState(name) [string trim $n]
+        } elseif {[regexp {^id\s+author\s+(.+)$} $t -> a]} {
+            set ::enginedl::probeState(author) [string trim $a]
+        } elseif {$t eq "uciok"} {
+            set ::enginedl::probeState(done) "ok"
+            return
+        }
+    }
+    if {[eof $chan]} {
+        if {$::enginedl::probeState(done) eq ""} {
+            set ::enginedl::probeState(err) "Engine exited before uciok"
+            set ::enginedl::probeState(done) "eof"
+        }
+    }
+}
+
+# Register an already-downloaded local UCI binary selected via file picker.
+# Probes UCI first to verify the binary runs and read its id name.
+# Returns {ok presetName exePath} | {error message}.
+proc ::enginedl::registerUserLocalEngine {exePath} {
+    set normExe [file normalize $exePath]
+    if {![file exists $normExe] || [file isdirectory $normExe]} {
+        return [list error "Selected file does not exist: $normExe"]
+    }
+    if {![info exists ::windowsOS] || !$::windowsOS} {
+        if {![file executable $normExe]} {
+            catch {file attributes $normExe -permissions 0755}
+        }
+    }
+    set workDir [file dirname $normExe]
+    set probe [::enginedl::probeUciEngine $normExe 4000 $workDir]
+    if {![dict get $probe ok]} {
+        return [list error "UCI check failed for [file tail $normExe]: [dict get $probe error]"]
+    }
+    set engName [dict get $probe name]
+    if {$engName eq ""} {
+        set engName [file rootname [file tail $normExe]]
+    }
+    if {[catch {::enginedl::registerLocalEngine $engName $normExe $workDir 0} preset]} {
+        return [list error $preset]
+    }
+    return [list ok $preset $normExe]
+}
+
+# Return the managed engine directory if $presetName points to a binary inside
+# ::enginedl::enginesRootDir and no other preset shares that directory, or "".
+proc ::enginedl::canDeleteEngineFiles {presetName} {
+    if {![info exists ::engines(list)] || $presetName eq ""} { return "" }
+    set idx [lsearch -exact -index 0 $::engines(list) $presetName]
+    if {$idx < 0} { return "" }
+    set rec [lindex $::engines(list) $idx]
+    if {[lindex $rec 7] == 3} { return "" }
+    set cmd [lindex $rec 1]
+    if {$cmd eq ""} { return "" }
+    set rootDir [file normalize [::enginedl::enginesRootDir]]
+    set normCmd ""
+    catch { set normCmd [file normalize $cmd] }
+    if {$normCmd eq "" || ![::enginedl::pathInDir_ $normCmd $rootDir]} {
+        return ""
+    }
+    set engDir [file dirname $normCmd]
+    # Walk up if binary lives in a subfolder under engines/lucaschess/<folder>/...
+    set lucasRoot [file join $rootDir "lucaschess"]
+    if {[::enginedl::pathInDir_ $normCmd $lucasRoot]} {
+        set rootParts [file split $lucasRoot]
+        set cmdParts [file split $normCmd]
+        if {[llength $cmdParts] > [llength $rootParts] + 1} {
+            set engDir [file join {*}[lrange $cmdParts 0 [llength $rootParts]]]
+        }
+    }
+    if {$engDir eq $rootDir || $engDir eq $lucasRoot} { return "" }
+    # Do not offer disk deletion if another preset still uses this directory.
+    set i 0
+    foreach e $::engines(list) {
+        if {$i != $idx} {
+            set otherCmd ""
+            catch { set otherCmd [file normalize [lindex $e 1]] }
+            if {$otherCmd ne "" && [::enginedl::pathInDir_ $otherCmd $engDir]} {
+                return ""
+            }
+        }
+        incr i
+    }
+    return $engDir
+}
+
+# Remove an engine preset from ::engines(list) and save engines.lis (rolling back
+# on write failure). When $deleteFiles is 1, also deletes the managed engine dir
+# if ::enginedl::canDeleteEngineFiles permits it.
+proc ::enginedl::removeEnginePreset {presetName {deleteFiles 0}} {
+    if {![info exists ::engines(list)] || $presetName eq ""} {
+        error "Engine preset not found: $presetName"
+    }
+    set idx [lsearch -exact -index 0 $::engines(list) $presetName]
+    if {$idx < 0} {
+        error "Engine preset not found: $presetName"
+    }
+    set deleteDir ""
+    if {$deleteFiles} {
+        set deleteDir [::enginedl::canDeleteEngineFiles $presetName]
+    }
+    set prevList $::engines(list)
+    set ::engines(list) [lreplace $::engines(list) $idx $idx]
+    if {[llength [info commands ::enginecfg::write]]} {
+        if {[catch {::enginecfg::write} err]} {
+            set ::engines(list) $prevList
+            error "Could not save engine configuration: $err"
+        }
+    }
+    if {[llength [info commands ::enginecfg::dropRefs]]} {
+        catch { ::enginecfg::dropRefs $presetName }
+    }
+    if {[llength [info commands ::enginelist::sort]]} {
+        catch { ::enginelist::sort }
+    }
+    if {$deleteDir ne "" && [file isdirectory $deleteDir]} {
+        catch { file delete -force $deleteDir }
+    }
+    return $deleteDir
 }
 
 # ########################################################################
@@ -1388,6 +1754,11 @@ proc ::enginedl::installGithubBinary_ {item progressCmd} {
     if {!$isWin} {
         catch {file attributes $finalBin -permissions 0755}
     }
+    ::enginedl::reportProgress_ $progressCmd "Verifying $relLabel (UCI)..." -1
+    set probe [::enginedl::probeUciEngine $finalBin 4000 $destDir]
+    if {![dict get $probe ok]} {
+        return [list error "Downloaded binary failed UCI startup test: [dict get $probe error]"]
+    }
     if {[catch {::enginedl::registerLocalEngine $relLabel $finalBin $destDir [dict get $item elo]} preset]} {
         return [list error $preset]
     }
@@ -1456,6 +1827,11 @@ proc ::enginedl::installStockfish_ {item progressCmd} {
         file copy -force $binSrc $finalBin
         if {!$isWin} {
             catch {file attributes $finalBin -permissions 0755}
+        }
+        ::enginedl::reportProgress_ $progressCmd "Verifying $relName (UCI)..." -1
+        set probe [::enginedl::probeUciEngine $finalBin 4000 $destDir]
+        if {![dict get $probe ok]} {
+            return [list error "Downloaded Stockfish binary failed UCI startup test: [dict get $probe error]"]
         }
         if {[catch {::enginedl::registerLocalEngine $relName $finalBin $destDir [dict get $item elo]} preset]} {
             return [list error $preset]
@@ -1621,6 +1997,11 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
 
     set regName $displayName
     set regWorkDir [file dirname $launchPath]
+    ::enginedl::reportProgress_ $progressCmd "Verifying $displayName (UCI)..." -1
+    set probe [::enginedl::probeUciEngine $launchPath 4000 $regWorkDir]
+    if {![dict get $probe ok]} {
+        return [list error "Downloaded binary failed UCI startup test: [dict get $probe error]"]
+    }
     set matchByName 0
     set limits {}
     if {$installKind eq "lucas_other"} {
