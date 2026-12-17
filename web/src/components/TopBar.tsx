@@ -4,6 +4,10 @@ import {
   isMixedContentWsBlocked,
   normalizeEvoWsUrl,
 } from "../eboard/chessnutEvo";
+import {
+  GUIDE_DELAY_OPTIONS,
+  type AnnotationLedMode,
+} from "../eboard/studyPacing";
 import type {
   PhysicalOrientation,
   UseEboardResult,
@@ -680,6 +684,97 @@ export function TopBar({
                 ? " — opponent moves only; lift & hold king 1s for hint"
                 : ""}
             </span>
+          </label>
+          {eboard.prefs.guideNextMove && (
+            <div className="eboard-subprefs">
+              <label
+                className="eboard-select-row"
+                style={
+                  !eboard.prefs.ledsEnabled
+                    ? { opacity: 0.55, cursor: "not-allowed" }
+                    : undefined
+                }
+              >
+                <span>Move pause</span>
+                <select
+                  className="eboard-select"
+                  aria-label="Pause before guiding next move"
+                  disabled={!eboard.prefs.ledsEnabled}
+                  value={eboard.prefs.guideMoveDelayMs}
+                  onChange={(e) =>
+                    eboard.updatePrefs({
+                      guideMoveDelayMs: Number(e.target.value),
+                    })
+                  }
+                >
+                  {GUIDE_DELAY_OPTIONS.map((ms) => (
+                    <option key={ms} value={ms}>
+                      {ms === 0 ? "Instant" : `${ms / 1000}s`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label
+                className="eboard-select-row"
+                style={
+                  !eboard.prefs.ledsEnabled
+                    ? { opacity: 0.55, cursor: "not-allowed" }
+                    : undefined
+                }
+              >
+                <span>From → To delay</span>
+                <select
+                  className="eboard-select"
+                  aria-label="Delay between lighting origin and destination squares"
+                  disabled={!eboard.prefs.ledsEnabled}
+                  value={eboard.prefs.guideDestDelayMs}
+                  onChange={(e) =>
+                    eboard.updatePrefs({
+                      guideDestDelayMs: Number(e.target.value),
+                    })
+                  }
+                >
+                  {GUIDE_DELAY_OPTIONS.map((ms) => (
+                    <option key={ms} value={ms}>
+                      {ms === 0 ? "Off (both)" : `${ms / 1000}s`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {quizMode && (
+                <p
+                  className="layout-popover-hint"
+                  style={{ margin: "2px 0 0 0" }}
+                >
+                  Pacing delays are skipped for opponent replies in Quiz mode.
+                </p>
+              )}
+            </div>
+          )}
+          <label
+            className="eboard-select-row"
+            style={
+              !eboard.prefs.ledsEnabled
+                ? { opacity: 0.55, cursor: "not-allowed" }
+                : undefined
+            }
+          >
+            <span>Annotation LED alert</span>
+            <select
+              className="eboard-select"
+              aria-label="Board LED alert for comments and annotations"
+              disabled={!eboard.prefs.ledsEnabled}
+              value={eboard.prefs.annotationLedMode}
+              onChange={(e) =>
+                eboard.updatePrefs({
+                  annotationLedMode: e.target.value as AnnotationLedMode,
+                })
+              }
+            >
+              <option value="off">Off</option>
+              <option value="corners">Corners (a1/h1/a8/h8)</option>
+              <option value="destination">Destination square</option>
+            </select>
           </label>
           <label className="eboard-pref-item">
             <input

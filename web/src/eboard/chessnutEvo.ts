@@ -18,9 +18,14 @@ export type RgbColor = readonly [number, number, number];
 // Color-coded RGB palette for Chessnut Evo's per-square LEDs:
 // - Guided move (from -> to): Sky blue source square, emerald green target square
 // - Sync mismatch: Warm amber/orange matching the TopBar warning indicator
+// - Annotation / comment alerts: distinct accent colors per cue family
 export const EVO_LED_GUIDE_FROM: RgbColor = [0, 140, 255];
 export const EVO_LED_GUIDE_TO: RgbColor = [0, 210, 70];
 export const EVO_LED_MISMATCH: RgbColor = [255, 75, 0];
+export const EVO_LED_ANNOTATION_COMMENT: RgbColor = [175, 70, 255];
+export const EVO_LED_ANNOTATION_GOOD: RgbColor = [0, 225, 195];
+export const EVO_LED_ANNOTATION_MIXED: RgbColor = [235, 195, 0];
+export const EVO_LED_ANNOTATION_BAD: RgbColor = [255, 35, 70];
 
 const VALID_PIECES = new Set([
   "P",
@@ -216,6 +221,16 @@ export function buildEvoLedTargetMap(
         squares.length === 2 && i === 0
           ? EVO_LED_GUIDE_FROM
           : EVO_LED_GUIDE_TO;
+    } else if (tone === "guide-from") {
+      color = EVO_LED_GUIDE_FROM;
+    } else if (tone === "annotation-comment") {
+      color = EVO_LED_ANNOTATION_COMMENT;
+    } else if (tone === "annotation-good") {
+      color = EVO_LED_ANNOTATION_GOOD;
+    } else if (tone === "annotation-mixed") {
+      color = EVO_LED_ANNOTATION_MIXED;
+    } else if (tone === "annotation-bad") {
+      color = EVO_LED_ANNOTATION_BAD;
     } else {
       color = EVO_LED_MISMATCH;
     }
