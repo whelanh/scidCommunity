@@ -519,7 +519,7 @@ proc ::menuHelp::select {w} {
                     set subRect [list \
                         [winfo rootx $child] [winfo rooty $child] \
                         [expr {[winfo rootx $child] + [winfo width $child]}] \
-                        [expr {[winfo rooty $child] + [winfo height $child]}]]]
+                        [expr {[winfo rooty $child] + [winfo height $child]}]]
                     lassign [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh \
                                  $bounds] x y
                 } else {

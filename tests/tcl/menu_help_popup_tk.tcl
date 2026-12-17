@@ -284,6 +284,55 @@ checkEq "an entry inside the submenu stays beside the submenu" $xsub \
 .tmenu unpost
 update
 
+puts "\nX11 cascade near the top of the screen: the subRect is numeric and flips below"
+
+# A posted cascade submenu hugging the top edge makes placeAboveSubmenu take
+# its flip-below branch on the rect select builds itself. The old expression
+# left a stray ']' glued on the bottom, so expr threw and the box never showed.
+set ::aboveSubRects {}
+rename ::menuHelp::placeAboveSubmenu ::menuHelp::placeAboveSubmenuReal
+proc ::menuHelp::placeAboveSubmenu {subRect reqw reqh bounds} {
+    lappend ::aboveSubRects $subRect
+    return [::menuHelp::placeAboveSubmenuReal $subRect $reqw $reqh $bounds]
+}
+.tmenu post 200 4
+update
+.tmenu.sub post [expr {[winfo rootx .tmenu] + [winfo width .tmenu]}] 4
+update
+checkEq "top-edge submenu is posted and mapped" \
+    [expr {[winfo ismapped .tmenu.sub]}] 1
+.tmenu activate 4
+set selectCode [catch { ::menuHelp::select .tmenu } selectErr]
+checkEq "select does not throw for a cascade near the top" $selectCode 0
+if {$selectCode} { puts "    select error: $selectErr" }
+checkEq "select passed one submenu rect to placeAboveSubmenu" \
+    [llength $::aboveSubRects] 1
+set builtSubRect [lindex $::aboveSubRects 0]
+checkEq "the submenu rect has four elements" [llength $builtSubRect] 4
+set allInt [expr {[llength $builtSubRect] == 4}]
+foreach elem $builtSubRect {
+    if {![string is integer -strict $elem]} { set allInt 0 }
+}
+check "the submenu rect's four elements are integers" $allInt $builtSubRect
+checkEq "the box is shown for the top-edge cascade" [popupState] "normal"
+lassign [popupXY] tx ty
+set topSubY [winfo rooty .tmenu.sub]
+set topSubBottom [expr {$topSubY + [winfo height .tmenu.sub]}]
+set phTop [winfo reqheight .__menuHelp__]
+check "the submenu is near the top, so the flip-below branch is taken" \
+    [expr {$topSubY - $phTop - $::menuHelp::gap < 0}] "subY=$topSubY ph=$phTop"
+checkEq "the box flipped one gap below the submenu's bottom" $ty \
+    [expr {$topSubBottom + $::menuHelp::gap}]
+check "the box ends up mapped below the child" \
+    [expr {$ty >= $topSubBottom}] "y=$ty subBottom=$topSubBottom"
+check "the flipped box stays on screen" \
+    [expr {$ty >= 0 && $ty + $phTop <= [winfo screenheight .]}] "y=$ty"
+rename ::menuHelp::placeAboveSubmenu ""
+rename ::menuHelp::placeAboveSubmenuReal ::menuHelp::placeAboveSubmenu
+.tmenu.sub unpost
+.tmenu unpost
+update
+
 puts "\ndelayed X11 submenu: placement refreshes when the selected cascade's child maps"
 
 # On Tk 8.6/X11 a cascade is selected before its delayed submenu maps. The box
