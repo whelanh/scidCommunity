@@ -271,6 +271,7 @@ export function useEboard({
     positionKey: string;
     tone: EboardLedTone;
     lastMoveUci: string;
+    preMoveFen: string | null;
   } | null>(null);
   const quizHintRevealedRef = useRef(false);
   // Require the physical board to match the screen at least once per connection
@@ -423,12 +424,17 @@ export function useEboard({
 
     const p = prefsRef.current;
     const pending = pendingAnnotationFlashRef.current;
-    if (pending && pending.positionKey === positionKeyRef.current) {
+    if (
+      pending &&
+      pending.positionKey === positionKeyRef.current &&
+      !quizHintRevealedRef.current
+    ) {
       pendingAnnotationFlashRef.current = null;
       if (p.ledsEnabled && p.annotationLedMode !== "off") {
         const flashSquares = annotationLedSquares(
           p.annotationLedMode,
-          pending.lastMoveUci
+          pending.lastMoveUci,
+          pending.preMoveFen
         );
         if (flashSquares.length > 0) {
           const myAttempt = attemptIdRef.current;
@@ -496,6 +502,7 @@ export function useEboard({
       kingLiftTimerRef.current = null;
     }
     clearLedSequenceTimers();
+    pendingAnnotationFlashRef.current = null;
     quizHintRevealedRef.current = true;
     setQuizHintRevealed(true);
     if (prefsRef.current.soundEnabled) {
@@ -711,7 +718,12 @@ export function useEboard({
           classifyMoveAnnotations(currentNagsRef.current, currentCommentRef.current)
         );
         pendingAnnotationFlashRef.current = tone
-          ? { positionKey, tone, lastMoveUci: lastMoveUciRef.current }
+          ? {
+              positionKey,
+              tone,
+              lastMoveUci: lastMoveUciRef.current,
+              preMoveFen: parentFenRef.current,
+            }
           : null;
       } else {
         pendingAnnotationFlashRef.current = null;

@@ -82,6 +82,27 @@ test("annotationLedSquares resolves off, corners, destination, and null-move fal
   ]);
   assert.deepEqual(annotationLedSquares("destination", "e2e4"), ["e4"]);
   assert.deepEqual(annotationLedSquares("destination", "e1g1"), ["g1"]);
+  // PGN-imported castling encoded as king-to-rook (e1h1 / e1a1 / e8h8 / e8a8)
+  const whiteCastleFen =
+    "r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1";
+  const blackCastleFen =
+    "r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R b KQkq - 0 1";
+  assert.deepEqual(
+    annotationLedSquares("destination", "e1h1", whiteCastleFen),
+    ["g1"]
+  );
+  assert.deepEqual(
+    annotationLedSquares("destination", "e1a1", whiteCastleFen),
+    ["c1"]
+  );
+  assert.deepEqual(
+    annotationLedSquares("destination", "e8h8", blackCastleFen),
+    ["g8"]
+  );
+  assert.deepEqual(
+    annotationLedSquares("destination", "e8a8", blackCastleFen),
+    ["c8"]
+  );
   assert.deepEqual(annotationLedSquares("destination", "e7e8q"), ["e8"]);
   assert.deepEqual(annotationLedSquares("destination", "0000"), [
     ...ANNOTATION_CORNER_SQUARES,
