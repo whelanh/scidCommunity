@@ -685,12 +685,26 @@ proc updateFonts {font_name} {
       font configure font_H3 -family $font -size [expr {$fontsize + 4} ] -weight bold
       font configure font_H4 -family $font -size [expr {$fontsize + 2} ] -weight bold
       font configure font_H5 -family $font -size [expr {$fontsize + 0} ] -weight bold
+      # Tk's file dialog draws its file list in TkIconFont (Linux/X11 only;
+      # Windows and macOS use native dialogs). Without this it stays at the
+      # system size whatever the user chose in Options > Fonts.
+      catch { font configure TkIconFont -family $font -size $fontsize \
+              -weight [font actual $font_name -weight] \
+              -slant [font actual $font_name -slant] }
     }
     {font_Small} {
       set font [font actual $font_name -family]
       set fontsize [font actual $font_name -size]
       font configure font_SmallBold -family $font -size $fontsize -weight bold
       font configure font_SmallItalic -family $font -size $fontsize -slant italic
+      # The tooltip library takes TkTooltipFont from the option database
+      # (tklib_tooltip.tcl), not ::utils::tooltip::font, so follow Small here.
+      # The italic variant keeps its slant.
+      set weight [font actual $font_name -weight]
+      catch { font configure TkTooltipFont -family $font -size $fontsize \
+                -weight $weight -slant [font actual $font_name -slant] }
+      catch { font configure TkTooltipFontItalic -family $font -size $fontsize \
+                -weight $weight }
     }
   }
   calculateTreeviewRowHeight

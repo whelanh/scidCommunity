@@ -1135,6 +1135,15 @@ check "no hover text in the info bar" \
 update
 unset ::menuHelpMessage
 
+# The popup follows the user's Regular font, not Tk's small tooltip font.
+catch {font create font_Small -family [font actual TkDefaultFont -family] -size 17}
+::menuHelp::applyLook
+checkEq "popup label uses font_Small" [.__menuHelp__.f.label cget -font] font_Small
+# With the tooltip library loaded (the real app) its -font must not win.
+source tcl/utils/tklib_tooltip.tcl
+::menuHelp::applyLook
+checkEq "popup keeps font_Small with the tooltip library" [.__menuHelp__.f.label cget -font] font_Small
+
 file delete -force $tmp
 
 puts "\n$checks checks, $fails failures"

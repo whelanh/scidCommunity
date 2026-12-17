@@ -95,8 +95,7 @@ proc ::menuHelp::ensureWindow {} {
     wm positionfrom $win program
     wm withdraw $win
 
-    set font TkTooltipFont
-    if {[catch {font actual $font}]} { set font TkDefaultFont }
+    set font [::menuHelp::defaultFont]
     # Same widget layout as the tooltip window (frame + label) so the
     # *Tooltip option database entries and the theme keep it styled alike.
     frame $win.f -highlightthickness 0 -relief solid -borderwidth 1 \
@@ -108,6 +107,17 @@ proc ::menuHelp::ensureWindow {} {
     grid $win.f.label -sticky w
 }
 
+# The popup follows the user's Small font (Options > Fonts), like the other
+# tooltips; Tk's TkTooltipFont is a fixed small system size that
+# ignores those settings. Falls back when the Scid fonts do not exist (plain
+# harness).
+proc ::menuHelp::defaultFont {} {
+    foreach f {font_Small TkTooltipFont TkDefaultFont} {
+        if {$f in [font names]} { return $f }
+    }
+    return TkDefaultFont
+}
+
 # Follows the tooltip's current colours/font, which the theme sets through
 # ::tooltip::tooltip configure. Without the tooltip library (plain harness)
 # the default tooltip look is kept.
@@ -115,14 +125,12 @@ proc ::menuHelp::applyLook {} {
     variable win
     set bg lightyellow
     set fg black
-    set font TkTooltipFont
-    if {[catch {font actual $font}]} { set font TkDefaultFont }
+    set font [::menuHelp::defaultFont]
     if {![catch {::tooltip::tooltip configure} cfg]} {
         foreach {key val} $cfg {
             switch -- $key {
                 -background { if {$val ne ""} { set bg $val } }
                 -foreground { if {$val ne ""} { set fg $val } }
-                -font       { if {$val ne ""} { set font $val } }
             }
         }
     }
