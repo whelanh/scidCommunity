@@ -1394,7 +1394,6 @@ translate F ChessComTooltip {Ouvrir la partie dans l’échiquier d'analyse Ches
 translate F ChessDBTooltip {Ouvrir la position actuelle dans ChessDB.cn}
 translate F LichessOpenExTooltip {Explorateur d'ouverture Lichess pour la position actuelle}
 translate F LichessMonitorTooltip {Pause/Reprise des mises à jour en direct}
-translate F LucasChessNoMacOS {Les moteurs Lucas Chess ne sont pas disponibles pour macOS}
 
 # Crosstable window menus:
 menuText F CrosstabFile "Fichier" 0

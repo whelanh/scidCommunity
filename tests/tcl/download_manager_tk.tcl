@@ -59,8 +59,9 @@ foreach f {tools/cloud_engine.tcl tools/engine_download.tcl tools/study_download
 set menusTxt [readText [file join $root tcl menus.tcl]]
 check "ToolsDownloadManager is in Tools menu" \
     [regexp {set m \.menu\.tools\n.*-label ToolsDownloadManager .*\nset m \.menu\.options} $menusTxt]
-check "DbImportMillionBase is in Database menu" \
-    [regexp {set m \.menu\.db\n.*-label DbImportMillionBase .*\nset m \.menu\.edit} $menusTxt]
+check "the Database menu opens the Download Manager on its Databases tab" \
+    [regexp {set m \.menu\.db\n.*-label ToolsDownloadManager -command \{::downloadmgr::open databases\}.*\nset m \.menu\.edit} $menusTxt]
+
 
 # -------------------------------------------------------------- live Tk UI --
 puts "\nDownload Manager Tk dialog"
@@ -260,6 +261,35 @@ checkEq "determinate progress value" [$w.progress cget -value] 0.5
 ::downloadmgr::closeDialog
 check "dialog destroyed cleanly" [expr {![winfo exists $w]}]
 file delete -force $::scidUserDir
+
+# ------------------------------------------- Configure Engines buttons --
+# The chooser is lifted out of enginelist.tcl: sourcing the file reads the
+# user's engine list. Its helpers are stubbed to plain Tk widgets.
+puts "\nConfigure Engines buttons"
+set src [readText [file join $root tcl tools enginelist.tcl]]
+set from [string first "proc ::enginelist::choose " $src]
+set chooseText ""
+foreach line [split [string range $src $from end] "\n"] {
+    append chooseText $line "\n"
+    if {[info complete $chooseText]} { break }
+}
+namespace eval ::win {}
+proc ::win::createDialog {w} { toplevel $w }
+proc ::setTitle {w t} { wm title $w $t }
+proc dialogbutton {w args} { ttk::button $w {*}$args }
+proc packbuttons {side args} { pack {*}$args -side $side }
+namespace eval ::enginelist {}
+proc ::enginelist::sort {} {}
+foreach k {Close Delete... EngineDuplicate... EngineEdit... EngineNew... EngineShortcutKeys...} {
+    set ::tr($k) $k
+}
+eval $chooseText
+::enginelist::choose
+update idletasks
+set elButtons [lmap b [winfo children .enginelist.buttons] {winfo name $b}]
+check "Configure Engines has a Download Manager button" [expr {"downloads" in $elButtons}] $elButtons
+check "and no separate Lucas Chess button" [expr {"lucaschess" ni $elButtons}] $elButtons
+destroy .enginelist
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
