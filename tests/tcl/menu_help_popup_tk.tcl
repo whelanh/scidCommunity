@@ -744,6 +744,12 @@ check "isMenubar is false for a posted standalone menu" \
     [expr {![::menuHelp::isMenubar .tmenu]}]
 check "isMenubar is false for a submenu of the harness menu" \
     [expr {![::menuHelp::isMenubar .tmenu.sub]}]
+menubutton .mbwin.btn -text Mode
+menu .mbwin.btn.menu -tearoff 0
+.mbwin.btn.menu add command -label One
+.mbwin.btn configure -menu .mbwin.btn.menu
+check "isMenubar is false for a menubutton's popup menu" \
+    [expr {![::menuHelp::isMenubar .mbwin.btn.menu]}]
 .mbwin configure -menu {}
 check "a menu dropped from its toplevel's -menu is not a menubar" \
     [expr {![::menuHelp::isMenubar .mbwin.mb]}]

@@ -55,12 +55,15 @@ namespace eval ::menuHelp {
 
 # True when m is a toplevel's menubar (the menu set with `$parent configure
 # -menu $m`), not a posted dropdown or submenu. A dropdown's parent is a Menu
-# widget; a menubar's parent is the toplevel. Menu geometry and item indexes of
-# a menubar describe no popup row, so callers use this to avoid asking the
-# native popup lookup (Windows) or reading the menubar's own width (X11) for it.
+# widget; a menubar's parent is the toplevel itself (a menubutton also carries
+# a -menu option, but its parent is the menubutton, so require the toplevel).
+# Menu geometry and item indexes of a menubar describe no popup row, so callers
+# use this to avoid asking the native popup lookup (Windows) or reading the
+# menubar's own width (X11) for it.
 proc ::menuHelp::isMenubar {m} {
     set p [winfo parent $m]
     if {$p eq "" || [winfo class $p] eq "Menu"} { return 0 }
+    if {[winfo toplevel $p] ne $p} { return 0 }
     if {[catch {set mb [$p cget -menu]}]} { return 0 }
     return [expr {$mb ne "" && $mb eq $m}]
 }
