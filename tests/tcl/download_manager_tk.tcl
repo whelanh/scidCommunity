@@ -111,6 +111,10 @@ set openTree  $w.nb.studies.sub.openings.list.tree
 set midTree   $w.nb.studies.sub.middlegames.list.tree
 
 checkEq "Local engines populated with 12 FOSS engines" [llength [$localTree children {}]] 12
+checkEq "Local engines table has ReleaseDate and Owner columns" \
+    [$localTree cget -columns] {Name Version ReleaseDate Owner Elo Size Source Status}
+checkEq "Stockfish row shows ISO release date" [$localTree set eng_local_stockfish ReleaseDate] "2026-09-05"
+checkEq "Stockfish row shows The Stockfish Project owner" [$localTree set eng_local_stockfish Owner] "The Stockfish Project"
 check "No Komodo entries in local engines tree" [expr {![$localTree exists eng_local_dragon] && ![$localTree exists eng_local_komodo13]}]
 check "No separate Lucas Chess popup button in Local bar" [expr {![winfo exists $w.nb.engines.sub.local.bar.lucas]}]
 checkEq "Cloud engines has Lichess Cloud and ChessDB" [llength [$cloudTree children {}]] 2

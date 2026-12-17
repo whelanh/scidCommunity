@@ -35,6 +35,7 @@ namespace eval ::enginedl {
 
     variable activeJob
     array set activeJob {}
+    variable cancelRequested 0
     variable avx2Cache
     array set avx2Cache {}
 
@@ -231,7 +232,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
     set isMac [expr {$os eq "Darwin"}]
     set isLinux [expr {!$isWin && !$isMac}]
     set isArm64 [expr {[string match "*arm64*" $m] || [string match "*aarch64*" $m]}]
-    set isX64 [expr {!$isArm64 && ![string match "*riscv*" $m]}]
+    set isRiscv64 [string match "*riscv64*" $m]
+    set isX64 [expr {[string match "*x86_64*" $m] || [string match "*amd64*" $m] || [string match "*x64*" $m]}]
     if {$avx2Override ne ""} {
         set hasAvx2 [expr {$avx2Override ? 1 : 0}]
     } else {
@@ -240,19 +242,24 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
 
     set items {}
 
-    # 1. Stockfish (all platforms, GPL-3.0)
+    # 1. Stockfish (x86_64, arm64, riscv64, macOS; GPL-3.0)
+    set sfAvail [expr {$isX64 || $isArm64 || $isMac || $isRiscv64}]
     lappend items [dict create \
         key stockfish \
         installKind stockfish_archive \
         name "Stockfish" \
         version "19 (Latest)" \
+        releaseDate "2026-09-05" \
+        owner "The Stockfish Project" \
         elo 3635 \
         size "~78 MB" \
         source "GitHub (GPL-3.0)" \
-        available 1 \
+        available $sfAvail \
         website "https://stockfishchess.org/" \
         installDir "stockfish" \
-        description "The strongest open-source alpha-beta + NNUE chess engine (GPL-3.0). Downloads the latest official universal release for your platform with embedded NNUE network."]
+        description [expr {$sfAvail \
+            ? "The strongest open-source alpha-beta + NNUE chess engine (GPL-3.0). Downloads the latest official universal release for your platform with embedded NNUE network." \
+            : "Official Stockfish prebuilt releases support 64-bit platforms (x86_64, ARM64, RISC-V 64, macOS). Visit stockfishchess.org to build from source for 32-bit hosts."}]]
 
     # 2. Reckless (Linux x86_64, Windows x86_64, macOS; AGPL-3.0)
     set recklessAvail 0
@@ -279,6 +286,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $recklessFallback \
         name "Reckless" \
         version "0.9.0 (Latest)" \
+        releaseDate "2026-03-01" \
+        owner "Arseniy Surkov" \
         elo 3644 \
         size "~62 MB" \
         source "GitHub (AGPL-3.0)" \
@@ -318,6 +327,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $plentyFallback \
         name "PlentyChess" \
         version "8.0.0 (Latest)" \
+        releaseDate "2026-06-27" \
+        owner "Patrick Leonhardt" \
         elo 3642 \
         size "~51 MB" \
         source "GitHub (GPL-3.0)" \
@@ -365,6 +376,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $pawnFallback \
         name "pawnocchio" \
         version "2.0.1 (Latest)" \
+        releaseDate "2026-06-29" \
+        owner "Jonathan Hallström" \
         elo 3641 \
         size "~67 MB" \
         source "GitHub (GPL-3.0)" \
@@ -383,6 +396,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl "https://github.com/gab8192/Obsidian/releases/download/v16.0/Obsidian160-avx2.exe" \
         name "Obsidian" \
         version "16.0 (Latest)" \
+        releaseDate "2025-05-21" \
+        owner "Gabriele Lombardo" \
         elo 3637 \
         size "~31 MB" \
         source "GitHub (GPL-3.0)" \
@@ -422,6 +437,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $gaiaFallback \
         name "Gaia" \
         version "4.5.1 (Latest)" \
+        releaseDate "2026-12-04" \
+        owner "Jean-François Romang & David Rabel" \
         elo 3635 \
         size "~87 MB" \
         source "GitHub (GPL-3.0)" \
@@ -461,6 +478,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $viriFallback \
         name "Viridithas" \
         version "20.0.0 (Latest)" \
+        releaseDate "2026-06-27" \
+        owner "Cosmo Bobak" \
         elo 3630 \
         size "~55 MB" \
         source "GitHub (MIT / GPL-3.0)" \
@@ -481,6 +500,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl "https://github.com/Witek902/Caissa/releases/download/2.0/[expr {$hasAvx2 ? "caissa-2.0-x64-avx2.exe" : "caissa-2.0-x64-sse4-popcnt.exe"}]" \
         name "Caissa" \
         version "2.0 (Latest)" \
+        releaseDate "2026-09-19" \
+        owner "Michał Witanowski" \
         elo 3628 \
         size "~76 MB" \
         source "GitHub (MIT)" \
@@ -501,6 +522,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl "https://github.com/jhonnold/berserk/releases/download/14/[expr {$hasAvx2 ? "berserk-14-avx2.exe" : "berserk-14-x86-64.exe"}]" \
         name "Berserk" \
         version "14 (Latest)" \
+        releaseDate "2026-05-24" \
+        owner "Jay Honnold" \
         elo 3628 \
         size "~25 MB" \
         source "GitHub (GPL-3.0)" \
@@ -530,6 +553,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         ghFallbackUrl $fairyFallback \
         name "Fairy-Stockfish" \
         version "14 (Latest)" \
+        releaseDate "2021-09-10" \
+        owner "Fabian Fichter" \
         elo 3500 \
         size "~2.4 MB" \
         source "GitHub (GPL-3.0)" \
@@ -553,6 +578,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         installKind lucas \
         name "Leela Chess Zero (Lc0)" \
         version [expr {$isWin ? "0.32.1" : "0.32.0"}] \
+        releaseDate [expr {$isWin ? "2025-11-23" : "2025-08-21"}] \
+        owner "The LCZero Authors" \
         elo 3332 \
         size "~55 MB" \
         source [expr {$lc0Avail ? "Lucas Chess R (GPL-3.0)" : "Homebrew / lczero.org"}] \
@@ -574,6 +601,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         installKind lucas \
         name "Maia Chess (Human-Like)" \
         version "1.0 (1100-2200)" \
+        releaseDate "2021-01-14" \
+        owner "CSSLab (Univ. of Toronto)" \
         elo 1500 \
         size "~14 MB" \
         source [expr {$maiaAvail ? "Lucas Chess R / CSSLab (MIT)" : "GitHub (CSSLab/maia-chess)"}] \
@@ -628,7 +657,7 @@ proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
     set isWin   [expr {$platform eq "windows"}]
     set isMac   [expr {$os eq "Darwin"}]
     set isLinux [expr {$platform eq "unix" && !$isMac}]
-    set isX64   [expr {[string match "*x86_64*" $m] || [string match "*amd64*" $m] || [string match "*i?86*" $m]}]
+    set isX64   [expr {[string match "*x86_64*" $m] || [string match "*amd64*" $m] || [string match "*x64*" $m]}]
     set avail   [expr {($isLinux || $isWin) && $isX64}]
 
     set rawList {}
@@ -875,8 +904,15 @@ proc ::enginedl::reportProgress_ {progressCmd text fraction} {
     }
 }
 
+proc ::enginedl::resetCancel {} {
+    variable cancelRequested
+    set cancelRequested 0
+}
+
 proc ::enginedl::cancel {} {
     variable activeJob
+    variable cancelRequested
+    set cancelRequested 1
     if {[info exists activeJob(cancel)] && $activeJob(cancel) ne ""} {
         catch { uplevel #0 $activeJob(cancel) }
     }
@@ -885,6 +921,8 @@ proc ::enginedl::cancel {} {
 
 proc ::enginedl::runAsync_ {cmd {poll ""}} {
     variable activeJob
+    variable cancelRequested
+    if {$cancelRequested} { return {cancel ""} }
     if {[catch {open [list | {*}$cmd 2>@1] r} chan]} {
         return [list error $chan]
     }
@@ -956,7 +994,9 @@ proc ::enginedl::registerHttps_ {} {
 
 proc ::enginedl::fetchTextAsync_ {url headers progressCmd label} {
     variable activeJob
+    variable cancelRequested
     variable userAgent
+    if {$cancelRequested} { return {cancel ""} }
     ::enginedl::reportProgress_ $progressCmd $label -1
     set curl [::enginedl::resolveTool curl]
     if {$curl ne ""} {
@@ -1023,7 +1063,9 @@ proc ::enginedl::fetchTextAsync_ {url headers progressCmd label} {
 
 proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progressCmd ""} {extraCurlArgs {}} {extraHeaders {}}} {
     variable activeJob
+    variable cancelRequested
     variable userAgent
+    if {$cancelRequested} { return {cancel ""} }
     if {[file isdirectory $destFile]} {
         return [list error "Destination path is a directory: $destFile"]
     }
@@ -1084,7 +1126,9 @@ proc ::enginedl::urlHost_ {url} {
 
 proc ::enginedl::httpDownloadAsync_ {url destFile label progressCmd {extraHeaders {}}} {
     variable activeJob
+    variable cancelRequested
     variable userAgent
+    if {$cancelRequested} { return {cancel ""} }
     if {[catch {::enginedl::registerHttps_} err]} {
         return [list error "curl is not available and Tcl TLS could not be loaded: $err"]
     }
@@ -1245,6 +1289,7 @@ proc ::enginedl::findStockfishBinary {dir isWin} {
 # ########################################################################
 
 proc ::enginedl::installLocalEngine {key {progressCmd ""}} {
+    ::enginedl::resetCancel
     set item [::enginedl::findLocalItem $key]
     if {[dict size $item] == 0} {
         return [list error "Unknown engine: $key"]
@@ -1267,6 +1312,7 @@ proc ::enginedl::installLocalEngine {key {progressCmd ""}} {
 }
 
 proc ::enginedl::installLucasOtherEngine {key {progressCmd ""}} {
+    ::enginedl::resetCancel
     set item [::enginedl::findLucasOtherItem $key]
     if {[dict size $item] == 0} {
         return [list error "Unknown Lucas Chess engine: $key"]
@@ -1320,6 +1366,7 @@ proc ::enginedl::installGithubBinary_ {item progressCmd} {
 
     lassign [::enginedl::downloadFileAsync $relUrl $finalBin $relLabel $relSize $progressCmd] st err
     if {$st ne "ok"} { return [list $st $err] }
+    if {$::enginedl::cancelRequested} { return {cancel ""} }
 
     if {!$isWin} {
         catch {file attributes $finalBin -permissions 0755}
@@ -1379,6 +1426,7 @@ proc ::enginedl::installStockfish_ {item progressCmd} {
         if {$st ne "ok"} {
             return [list $st [expr {$output eq "" ? "Extraction failed" : $output}]]
         }
+        if {$::enginedl::cancelRequested} { return {cancel ""} }
 
         set binSrc [::enginedl::findStockfishBinary $extractDir $isWin]
         if {$binSrc eq ""} {
@@ -1506,6 +1554,7 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
         }
     }
 
+    if {$::enginedl::cancelRequested} { return {cancel ""} }
     if {$exePath eq "" || ![file exists $exePath]} {
         return [list error "Could not download engine binary: $exeName"]
     }

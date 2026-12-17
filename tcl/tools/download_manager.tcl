@@ -99,7 +99,7 @@ proc ::downloadmgr::open {{initialTab ""}} {
     set w $win
     win::createDialog $w 10 -remember 1
     ::setTitle $w "scidCommunity: [tr ToolsDownloadManager]"
-    wm minsize $w 700 500
+    wm minsize $w 780 520
 
     # Top-level 3-category notebook: Engines | Databases | Studies
     ttk::notebook $w.nb
@@ -232,10 +232,10 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     pack $loc.bar.entry -side left -fill x -expand 1
 
     set t [::downloadmgr::createTree_ $loc.list \
-        {Name Version Elo Size Source Status} \
-        [list [tr DmColName] [tr DmColVersion] [tr EngineElo] [tr DmColSize] [tr DmColSource] [tr DmColStatus]] \
-        {170 90 60 75 165 95} \
-        {w w e e w center}]
+        {Name Version ReleaseDate Owner Elo Size Source Status} \
+        [list [tr DmColName] [tr DmColVersion] [tr DmColReleaseDate] [tr DmColOwner] [tr EngineElo] [tr DmColSize] [tr DmColSource] [tr DmColStatus]] \
+        {150 92 92 165 55 70 150 85} \
+        {w w center w e e w center}]
     pack $loc.list -side top -fill both -expand 1
     bind $t <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_local $t]
     bind $t <Double-1> ::downloadmgr::installSelected
@@ -455,8 +455,10 @@ proc ::downloadmgr::populateLocalEngines_ {} {
     foreach item [::enginedl::localCatalog] {
         set key [dict get $item key]
         set name [dict get $item name]
+        set owner [dict get $item owner]
+        set relDate [dict get $item releaseDate]
         set desc [dict get $item description]
-        if {$q ne "" && [string first $q [string tolower "$name $desc"]] < 0} {
+        if {$q ne "" && [string first $q [string tolower "$name $owner $relDate $desc"]] < 0} {
             continue
         }
         set preset [::enginedl::installedPresetName local $key $item]
@@ -470,7 +472,7 @@ proc ::downloadmgr::populateLocalEngines_ {} {
         set rowId "eng_local_$key"
         set rowData($rowId) [dict merge $item [dict create _kind engines_local _preset $preset _status $status]]
         $t insert {} end -id $rowId -values [list \
-            $name [dict get $item version] [dict get $item elo] \
+            $name [dict get $item version] $relDate $owner [dict get $item elo] \
             [dict get $item size] [dict get $item source] $status]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
@@ -665,7 +667,7 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
     switch -glob -- $kind {
         engines_local {
             set ::downloadmgr::detailTitle "[dict get $item name] ([dict get $item version])"
-            set meta "ELO: [dict get $item elo]  |  [tr DmColSize]: [dict get $item size]  |  [tr DmColSource]: [dict get $item source]"
+            set meta "[tr DmColOwner]: [dict get $item owner]  |  [tr DmColReleaseDate]: [dict get $item releaseDate]  |  ELO: [dict get $item elo]  |  [tr DmColSize]: [dict get $item size]  |  [tr DmColSource]: [dict get $item source]"
             set preset [dict get $item _preset]
             if {$preset ne ""} {
                 append meta "  |  [tr DmStatusInstalled]: $preset"
@@ -799,11 +801,13 @@ proc ::downloadmgr::setBusy_ {flag {finalStatus ""} {backend ""}} {
     if {$flag} {
         set activeBackend $backend
         set closing 0
+        if {$backend eq "enginedl"} { catch { ::enginedl::resetCancel } }
         if {[winfo exists $win]} {
             $win.actions.stop state !disabled
             $win.actions.install state disabled
         }
     } else {
+        if {$activeBackend eq "enginedl"} { catch { ::enginedl::resetCancel } }
         set activeBackend ""
         if {$closing} {
             set closing 0

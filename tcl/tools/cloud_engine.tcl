@@ -169,6 +169,7 @@ proc ::cloudengine::cancelInFlight_ {id} {
         }
         set state($id,handles) {}
     }
+    unset -nocomplain state($id,cdb_all_handle) state($id,cdb_pv_handle)
 }
 
 # ########################################################################
@@ -289,12 +290,20 @@ proc ::cloudengine::runQuery_ {id channel gen fen} {
         set state($id,cdb_pv_done) 0
         set state($id,cdb_all_body) ""
         set state($id,cdb_pv_body) ""
+        set state($id,cdb_all_handle) ""
+        set state($id,cdb_pv_handle) ""
         set h1 [::cloudengine::fetchAsync_ $urlAll "cloud_cdb_all_$id" \
             [list ::cloudengine::onChessdbPart_ $id $channel $gen $mpv "all"]]
         set h2 [::cloudengine::fetchAsync_ $urlPv "cloud_cdb_pv_$id" \
             [list ::cloudengine::onChessdbPart_ $id $channel $gen $mpv "pv"]]
-        if {$h1 ne ""} { lappend state($id,handles) $h1 }
-        if {$h2 ne ""} { lappend state($id,handles) $h2 }
+        if {$h1 ne ""} {
+            set state($id,cdb_all_handle) $h1
+            lappend state($id,handles) $h1
+        }
+        if {$h2 ne ""} {
+            set state($id,cdb_pv_handle) $h2
+            lappend state($id,handles) $h2
+        }
     }
 }
 
@@ -341,6 +350,18 @@ proc ::cloudengine::onChessdbPart_ {id channel gen mpv part ok body err} {
     } else {
         set state($id,cdb_pv_done) 1
         set state($id,cdb_pv_body) [expr {$ok ? $body : ""}]
+    }
+    # Remove the completed part's handle immediately so cancelInFlight_ never
+    # cancels a closed (and possibly OS-reused) pipe handle while waiting on the other part.
+    if {[info exists state($id,cdb_${part}_handle)] && $state($id,cdb_${part}_handle) ne ""} {
+        set doneH $state($id,cdb_${part}_handle)
+        set state($id,cdb_${part}_handle) ""
+        if {[info exists state($id,handles)]} {
+            set idx [lsearch -exact $state($id,handles) $doneH]
+            if {$idx >= 0} {
+                set state($id,handles) [lreplace $state($id,handles) $idx $idx]
+            }
+        }
     }
     if {!$state($id,cdb_all_done) || !$state($id,cdb_pv_done)} {
         return

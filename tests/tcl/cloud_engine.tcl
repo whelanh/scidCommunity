@@ -164,6 +164,20 @@ set tmpPipe [open [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "
 check "cancelFetch_ actually closes channel" [expr {$tmpPipe ni [chan names]}]
 catch {file delete -force [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] "scid_ce_pipe_[pid]"]}
 
+puts "\nChessDB removes completed part handle before second part finishes"
+::engine::setLogCmd 93 "" ""
+::engine::connect 93 testCallback "cloud://chessdb" {} "cloud"
+set ch93 $::engconn(channel_93)
+set gen93 $::cloudengine::state(93,gen)
+set ::cloudengine::state(93,cdb_all_done) 0
+set ::cloudengine::state(93,cdb_pv_done) 0
+set ::cloudengine::state(93,cdb_all_handle) "th_all"
+set ::cloudengine::state(93,cdb_pv_handle) "th_pv"
+set ::cloudengine::state(93,handles) [list "th_all" "th_pv"]
+::cloudengine::onChessdbPart_ 93 $ch93 $gen93 1 "all" 1 {{"status":"ok","moves":[]}} ""
+checkEq "completed 'all' handle removed while 'pv' still pending" $::cloudengine::state(93,handles) [list "th_pv"]
+::engine::close 93
+
 puts "\nnon-analysis cloud engine guards"
 set ::engines(list) [list \
     [list "Legacy Broken URL" "/usr/bin/old" {} "." 2500 400 "\"unclosed" 1 {}] \

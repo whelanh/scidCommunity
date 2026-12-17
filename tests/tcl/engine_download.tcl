@@ -71,6 +71,26 @@ foreach k {stockfish reckless plentychess pawnocchio gaia viridithas fairystockf
     set it [::enginedl::findLocalItem $k {unix Linux x86_64}]
     check "Linux x86_64 has $k" [expr {[dict size $it] > 0}]
 }
+# Check every Local engine has valid ISO YYYY-MM-DD releaseDate and non-empty owner
+set badMeta {}
+foreach e $linuxCat {
+    if {![regexp {^\d{4}-\d{2}-\d{2}$} [dict get $e releaseDate]] || [dict get $e owner] eq ""} {
+        lappend badMeta [dict get $e key]
+    }
+}
+checkEq "all 12 FOSS engines have ISO YYYY-MM-DD releaseDate and owner" $badMeta ""
+set sfItem [::enginedl::findLocalItem stockfish {unix Linux x86_64}]
+checkEq "Stockfish owner is The Stockfish Project" [dict get $sfItem owner] "The Stockfish Project"
+checkEq "Stockfish releaseDate is 2026-09-05" [dict get $sfItem releaseDate] "2026-09-05"
+
+# 32-bit x86 (i686) Linux must NOT be treated as x86_64
+set i686Local [::enginedl::localCatalog {unix Linux i686} 0]
+set i686Avail {}
+foreach e $i686Local {
+    if {[dict get $e available]} { lappend i686Avail [dict get $e key] }
+}
+checkEq "Linux i686 (32-bit) marks x86_64 local engines unavailable" $i686Avail {}
+
 # Check AVX2 vs non-AVX2 Linux selection
 set linuxNoAvx [::enginedl::localCatalog {unix Linux x86_64} 0]
 set recklessNoAvx {}
@@ -149,14 +169,25 @@ set pSf [::enginedl::registerLocalEngine "Stockfish 19" $fakeBin [file dirname $
 checkEq "registerLocalEngine registers Stockfish" $pSf "Stockfish 19"
 checkEq "installedPresetName detects local Stockfish" [::enginedl::installedPresetName local stockfish] "Stockfish 19"
 
-# Rollback on ::enginecfg::write failure
+# Rollback on ::enginecfg::write failure (both update-in-place and new-entry append)
 set beforeFail $::engines(list)
 proc ::enginecfg::write {} { error "disk full" }
 check "addCloudEngine propagates write error" [catch {::enginedl::addCloudEngine chessdb}]
 checkEq "addCloudEngine rolls back ::engines(list) on write failure" $::engines(list) $beforeFail
-check "registerLocalEngine propagates write error" [catch {::enginedl::registerLocalEngine "Broken" $fakeBin [file dirname $fakeBin] 3000}]
-checkEq "registerLocalEngine rolls back ::engines(list) on write failure" $::engines(list) $beforeFail
+check "registerLocalEngine update-in-place propagates write error" [catch {::enginedl::registerLocalEngine "Broken Update" $fakeBin [file dirname $fakeBin] 3000}]
+checkEq "registerLocalEngine rolls back update-in-place on write failure" $::engines(list) $beforeFail
+set fakeBinNew [file join $work engines reckless reckless-0.9]
+file mkdir [file dirname $fakeBinNew]
+close [open $fakeBinNew w]
+check "registerLocalEngine new-entry append propagates write error" [catch {::enginedl::registerLocalEngine "Broken New" $fakeBinNew [file dirname $fakeBinNew] 3644}]
+checkEq "registerLocalEngine rolls back new-entry append on write failure" $::engines(list) $beforeFail
 proc ::enginecfg::write {} { incr ::writeCount }
+
+# Persistent cancelRequested stops subsequent steps until resetCancel
+::enginedl::cancel
+lassign [::enginedl::downloadFileAsync "https://example.com/a" [file join $work never_dl] "test"] cSt cErr
+checkEq "cancelRequested blocks subsequent downloadFileAsync step" $cSt "cancel"
+::enginedl::resetCancel
 
 puts "\nOther (Lucas Chess) deduplicated catalog & registration"
 set lucasLinux [::enginedl::lucasOtherCatalog]
@@ -174,6 +205,8 @@ check "Lucas Other (Windows) excludes Gaia, Stockfish, Lc0, Maia" \
 
 set lucasMac [::enginedl::lucasOtherCatalog {unix Darwin arm64}]
 checkEq "Lucas Other marks engines unavailable on macOS" [dict get [lindex $lucasMac 0] available] 0
+set lucasI686 [::enginedl::lucasOtherCatalog {unix Linux i686}]
+checkEq "Lucas Other marks engines unavailable on 32-bit Linux i686" [dict get [lindex $lucasI686 0] available] 0
 
 # Base vs depth variant preset coexistence & detection
 set fruitBin [file join $work engines lucaschess fruit Fruit-2.1]

@@ -2746,6 +2746,8 @@ translate E DmCloudHint {Add a cloud evaluation service to your Engine List to a
 translate E DmCloudEngine {Cloud Engine}
 translate E DmColName {Name}
 translate E DmColVersion {Version}
+translate E DmColReleaseDate {Release Date}
+translate E DmColOwner {Owner}
 translate E DmColSize {Size}
 translate E DmColSource {Source}
 translate E DmColStatus {Status}
