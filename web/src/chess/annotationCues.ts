@@ -64,20 +64,10 @@ export function qualityCueForNags(
  */
 export function hasHumanComment(comment: string | undefined | null): boolean {
   if (!comment) return false;
-  // Same result as desktop's regsub of {\[%[^\]]*\]}, in one pass: each
-  // "[%" command runs to the next "]" (its value may contain "["). Once no "]"
-  // is left, nothing later can match either, so the rest is kept as text.
-  let text = "";
-  let pos = 0;
-  for (;;) {
-    const open = comment.indexOf("[%", pos);
-    if (open < 0) break;
-    const close = comment.indexOf("]", open + 2);
-    if (close < 0) break;
-    text += comment.slice(pos, open);
-    pos = close + 1;
-  }
-  return (text + comment.slice(pos)).trim().length > 0;
+  // "[" is excluded inside a tag so an unclosed "[%" stops at the next "[":
+  // otherwise a run of unclosed "[%" makes every match attempt rescan the
+  // rest of the comment (quadratic).
+  return comment.replace(/\[%[^\][]*\]/g, "").trim().length > 0;
 }
 
 /**
