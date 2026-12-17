@@ -50,7 +50,6 @@ const CUE_GAIN: Readonly<Record<AnnotationCueName, number>> = {
 interface ActiveCueNode {
   src: AudioBufferSourceNode;
   gain: GainNode;
-  startAt: number;
 }
 
 const bufferCache = new Map<AnnotationCueName, Promise<AudioBuffer | null>>();
@@ -108,22 +107,6 @@ export function cancelAnnotationCues(): void {
  */
 export function cancelPendingAnnotationCues(): void {
   playToken++;
-  const ctx = getSharedAudioContext();
-  if (!ctx) return;
-  // A follow-up cue (the comment after a quality mark, or any cue inside the
-  // e-board delay) is already scheduled; stop the ones that have not begun.
-  for (const node of [...activeNodes]) {
-    if (node.startAt <= ctx.currentTime) continue;
-    try {
-      node.src.onended = null;
-      node.src.stop();
-      node.src.disconnect();
-      node.gain.disconnect();
-    } catch {
-      // ignore nodes that have already ended
-    }
-    activeNodes.delete(node);
-  }
 }
 
 /**
@@ -203,7 +186,7 @@ export async function playAnnotationCues(
       gain.gain.setValueAtTime(CUE_GAIN[cues[i]], cursor);
       src.connect(gain);
       gain.connect(ctx.destination);
-      const entry: ActiveCueNode = { src, gain, startAt: cursor };
+      const entry: ActiveCueNode = { src, gain };
       activeNodes.add(entry);
       src.onended = () => {
         activeNodes.delete(entry);
