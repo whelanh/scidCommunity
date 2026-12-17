@@ -13,6 +13,16 @@ import type {
   TreeResponse,
 } from "./api/types";
 import {
+  classifyMoveAnnotations,
+  isForwardStep,
+} from "./chess/annotationCues";
+import {
+  cancelAnnotationCues,
+  cancelPendingAnnotationCues,
+  playAnnotationCues,
+  preloadAnnotationCues,
+} from "./chess/annotationSoundPlayer";
+import {
   buildGameTree,
   createEmptyTree,
   deleteFromNode,
@@ -96,6 +106,41 @@ export function App() {
     }
     localStorage.setItem("scid-web-theme", theme);
   }, [theme]);
+
+  // Annotation & comment sound cues (desktop v5.1.4.88 parity, default off)
+  const [annotationCuesEnabled, setAnnotationCuesEnabled] = useState<boolean>(
+    () => {
+      try {
+        return localStorage.getItem("scid-web-annotation-cues-v1") === "1";
+      } catch {
+        return false;
+      }
+    }
+  );
+  const annotationCuesEnabledRef = useRef(annotationCuesEnabled);
+  annotationCuesEnabledRef.current = annotationCuesEnabled;
+
+  const handleToggleAnnotationCues = useCallback(() => {
+    const next = !annotationCuesEnabledRef.current;
+    annotationCuesEnabledRef.current = next;
+    setAnnotationCuesEnabled(next);
+    try {
+      localStorage.setItem("scid-web-annotation-cues-v1", next ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+    if (next) {
+      preloadAnnotationCues();
+    } else {
+      cancelAnnotationCues();
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cancelAnnotationCues();
+    };
+  }, []);
 
   // UI density / touch scale state
   const [uiScalePref, setUiScalePref] = useState<UiScalePref>(() =>
@@ -715,6 +760,15 @@ export function App() {
     ? gameTree.nodes[currentNode.children[0]]?.uci
     : undefined;
 
+  const lastEboardMoveAtRef = useRef(0);
+  const handleEboardMove = useCallback(
+    (uci: string) => {
+      lastEboardMoveAtRef.current = Date.now();
+      handlePlayMove(uci);
+    },
+    [handlePlayMove]
+  );
+
   const eboard = useEboard({
     positionKey,
     currentFen,
@@ -723,9 +777,47 @@ export function App() {
     nextMainlineUci,
     quizColor,
     quizMode,
-    onBoardMove: handlePlayMove,
+    onBoardMove: handleEboardMove,
     onBoardTakeback: handleBack,
   });
+
+  const eboardSoundOnRef = useRef(false);
+  eboardSoundOnRef.current =
+    eboard.status.state === "connected" && eboard.prefs.soundEnabled;
+
+  // Play annotation & comment sound cues when stepping forward onto a move
+  // (keyboard, mouse, notation click, or e-board), matching desktop v5.1.4.88.
+  const prevNavRef = useRef<{ gameEpoch: number; nodeId: string | null }>({
+    gameEpoch,
+    nodeId: currentNodeId,
+  });
+  const currentNodeRef = useRef(currentNode);
+  currentNodeRef.current = currentNode;
+
+  useEffect(() => {
+    const prev = prevNavRef.current;
+    prevNavRef.current = { gameEpoch, nodeId: currentNodeId };
+
+    if (prev.gameEpoch !== gameEpoch) {
+      cancelAnnotationCues();
+      return;
+    }
+    // A cue still loading for the move just left must not start late.
+    cancelPendingAnnotationCues();
+    if (!annotationCuesEnabledRef.current) return;
+
+    const node = currentNodeRef.current;
+    if (!isForwardStep(prev.gameEpoch, prev.nodeId, gameEpoch, node)) return;
+
+    const { cues } = classifyMoveAnnotations(node.nags, node.comment);
+    if (cues.length === 0) return;
+
+    // If an e-board move tick just fired, wait ~85ms so the move sound finishes
+    // right before the annotation cue starts.
+    const fromEboard =
+      eboardSoundOnRef.current && Date.now() - lastEboardMoveAtRef.current < 150;
+    void playAnnotationCues(cues, { delayMs: fromEboard ? 85 : 0 });
+  }, [gameEpoch, currentNodeId]);
 
   const handleToggleEngine = useCallback(() => {
     if (!selectedEngineId) return;
@@ -1331,6 +1423,8 @@ export function App() {
         onOpenSearch={() => setSearchOpen(true)}
         quizMode={quizMode}
         onToggleQuiz={handleToggleQuiz}
+        annotationCuesEnabled={annotationCuesEnabled}
+        onToggleAnnotationCues={handleToggleAnnotationCues}
         eboard={eboard}
         theme={theme}
         onCycleTheme={() =>

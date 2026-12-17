@@ -24,6 +24,8 @@ interface TopBarProps {
   onOpenSearch: () => void;
   quizMode: boolean;
   onToggleQuiz: () => void;
+  annotationCuesEnabled: boolean;
+  onToggleAnnotationCues: () => void;
   eboard: UseEboardResult;
   theme: "auto" | "dark" | "light";
   onCycleTheme: () => void;
@@ -55,6 +57,8 @@ export function TopBar({
   onOpenSearch,
   quizMode,
   onToggleQuiz,
+  annotationCuesEnabled,
+  onToggleAnnotationCues,
   eboard,
   theme,
   onCycleTheme,
@@ -284,6 +288,40 @@ export function TopBar({
             </button>
             <button
               type="button"
+              className={`btn btn-icon ${annotationCuesEnabled ? "btn-active" : ""}`}
+              onClick={onToggleAnnotationCues}
+              aria-pressed={annotationCuesEnabled}
+              aria-label="Annotation sound cues"
+              title={`Annotation & comment sound cues (!!, !, !?, ?!, ?, ??, comments): ${annotationCuesEnabled ? "On" : "Off"}`}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ display: "block" }}
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                {annotationCuesEnabled ? (
+                  <>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="22" y1="9" x2="16" y2="15" />
+                    <line x1="16" y1="9" x2="22" y2="15" />
+                  </>
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
               className="btn"
               onClick={onCycleTheme}
               title="Switch color scheme"
@@ -380,6 +418,14 @@ export function TopBar({
             popoverTarget="layout-popover"
           >
             Layout Presets &amp; Reset…
+          </button>
+          <button
+            type="button"
+            className={`btn ${annotationCuesEnabled ? "btn-active" : ""}`}
+            aria-pressed={annotationCuesEnabled}
+            onClick={onToggleAnnotationCues}
+          >
+            Annotation Cues: {annotationCuesEnabled ? "On" : "Off"}
           </button>
           <button
             type="button"
@@ -664,6 +710,17 @@ export function TopBar({
               }
             />
             <span>Disconnect alert sound</span>
+          </label>
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={annotationCuesEnabled}
+              onChange={onToggleAnnotationCues}
+            />
+            <span>
+              Annotation &amp; comment sound cues (!!, !, !?, ?!, ?, ??,
+              comments)
+            </span>
           </label>
           <div className="eboard-orientation-group">
             <div className="eboard-orientation-head">
