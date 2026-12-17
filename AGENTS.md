@@ -37,3 +37,9 @@ tables — `.tcl` is indexed as searchable text, so `xerj def` cannot resolve a
 Tcl proc.
 
 Full setup, query recipes and limits: **`docs/REFERENCE_CODING.md`**.
+
+## Comments in Tcl code
+
+Before you write, change or review Tcl code, read
+`.claude/skills/tcl-comments/SKILL.md` and follow it. It is plain Markdown for
+any agent, including those that do not load skills from `.claude/skills/`.
