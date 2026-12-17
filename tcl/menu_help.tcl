@@ -113,7 +113,7 @@ proc ::menuHelp::ensureWindow {} {
 # harness).
 proc ::menuHelp::defaultFont {} {
     foreach f {font_Regular TkTooltipFont TkDefaultFont} {
-        if {![catch {font actual $f}]} { return $f }
+        if {$f in [font names]} { return $f }
     }
     return TkDefaultFont
 }
@@ -131,7 +131,6 @@ proc ::menuHelp::applyLook {} {
             switch -- $key {
                 -background { if {$val ne ""} { set bg $val } }
                 -foreground { if {$val ne ""} { set fg $val } }
-                -font       { if {$val ne ""} { set font $val } }
             }
         }
     }
