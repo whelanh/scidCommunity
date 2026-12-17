@@ -247,9 +247,9 @@ check "catalog has twic_latest, twic_current_year, twic_all" \
 checkEq "twic_latest displays live latest issue number" \
     [dict get [dict get $catByKey twic_latest] name] "The Week in Chess (TWIC) latest (#1675)"
 checkEq "twic_all displays range #920-#1675" \
-    [dict get [dict get $catByKey twic_all] name] "The Week in Chess (TWIC) all (#920-#1675)"
+    [dict get [dict get $catByKey twic_all] name] "The Week in Chess (TWIC) all issues (#920-#1675)"
 checkEq "twic_current_year displays current year" \
-    [dict get [dict get $catByKey twic_current_year] name] "The Week in Chess (TWIC) current_year (2026)"
+    [dict get [dict get $catByKey twic_current_year] name] "The Week in Chess (TWIC) 2026"
 
 # End-to-end offline merge test for importTwic (stubbing network, chooseTarget, unpack, importPgn)
 set ::twicTestTargetName ""
@@ -260,6 +260,13 @@ rename ::dbdownload::downloadTwicZip_ ::dbdownload::downloadTwicZip_orig
 rename ::dbdownload::unpackCommand ::dbdownload::unpackCommand_orig
 rename ::dbdownload::importPgn ::dbdownload::importPgn_orig
 rename ::dbdownload::twicCurrentYearInfo ::dbdownload::twicCurrentYearInfo_orig
+rename ::dbdownload::fetchTwicPage_ ::dbdownload::fetchTwicPage_orig
+set ::twicTestPageFetches 0
+set ::twicTestMissingIssues {}
+proc ::dbdownload::fetchTwicPage_ {url} {
+    incr ::twicTestPageFetches
+    return {error ""}
+}
 
 proc ::dbdownload::chooseTarget {title defaultName} {
     set ::twicTestTargetName $defaultName
@@ -269,6 +276,9 @@ proc ::dbdownload::twicCurrentYearInfo {{nowSec ""}} {
     return [dict create year 2026 firstIssue 1674 lastIssue 1675 issues {1674 1675} count 2 totalGames 16688 needsArchive2 0]
 }
 proc ::dbdownload::downloadTwicZip_ {url file label} {
+    foreach n $::twicTestMissingIssues {
+        if {$label eq "twic${n}g.zip"} { return notfound }
+    }
     set fh [open $file wb]
     puts -nonewline $fh "FAKEZIP_$label"
     close $fh
@@ -298,6 +308,19 @@ if {$sh ne ""} {
     check "merged PGN contains both issues separated cleanly" \
         [expr {[string first {Event "twic1674g"} $::twicTestMergedContent] >= 0 && \
                [string first {Event "twic1675g"} $::twicTestMergedContent] >= 0}]
+    checkEq "the archive page is read again on every import" $::twicTestPageFetches 1
+    ::dbdownload::importTwic current_year
+    checkEq "a second import reads it again" $::twicTestPageFetches 2
+
+    # A listed issue the server will not give is named before the rest is imported.
+    set ::twicTestMissingIssues {1674}
+    set ::messages {}
+    set ::twicTestImportedFiles {}
+    ::dbdownload::importTwic current_year
+    check "a missing issue is reported before the import" \
+        [expr {[lsearch -exact $::messages DbDlTwicMissing] >= 0}] $::messages
+    checkEq "and the issues that were downloaded are still imported" [llength $::twicTestImportedFiles] 1
+    set ::twicTestMissingIssues {}
 }
 
 rename ::dbdownload::chooseTarget ""
@@ -308,6 +331,8 @@ rename ::dbdownload::unpackCommand ""
 rename ::dbdownload::unpackCommand_orig ::dbdownload::unpackCommand
 rename ::dbdownload::importPgn ""
 rename ::dbdownload::importPgn_orig ::dbdownload::importPgn
+rename ::dbdownload::fetchTwicPage_ ""
+rename ::dbdownload::fetchTwicPage_orig ::dbdownload::fetchTwicPage_
 rename ::dbdownload::twicCurrentYearInfo ""
 rename ::dbdownload::twicCurrentYearInfo_orig ::dbdownload::twicCurrentYearInfo
 

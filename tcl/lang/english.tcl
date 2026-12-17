@@ -969,6 +969,10 @@ translate E DbImportTwicAll {Import TWIC (All Issues)}
 translate E DbDlTwicChecking {Checking latest TWIC issue...}
 translate E DbDlTwicProgress {Downloading TWIC #%d (%d of %d)...}
 translate E DbDlTwicUnpacking {Unpacking and merging TWIC #%d (%d of %d)...}
+translate E DbDlTwicMissing {%d of %d TWIC issues could not be downloaded:
+%s
+
+Import the issues that were downloaded?}
 
 # Import games (skip duplicates):
 translate E ImportInto {Import into:}

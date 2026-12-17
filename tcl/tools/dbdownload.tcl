@@ -554,7 +554,7 @@ proc ::dbdownload::catalog {} {
       description "Weekly digest of top international tournament chess games published by Mark Crowther. Downloads the latest TWIC issue (#${latestIssue}) and imports it into a new database (default: TWIC_${latestIssue}.si5) or merges it into an open database."] \
     [dict create \
       key twic_current_year \
-      name "The Week in Chess (TWIC) current_year (${curYear})" \
+      name "The Week in Chess (TWIC) ${curYear}" \
       releaseDate $latestDate \
       owner "Mark Crowther" \
       source "theweekinchess.com" \
@@ -567,7 +567,7 @@ proc ::dbdownload::catalog {} {
       description "Downloads all ${yearCount} TWIC issues from ${curYear} (#${yearFirst}-#${yearLast}), merges them together, and imports them into a single Scid database (default: TWIC_${curYear}.si5) or merges into an open database."] \
     [dict create \
       key twic_all \
-      name "The Week in Chess (TWIC) all (#${twicFirstIssue}-#${latestIssue})" \
+      name "The Week in Chess (TWIC) all issues (#${twicFirstIssue}-#${latestIssue})" \
       releaseDate $latestDate \
       owner "Mark Crowther" \
       source "theweekinchess.com" \
@@ -748,16 +748,16 @@ proc ::dbdownload::importTwic {mode} {
   set busy 1
   set cancelRequested 0
   try {
-    # Ensure we have the live latest issue number & current-year dates before prompting.
-    if {!$twicInfo(fetched)} {
-      ::dbdownload::showProgress $title
-      ::dbdownload::setProgress [tr DbDlTwicChecking] -1
-      lassign [::dbdownload::fetchTwicPage_ $twicPage] pst phtml
-      ::dbdownload::closeProgress
-      if {$pst eq "cancel" || $cancelRequested} { return }
-      if {$pst eq "ok" && $phtml ne ""} {
-        ::dbdownload::twicApplyParsed_ [::dbdownload::twicParseArchiveHtml $phtml] 1
-      }
+    # Read the archive page on every import, not once per session: a session
+    # left open past a Monday would otherwise import last week's issue as the
+    # latest. A failed fetch keeps whatever an earlier one found.
+    ::dbdownload::showProgress $title
+    ::dbdownload::setProgress [tr DbDlTwicChecking] -1
+    lassign [::dbdownload::fetchTwicPage_ $twicPage] pst phtml
+    ::dbdownload::closeProgress
+    if {$pst eq "cancel" || $cancelRequested} { return }
+    if {$pst eq "ok" && $phtml ne ""} {
+      ::dbdownload::twicApplyParsed_ [::dbdownload::twicParseArchiveHtml $phtml] 1
     }
 
     set latestIssue [::dbdownload::twicLatestIssue]
@@ -818,6 +818,7 @@ proc ::dbdownload::importTwic {mode} {
       set outfd [open $mergedPgn wb]
       set mergedBytes 0
       set downloaded 0
+      set missing {}
       set idx 0
       ::dbdownload::showProgress $title
 
@@ -848,6 +849,7 @@ proc ::dbdownload::importTwic {mode} {
               -message [format [tr DbDlFailed] $name [tr DbDlUnreachable]]
             return
           }
+          lappend missing $issue
           continue
         }
         if {$res ne ""} {
@@ -897,6 +899,15 @@ proc ::dbdownload::importTwic {mode} {
         tk_messageBox -icon error -type ok -title $title \
           -message [format [tr DbDlNoGames] "theweekinchess.com"]
         return
+      }
+      # A listed issue the server would not give is a gap in the database:
+      # say which before importing the rest, so it is not mistaken for complete.
+      if {[llength $missing]} {
+        ::dbdownload::closeProgress
+        set answer [tk_messageBox -icon warning -type okcancel -title $title \
+          -message [format [tr DbDlTwicMissing] [llength $missing] $total \
+            [join [lmap n $missing {expr {"#$n"}}] ", "]]]
+        if {$answer ne "ok"} { return }
       }
       ::dbdownload::importPgn $target $newFile [list $mergedPgn] $title $targetIdentity
     } finally {

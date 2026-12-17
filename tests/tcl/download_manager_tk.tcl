@@ -154,9 +154,9 @@ check "TWIC latest row shows live ISO release date with age" \
     [regexp {^2026-12-14 \([^)]+\)$} [$dbTree set db_twic_latest ReleaseDate]]
 checkEq "TWIC latest row shows live game count" [$dbTree set db_twic_latest Games] "7,978"
 checkEq "TWIC all row shows #920-#1675" \
-    [$dbTree set db_twic_all Name] "The Week in Chess (TWIC) all (#920-#1675)"
+    [$dbTree set db_twic_all Name] "The Week in Chess (TWIC) all issues (#920-#1675)"
 check "TWIC current_year row shows current year" \
-    [string match "The Week in Chess (TWIC) current_year (*)" [$dbTree set db_twic_current_year Name]]
+    [regexp {^The Week in Chess \(TWIC\) \d{4}$} [$dbTree set db_twic_current_year Name]]
 set allDbIso 1
 foreach dbRow [$dbTree children {}] {
     if {![regexp {^[0-9]{4}-[0-9]{2}-[0-9]{2} \([^)]+\)$} [$dbTree set $dbRow ReleaseDate]]} {
