@@ -70,9 +70,15 @@ proc ::batch_annotate::config {db games_list} {
     ttk::label $w.f.engine.lEngine -text $::tr(BatchChessEngine)
     set engine_names {}
     catch {
+        set hasList [info exists ::engines(list)]
         set hasGet [expr {[llength [info commands ::enginecfg::get]] > 0}]
         foreach name [::enginecfg::names] {
-            if {$hasGet && [lindex [::enginecfg::get $name] 7] == 3} { continue }
+            if {$hasList} {
+                set rec [lsearch -exact -inline -index 0 $::engines(list) $name]
+                if {$rec ne "" && [lindex $rec 7] eq "3"} { continue }
+            } elseif {$hasGet} {
+                if {![catch {::enginecfg::get $name} rec] && [lindex $rec 7] eq "3"} { continue }
+            }
             lappend engine_names $name
         }
     }

@@ -35,6 +35,12 @@ namespace eval ::enginedl {
 
     variable activeJob
     array set activeJob {}
+    variable avx2Cache
+    array set avx2Cache {}
+
+    # Lucas Chess engine folders already covered by the main Local FOSS catalog
+    # (excluded from the "Other (Lucas Chess)" sub-tab to avoid duplicates).
+    variable lucasExcludedFolders {stockfish lc0 maia gaia}
 }
 
 # ########################################################################
@@ -72,31 +78,34 @@ proc ::enginedl::stockfishAssetName {platform os machine} {
     return "stockfish-linux-x86-64-universal.tar.gz"
 }
 
-# Detect AVX2 support on Linux (/proc/cpuinfo) and macOS (sysctl).
+# Detect AVX2 support on Linux (/proc/cpuinfo), macOS (sysctl), and Windows.
+# Results are cached per platform tuple to avoid repeated probes during UI refreshes.
 # Returns 0 conservatively when capability cannot be confirmed on Windows/other.
 proc ::enginedl::cpuSupportsAvx2 {{platformInfo ""}} {
+    variable avx2Cache
     if {$platformInfo eq ""} { set platformInfo [::enginedl::currentPlatform] }
     lassign $platformInfo platform os machine
+    set cacheKey "$platform|$os|$machine"
+    if {[info exists avx2Cache($cacheKey)]} {
+        return $avx2Cache($cacheKey)
+    }
+    set result 0
     set m [string tolower $machine]
     if {[string match "*arm64*" $m] || [string match "*aarch64*" $m] || [string match "*riscv*" $m]} {
-        return 0
-    }
-    if {$platform eq "unix" && $os ne "Darwin" && [file readable "/proc/cpuinfo"]} {
+        set result 0
+    } elseif {$platform eq "unix" && $os ne "Darwin" && [file readable "/proc/cpuinfo"]} {
         if {![catch {
             set fh [open "/proc/cpuinfo" r]
             set txt [read $fh]
             close $fh
         }]} {
-            return [expr {[regexp -nocase {\mavx2\M} $txt] ? 1 : 0}]
+            set result [expr {[regexp -nocase {\mavx2\M} $txt] ? 1 : 0}]
         }
-    }
-    if {$os eq "Darwin"} {
+    } elseif {$os eq "Darwin"} {
         if {![catch {exec sysctl -n hw.optional.avx2_0} out]} {
-            return [expr {[string trim $out] eq "1" ? 1 : 0}]
+            set result [expr {[string trim $out] eq "1" ? 1 : 0}]
         }
-        return 0
-    }
-    if {$platform eq "windows"} {
+    } elseif {$platform eq "windows"} {
         # Check Windows IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE = 40)
         # via PowerShell if available; otherwise default conservatively to 0 so
         # non-AVX2 CPUs receive generic/SSE4 builds rather than crashing with SIGILL.
@@ -104,12 +113,12 @@ proc ::enginedl::cpuSupportsAvx2 {{platformInfo ""}} {
         if {$ps ne ""} {
             set code {Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool IsProcessorFeaturePresent(uint f);'; [W.K]::IsProcessorFeaturePresent(40)}
             if {![catch {exec {*}$ps -NoLogo -NoProfile -Command $code} out]} {
-                return [expr {[string equal -nocase [string trim $out] "True"] ? 1 : 0}]
+                set result [expr {[string equal -nocase [string trim $out] "True"] ? 1 : 0}]
             }
         }
-        return 0
     }
-    return 0
+    set avx2Cache($cacheKey) $result
+    return $result
 }
 
 # Extract top-level JSON objects inside the "assets": [...] array of a GitHub release.
@@ -604,6 +613,84 @@ proc ::enginedl::findCloudItem {key} {
     return {}
 }
 
+# Returns list of dicts describing archive / sparring engines from the
+# Lucas Chess R collection, excluding entries already covered by the curated
+# Local FOSS catalog (Stockfish, Lc0, Maia, Gaia).
+proc ::enginedl::lucasOtherCatalog {{platformInfo ""}} {
+    variable lucasExcludedFolders
+    if {$platformInfo eq ""} {
+        set pInfo [::enginedl::currentPlatform]
+    } else {
+        set pInfo $platformInfo
+    }
+    lassign $pInfo platform os machine
+    set m [string tolower $machine]
+    set isWin   [expr {$platform eq "windows"}]
+    set isMac   [expr {$os eq "Darwin"}]
+    set isLinux [expr {$platform eq "unix" && !$isMac}]
+    set isX64   [expr {[string match "*x86_64*" $m] || [string match "*amd64*" $m] || [string match "*i?86*" $m]}]
+    set avail   [expr {($isLinux || $isWin) && $isX64}]
+
+    set rawList {}
+    if {$platformInfo eq "" && [info exists ::lucaschess::engines]} {
+        set rawList $::lucaschess::engines
+    } elseif {$isWin && [info exists ::lucaschess::enginesWindows]} {
+        set rawList $::lucaschess::enginesWindows
+    } elseif {[info exists ::lucaschess::enginesLinux]} {
+        set rawList $::lucaschess::enginesLinux
+    } elseif {[info exists ::lucaschess::engines]} {
+        set rawList $::lucaschess::engines
+    }
+    if {[llength $rawList] == 0} { return {} }
+
+    set sorted [lsort -integer -decreasing -index 2 $rawList]
+    set items {}
+    foreach e $sorted {
+        lassign $e key name elo exe folder nodes_comp lelo_min lelo_max config
+        set lowFolder [string tolower $folder]
+        if {$lowFolder in $lucasExcludedFolders} { continue }
+
+        set lucasElo ""
+        if {$lelo_min ne "" && $lelo_max ne ""} {
+            set lucasElo "$lelo_min - $lelo_max"
+            if {$config ne ""} { append lucasElo "  ($config)" }
+        } elseif {$config ne ""} {
+            set lucasElo $config
+        }
+
+        if {$avail} {
+            set desc "Archive / sparring UCI engine from the Lucas Chess R6 collection (ELO $elo)."
+            if {$config ne ""} {
+                append desc " Lucas ELO config: $config."
+            }
+        } else {
+            set desc "Lucas Chess R6 provides prebuilt binaries for x86_64 Linux and Windows only (not macOS/ARM64)."
+        }
+
+        lappend items [dict create \
+            key $key \
+            installKind lucas_other \
+            name $name \
+            elo $elo \
+            lucasElo $lucasElo \
+            lucasConfig $config \
+            available $avail \
+            website "https://github.com/lukasmonk/lucaschessR6" \
+            installDir [file join "lucaschess" $folder] \
+            lucasFolder $folder \
+            lucasExe $exe \
+            description $desc]
+    }
+    return $items
+}
+
+proc ::enginedl::findLucasOtherItem {key {platformInfo ""}} {
+    foreach item [::enginedl::lucasOtherCatalog $platformInfo] {
+        if {[dict get $item key] eq $key} { return $item }
+    }
+    return {}
+}
+
 # ########################################################################
 # Installed detection & engine list registration
 # ########################################################################
@@ -628,10 +715,11 @@ proc ::enginedl::pathInDir_ {path dir} {
 }
 
 # Returns the preset name if installed in ::engines(list), or "" otherwise.
-proc ::enginedl::installedPresetName {kind key} {
+# Pass optional $item dict to avoid rebuilding catalogs per row during refreshes.
+proc ::enginedl::installedPresetName {kind key {item ""}} {
     if {![info exists ::engines(list)]} { return "" }
     if {$kind eq "cloud"} {
-        set item [::enginedl::findCloudItem $key]
+        if {[dict size $item] == 0} { set item [::enginedl::findCloudItem $key] }
         if {[dict size $item] == 0} { return "" }
         set targetCmd [string tolower [dict get $item cmd]]
         foreach e $::engines(list) {
@@ -642,7 +730,35 @@ proc ::enginedl::installedPresetName {kind key} {
         return ""
     }
 
-    set item [::enginedl::findLocalItem $key]
+    if {$kind eq "lucas_other"} {
+        if {[dict size $item] == 0} { set item [::enginedl::findLucasOtherItem $key] }
+        if {[dict size $item] == 0} { return "" }
+        set expectedDir [file normalize [file join [::enginedl::enginesRootDir] [dict get $item installDir]]]
+        set itemName [dict get $item name]
+        set expectedName "Lucas Chess $itemName"
+        set isDepthVariant [string match "depth=*" [dict get $item lucasConfig]]
+        foreach e $::engines(list) {
+            set cmd [lindex $e 1]
+            if {$cmd eq ""} { continue }
+            set normCmd ""
+            catch { set normCmd [file normalize $cmd] }
+            if {$normCmd ne "" && [::enginedl::pathInDir_ $normCmd $expectedDir] && [file exists $normCmd]} {
+                set presetName [lindex $e 0]
+                if {$isDepthVariant} {
+                    if {$presetName eq $expectedName || $presetName eq $itemName} {
+                        return $presetName
+                    }
+                } else {
+                    if {![string match "*(depth *)" $presetName]} {
+                        return $presetName
+                    }
+                }
+            }
+        }
+        return ""
+    }
+
+    if {[dict size $item] == 0} { set item [::enginedl::findLocalItem $key] }
     if {[dict size $item] == 0} { return "" }
     set expectedDir [file normalize [file join [::enginedl::enginesRootDir] [dict get $item installDir]]]
     foreach e $::engines(list) {
@@ -658,8 +774,10 @@ proc ::enginedl::installedPresetName {kind key} {
 }
 
 # Register (or update) a local UCI engine in ::engines(list) and save engines.lis.
+# When $matchByName is 1, only updates an existing entry matching both $exePath and $name
+# (allowing depth-calibrated variants sharing one binary to coexist as distinct presets).
 # Rolls back ::engines(list) if ::enginecfg::write fails.
-proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}}} {
+proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}} {matchByName 0}} {
     set prevList $::engines(list)
     set existingIdx -1
     set normExe [file normalize $exePath]
@@ -669,8 +787,10 @@ proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}}} 
             set cur ""
             catch { set cur [file normalize [lindex $e 1]] }
             if {$cur eq $normExe} {
-                set existingIdx $i
-                break
+                if {!$matchByName || [lindex $e 0] eq $name} {
+                    set existingIdx $i
+                    break
+                }
             }
         }
         incr i
@@ -901,9 +1021,12 @@ proc ::enginedl::fetchTextAsync_ {url headers progressCmd label} {
     return [list error "Too many HTTP redirects"]
 }
 
-proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progressCmd ""} {extraCurlArgs {}}} {
+proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progressCmd ""} {extraCurlArgs {}} {extraHeaders {}}} {
     variable activeJob
     variable userAgent
+    if {[file isdirectory $destFile]} {
+        return [list error "Destination path is a directory: $destFile"]
+    }
     file mkdir [file dirname $destFile]
     set tmpFile "${destFile}.part"
     catch {file delete -force $tmpFile}
@@ -917,7 +1040,7 @@ proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progre
         lappend cmd -o $tmpFile $url
         lassign [::enginedl::runAsync_ $cmd $poll] status output
     } else {
-        lassign [::enginedl::httpDownloadAsync_ $url $tmpFile $label $progressCmd] status output
+        lassign [::enginedl::httpDownloadAsync_ $url $tmpFile $label $progressCmd $extraHeaders] status output
     }
     if {$status eq "cancel"} {
         catch {file delete -force $tmpFile}
@@ -930,6 +1053,10 @@ proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progre
     if {![file exists $tmpFile] || [file size $tmpFile] == 0} {
         catch {file delete -force $tmpFile}
         return [list error "Downloaded file is empty"]
+    }
+    if {[file isdirectory $destFile]} {
+        catch {file delete -force $tmpFile}
+        return [list error "Destination path is a directory: $destFile"]
     }
     file rename -force $tmpFile $destFile
     return {ok ""}
@@ -948,36 +1075,66 @@ proc ::enginedl::pollDownload_ {tmpFile expectedBytes label progressCmd} {
     }
 }
 
-proc ::enginedl::httpDownloadAsync_ {url destFile label progressCmd} {
+proc ::enginedl::urlHost_ {url} {
+    if {[regexp -nocase {^https?://([^/:]+)} $url -> host]} {
+        return [string tolower $host]
+    }
+    return ""
+}
+
+proc ::enginedl::httpDownloadAsync_ {url destFile label progressCmd {extraHeaders {}}} {
     variable activeJob
     variable userAgent
     if {[catch {::enginedl::registerHttps_} err]} {
         return [list error "curl is not available and Tcl TLS could not be loaded: $err"]
     }
+    set origHost [::enginedl::urlHost_ $url]
     set curUrl $url
     for {set hop 0} {$hop < 6} {incr hop} {
-        set fd [open $destFile wb]
+        set hdrs [list User-Agent $userAgent]
+        if {[llength $extraHeaders] > 0} {
+            set curHost [::enginedl::urlHost_ $curUrl]
+            foreach {hk hv} $extraHeaders {
+                if {[string equal -nocase $hk "Authorization"] && $curHost ne $origHost} {
+                    continue
+                }
+                lappend hdrs $hk $hv
+            }
+        }
+        if {[catch {open $destFile wb} fd]} {
+            return [list error $fd]
+        }
         set activeJob(done) ""
         set activeJob(cancel) ""
         if {[catch {
             set tok [::http::geturl $curUrl -channel $fd -binary 1 -timeout 300000 \
-                -headers [list User-Agent $userAgent] \
+                -headers $hdrs \
                 -progress [list ::enginedl::httpProgress_ $label $progressCmd] \
                 -command [list ::enginedl::httpDone_]]
         } err]} {
-            close $fd
+            catch {close $fd}
             return [list error $err]
         }
         set activeJob(cancel) [list ::http::reset $tok cancel]
-        vwait ::enginedl::activeJob(done)
-        set activeJob(cancel) ""
-        close $fd
-        set st [::http::status $tok]
-        set code [::http::ncode $tok]
-        set meta [::http::meta $tok]
-        set err [::http::error $tok]
-        ::http::cleanup $tok
+        set closeErr ""
+        try {
+            vwait ::enginedl::activeJob(done)
+            set activeJob(cancel) ""
+            if {[catch {close $fd} cErr]} {
+                set closeErr $cErr
+            }
+            set st [::http::status $tok]
+            set code [::http::ncode $tok]
+            set meta [::http::meta $tok]
+            set err [::http::error $tok]
+        } finally {
+            set activeJob(cancel) ""
+            catch {::http::cleanup $tok}
+        }
         if {$activeJob(done) eq "cancel" || $st eq "cancel"} { return {cancel ""} }
+        if {$closeErr ne ""} {
+            return [list error "Failed to write $destFile: $closeErr"]
+        }
         if {$st eq "ok" && $code in {301 302 303 307 308}} {
             set loc [::enginedl::httpLocation_ $meta]
             if {$loc ne "" && [string match -nocase "https://*" $loc]} {
@@ -1109,6 +1266,17 @@ proc ::enginedl::installLocalEngine {key {progressCmd ""}} {
     }
 }
 
+proc ::enginedl::installLucasOtherEngine {key {progressCmd ""}} {
+    set item [::enginedl::findLucasOtherItem $key]
+    if {[dict size $item] == 0} {
+        return [list error "Unknown Lucas Chess engine: $key"]
+    }
+    if {![dict get $item available]} {
+        return [list error [dict get $item description]]
+    }
+    return [::enginedl::installLucasBacked_ $item $progressCmd]
+}
+
 # Download and register a single-file binary engine from GitHub Releases.
 proc ::enginedl::installGithubBinary_ {item progressCmd} {
     lassign [::enginedl::currentPlatform] platform os machine
@@ -1217,6 +1385,9 @@ proc ::enginedl::installStockfish_ {item progressCmd} {
             return [list error "Could not locate Stockfish binary inside $assetName"]
         }
         set finalBin [file join $destDir [file tail $binSrc]]
+        if {[file isdirectory $finalBin]} {
+            return [list error "Destination path is a directory: $finalBin"]
+        }
         file copy -force $binSrc $finalBin
         if {!$isWin} {
             catch {file attributes $finalBin -permissions 0755}
@@ -1242,6 +1413,7 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
     set exeName [dict get $item lucasExe]
     set displayName [dict get $item name]
     set key [dict get $item key]
+    set installKind [expr {[dict exists $item installKind] ? [dict get $item installKind] : "lucas"}]
     set destDir [file join [::enginedl::enginesRootDir] [dict get $item installDir]]
 
     set apiUrl "$lucasGithubApi/bin/OS/$osDir/Engines/$folder"
@@ -1264,10 +1436,16 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
             if {$key eq "maia" && [string match -nocase "*.bin" $fname]} { set skip 1 }
             if {!$skip} { lappend filesToDl [list $fname $dlUrl $fsize] }
         }
+    } elseif {$installKind eq "lucas_other"} {
+        foreach pat {%f.rc %f.ini %f.cfg %f.bin} {
+            set cf [string map [list %f $folder] $pat]
+            set encCf [string map {" " "%20"} $cf]
+            lappend filesToDl [list $cf "$lucasGithubBase/$osDir/Engines/$folder/$encCf" 0]
+        }
     }
 
-    # Ensure primary executable and required weights/libs are included even if
-    # GitHub API was rate-limited.
+    # Ensure primary executable (which may live in a subfolder like Windows/...)
+    # and required weights/libs are included even if GitHub API was rate-limited.
     set hasExe 0
     foreach fInfo $filesToDl {
         if {[lindex $fInfo 0] eq $exeName} { set hasExe 1; break }
@@ -1301,12 +1479,17 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
         set lowerName [string tolower $fname]
         set isExe [expr {$fname eq $exeName || [file tail $fname] eq $exeName}]
         set isRuntimeLib [expr {[string match "*.dll" $lowerName] || [string match "*.so" $lowerName] || [string match "*.so.*" $lowerName]}]
+        if {[file isdirectory $destFile]} {
+            if {$isExe} { return [list error "Destination path is a directory: $destFile"] }
+            continue
+        }
         set label "$displayName ($idx/$totalFiles: $fname)"
         lassign [::enginedl::downloadFileAsync $dlUrl $destFile $label $fsize $progressCmd] st err
         if {$st eq "cancel"} { return {cancel ""} }
         if {$st ne "ok"} {
             if {$isExe} { return [list error "$fname: $err"] }
-            if {$key eq "lc0" && ($isRuntimeLib || [string match "*.pb.gz" $lowerName])} {
+            if {($key eq "lc0" && ($isRuntimeLib || [string match "*.pb.gz" $lowerName])) || \
+                ($key eq "maia" && ($isRuntimeLib || [string match "*.pb.gz" $lowerName]))} {
                 lappend failedRequired "$fname ($err)"
             }
             continue
@@ -1356,10 +1539,29 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
     } elseif {$key eq "maia"} {
         set chosenWeights [expr {$maiaDefaultWeights ne "" ? $maiaDefaultWeights : $weightsPath}]
         lappend uciOpts [list WeightsFile $chosenWeights]
+        if {!$isWin && [llength [glob -nocomplain -directory $destDir *.so *.so.*]] > 0} {
+            set wrapper [file join $destDir "maia-run.sh"]
+            set fh [open $wrapper w]
+            fconfigure $fh -translation lf
+            puts $fh "#!/bin/sh"
+            puts $fh {DIR="$(cd "$(dirname "$0")" && pwd)"}
+            puts $fh {export LD_LIBRARY_PATH="$DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"}
+            puts $fh "exec \"\$DIR/[file tail $exePath]\" \"\$@\""
+            close $fh
+            catch {file attributes $wrapper -permissions 0755}
+            set launchPath $wrapper
+        }
     }
 
-    if {[catch {::enginedl::registerLocalEngine $displayName $launchPath $destDir \
-        [dict get $item elo] $uciOpts} preset]} {
+    set regName $displayName
+    set regWorkDir [file dirname $launchPath]
+    set matchByName 0
+    if {$installKind eq "lucas_other"} {
+        set regName "Lucas Chess $displayName"
+        set matchByName 1
+    }
+    if {[catch {::enginedl::registerLocalEngine $regName $launchPath $regWorkDir \
+        [dict get $item elo] $uciOpts $matchByName} preset]} {
         return [list error $preset]
     }
     ::enginedl::reportProgress_ $progressCmd "Installed $preset" 1.0

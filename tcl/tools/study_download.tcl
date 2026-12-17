@@ -338,31 +338,53 @@ proc ::studydl::downloadLichessPgn {studyId destFile {progressCmd ""}} {
     set token [::studydl::readLichessToken]
 
     # When a Lichess token is available and curl exists, write the Authorization
-    # header into a private temporary curl config file (-K) so the token never
-    # appears on the process command line, while keeping the transfer fully async
-    # and cancellable via ::enginedl::downloadFileAsync.
+    # header into a private temporary curl config file (-K) created exclusively
+    # in a user-private directory (0600) so the token never appears on the
+    # command line and cannot be hijacked in a shared database directory.
     set curl [::enginedl::resolveTool curl]
     if {$token ne "" && $curl ne ""} {
-        file mkdir [file dirname $destFile]
-        set cfgFile "${destFile}.curlcfg"
+        if {[info exists ::scidUserDir] && $::scidUserDir ne ""} {
+            set privDir [file join $::scidUserDir "tmp"]
+        } else {
+            set privDir [file dirname $destFile]
+        }
+        file mkdir $privDir
+        if {![info exists ::windowsOS] || !$::windowsOS} {
+            catch {file attributes $privDir -permissions 0700}
+        }
         set escToken [string map {\\ \\\\ \" \\\"} $token]
-        try {
-            set fh [open $cfgFile w]
-            if {![info exists ::windowsOS] || !$::windowsOS} {
-                catch {file attributes $cfgFile -permissions 0600}
+        set cfgFile ""
+        set fh ""
+        for {set attempt 0} {$attempt < 20} {incr attempt} {
+            set cand [file join $privDir "lichess_[pid]_[clock clicks]_${attempt}.curlcfg"]
+            if {![catch {open $cand {WRONLY CREAT EXCL} 0600} openedFh]} {
+                set cfgFile $cand
+                set fh $openedFh
+                break
             }
+        }
+        if {$fh eq ""} {
+            return [list error "Could not create private temporary config file for Lichess authentication"]
+        }
+        try {
             puts $fh "header = \"Authorization: Bearer $escToken\""
             close $fh
+            set fh ""
             lassign [::enginedl::downloadFileAsync $url $destFile \
                 "Lichess study $studyId" 0 $progressCmd [list -K $cfgFile]] st err
             if {$st ne "ok"} { return [list $st $err] }
             return {ok ""}
         } finally {
-            catch {file delete -force $cfgFile}
+            if {$fh ne ""} { catch {close $fh} }
+            if {$cfgFile ne ""} { catch {file delete -force $cfgFile} }
         }
     }
 
-    lassign [::enginedl::downloadFileAsync $url $destFile "Lichess study $studyId" 0 $progressCmd] st err
+    set extraHeaders {}
+    if {$token ne ""} {
+        lappend extraHeaders Authorization "Bearer $token"
+    }
+    lassign [::enginedl::downloadFileAsync $url $destFile "Lichess study $studyId" 0 $progressCmd {} $extraHeaders] st err
     if {$st ne "ok"} { return [list $st $err] }
     return {ok ""}
 }

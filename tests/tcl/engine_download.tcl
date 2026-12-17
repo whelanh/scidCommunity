@@ -33,6 +33,9 @@ namespace eval ::enginecfg {}
 proc ::enginecfg::write {} { incr ::writeCount }
 proc ::enginecfg::uniquename {name} { return $name }
 
+set ::windowsOS 0
+set ::macOS 0
+source [file join $root tcl tools lucaschess.tcl]
 source [file join $root tcl tools cloud_engine.tcl]
 source [file join $root tcl tools engine_download.tcl]
 
@@ -154,6 +157,39 @@ checkEq "addCloudEngine rolls back ::engines(list) on write failure" $::engines(
 check "registerLocalEngine propagates write error" [catch {::enginedl::registerLocalEngine "Broken" $fakeBin [file dirname $fakeBin] 3000}]
 checkEq "registerLocalEngine rolls back ::engines(list) on write failure" $::engines(list) $beforeFail
 proc ::enginecfg::write {} { incr ::writeCount }
+
+puts "\nOther (Lucas Chess) deduplicated catalog & registration"
+set lucasLinux [::enginedl::lucasOtherCatalog]
+set lucasLinuxKeys [lmap e $lucasLinux {dict get $e key}]
+check "Lucas Other catalog has archive engines" [expr {[llength $lucasLinux] > 40}]
+check "Lucas Other excludes Stockfish (base & depth), Lc0, Maia" \
+    [expr {"stockfish" ni $lucasLinuxKeys && "stockfish-d1" ni $lucasLinuxKeys && "lc0" ni $lucasLinuxKeys && "maia-1500" ni $lucasLinuxKeys && "maia-2200" ni $lucasLinuxKeys}]
+check "Lucas Other retains archive engines (arasan, fruit, fruit-d4)" \
+    [expr {"arasan" in $lucasLinuxKeys && "fruit" in $lucasLinuxKeys && "fruit-d4" in $lucasLinuxKeys}]
+
+set lucasWin [::enginedl::lucasOtherCatalog {windows Windows amd64}]
+set lucasWinKeys [lmap e $lucasWin {dict get $e key}]
+check "Lucas Other (Windows) excludes Gaia, Stockfish, Lc0, Maia" \
+    [expr {"gaia" ni $lucasWinKeys && "stockfish" ni $lucasWinKeys && "lc0" ni $lucasWinKeys && "maia-1500" ni $lucasWinKeys}]
+
+set lucasMac [::enginedl::lucasOtherCatalog {unix Darwin arm64}]
+checkEq "Lucas Other marks engines unavailable on macOS" [dict get [lindex $lucasMac 0] available] 0
+
+# Base vs depth variant preset coexistence & detection
+set fruitBin [file join $work engines lucaschess fruit Fruit-2.1]
+file mkdir [file dirname $fruitBin]
+close [open $fruitBin w]
+set pFruit [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1" $fruitBin [file dirname $fruitBin] 2784 {} 1]
+checkEq "installedPresetName matches base Fruit 2.1" [::enginedl::installedPresetName lucas_other fruit] "Lucas Chess Fruit 2.1"
+checkEq "installedPresetName does not falsely match Fruit 2.1 (depth 4)" [::enginedl::installedPresetName lucas_other fruit-d4] ""
+set pFruitD4 [::enginedl::registerLocalEngine "Lucas Chess Fruit 2.1 (depth 4)" $fruitBin [file dirname $fruitBin] 1876 {} 1]
+checkEq "installedPresetName detects Fruit 2.1 (depth 4) separately" [::enginedl::installedPresetName lucas_other fruit-d4] "Lucas Chess Fruit 2.1 (depth 4)"
+
+# Directory destination check
+set dirConflict [file join $work dir_dest]
+file mkdir $dirConflict
+lassign [::enginedl::downloadFileAsync "https://example.com/x" $dirConflict "test"] dlSt dlErr
+checkEq "downloadFileAsync rejects directory destination" $dlSt "error"
 
 file delete -force $work
 puts "\n$checks checks, $fails failures"

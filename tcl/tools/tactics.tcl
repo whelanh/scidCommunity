@@ -225,7 +225,9 @@ namespace eval tactics {
         set uci 0
         foreach e $::engines(list) {
             set uciFlag [lindex $e 7]
-            if {$uciFlag ne "" && $uciFlag ne "0" && $uciFlag ne "3"} {
+            set isCloud [expr {[string is integer -strict $uciFlag] && $uciFlag == 3}]
+            set isEnabled [expr {[string is true -strict $uciFlag] || ([string is integer -strict $uciFlag] && $uciFlag != 0)}]
+            if {$isEnabled && !$isCloud} {
                 $w.e.engines insert {} end -id $i -values [lrange $e 0 1]
                 if {$uci == 0} { $w.e.engines selection set [list $i] }
                 incr uci

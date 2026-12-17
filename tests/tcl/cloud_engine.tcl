@@ -143,6 +143,12 @@ proc sc_move {sub args} {
     lappend ::replayMoves $mv
 }
 proc sc_pos {sub} { return "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" }
+checkEq "position startpos moves (empty) returns startpos, not sc_pos fen" \
+    [::cloudengine::resolvePositionToFen "position startpos moves"] \
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+checkEq "position fen ... moves (empty) strips trailing moves" \
+    [::cloudengine::resolvePositionToFen "position fen 8/8/8/8/8/8/4K3/4k3 w - - 0 1 moves"] \
+    "8/8/8/8/8/8/4K3/4k3 w - - 0 1"
 set replayedFen [::cloudengine::resolvePositionToFen "position startpos moves e2e4"]
 checkEq "resolvePositionToFen calls sc_move addSan" $::replayMoves {e2e4}
 checkEq "resolvePositionToFen returns replayed FEN" $replayedFen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
@@ -152,17 +158,25 @@ rename sc_game ""
 rename sc_move ""
 rename sc_pos ""
 
+puts "\npipe channel cleanup uses ::close"
+set tmpPipe [open [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] "scid_ce_pipe_[pid]"] w+]
+::cloudengine::cancelFetch_ "fd:$tmpPipe"
+check "cancelFetch_ actually closes channel" [expr {$tmpPipe ni [chan names]}]
+catch {file delete -force [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] "scid_ce_pipe_[pid]"]}
+
 puts "\nnon-analysis cloud engine guards"
 set ::engines(list) [list \
+    [list "Legacy Broken URL" "/usr/bin/old" {} "." 2500 400 "\"unclosed" 1 {}] \
     [list "Stockfish" "/usr/bin/stockfish" {} "." 3635 100 {} 1 {}] \
     [list "Lichess Cloud" "cloud://lichess" {} "." 0 200 {} 3 {}] \
     [list "ChessDB" "cloud://chessdb" {} "." 0 300 {} 3 {}]]
 source [file join $root tcl enginecfg.tcl]
-check "isCloud detects Lichess Cloud" [::enginecfg::isCloud [lindex $::engines(list) 1]]
-check "isCloud false for Stockfish" [expr {![::enginecfg::isCloud [lindex $::engines(list) 0]]}]
+check "isCloud detects Lichess Cloud" [::enginecfg::isCloud [lindex $::engines(list) 2]]
+check "isCloud false for Stockfish" [expr {![::enginecfg::isCloud [lindex $::engines(list) 1]]}]
 proc ::options.store {args} {}
 source [file join $root tcl tools finish_game.tcl]
-checkEq "finishgame excludes cloud engines" [::finishgame::engineNames] [list "Stockfish"]
+checkEq "finishgame excludes cloud engines even with malformed legacy URL preset" \
+    [::finishgame::engineNames] [list "Legacy Broken URL" "Stockfish"]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

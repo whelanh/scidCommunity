@@ -14,6 +14,8 @@
 #                    pawnocchio, Obsidian, Gaia, Viridithas, Caissa, Berserk,
 #                    Lc0, Maia Chess, Fairy-Stockfish)
 #      1.2 Cloud  -> Lichess Cloud (lichess.org), ChessDB (chessdb.cn)
+#      1.3 Other (Lucas Chess) -> Archive & Elo-calibrated sparring engines
+#                                 from Lucas Chess R6 (deduplicated against Local)
 #   2. Databases
 #      2.1 Local  -> Lumbra's Gigabase, Ajedrez Data (Corr / OTB), MillionBase
 #   3. Studies
@@ -38,6 +40,7 @@ namespace eval ::downloadmgr {
     variable filter
     array set filter {
         engines_local ""
+        engines_lucas ""
         databases     ""
         endgames      ""
         openings      ""
@@ -183,6 +186,10 @@ proc ::downloadmgr::selectInitialTab_ {tab} {
             $win.nb select $win.nb.engines
             $win.nb.engines.sub select $win.nb.engines.sub.cloud
         }
+        other - lucas - lucaschess {
+            $win.nb select $win.nb.engines
+            $win.nb.engines.sub select $win.nb.engines.sub.lucas
+        }
         databases - db {
             $win.nb select $win.nb.databases
         }
@@ -202,7 +209,7 @@ proc ::downloadmgr::selectInitialTab_ {tab} {
 }
 
 # ########################################################################
-# Tab 1: Engines (Local | Cloud)
+# Tab 1: Engines (Local | Cloud | Other (Lucas Chess))
 # ########################################################################
 
 proc ::downloadmgr::buildEnginesTab_ {nb} {
@@ -221,14 +228,8 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     ttk::label $loc.bar.lbl -text "[tr DmFilter]:"
     ttk::entry $loc.bar.entry -textvariable ::downloadmgr::filter(engines_local) -width 24
     bind $loc.bar.entry <KeyRelease> ::downloadmgr::populateLocalEngines_
-    ttk::button $loc.bar.lucas -text [tr DmLucasCatalog] -command { ::lucaschess::choose }
-    if {[info exists ::macOS] && $::macOS} {
-        $loc.bar.lucas state disabled
-        catch { ::utils::tooltip::Set $loc.bar.lucas [tr LucasChessNoMacOS] }
-    }
     pack $loc.bar.lbl -side left -padx {0 4}
-    pack $loc.bar.entry -side left -fill x -expand 1 -padx {0 8}
-    pack $loc.bar.lucas -side right
+    pack $loc.bar.entry -side left -fill x -expand 1
 
     set t [::downloadmgr::createTree_ $loc.list \
         {Name Version Elo Size Source Status} \
@@ -254,6 +255,27 @@ proc ::downloadmgr::buildEnginesTab_ {nb} {
     pack $cld.list -side top -fill both -expand 1
     bind $tc <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_cloud $tc]
     bind $tc <Double-1> ::downloadmgr::installSelected
+
+    # --- 1.3 Other (Lucas Chess) ---
+    set luc [ttk::frame $f.sub.lucas -padding 6]
+    $f.sub add $luc -text [tr DmTabOtherLucas]
+
+    ttk::frame $luc.bar
+    pack $luc.bar -side top -fill x -pady {0 6}
+    ttk::label $luc.bar.lbl -text "[tr DmFilter]:"
+    ttk::entry $luc.bar.entry -textvariable ::downloadmgr::filter(engines_lucas) -width 24
+    bind $luc.bar.entry <KeyRelease> ::downloadmgr::populateLucasEngines_
+    pack $luc.bar.lbl -side left -padx {0 4}
+    pack $luc.bar.entry -side left -fill x -expand 1
+
+    set tl [::downloadmgr::createTree_ $luc.list \
+        {Name Elo LucasElo Status} \
+        [list [tr DmColName] [tr EngineElo] [tr DmColLucasElo] [tr DmColStatus]] \
+        {210 65 270 95} \
+        {w e w center}]
+    pack $luc.list -side top -fill both -expand 1
+    bind $tl <<TreeviewSelect>> [list ::downloadmgr::onTreeSelect_ engines_lucas $tl]
+    bind $tl <Double-1> ::downloadmgr::installSelected
 }
 
 # ########################################################################
@@ -412,6 +434,7 @@ proc ::downloadmgr::refreshAll {} {
     if {![winfo exists $win]} { return }
     ::downloadmgr::populateLocalEngines_
     ::downloadmgr::populateCloudEngines_
+    ::downloadmgr::populateLucasEngines_
     ::downloadmgr::populateDatabases_
     foreach cat {endgames openings middlegames} {
         ::downloadmgr::populateStudies_ $cat
@@ -436,7 +459,7 @@ proc ::downloadmgr::populateLocalEngines_ {} {
         if {$q ne "" && [string first $q [string tolower "$name $desc"]] < 0} {
             continue
         }
-        set preset [::enginedl::installedPresetName local $key]
+        set preset [::enginedl::installedPresetName local $key $item]
         if {$preset ne ""} {
             set status [tr DmStatusInstalled]
         } elseif {![dict get $item available]} {
@@ -463,12 +486,45 @@ proc ::downloadmgr::populateCloudEngines_ {} {
 
     foreach item [::enginedl::cloudCatalog] {
         set key [dict get $item key]
-        set preset [::enginedl::installedPresetName cloud $key]
+        set preset [::enginedl::installedPresetName cloud $key $item]
         set status [expr {$preset ne "" ? [tr DmStatusAdded] : [tr DmStatusAvailable]}]
         set rowId "eng_cloud_$key"
         set rowData($rowId) [dict merge $item [dict create _kind engines_cloud _preset $preset _status $status]]
         $t insert {} end -id $rowId -values [list \
             [dict get $item name] [dict get $item url] [tr DmTabCloud] $status]
+    }
+    ::downloadmgr::restoreSelection_ $t $prevSel
+}
+
+proc ::downloadmgr::populateLucasEngines_ {} {
+    variable win
+    variable filter
+    variable rowData
+    set t $win.nb.engines.sub.lucas.list.tree
+    if {![winfo exists $t]} { return }
+    set prevSel [lindex [$t selection] 0]
+    $t delete [$t children {}]
+    set q [string tolower [string trim $filter(engines_lucas)]]
+
+    foreach item [::enginedl::lucasOtherCatalog] {
+        set key [dict get $item key]
+        set name [dict get $item name]
+        set elo [dict get $item elo]
+        set lucasElo [dict get $item lucasElo]
+        if {$q ne "" && [string first $q [string tolower "$name $elo $lucasElo"]] < 0} {
+            continue
+        }
+        set preset [::enginedl::installedPresetName lucas_other $key $item]
+        if {$preset ne ""} {
+            set status [tr DmStatusInstalled]
+        } elseif {![dict get $item available]} {
+            set status [tr DmStatusUnavailable]
+        } else {
+            set status [tr DmStatusAvailable]
+        }
+        set rowId "eng_lucas_$key"
+        set rowData($rowId) [dict merge $item [dict create _kind engines_lucas _preset $preset _status $status]]
+        $t insert {} end -id $rowId -values [list $name $elo $lucasElo $status]
     }
     ::downloadmgr::restoreSelection_ $t $prevSel
 }
@@ -557,6 +613,8 @@ proc ::downloadmgr::activeTree_ {} {
         set sub [$win.nb.engines.sub select]
         if {$sub eq "$win.nb.engines.sub.cloud"} {
             return [list engines_cloud $win.nb.engines.sub.cloud.list.tree]
+        } elseif {$sub eq "$win.nb.engines.sub.lucas"} {
+            return [list engines_lucas $win.nb.engines.sub.lucas.list.tree]
         }
         return [list engines_local $win.nb.engines.sub.local.list.tree]
     } elseif {$top eq "$win.nb.databases"} {
@@ -639,6 +697,32 @@ proc ::downloadmgr::onTreeSelect_ {kind tree} {
             set ::downloadmgr::detailUrl [dict get $item url]
             $win.actions.install configure -text [tr DmAdd]
             if {!$::downloadmgr::busy && $preset eq ""} {
+                $win.actions.install state !disabled
+            } else {
+                $win.actions.install state disabled
+            }
+        }
+        engines_lucas {
+            set ::downloadmgr::detailTitle [dict get $item name]
+            set meta "ELO: [dict get $item elo]  |  [tr DmColSource]: Lucas Chess R6"
+            set lucasElo [dict get $item lucasElo]
+            if {$lucasElo ne ""} {
+                append meta "  |  [tr DmColLucasElo]: $lucasElo"
+            }
+            set preset [dict get $item _preset]
+            if {$preset ne ""} {
+                append meta "  |  [tr DmStatusInstalled]: $preset"
+                set ::downloadmgr::detailEnginePreset $preset
+            }
+            set ::downloadmgr::detailMeta $meta
+            set ::downloadmgr::detailDesc [dict get $item description]
+            set ::downloadmgr::detailUrl [dict get $item website]
+            if {$preset ne ""} {
+                $win.actions.install configure -text [tr DmReinstall]
+            } else {
+                $win.actions.install configure -text [tr DmInstall]
+            }
+            if {!$::downloadmgr::busy && [dict get $item available]} {
                 $win.actions.install state !disabled
             } else {
                 $win.actions.install state disabled
@@ -816,6 +900,28 @@ proc ::downloadmgr::installSelected {} {
                 ::downloadmgr::setBusy_ 0
             }
         }
+        engines_lucas {
+            if {![dict get $item available]} { return }
+            set key [dict get $item key]
+            ::downloadmgr::setBusy_ 1 "" enginedl
+            try {
+                lassign [::enginedl::installLucasOtherEngine $key ::downloadmgr::setProgress] st res exePath
+                if {$st eq "ok"} {
+                    ::downloadmgr::populateLucasEngines_
+                    ::downloadmgr::onTabChanged_
+                    set msg [format [tr DmEngineInstalledMsg] $res $exePath]
+                    set lcfg [dict get $item lucasConfig]
+                    if {$lcfg ne ""} {
+                        append msg "\n\nLucas ELO config: $lcfg"
+                    }
+                    ::downloadmgr::msgBox_ info ok $msg
+                } elseif {$st eq "error"} {
+                    ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] [dict get $item name] $res]
+                }
+            } finally {
+                ::downloadmgr::setBusy_ 0
+            }
+        }
         databases {
             set cmd [dict get $item command]
             ::downloadmgr::setBusy_ 1 "" dbdownload
@@ -864,7 +970,9 @@ proc ::downloadmgr::importDirectStudy {cat} {
     try {
         lassign [::studydl::installStudy $src $ref $title ::downloadmgr::setProgress] st err
         if {$st eq "ok"} {
-            set directUrl($cat) ""
+            if {[string trim $directUrl($cat)] eq $raw} {
+                set directUrl($cat) ""
+            }
         } elseif {$st eq "error"} {
             ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] $title $err]
         }
@@ -954,7 +1062,7 @@ proc ::downloadmgr::onEscape_ {} {
 proc ::downloadmgr::onReturn_ {} {
     variable win
     set foc [focus]
-    # Don't hijack Return when typing in the Direct Import or Lichess User entries.
+    # Handle Return inside the Direct Import or Lichess User entries.
     if {[string match "*.direct.uentry" $foc]} {
         if {[regexp {studies\.sub\.([a-z]+)\.direct} $foc -> cat]} {
             ::downloadmgr::importDirectStudy $cat
@@ -964,6 +1072,14 @@ proc ::downloadmgr::onReturn_ {} {
     if {[string match "*.direct.nentry" $foc]} {
         if {[regexp {studies\.sub\.([a-z]+)\.direct} $foc -> cat]} {
             ::downloadmgr::fetchLichessUser $cat
+            return
+        }
+    }
+    # Ignore Return when focus is in any other input widget (e.g. Filter entries,
+    # comboboxes, or buttons) so pressing Enter while filtering never starts an install.
+    if {$foc ne "" && [winfo exists $foc]} {
+        set cls [winfo class $foc]
+        if {$cls in {TEntry Entry TCombobox TButton Button}} {
             return
         }
     }

@@ -1320,7 +1320,9 @@ proc ::comp::getEngList {} {
   set engList {}
   foreach name $allEngList {
       set uci [lindex [::enginecfg::get $name] 7]
-      if {$uci ne "" && $uci ne "0" && $uci ne "3"} {
+      set isCloud [expr {[string is integer -strict $uci] && $uci == 3}]
+      set isEnabled [expr {[string is true -strict $uci] || ([string is integer -strict $uci] && $uci != 0)}]
+      if {$isEnabled && !$isCloud} {
           lappend engList $name
       }
   }

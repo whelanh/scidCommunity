@@ -454,12 +454,19 @@ proc ::finishgame::done {reason} {
 
 proc ::finishgame::engineNames {} {
     if {[llength [info commands ::enginecfg::names]] == 0} { return {} }
-    if {[llength [info commands ::enginecfg::get]] == 0} {
+    set hasList [info exists ::engines(list)]
+    set hasGet [expr {[llength [info commands ::enginecfg::get]] > 0}]
+    if {!$hasList && !$hasGet} {
         return [::enginecfg::names]
     }
     set out {}
     foreach name [::enginecfg::names] {
-        if {[lindex [::enginecfg::get $name] 7] == 3} { continue }
+        if {$hasList} {
+            set rec [lsearch -exact -inline -index 0 $::engines(list) $name]
+            if {$rec ne "" && [lindex $rec 7] eq "3"} { continue }
+        } elseif {$hasGet} {
+            if {![catch {::enginecfg::get $name} rec] && [lindex $rec 7] eq "3"} { continue }
+        }
         lappend out $name
     }
     return $out

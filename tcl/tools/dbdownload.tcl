@@ -648,7 +648,12 @@ proc ::dbdownload::remoteSize {url} {
 # "cancel" when the user stopped it, or the error.
 proc ::dbdownload::download {url file label} {
   variable job
+  set job(done) ""
+  set job(cancel) ""
   set size [::dbdownload::remoteSize $url]
+  if {$job(done) eq "cancel"} {
+    return cancel
+  }
   ::dbdownload::showProgress $label
   set curl [auto_execok curl]
   if {$curl ne ""} {
@@ -692,6 +697,9 @@ proc ::dbdownload::httpDownload {url file size label} {
     ::http::register https 443 [list ::tls::socket -autoservername true]
   } err]} {
     return [list error [tr DbDlNoDownloader]]
+  }
+  if {[info exists job(done)] && $job(done) eq "cancel"} {
+    return {cancel ""}
   }
   set fd [open $file wb]
   set job(done) ""

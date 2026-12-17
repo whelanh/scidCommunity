@@ -2734,13 +2734,13 @@ translate E DmTabDatabases {Databases}
 translate E DmTabStudies {Studies}
 translate E DmTabLocal {Local}
 translate E DmTabCloud {Cloud}
+translate E DmTabOtherLucas {Other (Lucas Chess)}
 translate E DmTabEndgames {Endgames}
 translate E DmTabOpenings {Openings}
 translate E DmTabMiddlegames {Middlegames}
 translate E DmDetails {Details}
 translate E DmOpenWebsite {Open Website}
 translate E DmFilter {Filter}
-translate E DmLucasCatalog {Lucas Chess...}
 translate E DmOpenLocalDb {Open Local File...}
 translate E DmCloudHint {Add a cloud evaluation service to your Engine List to analyze positions directly inside the Engine Window (F2 / F3).}
 translate E DmCloudEngine {Cloud Engine}
@@ -2749,6 +2749,7 @@ translate E DmColVersion {Version}
 translate E DmColSize {Size}
 translate E DmColSource {Source}
 translate E DmColStatus {Status}
+translate E DmColLucasElo {Lucas ELO settings}
 translate E DmColProvider {Provider URL}
 translate E DmColType {Type}
 translate E DmColGames {Games}

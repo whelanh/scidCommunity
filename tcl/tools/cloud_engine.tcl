@@ -182,11 +182,11 @@ proc ::cloudengine::resolvePositionToFen {position} {
     set pos [string trim $position]
     set baseFen ""
     set moves ""
-    if {[regexp {^position\s+fen\s+(.*?)(?:\s+moves\s+(.*))?$} $pos -> baseFen moves]} {
+    if {[regexp {^position\s+fen\s+(.*?)(?:\s+moves(?:\s+(.*))?)?$} $pos -> baseFen moves]} {
         set baseFen [string trim $baseFen]
         set moves [string trim $moves]
         if {$moves eq ""} { return $baseFen }
-    } elseif {[regexp {^position\s+startpos(?:\s+moves\s+(.*))?$} $pos -> moves]} {
+    } elseif {[regexp {^position\s+startpos(?:\s+moves(?:\s+(.*))?)?$} $pos -> moves]} {
         set baseFen "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
         set moves [string trim $moves]
         if {$moves eq ""} { return $baseFen }
@@ -599,13 +599,13 @@ proc ::cloudengine::onPipeData_ {fd} {
     variable reqBuf
     variable reqCallback
     if {![info exists reqCallback($fd)]} {
-        catch {close $fd}
+        catch {::close $fd}
         return
     }
     if {[catch {append reqBuf($fd) [read $fd]}]} {
         set cb $reqCallback($fd)
         unset -nocomplain reqCallback($fd) reqBuf($fd)
-        catch {close $fd}
+        catch {::close $fd}
         catch {{*}$cb 0 "" "Read error"}
         return
     }
@@ -613,7 +613,7 @@ proc ::cloudengine::onPipeData_ {fd} {
     set data $reqBuf($fd)
     set cb $reqCallback($fd)
     unset -nocomplain reqCallback($fd) reqBuf($fd)
-    catch {close $fd}
+    catch {::close $fd}
 
     set code ""
     set marker [string last {|HTTP} $data]
@@ -662,7 +662,7 @@ proc ::cloudengine::cancelFetch_ {handle} {
             }
         }
         catch {fconfigure $fd -blocking 0}
-        catch {close $fd}
+        catch {::close $fd}
     } elseif {[string match "http:*" $handle]} {
         set tok [string range $handle 5 end]
         catch {::http::reset $tok cancel}

@@ -85,6 +85,7 @@ proc ::enginecfg::uniquename {name} { return $name }
 set ::msgs {}
 proc tk_messageBox {args} { lappend ::msgs [dict get $args -message]; return ok }
 
+source [file join $root tcl tools lucaschess.tcl]
 source [file join $root tcl tools dbdownload.tcl]
 source [file join $root tcl tools cloud_engine.tcl]
 source [file join $root tcl tools engine_download.tcl]
@@ -96,13 +97,14 @@ update
 set w .downloadManager
 check "dialog created" [winfo exists $w]
 checkEq "3 top-level category tabs" [llength [$w.nb tabs]] 3
-checkEq "Engines has 2 sub-tabs (Local/Cloud)" [llength [$w.nb.engines.sub tabs]] 2
+checkEq "Engines has 3 sub-tabs (Local/Cloud/Other)" [llength [$w.nb.engines.sub tabs]] 3
 checkEq "Databases has 1 sub-tab (Local)" [llength [$w.nb.databases.sub tabs]] 1
 checkEq "Studies has 3 sub-tabs (Endgames/Openings/Middlegames)" [llength [$w.nb.studies.sub tabs]] 3
 
 # Check populated items in every section
 set localTree $w.nb.engines.sub.local.list.tree
 set cloudTree $w.nb.engines.sub.cloud.list.tree
+set lucasTree $w.nb.engines.sub.lucas.list.tree
 set dbTree    $w.nb.databases.sub.local.list.tree
 set endTree   $w.nb.studies.sub.endgames.list.tree
 set openTree  $w.nb.studies.sub.openings.list.tree
@@ -110,7 +112,13 @@ set midTree   $w.nb.studies.sub.middlegames.list.tree
 
 checkEq "Local engines populated with 12 FOSS engines" [llength [$localTree children {}]] 12
 check "No Komodo entries in local engines tree" [expr {![$localTree exists eng_local_dragon] && ![$localTree exists eng_local_komodo13]}]
+check "No separate Lucas Chess popup button in Local bar" [expr {![winfo exists $w.nb.engines.sub.local.bar.lucas]}]
 checkEq "Cloud engines has Lichess Cloud and ChessDB" [llength [$cloudTree children {}]] 2
+check "Other (Lucas Chess) populated with deduplicated archive engines" [expr {[llength [$lucasTree children {}]] > 40}]
+check "Other (Lucas Chess) excludes Stockfish, Lc0, Maia" \
+    [expr {![$lucasTree exists eng_lucas_stockfish] && ![$lucasTree exists eng_lucas_lc0] && ![$lucasTree exists eng_lucas_maia-1500]}]
+check "Other (Lucas Chess) includes archive engines like Fruit and Arasan" \
+    [expr {[$lucasTree exists eng_lucas_fruit] && [$lucasTree exists eng_lucas_arasan]}]
 checkEq "Databases has 4 collections" [llength [$dbTree children {}]] 4
 checkEq "Endgames populated with 9 verified studies" [llength [$endTree children {}]] 9
 check "Openings populated" [expr {[llength [$openTree children {}]] >= 6}]
@@ -133,6 +141,25 @@ set ::downloadmgr::sourceFilter(openings) "All"
 set allOpenings [llength [$openTree children {}]]
 check "Openings has both Listudy and Lichess entries" \
     [expr {$listudyOnly > 0 && $lichessOnly > 0 && $allOpenings == $listudyOnly + $lichessOnly}]
+
+# Regression: pressing Return while focused in a filter entry must NOT trigger installSelected.
+set ::installCalls 0
+rename ::downloadmgr::installSelected ::downloadmgr::installSelected_orig
+proc ::downloadmgr::installSelected {} { incr ::installCalls }
+focus -force $w.nb.engines.sub.local.bar.entry
+update
+::downloadmgr::onReturn_
+checkEq "Return in Local filter entry does not trigger installSelected" $::installCalls 0
+::downloadmgr::open other
+update
+check "Selecting Other (Lucas Chess) tab shows archive engine in Details" \
+    [expr {$::downloadmgr::detailTitle ne "" && [string match "*Lucas Chess R6*" $::downloadmgr::detailMeta]}]
+focus -force $w.nb.engines.sub.lucas.bar.entry
+update
+::downloadmgr::onReturn_
+checkEq "Return in Other (Lucas Chess) filter entry does not trigger installSelected" $::installCalls 0
+rename ::downloadmgr::installSelected ""
+rename ::downloadmgr::installSelected_orig ::downloadmgr::installSelected
 
 # Test adding a Cloud engine updates status and engine list
 ::downloadmgr::open cloud
