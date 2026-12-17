@@ -665,7 +665,7 @@ namespace eval epd {
   proc startAnnotateEpd {id w} {
     global engines
     set idx [$w.engine.combo current]
-    set isUCI [lindex [lindex $engines(list) $idx] 7]
+    set isUCI [lindex [lsearch -exact -inline -index 0 $engines(list) [$w.engine.combo get]] 7]
     if {$isUCI ni {1 2}} {
       tk_messageBox -type ok -icon info -title Oops \
           -message [tr EpdOnlyUci] -parent $w
