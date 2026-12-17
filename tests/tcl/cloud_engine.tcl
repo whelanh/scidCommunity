@@ -1,0 +1,145 @@
+#!/usr/bin/env tclsh
+# Copyright (C) 2026 scidCommunity contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# cloud_engine.tcl -- Offline tests for Lichess Cloud & ChessDB engine protocol.
+#
+#   tclsh tests/tcl/cloud_engine.tcl
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl enginecomm.tcl]
+source [file join $root tcl tools cloud_engine.tcl]
+
+puts "provider key normalization"
+checkEq "lichess canonical" [::cloudengine::providerKey "cloud://lichess"] "lichess"
+checkEq "chessdb canonical" [::cloudengine::providerKey "cloud://chessdb"] "chessdb"
+checkEq "lichess URL"       [::cloudengine::providerKey "https://lichess.org"] "lichess"
+checkEq "chessdb URL"       [::cloudengine::providerKey "https://chessdb.cn"] "chessdb"
+checkEq "unknown target"    [::cloudengine::providerKey "cloud://unknown"] ""
+
+puts "\nLichess Cloud JSON parser"
+set lichessSample {{"fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1","knodes":41234,"depth":42,"pvs":[{"moves":"c7c5 g1f3 d7d6","cp":28},{"moves":"e7e5 g1f3 b8c6","cp":35},{"moves":"c7c6 d2d4 d7d5","mate":-4}]}}
+set pvsWhite [::cloudengine::parseLichessJson $lichessSample 0]
+checkEq "Lichess parses 3 PVs" [llength $pvsWhite] 3
+checkEq "PV1 multipv=1" [lindex $pvsWhite 0 0] 1
+checkEq "PV1 depth=42" [lindex $pvsWhite 0 1] 42
+checkEq "PV1 nodes=41234000" [lindex $pvsWhite 0 3] 41234000
+checkEq "PV1 white cp=28" [lindex $pvsWhite 0 8] 28
+checkEq "PV1 score_type=cp" [lindex $pvsWhite 0 9] "cp"
+checkEq "PV1 moves" [lindex $pvsWhite 0 11] "c7c5 g1f3 d7d6"
+checkEq "PV3 mate=-4" [lindex $pvsWhite 2 8] -4
+checkEq "PV3 score_type=mate" [lindex $pvsWhite 2 9] "mate"
+
+set pvsBlack [::cloudengine::parseLichessJson $lichessSample 1]
+checkEq "Black-to-move flips cp +28 -> -28" [lindex $pvsBlack 0 8] -28
+checkEq "Black-to-move flips mate -4 -> +4" [lindex $pvsBlack 2 8] 4
+
+checkEq "Lichess 404 error body returns empty" \
+    [::cloudengine::parseLichessJson {{"error":"Not found"}} 0] {}
+
+puts "\nChessDB JSON parser & score normalization"
+checkEq "normal cp score" [::cloudengine::normalizeChessdbScore 35] {35 cp}
+checkEq "mate in 3 (29995)" [::cloudengine::normalizeChessdbScore 29995] {3 mate}
+checkEq "mated in 1 (-29999)" [::cloudengine::normalizeChessdbScore -29999] {-1 mate}
+
+set cdbAll {{"status":"ok","moves":[{"uci":"c7c5","san":"c5","score":-1,"rank":2,"winrate":"1.73","drawrate":"96.40","lossrate":"1.87"},{"uci":"e7e5","san":"e5","score":-5,"rank":1,"winrate":"1.50","drawrate":"95.00","lossrate":"3.50"},{"uci":"e7e6","san":"e6","score":-12,"rank":1,"winrate":"1.20","drawrate":"94.80","lossrate":"4.00"}]}}
+set cdbPv  {{"status":"ok","score":-1,"depth":27,"pv":["c7c5","g1f3","e7e6"],"pvSAN":["c5","Nf3","e6"]}}
+set cdbMsgs [::cloudengine::buildChessdbPVs $cdbAll $cdbPv 2]
+checkEq "ChessDB respects maxPv=2" [llength $cdbMsgs] 2
+checkEq "ChessDB PV1 merges querypv line" [lindex $cdbMsgs 0 11] "c7c5 g1f3 e7e6"
+checkEq "ChessDB PV1 merges querypv depth" [lindex $cdbMsgs 0 1] 27
+checkEq "ChessDB PV1 score" [lindex $cdbMsgs 0 8] -1
+checkEq "ChessDB PV1 WDL per-mille" [lindex $cdbMsgs 0 10] {17 964 19}
+checkEq "ChessDB PV2 move" [lindex $cdbMsgs 1 11] "e7e5"
+checkEq "ChessDB PV2 WDL per-mille" [lindex $cdbMsgs 1 10] {15 950 35}
+checkEq "ChessDB unknown status returns empty" \
+    [::cloudengine::buildChessdbPVs {{"status":"unknown"}} {{"status":"unknown"}} 3] {}
+
+puts "\n::engine::connect cloud lifecycle (mocked transport)"
+set ::cloudengine::debounceMs 0
+set ::received {}
+proc testCallback {msg} {
+    lappend ::received $msg
+    if {[lindex $msg 0] eq "InfoBestMove"} {
+        set ::doneFlag 1
+    }
+}
+proc mockTransport {url cb} {
+    if {[string match "*lichess.org*" $url]} {
+        after 1 [list {*}$cb 1 $::lichessSample ""]
+    } elseif {[string match "*action=queryall*" $url]} {
+        after 1 [list {*}$cb 1 $::cdbAll ""]
+    } else {
+        after 1 [list {*}$cb 1 $::cdbPv ""]
+    }
+    return "mock_1"
+}
+set ::cloudengine::transportCmd mockTransport
+
+# Test Lichess Cloud end-to-end
+::engine::setLogCmd 91 "" ""
+::engine::connect 91 testCallback "cloud://lichess" {} "cloud"
+check "Lichess cloud connection reports connected" [::engine::connected 91]
+::engine::send 91 SetOptions [list [list MultiPV 2]]
+::engine::send 91 NewGame [list {}]
+::engine::send 91 Go [list "position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" {}]
+set ::doneFlag 0
+after 2000 {set ::doneFlag timeout}
+vwait ::doneFlag
+checkEq "Lichess cloud finished Go without timeout" $::doneFlag 1
+set types [lmap m $::received {lindex $m 0}]
+check "received InfoConfig" [expr {"InfoConfig" in $types}]
+check "received InfoReady"  [expr {"InfoReady" in $types}]
+check "received InfoGo"     [expr {"InfoGo" in $types}]
+check "received InfoPV"     [expr {"InfoPV" in $types}]
+check "received InfoBestMove" [expr {"InfoBestMove" in $types}]
+set bm [lindex [lsearch -inline -index 0 $::received "InfoBestMove"] 1 0]
+checkEq "Lichess bestmove is c7c5" $bm "c7c5"
+::engine::close 91
+check "closed Lichess cloud reports disconnected" [expr {![::engine::connected 91]}]
+
+# Test ChessDB end-to-end
+set ::received {}
+::engine::setLogCmd 92 "" ""
+::engine::connect 92 testCallback "cloud://chessdb" {} "cloud"
+::engine::send 92 SetOptions [list [list MultiPV 2]]
+::engine::send 92 NewGame [list {}]
+::engine::send 92 Go [list "position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" {}]
+set ::doneFlag 0
+after 2000 {set ::doneFlag timeout}
+vwait ::doneFlag
+checkEq "ChessDB cloud finished Go without timeout" $::doneFlag 1
+set pvMsgs [lsearch -all -inline -index 0 $::received "InfoPV"]
+checkEq "ChessDB emitted 2 InfoPV lines" [llength $pvMsgs] 2
+checkEq "ChessDB PV1 has WDL" [lindex $pvMsgs 0 1 10] {17 964 19}
+::engine::close 92
+
+puts "\nnon-analysis cloud engine guards"
+set ::engines(list) [list \
+    [list "Stockfish" "/usr/bin/stockfish" {} "." 3635 100 {} 1 {}] \
+    [list "Lichess Cloud" "cloud://lichess" {} "." 0 200 {} 3 {}] \
+    [list "ChessDB" "cloud://chessdb" {} "." 0 300 {} 3 {}]]
+source [file join $root tcl enginecfg.tcl]
+check "isCloud detects Lichess Cloud" [::enginecfg::isCloud [lindex $::engines(list) 1]]
+check "isCloud false for Stockfish" [expr {![::enginecfg::isCloud [lindex $::engines(list) 0]]}]
+proc ::options.store {args} {}
+source [file join $root tcl tools finish_game.tcl]
+checkEq "finishgame excludes cloud engines" [::finishgame::engineNames] [list "Stockfish"]
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]

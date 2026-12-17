@@ -172,6 +172,13 @@ proc ::engine::connect {id callback exe_or_host args {protocols {uci xboard}}} {
         error "Set the log commands with ::engine::setLogCmd"
     }
     ::engine::close $id
+    if {$protocols eq "cloud"} {
+        incr ::engconn(cloudSeq)
+        set channel "cloud_${id}_$::engconn(cloudSeq)"
+        ::engine::init_ $id $channel $callback
+        ::engine::handshake_ $id "cloud" $exe_or_host
+        return
+    }
     if {$protocols eq "network"} {
         set channel [socket {*}[split $exe_or_host :]]
     } else {
@@ -202,15 +209,19 @@ proc ::engine::netserver {id {port ""}} {
 # Close the engine
 proc ::engine::close {id} {
     if {[info exists ::engconn(channel_$id)]} {
-        chan event $::engconn(channel_$id) readable {}
-        if {$::engconn(protocol_$id) ne "network"} {
-            # Either write can throw on a channel whose engine has died mid-
-            # search; teardown must still reach destroy_ so the record is
-            # removed and the id can be reconnected.
-            if {$::engconn(waitReply_$id) eq "Go"} {
-                catch { {*}$::engconn(StopGo$id) }
+        if {$::engconn(protocol_$id) eq "cloud"} {
+            catch { ::cloudengine::close $id }
+        } else {
+            chan event $::engconn(channel_$id) readable {}
+            if {$::engconn(protocol_$id) ne "network"} {
+                # Either write can throw on a channel whose engine has died mid-
+                # search; teardown must still reach destroy_ so the record is
+                # removed and the id can be reconnected.
+                if {$::engconn(waitReply_$id) eq "Go"} {
+                    catch { {*}$::engconn(StopGo$id) }
+                }
+                catch { ::engine::rawsend $id "quit" }
             }
-            catch { ::engine::rawsend $id "quit" }
         }
         ::engine::destroy_ $id
     }
@@ -322,7 +333,11 @@ proc ::engine::destroy_ {id {localReply ""}} {
     # A channel that is already gone (the engine died under it) must not stop
     # the unset below from clearing the connection's record: a stale record
     # makes the next ::engine::connect fail before a replacement channel opens.
-    catch { chan close $::engconn(channel_$id) }
+    if {$::engconn(protocol_$id) eq "cloud"} {
+        catch { ::cloudengine::close $id }
+    } else {
+        catch { chan close $::engconn(channel_$id) }
+    }
     ::engine::closeServer_ $id
 
     unset ::engconn(protocol_$id)
@@ -369,9 +384,17 @@ proc ::engine::closeServer_ {id} {
     set ::engconn(netclients_$id) {}
 }
 
-proc ::engine::handshake_ {id protocols} {
+proc ::engine::handshake_ {id protocols {cloudTarget ""}} {
     set ::engconn(protocol_$id) [lindex $protocols 0]
     switch $::engconn(protocol_$id) {
+      "cloud" {
+        set ::engconn(SetOptions$id) [list ::cloudengine::sendOptions $id]
+        set ::engconn(NewGame$id) [list ::cloudengine::sendNewGame $id]
+        set ::engconn(Go$id) [list ::cloudengine::sendGo $id]
+        set ::engconn(StopGo$id) [list ::cloudengine::sendStopGo $id]
+        set ::engconn(waitReply_$id) "hello"
+        ::cloudengine::init $id $cloudTarget
+      }
       "uci" {
         set ::engconn(SetOptions$id) [list ::uci::sendOptions $id]
         set ::engconn(NewGame$id) [list ::uci::sendNewGame $id]

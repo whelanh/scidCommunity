@@ -288,6 +288,8 @@ proc ::enginelist::choose {} {
         $f.lucaschess state disabled
         ::utils::tooltip::Set $f.lucaschess [tr LucasChessNoMacOS]
     }
+    dialogbutton $f.downloads -text [tr ToolsDownloadManager] \
+        -command { ::downloadmgr::open engines }
     ttk::label $f.sep -text "   "
     dialogbutton $f.open -text [tr EngineOpenWindow] -command {
         ::enginelist::openSelected 1
@@ -298,7 +300,7 @@ proc ::enginelist::choose {} {
         destroy .enginelist
     }
     packbuttons right $f.close $f.open
-    pack $f.lucaschess $f.add $f.edit $f.duplicate $f.delete $f.keys \
+    pack $f.downloads $f.lucaschess $f.add $f.edit $f.duplicate $f.delete $f.keys \
         -side left -padx 1
 
     ::enginelist::sort
@@ -721,7 +723,12 @@ proc ::enginelist::edit {index} {
     grid $f.lElo -row $row -column 0 -sticky w
     grid $f.eElo -row $row -column 1 -sticky w
 
-    ttk::checkbutton $f.cbUci -text UCI -variable engines(newUCI) -style Bold.TCheckbutton
+    if {$engines(newUCI) == 3} {
+        ttk::label $f.cbUci -text [tr DmCloudEngine] -font font_Bold
+        catch { $f.bCmd state disabled }
+    } else {
+        ttk::checkbutton $f.cbUci -text UCI -variable engines(newUCI) -style Bold.TCheckbutton
+    }
     grid $f.cbUci -row $row -column 1 -sticky e
     incr row
 

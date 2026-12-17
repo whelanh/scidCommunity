@@ -23,11 +23,64 @@ namespace eval ::dbdownload {
   variable busy 0
   variable job
   array set job {}
+  variable progressHook ""
   variable lumbraPage "https://lumbrasgigabase.com/en/download-area-en/"
   variable ajedrezStore \
     "https://usc1.contabostorage.com/716916dc83654e5eb4d2059cde9bd53d:ajedrez"
   # Updates after 001 are found by asking for the next number, up to this.
   variable ajedrezMaxUpdate 99
+  variable millionBaseUrl \
+    "https://web.archive.org/web/20230531133736if_/http://rebel13.nl/dl/mb-3.45.7z"
+}
+
+# Catalog metadata for the Download Manager UI.
+proc ::dbdownload::catalog {} {
+  return [list \
+    [dict create \
+      key lumbra \
+      name "Lumbra's Gigabase" \
+      size "~1.8 GB" \
+      games "10,235,596+" \
+      players "586,599+" \
+      method "Browser" \
+      url $::dbdownload::lumbraPage \
+      command ::dbdownload::importLumbra \
+      description "Massive cleaned and deduplicated chess database (OTB and online games) with Scid (.si5/.si4) and PGN releases. Opens Lumbra's download page in your browser, then unpacks and imports the downloaded file."] \
+    [dict create \
+      key ajedrez_corr \
+      name "Ajedrez Data - Correspondence" \
+      size "~202 MB" \
+      games "1,524,027+" \
+      players "40,547+" \
+      method "Direct" \
+      url "https://ajedrezdata.com/" \
+      command [list ::dbdownload::importAjedrez CORR] \
+      description "Free correspondence chess game collection from Ajedrez Data. Automatically downloads the base .7z archive plus all numbered updates and imports into a new or open Scid database (skipping duplicates)."] \
+    [dict create \
+      key ajedrez_otb \
+      name "Ajedrez Data - OTB" \
+      size "~652 MB" \
+      games "4,279,012+" \
+      players "144,015+" \
+      method "Direct" \
+      url "https://ajedrezdata.com/" \
+      command [list ::dbdownload::importAjedrez OTB] \
+      description "Free over-the-board chess game collection from Ajedrez Data. Automatically downloads the base .7z archive plus all numbered updates and imports into a new or open Scid database (skipping duplicates)."] \
+    [dict create \
+      key millionbase \
+      name "MillionBase" \
+      size "~472 MB" \
+      games "3,451,068" \
+      players "284,403" \
+      method "Direct" \
+      url $::dbdownload::millionBaseUrl \
+      command ::dbdownload::importMillionBase \
+      description "Classic 3.45 million game database compiled by Ed Schroder (MillionBase 3.45, archived on Internet Archive as a .7z PGN archive). Downloads, unpacks, and imports into a Scid .si5 database."]]
+}
+
+proc ::dbdownload::setProgressHook {cmd} {
+  variable progressHook
+  set progressHook $cmd
 }
 
 ################################################################################
@@ -99,6 +152,64 @@ proc ::dbdownload::importAjedrez {kind} {
       if {[llength $pgnFiles] == 0} {
         tk_messageBox -icon error -type ok -title $title \
           -message [format [tr DbDlNoGames] "ajedrezdata.com"]
+        return
+      }
+      ::dbdownload::importPgn $target $newFile $pgnFiles $title
+    } finally {
+      catch {file delete -force $work}
+    }
+  } finally {
+    catch {unbusyCursor .}
+    ::dbdownload::closeProgress
+    set busy 0
+  }
+}
+
+proc ::dbdownload::importMillionBase {} {
+  variable busy
+  variable millionBaseUrl
+  set title [tr DbImportMillionBase]
+  if {$busy} {
+    tk_messageBox -icon warning -type ok -title $title -message [tr DbDlBusy]
+    return
+  }
+  set busy 1
+  try {
+    lassign [::dbdownload::chooseTarget $title "MillionBase.si5"] target newFile
+    if {$target eq ""} { return }
+
+    busyCursor .
+    set size [::dbdownload::remoteSize $millionBaseUrl]
+    unbusyCursor .
+    if {$size < 0} {
+      tk_messageBox -icon error -type ok -title $title \
+        -message [format [tr DbDlFailed] "mb-3.45.7z" [tr DbDlUnreachable]]
+      return
+    }
+    set displaySize [expr {$size > 0 ? $size : 495364783}]
+    set answer [tk_messageBox -icon question -type okcancel -title $title \
+      -message [format [tr DbDlConfirm] 1 [::dbdownload::mb $displaySize]]]
+    if {$answer ne "ok"} { return }
+
+    set work [::dbdownload::makeWorkDir $target $newFile]
+    if {$work eq ""} { return }
+    try {
+      set name "mb-3.45.7z"
+      set archive [file join $work $name]
+      set res [::dbdownload::download $millionBaseUrl $archive $name]
+      if {$res eq "cancel"} { return }
+      if {$res ne ""} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlFailed] $name $res]
+        return
+      }
+      set dir [file join $work "millionbase"]
+      if {![::dbdownload::unpack $archive $dir $title]} { return }
+      file delete $archive
+      set pgnFiles [lsort [::dbdownload::findFiles $dir {.pgn}]]
+      if {[llength $pgnFiles] == 0} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlNoGames] $name]
         return
       }
       ::dbdownload::importPgn $target $newFile $pgnFiles $title
@@ -489,9 +600,12 @@ proc ::dbdownload::remoteSize {url} {
     }
   }
   set size 0
+  set origSize 0
   foreach line [split $head "\n"] {
     if {[regexp -nocase {^content-length:\s*(\d+)} $line -> n]} { set size $n }
+    if {[regexp -nocase {^x-archive-orig-content-length:\s*(\d+)} $line -> n]} { set origSize $n }
   }
+  if {$size == 0 && $origSize > 0} { set size $origSize }
   return $size
 }
 
@@ -655,6 +769,11 @@ proc ::dbdownload::cancel {} {
 ################################################################################
 
 proc ::dbdownload::showProgress {title} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook $title -1 }
+    return
+  }
   set w .dbdlProgress
   if {[winfo exists $w]} {
     wm title $w $title
@@ -678,6 +797,11 @@ proc ::dbdownload::showProgress {title} {
 
 # fraction < 0 shows a moving bar for work whose length is unknown.
 proc ::dbdownload::setProgress {text fraction} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook $text $fraction }
+    return
+  }
   set w .dbdlProgress
   if {![winfo exists $w]} { return }
   $w.f.text configure -text $text
@@ -696,6 +820,11 @@ proc ::dbdownload::setProgress {text fraction} {
 }
 
 proc ::dbdownload::closeProgress {} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook "" 0.0 }
+    return
+  }
   set w .dbdlProgress
   if {[winfo exists $w]} {
     catch {grab release $w}

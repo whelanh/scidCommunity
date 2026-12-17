@@ -1,0 +1,162 @@
+#!/usr/bin/env wish
+# Copyright (C) 2026 scidCommunity contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# download_manager_tk.tcl -- Tk UI, wiring, and i18n checks for Download Manager.
+#
+#   wish tests/tcl/download_manager_tk.tcl
+#   (or xvfb-run -a wish tests/tcl/download_manager_tk.tcl on headless Linux)
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+proc readText {path} {
+    set fh [open $path r]
+    fconfigure $fh -encoding utf-8
+    set text [read $fh]
+    close $fh
+    return $text
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+
+# ------------------------------------------------------------------ wiring --
+puts "catalogue keys and application wiring"
+set english [readText [file join $root tcl lang english.tcl]]
+set missing {}
+foreach rel {
+    tcl/tools/download_manager.tcl
+    tcl/tools/engine_download.tcl
+    tcl/tools/study_download.tcl
+    tcl/tools/cloud_engine.tcl
+} {
+    set txt [readText [file join $root $rel]]
+    foreach {whole key} [regexp -all -inline {\[tr ([A-Za-z0-9_]+)\]} $txt] {
+        if {![regexp "\n(translate|menuText) E $key " $english]} {
+            lappend missing "$rel:$key"
+        }
+    }
+}
+check "DbImportMillionBase exists in english.tcl" [regexp "\nmenuText E DbImportMillionBase " $english]
+checkEq {every [tr ...] key across DM modules exists in english.tcl} [lsort -unique $missing] ""
+
+set startTxt [readText [file join $root tcl start.tcl]]
+foreach f {tools/cloud_engine.tcl tools/engine_download.tcl tools/study_download.tcl tools/download_manager.tcl} {
+    check "$f is sourced in start.tcl" [regexp "\n$f\n" $startTxt]
+}
+
+set menusTxt [readText [file join $root tcl menus.tcl]]
+check "ToolsDownloadManager is in Tools menu" \
+    [regexp {set m \.menu\.tools\n.*-label ToolsDownloadManager } $menusTxt]
+check "DbImportMillionBase is in Database menu" \
+    [regexp {set m \.menu\.db\n.*-label DbImportMillionBase .*\nset m \.menu\.edit} $menusTxt]
+
+# -------------------------------------------------------------- live Tk UI --
+puts "\nDownload Manager Tk dialog"
+wm withdraw .
+set ::windowsOS 0
+set ::macOS 0
+set ::scidUserDir [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] "scid_dm_tk_[pid]"]
+file mkdir $::scidUserDir
+set ::engines(list) {}
+font create font_Regular -family Helvetica -size 10
+font create font_Bold -family Helvetica -size 10 -weight bold
+font create font_Small -family Helvetica -size 9
+proc tr {tag} { return $tag }
+proc setTitle {w t} { wm title $w $t }
+proc setWinLocation {w} {}
+proc dialogbutton {w args} { ttk::button $w {*}$args }
+namespace eval ::win {}
+proc ::win::createDialog {w args} { toplevel $w }
+namespace eval ::enginecfg {}
+proc ::enginecfg::write {} {}
+proc ::enginecfg::uniquename {name} { return $name }
+set ::msgs {}
+proc tk_messageBox {args} { lappend ::msgs [dict get $args -message]; return ok }
+
+source [file join $root tcl tools dbdownload.tcl]
+source [file join $root tcl tools cloud_engine.tcl]
+source [file join $root tcl tools engine_download.tcl]
+source [file join $root tcl tools study_download.tcl]
+source [file join $root tcl tools download_manager.tcl]
+
+::downloadmgr::open
+update
+set w .downloadManager
+check "dialog created" [winfo exists $w]
+checkEq "3 top-level category tabs" [llength [$w.nb tabs]] 3
+checkEq "Engines has 2 sub-tabs (Local/Cloud)" [llength [$w.nb.engines.sub tabs]] 2
+checkEq "Databases has 1 sub-tab (Local)" [llength [$w.nb.databases.sub tabs]] 1
+checkEq "Studies has 3 sub-tabs (Endgames/Openings/Middlegames)" [llength [$w.nb.studies.sub tabs]] 3
+
+# Check populated items in every section
+set localTree $w.nb.engines.sub.local.list.tree
+set cloudTree $w.nb.engines.sub.cloud.list.tree
+set dbTree    $w.nb.databases.sub.local.list.tree
+set endTree   $w.nb.studies.sub.endgames.list.tree
+set openTree  $w.nb.studies.sub.openings.list.tree
+set midTree   $w.nb.studies.sub.middlegames.list.tree
+
+checkEq "Local engines populated with 12 FOSS engines" [llength [$localTree children {}]] 12
+check "No Komodo entries in local engines tree" [expr {![$localTree exists eng_local_dragon] && ![$localTree exists eng_local_komodo13]}]
+checkEq "Cloud engines has Lichess Cloud and ChessDB" [llength [$cloudTree children {}]] 2
+checkEq "Databases has 4 collections" [llength [$dbTree children {}]] 4
+checkEq "Endgames populated with 9 verified studies" [llength [$endTree children {}]] 9
+check "Openings populated" [expr {[llength [$openTree children {}]] >= 6}]
+check "Middlegames populated" [expr {[llength [$midTree children {}]] >= 4}]
+
+# Regression: hidden-tab <<TreeviewSelect>> after refreshAll must not overwrite
+# the active tab's Details panel (Stockfish must remain shown on Engines > Local).
+check "Active tab details show Stockfish, not hidden tab study" \
+    [string match "Stockfish*" $::downloadmgr::detailTitle]
+
+# Test filtering on Openings by source (Listudy vs Lichess)
+set ::downloadmgr::sourceFilter(openings) "Listudy"
+::downloadmgr::populateStudies_ openings
+set listudyOnly [llength [$openTree children {}]]
+set ::downloadmgr::sourceFilter(openings) "Lichess"
+::downloadmgr::populateStudies_ openings
+set lichessOnly [llength [$openTree children {}]]
+set ::downloadmgr::sourceFilter(openings) "All"
+::downloadmgr::populateStudies_ openings
+set allOpenings [llength [$openTree children {}]]
+check "Openings has both Listudy and Lichess entries" \
+    [expr {$listudyOnly > 0 && $lichessOnly > 0 && $allOpenings == $listudyOnly + $lichessOnly}]
+
+# Test adding a Cloud engine updates status and engine list
+::downloadmgr::open cloud
+update
+$cloudTree selection set eng_cloud_chessdb
+::downloadmgr::onTreeSelect_ engines_cloud $cloudTree
+checkEq "Cloud selection sets action button to DmAdd" [$w.actions.install cget -text] "DmAdd"
+::downloadmgr::installSelected
+update
+checkEq "ChessDB added to ::engines(list)" [llength $::engines(list)] 1
+checkEq "ChessDB status updated to DmStatusAdded" [$cloudTree set eng_cloud_chessdb Status] "DmStatusAdded"
+check "Open Engine Window button enabled for added cloud engine" \
+    [expr {![$w.detail.head.openeng instate disabled]}]
+
+# Test progress bar determinate/indeterminate updates
+::downloadmgr::setProgress "Working..." -1
+checkEq "indeterminate progress mode" [$w.progress cget -mode] "indeterminate"
+::downloadmgr::setProgress "Halfway" 0.5
+checkEq "determinate progress mode" [$w.progress cget -mode] "determinate"
+checkEq "determinate progress value" [$w.progress cget -value] 0.5
+
+::downloadmgr::closeDialog
+check "dialog destroyed cleanly" [expr {![winfo exists $w]}]
+file delete -force $::scidUserDir
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]

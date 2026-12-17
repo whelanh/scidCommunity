@@ -554,6 +554,11 @@ proc ::enginecfg::names {} {
     }]
 }
 
+# True when an engine preset uses the cloud analysis protocol (UCI == 3).
+proc ::enginecfg::isCloud {entry} {
+    return [expr {[lindex $entry 7] == 3}]
+}
+
 # Return the engine's config.
 # If there is no config for the requested engine's name, returns "".
 proc ::enginecfg::get {name} {

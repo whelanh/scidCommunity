@@ -1319,7 +1319,7 @@ proc ::comp::getEngList {} {
   set allEngList [::enginecfg::names ]
   set engList {}
   foreach name $allEngList {
-      if { [lindex [::enginecfg::get $name] 7] } {
+      if { [lindex [::enginecfg::get $name] 7] == 1 } {
           lappend engList $name
       }
   }

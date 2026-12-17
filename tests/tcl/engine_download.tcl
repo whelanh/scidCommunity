@@ -1,0 +1,138 @@
+#!/usr/bin/env tclsh
+# Copyright (C) 2026 scidCommunity contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# engine_download.tcl -- Offline tests for local & cloud engine catalog/installer.
+#
+#   tclsh tests/tcl/engine_download.tcl
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+set work [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] "scid_engdl_[pid]"]
+file delete -force $work
+file mkdir $work
+
+set ::scidUserDir $work
+set ::engines(list) {}
+set ::writeCount 0
+namespace eval ::enginecfg {}
+proc ::enginecfg::write {} { incr ::writeCount }
+proc ::enginecfg::uniquename {name} { return $name }
+
+source [file join $root tcl tools cloud_engine.tcl]
+source [file join $root tcl tools engine_download.tcl]
+
+puts "Stockfish platform asset selection"
+checkEq "Linux x86_64"   [::enginedl::stockfishAssetName unix Linux x86_64] "stockfish-linux-x86-64-universal.tar.gz"
+checkEq "Linux arm64"    [::enginedl::stockfishAssetName unix Linux aarch64] "stockfish-linux-arm64-universal.tar.gz"
+checkEq "Windows x86_64" [::enginedl::stockfishAssetName windows Windows amd64] "stockfish-windows-x86-64-universal.zip"
+checkEq "Windows arm64"  [::enginedl::stockfishAssetName windows Windows arm64] "stockfish-windows-arm64-universal.zip"
+checkEq "macOS universal" [::enginedl::stockfishAssetName unix Darwin arm64] "stockfish-macos-universal.tar.gz"
+
+puts "\nGitHub release JSON parser (including nested uploader objects & globs)"
+set ghJson {{"tag_name":"sf_19","name":"Stockfish 19","assets":[{"name":"stockfish-linux-x86-64-universal.tar.gz","uploader":{"login":"github-actions[bot]","id":41898282},"size":81388977,"browser_download_url":"https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz"},{"name":"stockfish-windows-x86-64-universal.zip","uploader":{"login":"github-actions[bot]"},"size":81431614,"browser_download_url":"https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip"}]}}
+set parsed [::enginedl::parseStockfishRelease $ghJson "stockfish-linux-x86-64-universal.tar.gz"]
+checkEq "tag_name parsed" [dict get $parsed tag] "sf_19"
+checkEq "release name parsed" [dict get $parsed name] "Stockfish 19"
+checkEq "size parsed across nested uploader object" [dict get $parsed size] 81388977
+check "download URL parsed across nested uploader object" [string match "*stockfish-linux-x86-64-universal.tar.gz" [dict get $parsed url]]
+checkEq "missing asset returns empty" [::enginedl::parseStockfishRelease $ghJson "nonexistent.zip"] {}
+
+set plentyJson {{"tag_name":"b-v8.0.0","name":"PlentyChess 8.0.0","assets":[{"name":"PlentyChess-8.0.0-linux-generic","uploader":{"login":"bot"},"size":53545768,"browser_download_url":"https://github.com/Yoshie2000/PlentyChess/releases/download/b-v8.0.0/PlentyChess-8.0.0-linux-generic"},{"name":"PlentyChess-8.0.0-linux-avx2","uploader":{"login":"bot"},"size":53608928,"browser_download_url":"https://github.com/Yoshie2000/PlentyChess/releases/download/b-v8.0.0/PlentyChess-8.0.0-linux-avx2"}]}}
+set parsedPlenty [::enginedl::parseGithubRelease $plentyJson {PlentyChess-*-linux-avx2 PlentyChess-*-linux-generic}]
+checkEq "priority glob prefers avx2 over generic" [dict get $parsedPlenty asset] "PlentyChess-8.0.0-linux-avx2"
+checkEq "glob parser extracts size" [dict get $parsedPlenty size] 53608928
+set parsedGeneric [::enginedl::parseGithubRelease $plentyJson {PlentyChess-*-linux-generic}]
+checkEq "non-avx2 glob selects generic" [dict get $parsedGeneric asset] "PlentyChess-8.0.0-linux-generic"
+
+puts "\nFOSS catalog across platforms"
+set linuxCat [::enginedl::localCatalog {unix Linux x86_64} 1]
+set linuxKeys [lmap e $linuxCat {dict get $e key}]
+checkEq "catalog has 12 FOSS local engines" [llength $linuxCat] 12
+check "Komodo/Dragon entries removed" [expr {"dragon" ni $linuxKeys && "komodo13" ni $linuxKeys}]
+foreach k {stockfish reckless plentychess pawnocchio gaia viridithas fairystockfish lc0 maia} {
+    set it [::enginedl::findLocalItem $k {unix Linux x86_64}]
+    check "Linux x86_64 has $k" [expr {[dict size $it] > 0}]
+}
+# Check AVX2 vs non-AVX2 Linux selection
+set linuxNoAvx [::enginedl::localCatalog {unix Linux x86_64} 0]
+set recklessNoAvx {}
+set viriNoAvx {}
+foreach e $linuxNoAvx {
+    if {[dict get $e key] eq "reckless"} { set recklessNoAvx $e }
+    if {[dict get $e key] eq "viridithas"} { set viriNoAvx $e }
+}
+check "Reckless falls back to generic without AVX2" [string match "*reckless-linux-generic" [dict get $recklessNoAvx ghFallbackUrl]]
+checkEq "Viridithas marked unavailable on non-AVX2 Linux x86_64" [dict get $viriNoAvx available] 0
+
+# Windows x86_64 should have ALL 12 engines available (including Obsidian, Caissa, Berserk)
+set winCat [::enginedl::localCatalog {windows Windows amd64} 1]
+set winAvailCount 0
+foreach e $winCat {
+    if {[dict get $e available]} { incr winAvailCount }
+}
+checkEq "Windows x86_64 has all 12 FOSS engines available" $winAvailCount 12
+
+# Linux arm64 should have Stockfish, PlentyChess, pawnocchio, Gaia, Viridithas available
+set armCat [::enginedl::localCatalog {unix Linux aarch64} 0]
+set armAvail {}
+foreach e $armCat {
+    if {[dict get $e available]} { lappend armAvail [dict get $e key] }
+}
+check "Linux arm64 supports Stockfish, PlentyChess, pawnocchio, Gaia, Viridithas" \
+    [expr {"stockfish" in $armAvail && "plentychess" in $armAvail && "pawnocchio" in $armAvail && "gaia" in $armAvail && "viridithas" in $armAvail}]
+
+# macOS arm64 checks
+set macSf [::enginedl::findLocalItem stockfish {unix Darwin arm64}]
+set macLc0 [::enginedl::findLocalItem lc0 {unix Darwin arm64}]
+set macGaia [::enginedl::findLocalItem gaia {unix Darwin arm64}]
+checkEq "macOS Stockfish is available" [dict get $macSf available] 1
+checkEq "macOS arm64 Gaia is available" [dict get $macGaia available] 1
+checkEq "macOS Lc0 marked unavailable with guidance" [dict get $macLc0 available] 0
+
+puts "\nStockfish binary discovery"
+set sfDir [file join $work sf_extract stockfish]
+file mkdir $sfDir
+set fh [open [file join $sfDir README.md] w]; puts $fh "doc"; close $fh
+set fh [open [file join $sfDir stockfish-ubuntu-x86-64] w]; puts $fh [string repeat "X" 500]; close $fh
+set fh [open [file join $sfDir stockfish-nnue.nnue] w]; puts $fh [string repeat "N" 2000]; close $fh
+checkEq "ignores .nnue and .md, finds binary" \
+    [file tail [::enginedl::findStockfishBinary [file join $work sf_extract] 0]] \
+    "stockfish-ubuntu-x86-64"
+
+puts "\ncloud & local engine registration"
+checkEq "lichess initially not installed" [::enginedl::installedPresetName cloud lichess] ""
+set p1 [::enginedl::addCloudEngine lichess]
+checkEq "addCloudEngine returns Lichess Cloud" $p1 "Lichess Cloud"
+checkEq "engines(list) has UCI=3" [lindex $::engines(list) 0 7] 3
+checkEq "engines(list) has cloud://lichess" [lindex $::engines(list) 0 1] "cloud://lichess"
+checkEq "installedPresetName detects Lichess Cloud" [::enginedl::installedPresetName cloud lichess] "Lichess Cloud"
+set writesBefore $::writeCount
+set p1Again [::enginedl::addCloudEngine lichess]
+checkEq "re-adding cloud engine is idempotent" [llength $::engines(list)] 1
+checkEq "idempotent add does not rewrite file" $::writeCount $writesBefore
+
+set fakeBin [file join $work engines stockfish stockfish-19]
+file mkdir [file dirname $fakeBin]
+close [open $fakeBin w]
+set pSf [::enginedl::registerLocalEngine "Stockfish 19" $fakeBin [file dirname $fakeBin] 3635]
+checkEq "registerLocalEngine registers Stockfish" $pSf "Stockfish 19"
+checkEq "installedPresetName detects local Stockfish" [::enginedl::installedPresetName local stockfish] "Stockfish 19"
+
+file delete -force $work
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]

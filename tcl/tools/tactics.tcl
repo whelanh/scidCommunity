@@ -224,7 +224,7 @@ namespace eval tactics {
         set i 0
         set uci 0
         foreach e $::engines(list) {
-            if {[lindex $e 7] != 0} {
+            if {[lindex $e 7] == 1} {
                 $w.e.engines insert {} end -id $i -values [lrange $e 0 1]
                 if {$uci == 0} { $w.e.engines selection set [list $i] }
                 incr uci
