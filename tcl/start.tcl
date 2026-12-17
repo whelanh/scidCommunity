@@ -1478,6 +1478,7 @@ tools/chesscom.tcl
 help/help.tcl
 help/tips.tcl
 keyboard.tcl
+menu_help.tcl
 menus.tcl
 hyprland-menus.tcl
 board.tcl

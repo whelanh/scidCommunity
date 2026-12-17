@@ -253,6 +253,9 @@ UI_impl::UI_res_t sc_game        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int
 UI_impl::UI_res_t sc_info        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_cloudEval   (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_httpPost    (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
+UI_impl::UI_res_t sc_menuPopupTree (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
+UI_impl::UI_res_t sc_menuPopupItemRect (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
+UI_impl::UI_res_t sc_menuWorkArea  (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_move        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_name        (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
 UI_impl::UI_res_t sc_report      (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int argc, const char ** argv);
@@ -288,6 +291,9 @@ inline int UI_impl::initTclTk (UI_handle_t ti)
 	Tcl_CreateCommand(ti, "sc_info"     , sc_info       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_cloudEval", sc_cloudEval  , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_httpPost" , sc_httpPost   , 0, nullptr);
+	Tcl_CreateCommand(ti, "sc_menuPopupTree", sc_menuPopupTree, 0, nullptr);
+	Tcl_CreateCommand(ti, "sc_menuPopupItemRect", sc_menuPopupItemRect, 0, nullptr);
+	Tcl_CreateCommand(ti, "sc_menuWorkArea", sc_menuWorkArea, 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_move"     , sc_move       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_name"     , sc_name       , 0, nullptr);
 	Tcl_CreateCommand(ti, "sc_report"   , sc_report     , 0, nullptr);
