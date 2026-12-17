@@ -33,6 +33,8 @@ author to do work. Do not merge unless asked.
      anything a realistic environment causes (e.g. Windows antivirus or cloud
      sync locking a file).
 4. Do your own pass over the riskiest parts of the diff, beyond the bots.
+   If the PR touches Tcl code, also check its comments against the code, as
+   `.claude/skills/tcl-comments/SKILL.md` ("When reviewing") describes.
 5. Fix, adding a regression test to the matching harness in `tests/tcl/` when
    the logic is testable there; confirm the test fails without the fix.
    Every new test file needs a row in `tests/ci/harnesses.tsv`, or CI never
