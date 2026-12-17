@@ -135,3 +135,11 @@ test("hasHumanComment stays linear on runs of unclosed [% (no rescans)", () => {
   assert.equal(hasHumanComment("[%clk 0:01:00] [%cal Ge2e4]"), false);
   assert.equal(hasHumanComment("[%eval 0.3] [% unclosed"), true);
 });
+
+test("hasHumanComment consumes a command through its first ] even if it holds [", () => {
+  // Desktop's regsub {\[%[^\]]*\]} removes all of "[%foo [bar]".
+  assert.equal(hasHumanComment("[%foo [bar]"), false);
+  assert.equal(hasHumanComment("[%foo [bar] text"), true);
+  assert.equal(hasHumanComment("a [%clk 1] b [%eval 2]"), true);
+  assert.equal(hasHumanComment("[%a][%b] [%c]"), false);
+});
