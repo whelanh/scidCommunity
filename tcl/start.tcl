@@ -1509,6 +1509,10 @@ tools/lichess_eval.tcl
 tools/lichess_puzzles.tcl
 tools/lichess_openex.tcl
 tools/lichess_study.tcl
+tools/cloud_engine.tcl
+tools/engine_download.tcl
+tools/study_download.tcl
+tools/download_manager.tcl
 tools/auto_comment.tcl
 tools/multicomp.tcl
 tools/sergame.tcl

@@ -130,7 +130,7 @@ proc ::enginewin::playSearchLimits {id} {
     # An e-board driver answers when the player moves on the board, however
     # long that takes: a depth or a time limit is a search the driver does not
     # run, and a "go movetime" would have it give up waiting for the player.
-    if {[::enginewin::isEboard $id]} {
+    if {[::enginewin::isEboard $id] || ([llength [info commands ::enginewin::isCloud]] && [::enginewin::isCloud $id])} {
         return [list depth "" movetime ""]
     }
     set depth ""
@@ -249,7 +249,7 @@ proc ::enginewin::playToggle {id} {
     # An e-board's "engine" is the player at the board: there is no engine
     # to play the other side, and its answer is a move made by hand, not one
     # a time limit could cut short.
-    if {[::enginewin::isEboard $id]} { return }
+    if {[::enginewin::isEboard $id] || ([llength [info commands ::enginewin::isCloud]] && [::enginewin::isCloud $id])} { return }
     # The mode is offered only while the engine is stopped: starting it here
     # would take the engine away from an analysis the reader is watching.
     if {[::enginewin::stateFollow $id] || [::enginewin::stateLocked $id]} {
@@ -3155,6 +3155,7 @@ proc ::enginewin::protocolFor {uci} {
         0 { return "xboard" }
         1 { return "uci" }
         2 { return "network" }
+        3 { return "cloud" }
         default { return [list uci xboard] }
     }
 }
@@ -3196,7 +3197,7 @@ proc ::enginewin::connectEngine {id enginename} {
 
     set protocol [::enginewin::protocolFor $uci]
     if {[catch {
-        if {$wdir != "" && $wdir != "."} {
+        if {$protocol ne "cloud" && $wdir != "" && $wdir != "."} {
             set oldwdir [pwd]
             cd $wdir
         }
@@ -3417,6 +3418,11 @@ proc ::enginewin::eboardIdentified {id} {
     if {[::enginewin::isEboard $id]} {
         ::enginewin::onPosChanged $id
     }
+}
+
+# True when the window's engine uses the cloud protocol (Lichess Cloud / ChessDB).
+proc ::enginewin::isCloud {id} {
+    return [expr {[info exists ::engconn(protocol_$id)] && $::engconn(protocol_$id) eq "cloud"}]
 }
 
 # True when the window's engine is an e-board driver (see ::uci::parseline).

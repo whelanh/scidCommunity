@@ -1323,7 +1323,10 @@ proc ::comp::getEngList {} {
   set allEngList [::enginecfg::names ]
   set engList {}
   foreach name $allEngList {
-      if { [lindex [::enginecfg::get $name] 7] } {
+      set uci [lindex [::enginecfg::get $name] 7]
+      set isCloud [expr {[string is integer -strict $uci] && $uci == 3}]
+      set isEnabled [expr {[string is true -strict $uci] || ([string is integer -strict $uci] && $uci != 0)}]
+      if {$isEnabled && !$isCloud} {
           lappend engList $name
       }
   }

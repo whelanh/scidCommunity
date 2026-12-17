@@ -1487,6 +1487,11 @@ proc ::reviewdriver::run {engine args} {
     if {[lindex $engine 7] eq "" || [lindex $engine 7] eq 0} {
         return "the review needs a UCI engine"
     }
+    # A cloud preset has no process to open, and answers only for positions its
+    # service has cached (tcl/tools/cloud_engine.tcl).
+    if {[lindex $engine 7] eq 3} {
+        return "the review needs a local engine, not a cloud one"
+    }
     # One run at a time, and refusal before anything is read: a second call must
     # not rewrite the counts of the pass that is already searching.
     if {[dict size $pass]} {

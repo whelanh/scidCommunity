@@ -21,13 +21,568 @@
 
 namespace eval ::dbdownload {
   variable busy 0
+  variable cancelRequested 0
   variable job
   array set job {}
+  variable progressHook ""
   variable lumbraPage "https://lumbrasgigabase.com/en/download-area-en/"
   variable ajedrezStore \
     "https://usc1.contabostorage.com/716916dc83654e5eb4d2059cde9bd53d:ajedrez"
   # Updates after 001 are found by asking for the next number, up to this.
   variable ajedrezMaxUpdate 99
+  variable millionBaseUrl \
+    "https://web.archive.org/web/20230531133736if_/http://rebel13.nl/dl/mb-3.45.7z"
+  variable twicPage "https://theweekinchess.com/twic"
+  variable twicZipBase "https://theweekinchess.com/zips"
+  # Downloadable TWIC PGN zips (twic<N>g.zip) on theweekinchess.com start at issue 920 (2012-06-25).
+  variable twicFirstIssue 920
+  variable twicProbePending 0
+  variable twicProbeChan ""
+  variable twicProbeBuf ""
+  variable twicProbeCallbacks {}
+  variable twicInfo
+  array set twicInfo {
+    fetched     0
+    latestIssue 0
+    latestDate  ""
+    latestGames 0
+    firstIssue  920
+    entries     {}
+    archive2Url ""
+  }
+  variable lumbraProbePending 0
+  variable lumbraProbeBuf ""
+  variable lumbraProbeCallbacks {}
+  variable lumbraInfo
+  array set lumbraInfo {
+    fetched     0
+    releaseDate "2026-12-01"
+  }
+}
+
+# Format a non-negative integer with thousands separators (e.g. 374380 -> "374,380").
+proc ::dbdownload::twicFormatInt {n} {
+  if {![string is wideinteger -strict $n]} { return $n }
+  set s [expr {wide($n)}]
+  while {[regsub {^([-+]?[0-9]+)([0-9]{3})} $s {\1,\2} s]} {}
+  return $s
+}
+
+# Offline fallback estimate for the latest TWIC issue number.
+# Reference: TWIC #1621 was published on Monday 2025-12-01 (UTC).
+proc ::dbdownload::twicEstimatedLatest {{nowSec ""}} {
+  if {$nowSec eq ""} { set nowSec [clock seconds] }
+  set refIssue 1621
+  set refEpoch 1764547200 ;# 2025-12-01 00:00:00 UTC
+  set weeks [expr {int(($nowSec - $refEpoch) / (86400 * 7))}]
+  set est [expr {$refIssue + $weeks}]
+  if {$est < $::dbdownload::twicFirstIssue} { set est $::dbdownload::twicFirstIssue }
+  return $est
+}
+
+# Parse TWIC archive HTML into a dict:
+#   latestIssue, latestDate, latestGames, entries (issue -> {date games}), archive2Url
+proc ::dbdownload::twicParseArchiveHtml {html} {
+  set entries [dict create]
+  set latestIssue 0
+  set latestDate ""
+  set latestGames 0
+  set archive2Url ""
+
+  if {[regexp -nocase {href="(https://theweekinchess\.com/twic-archive-[^"]+)"} $html -> a2]} {
+    set archive2Url $a2
+  }
+
+  # Split on </tr> so parsing is strictly linear and tolerates missing <tr> tags (e.g. #1581).
+  set mapped [string map -nocase {"</tr>" "\u0000"} $html]
+  foreach chunk [split $mapped "\u0000"] {
+    if {[regexp -nocase {<td>\s*([0-9]+)\s*</td>\s*<td>\s*([0-9]{4}-[0-9]{2}-[0-9]{2})\s*</td>} $chunk -> issue date]} {
+      set needle "zips/twic${issue}g.zip"
+      set idx [string first $needle [string tolower $chunk]]
+      if {$idx < 0} { continue }
+      set tail [string range $chunk [expr {$idx + [string length $needle]}] end]
+      set games 0
+      if {[regexp -nocase {<td>\s*([0-9]+)\s*</td>} $tail -> g]} {
+        set games $g
+      }
+      dict set entries $issue [dict create date $date games $games]
+      if {$issue > $latestIssue} {
+        set latestIssue $issue
+        set latestDate $date
+        set latestGames $games
+      }
+    }
+  }
+
+  return [dict create \
+    latestIssue $latestIssue \
+    latestDate  $latestDate \
+    latestGames $latestGames \
+    entries     $entries \
+    archive2Url $archive2Url]
+}
+
+# Merge parsed TWIC archive HTML into ::dbdownload::twicInfo.
+proc ::dbdownload::twicApplyParsed_ {parsed {markFetched 1}} {
+  variable twicInfo
+  set latest [dict get $parsed latestIssue]
+  if {$latest <= 0} { return 0 }
+  set merged $twicInfo(entries)
+  dict for {k v} [dict get $parsed entries] {
+    dict set merged $k $v
+  }
+  set twicInfo(entries) $merged
+  if {$latest >= $twicInfo(latestIssue)} {
+    set twicInfo(latestIssue) $latest
+    set twicInfo(latestDate) [dict get $parsed latestDate]
+    set twicInfo(latestGames) [dict get $parsed latestGames]
+  }
+  if {[dict get $parsed archive2Url] ne ""} {
+    set twicInfo(archive2Url) [dict get $parsed archive2Url]
+  }
+  if {$markFetched} { set twicInfo(fetched) 1 }
+  return 1
+}
+
+# Return the active latest issue number (live if fetched, otherwise date-estimated).
+proc ::dbdownload::twicLatestIssue {{nowSec ""}} {
+  variable twicInfo
+  if {$twicInfo(latestIssue) > 0} {
+    return $twicInfo(latestIssue)
+  }
+  return [::dbdownload::twicEstimatedLatest $nowSec]
+}
+
+# Compute the issue range and metadata for TWIC current_year.
+# Returns dict: year, firstIssue, lastIssue, issues, count, totalGames, needsArchive2
+proc ::dbdownload::twicCurrentYearInfo {{nowSec ""}} {
+  variable twicInfo
+  variable twicFirstIssue
+  if {$nowSec eq ""} { set nowSec [clock seconds] }
+  set curYear [clock format $nowSec -format "%Y" -gmt 1]
+  set latestIssue [::dbdownload::twicLatestIssue $nowSec]
+
+  set entries $twicInfo(entries)
+  set targetYear $curYear
+  set yearNums {}
+  set totalGames 0
+  set needsArchive2 0
+
+  if {[dict size $entries] > 0} {
+    set collectYear [list apply {{entries yr} {
+      set nums {}
+      set games 0
+      dict for {iss info} $entries {
+        if {[string match "${yr}-*" [dict get $info date]]} {
+          lappend nums $iss
+          incr games [dict get $info games]
+        }
+      }
+      return [list [lsort -integer $nums] $games]
+    }}]
+    lassign [{*}$collectYear $entries $targetYear] yearNums totalGames
+    if {[llength $yearNums] == 0 && $twicInfo(latestDate) ne "" && \
+        [regexp {^([0-9]{4})-} $twicInfo(latestDate) -> latestYr]} {
+      # Early January before the first issue of the new calendar year is released.
+      set targetYear $latestYr
+      lassign [{*}$collectYear $entries $targetYear] yearNums totalGames
+    }
+    if {[llength $yearNums] > 0} {
+      set minInTable [lindex [lsort -integer [dict keys $entries]] 0]
+      set minDate [dict get $entries $minInTable date]
+      set firstInYear [lindex $yearNums 0]
+      set lastInYear [lindex $yearNums end]
+      # If the oldest issue on /twic is still in targetYear after Jan 7, earlier issues of
+      # targetYear live on the split archive page (or can be stepped backwards by 7 days).
+      if {$firstInYear == $minInTable && [string match "${targetYear}-*" $minDate]} {
+        set jan1 [clock scan "${targetYear}-01-01" -format "%Y-%m-%d" -gmt 1]
+        set minEpoch [clock scan $minDate -format "%Y-%m-%d" -gmt 1]
+        if {$minEpoch - $jan1 >= 7 * 86400} {
+          set needsArchive2 1
+          set extraWeeks [expr {int(($minEpoch - $jan1) / (7 * 86400))}]
+          set firstInYear [expr {max($twicFirstIssue, $firstInYear - $extraWeeks)}]
+        }
+      }
+      set issues {}
+      for {set n $firstInYear} {$n <= $lastInYear} {incr n} {
+        lappend issues $n
+      }
+      return [dict create \
+        year          $targetYear \
+        firstIssue    $firstInYear \
+        lastIssue     $lastInYear \
+        issues        $issues \
+        count         [llength $issues] \
+        totalGames    $totalGames \
+        needsArchive2 $needsArchive2]
+    }
+  }
+
+  # Offline fallback: compute weekly Mondays in targetYear from reference issue #1621 (2025-12-01).
+  set refIssue 1621
+  set refEpoch 1764547200 ;# 2025-12-01 00:00:00 UTC
+  set latestEpoch [expr {$refEpoch + ($latestIssue - $refIssue) * 7 * 86400}]
+  set latestYr [clock format $latestEpoch -format "%Y" -gmt 1]
+  if {$latestYr ne $targetYear} {
+    set targetYear $latestYr
+  }
+  set jan1 [clock scan "${targetYear}-01-01" -format "%Y-%m-%d" -gmt 1]
+  set weeksBack [expr {int(($latestEpoch - $jan1) / (7 * 86400))}]
+  set firstInYear [expr {max($twicFirstIssue, $latestIssue - $weeksBack)}]
+  set issues {}
+  for {set n $firstInYear} {$n <= $latestIssue} {incr n} {
+    lappend issues $n
+  }
+  return [dict create \
+    year          $targetYear \
+    firstIssue    $firstInYear \
+    lastIssue     $latestIssue \
+    issues        $issues \
+    count         [llength $issues] \
+    totalGames    0 \
+    needsArchive2 0]
+}
+
+# Build default target filename stem (without extension) for TWIC modes.
+proc ::dbdownload::twicDefaultStem {mode firstIssue lastIssue year} {
+  switch -- $mode {
+    latest       { return "TWIC_${lastIssue}" }
+    all          { return "TWIC_${firstIssue}_${lastIssue}" }
+    current_year { return "TWIC_${year}" }
+    default      { error "Unknown TWIC mode: $mode" }
+  }
+}
+
+# Lightweight non-blocking probe of https://theweekinchess.com/twic (~37 KB) to populate
+# the real latest issue number, release date, and current-year game counts.
+proc ::dbdownload::probeTwicLatestAsync {callback} {
+  variable twicInfo
+  variable twicPage
+  variable twicProbePending
+  variable twicProbeChan
+  variable twicProbeBuf
+  variable twicProbeCallbacks
+
+  if {$twicInfo(fetched)} {
+    if {$callback ne ""} { after idle [list catch $callback] }
+    return
+  }
+  if {$callback ne ""} {
+    lappend twicProbeCallbacks $callback
+  }
+  if {$twicProbePending} { return }
+  set twicProbePending 1
+  set twicProbeBuf ""
+
+  set curl [auto_execok curl]
+  if {$curl ne ""} {
+    # Note: do not pass a short User-Agent like "Mozilla/5.0" because Mod_Security on
+    # theweekinchess.com rejects it with HTTP 406; default curl succeeds with HTTP 200.
+    if {[catch {open |[list {*}$curl -sfL --max-time 8 $twicPage] r} chan]} {
+      ::dbdownload::finishTwicProbe_ ""
+      return
+    }
+    set twicProbeChan $chan
+    fconfigure $chan -blocking 0 -translation auto -encoding utf-8
+    fileevent $chan readable [list ::dbdownload::onTwicProbeReadable_ $chan]
+    return
+  }
+
+  # Fallback: async Tcl http + tls.
+  if {[catch {
+    package require http
+    package require tls
+    ::http::register https 443 [list ::tls::socket -autoservername true]
+    ::http::geturl $twicPage -timeout 8000 -command ::dbdownload::onTwicProbeHttp_
+  }]} {
+    ::dbdownload::finishTwicProbe_ ""
+  }
+}
+
+proc ::dbdownload::onTwicProbeReadable_ {chan} {
+  variable twicProbeBuf
+  if {[catch {set chunk [read $chan]}]} {
+    catch {fileevent $chan readable {}}
+    catch {close $chan}
+    ::dbdownload::finishTwicProbe_ ""
+    return
+  }
+  append twicProbeBuf $chunk
+  if {[eof $chan]} {
+    catch {fileevent $chan readable {}}
+    catch {close $chan}
+    ::dbdownload::finishTwicProbe_ $twicProbeBuf
+  }
+}
+
+proc ::dbdownload::onTwicProbeHttp_ {token} {
+  set html ""
+  if {[::http::status $token] eq "ok" && [::http::ncode $token] == 200} {
+    set html [::http::data $token]
+  }
+  ::http::cleanup $token
+  ::dbdownload::finishTwicProbe_ $html
+}
+
+proc ::dbdownload::finishTwicProbe_ {html} {
+  variable twicProbePending
+  variable twicProbeChan
+  variable twicProbeBuf
+  variable twicProbeCallbacks
+  set twicProbePending 0
+  set twicProbeChan ""
+  set twicProbeBuf ""
+  if {$html ne ""} {
+    set parsed [::dbdownload::twicParseArchiveHtml $html]
+    ::dbdownload::twicApplyParsed_ $parsed 1
+  }
+  set cbs $twicProbeCallbacks
+  set twicProbeCallbacks {}
+  foreach cb $cbs {
+    catch {uplevel #0 $cb}
+  }
+}
+
+# Fetch a TWIC archive HTML page using cancellable ::dbdownload::run (or Tcl http+tls).
+# Returns {ok html}, {cancel ""}, or {error msg}.
+proc ::dbdownload::fetchTwicPage_ {url} {
+  set curl [auto_execok curl]
+  if {$curl ne ""} {
+    return [::dbdownload::run [list {*}$curl -sSfL --max-time 15 $url]]
+  }
+  if {[catch {
+    package require http
+    package require tls
+    ::http::register https 443 [list ::tls::socket -autoservername true]
+    set token [::http::geturl $url -timeout 15000]
+    set st [::http::status $token]
+    set code [::http::ncode $token]
+    set body [::http::data $token]
+    ::http::cleanup $token
+  } err]} {
+    return [list error $err]
+  }
+  if {$st eq "ok" && $code == 200} {
+    return [list ok $body]
+  }
+  return [list error "HTTP $code"]
+}
+
+# Extract the newest ISO YYYY-MM-DD release date from Lumbra's download page HTML.
+proc ::dbdownload::lumbraParseReleaseDate {html} {
+  set newest ""
+  foreach {whole dt} [regexp -all -inline -nocase {Version:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})} $html] {
+    if {$newest eq "" || [string compare $dt $newest] > 0} {
+      set newest $dt
+    }
+  }
+  return $newest
+}
+
+# Lightweight non-blocking probe of Lumbra's download page to keep its release date current.
+proc ::dbdownload::probeLumbraLatestAsync {callback} {
+  variable lumbraInfo
+  variable lumbraPage
+  variable lumbraProbePending
+  variable lumbraProbeBuf
+  variable lumbraProbeCallbacks
+
+  if {$lumbraInfo(fetched)} {
+    if {$callback ne ""} { after idle [list catch $callback] }
+    return
+  }
+  if {$callback ne ""} {
+    lappend lumbraProbeCallbacks $callback
+  }
+  if {$lumbraProbePending} { return }
+  set lumbraProbePending 1
+  set lumbraProbeBuf ""
+
+  set curl [auto_execok curl]
+  if {$curl ne ""} {
+    if {[catch {open |[list {*}$curl -sfL --max-time 8 $lumbraPage] r} chan]} {
+      ::dbdownload::finishLumbraProbe_ ""
+      return
+    }
+    fconfigure $chan -blocking 0 -translation auto -encoding utf-8
+    fileevent $chan readable [list ::dbdownload::onLumbraProbeReadable_ $chan]
+    return
+  }
+
+  if {[catch {
+    package require http
+    package require tls
+    ::http::register https 443 [list ::tls::socket -autoservername true]
+    ::http::geturl $lumbraPage -timeout 8000 -command ::dbdownload::onLumbraProbeHttp_
+  }]} {
+    ::dbdownload::finishLumbraProbe_ ""
+  }
+}
+
+proc ::dbdownload::onLumbraProbeReadable_ {chan} {
+  variable lumbraProbeBuf
+  if {[catch {set chunk [read $chan]}]} {
+    catch {fileevent $chan readable {}}
+    catch {close $chan}
+    ::dbdownload::finishLumbraProbe_ ""
+    return
+  }
+  append lumbraProbeBuf $chunk
+  if {[eof $chan]} {
+    catch {fileevent $chan readable {}}
+    catch {close $chan}
+    ::dbdownload::finishLumbraProbe_ $lumbraProbeBuf
+  }
+}
+
+proc ::dbdownload::onLumbraProbeHttp_ {token} {
+  set html ""
+  if {[::http::status $token] eq "ok" && [::http::ncode $token] == 200} {
+    set html [::http::data $token]
+  }
+  ::http::cleanup $token
+  ::dbdownload::finishLumbraProbe_ $html
+}
+
+proc ::dbdownload::finishLumbraProbe_ {html} {
+  variable lumbraInfo
+  variable lumbraProbePending
+  variable lumbraProbeBuf
+  variable lumbraProbeCallbacks
+  set lumbraProbePending 0
+  set lumbraProbeBuf ""
+  if {$html ne ""} {
+    set dt [::dbdownload::lumbraParseReleaseDate $html]
+    if {$dt ne ""} {
+      set lumbraInfo(releaseDate) $dt
+      set lumbraInfo(fetched) 1
+    }
+  }
+  set cbs $lumbraProbeCallbacks
+  set lumbraProbeCallbacks {}
+  foreach cb $cbs {
+    catch {uplevel #0 $cb}
+  }
+}
+
+# Catalog metadata for the Download Manager UI.
+proc ::dbdownload::catalog {} {
+  variable twicInfo
+  variable twicFirstIssue
+  variable lumbraInfo
+  set latestIssue [::dbdownload::twicLatestIssue]
+  set latestDate [expr {$twicInfo(latestDate) ne "" ? $twicInfo(latestDate) : "Rolling (Weekly)"}]
+  set latestGames [expr {$twicInfo(latestGames) > 0 ? [::dbdownload::twicFormatInt $twicInfo(latestGames)] : "~8,000"}]
+  set yearInfo [::dbdownload::twicCurrentYearInfo]
+  set curYear [dict get $yearInfo year]
+  set yearFirst [dict get $yearInfo firstIssue]
+  set yearLast [dict get $yearInfo lastIssue]
+  set yearCount [dict get $yearInfo count]
+  set yearGamesNum [dict get $yearInfo totalGames]
+  set yearGames [expr {$yearGamesNum > 0 \
+    ? [::dbdownload::twicFormatInt $yearGamesNum] \
+    : [format "~%s+" [::dbdownload::twicFormatInt [expr {$yearCount * 7500}]]]}]
+  set yearSize [format "~%d MB" [expr {max(2, $yearCount * 2)}]]
+  set allCount [expr {max(1, $latestIssue - $twicFirstIssue + 1)}]
+  set allSize [format "~%.1f GB" [expr {($allCount * 2.0) / 1024.0}]]
+
+  return [list \
+    [dict create \
+      key lumbra \
+      name "Lumbra's Gigabase" \
+      releaseDate $lumbraInfo(releaseDate) \
+      owner "Lumbra's Gigabase" \
+      source "lumbrasgigabase.com" \
+      size "~1.8 GB" \
+      games "10,235,596+" \
+      players "586,599+" \
+      method "Browser" \
+      url $::dbdownload::lumbraPage \
+      command ::dbdownload::importLumbra \
+      description "Massive cleaned and deduplicated chess database (OTB and online games) with Scid (.si5/.si4) and PGN releases. Opens Lumbra's download page in your browser, then unpacks and imports the downloaded file."] \
+    [dict create \
+      key ajedrez_corr \
+      name "Ajedrez Data - Correspondence" \
+      releaseDate "2024-08-01" \
+      owner "Ajedrez Data" \
+      source "ajedrezdata.com" \
+      size "~202 MB" \
+      games "1,524,027+" \
+      players "40,547+" \
+      method "Direct" \
+      url "https://ajedrezdata.com/" \
+      command [list ::dbdownload::importAjedrez CORR] \
+      description "Free correspondence chess game collection from Ajedrez Data. Automatically downloads the base .7z archive plus all numbered updates and imports into a new or open Scid database (skipping duplicates)."] \
+    [dict create \
+      key ajedrez_otb \
+      name "Ajedrez Data - OTB" \
+      releaseDate "2024-08-09" \
+      owner "Ajedrez Data" \
+      source "ajedrezdata.com" \
+      size "~652 MB" \
+      games "4,279,012+" \
+      players "144,015+" \
+      method "Direct" \
+      url "https://ajedrezdata.com/" \
+      command [list ::dbdownload::importAjedrez OTB] \
+      description "Free over-the-board chess game collection from Ajedrez Data. Automatically downloads the base .7z archive plus all numbered updates and imports into a new or open Scid database (skipping duplicates)."] \
+    [dict create \
+      key millionbase \
+      name "MillionBase 3.45" \
+      releaseDate "2020-10-08" \
+      owner "Ed Schröder" \
+      source "Internet Archive" \
+      size "~472 MB" \
+      games "3,451,068" \
+      players "284,403" \
+      method "Direct" \
+      url $::dbdownload::millionBaseUrl \
+      command ::dbdownload::importMillionBase \
+      description "Classic 3.45 million game database compiled by Ed Schröder (MillionBase 3.45, archived on Internet Archive as a .7z PGN archive). Downloads, unpacks, and imports into a Scid .si5 database."] \
+    [dict create \
+      key twic_latest \
+      name "The Week in Chess (TWIC) latest (#${latestIssue})" \
+      releaseDate $latestDate \
+      owner "Mark Crowther" \
+      source "theweekinchess.com" \
+      size "~2 MB" \
+      games $latestGames \
+      players "Master & GM" \
+      method "Direct" \
+      url $::dbdownload::twicPage \
+      command [list ::dbdownload::importTwic latest] \
+      description "Weekly digest of top international tournament chess games published by Mark Crowther. Downloads the latest TWIC issue (#${latestIssue}) and imports it into a new database (default: TWIC_${latestIssue}.si5) or merges it into an open database."] \
+    [dict create \
+      key twic_current_year \
+      name "The Week in Chess (TWIC) ${curYear}" \
+      releaseDate $latestDate \
+      owner "Mark Crowther" \
+      source "theweekinchess.com" \
+      size $yearSize \
+      games $yearGames \
+      players "Master & GM" \
+      method "Direct" \
+      url $::dbdownload::twicPage \
+      command [list ::dbdownload::importTwic current_year] \
+      description "Downloads all ${yearCount} TWIC issues from ${curYear} (#${yearFirst}-#${yearLast}), merges them together, and imports them into a single Scid database (default: TWIC_${curYear}.si5) or merges into an open database."] \
+    [dict create \
+      key twic_all \
+      name "The Week in Chess (TWIC) all issues (#${twicFirstIssue}-#${latestIssue})" \
+      releaseDate $latestDate \
+      owner "Mark Crowther" \
+      source "theweekinchess.com" \
+      size $allSize \
+      games "3,675,000+" \
+      players "Master & GM" \
+      method "Direct" \
+      url $::dbdownload::twicPage \
+      command [list ::dbdownload::importTwic all] \
+      description "Downloads all ${allCount} publicly archived TWIC PGN issues (#${twicFirstIssue}-#${latestIssue}, June 2012 to present; earlier issues 1-919 are not hosted as individual PGN zips), merges them together, and imports them into a single Scid database (default: TWIC_${twicFirstIssue}_${latestIssue}.si5) or merges into an open database."]]
+}
+
+proc ::dbdownload::setProgressHook {cmd} {
+  variable progressHook
+  set progressHook $cmd
 }
 
 ################################################################################
@@ -47,6 +602,7 @@ proc ::dbdownload::importAjedrez {kind} {
   try {
     lassign [::dbdownload::chooseTarget $title "Ajedrez Data - $kind.si5"] target newFile
     if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     # The base file and every update published so far, in order.
     busyCursor .
@@ -101,7 +657,7 @@ proc ::dbdownload::importAjedrez {kind} {
           -message [format [tr DbDlNoGames] "ajedrezdata.com"]
         return
       }
-      ::dbdownload::importPgn $target $newFile $pgnFiles $title
+      ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
     } finally {
       catch {file delete -force $work}
     }
@@ -110,6 +666,293 @@ proc ::dbdownload::importAjedrez {kind} {
     ::dbdownload::closeProgress
     set busy 0
   }
+}
+
+proc ::dbdownload::importMillionBase {} {
+  variable busy
+  variable millionBaseUrl
+  set title [tr DbImportMillionBase]
+  if {$busy} {
+    tk_messageBox -icon warning -type ok -title $title -message [tr DbDlBusy]
+    return
+  }
+  set busy 1
+  try {
+    lassign [::dbdownload::chooseTarget $title "MillionBase.si5"] target newFile
+    if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
+
+    busyCursor .
+    set size [::dbdownload::remoteSize $millionBaseUrl]
+    unbusyCursor .
+    if {$size < 0} {
+      tk_messageBox -icon error -type ok -title $title \
+        -message [format [tr DbDlFailed] "mb-3.45.7z" [tr DbDlUnreachable]]
+      return
+    }
+    set displaySize [expr {$size > 0 ? $size : 495364783}]
+    set answer [tk_messageBox -icon question -type okcancel -title $title \
+      -message [format [tr DbDlConfirm] 1 [::dbdownload::mb $displaySize]]]
+    if {$answer ne "ok"} { return }
+
+    set work [::dbdownload::makeWorkDir $target $newFile]
+    if {$work eq ""} { return }
+    try {
+      set name "mb-3.45.7z"
+      set archive [file join $work $name]
+      set res [::dbdownload::download $millionBaseUrl $archive $name]
+      if {$res eq "cancel"} { return }
+      if {$res ne ""} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlFailed] $name $res]
+        return
+      }
+      set dir [file join $work "millionbase"]
+      if {![::dbdownload::unpack $archive $dir $title]} { return }
+      file delete $archive
+      set pgnFiles [lsort [::dbdownload::findFiles $dir {.pgn}]]
+      if {[llength $pgnFiles] == 0} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlNoGames] $name]
+        return
+      }
+      ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
+    } finally {
+      catch {file delete -force $work}
+    }
+  } finally {
+    catch {unbusyCursor .}
+    ::dbdownload::closeProgress
+    set busy 0
+  }
+}
+
+proc ::dbdownload::importTwic {mode} {
+  variable busy
+  variable cancelRequested
+  variable twicInfo
+  variable twicPage
+  variable twicZipBase
+  variable twicFirstIssue
+
+  switch -- $mode {
+    latest       { set title [tr DbImportTwicLatest] }
+    current_year { set title [tr DbImportTwicCurrentYear] }
+    all          { set title [tr DbImportTwicAll] }
+    default      { error "Unknown TWIC import mode: $mode" }
+  }
+  if {$busy} {
+    tk_messageBox -icon warning -type ok -title $title -message [tr DbDlBusy]
+    return
+  }
+  set busy 1
+  set cancelRequested 0
+  try {
+    # Read the archive page on every import, not once per session: a session
+    # left open past a Monday would otherwise import last week's issue as the
+    # latest. A failed fetch keeps whatever an earlier one found.
+    ::dbdownload::showProgress $title
+    ::dbdownload::setProgress [tr DbDlTwicChecking] -1
+    lassign [::dbdownload::fetchTwicPage_ $twicPage] pst phtml
+    ::dbdownload::closeProgress
+    if {$pst eq "cancel" || $cancelRequested} { return }
+    if {$pst eq "ok" && $phtml ne ""} {
+      ::dbdownload::twicApplyParsed_ [::dbdownload::twicParseArchiveHtml $phtml] 1
+    }
+
+    set latestIssue [::dbdownload::twicLatestIssue]
+    set yearInfo [::dbdownload::twicCurrentYearInfo]
+    if {$mode eq "current_year" && [dict get $yearInfo needsArchive2] && $twicInfo(archive2Url) ne ""} {
+      ::dbdownload::showProgress $title
+      ::dbdownload::setProgress [tr DbDlTwicChecking] -1
+      lassign [::dbdownload::fetchTwicPage_ $twicInfo(archive2Url)] a2st a2html
+      ::dbdownload::closeProgress
+      if {$a2st eq "cancel" || $cancelRequested} { return }
+      if {$a2st eq "ok" && $a2html ne ""} {
+        ::dbdownload::twicApplyParsed_ [::dbdownload::twicParseArchiveHtml $a2html] 1
+        set yearInfo [::dbdownload::twicCurrentYearInfo]
+      }
+    }
+
+    set curYear [dict get $yearInfo year]
+    switch -- $mode {
+      latest {
+        set issues [list $latestIssue]
+      }
+      current_year {
+        set issues [dict get $yearInfo issues]
+      }
+      all {
+        set issues {}
+        for {set n $twicFirstIssue} {$n <= $latestIssue} {incr n} {
+          lappend issues $n
+        }
+      }
+    }
+    set stem [::dbdownload::twicDefaultStem $mode $twicFirstIssue $latestIssue $curYear]
+    set defaultName "${stem}.si5"
+
+    lassign [::dbdownload::chooseTarget $title $defaultName] target newFile
+    if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
+
+    set total [llength $issues]
+    set estBytes [expr {wide($total) * 2097152}]
+    set answer [tk_messageBox -icon question -type okcancel -title $title \
+      -message [format [tr DbDlConfirm] $total [::dbdownload::mb $estBytes]]]
+    if {$answer ne "ok"} { return }
+
+    set work [::dbdownload::makeWorkDir $target $newFile]
+    if {$work eq ""} { return }
+    if {[::dbdownload::unpackCommand "test.zip" $work] eq ""} {
+      catch {file delete -force $work}
+      tk_messageBox -icon error -type ok -title $title -message [tr DbDlNo7z]
+      return
+    }
+
+    # Merge all unpacked PGNs into a single PGN file so sc_base import_nodup runs once in O(N)
+    # instead of re-indexing the database once per weekly file (O(N^2) for 750+ issues).
+    set mergedPgn [file join $work "${stem}.pgn"]
+    set outfd ""
+    try {
+      set outfd [open $mergedPgn wb]
+      set mergedBytes 0
+      set downloaded 0
+      set missing {}
+      set idx 0
+      ::dbdownload::showProgress $title
+
+      foreach issue $issues {
+        if {$cancelRequested} { return }
+        incr idx
+        set fracStart [expr {double($idx - 1) / $total}]
+        set fracEnd [expr {double($idx) / $total}]
+        ::dbdownload::setProgress [format [tr DbDlTwicProgress] $issue $idx $total] $fracStart
+
+        set name "twic${issue}g.zip"
+        set url "${twicZipBase}/${name}"
+        set archive [file join $work $name]
+        set res [::dbdownload::downloadTwicZip_ $url $archive $name]
+        # If offline fallback estimated one week ahead on a Monday morning, fall back once.
+        if {$res eq "notfound" && $mode eq "latest" && $issue > $twicFirstIssue} {
+          set prev [expr {$issue - 1}]
+          set name "twic${prev}g.zip"
+          set url "${twicZipBase}/${name}"
+          set archive [file join $work $name]
+          set res [::dbdownload::downloadTwicZip_ $url $archive $name]
+          if {$res eq ""} { set issue $prev }
+        }
+        if {$res eq "cancel" || $cancelRequested} { return }
+        if {$res eq "notfound"} {
+          if {$total == 1} {
+            tk_messageBox -icon error -type ok -title $title \
+              -message [format [tr DbDlFailed] $name [tr DbDlUnreachable]]
+            return
+          }
+          lappend missing $issue
+          continue
+        }
+        if {$res ne ""} {
+          tk_messageBox -icon error -type ok -title $title \
+            -message [format [tr DbDlFailed] $name $res]
+          return
+        }
+
+        ::dbdownload::setProgress [format [tr DbDlTwicUnpacking] $issue $idx $total] $fracStart
+        set dir [file join $work "issue_${issue}"]
+        file mkdir $dir
+        set cmd [::dbdownload::unpackCommand $archive $dir]
+        lassign [::dbdownload::run $cmd] ust uout
+        catch {file delete $archive}
+        if {$ust eq "cancel" || $cancelRequested} { return }
+        if {$ust ne "ok"} {
+          ::dbdownload::closeProgress
+          tk_messageBox -icon error -type ok -title $title \
+            -message [format [tr DbDlUnpackFailed] $name $uout]
+          return
+        }
+
+        set issuePgns [lsort [::dbdownload::findFiles $dir {.pgn}]]
+        foreach pf $issuePgns {
+          set infd [open $pf rb]
+          try {
+            if {$mergedBytes > 0} {
+              puts -nonewline $outfd "\n\n"
+              incr mergedBytes 2
+            }
+            set copied [fcopy $infd $outfd]
+            incr mergedBytes $copied
+          } finally {
+            close $infd
+          }
+        }
+        if {[llength $issuePgns] > 0} {
+          incr downloaded
+        }
+        catch {file delete -force $dir}
+        ::dbdownload::setProgress [format [tr DbDlTwicProgress] $issue $idx $total] $fracEnd
+      }
+
+      close $outfd
+      set outfd ""
+      if {$downloaded == 0 || $mergedBytes == 0} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message [format [tr DbDlNoGames] "theweekinchess.com"]
+        return
+      }
+      # A listed issue the server would not give is a gap in the database:
+      # say which before importing the rest, so it is not mistaken for complete.
+      if {[llength $missing]} {
+        ::dbdownload::closeProgress
+        set answer [tk_messageBox -icon warning -type okcancel -title $title \
+          -message [format [tr DbDlTwicMissing] [llength $missing] $total \
+            [join [lmap n $missing {expr {"#$n"}}] ", "]]]
+        if {$answer ne "ok"} { return }
+      }
+      ::dbdownload::importPgn $target $newFile [list $mergedPgn] $title $targetIdentity
+    } finally {
+      if {$outfd ne ""} { catch {close $outfd} }
+      catch {file delete -force $work}
+    }
+  } finally {
+    catch {unbusyCursor .}
+    ::dbdownload::closeProgress
+    set cancelRequested 0
+    set busy 0
+  }
+}
+
+# Lightweight single-GET download for a TWIC weekly zip (avoids redundant per-issue HEAD calls).
+# Returns "" on success, "cancel", "notfound" (HTTP 403/404/410), or an error string.
+proc ::dbdownload::downloadTwicZip_ {url file label} {
+  variable job
+  variable cancelRequested
+  if {$cancelRequested} { return cancel }
+  set job(done) ""
+  set job(cancel) ""
+  set curl [auto_execok curl]
+  if {$curl ne ""} {
+    lassign [::dbdownload::run [list {*}$curl -L -f -sS --retry 2 --max-time 60 -o $file $url]] \
+      status output
+  } else {
+    lassign [::dbdownload::httpDownload $url $file 0 $label] status output
+  }
+  if {$status eq "cancel" || $cancelRequested} {
+    catch {file delete $file}
+    return cancel
+  }
+  if {$status ne "ok"} {
+    catch {file delete $file}
+    if {[regexp {returned error: (403|404|410)|HTTP (403|404|410)} $output]} {
+      return notfound
+    }
+    return [expr {$output eq "" ? [tr DbDlUnreachable] : $output}]
+  }
+  if {![file exists $file] || [file size $file] == 0} {
+    catch {file delete $file}
+    return [tr DbDlIncomplete]
+  }
+  return ""
 }
 
 proc ::dbdownload::importLumbra {} {
@@ -124,6 +967,7 @@ proc ::dbdownload::importLumbra {} {
   try {
     lassign [::dbdownload::chooseTarget $title "Lumbras Gigabase.si5"] target newFile
     if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     set year [clock format [clock seconds] -format %Y]
     set help [expr {$target eq "new" ? [tr DbDlLumbraNew] : [format [tr DbDlLumbraUpdate] $year]}]
@@ -165,7 +1009,7 @@ proc ::dbdownload::importLumbra {} {
       }
 
       if {[llength $pgnFiles] > 0} {
-        ::dbdownload::importPgn $target $newFile $pgnFiles $title
+        ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
       } elseif {[llength $native] > 0} {
         if {$target ne "new"} {
           tk_messageBox -icon info -type ok -title $title -message [tr DbDlNeedPgn]
@@ -304,27 +1148,59 @@ proc ::dbdownload::downloadsDir {} {
 # Importing
 ################################################################################
 
+# Capture the identity (filename) of an existing target database before a long
+# download begins, so we can verify the slot was not closed or replaced meanwhile.
+proc ::dbdownload::targetIdentity {target} {
+  if {$target eq "new" || $target eq ""} { return "" }
+  set fname ""
+  catch { set fname [sc_base filename $target] }
+  return $fname
+}
+
 # Import the PGN files into the target, creating the new database first.
 # The import log reports what was added and what was skipped.
-proc ::dbdownload::importPgn {target newFile pgnFiles title} {
+# Returns "ok", "cancel", or "error".
+proc ::dbdownload::importPgn {target newFile pgnFiles title {expectedIdentity ""}} {
   ::dbdownload::closeProgress
   if {$target eq "new"} {
     if {[catch {sc_base create SCID5 $newFile} base]} {
       ERROR::MessageBox "$newFile\n"
-      return
+      return error
     }
     ::dbdownload::showBase $base $newFile
   } else {
     set base $target
+    if {$expectedIdentity ne ""} {
+      set curIdentity ""
+      set isOpen [expr {[lsearch -exact [sc_base list] $base] >= 0}]
+      set isRO 0
+      if {$isOpen} {
+        catch { set curIdentity [sc_base filename $base] }
+        catch { set isRO [sc_base isReadOnly $base] }
+      }
+      if {!$isOpen || $isRO || $curIdentity ne $expectedIdentity} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message "Target database was closed or changed while downloading. Import cancelled."
+        return error
+      }
+    }
   }
   set w .ipgnWin
   importLogWindow $w "$::tr(ImportingFiles) [file tail [sc_base filename $base]]"
+  set result ok
   foreach fname $pgnFiles {
     lassign [importFileToBase $w $base $fname] err clean
-    if {$err == 3} { break }
+    if {$err == 3} {
+      set result cancel
+      break
+    }
+    if {$err != 0} {
+      set result error
+    }
   }
   importLogDone $w
   after idle "::notify::DatabaseModified $base"
+  return $result
 }
 
 # A collection that comes as a Scid database becomes the new database as it
@@ -489,9 +1365,12 @@ proc ::dbdownload::remoteSize {url} {
     }
   }
   set size 0
+  set origSize 0
   foreach line [split $head "\n"] {
     if {[regexp -nocase {^content-length:\s*(\d+)} $line -> n]} { set size $n }
+    if {[regexp -nocase {^x-archive-orig-content-length:\s*(\d+)} $line -> n]} { set origSize $n }
   }
+  if {$size == 0 && $origSize > 0} { set size $origSize }
   return $size
 }
 
@@ -499,7 +1378,12 @@ proc ::dbdownload::remoteSize {url} {
 # "cancel" when the user stopped it, or the error.
 proc ::dbdownload::download {url file label} {
   variable job
+  set job(done) ""
+  set job(cancel) ""
   set size [::dbdownload::remoteSize $url]
+  if {$job(done) eq "cancel"} {
+    return cancel
+  }
   ::dbdownload::showProgress $label
   set curl [auto_execok curl]
   if {$curl ne ""} {
@@ -543,6 +1427,9 @@ proc ::dbdownload::httpDownload {url file size label} {
     ::http::register https 443 [list ::tls::socket -autoservername true]
   } err]} {
     return [list error [tr DbDlNoDownloader]]
+  }
+  if {[info exists job(done)] && $job(done) eq "cancel"} {
+    return {cancel ""}
   }
   set fd [open $file wb]
   set job(done) ""
@@ -644,6 +1531,8 @@ proc ::dbdownload::kill {chan} {
 
 proc ::dbdownload::cancel {} {
   variable job
+  variable cancelRequested
+  set cancelRequested 1
   if {[info exists job(cancel)] && $job(cancel) ne ""} {
     catch {uplevel #0 $job(cancel)}
   }
@@ -655,6 +1544,11 @@ proc ::dbdownload::cancel {} {
 ################################################################################
 
 proc ::dbdownload::showProgress {title} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook $title -1 }
+    return
+  }
   set w .dbdlProgress
   if {[winfo exists $w]} {
     wm title $w $title
@@ -678,6 +1572,11 @@ proc ::dbdownload::showProgress {title} {
 
 # fraction < 0 shows a moving bar for work whose length is unknown.
 proc ::dbdownload::setProgress {text fraction} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook $text $fraction }
+    return
+  }
   set w .dbdlProgress
   if {![winfo exists $w]} { return }
   $w.f.text configure -text $text
@@ -696,6 +1595,11 @@ proc ::dbdownload::setProgress {text fraction} {
 }
 
 proc ::dbdownload::closeProgress {} {
+  variable progressHook
+  if {$progressHook ne ""} {
+    catch { {*}$progressHook "" 0.0 }
+    return
+  }
   set w .dbdlProgress
   if {[winfo exists $w]} {
     catch {grab release $w}

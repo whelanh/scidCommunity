@@ -554,6 +554,23 @@ proc ::enginecfg::names {} {
     }]
 }
 
+# True when an engine preset uses the cloud analysis protocol (UCI == 3).
+proc ::enginecfg::isCloud {entry} {
+    return [expr {[lindex $entry 7] == 3}]
+}
+
+# ::enginecfg::names without the cloud presets: the ones a tool that runs its
+# own searches (review passes, evaluations, probes) can use. A cloud preset
+# only answers for positions its service has cached.
+# Reads the raw entries, not ::enginecfg::get, which throws on a legacy preset
+# whose old url element is not a well-formed list.
+proc ::enginecfg::localNames {} {
+    return [lmap elem [lsort -integer -decreasing -index 5 $::engines(list)] {
+        if {[::enginecfg::isCloud $elem]} { continue }
+        lindex $elem 0
+    }]
+}
+
 # Return the engine's config.
 # If there is no config for the requested engine's name, returns "".
 proc ::enginecfg::get {name} {

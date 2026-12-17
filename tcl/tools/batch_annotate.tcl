@@ -69,7 +69,19 @@ proc ::batch_annotate::config {db games_list} {
     ttk::labelframe $w.f.engine -text $::tr(BatchEngineSelection)
     ttk::label $w.f.engine.lEngine -text $::tr(BatchChessEngine)
     set engine_names {}
-    catch { set engine_names [::enginecfg::names] }
+    catch {
+        set hasList [info exists ::engines(list)]
+        set hasGet [expr {[llength [info commands ::enginecfg::get]] > 0}]
+        foreach name [::enginecfg::names] {
+            if {$hasList} {
+                set rec [lsearch -exact -inline -index 0 $::engines(list) $name]
+                if {$rec ne "" && [lindex $rec 7] eq "3"} { continue }
+            } elseif {$hasGet} {
+                if {![catch {::enginecfg::get $name} rec] && [lindex $rec 7] eq "3"} { continue }
+            }
+            lappend engine_names $name
+        }
+    }
     if {[llength $engine_names] == 0} {
         tk_messageBox -message "No engines configured!"
         destroy $w

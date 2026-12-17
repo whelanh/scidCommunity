@@ -121,6 +121,7 @@ $m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
 $m add command -label DbImportLumbra -command ::dbdownload::importLumbra
 $m add command -label DbImportAjedrezCorr -command {::dbdownload::importAjedrez CORR}
 $m add command -label DbImportAjedrezOTB -command {::dbdownload::importAjedrez OTB}
+$m add command -label DbImportMillionBase -command ::dbdownload::importMillionBase
 $m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose
@@ -325,6 +326,7 @@ $m add cascade -label ToolsPInfo -menu $m.pinfo
 $m add command -label ToolsPlayerReport -command ::preport::preportDlg
 $m add command -label ToolsRating -command {::tools::graphs::rating::Refresh both}
 $m add separator
+$m add command -label ToolsDownloadManager -command ::downloadmgr::open
 $m add command -label ToolsPublishLichessStudy -command ::lichstudy::publishCurrent
 
 

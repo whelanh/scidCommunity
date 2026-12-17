@@ -294,6 +294,8 @@ menuText E ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
 menuText E DbImportLumbra "Import Lumbra Gigabase" 7 {Import Lumbra's Gigabase into a new or an open database, skipping games it already has}
 menuText E DbImportAjedrezCorr "Import Ajedrez Correspondence" 8 {Download the Ajedrez Data correspondence games into a new or an open database, skipping games it already has}
 menuText E DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Download the Ajedrez Data over-the-board games into a new or an open database, skipping games it already has}
+menuText E DbImportMillionBase "Import MillionBase" 7 {Download MillionBase 3.45 into a new or an open database, skipping games it already has}
+menuText E ToolsDownloadManager "Download Manager..." 0 {Download engines, cloud engines, databases, and studies}
 menuText E FileImportRTF "Import RTF Game..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText E ToolsStartEngine1 "Start engine 1" 13  {Start engine 1}
@@ -962,6 +964,16 @@ translate E DbDlLumbraThenChoose {When the download has finished, you will choos
 translate E DbDlLumbraWaiting {Click OK when the download has finished, then choose the downloaded file.}
 translate E DbDlLumbraFiles {Lumbra's Gigabase files}
 translate E DbDlChooseFile {Choose the downloaded Lumbra's Gigabase file}
+translate E DbImportTwicLatest {Import TWIC (Latest)}
+translate E DbImportTwicCurrentYear {Import TWIC (Current Year)}
+translate E DbImportTwicAll {Import TWIC (All Issues)}
+translate E DbDlTwicChecking {Checking latest TWIC issue...}
+translate E DbDlTwicProgress {Downloading TWIC #%d (%d of %d)...}
+translate E DbDlTwicUnpacking {Unpacking and merging TWIC #%d (%d of %d)...}
+translate E DbDlTwicMissing {%d of %d TWIC issues could not be downloaded:
+%s
+
+Import the issues that were downloaded?}
 
 # Import games (skip duplicates):
 translate E ImportInto {Import into:}
@@ -2730,5 +2742,89 @@ translate E StackPosition {Position}
 translate E StackCQL {CQL}
 translate E StackTags {Tags}
 translate E MergedRemoveFromFilter {Remove from filter}
+
+# Download Manager
+translate E DmTabEngines {Engines}
+translate E DmTabDatabases {Databases}
+translate E DmTabStudies {Studies}
+translate E DmTabLocal {Local}
+translate E DmTabCloud {Cloud}
+translate E DmTabOtherLucas {Other (Lucas Chess)}
+translate E DmTabEndgames {Endgames}
+translate E DmTabOpenings {Openings}
+translate E DmTabMiddlegames {Middlegames}
+translate E DmTabGameCollections {Game Collections}
+translate E DmTabTournaments {Tournament Games}
+translate E DmDetails {Details}
+translate E DmOpenWebsite {Open Website}
+translate E DmFilter {Filter}
+translate E DmShowAvailOnly {Show available only}
+translate E DmLoadLocalEngine {Load Local Engine...}
+translate E DmOpenLocalDb {Open Local File...}
+translate E DmOpenLocalPgn {Open Local PGN...}
+translate E DmCloudHint {Add a cloud evaluation service to your Engine List to analyze positions directly inside the Engine Window (F2 / F3).}
+translate E DmCloudEngine {Cloud Engine}
+translate E DmColName {Name}
+translate E DmColVersion {Version}
+translate E DmColReleaseDate {Release Date}
+translate E DmColOwner {Owner}
+translate E DmColSize {Size}
+translate E DmColSource {Source}
+translate E DmColStatus {Status}
+translate E DmColLucasElo {Lucas ELO settings}
+translate E DmColProvider {Provider URL}
+translate E DmColType {Type}
+translate E DmColGames {Games}
+translate E DmColPlayers {Players}
+translate E DmColMethod {Method}
+translate E DmColTitle {Title}
+translate E DmColAuthor {Author}
+translate E DmStatusInstalled {Installed}
+translate E DmStatusAdded {Added}
+translate E DmStatusAvailable {Available}
+translate E DmStatusUnavailable {Unavailable}
+translate E DmInstall {Install}
+translate E DmReinstall {Reinstall}
+translate E DmRemove {Remove}
+translate E DmAdd {Add}
+translate E DmReady {Ready.}
+translate E DmCancelling {Stopping...}
+translate E DmSelectItemHint {Select an item above to view details and install.}
+translate E DmBrowseLichess {Browse Lichess...}
+translate E DmBrowseListudy {Browse Listudy...}
+translate E DmDirectImport {Import by URL / ID or Lichess Username}
+translate E DmStudyUrlLabel {Study URL / ID:}
+translate E DmImportUrl {Import}
+translate E DmLichessUserLabel {Lichess User:}
+translate E DmFetchUser {Fetch}
+translate E DmCloudAdded {Added cloud engine "%s".}
+translate E DmCloudAddedMsg {Cloud engine "%s" has been added to your Engine List.
+
+You can open it from Tools > Configure Engines or directly via the "Open Engine Window" button.}
+translate E DmEngineInstalledMsg {Engine "%s" has been installed and added to your Engine List.
+
+Location: %s}
+translate E DmLocalEngineLoadedMsg {Loaded local UCI engine "%s" and added it to your Engine List.
+
+Location: %s}
+translate E DmRemoveConfirm {Remove "%s" from your Engine List?}
+translate E DmRemoveConfirmFiles {Remove "%s" from your Engine List?
+
+Click Yes to also delete the downloaded engine folder on disk:
+%s
+
+Click No to remove only the Engine List preset, or Cancel to keep it.}
+translate E DmRemoved {Removed "%s".}
+translate E DmRemovedFolderLeft {Removed "%s" from your Engine List, but its folder could not be deleted (is the engine still running?). You can delete it yourself:
+%s}
+translate E DmInstallFailed {Failed to install "%s":
+
+%s}
+translate E DmStudyUrlEmpty {Enter a Lichess study URL/ID (e.g. https://lichess.org/study/ZkCxh0nB) or a Listudy study URL.}
+translate E DmStudyUrlInvalid {Unrecognized study link or ID. Paste a Lichess study URL/ID or a Listudy study URL (https://listudy.org/en/studies/...).}
+translate E DmLichessUserEmpty {Enter a Lichess username to list their public studies.}
+translate E DmLichessUserNone {No public studies were found for Lichess user "%s".}
+translate E DmLichessUserFound {Loaded %d public studies by %s.}
+translate E DmCancelCloseConfirm {A download is currently in progress. Stop it and close the Download Manager?}
 }
 # end of english.tcl

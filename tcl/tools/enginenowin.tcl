@@ -100,7 +100,7 @@ proc ::engineNoWin::createEngineOptionsFrame {f id var col callback {engTyp "uci
         set engList {}
         foreach name $allEngList {
             set typ [lindex [::enginecfg::get $name] 7]
-            if { $engTyp == "uci" && $typ || $engTyp == "winboard" && ! $typ } {
+            if { $engTyp == "uci" && $typ in {1 2} || $engTyp == "winboard" && ! $typ } {
                 lappend engList $name
             }
         }

@@ -295,7 +295,8 @@ proc ::reviewthreat::write {ply fen block {game ""}} {
 }
 
 # The engine preset the probe searches with: the one the first open engine
-# window is using, else the first configured preset. The probe owns its own
+# window is using, else the first configured preset, skipping cloud presets
+# (see ::enginecfg::localNames) either way. The probe owns its own
 # connection, so it needs no window of its own.
 proc ::reviewthreat::defaultEngine {} {
     foreach id {1 2} {
@@ -304,12 +305,12 @@ proc ::reviewthreat::defaultEngine {} {
             if {$name ne ""} {
                 set cfg ""
                 catch { set cfg [::enginecfg::get $name] }
-                if {[llength $cfg]} { return $cfg }
+                if {[llength $cfg] && ![::enginecfg::isCloud $cfg]} { return $cfg }
             }
         }
     }
     set names ""
-    catch { set names [::enginecfg::names] }
+    catch { set names [::enginecfg::localNames] }
     if {[llength $names]} {
         set cfg ""
         catch { set cfg [::enginecfg::get [lindex $names 0]] }
@@ -345,6 +346,10 @@ proc ::reviewthreat::search {enginecfg fen onDone {game ""}} {
     if {[llength $enginecfg] < 8} { return "no UCI engine is configured" }
     if {[lindex $enginecfg 7] eq "" || [lindex $enginecfg 7] eq 0} {
         return "the threat probe needs a UCI engine"
+    }
+    # A cloud window's button passes its own preset, which has no process to open.
+    if {[lindex $enginecfg 7] eq 3} {
+        return "the threat probe needs a local engine, not a cloud one"
     }
     # A quick probe: depth 14 is enough for a tactic, and the preset's time cap
     # bounds it. The pass's depth is deliberately not used - this is one answer

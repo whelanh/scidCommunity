@@ -213,7 +213,7 @@ proc ::review::verifier {} {
     catch { set name [dict get $S verifier] }
     if {$name eq ""} { return "" }
     set names {}
-    catch { set names [::enginecfg::names] }
+    catch { set names [::enginecfg::localNames] }
     if {[lsearch -exact $names $name] < 0} { return "" }
     return $name
 }
@@ -235,7 +235,7 @@ proc ::review::setValue {key value} {
         set name [string trim $value]
         if {$name ne ""} {
             set names {}
-            catch { set names [::enginecfg::names] }
+            catch { set names [::enginecfg::localNames] }
             if {[llength $names] && [lsearch -exact $names $name] < 0} {
                 return "no engine preset called $name"
             }
