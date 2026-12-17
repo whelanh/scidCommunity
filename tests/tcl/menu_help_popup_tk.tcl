@@ -713,6 +713,168 @@ checkEq "above a submenu on the left monitor: left-aligned with it" $nx4 -1180
 checkEq "above a submenu on the left monitor: one gap clear of its top" \
     [expr {$ny4 + 24}] [expr {200 - $gap}]
 
+puts "\nmenubar identity: a toplevel's menubar is not a posted menu"
+
+toplevel .mbwin
+wm geometry .mbwin 600x300+300+200
+menu .mbwin.mb -tearoff 0
+.mbwin.mb add command -label One
+.mbwin.mb add command -label Two
+menu .mbwin.mb.file -tearoff 0
+.mbwin.mb.file add command -label Three
+menu .mbwin.mb.sub -tearoff 0
+.mbwin.mb.sub add command -label Two
+.mbwin.mb.file add cascade -label Sub -menu .mbwin.mb.sub
+.mbwin.mb add cascade -label File -menu .mbwin.mb.file
+.mbwin configure -menu .mbwin.mb
+wm deiconify .mbwin
+update
+translateMenuLabels .mbwin.mb
+
+check "a menubar's parent is the toplevel, not a Menu" \
+    [expr {[winfo class [winfo parent .mbwin.mb]] ne "Menu"}] \
+    [winfo class [winfo parent .mbwin.mb]]
+check "isMenubar is true for the toplevel's menubar" \
+    [expr {[::menuHelp::isMenubar .mbwin.mb]}]
+check "isMenubar is false for a dropdown menu" \
+    [expr {![::menuHelp::isMenubar .mbwin.mb.file]}]
+check "isMenubar is false for a submenu" \
+    [expr {![::menuHelp::isMenubar .mbwin.mb.sub]}]
+check "isMenubar is false for a posted standalone menu" \
+    [expr {![::menuHelp::isMenubar .tmenu]}]
+check "isMenubar is false for a submenu of the harness menu" \
+    [expr {![::menuHelp::isMenubar .tmenu.sub]}]
+.mbwin configure -menu {}
+check "a menu dropped from its toplevel's -menu is not a menubar" \
+    [expr {![::menuHelp::isMenubar .mbwin.mb]}]
+.mbwin configure -menu .mbwin.mb
+
+proc warpto {x y} {
+    event generate . <Motion> -warp 1 -x $x -y $y
+    update
+    return [winfo pointerxy .]
+}
+
+puts "\nx11 menubar placement: the box anchors at the pointer, not the window edge"
+
+lassign [warpto 420 310] wpx wpy
+.mbwin.mb activate 0
+event generate .mbwin.mb <<MenuSelect>>
+checkEq "hovering a menubar entry shows its help" [popupState] "normal"
+checkEq "with the menubar entry's help text" \
+    [.__menuHelp__.f.label cget -text] "Help for the first entry"
+lassign [popupXY] mbx mby
+set mbReqW [winfo reqwidth .__menuHelp__]
+set mbReqH [winfo reqheight .__menuHelp__]
+check "the menubar box sits near the pointer in x" \
+    [expr {$mbx >= $wpx && $mbx <= $wpx + $::menuHelp::pointerDx}] \
+    "x=$mbx pointer=$wpx"
+check "and near the pointer in y" \
+    [expr {$mby >= $wpy && $mby <= $wpy + $::menuHelp::pointerDy}] \
+    "y=$mby pointer=$wpy"
+check "not at the toplevel width + gap (the old menubar formula)" \
+    [expr {$mbx != [winfo rootx .mbwin] + [winfo width .mbwin] + $::menuHelp::gap}] \
+    "x=$mbx"
+check "not at the menubar widget's own width + gap" \
+    [expr {$mbx != [winfo rootx .mbwin.mb] + [winfo width .mbwin.mb] + $::menuHelp::gap}] \
+    "x=$mbx"
+check "the menubar box is mapped on screen" \
+    [expr {$mbx >= 0 && $mby >= 0 && $mbx + $mbReqW <= [winfo screenwidth .] \
+                && $mby + $mbReqH <= [winfo screenheight .]}] \
+    "box=$mbx,$mby ${mbReqW}x$mbReqH"
+
+puts "\nwin32 menubar skip: no native popup item-rect lookup for a menubar entry"
+
+set ::itemRectCalls 0
+proc sc_menuPopupTree {} { return "" }
+proc sc_menuWorkArea {anchor} { return {0 0 1280 1024} }
+proc sc_menuPopupItemRect {idx count} {
+    incr ::itemRectCalls
+    return "10 10 20 20"
+}
+set ::menuHelp::windingsystem win32
+lassign [warpto 420 310] vpx vpy
+.mbwin.mb activate 0
+event generate .mbwin.mb <<MenuSelect>>
+checkEq "win32 menubar entry: help still shows" [popupState] "normal"
+checkEq "win32 menubar entry: the menubar index is never looked up in the popup" \
+    $::itemRectCalls 0
+lassign [popupXY] vmx vmy
+check "win32 menubar entry: the box sits on screen at the pointer" \
+    [expr {$vmx >= $vpx && $vmx <= $vpx + $::menuHelp::pointerDx \
+                && $vmy >= $vpy && $vmy <= $vpy + $::menuHelp::pointerDy \
+                && $vmx >= 0 && $vmy >= 0 \
+                && $vmx + [winfo reqwidth .__menuHelp__] <= 1280}] \
+    "box=$vmx,$vmy pointer=$vpx,$vpy"
+
+.tmenu post 200 150
+update
+.tmenu activate 0
+event generate .tmenu <<MenuSelect>>
+checkEq "win32 dropdown entry: the item rect is looked up" $::itemRectCalls 1
+checkEq "win32 dropdown entry: text is the hovered entry's" \
+    [.__menuHelp__.f.label cget -text] "Help for the first entry"
+.tmenu unpost
+update
+set ::menuHelp::windingsystem ""
+
+puts "\naqua placement: the pointer is the anchor, never Tk menu geometry"
+
+proc winfoRecorded {scriptVar} {
+    set ::winfoCalls {}
+    rename winfo ::winfoReal
+    proc ::winfo {sub args} {
+        lappend ::winfoCalls $sub
+        return [::winfoReal $sub {*}$args]
+    }
+    set code [catch {uplevel 1 $scriptVar} res opts]
+    catch {rename ::winfo ""}
+    rename ::winfoReal winfo
+    if {$code} { return -options $opts $res }
+    return $res
+}
+
+set ::menuHelp::windingsystem aqua
+lassign [warpto 420 310] apx apy
+.tmenu post 200 150
+update
+.tmenu activate 0
+winfoRecorded { event generate .tmenu <<MenuSelect>> }
+checkEq "aqua: the popup shows" [popupState] "normal"
+checkEq "aqua: with the hovered entry's text" \
+    [.__menuHelp__.f.label cget -text] "Help for the first entry"
+check "aqua: rootx is never consulted" \
+    [expr {[lsearch -exact $::winfoCalls rootx] < 0}] $::winfoCalls
+check "aqua: rooty is never consulted" \
+    [expr {[lsearch -exact $::winfoCalls rooty] < 0}] $::winfoCalls
+lassign [popupXY] aqx aqy
+check "aqua: the box sits near the pointer in x" \
+    [expr {$aqx >= $apx && $aqx <= $apx + $::menuHelp::pointerDx}] \
+    "x=$aqx pointer=$apx"
+check "aqua: the box sits near the pointer in y" \
+    [expr {$aqy >= $apy && $aqy <= $apy + $::menuHelp::pointerDy}] \
+    "y=$aqy pointer=$apy"
+check "aqua: not beside the Tk menu widget" \
+    [expr {$aqx != [winfo rootx .tmenu] + [winfo width .tmenu] + $::menuHelp::gap}] \
+    "x=$aqx"
+
+# Control: an unset windingsystem falls back to the host windowing system
+# (X11 here), which reads the menu geometry and places the box beside it.
+unset ::menuHelp::windingsystem
+winfoRecorded { event generate .tmenu <<MenuSelect>> }
+checkEq "unset windingsystem falls back to the host windowing system" \
+    [popupState] "normal"
+check "x11 fallback: rootx is consulted again" \
+    [expr {[lsearch -exact $::winfoCalls rootx] >= 0}] $::winfoCalls
+lassign [popupXY] xqx xqy
+checkEq "x11 fallback: the box sits beside the Tk menu" $xqx \
+    [expr {[winfo rootx .tmenu] + [winfo width .tmenu] + $::menuHelp::gap}]
+checkEq "x11 fallback: aligned with the hovered row" $xqy \
+    [expr {[winfo rooty .tmenu] + [.tmenu yposition 0]}]
+set ::menuHelp::windingsystem ""
+.tmenu unpost
+update
+
 puts "\nno menuHelpMessage writer, and the info bar keeps the comment"
 
 check "the hover handler never called updateStatusBar" \

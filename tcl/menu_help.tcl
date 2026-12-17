@@ -18,10 +18,14 @@
 #
 # On X11 the menu is Tk-drawn and reports its position, width and the row's
 # offset (yposition), so the box can sit beside the menu aligned with the
-# hovered row and flip to the left when it would leave the screen. When the
-# hovered entry opens a submenu and that submenu is posted, the box goes ABOVE
-# the submenu instead (below it when there is no room above), because beside
-# the parent menu is exactly where the submenu opens. On Windows the menu is a
+# hovered row and flip to the left when it would leave the screen. A menubar
+# entry has no menu geometry of its own (the menubar spans the whole window),
+# so its box anchors at the pointer instead. On Aqua the system menu manager
+# draws the menu and Tk has no geometry for the posted menu at all, so the box
+# anchors at the pointer there too (untested on macOS). When the hovered entry
+# opens a submenu and that submenu is posted, the X11 box goes ABOVE the
+# submenu instead (below it when there is no room above), because beside the
+# parent menu is exactly where the submenu opens. On Windows the menu is a
 # native Win32 popup window, which Tk cannot describe; the C++ command
 # sc_menuPopupTree returns every visible popup window's screen rectangle and
 # parent link (topmost first, so the submenu comes before its parent),
@@ -44,6 +48,21 @@ namespace eval ::menuHelp {
     # On X11 a cascade entry can be selected before its delayed submenu maps:
     # {menu index child} until that child maps or the selection moves.
     variable pendingCascade ""
+    # The windowing system whose placement rules apply. Empty means ask
+    # [tk windowingsystem]; a harness can set it to exercise another branch.
+    variable windingsystem ""
+}
+
+# True when m is a toplevel's menubar (the menu set with `$parent configure
+# -menu $m`), not a posted dropdown or submenu. A dropdown's parent is a Menu
+# widget; a menubar's parent is the toplevel. Menu geometry and item indexes of
+# a menubar describe no popup row, so callers use this to avoid asking the
+# native popup lookup (Windows) or reading the menubar's own width (X11) for it.
+proc ::menuHelp::isMenubar {m} {
+    set p [winfo parent $m]
+    if {$p eq "" || [winfo class $p] eq "Menu"} { return 0 }
+    if {[catch {set mb [$p cget -menu]}]} { return 0 }
+    return [expr {$mb ne "" && $mb eq $m}]
 }
 
 # Creates the persistent popup once.
@@ -381,6 +400,7 @@ proc ::menuHelp::select {w} {
     variable pointerDx
     variable pointerDy
     variable ownerMenu
+    variable windingsystem
 
     ::menuHelp::clearPendingCascade
 
@@ -415,7 +435,11 @@ proc ::menuHelp::select {w} {
     ::menuHelp::ensureWindow
     ::menuHelp::applyLook
 
-    set isWin [expr {[tk windowingsystem] eq "win32"}]
+    set wsys [tk windowingsystem]
+    if {[info exists windingsystem] && $windingsystem ne ""} {
+        set wsys $windingsystem
+    }
+    set isWin [expr {$wsys eq "win32"}]
     set px 0
     set py 0
     set rect ""
@@ -429,7 +453,10 @@ proc ::menuHelp::select {w} {
         if {[llength $tree] > 0} {
             lassign [::menuHelp::chooseRects $tree $px $py] rect sub
         }
-        if {[string is integer -strict $idx]} {
+        # The native popup lookup answers for the posted dropdown's item
+        # index; a menubar entry's index is not an index into that popup, so
+        # leave itemRect unknown and let placeCascade use its pointer estimate.
+        if {[string is integer -strict $idx] && ![::menuHelp::isMenubar $m]} {
             set count 0
             catch { set count [expr {[$m index end] + 1}] }
             if {$count > 0} {
@@ -457,6 +484,20 @@ proc ::menuHelp::select {w} {
     if {$isWin} {
         lassign [::menuHelp::placeCascade $type $rect $sub $itemRect $px $py \
                      $reqw $reqh $bounds] x y
+    } elseif {$wsys eq "aqua"} {
+        # Aqua draws menus with the native NSMenu manager, which does not move
+        # or map the Tk menu widget: winfo rootx/rooty $m, winfo width $m and
+        # $m yposition describe no on-screen dropdown, and a posted submenu has
+        # no Tk geometry either. The pointer is the only reliable anchor (the
+        # highlight is driven by hovering its row), so the box goes near it.
+        # This path is untested on macOS; the X11 path below is the proven one.
+        lassign [winfo pointerxy .] px py
+        lassign [::menuHelp::placeXY "" $px $py $reqw $reqh $bounds] x y
+    } elseif {[::menuHelp::isMenubar $m]} {
+        # A menubar's width is the whole window and yposition is not a row
+        # offset, so neither can place the box; anchor at the pointer instead.
+        lassign [winfo pointerxy .] px py
+        lassign [::menuHelp::placeXY "" $px $py $reqw $reqh $bounds] x y
     } else {
         set screenw [winfo screenwidth $m]
         set screenh [winfo screenheight $m]
@@ -475,7 +516,7 @@ proc ::menuHelp::select {w} {
                     set subRect [list \
                         [winfo rootx $child] [winfo rooty $child] \
                         [expr {[winfo rootx $child] + [winfo width $child]}] \
-                        [expr {[winfo rooty $child] + [winfo height $child]}]]
+                        [expr {[winfo rooty $child] + [winfo height $child]}]]]
                     lassign [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh \
                                  $bounds] x y
                 } else {
