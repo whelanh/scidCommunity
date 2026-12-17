@@ -1135,6 +1135,11 @@ check "no hover text in the info bar" \
 update
 unset ::menuHelpMessage
 
+# The popup follows the user's Regular font, not Tk's small tooltip font.
+catch {font create font_Regular -family [font actual TkDefaultFont -family] -size 17}
+::menuHelp::applyLook
+checkEq "popup label uses font_Regular" [.__menuHelp__.f.label cget -font] font_Regular
+
 file delete -force $tmp
 
 puts "\n$checks checks, $fails failures"
