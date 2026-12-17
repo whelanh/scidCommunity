@@ -100,6 +100,7 @@ proc ::dbdownload::importAjedrez {kind} {
   try {
     lassign [::dbdownload::chooseTarget $title "Ajedrez Data - $kind.si5"] target newFile
     if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     # The base file and every update published so far, in order.
     busyCursor .
@@ -154,7 +155,7 @@ proc ::dbdownload::importAjedrez {kind} {
           -message [format [tr DbDlNoGames] "ajedrezdata.com"]
         return
       }
-      ::dbdownload::importPgn $target $newFile $pgnFiles $title
+      ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
     } finally {
       catch {file delete -force $work}
     }
@@ -177,6 +178,7 @@ proc ::dbdownload::importMillionBase {} {
   try {
     lassign [::dbdownload::chooseTarget $title "MillionBase.si5"] target newFile
     if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     busyCursor .
     set size [::dbdownload::remoteSize $millionBaseUrl]
@@ -212,7 +214,7 @@ proc ::dbdownload::importMillionBase {} {
           -message [format [tr DbDlNoGames] $name]
         return
       }
-      ::dbdownload::importPgn $target $newFile $pgnFiles $title
+      ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
     } finally {
       catch {file delete -force $work}
     }
@@ -235,6 +237,7 @@ proc ::dbdownload::importLumbra {} {
   try {
     lassign [::dbdownload::chooseTarget $title "Lumbras Gigabase.si5"] target newFile
     if {$target eq ""} { return }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     set year [clock format [clock seconds] -format %Y]
     set help [expr {$target eq "new" ? [tr DbDlLumbraNew] : [format [tr DbDlLumbraUpdate] $year]}]
@@ -276,7 +279,7 @@ proc ::dbdownload::importLumbra {} {
       }
 
       if {[llength $pgnFiles] > 0} {
-        ::dbdownload::importPgn $target $newFile $pgnFiles $title
+        ::dbdownload::importPgn $target $newFile $pgnFiles $title $targetIdentity
       } elseif {[llength $native] > 0} {
         if {$target ne "new"} {
           tk_messageBox -icon info -type ok -title $title -message [tr DbDlNeedPgn]
@@ -415,27 +418,59 @@ proc ::dbdownload::downloadsDir {} {
 # Importing
 ################################################################################
 
+# Capture the identity (filename) of an existing target database before a long
+# download begins, so we can verify the slot was not closed or replaced meanwhile.
+proc ::dbdownload::targetIdentity {target} {
+  if {$target eq "new" || $target eq ""} { return "" }
+  set fname ""
+  catch { set fname [sc_base filename $target] }
+  return $fname
+}
+
 # Import the PGN files into the target, creating the new database first.
 # The import log reports what was added and what was skipped.
-proc ::dbdownload::importPgn {target newFile pgnFiles title} {
+# Returns "ok", "cancel", or "error".
+proc ::dbdownload::importPgn {target newFile pgnFiles title {expectedIdentity ""}} {
   ::dbdownload::closeProgress
   if {$target eq "new"} {
     if {[catch {sc_base create SCID5 $newFile} base]} {
       ERROR::MessageBox "$newFile\n"
-      return
+      return error
     }
     ::dbdownload::showBase $base $newFile
   } else {
     set base $target
+    if {$expectedIdentity ne ""} {
+      set curIdentity ""
+      set isOpen [expr {[lsearch -exact [sc_base list] $base] >= 0}]
+      set isRO 0
+      if {$isOpen} {
+        catch { set curIdentity [sc_base filename $base] }
+        catch { set isRO [sc_base isReadOnly $base] }
+      }
+      if {!$isOpen || $isRO || $curIdentity ne $expectedIdentity} {
+        tk_messageBox -icon error -type ok -title $title \
+          -message "Target database was closed or changed while downloading. Import cancelled."
+        return error
+      }
+    }
   }
   set w .ipgnWin
   importLogWindow $w "$::tr(ImportingFiles) [file tail [sc_base filename $base]]"
+  set result ok
   foreach fname $pgnFiles {
     lassign [importFileToBase $w $base $fname] err clean
-    if {$err == 3} { break }
+    if {$err == 3} {
+      set result cancel
+      break
+    }
+    if {$err != 0} {
+      set result error
+    }
   }
   importLogDone $w
   after idle "::notify::DatabaseModified $base"
+  return $result
 }
 
 # A collection that comes as a Scid database becomes the new database as it

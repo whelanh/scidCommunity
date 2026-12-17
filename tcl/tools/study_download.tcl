@@ -337,32 +337,29 @@ proc ::studydl::downloadLichessPgn {studyId destFile {progressCmd ""}} {
     set url "https://lichess.org/api/study/${studyId}.pgn"
     set token [::studydl::readLichessToken]
 
-    # When a Lichess token is available and curl exists, pass auth via -K stdin
-    # so the token never appears in process arguments.
+    # When a Lichess token is available and curl exists, write the Authorization
+    # header into a private temporary curl config file (-K) so the token never
+    # appears on the process command line, while keeping the transfer fully async
+    # and cancellable via ::enginedl::downloadFileAsync.
     set curl [::enginedl::resolveTool curl]
     if {$token ne "" && $curl ne ""} {
-        if {$progressCmd ne ""} {
-            catch { {*}$progressCmd "Downloading Lichess study $studyId..." -1 }
-        }
         file mkdir [file dirname $destFile]
-        set tmpFile "${destFile}.part"
-        set cfg "header = \"Authorization: Bearer $token\"\n"
-        if {[catch {
-            set code [exec {*}$curl -sS -L -K - --connect-timeout 15 --max-time 120 \
-                -A $::studydl::userAgent -o $tmpFile -w "%{http_code}" $url << $cfg]
-        } err]} {
-            catch {file delete -force $tmpFile}
-            return [list error $err]
+        set cfgFile "${destFile}.curlcfg"
+        set escToken [string map {\\ \\\\ \" \\\"} $token]
+        try {
+            set fh [open $cfgFile w]
+            if {![info exists ::windowsOS] || !$::windowsOS} {
+                catch {file attributes $cfgFile -permissions 0600}
+            }
+            puts $fh "header = \"Authorization: Bearer $escToken\""
+            close $fh
+            lassign [::enginedl::downloadFileAsync $url $destFile \
+                "Lichess study $studyId" 0 $progressCmd [list -K $cfgFile]] st err
+            if {$st ne "ok"} { return [list $st $err] }
+            return {ok ""}
+        } finally {
+            catch {file delete -force $cfgFile}
         }
-        set code [string trim $code]
-        if {$code ne "200"} {
-            catch {file delete -force $tmpFile}
-            if {$code eq "404"} { return [list error "Lichess study '$studyId' not found (HTTP 404)."] }
-            if {$code eq "429"} { return [list error "Lichess rate limit reached (HTTP 429). Please wait a moment and try again."] }
-            return [list error "Lichess returned HTTP $code."]
-        }
-        file rename -force $tmpFile $destFile
-        return {ok ""}
     }
 
     lassign [::enginedl::downloadFileAsync $url $destFile "Lichess study $studyId" 0 $progressCmd] st err
@@ -418,6 +415,7 @@ proc ::studydl::installStudy {source ref title {progressCmd ""}} {
     set dlgTitle "Download Study: $title"
     lassign [::dbdownload::chooseTarget $dlgTitle $defaultName] target newFile
     if {$target eq ""} { return {cancel ""} }
+    set targetIdentity [::dbdownload::targetIdentity $target]
 
     set work [::dbdownload::makeWorkDir $target $newFile]
     if {$work eq ""} { return [list error "Could not create temporary work directory."] }
@@ -436,7 +434,13 @@ proc ::studydl::installStudy {source ref title {progressCmd ""}} {
         if {$progressCmd ne ""} {
             catch { {*}$progressCmd "Importing $title into Scid database..." -1 }
         }
-        ::dbdownload::importPgn $target $newFile [list $pgnFile] $dlgTitle
+        set impRes [::dbdownload::importPgn $target $newFile [list $pgnFile] $dlgTitle $targetIdentity]
+        if {$impRes eq "cancel"} {
+            return {cancel ""}
+        }
+        if {$impRes ne "ok"} {
+            return [list error "PGN import did not complete cleanly."]
+        }
         if {$progressCmd ne ""} {
             catch { {*}$progressCmd "Imported $title" 1.0 }
         }

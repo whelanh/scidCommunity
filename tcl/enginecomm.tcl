@@ -173,6 +173,9 @@ proc ::engine::connect {id callback exe_or_host args {protocols {uci xboard}}} {
     }
     ::engine::close $id
     if {$protocols eq "cloud"} {
+        if {![info exists ::engconn(cloudSeq)]} {
+            set ::engconn(cloudSeq) 0
+        }
         incr ::engconn(cloudSeq)
         set channel "cloud_${id}_$::engconn(cloudSeq)"
         ::engine::init_ $id $channel $callback
@@ -230,6 +233,9 @@ proc ::engine::close {id} {
 proc ::engine::pid {id} {
     if {![info exists ::engconn(channel_$id)]} {
         error "The engine is not open"
+    }
+    if {[info exists ::engconn(protocol_$id)] && $::engconn(protocol_$id) eq "cloud"} {
+        return ""
     }
     return [::pid $::engconn(channel_$id)]
 }

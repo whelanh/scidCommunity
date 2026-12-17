@@ -72,7 +72,8 @@ proc ::enginedl::stockfishAssetName {platform os machine} {
     return "stockfish-linux-x86-64-universal.tar.gz"
 }
 
-# Detect AVX2 support on Linux via /proc/cpuinfo (safe fallback otherwise).
+# Detect AVX2 support on Linux (/proc/cpuinfo) and macOS (sysctl).
+# Returns 0 conservatively when capability cannot be confirmed on Windows/other.
 proc ::enginedl::cpuSupportsAvx2 {{platformInfo ""}} {
     if {$platformInfo eq ""} { set platformInfo [::enginedl::currentPlatform] }
     lassign $platformInfo platform os machine
@@ -89,8 +90,26 @@ proc ::enginedl::cpuSupportsAvx2 {{platformInfo ""}} {
             return [expr {[regexp -nocase {\mavx2\M} $txt] ? 1 : 0}]
         }
     }
-    # Modern x86_64 Windows/macOS CPUs generally support AVX2.
-    return 1
+    if {$os eq "Darwin"} {
+        if {![catch {exec sysctl -n hw.optional.avx2_0} out]} {
+            return [expr {[string trim $out] eq "1" ? 1 : 0}]
+        }
+        return 0
+    }
+    if {$platform eq "windows"} {
+        # Check Windows IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE = 40)
+        # via PowerShell if available; otherwise default conservatively to 0 so
+        # non-AVX2 CPUs receive generic/SSE4 builds rather than crashing with SIGILL.
+        set ps [::enginedl::resolveTool powershell]
+        if {$ps ne ""} {
+            set code {Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool IsProcessorFeaturePresent(uint f);'; [W.K]::IsProcessorFeaturePresent(40)}
+            if {![catch {exec {*}$ps -NoLogo -NoProfile -Command $code} out]} {
+                return [expr {[string equal -nocase [string trim $out] "True"] ? 1 : 0}]
+            }
+        }
+        return 0
+    }
+    return 0
 }
 
 # Extract top-level JSON objects inside the "assets": [...] array of a GitHub release.
@@ -345,8 +364,8 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         installDir "pawnocchio" \
         description "Top-5 open-source NNUE chess engine written from scratch in Zig, offering strong independent analysis across Linux, Windows, and macOS."]
 
-    # 5. Obsidian (Windows x86_64 prebuilt; GPL-3.0)
-    set obsAvail [expr {$isWin && $isX64}]
+    # 5. Obsidian (Windows x86_64 AVX2 prebuilt; GPL-3.0)
+    set obsAvail [expr {$isWin && $isX64 && $hasAvx2}]
     lappend items [dict create \
         key obsidian \
         installKind github_binary \
@@ -363,7 +382,7 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         installDir "obsidian" \
         description [expr {$obsAvail \
             ? "Lightweight, fast-scaling open-source C++ NNUE chess engine (~3637 CCRL) with strong multi-core performance." \
-            : "Open-source C++ NNUE engine (~3637 CCRL). GitHub Releases currently ships Windows x86_64 binaries only; Linux/macOS users can build from source via Open Website."}]]
+            : "Open-source C++ NNUE engine (~3637 CCRL). GitHub Releases currently ships Windows x86_64 AVX2 binaries only; other platforms/CPUs can build from source via Open Website."}]]
 
     # 6. Gaia (Linux x86_64/arm64, Windows x86_64, macOS arm64; GPL-3.0)
     set gaiaAvail 0
@@ -416,7 +435,7 @@ proc ::enginedl::localCatalog {{platformInfo ""} {avx2Override ""}} {
         set viriAvail 1
         set viriPatterns {viridithas-*-linux-aarch64-generic}
         set viriFallback "https://github.com/cosmobobak/viridithas/releases/download/v20.0.0/viridithas-20-linux-aarch64-generic"
-    } elseif {$isWin && $isX64} {
+    } elseif {$isWin && $isX64 && $hasAvx2} {
         set viriAvail 1
         set viriPatterns {viridithas-*-win-x86-64-v3.exe}
         set viriFallback "https://github.com/cosmobobak/viridithas/releases/download/v20.0.0/viridithas-20-win-x86-64-v3.exe"
@@ -596,6 +615,18 @@ proc ::enginedl::enginesRootDir {} {
     return [file join "." "engines"]
 }
 
+# True when $path is located strictly inside directory $dir (component-wise).
+proc ::enginedl::pathInDir_ {path dir} {
+    set dParts [file split [file normalize $dir]]
+    set pParts [file split [file normalize $path]]
+    set dLen [llength $dParts]
+    if {[llength $pParts] <= $dLen} { return 0 }
+    if {[info exists ::windowsOS] && $::windowsOS} {
+        return [string equal -nocase [lrange $pParts 0 [expr {$dLen - 1}]] $dParts]
+    }
+    return [expr {[lrange $pParts 0 [expr {$dLen - 1}]] eq $dParts}]
+}
+
 # Returns the preset name if installed in ::engines(list), or "" otherwise.
 proc ::enginedl::installedPresetName {kind key} {
     if {![info exists ::engines(list)]} { return "" }
@@ -619,7 +650,7 @@ proc ::enginedl::installedPresetName {kind key} {
         if {$cmd eq ""} { continue }
         set normCmd ""
         catch { set normCmd [file normalize $cmd] }
-        if {$normCmd ne "" && [string match "${expectedDir}*" $normCmd] && [file exists $normCmd]} {
+        if {$normCmd ne "" && [::enginedl::pathInDir_ $normCmd $expectedDir] && [file exists $normCmd]} {
             return [lindex $e 0]
         }
     }
@@ -627,7 +658,9 @@ proc ::enginedl::installedPresetName {kind key} {
 }
 
 # Register (or update) a local UCI engine in ::engines(list) and save engines.lis.
+# Rolls back ::engines(list) if ::enginecfg::write fails.
 proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}}} {
+    set prevList $::engines(list)
     set existingIdx -1
     set normExe [file normalize $exePath]
     set i 0
@@ -649,24 +682,29 @@ proc ::enginedl::registerLocalEngine {name exePath workDir elo {uciOptions {}}} 
         lset existing 5 [clock seconds]
         if {[llength $uciOptions] > 0} { lset existing 8 $uciOptions }
         lset ::engines(list) $existingIdx $existing
-        if {[llength [info commands ::enginecfg::write]]} { ::enginecfg::write }
-        if {[llength [info commands ::enginelist::sort]]} { catch { ::enginelist::sort } }
-        return [lindex $existing 0]
-    }
-
-    if {[llength [info commands ::enginecfg::uniquename]]} {
-        set uniqueName [::enginecfg::uniquename $name]
+        set resultName [lindex $existing 0]
     } else {
-        set uniqueName $name
+        if {[llength [info commands ::enginecfg::uniquename]]} {
+            set uniqueName [::enginecfg::uniquename $name]
+        } else {
+            set uniqueName $name
+        }
+        set entry [list $uniqueName $exePath {} $workDir $elo [clock seconds] {} 1 $uciOptions]
+        lappend ::engines(list) $entry
+        set resultName $uniqueName
     }
-    set entry [list $uniqueName $exePath {} $workDir $elo [clock seconds] {} 1 $uciOptions]
-    lappend ::engines(list) $entry
-    if {[llength [info commands ::enginecfg::write]]} { ::enginecfg::write }
+    if {[llength [info commands ::enginecfg::write]]} {
+        if {[catch {::enginecfg::write} err]} {
+            set ::engines(list) $prevList
+            error "Could not save engine configuration: $err"
+        }
+    }
     if {[llength [info commands ::enginelist::sort]]} { catch { ::enginelist::sort } }
-    return $uniqueName
+    return $resultName
 }
 
 # Register a cloud engine (UCI = 3) in ::engines(list). Returns preset name.
+# Rolls back ::engines(list) if ::enginecfg::write fails.
 proc ::enginedl::addCloudEngine {key} {
     set item [::enginedl::findCloudItem $key]
     if {[dict size $item] == 0} {
@@ -681,10 +719,16 @@ proc ::enginedl::addCloudEngine {key} {
     if {[llength [info commands ::enginecfg::uniquename]]} {
         set name [::enginecfg::uniquename $name]
     }
+    set prevList $::engines(list)
     # Format: {Name Cmd Args Dir Elo Time URL UCI UCIoptions}
     set entry [list $name $cmd {} "." 0 [clock seconds] {} 3 {}]
     lappend ::engines(list) $entry
-    if {[llength [info commands ::enginecfg::write]]} { ::enginecfg::write }
+    if {[llength [info commands ::enginecfg::write]]} {
+        if {[catch {::enginecfg::write} err]} {
+            set ::engines(list) $prevList
+            error "Could not save engine configuration: $err"
+        }
+    }
     if {[llength [info commands ::enginelist::sort]]} { catch { ::enginelist::sort } }
     return $name
 }
@@ -773,7 +817,25 @@ proc ::enginedl::killChan_ {chan} {
     }
 }
 
+# Extract Location header from ::http::meta (case-insensitive).
+proc ::enginedl::httpLocation_ {meta} {
+    foreach {k v} $meta {
+        if {[string equal -nocase $k "location"]} {
+            return [string trim $v]
+        }
+    }
+    return ""
+}
+
+# Register strict peer-verifying HTTPS socket handler for Tcl http fallback.
+proc ::enginedl::registerHttps_ {} {
+    package require http
+    package require tls
+    ::http::register https 443 [list ::tls::socket -autoservername true -require 1]
+}
+
 proc ::enginedl::fetchTextAsync_ {url headers progressCmd label} {
+    variable activeJob
     variable userAgent
     ::enginedl::reportProgress_ $progressCmd $label -1
     set curl [::enginedl::resolveTool curl]
@@ -790,23 +852,56 @@ proc ::enginedl::fetchTextAsync_ {url headers progressCmd label} {
         lappend cmd $url
         return [::enginedl::runAsync_ $cmd]
     }
-    # Tcl http + tls fallback
-    if {[catch {
-        package require http
-        package require tls
-        ::http::register https 443 [list ::tls::socket -autoservername true]
-        set tok [::http::geturl $url -timeout 30000 -headers [list User-Agent $userAgent]]
+    # Async, cancellable Tcl http + tls fallback with strict TLS and redirect following.
+    if {[catch {::enginedl::registerHttps_} err]} {
+        return [list error "curl/wget unavailable and Tcl TLS could not be loaded: $err"]
+    }
+    set reqHeaders [list User-Agent $userAgent]
+    foreach h $headers {
+        set idx [string first ":" $h]
+        if {$idx > 0} {
+            lappend reqHeaders [string trim [string range $h 0 [expr {$idx - 1}]]] \
+                [string trim [string range $h [expr {$idx + 1}] end]]
+        }
+    }
+    set curUrl $url
+    for {set hop 0} {$hop < 6} {incr hop} {
+        set activeJob(done) ""
+        set activeJob(cancel) ""
+        if {[catch {
+            set tok [::http::geturl $curUrl -timeout 30000 -headers $reqHeaders \
+                -command [list ::enginedl::httpDone_]]
+        } err]} {
+            return [list error $err]
+        }
+        set activeJob(cancel) [list ::http::reset $tok cancel]
+        vwait ::enginedl::activeJob(done)
+        set activeJob(cancel) ""
+        set st [::http::status $tok]
         set code [::http::ncode $tok]
         set body [::http::data $tok]
+        set meta [::http::meta $tok]
+        set herr [::http::error $tok]
         ::http::cleanup $tok
-        if {$code != 200} { error "HTTP $code" }
-    } err]} {
-        return [list error $err]
+        if {$activeJob(done) eq "cancel" || $st eq "cancel"} {
+            return {cancel ""}
+        }
+        if {$st eq "ok" && $code in {301 302 303 307 308}} {
+            set loc [::enginedl::httpLocation_ $meta]
+            if {$loc ne "" && [string match -nocase "https://*" $loc]} {
+                set curUrl $loc
+                continue
+            }
+        }
+        if {$st ne "ok" || $code != 200} {
+            return [list error [expr {$herr ne "" ? $herr : "HTTP $code"}]]
+        }
+        return [list ok $body]
     }
-    return [list ok $body]
+    return [list error "Too many HTTP redirects"]
 }
 
-proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progressCmd ""}} {
+proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progressCmd ""} {extraCurlArgs {}}} {
     variable activeJob
     variable userAgent
     file mkdir [file dirname $destFile]
@@ -817,9 +912,10 @@ proc ::enginedl::downloadFileAsync {url destFile label {expectedBytes 0} {progre
     set curl [::enginedl::resolveTool curl]
     if {$curl ne ""} {
         set poll [list ::enginedl::pollDownload_ $tmpFile $expectedBytes $label $progressCmd]
-        lassign [::enginedl::runAsync_ \
-            [list {*}$curl -L -f -sS --retry 2 --max-time 600 -A $userAgent -o $tmpFile $url] $poll] \
-            status output
+        set cmd [list {*}$curl -L -f -sS --retry 2 --max-time 600 -A $userAgent]
+        if {[llength $extraCurlArgs] > 0} { lappend cmd {*}$extraCurlArgs }
+        lappend cmd -o $tmpFile $url
+        lassign [::enginedl::runAsync_ $cmd $poll] status output
     } else {
         lassign [::enginedl::httpDownloadAsync_ $url $tmpFile $label $progressCmd] status output
     }
@@ -855,37 +951,47 @@ proc ::enginedl::pollDownload_ {tmpFile expectedBytes label progressCmd} {
 proc ::enginedl::httpDownloadAsync_ {url destFile label progressCmd} {
     variable activeJob
     variable userAgent
-    if {[catch {
-        package require http
-        package require tls
-        ::http::register https 443 [list ::tls::socket -autoservername true]
-    } err]} {
+    if {[catch {::enginedl::registerHttps_} err]} {
         return [list error "curl is not available and Tcl TLS could not be loaded: $err"]
     }
-    set fd [open $destFile wb]
-    set activeJob(done) ""
-    set activeJob(cancel) ""
-    if {[catch {
-        set tok [::http::geturl $url -channel $fd -binary 1 -timeout 300000 \
-            -headers [list User-Agent $userAgent] \
-            -progress [list ::enginedl::httpProgress_ $label $progressCmd] \
-            -command [list ::enginedl::httpDone_]]
-    } err]} {
+    set curUrl $url
+    for {set hop 0} {$hop < 6} {incr hop} {
+        set fd [open $destFile wb]
+        set activeJob(done) ""
+        set activeJob(cancel) ""
+        if {[catch {
+            set tok [::http::geturl $curUrl -channel $fd -binary 1 -timeout 300000 \
+                -headers [list User-Agent $userAgent] \
+                -progress [list ::enginedl::httpProgress_ $label $progressCmd] \
+                -command [list ::enginedl::httpDone_]]
+        } err]} {
+            close $fd
+            return [list error $err]
+        }
+        set activeJob(cancel) [list ::http::reset $tok cancel]
+        vwait ::enginedl::activeJob(done)
+        set activeJob(cancel) ""
         close $fd
-        return [list error $err]
+        set st [::http::status $tok]
+        set code [::http::ncode $tok]
+        set meta [::http::meta $tok]
+        set err [::http::error $tok]
+        ::http::cleanup $tok
+        if {$activeJob(done) eq "cancel" || $st eq "cancel"} { return {cancel ""} }
+        if {$st eq "ok" && $code in {301 302 303 307 308}} {
+            set loc [::enginedl::httpLocation_ $meta]
+            if {$loc ne "" && [string match -nocase "https://*" $loc]} {
+                catch {file delete -force $destFile}
+                set curUrl $loc
+                continue
+            }
+        }
+        if {$st ne "ok" || $code != 200} {
+            return [list error [expr {$err ne "" ? $err : "HTTP $code"}]]
+        }
+        return {ok ""}
     }
-    set activeJob(cancel) [list ::http::reset $tok cancel]
-    vwait ::enginedl::activeJob(done)
-    close $fd
-    set st [::http::status $tok]
-    set code [::http::ncode $tok]
-    set err [::http::error $tok]
-    ::http::cleanup $tok
-    if {$activeJob(done) eq "cancel" || $st eq "cancel"} { return {cancel ""} }
-    if {$st ne "ok" || $code != 200} {
-        return [list error [expr {$err ne "" ? $err : "HTTP $code"}]]
-    }
-    return {ok ""}
+    return [list error "Too many HTTP redirects"]
 }
 
 proc ::enginedl::httpProgress_ {label progressCmd token total current} {
@@ -925,8 +1031,10 @@ proc ::enginedl::extractCommand {archive destDir} {
         if {[info exists ::windowsOS] && $::windowsOS} {
             set ps [::enginedl::resolveTool powershell]
             if {$ps ne ""} {
+                set psArchive [string map {' ''} $archive]
+                set psDest [string map {' ''} $destDir]
                 return [list {*}$ps -NoLogo -NoProfile -Command \
-                    "Expand-Archive -Force -LiteralPath '$archive' -DestinationPath '$destDir'"]
+                    "Expand-Archive -Force -LiteralPath '$psArchive' -DestinationPath '$psDest'"]
             }
         }
     }
@@ -1048,7 +1156,9 @@ proc ::enginedl::installGithubBinary_ {item progressCmd} {
     if {!$isWin} {
         catch {file attributes $finalBin -permissions 0755}
     }
-    set preset [::enginedl::registerLocalEngine $relLabel $finalBin $destDir [dict get $item elo]]
+    if {[catch {::enginedl::registerLocalEngine $relLabel $finalBin $destDir [dict get $item elo]} preset]} {
+        return [list error $preset]
+    }
     ::enginedl::reportProgress_ $progressCmd "Installed $preset" 1.0
     return [list ok $preset $finalBin]
 }
@@ -1111,7 +1221,9 @@ proc ::enginedl::installStockfish_ {item progressCmd} {
         if {!$isWin} {
             catch {file attributes $finalBin -permissions 0755}
         }
-        set preset [::enginedl::registerLocalEngine $relName $finalBin $destDir [dict get $item elo]]
+        if {[catch {::enginedl::registerLocalEngine $relName $finalBin $destDir [dict get $item elo]} preset]} {
+            return [list error $preset]
+        }
         ::enginedl::reportProgress_ $progressCmd "Installed $preset" 1.0
         return [list ok $preset $finalBin]
     } finally {
@@ -1179,25 +1291,31 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
     set exePath ""
     set weightsPath ""
     set maiaDefaultWeights ""
+    set failedRequired {}
     set idx 0
     set totalFiles [llength $filesToDl]
     foreach fInfo $filesToDl {
         incr idx
         lassign $fInfo fname dlUrl fsize
         set destFile [file join $destDir {*}[file split $fname]]
+        set lowerName [string tolower $fname]
         set isExe [expr {$fname eq $exeName || [file tail $fname] eq $exeName}]
+        set isRuntimeLib [expr {[string match "*.dll" $lowerName] || [string match "*.so" $lowerName] || [string match "*.so.*" $lowerName]}]
         set label "$displayName ($idx/$totalFiles: $fname)"
         lassign [::enginedl::downloadFileAsync $dlUrl $destFile $label $fsize $progressCmd] st err
         if {$st eq "cancel"} { return {cancel ""} }
         if {$st ne "ok"} {
             if {$isExe} { return [list error "$fname: $err"] }
+            if {$key eq "lc0" && ($isRuntimeLib || [string match "*.pb.gz" $lowerName])} {
+                lappend failedRequired "$fname ($err)"
+            }
             continue
         }
         if {$isExe} {
             set exePath $destFile
             if {!$isWin} { catch {file attributes $destFile -permissions 0755} }
         }
-        if {[string match "*.pb.gz" [string tolower $fname]]} {
+        if {[string match "*.pb.gz" $lowerName]} {
             if {$weightsPath eq ""} { set weightsPath $destFile }
             if {[string tolower [file tail $fname]] eq "maia-1500.pb.gz"} {
                 set maiaDefaultWeights $destFile
@@ -1207,6 +1325,12 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
 
     if {$exePath eq "" || ![file exists $exePath]} {
         return [list error "Could not download engine binary: $exeName"]
+    }
+    if {[llength $failedRequired] > 0} {
+        return [list error "Missing required $displayName bundle files: [join $failedRequired {, }]"]
+    }
+    if {$key in {lc0 maia} && ($weightsPath eq "" || ![file exists $weightsPath])} {
+        return [list error "Could not download neural network weights (.pb.gz) for $displayName."]
     }
 
     set uciOpts {}
@@ -1221,27 +1345,23 @@ proc ::enginedl::installLucasBacked_ {item progressCmd} {
             puts $fh "#!/bin/sh"
             puts $fh {DIR="$(cd "$(dirname "$0")" && pwd)"}
             puts $fh {export LD_LIBRARY_PATH="$DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"}
-            if {$weightsPath ne ""} {
-                set wTail [file tail $weightsPath]
-                puts $fh "exec \"\$DIR/[file tail $exePath]\" \"--weights=\$DIR/$wTail\" \"\$@\""
-            } else {
-                puts $fh "exec \"\$DIR/[file tail $exePath]\" \"\$@\""
-            }
+            set wTail [file tail $weightsPath]
+            puts $fh "exec \"\$DIR/[file tail $exePath]\" \"--weights=\$DIR/$wTail\" \"\$@\""
             close $fh
             catch {file attributes $wrapper -permissions 0755}
             set launchPath $wrapper
-        } elseif {$weightsPath ne ""} {
+        } else {
             lappend uciOpts [list WeightsFile $weightsPath]
         }
     } elseif {$key eq "maia"} {
         set chosenWeights [expr {$maiaDefaultWeights ne "" ? $maiaDefaultWeights : $weightsPath}]
-        if {$chosenWeights ne ""} {
-            lappend uciOpts [list WeightsFile $chosenWeights]
-        }
+        lappend uciOpts [list WeightsFile $chosenWeights]
     }
 
-    set preset [::enginedl::registerLocalEngine $displayName $launchPath $destDir \
-        [dict get $item elo] $uciOpts]
+    if {[catch {::enginedl::registerLocalEngine $displayName $launchPath $destDir \
+        [dict get $item elo] $uciOpts} preset]} {
+        return [list error $preset]
+    }
     ::enginedl::reportProgress_ $progressCmd "Installed $preset" 1.0
     return [list ok $preset $launchPath]
 }

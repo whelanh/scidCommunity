@@ -113,7 +113,8 @@ proc ::cloudengine::sendOptions {id msgData} {
             }
         }
     }
-    after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id)]
+    set gen [expr {[info exists state($id,gen)] ? $state($id,gen) : 0}]
+    after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id) $gen "SetOptions"]
 }
 
 proc ::cloudengine::sendNewGame {id msgData} {
@@ -124,11 +125,15 @@ proc ::cloudengine::sendNewGame {id msgData} {
             set state($id,variant) "chess960"
         }
     }
-    after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id)]
+    set gen [expr {[info exists state($id,gen)] ? $state($id,gen) : 0}]
+    after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id) $gen "NewGame"]
 }
 
-proc ::cloudengine::finishStep_ {id channel} {
+proc ::cloudengine::finishStep_ {id channel gen {expectedWait ""}} {
+    variable state
     if {![::engine::open_ $id $channel]} { return }
+    if {[info exists state($id,gen)] && $state($id,gen) != $gen} { return }
+    if {$expectedWait ne "" && $::engconn(waitReply_$id) ne $expectedWait} { return }
     ::engine::done_ $id
 }
 
@@ -136,7 +141,8 @@ proc ::cloudengine::sendStopGo {id} {
     variable state
     ::cloudengine::cancelInFlight_ $id
     if {[info exists ::engconn(channel_$id)]} {
-        after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id)]
+        set gen [expr {[info exists state($id,gen)] ? $state($id,gen) : 0}]
+        after idle [list ::cloudengine::finishStep_ $id $::engconn(channel_$id) $gen "StopGo"]
     }
 }
 
@@ -191,21 +197,24 @@ proc ::cloudengine::resolvePositionToFen {position} {
     }
 
     if {[llength [info commands sc_game]] == 0 || [llength [info commands sc_pos]] == 0} {
-        return $baseFen
+        return ""
     }
 
     # Replay moves in a temporary game slot so the user's board is untouched.
-    set resultFen $baseFen
+    # On any replay failure return "" so sendGo does not query a wrong board.
+    set resultFen ""
     if {![catch {sc_game push copyfast}]} {
-        catch {
+        if {![catch {
             sc_game new
             if {$baseFen ne "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"} {
                 sc_game startBoard $baseFen
             }
             foreach mv $moves {
-                if {$mv ne ""} { sc_move addUCI $mv }
+                if {$mv ne ""} { sc_move addSan $mv }
             }
-            set resultFen [sc_pos fen]
+            set replayed [sc_pos fen]
+        }]} {
+            set resultFen $replayed
         }
         catch {sc_game pop}
     }
@@ -315,6 +324,7 @@ proc ::cloudengine::onLichessReply_ {id channel gen btm ok body err} {
     }
     ::engine::reply $id [list InfoBestMove [list $bestMove ""]]
     if {![::engine::open_ $id $channel]} { return }
+    if {![info exists state($id,gen)] || $state($id,gen) != $gen} { return }
     ::engine::done_ $id
 }
 
@@ -323,7 +333,7 @@ proc ::cloudengine::onChessdbPart_ {id channel gen mpv part ok body err} {
     if {![::engine::open_ $id $channel]} { return }
     if {![info exists state($id,gen)] || $state($id,gen) != $gen} { return }
     if {$::engconn(logRecv_$id) ne ""} {
-        catch {{*}$::engconn(logRecv_$id) "[$part] [expr {$ok ? $body : "ERR: $err"}]"}
+        catch {{*}$::engconn(logRecv_$id) [format {[%s] %s} $part [expr {$ok ? $body : "ERR: $err"}]]}
     }
     if {$part eq "all"} {
         set state($id,cdb_all_done) 1
@@ -352,6 +362,7 @@ proc ::cloudengine::onChessdbPart_ {id channel gen mpv part ok body err} {
     }
     ::engine::reply $id [list InfoBestMove [list $bestMove ""]]
     if {![::engine::open_ $id $channel]} { return }
+    if {![info exists state($id,gen)] || $state($id,gen) != $gen} { return }
     ::engine::done_ $id
 }
 
@@ -556,10 +567,9 @@ proc ::cloudengine::fetchAsync_ {url group callback} {
         }
     }
 
-    # 3. Async Tcl http + tls fallback.
-    if {![catch {package require http}]} {
-        catch {package require tls}
-        catch {::http::register https 443 [list ::tls::socket -autoservername true]}
+    # 3. Async Tcl http + tls fallback (with strict peer certificate validation).
+    if {![catch {package require http}] && ![catch {package require tls}]} {
+        catch {::http::register https 443 [list ::tls::socket -autoservername true -require 1]}
         if {![catch {
             set tok [::http::geturl $url -timeout [expr {$timeoutSec * 1000}] \
                 -headers [list User-Agent $userAgent Accept application/json] \
@@ -641,6 +651,17 @@ proc ::cloudengine::cancelFetch_ {handle} {
         set fd [string range $handle 3 end]
         catch {fileevent $fd readable {}}
         unset -nocomplain reqCallback($fd) reqBuf($fd)
+        # Terminate child curl before closing the pipe so close never blocks the UI.
+        set pids {}
+        catch {set pids [pid $fd]}
+        foreach p $pids {
+            if {[info exists ::windowsOS] && $::windowsOS} {
+                catch {exec taskkill /F /T /PID $p}
+            } else {
+                catch {exec kill $p}
+            }
+        }
+        catch {fconfigure $fd -blocking 0}
         catch {close $fd}
     } elseif {[string match "http:*" $handle]} {
         set tok [string range $handle 5 end]

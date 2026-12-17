@@ -725,6 +725,7 @@ proc ::enginelist::edit {index} {
 
     if {$engines(newUCI) == 3} {
         ttk::label $f.cbUci -text [tr DmCloudEngine] -font font_Bold
+        catch { $f.eCmd configure -state readonly }
         catch { $f.bCmd state disabled }
     } else {
         ttk::checkbutton $f.cbUci -text UCI -variable engines(newUCI) -style Bold.TCheckbutton

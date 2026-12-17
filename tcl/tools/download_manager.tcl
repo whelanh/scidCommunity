@@ -25,6 +25,8 @@
 namespace eval ::downloadmgr {
     variable win ".downloadManager"
     variable busy 0
+    variable activeBackend ""
+    variable closing 0
     variable statusText ""
     variable detailTitle ""
     variable detailMeta ""
@@ -704,15 +706,27 @@ proc ::downloadmgr::clearDetail_ {} {
 # Progress & Busy state
 # ########################################################################
 
-proc ::downloadmgr::setBusy_ {flag {finalStatus ""}} {
+proc ::downloadmgr::setBusy_ {flag {finalStatus ""} {backend ""}} {
     variable win
     variable busy
+    variable activeBackend
+    variable closing
     set busy $flag
-    if {![winfo exists $win]} { return }
     if {$flag} {
-        $win.actions.stop state !disabled
-        $win.actions.install state disabled
+        set activeBackend $backend
+        set closing 0
+        if {[winfo exists $win]} {
+            $win.actions.stop state !disabled
+            $win.actions.install state disabled
+        }
     } else {
+        set activeBackend ""
+        if {$closing} {
+            set closing 0
+            if {[winfo exists $win]} { destroy $win }
+            return
+        }
+        if {![winfo exists $win]} { return }
         $win.actions.stop state disabled
         set msg [expr {$finalStatus ne "" ? $finalStatus : [tr DmReady]}]
         ::downloadmgr::setProgress $msg 0.0
@@ -745,10 +759,21 @@ proc ::downloadmgr::setProgress {text fraction} {
 
 proc ::downloadmgr::stopCurrent {} {
     variable busy
+    variable activeBackend
     if {!$busy} { return }
     set ::downloadmgr::statusText [tr DmCancelling]
-    catch { ::enginedl::cancel }
-    catch { ::dbdownload::cancel }
+    switch -- $activeBackend {
+        enginedl { catch { ::enginedl::cancel } }
+        dbdownload { catch { ::dbdownload::cancel } }
+    }
+}
+
+proc ::downloadmgr::msgBox_ {icon type message} {
+    variable win
+    variable closing
+    if {$closing || ![winfo exists $win]} { return "" }
+    return [tk_messageBox -parent $win -icon $icon -type $type \
+        -title [tr ToolsDownloadManager] -message $message]
 }
 
 # ########################################################################
@@ -766,33 +791,26 @@ proc ::downloadmgr::installSelected {} {
         engines_cloud {
             set key [dict get $item key]
             if {[catch {::enginedl::addCloudEngine $key} preset]} {
-                tk_messageBox -parent $win -icon error -type ok \
-                    -title [tr ToolsDownloadManager] -message $preset
+                ::downloadmgr::msgBox_ error ok $preset
                 return
             }
             ::downloadmgr::populateCloudEngines_
             ::downloadmgr::onTabChanged_
             set ::downloadmgr::statusText [format [tr DmCloudAdded] $preset]
-            tk_messageBox -parent $win -icon info -type ok \
-                -title [tr ToolsDownloadManager] \
-                -message [format [tr DmCloudAddedMsg] $preset]
+            ::downloadmgr::msgBox_ info ok [format [tr DmCloudAddedMsg] $preset]
         }
         engines_local {
             if {![dict get $item available]} { return }
             set key [dict get $item key]
-            ::downloadmgr::setBusy_ 1
+            ::downloadmgr::setBusy_ 1 "" enginedl
             try {
                 lassign [::enginedl::installLocalEngine $key ::downloadmgr::setProgress] st res exePath
                 if {$st eq "ok"} {
                     ::downloadmgr::populateLocalEngines_
                     ::downloadmgr::onTabChanged_
-                    tk_messageBox -parent $win -icon info -type ok \
-                        -title [tr ToolsDownloadManager] \
-                        -message [format [tr DmEngineInstalledMsg] $res $exePath]
+                    ::downloadmgr::msgBox_ info ok [format [tr DmEngineInstalledMsg] $res $exePath]
                 } elseif {$st eq "error"} {
-                    tk_messageBox -parent $win -icon error -type ok \
-                        -title [tr ToolsDownloadManager] \
-                        -message [format [tr DmInstallFailed] [dict get $item name] $res]
+                    ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] [dict get $item name] $res]
                 }
             } finally {
                 ::downloadmgr::setBusy_ 0
@@ -800,7 +818,7 @@ proc ::downloadmgr::installSelected {} {
         }
         databases {
             set cmd [dict get $item command]
-            ::downloadmgr::setBusy_ 1
+            ::downloadmgr::setBusy_ 1 "" dbdownload
             ::dbdownload::setProgressHook ::downloadmgr::setProgress
             try {
                 {*}$cmd
@@ -813,17 +831,13 @@ proc ::downloadmgr::installSelected {} {
             set src [dict get $item source]
             set ref [dict get $item ref]
             set title [dict get $item title]
-            ::downloadmgr::setBusy_ 1
-            ::dbdownload::setProgressHook ::downloadmgr::setProgress
+            ::downloadmgr::setBusy_ 1 "" enginedl
             try {
                 lassign [::studydl::installStudy $src $ref $title ::downloadmgr::setProgress] st err
                 if {$st eq "error"} {
-                    tk_messageBox -parent $win -icon error -type ok \
-                        -title [tr ToolsDownloadManager] \
-                        -message [format [tr DmInstallFailed] $title $err]
+                    ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] $title $err]
                 }
             } finally {
-                ::dbdownload::setProgressHook ""
                 ::downloadmgr::setBusy_ 0
             }
         }
@@ -837,30 +851,24 @@ proc ::downloadmgr::importDirectStudy {cat} {
     if {$busy} { return }
     set raw [string trim $directUrl($cat)]
     if {$raw eq ""} {
-        tk_messageBox -parent $win -icon info -type ok \
-            -title [tr ToolsDownloadManager] -message [tr DmStudyUrlEmpty]
+        ::downloadmgr::msgBox_ info ok [tr DmStudyUrlEmpty]
         return
     }
     lassign [::studydl::detectSourceAndRef $raw] src ref
     if {$src eq "" || $ref eq ""} {
-        tk_messageBox -parent $win -icon warning -type ok \
-            -title [tr ToolsDownloadManager] -message [tr DmStudyUrlInvalid]
+        ::downloadmgr::msgBox_ warning ok [tr DmStudyUrlInvalid]
         return
     }
     set title [expr {$src eq "listudy" ? $ref : "Lichess Study $ref"}]
-    ::downloadmgr::setBusy_ 1
-    ::dbdownload::setProgressHook ::downloadmgr::setProgress
+    ::downloadmgr::setBusy_ 1 "" enginedl
     try {
         lassign [::studydl::installStudy $src $ref $title ::downloadmgr::setProgress] st err
         if {$st eq "ok"} {
             set directUrl($cat) ""
         } elseif {$st eq "error"} {
-            tk_messageBox -parent $win -icon error -type ok \
-                -title [tr ToolsDownloadManager] \
-                -message [format [tr DmInstallFailed] $title $err]
+            ::downloadmgr::msgBox_ error ok [format [tr DmInstallFailed] $title $err]
         }
     } finally {
-        ::dbdownload::setProgressHook ""
         ::downloadmgr::setBusy_ 0
     }
 }
@@ -873,11 +881,10 @@ proc ::downloadmgr::fetchLichessUser {cat} {
     if {$busy} { return }
     set user [string trim $lichessUser($cat)]
     if {$user eq ""} {
-        tk_messageBox -parent $win -icon info -type ok \
-            -title [tr ToolsDownloadManager] -message [tr DmLichessUserEmpty]
+        ::downloadmgr::msgBox_ info ok [tr DmLichessUserEmpty]
         return
     }
-    ::downloadmgr::setBusy_ 1
+    ::downloadmgr::setBusy_ 1 "" enginedl
     set doneStatus ""
     try {
         lassign [::studydl::fetchLichessUserStudies $user ::downloadmgr::setProgress] st res
@@ -895,15 +902,12 @@ proc ::downloadmgr::fetchLichessUser {cat} {
             ::downloadmgr::populateStudies_ $cat
             ::downloadmgr::onTabChanged_
             if {[llength $added] == 0} {
-                tk_messageBox -parent $win -icon info -type ok \
-                    -title [tr ToolsDownloadManager] \
-                    -message [format [tr DmLichessUserNone] $user]
+                ::downloadmgr::msgBox_ info ok [format [tr DmLichessUserNone] $user]
             } else {
                 set doneStatus [format [tr DmLichessUserFound] [llength $added] $user]
             }
         } elseif {$st eq "error"} {
-            tk_messageBox -parent $win -icon error -type ok \
-                -title [tr ToolsDownloadManager] -message $res
+            ::downloadmgr::msgBox_ error ok $res
         }
     } finally {
         ::downloadmgr::setBusy_ 0 $doneStatus
@@ -969,11 +973,19 @@ proc ::downloadmgr::onReturn_ {} {
 proc ::downloadmgr::closeDialog {} {
     variable win
     variable busy
+    variable closing
     if {$busy} {
         set ans [tk_messageBox -parent $win -icon question -type yesno \
             -title [tr ToolsDownloadManager] -message [tr DmCancelCloseConfirm]]
         if {$ans ne "yes"} { return }
+        # Defer window destruction until the active installer unwinds out of vwait
+        # so parented dialogs or widget updates never access a destroyed window.
+        set closing 1
         ::downloadmgr::stopCurrent
+        if {[winfo exists $win]} {
+            catch { wm withdraw $win }
+        }
+        return
     }
     if {[winfo exists $win]} {
         destroy $win

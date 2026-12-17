@@ -454,6 +454,9 @@ proc ::finishgame::done {reason} {
 
 proc ::finishgame::engineNames {} {
     if {[llength [info commands ::enginecfg::names]] == 0} { return {} }
+    if {[llength [info commands ::enginecfg::get]] == 0} {
+        return [::enginecfg::names]
+    }
     set out {}
     foreach name [::enginecfg::names] {
         if {[lindex [::enginecfg::get $name] 7] == 3} { continue }

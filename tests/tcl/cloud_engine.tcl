@@ -95,6 +95,7 @@ set ::cloudengine::transportCmd mockTransport
 ::engine::setLogCmd 91 "" ""
 ::engine::connect 91 testCallback "cloud://lichess" {} "cloud"
 check "Lichess cloud connection reports connected" [::engine::connected 91]
+checkEq "::engine::pid returns empty string for cloud channel" [::engine::pid 91] ""
 ::engine::send 91 SetOptions [list [list MultiPV 2]]
 ::engine::send 91 NewGame [list {}]
 ::engine::send 91 Go [list "position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" {}]
@@ -113,9 +114,11 @@ checkEq "Lichess bestmove is c7c5" $bm "c7c5"
 ::engine::close 91
 check "closed Lichess cloud reports disconnected" [expr {![::engine::connected 91]}]
 
-# Test ChessDB end-to-end
+# Test ChessDB end-to-end (including logRecv formatting without command substitution)
 set ::received {}
-::engine::setLogCmd 92 "" ""
+set ::cdbLogs {}
+proc logCdbRecv {line} { lappend ::cdbLogs $line }
+::engine::setLogCmd 92 logCdbRecv ""
 ::engine::connect 92 testCallback "cloud://chessdb" {} "cloud"
 ::engine::send 92 SetOptions [list [list MultiPV 2]]
 ::engine::send 92 NewGame [list {}]
@@ -127,7 +130,27 @@ checkEq "ChessDB cloud finished Go without timeout" $::doneFlag 1
 set pvMsgs [lsearch -all -inline -index 0 $::received "InfoPV"]
 checkEq "ChessDB emitted 2 InfoPV lines" [llength $pvMsgs] 2
 checkEq "ChessDB PV1 has WDL" [lindex $pvMsgs 0 1 10] {17 964 19}
+check {ChessDB logRecv captured [all] and [pv] lines} [expr {[llength $::cdbLogs] == 2 && [string match {\[all\] *} [lindex $::cdbLogs 0]]}]
 ::engine::close 92
+
+puts "\nposition replay with sc_move addSan and failure handling"
+set ::replayMoves {}
+proc sc_game {sub args} { return "" }
+proc sc_move {sub args} {
+    if {$sub ne "addSan"} { error "unknown subcommand $sub" }
+    set mv [lindex $args 0]
+    if {$mv eq "illegal"} { error "illegal move" }
+    lappend ::replayMoves $mv
+}
+proc sc_pos {sub} { return "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" }
+set replayedFen [::cloudengine::resolvePositionToFen "position startpos moves e2e4"]
+checkEq "resolvePositionToFen calls sc_move addSan" $::replayMoves {e2e4}
+checkEq "resolvePositionToFen returns replayed FEN" $replayedFen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+checkEq "resolvePositionToFen returns empty on replay error" \
+    [::cloudengine::resolvePositionToFen "position startpos moves e2e4 illegal"] ""
+rename sc_game ""
+rename sc_move ""
+rename sc_pos ""
 
 puts "\nnon-analysis cloud engine guards"
 set ::engines(list) [list \

@@ -79,13 +79,20 @@ foreach e $linuxNoAvx {
 check "Reckless falls back to generic without AVX2" [string match "*reckless-linux-generic" [dict get $recklessNoAvx ghFallbackUrl]]
 checkEq "Viridithas marked unavailable on non-AVX2 Linux x86_64" [dict get $viriNoAvx available] 0
 
-# Windows x86_64 should have ALL 12 engines available (including Obsidian, Caissa, Berserk)
+# Windows x86_64 with AVX2 should have ALL 12 engines available; without AVX2 excludes Obsidian & Viridithas
 set winCat [::enginedl::localCatalog {windows Windows amd64} 1]
 set winAvailCount 0
 foreach e $winCat {
     if {[dict get $e available]} { incr winAvailCount }
 }
-checkEq "Windows x86_64 has all 12 FOSS engines available" $winAvailCount 12
+checkEq "Windows x86_64 (AVX2) has all 12 FOSS engines available" $winAvailCount 12
+set winNoAvxCat [::enginedl::localCatalog {windows Windows amd64} 0]
+set winNoAvxAvail {}
+foreach e $winNoAvxCat {
+    if {[dict get $e available]} { lappend winNoAvxAvail [dict get $e key] }
+}
+check "Windows x86_64 without AVX2 hides Obsidian and Viridithas" \
+    [expr {"obsidian" ni $winNoAvxAvail && "viridithas" ni $winNoAvxAvail && "stockfish" in $winNoAvxAvail}]
 
 # Linux arm64 should have Stockfish, PlentyChess, pawnocchio, Gaia, Viridithas available
 set armCat [::enginedl::localCatalog {unix Linux aarch64} 0]
@@ -126,12 +133,27 @@ set p1Again [::enginedl::addCloudEngine lichess]
 checkEq "re-adding cloud engine is idempotent" [llength $::engines(list)] 1
 checkEq "idempotent add does not rewrite file" $::writeCount $writesBefore
 
+set fakeSibling [file join $work engines stockfish-custom stockfish-19]
+file mkdir [file dirname $fakeSibling]
+close [open $fakeSibling w]
+set pSib [::enginedl::registerLocalEngine "Stockfish Custom" $fakeSibling [file dirname $fakeSibling] 3635]
+checkEq "sibling dir engines/stockfish-custom does not match stockfish" [::enginedl::installedPresetName local stockfish] ""
+
 set fakeBin [file join $work engines stockfish stockfish-19]
 file mkdir [file dirname $fakeBin]
 close [open $fakeBin w]
 set pSf [::enginedl::registerLocalEngine "Stockfish 19" $fakeBin [file dirname $fakeBin] 3635]
 checkEq "registerLocalEngine registers Stockfish" $pSf "Stockfish 19"
 checkEq "installedPresetName detects local Stockfish" [::enginedl::installedPresetName local stockfish] "Stockfish 19"
+
+# Rollback on ::enginecfg::write failure
+set beforeFail $::engines(list)
+proc ::enginecfg::write {} { error "disk full" }
+check "addCloudEngine propagates write error" [catch {::enginedl::addCloudEngine chessdb}]
+checkEq "addCloudEngine rolls back ::engines(list) on write failure" $::engines(list) $beforeFail
+check "registerLocalEngine propagates write error" [catch {::enginedl::registerLocalEngine "Broken" $fakeBin [file dirname $fakeBin] 3000}]
+checkEq "registerLocalEngine rolls back ::engines(list) on write failure" $::engines(list) $beforeFail
+proc ::enginecfg::write {} { incr ::writeCount }
 
 file delete -force $work
 puts "\n$checks checks, $fails failures"
