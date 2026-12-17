@@ -107,12 +107,12 @@ proc ::menuHelp::ensureWindow {} {
     grid $win.f.label -sticky w
 }
 
-# The popup follows the user's Regular font (Options > Fonts) like the rest
-# of the interface; Tk's TkTooltipFont is a fixed small system size that
+# The popup follows the user's Small font (Options > Fonts), like the other
+# tooltips; Tk's TkTooltipFont is a fixed small system size that
 # ignores those settings. Falls back when the Scid fonts do not exist (plain
 # harness).
 proc ::menuHelp::defaultFont {} {
-    foreach f {font_Regular TkTooltipFont TkDefaultFont} {
+    foreach f {font_Small TkTooltipFont TkDefaultFont} {
         if {$f in [font names]} { return $f }
     }
     return TkDefaultFont
