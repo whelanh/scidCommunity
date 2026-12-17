@@ -58,7 +58,7 @@ foreach f {tools/cloud_engine.tcl tools/engine_download.tcl tools/study_download
 
 set menusTxt [readText [file join $root tcl menus.tcl]]
 check "ToolsDownloadManager is in Tools menu" \
-    [regexp {set m \.menu\.tools\n.*-label ToolsDownloadManager } $menusTxt]
+    [regexp {set m \.menu\.tools\n.*-label ToolsDownloadManager .*\nset m \.menu\.options} $menusTxt]
 check "DbImportMillionBase is in Database menu" \
     [regexp {set m \.menu\.db\n.*-label DbImportMillionBase .*\nset m \.menu\.edit} $menusTxt]
 
