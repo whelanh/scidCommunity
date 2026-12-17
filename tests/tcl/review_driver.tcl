@@ -2060,6 +2060,10 @@ checkEq "an XBoard preset that advertises MultiPV is refused, not left waiting" 
     [::reviewdriver::run {Phalanx /usr/bin/phalanx {} {} 0 0 {} 0 {{MultiPV 3}}}] \
     {the review needs a UCI engine}
 checkEq "and nothing was opened for it either" $::sent {}
+checkEq "a cloud preset is refused, not opened as a program" \
+    [::reviewdriver::run {{Lichess Cloud} cloud://lichess {} . 0 0 {} 3 {}}] \
+    {the review needs a local engine, not a cloud one}
+checkEq "and nothing was opened for the cloud preset" $::sent {}
 
 ::review::reset
 checkEq "the first of two passes starts" [::reviewdriver::run $runcfg] ""

@@ -296,6 +296,10 @@ checkEq "a non-UCI preset is refused in words" \
     [::reviewthreat::search [list "Engine A" /bin/true {} {} 0 0 {} 0 {} {}] \
         {8/8/8/8/8/8/8/K6k w - - 0 1} {list}] \
     "the threat probe needs a UCI engine"
+checkEq "a cloud preset is refused in words" \
+    [::reviewthreat::search [list "Lichess Cloud" cloud://lichess {} . 0 0 {} 3 {} {}] \
+        {8/8/8/8/8/8/8/K6k w - - 0 1} {list}] \
+    "the threat probe needs a local engine, not a cloud one"
 checkEq "and a missing preset is refused in words" \
     [::reviewthreat::search {} {8/8/8/8/8/8/8/K6k w - - 0 1} {list}] \
     "no UCI engine is configured"

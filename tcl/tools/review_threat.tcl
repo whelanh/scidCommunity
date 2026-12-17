@@ -347,6 +347,10 @@ proc ::reviewthreat::search {enginecfg fen onDone {game ""}} {
     if {[lindex $enginecfg 7] eq "" || [lindex $enginecfg 7] eq 0} {
         return "the threat probe needs a UCI engine"
     }
+    # A cloud window's button passes its own preset, which has no process to open.
+    if {[lindex $enginecfg 7] eq 3} {
+        return "the threat probe needs a local engine, not a cloud one"
+    }
     # A quick probe: depth 14 is enough for a tactic, and the preset's time cap
     # bounds it. The pass's depth is deliberately not used - this is one answer
     # on demand, not a review.
