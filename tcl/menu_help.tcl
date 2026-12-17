@@ -23,12 +23,13 @@
 # the submenu instead (below it when there is no room above), because beside
 # the parent menu is exactly where the submenu opens. On Windows the menu is a
 # native Win32 popup window, which Tk cannot describe; the C++ command
-# sc_menuPopupRects returns every visible popup window's screen rectangle
-# (topmost first, so the submenu comes before its parent), sc_menuPopupItemRect
-# returns the highlighted row's own rectangle so the vertical position keys off
-# the row's top edge rather than the pointer, and the box is placed from those
-# rects. Without them (command absent, no popup window) the box falls back to
-# an offset near the pointer.
+# sc_menuPopupTree returns every visible popup window's screen rectangle and
+# parent link (topmost first, so the submenu comes before its parent),
+# sc_menuPopupItemRect returns the active row's own rectangle so the vertical
+# position keys off the row's top edge rather than the pointer,
+# sc_menuWorkArea returns the work area of the monitor holding the menu, and
+# the box is placed from those rects. Without them (command absent, no popup
+# window) the box falls back to an offset near the pointer.
 ################################################################################
 
 namespace eval ::menuHelp {
@@ -38,6 +39,11 @@ namespace eval ::menuHelp {
     # Distance from the pointer on Windows.
     variable pointerDx 16
     variable pointerDy 16
+    # The menu whose entry help the popup is showing ("" when hidden).
+    variable ownerMenu ""
+    # On X11 a cascade entry can be selected before its delayed submenu maps:
+    # {menu index child} until that child maps or the selection moves.
+    variable pendingCascade ""
 }
 
 # Creates the persistent popup once.
@@ -87,9 +93,20 @@ proc ::menuHelp::applyLook {} {
     $win.f.label configure -background $bg -foreground $fg -font $font
 }
 
-# Hides the popup; the window is kept for the next highlight.
-proc ::menuHelp::hide {} {
+# Hides the popup; the window is kept for the next highlight. With a widget
+# argument (the unpost/unmap handler) the request is honoured only when that
+# menu is the one whose help is showing: when a submenu unmaps after the
+# pointer moved to another row of its parent, the parent row's help stays up.
+# Without an argument it always withdraws and forgets the owner.
+proc ::menuHelp::hide {{w ""}} {
     variable win
+    variable ownerMenu
+    if {$w ne ""} {
+        set m [::menuHelp::menuPath $w]
+        if {$ownerMenu ne "" && $m ne $ownerMenu} { return }
+    }
+    ::menuHelp::clearPendingCascade
+    set ownerMenu ""
     if {![winfo exists $win]} { return }
     catch {wm withdraw $win}
 }
@@ -99,9 +116,9 @@ proc ::menuHelp::hide {} {
 # a Tk-internal name like ".#menu.#menu#file", which select() maps back.
 proc ::menuHelp::bindMenu {m} {
     bind $m <<MenuSelect>> { ::menuHelp::select %W }
-    bind $m <<MenuUnpost>> { ::menuHelp::hide }
+    bind $m <<MenuUnpost>> { ::menuHelp::hide %W }
     # Tk 8.6 has no <<MenuUnpost>> event; closing a menu unmaps it.
-    bind $m <Unmap> { ::menuHelp::hide }
+    bind $m <Unmap> { ::menuHelp::hide %W }
 }
 
 # Resolves the menu window path from the name the event reported.
@@ -116,30 +133,51 @@ proc ::menuHelp::menuPath {w} {
     return ""
 }
 
+# Win32 window rectangles exclude their right and bottom edges; the left and
+# top edges are inside.
+proc ::menuHelp::rectContains {rect px py} {
+    lassign $rect left top right bottom
+    return [expr {$px >= $left && $px < $right &&
+                  $py >= $top && $py < $bottom}]
+}
+
+# Keeps the box's top-left corner inside the work area, allowing negative
+# desktop coordinates when a monitor sits left of or above the primary one.
+proc ::menuHelp::clampXY {x y reqw reqh bounds} {
+    lassign $bounds sleft stop sright sbottom
+    if {$x + $reqw > $sright} { set x [expr {$sright - $reqw}] }
+    if {$x < $sleft} { set x $sleft }
+    if {$y + $reqh > $sbottom} { set y [expr {$sbottom - $reqh}] }
+    if {$y < $stop} { set y $stop }
+    return [list $x $y]
+}
+
 # Windows placement: beside the native popup menu described by rect
 # ("left top right bottom"), flipping to the menu's left when the right side
 # would leave the screen, level with the hovered row (centred on the pointer
 # and kept inside the menu's vertical span). An empty rect means no popup rect
 # is known: the box anchors near the pointer, offset right and below so it is
 # never under the cursor, flipping when it would leave the screen.
-# Pure arithmetic, so the harness can pin it on any platform.
-proc ::menuHelp::placeXY {rect px py reqw reqh screenw screenh} {
+# bounds is the work area "{sleft stop sright sbottom}" in signed desktop
+# pixels. Pure arithmetic, so the harness can pin it on any platform.
+proc ::menuHelp::placeXY {rect px py reqw reqh bounds} {
     variable gap
     variable pointerDx
     variable pointerDy
+    lassign $bounds sleft stop sright sbottom
     if {$rect eq ""} {
         set x [expr {$px + $pointerDx}]
         set y [expr {$py + $pointerDy}]
-        if {$x + $reqw > $screenw} {
+        if {$x + $reqw > $sright} {
             set x [expr {$px - $reqw - 8}]
         }
-        if {$y + $reqh > $screenh} {
+        if {$y + $reqh > $sbottom} {
             set y [expr {$py - $reqh - 8}]
         }
     } else {
         lassign $rect left top right bottom
         set x [expr {$right + $gap}]
-        if {$x + $reqw > $screenw} {
+        if {$x + $reqw > $sright} {
             set x [expr {$left - $reqw - $gap}]
         }
         set y [expr {$py - $reqh / 2}]
@@ -147,60 +185,76 @@ proc ::menuHelp::placeXY {rect px py reqw reqh screenw screenh} {
         if {$y + $reqh > $bottom} { set y [expr {$bottom - $reqh}] }
         if {$y < $top} { set y $top }
     }
-    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
-    if {$x < 0} { set x 0 }
-    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
-    if {$y < 0} { set y 0 }
-    return [list $x $y]
+    return [::menuHelp::clampXY $x $y $reqw $reqh $bounds]
 }
 
 # Placement for an open submenu: ABOVE the submenu whose rect is subRect
 # ("left top right bottom"), left-aligned with it and one gap clear of its top;
-# when there is no room above the screen the box flips to just below the
-# submenu. Clamped to the screen. Pure arithmetic, so the harness pins it.
-proc ::menuHelp::placeAboveSubmenu {subRect reqw reqh screenw screenh} {
+# when there is no room above the work area the box flips to just below the
+# submenu. Clamped to the work area. Pure arithmetic, so the harness pins it.
+proc ::menuHelp::placeAboveSubmenu {subRect reqw reqh bounds} {
     variable gap
     lassign $subRect left top right bottom
+    lassign $bounds sleft stop sright sbottom
     set x $left
-    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
-    if {$x < 0} { set x 0 }
+    if {$x + $reqw > $sright} { set x [expr {$sright - $reqw}] }
+    if {$x < $sleft} { set x $sleft }
     set y [expr {$top - $reqh - $gap}]
-    if {$y < 0} {
+    if {$y < $stop} {
         set y [expr {$bottom + $gap}]
     }
-    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
-    if {$y < 0} { set y 0 }
-    return [list $x $y]
+    return [::menuHelp::clampXY $x $y $reqw $reqh $bounds]
 }
 
-# From the list of visible native menu popup rects (topmost first) and the
-# pointer, picks the parent popup rect (the one holding the pointer, else the
-# first) and the submenu rect when one is up: the first OTHER rect sitting to
-# the right of the parent whose vertical span holds the pointer row. Returns
-# {parentRect submenuRect}; an empty submenuRect means no submenu is up. Pure
-# arithmetic, so the harness pins it.
-proc ::menuHelp::chooseRects {rects px py} {
+# From the list of visible native menu popups (topmost first) and the pointer,
+# picks the parent popup rect (the one holding the pointer, else the first) and
+# the submenu rect when one is up. Each entry is "{{rect} parentIndex}", with
+# parentIndex the list index of the popup whose HMENU owns this popup's HMENU
+# (a plain 4-number rect is tolerated as a root entry with index -1). The
+# submenu is the entry whose parentIndex equals the parent's list index and
+# whose vertical span holds the pointer row, so a child opening to the left or
+# the right is found and the parent's own parent (also left-adjacent) is not.
+# Returns {parentRect submenuRect}; an empty submenuRect means no submenu is
+# up. Pure arithmetic, so the harness pins it.
+proc ::menuHelp::chooseRects {entries px py} {
+    set rects {}
+    set parents {}
+    foreach e $entries {
+        if {[llength $e] == 4} {
+            lappend rects $e
+            lappend parents -1
+        } else {
+            lappend rects [lindex $e 0]
+            lappend parents [lindex $e 1]
+        }
+    }
     set parent ""
+    set parentIndex -1
+    set i 0
     foreach r $rects {
-        lassign $r left top right bottom
-        if {$px >= $left && $px <= $right && $py >= $top && $py <= $bottom} {
+        if {[::menuHelp::rectContains $r $px $py]} {
             set parent $r
+            set parentIndex $i
             break
         }
+        incr i
     }
     if {$parent eq "" && [llength $rects] > 0} {
         set parent [lindex $rects 0]
+        set parentIndex 0
     }
     set sub ""
     if {$parent ne ""} {
-        lassign $parent pleft ptop pright pbottom
+        set i 0
         foreach r $rects {
-            if {$r eq $parent} { continue }
-            lassign $r left top right bottom
-            if {$left >= $pright - 4 && $top <= $py && $py <= $bottom} {
-                set sub $r
-                break
+            if {$i != $parentIndex && [lindex $parents $i] == $parentIndex} {
+                lassign $r left top right bottom
+                if {$py >= $top && $py < $bottom} {
+                    set sub $r
+                    break
+                }
             }
+            incr i
         }
     }
     return [list $parent $sub]
@@ -215,23 +269,26 @@ proc ::menuHelp::chooseRects {rects px py} {
 # highlight no submenu rect exists yet: the box goes now into the submenu's
 # column (right of the parent, flipping to the parent's left at the screen
 # edge) with its bottom one gap above the highlighted row's top, where the
-# submenu's top edge will be; with no room above the screen it goes to the
-# parent's left at the row, never in the submenu's future area. Any other entry
-# stays beside the parent aligned with the highlighted row's top. The item rect
-# gives the row's real top edge, so a row places the box identically wherever
-# the pointer sits inside it; without it the pointer-centred estimate is the
-# fallback.
-# Pure arithmetic, so the harness pins it on any platform.
-proc ::menuHelp::placeCascade {type parentRect subRect itemRect px py reqw reqh screenw screenh} {
+# submenu's top edge will be; with no room above the work area it goes to the
+# parent's left at the row when that fits, else below the parent when that
+# fits, else the clamped fallback, never in the submenu's future area. Any
+# other entry stays beside the parent aligned with the highlighted row's top.
+# The item rect gives the row's real top edge, so a row places the box
+# identically wherever the pointer sits inside it; without it the
+# pointer-centred estimate is the fallback.
+# bounds is the work area "{sleft stop sright sbottom}" in signed desktop
+# pixels. Pure arithmetic, so the harness pins it on any platform.
+proc ::menuHelp::placeCascade {type parentRect subRect itemRect px py reqw reqh bounds} {
     variable gap
+    lassign $bounds sleft stop sright sbottom
     if {$type ne "cascade"} {
         if {$itemRect eq "" || $parentRect eq ""} {
-            return [::menuHelp::placeXY $parentRect $px $py $reqw $reqh $screenw $screenh]
+            return [::menuHelp::placeXY $parentRect $px $py $reqw $reqh $bounds]
         }
         lassign $parentRect left top right bottom
         lassign $itemRect ileft rowTop iright ibottom
         set x [expr {$right + $gap}]
-        if {$x + $reqw > $screenw} {
+        if {$x + $reqw > $sright} {
             set x [expr {$left - $reqw - $gap}]
         }
         set y $rowTop
@@ -240,10 +297,10 @@ proc ::menuHelp::placeCascade {type parentRect subRect itemRect px py reqw reqh 
         if {$y < $top} { set y $top }
     } else {
         if {$subRect ne ""} {
-            return [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh $screenw $screenh]
+            return [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh $bounds]
         }
         if {$parentRect eq ""} {
-            return [::menuHelp::placeXY "" $px $py $reqw $reqh $screenw $screenh]
+            return [::menuHelp::placeXY "" $px $py $reqw $reqh $bounds]
         }
         lassign $parentRect left top right bottom
         if {$itemRect ne ""} {
@@ -254,22 +311,65 @@ proc ::menuHelp::placeCascade {type parentRect subRect itemRect px py reqw reqh 
             set rowTop [expr {$py - $reqh / 2}]
         }
         set x [expr {$right + $gap}]
-        if {$x + $reqw > $screenw} {
+        if {$x + $reqw > $sright} {
             set x [expr {$left - $reqw - $gap}]
         }
         # Keep the box's bottom one gap above the submenu's future top edge.
         set y [expr {$rowTop - $reqh - $gap}]
-        if {$y < 0} {
-            # No room above: put the box to the parent menu's left at the row.
-            set x [expr {$left - $reqw - $gap}]
-            set y $rowTop
+        if {$y < $stop} {
+            # No room above: take the parent's left at the row only when it
+            # fits, else the space below the parent when that fits, else the
+            # old fallback (clamped).
+            set leftX [expr {$left - $reqw - $gap}]
+            if {$leftX >= $sleft} {
+                set x $leftX
+                set y $rowTop
+            } elseif {$bottom + $gap + $reqh <= $sbottom} {
+                set x [expr {$right + $gap}]
+                if {$x < $sleft} { set x $sleft }
+                if {$x + $reqw > $sright} { set x [expr {$sright - $reqw}] }
+                set y [expr {$bottom + $gap}]
+            } else {
+                set x $leftX
+                set y $rowTop
+            }
         }
     }
-    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
-    if {$x < 0} { set x 0 }
-    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
-    if {$y < 0} { set y 0 }
-    return [list $x $y]
+    return [::menuHelp::clampXY $x $y $reqw $reqh $bounds]
+}
+
+# Remembers an X11 cascade whose submenu is not mapped yet, and asks to be
+# called when that submenu maps.
+proc ::menuHelp::rememberPendingCascade {m idx child} {
+    variable pendingCascade
+    ::menuHelp::clearPendingCascade
+    set pendingCascade [list $m $idx $child]
+    bind $child <Map> { ::menuHelp::cascadeMapped %W }
+}
+
+proc ::menuHelp::clearPendingCascade {} {
+    variable pendingCascade
+    if {$pendingCascade ne ""} {
+        set child [lindex $pendingCascade 2]
+        catch {bind $child <Map> {}}
+    }
+    set pendingCascade ""
+}
+
+# A remembered submenu mapped: recompute placement only when that cascade
+# still owns the displayed help and is still the active entry.
+proc ::menuHelp::cascadeMapped {w} {
+    variable pendingCascade
+    variable ownerMenu
+    if {$pendingCascade eq ""} { return }
+    lassign $pendingCascade m idx child
+    if {$w ne $child} { return }
+    ::menuHelp::clearPendingCascade
+    if {$ownerMenu eq "" || $ownerMenu ne $m} { return }
+    set active ""
+    catch { set active [$m index active] }
+    if {$active eq "" || $active eq "none" || $active != $idx} { return }
+    ::menuHelp::select $m
 }
 
 # Handles <<MenuSelect>> on a menu: shows the highlighted entry's help beside
@@ -280,6 +380,9 @@ proc ::menuHelp::select {w} {
     variable gap
     variable pointerDx
     variable pointerDy
+    variable ownerMenu
+
+    ::menuHelp::clearPendingCascade
 
     set m [::menuHelp::menuPath $w]
     if {$m eq ""} {
@@ -312,31 +415,51 @@ proc ::menuHelp::select {w} {
     ::menuHelp::ensureWindow
     ::menuHelp::applyLook
 
-    set screenw [winfo screenwidth $m]
-    set screenh [winfo screenheight $m]
-    $win.f.label configure -text $msg -wraplength [expr {$screenw / 2}]
+    set isWin [expr {[tk windowingsystem] eq "win32"}]
+    set px 0
+    set py 0
+    set rect ""
+    set sub ""
+    set itemRect ""
+    set bounds ""
+    if {$isWin} {
+        lassign [winfo pointerxy .] px py
+        set tree ""
+        catch { set tree [sc_menuPopupTree] }
+        if {[llength $tree] > 0} {
+            lassign [::menuHelp::chooseRects $tree $px $py] rect sub
+        }
+        if {[string is integer -strict $idx]} {
+            set count 0
+            catch { set count [expr {[$m index end] + 1}] }
+            if {$count > 0} {
+                catch { set itemRect [sc_menuPopupItemRect $idx $count] }
+            }
+        }
+        # The work area of the monitor holding the menu, or of the monitor
+        # holding the pointer when no menu rect is known.
+        set anchor $rect
+        if {$anchor eq ""} { set anchor $itemRect }
+        catch { set bounds [sc_menuWorkArea $anchor] }
+    }
+    if {[llength $bounds] != 4} {
+        set bounds [list 0 0 [winfo screenwidth $m] [winfo screenheight $m]]
+    }
+    set boundsw [expr {[lindex $bounds 2] - [lindex $bounds 0]}]
+    $win.f.label configure -text $msg -wraplength [expr {$boundsw / 2}]
     update idletasks
     set reqw [winfo reqwidth $win]
     set reqh [winfo reqheight $win]
 
-    if {[tk windowingsystem] eq "win32"} {
-        lassign [winfo pointerxy .] px py
-        set rects ""
-        catch { set rects [sc_menuPopupRects] }
-        set rect ""
-        set sub ""
-        if {[llength $rects] > 0} {
-            lassign [::menuHelp::chooseRects $rects $px $py] rect sub
-        } else {
-            catch { set rect [sc_menuPopupRect] }
-        }
-        set itemRect ""
-        catch { set itemRect [sc_menuPopupItemRect] }
-        set type ""
-        catch { set type [$m type $idx] }
+    set type ""
+    catch { set type [$m type $idx] }
+
+    if {$isWin} {
         lassign [::menuHelp::placeCascade $type $rect $sub $itemRect $px $py \
-                     $reqw $reqh $screenw $screenh] x y
+                     $reqw $reqh $bounds] x y
     } else {
+        set screenw [winfo screenwidth $m]
+        set screenh [winfo screenheight $m]
         set mx [winfo rootx $m]
         set my [winfo rooty $m]
         set x [expr {$mx + [winfo width $m] + $gap}]
@@ -344,30 +467,30 @@ proc ::menuHelp::select {w} {
             set x [expr {$mx - $reqw - $gap}]
         }
         set y [expr {$my + [$m yposition $idx]}]
-        set type ""
-        catch { set type [$m type $idx] }
         if {$type eq "cascade"} {
-            set sub ""
-            catch { set sub [$m entrycget $idx -menu] }
-            if {$sub ne "" && [winfo exists $sub] && [winfo ismapped $sub]} {
-                set subRect [list \
-                    [winfo rootx $sub] [winfo rooty $sub] \
-                    [expr {[winfo rootx $sub] + [winfo width $sub]}] \
-                    [expr {[winfo rooty $sub] + [winfo height $sub]}]]
-                lassign [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh \
-                             $screenw $screenh] x y
+            set child ""
+            catch { set child [$m entrycget $idx -menu] }
+            if {$child ne "" && [winfo exists $child]} {
+                if {[winfo ismapped $child]} {
+                    set subRect [list \
+                        [winfo rootx $child] [winfo rooty $child] \
+                        [expr {[winfo rootx $child] + [winfo width $child]}] \
+                        [expr {[winfo rooty $child] + [winfo height $child]}]]
+                    lassign [::menuHelp::placeAboveSubmenu $subRect $reqw $reqh \
+                                 $bounds] x y
+                } else {
+                    ::menuHelp::rememberPendingCascade $m $idx $child
+                }
             }
         }
     }
-    if {$x + $reqw > $screenw} { set x [expr {$screenw - $reqw}] }
-    if {$x < 0} { set x 0 }
-    if {$y + $reqh > $screenh} { set y [expr {$screenh - $reqh}] }
-    if {$y < 0} { set y 0 }
+    lassign [::menuHelp::clampXY $x $y $reqw $reqh $bounds] x y
 
     wm geometry $win ${reqw}x${reqh}+$x+$y
     catch {wm attributes $win -topmost 1}
     wm deiconify $win
     raise $win
+    set ownerMenu $m
     # Let Tk apply the new geometry now: a menu posted over another one can
     # otherwise deliver a stale Configure before the new position takes effect.
     update idletasks

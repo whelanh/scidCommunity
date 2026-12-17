@@ -11488,41 +11488,53 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// sc_menuPopupRect:
-//    The screen rectangle of the open native menu popup window, as
-//    "left top right bottom" in screen pixels, or "" when no popup menu is
-//    open (or on platforms where Tk draws its own menus). Used by
-//    tcl/menu_help.tcl to place the hover-help popup beside the menu on
-//    Windows, where Tk exposes no geometry for the native menu window.
-int sc_menuPopupRect(ClientData, Tcl_Interp *ti, int, const char **) {
-  const std::string rect = menuPopupRect();
+// sc_menuPopupTree:
+//    Tcl list of the visible native menu popup windows in EnumWindows order
+//    (topmost first), each entry "{{left top right bottom} parentIndex}":
+//    parentIndex is the list index of the popup whose HMENU owns this popup's
+//    HMENU as a direct submenu, or -1 for a root menu. Empty when no popup
+//    menu is open (or on platforms where Tk draws its own menus).
+int sc_menuPopupTree(ClientData, Tcl_Interp *ti, int, const char **) {
+  const std::string tree = menuPopupTree();
+  Tcl_SetObjResult(ti, Tcl_NewStringObj(tree.c_str(), -1));
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_menuPopupItemRect <idx> <count>:
+//    The screen rectangle of the active menu item, as "left top right bottom"
+//    in screen pixels, or "" when no popup menu is visible, the native item
+//    count does not match count, or the item has no rectangle (or on
+//    platforms where Tk draws its own menus). idx is the active Tk entry
+//    index and count the Tk entry count (end + 1). Used by
+//    tcl/menu_help.tcl to key the hover-help popup's vertical position off the
+//    active row's real top edge instead of the pointer.
+int sc_menuPopupItemRect(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  std::string rect;
+  if (argc >= 3) {
+    char *endIdx = nullptr;
+    char *endCount = nullptr;
+    const long idx = std::strtol(argv[1], &endIdx, 10);
+    const long count = std::strtol(argv[2], &endCount, 10);
+    if (endIdx != argv[1] && *endIdx == '\0' &&
+        endCount != argv[2] && *endCount == '\0') {
+      rect = menuPopupItemRect(static_cast<int>(idx), static_cast<int>(count));
+    }
+  }
   Tcl_SetObjResult(ti, Tcl_NewStringObj(rect.c_str(), -1));
   return TCL_OK;
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// sc_menuPopupRects:
-//    Tcl list of every visible native menu popup window's screen rectangle,
-//    each as "{left top right bottom}", in EnumWindows order (topmost first),
-//    or "" when no popup menu is open (or on platforms where Tk draws its own
-//    menus). An open submenu is a second popup window and comes first, so
-//    tcl/menu_help.tcl can place the help box above it.
-int sc_menuPopupRects(ClientData, Tcl_Interp *ti, int, const char **) {
-  const std::string rects = menuPopupRects();
-  Tcl_SetObjResult(ti, Tcl_NewStringObj(rects.c_str(), -1));
-  return TCL_OK;
-}
-
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// sc_menuPopupItemRect:
-//    The screen rectangle of the highlighted menu item, as "left top right
-//    bottom" in screen pixels, or "" when no popup menu holds the pointer or
-//    the item rectangle cannot be found (or on platforms where Tk draws its
-//    own menus). Used by tcl/menu_help.tcl to key the hover-help popup's
-//    vertical position off the row's real top edge instead of the pointer.
-int sc_menuPopupItemRect(ClientData, Tcl_Interp *ti, int, const char **) {
-  const std::string rect = menuPopupItemRect();
-  Tcl_SetObjResult(ti, Tcl_NewStringObj(rect.c_str(), -1));
+// sc_menuWorkArea <rect>:
+//    The work area of the monitor holding the native menu rect (or the mouse
+//    pointer when rect is ""), as "left top right bottom" in signed desktop
+//    pixels, or "" on failure (or on platforms where Tk draws its own menus).
+//    Used by tcl/menu_help.tcl to keep the hover-help popup on the active
+//    monitor.
+int sc_menuWorkArea(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  const std::string bounds = menuWorkArea(argc >= 2 ? argv[1] : "");
+  Tcl_SetObjResult(ti, Tcl_NewStringObj(bounds.c_str(), -1));
   return TCL_OK;
 }
 

@@ -21,35 +21,46 @@
 #include <string>
 
 /**
- * menuPopupRects() - the screen rectangles of every open native menu popup.
+ * menuPopupTree() - the visible native menu popup windows and their parents.
  *
  * On Windows each visible menu dropdown is a Win32 popup menu window of class
  * "#32768"; an open submenu is a second such window and, being above its
  * parent, comes first. Tk's own TkMenu window is hidden, so Tk cannot describe
- * them. Returns a Tcl list of "{left top right bottom}" (screen pixels) in
- * EnumWindows order (topmost first); "" when no popup menu is open (the menu
- * just closed). On other platforms it always returns "".
+ * them. Returns a Tcl list of entries "{{left top right bottom} parentIndex}",
+ * one per visible popup in EnumWindows order (topmost first), with screen
+ * pixels in the rectangle. parentIndex is the index in that list of the popup
+ * whose HMENU has this popup's HMENU as a direct submenu (GetSubMenu), or -1
+ * when none does (a root menu, or an HMENU that could not be read). Returns ""
+ * when no popup menu is open (the menu just closed). On other platforms it
+ * always returns "".
  */
-std::string menuPopupRects();
+std::string menuPopupTree();
 
 /**
- * menuPopupRect() - the screen rectangle of the open native menu popup window.
+ * menuPopupItemRect(idx, count) - the screen rectangle of the active item.
  *
- * Returns "left top right bottom" (screen pixels) of the topmost visible popup
- * window that holds the mouse pointer, or the topmost visible one when none
- * does; "" when no popup menu is open (the menu just closed). On other
+ * idx is the active Tk entry index and count the Tk entry count (end + 1); the
+ * popup is the visible popup window that holds the mouse pointer, or the
+ * topmost visible one when none does. The Tk index is reconciled against the
+ * native HMENU item count (equal: pos = idx; one less and idx > 0: pos = idx -
+ * 1; anything else: no match) and GetMenuItemRect is asked for that position.
+ * Returns "left top right bottom" (screen pixels), or "" when no popup menu is
+ * visible, the HMENU cannot be read, the counts disagree, or the item has no
+ * rectangle (the caller then falls back to its pointer estimate). On other
  * platforms it always returns "".
  */
-std::string menuPopupRect();
+std::string menuPopupItemRect(int idx, int count);
 
 /**
- * menuPopupItemRect() - the screen rectangle of the highlighted menu item.
+ * menuWorkArea(rect) - the work area of the monitor holding rect.
  *
- * Returns "left top right bottom" (screen pixels) of the menu item under the
- * mouse pointer in the topmost visible popup window that holds the pointer;
- * "" when no popup menu holds the pointer or no item rectangle contains it
- * (the menu just closed). On other platforms it always returns "".
+ * rect is a native popup rectangle "left top right bottom" in signed desktop
+ * pixels, or "" when no menu rectangle is known (the monitor holding the mouse
+ * pointer is used then). Returns the work area as "left top right bottom" in
+ * signed desktop pixels (MonitorFromRect/MonitorFromPoint with
+ * MONITOR_DEFAULTTONEAREST and GetMonitorInfoW), or "" on failure or when rect
+ * cannot be parsed. On other platforms it always returns "".
  */
-std::string menuPopupItemRect();
+std::string menuWorkArea(const std::string &rect);
 
 #endif
