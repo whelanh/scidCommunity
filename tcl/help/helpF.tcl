@@ -826,7 +826,7 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   cadre autour des champs concernés.
   </p>
   
-  <h4>Annuller un coup</h4>
+  <h4>Annuler un coup</h4>
   <p>
   Pour reprendre un coup, appuyez sur le bouton droit de la souris, Ctrl + Suppr.
   ou Contrôle + Retour arrière. Cela recule d'un coup et supprime le
@@ -845,8 +845,8 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
   les cases et flèches colorés peuvent être saisis directement sur le tableau
   sans l'utilisation du <a Comment>Éditeur de commentaires</a> en utilisant la souris
-  boutons. Pour les cases colorés, on peut faire un Shift-clic sur le case dans
-  question. Le bouton Maj-Gauche marque le case en vert, le milieu
+  boutons. Pour les cases colorés, on peut faire un Shift-clic sur la case dans
+  question. Le bouton Maj-Gauche marque la case en vert, le milieu
   bouton en jaune, le bouton droit en rouge. Pour dessiner des flèches, on peut
   Ctrl-clic sur les cases source et cible. Le bouton gauche de la souris
   donne à nouveau un vert, le milieu un jaune et le bouton droit de la souris
@@ -969,7 +969,7 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   </p>
   <p>
   Vous pouvez également copier toutes les parties du filtre d'une base de données vers une autre,
-  en utilisant la fenêtre <a Annotating Null>Changer de base</a>.
+  en utilisant la fenêtre <a Switcher>Changer de base</a>.
   </p>
   <p>
   Avec position exacte, <a Tree>arbre</a> ou des recherches de matériaux/modèles, le
@@ -1367,14 +1367,14 @@ set helpText(F,Comment) {<h1>La fenêtre de l'éditeur de commentaires</h1>
   scidCommunity se souviendra de l'état de cette carte si les options sont enregistrées.
   Une fois le petit tableau d'aide développé, sélectionnez le marqueur à utiliser.
   des boutons sous le tableau et la couleur de la couleur
-  palette ci-dessus et cliquez simplement sur le case à marquer.
+  palette ci-dessus et cliquez simplement sur la case à marquer.
   </p>
   <p>
-  Un case peut également être coloré à l'aide d'une commande intégrée spéciale
+  Une case peut également être colorée à l'aide d'une commande intégrée spéciale
   qui peut apparaître n'importe où dans un commentaire. Le format de la commande est :
   </p>
   <ul>
-  <li><b>[%dessiner un marqueur,un case,une couleur]</b><li>
+  <li><b>[%dessiner un marqueur, une case, une couleur]</b><li>
   </ul>
   <p>
   où <b>case</b> est un nom case comme d4 et <b>couleur</b> est-ce que
@@ -1399,7 +1399,7 @@ set helpText(F,Comment) {<h1>La fenêtre de l'éditeur de commentaires</h1>
   
   <h3>Dessiner des flèches</h3>
   <p>
-  Vous pouvez dessiner une flèche d'un case à un autre à l'aide d'un stylo spécial
+  Vous pouvez dessiner une flèche d'une case à une autre à l'aide d'un stylo spécial
   commande de commentaire similaire à la commande de coloration des cases décrite ci-dessus.
   Le format est :
   </p>
@@ -1427,8 +1427,8 @@ set helpText(F,Comment) {<h1>La fenêtre de l'éditeur de commentaires</h1>
   <b>Note</b>
   Les cases et flèches colorés peuvent être saisis directement sur le tableau.
   sans utiliser l'éditeur de commentaires en utilisant la souris
-  boutons. Pour les cases colorés, on peut faire un Shift-clic sur le case dans
-  question. Le bouton Maj-Gauche marque le case en vert, le milieu
+  boutons. Pour les cases colorés, on peut faire un Shift-clic sur la case dans
+  question. Le bouton Maj-Gauche marque la case en vert, le milieu
   bouton en jaune, le bouton droit en rouge. Pour dessiner des flèches, on peut
   Ctrl-clic sur les cases source et cible. Le bouton gauche de la souris
   donne à nouveau un vert, le milieu un jaune et le bouton droit de la souris
@@ -1946,7 +1946,7 @@ set helpText(F,ImportChessCom) {<h1>Importer mes parties chess.com</h1>
   dans une plage de dates spécifiées et les ouvre pour importation dans scidCommunity.
   </p>
   
-  <h3>Comment l'utiliser N </h3>
+  <h3>Comment l'utiliser ? </h3>
   <p>
   Sélectionnez <menu>Fichier : Importer mes parties chess.com</menu> dans le menu. Vous serez invité à saisir :
   <ul>
@@ -1980,7 +1980,7 @@ set helpText(F,ImportChessCom) {<h1>Importer mes parties chess.com</h1>
   ou importez les parties dans votre base de données scidCommunity.
   </p>
   
-  <h3>Exigences </h3>
+  <h3>Prérequis </h3>
   <p>
   Cette fonctionnalité nécessite une connexion Internet et l'un des outils de téléchargement suivants :
   Prise en charge curl, wget, PowerShell (Windows) ou Tcl TLS. L'API Chess.com est publique
@@ -2534,8 +2534,8 @@ set helpText(F,Tree) {<h1>La fenêtre Arborescence</h1>
   (rouge) résultats. En moyenne, un coup devrait rapporter 53,8 % pour les blancs,
   la surbrillance apparaît si un coup obtient un score supérieur ou inférieur de plus de 3 %
   que cette moyenne et si au moins 15 parties sont contenus dans le
-  base de données. Le <term>AvElo</term> (Elo moyen) correspond au
-  le joueur est en coup et <term>Performance</term> (performance) représente le
+  base de données. Le <term>AvElo</term> (Elo moyen) correspond au classement Elo moyen du joueur au trait
+ et <term>Performance</term> (performance) représente le
   la force de l'adversaire. En plus, <term>Un an</term> montre le
   année moyenne de parties jouées dans ce coup et <term>%Tirages</term>
   donne le pourcentage de tirages pour la ligne affichée. Enfin, le
@@ -3098,7 +3098,7 @@ set helpText(F,Flags) {<h1>Drapeaux de partie</h1>
   <li>Nouveauté (N)</li>
   <li>Structure de pions (P)</li>
   <li>Tactiques (T)</li>
-  <li>Jeu sur l'ailde dame (Q)</li>
+  <li>Jeu sur l'aile dame (Q)</li>
   <li>Jeu sur l'aile roi (K)</li>
   <li>Brillant (!)</li>
   <li>Erreur (?)</li>
@@ -4491,7 +4491,7 @@ set helpText(F,TacticsTrainer) {<h1>Formation : Tactiques</h1>
   En cliquant sur le <term>Continuer</term> le bouton commencera l'exercice,
   affichant le premier puzzle non résolu. Autrement dit, il est possible de
   continuer à travailler à travers une base. Aussi, si une énigme a été ignorée
-  la première session ou non résolue, elle sera réaffichée. Une nouvella fenêtre
+  la première session ou non résolue, elle sera réaffichée. Une nouvelle fenêtre
   apparaîtra contenant une horloge et plusieurs boutons. L'horloge est
   uniquement pour que l'utilisateur puisse vérifier combien de temps il a réfléchi à la position à
   main. Aucune évaluation n'est faite sur le temps nécessaire pour résoudre un problème.
@@ -4557,7 +4557,7 @@ set helpTitle(F,FICSLogin) "Connexion FICS"
 set helpText(F,FICSLogin) {<h1>Connexion FICS</h1>
   <p>
   Le Free Internet Chess Server (FICS) est un bon endroit pour jouer aux échecs
-  en ligne avec des gens du monde entier avec différents niveaux de partie.
+  en ligne avec des gens du monde entier avec différents niveaux de jeu.
   L'un des grands avantages est que l'on peut affronter des adversaires humains.
   De plus, FICS propose un système de notation qui permet de tester le
   propre force et surveiller ses propres progrès. Par ailleurs, la FICS relaie
