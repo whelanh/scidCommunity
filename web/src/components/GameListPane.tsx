@@ -145,6 +145,7 @@ export function GameListPane({
     failedPagesRef.current.clear();
     setMatched(0);
     setTotal(0);
+    onMatchedChangeRef.current?.(0);
     setPageError(null);
     setInitialLoading(baseId !== null);
     setWindowIndex(0);

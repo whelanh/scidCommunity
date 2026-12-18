@@ -1323,8 +1323,6 @@ export function App() {
   const listContextKey = `${activeBaseId ?? "none"}:${effectiveGameListFilterId}:${filterVersion}:${gameListSort}`;
   const listContextKeyRef = useRef(listContextKey);
   listContextKeyRef.current = listContextKey;
-  const openBasesRef = useRef(openBases);
-  openBasesRef.current = openBases;
   const effectiveGameListFilterIdRef = useRef(effectiveGameListFilterId);
   effectiveGameListFilterIdRef.current = effectiveGameListFilterId;
   const gameListSortRef = useRef(gameListSort);
@@ -1339,18 +1337,12 @@ export function App() {
   useEffect(() => {
     pendingStepIndexRef.current = null;
     setSelectedGameIndex(null);
-    if (activeBaseId === null) {
-      setGameListMatched(0);
-    } else if (!hasActiveListFilter) {
-      const base = openBasesRef.current.find((b) => b.baseId === activeBaseId);
-      if (base) setGameListMatched(base.numGames);
-    }
+    setGameListMatched(0);
   }, [
     activeBaseId,
     effectiveGameListFilterId,
     filterVersion,
     gameListSort,
-    hasActiveListFilter,
   ]);
 
   const effectiveGameIndex =
