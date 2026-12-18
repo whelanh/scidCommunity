@@ -357,8 +357,6 @@ export function App() {
   const [currentNodeId, setCurrentNodeId] = useState<string>("root");
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [selectedGameNum, setSelectedGameNum] = useState<number | null>(null);
-  const selectedGameNumRef = useRef<number | null>(selectedGameNum);
-  selectedGameNumRef.current = selectedGameNum;
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
   const [gameListSort, setGameListSort] = useState("N+");
   const [gameListMatched, setGameListMatched] = useState(0);
@@ -995,6 +993,7 @@ export function App() {
         return;
       }
       if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
+      if (document.querySelector(".promo-picker")) return;
 
       if (e.key === "ArrowRight") {
         e.preventDefault();
@@ -1357,8 +1356,9 @@ export function App() {
   } | null>(null);
   const visitedRandomIndicesRef = useRef<{
     listContextKey: string;
+    matched: number;
     set: Set<number>;
-  }>({ listContextKey: "", set: new Set() });
+  }>({ listContextKey: "", matched: 0, set: new Set() });
 
   const stepGameReqIdRef = useRef(0);
   const cancelPendingGameStep = useCallback(() => {
@@ -1371,6 +1371,7 @@ export function App() {
     cancelPendingGameStep();
     visitedRandomIndicesRef.current = {
       listContextKey,
+      matched: 0,
       set: new Set(),
     };
     setSelectedGameIndex(null);
@@ -1428,6 +1429,7 @@ export function App() {
           count: 1,
         });
         if (
+          stepGameReqIdRef.current !== stepId ||
           gameLoadReqIdRef.current !== reqId ||
           activeBaseIdRef.current !== expectedBaseId ||
           listContextKeyRef.current !== capturedListContext
@@ -1437,9 +1439,6 @@ export function App() {
         setGameListMatched(page.matched);
         let row = page.games[0];
         if (!row) {
-          if (stepGameReqIdRef.current === stepId) {
-            pendingStepIndexRef.current = null;
-          }
           return;
         }
         if (
@@ -1447,13 +1446,11 @@ export function App() {
           options?.avoidGameNum !== undefined &&
           row.gameNum === options.avoidGameNum
         ) {
+          setSelectedGameNum(row.gameNum);
           setSelectedGameIndex(targetIdx);
           const altIdx =
             options.pickAlternateIndex?.(page.matched, targetIdx) ?? null;
           if (altIdx === null || altIdx === targetIdx) {
-            if (stepGameReqIdRef.current === stepId) {
-              pendingStepIndexRef.current = null;
-            }
             return;
           }
           targetIdx = altIdx;
@@ -1468,6 +1465,7 @@ export function App() {
             count: 1,
           });
           if (
+            stepGameReqIdRef.current !== stepId ||
             gameLoadReqIdRef.current !== reqId ||
             activeBaseIdRef.current !== expectedBaseId ||
             listContextKeyRef.current !== capturedListContext
@@ -1477,14 +1475,12 @@ export function App() {
           setGameListMatched(page.matched);
           row = page.games[0];
           if (!row || row.gameNum === options.avoidGameNum) {
-            if (stepGameReqIdRef.current === stepId) {
-              pendingStepIndexRef.current = null;
-            }
             return;
           }
         }
         const detail = await api.getGame(expectedBaseId, row.gameNum);
         if (
+          stepGameReqIdRef.current !== stepId ||
           gameLoadReqIdRef.current !== reqId ||
           activeBaseIdRef.current !== expectedBaseId ||
           listContextKeyRef.current !== capturedListContext
@@ -1504,9 +1500,6 @@ export function App() {
         setCurrentNodeId(targetNodeId);
         setSelectedGameNum(row.gameNum);
         setSelectedGameIndex(targetIdx);
-        if (stepGameReqIdRef.current === stepId) {
-          pendingStepIndexRef.current = null;
-        }
         options?.onCommit?.(targetIdx, page.matched);
         setIsDirty(false);
         setSaveStatus(null);
@@ -1525,12 +1518,10 @@ export function App() {
           setEcoInfo({ eco: detail.eco, name: detail.ecoName });
         }
       } catch (err) {
-        if (stepGameReqIdRef.current === stepId) {
-          pendingStepIndexRef.current = null;
-        }
         console.error("Failed to step game:", err);
       } finally {
         if (stepGameReqIdRef.current === stepId) {
+          pendingStepIndexRef.current = null;
           setSteppingGame(false);
         }
       }
@@ -1562,41 +1553,54 @@ export function App() {
 
   const handleRandomGame = useCallback(async () => {
     if (activeBaseIdRef.current === null) return;
+    if (pendingStepIndexRef.current !== null) return;
     const total = gameListMatchedRef.current;
     const capturedListContext = listContextKeyRef.current;
     const displayedIdx = effectiveGameIndexRef.current;
-    const currentIdx =
-      pendingStepIndexRef.current &&
-      pendingStepIndexRef.current.listContextKey === capturedListContext
-        ? pendingStepIndexRef.current.index
-        : displayedIdx;
 
     const trackHistory = total <= RANDOM_HISTORY_LIMIT;
-    if (visitedRandomIndicesRef.current.listContextKey !== capturedListContext) {
+    if (
+      visitedRandomIndicesRef.current.listContextKey !== capturedListContext ||
+      visitedRandomIndicesRef.current.matched !== total
+    ) {
       visitedRandomIndicesRef.current = {
         listContextKey: capturedListContext,
+        matched: total,
         set: new Set(),
       };
     }
     const visited = visitedRandomIndicesRef.current.set;
     const targetIdx = pickRandomGameIndex(
       total,
-      currentIdx,
+      displayedIdx,
       trackHistory ? visited : undefined
     );
     if (targetIdx === null) return;
 
-    const avoidGameNum = selectedGameNumRef.current;
+    const openTree = gameTreeRef.current;
+    const avoidGameNum =
+      openTree.baseId === activeBaseIdRef.current &&
+      openTree.gameNum !== undefined
+        ? openTree.gameNum
+        : null;
     let discoveredCurrentIdx: number | null = null;
 
     await loadGameAtListIndex(targetIdx, capturedListContext, {
       avoidGameNum,
       pickAlternateIndex: (matched, matchedCurrentIndex) => {
         discoveredCurrentIdx = matchedCurrentIndex;
-        const useHistory =
-          matched <= RANDOM_HISTORY_LIMIT &&
-          visitedRandomIndicesRef.current.listContextKey ===
-            capturedListContext;
+        if (
+          visitedRandomIndicesRef.current.listContextKey !==
+            capturedListContext ||
+          visitedRandomIndicesRef.current.matched !== matched
+        ) {
+          visitedRandomIndicesRef.current = {
+            listContextKey: capturedListContext,
+            matched,
+            set: new Set(),
+          };
+        }
+        const useHistory = matched <= RANDOM_HISTORY_LIMIT;
         return pickRandomGameIndex(
           matched,
           matchedCurrentIndex,
@@ -1610,8 +1614,19 @@ export function App() {
         ) {
           return;
         }
+        const countChanged =
+          visitedRandomIndicesRef.current.matched !== matched;
+        if (countChanged) {
+          visitedRandomIndicesRef.current = {
+            listContextKey: capturedListContext,
+            matched,
+            set: new Set(),
+          };
+        }
         const currentVisited = visitedRandomIndicesRef.current.set;
-        const prevIdx = discoveredCurrentIdx ?? displayedIdx;
+        const prevIdx = countChanged
+          ? discoveredCurrentIdx
+          : (discoveredCurrentIdx ?? displayedIdx);
         if (currentVisited.has(loadedIdx)) {
           currentVisited.clear();
         } else if (prevIdx !== null) {
