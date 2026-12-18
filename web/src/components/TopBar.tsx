@@ -981,6 +981,8 @@ export function TopBar({
           <span>Switch sibling variation</span>
           <kbd>Home / End</kbd>
           <span>Start / End of line</span>
+          <kbd>PgUp / PgDn</kbd>
+          <span>Previous / Next game in active DB</span>
           <kbd>f</kbd>
           <span>Flip board</span>
           <kbd>Space</kbd>
