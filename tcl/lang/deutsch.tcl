@@ -1425,7 +1425,6 @@ translate D ChessComTooltip {Partie im Analyseforum von Chess.com öffnen}
 translate D ChessDBTooltip {Aktuelle Stellung in ChessDB.cn öffnen}
 translate D LichessOpenExTooltip {Lichess-Eröffnungs-Datenbank für die aktuelle Stellung}
 translate D LichessMonitorTooltip {Live-Updates anhalten/fortsetzen}
-translate D LucasChessNoMacOS {Lucas Chess-Engines sind für macOS nicht verfügbar}
 
 # Crosstable window menus:
 menuText D CrosstabFile "Datei" 0

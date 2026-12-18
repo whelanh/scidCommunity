@@ -66,9 +66,14 @@ foreach key {DbImportAjedrezCorr DbImportAjedrezOTB} {
 }
 checkEq "every catalogue key the module asks for is in english.tcl" [lsort -unique $missing] ""
 set menus [readText [file join $root tcl menus.tcl]]
-foreach entry {ToolsDownloadTWIC DbImportLumbra DbImportAjedrezCorr DbImportAjedrezOTB} {
+foreach entry {ToolsDownloadTWIC ToolsDownloadManager} {
     check "$entry is in the Database menu" \
         [regexp "set m .menu.db\n.*-label $entry .*\nset m .menu.edit" $menus]
+}
+# The collections are reached through the Download Manager's Databases tab.
+foreach entry {DbImportLumbra DbImportAjedrezCorr DbImportAjedrezOTB DbImportMillionBase} {
+    check "$entry has no menu entry of its own" \
+        [expr {![regexp -- "-label $entry " $menus]}]
 }
 check "Download TWIC Games has left the Tools menu" \
     [expr {[regexp -all -- {-label ToolsDownloadTWIC } $menus] == 1}]

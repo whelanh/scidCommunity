@@ -118,10 +118,7 @@ $m add cascade -label ToolsImportFile -menu $m.importfile
 $m add command -label ToolsImportExportFolder -command importFolder
 $m add separator
 $m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
-$m add command -label DbImportLumbra -command ::dbdownload::importLumbra
-$m add command -label DbImportAjedrezCorr -command {::dbdownload::importAjedrez CORR}
-$m add command -label DbImportAjedrezOTB -command {::dbdownload::importAjedrez OTB}
-$m add command -label DbImportMillionBase -command ::dbdownload::importMillionBase
+$m add command -label ToolsDownloadManager -command {::downloadmgr::open databases}
 $m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose

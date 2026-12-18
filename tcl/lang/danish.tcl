@@ -1316,7 +1316,6 @@ translate d ChessComTooltip {Åbn partiet på analysebrættet på Chess.com}
 translate d ChessDBTooltip {Åbn stillingen på ChessDB.cn}
 translate d LichessOpenExTooltip {Slå stillingen op i Lichess' åbningsdatabase}
 translate d LichessMonitorTooltip {Sæt direkte opdateringer på pause eller genoptag dem}
-translate d LucasChessNoMacOS {Lucas Chess-motorerne er ikke tilgængelige på macOS}
 
 # Crosstable window menus:
 menuText d CrosstabFile {Fil} 0

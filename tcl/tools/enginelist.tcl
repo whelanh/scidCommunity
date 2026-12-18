@@ -282,12 +282,6 @@ proc ::enginelist::choose {} {
     }
     dialogbutton $f.keys -text $::tr(EngineShortcutKeys...) \
         -command { ::enginelist::editKeys }
-    dialogbutton $f.lucaschess -text "Lucas Chess" -command { ::lucaschess::choose }
-    if {$::macOS} {
-        # Lucas Chess R provides no macOS engine binaries
-        $f.lucaschess state disabled
-        ::utils::tooltip::Set $f.lucaschess [tr LucasChessNoMacOS]
-    }
     dialogbutton $f.downloads -text [tr ToolsDownloadManager] \
         -command { ::downloadmgr::open engines }
     ttk::label $f.sep -text "   "
@@ -300,7 +294,7 @@ proc ::enginelist::choose {} {
         destroy .enginelist
     }
     packbuttons right $f.close $f.open
-    pack $f.downloads $f.lucaschess $f.add $f.edit $f.duplicate $f.delete $f.keys \
+    pack $f.downloads $f.add $f.edit $f.duplicate $f.delete $f.keys \
         -side left -padx 1
 
     ::enginelist::sort

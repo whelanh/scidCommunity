@@ -1425,7 +1425,6 @@ translate P ChessComTooltip {Otwórz partię na szachownicy analizy Chess.com}
 translate P ChessDBTooltip {Otwórz bieżącą pozycję w ChessDB.cn}
 translate P LichessOpenExTooltip {Eksplorator debiutów Lichess dla bieżącej pozycji}
 translate P LichessMonitorTooltip {Wstrzymaj lub wznów aktualizacje na żywo}
-translate P LucasChessNoMacOS {Silniki Lucas Chess nie są dostępne w systemie macOS}
 
 # Crosstable window menus:
 menuText P CrosstabFile "Plik" 0
