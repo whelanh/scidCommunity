@@ -23,10 +23,12 @@ import {
   preloadAnnotationCues,
 } from "./chess/annotationSoundPlayer";
 import {
+  RANDOM_HISTORY_LIMIT,
   classifyQuizMove,
   createQuizScore,
   firstReferenceChildId,
   isReferenceMoveNodeId,
+  pickRandomGameIndex,
   quizPositionKey,
   recordQuizOutcome,
   resolveQuizInitialNodeId,
@@ -1018,6 +1020,9 @@ export function App() {
       } else if (e.key === "PageDown") {
         e.preventDefault();
         void handleStepGameRef.current(1);
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        void handleRandomGameRef.current();
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         setOrientation((o) => (o === "white" ? "black" : "white"));
@@ -1348,6 +1353,10 @@ export function App() {
     listContextKey: string;
     index: number;
   } | null>(null);
+  const visitedRandomIndicesRef = useRef<{
+    listContextKey: string;
+    set: Set<number>;
+  }>({ listContextKey: "", set: new Set() });
 
   const stepGameReqIdRef = useRef(0);
   const cancelPendingGameStep = useCallback(() => {
@@ -1358,6 +1367,10 @@ export function App() {
 
   useEffect(() => {
     cancelPendingGameStep();
+    visitedRandomIndicesRef.current = {
+      listContextKey,
+      set: new Set(),
+    };
     setSelectedGameIndex(null);
     setGameListMatched(0);
   }, [
@@ -1365,6 +1378,7 @@ export function App() {
     effectiveGameListFilterId,
     filterVersion,
     gameListSort,
+    listContextKey,
     cancelPendingGameStep,
   ]);
 
@@ -1381,103 +1395,168 @@ export function App() {
   const effectiveGameIndexRef = useRef(effectiveGameIndex);
   effectiveGameIndexRef.current = effectiveGameIndex;
 
-  const handleStepGame = useCallback(async (delta: -1 | 1) => {
-    const expectedBaseId = activeBaseIdRef.current;
-    if (expectedBaseId === null) return;
+  const loadGameAtListIndex = useCallback(
+    async (
+      targetIdx: number,
+      capturedListContext: string,
+      onError?: () => void
+    ) => {
+      const expectedBaseId = activeBaseIdRef.current;
+      if (expectedBaseId === null) return;
+      pendingStepIndexRef.current = {
+        listContextKey: capturedListContext,
+        index: targetIdx,
+      };
+      const reqId = ++gameLoadReqIdRef.current;
+      const stepId = ++stepGameReqIdRef.current;
+      setSteppingGame(true);
+      try {
+        const page = await api.listGames(expectedBaseId, {
+          filterId: effectiveGameListFilterIdRef.current,
+          sort: gameListSortRef.current,
+          start: targetIdx,
+          count: 1,
+        });
+        if (
+          gameLoadReqIdRef.current !== reqId ||
+          activeBaseIdRef.current !== expectedBaseId ||
+          listContextKeyRef.current !== capturedListContext
+        ) {
+          return;
+        }
+        setGameListMatched(page.matched);
+        const row = page.games[0];
+        if (!row) {
+          onError?.();
+          if (stepGameReqIdRef.current === stepId) {
+            pendingStepIndexRef.current = null;
+          }
+          return;
+        }
+        const detail = await api.getGame(expectedBaseId, row.gameNum);
+        if (
+          gameLoadReqIdRef.current !== reqId ||
+          activeBaseIdRef.current !== expectedBaseId ||
+          listContextKeyRef.current !== capturedListContext
+        ) {
+          return;
+        }
+        const tree = buildGameTree(detail);
+        const targetNodeId = quizModeRef.current
+          ? resolveQuizInitialNodeId(
+              tree,
+              tree.rootId,
+              quizAutoStepFirstPlyRef.current
+            )
+          : tree.rootId;
+        setGameEpoch((n) => n + 1);
+        setGameTree(tree);
+        setCurrentNodeId(targetNodeId);
+        setSelectedGameNum(row.gameNum);
+        setSelectedGameIndex(targetIdx);
+        if (stepGameReqIdRef.current === stepId) {
+          pendingStepIndexRef.current = null;
+        }
+        setIsDirty(false);
+        setSaveStatus(null);
+        setQuizFeedback(null);
+        quizHintRevealedAtNodeRef.current = null;
+        if (quizModeRef.current) {
+          const targetFen = tree.nodes[targetNodeId]?.fen;
+          if (targetFen) {
+            const turn = legalDestsForFen(targetFen).turnColor;
+            setOrientation(turn);
+            setQuizColor(turn);
+          }
+          setNotationCollapsed(true);
+        }
+        if (detail.eco || detail.ecoName) {
+          setEcoInfo({ eco: detail.eco, name: detail.ecoName });
+        }
+      } catch (err) {
+        onError?.();
+        if (stepGameReqIdRef.current === stepId) {
+          pendingStepIndexRef.current = null;
+        }
+        console.error("Failed to step game:", err);
+      } finally {
+        if (stepGameReqIdRef.current === stepId) {
+          setSteppingGame(false);
+        }
+      }
+    },
+    []
+  );
+
+  const handleStepGame = useCallback(
+    async (delta: -1 | 1) => {
+      if (activeBaseIdRef.current === null) return;
+      const capturedListContext = listContextKeyRef.current;
+      const currentIdx =
+        pendingStepIndexRef.current &&
+        pendingStepIndexRef.current.listContextKey === capturedListContext
+          ? pendingStepIndexRef.current.index
+          : effectiveGameIndexRef.current;
+      const targetIdx = resolveStepGameIndex(
+        currentIdx,
+        gameListMatchedRef.current,
+        delta
+      );
+      if (targetIdx === null) return;
+      await loadGameAtListIndex(targetIdx, capturedListContext);
+    },
+    [loadGameAtListIndex]
+  );
+  const handleStepGameRef = useRef(handleStepGame);
+  handleStepGameRef.current = handleStepGame;
+
+  const handleRandomGame = useCallback(async () => {
+    if (activeBaseIdRef.current === null) return;
+    const total = gameListMatchedRef.current;
     const capturedListContext = listContextKeyRef.current;
     const currentIdx =
       pendingStepIndexRef.current &&
       pendingStepIndexRef.current.listContextKey === capturedListContext
         ? pendingStepIndexRef.current.index
         : effectiveGameIndexRef.current;
-    const targetIdx = resolveStepGameIndex(
+
+    const trackHistory = total <= RANDOM_HISTORY_LIMIT;
+    if (visitedRandomIndicesRef.current.listContextKey !== capturedListContext) {
+      visitedRandomIndicesRef.current = {
+        listContextKey: capturedListContext,
+        set: new Set(),
+      };
+    }
+    const visited = visitedRandomIndicesRef.current.set;
+    const targetIdx = pickRandomGameIndex(
+      total,
       currentIdx,
-      gameListMatchedRef.current,
-      delta
+      trackHistory ? visited : undefined
     );
     if (targetIdx === null) return;
-    pendingStepIndexRef.current = {
-      listContextKey: capturedListContext,
-      index: targetIdx,
-    };
-    const reqId = ++gameLoadReqIdRef.current;
-    const stepId = ++stepGameReqIdRef.current;
-    setSteppingGame(true);
-    try {
-      const page = await api.listGames(expectedBaseId, {
-        filterId: effectiveGameListFilterIdRef.current,
-        sort: gameListSortRef.current,
-        start: targetIdx,
-        count: 1,
-      });
-      if (
-        gameLoadReqIdRef.current !== reqId ||
-        activeBaseIdRef.current !== expectedBaseId ||
-        listContextKeyRef.current !== capturedListContext
-      ) {
-        return;
+
+    let addedTarget = false;
+    if (trackHistory) {
+      if (visited.has(targetIdx)) {
+        visited.clear();
+      } else if (currentIdx !== null) {
+        visited.add(currentIdx);
       }
-      setGameListMatched(page.matched);
-      const row = page.games[0];
-      if (!row) {
-        if (stepGameReqIdRef.current === stepId) {
-          pendingStepIndexRef.current = null;
-        }
-        return;
-      }
-      const detail = await api.getGame(expectedBaseId, row.gameNum);
-      if (
-        gameLoadReqIdRef.current !== reqId ||
-        activeBaseIdRef.current !== expectedBaseId ||
-        listContextKeyRef.current !== capturedListContext
-      ) {
-        return;
-      }
-      const tree = buildGameTree(detail);
-      const targetNodeId = quizModeRef.current
-        ? resolveQuizInitialNodeId(
-            tree,
-            tree.rootId,
-            quizAutoStepFirstPlyRef.current
-          )
-        : tree.rootId;
-      setGameEpoch((n) => n + 1);
-      setGameTree(tree);
-      setCurrentNodeId(targetNodeId);
-      setSelectedGameNum(row.gameNum);
-      setSelectedGameIndex(targetIdx);
-      if (stepGameReqIdRef.current === stepId) {
-        pendingStepIndexRef.current = null;
-      }
-      setIsDirty(false);
-      setSaveStatus(null);
-      setQuizFeedback(null);
-      quizHintRevealedAtNodeRef.current = null;
-      if (quizModeRef.current) {
-        const targetFen = tree.nodes[targetNodeId]?.fen;
-        if (targetFen) {
-          const turn = legalDestsForFen(targetFen).turnColor;
-          setOrientation(turn);
-          setQuizColor(turn);
-        }
-        setNotationCollapsed(true);
-      }
-      if (detail.eco || detail.ecoName) {
-        setEcoInfo({ eco: detail.eco, name: detail.ecoName });
-      }
-    } catch (err) {
-      if (stepGameReqIdRef.current === stepId) {
-        pendingStepIndexRef.current = null;
-      }
-      console.error("Failed to step game:", err);
-    } finally {
-      if (stepGameReqIdRef.current === stepId) {
-        setSteppingGame(false);
-      }
+      visited.add(targetIdx);
+      addedTarget = true;
     }
-  }, []);
-  const handleStepGameRef = useRef(handleStepGame);
-  handleStepGameRef.current = handleStepGame;
+
+    await loadGameAtListIndex(targetIdx, capturedListContext, () => {
+      if (
+        addedTarget &&
+        visitedRandomIndicesRef.current.listContextKey === capturedListContext
+      ) {
+        visitedRandomIndicesRef.current.set.delete(targetIdx);
+      }
+    });
+  }, [loadGameAtListIndex]);
+  const handleRandomGameRef = useRef(handleRandomGame);
+  handleRandomGameRef.current = handleRandomGame;
 
   const rawTopPv = engineLines[1];
   const topPv =
@@ -1665,9 +1744,13 @@ export function App() {
                         gameListMatched,
                         1
                       ) !== null,
+                    canRandom:
+                      gameListMatched > 1 ||
+                      (gameListMatched === 1 && effectiveGameIndex === null),
                     loading: steppingGame,
                     onPrev: () => void handleStepGame(-1),
                     onNext: () => void handleStepGame(1),
+                    onRandom: () => void handleRandomGame(),
                   }
                 : undefined
             }

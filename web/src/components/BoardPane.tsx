@@ -53,9 +53,11 @@ interface BoardPaneProps {
     total: number;
     canPrev: boolean;
     canNext: boolean;
+    canRandom: boolean;
     loading: boolean;
     onPrev: () => void;
     onNext: () => void;
+    onRandom: () => void;
   };
   showCompactMoveStrip?: boolean;
   lastMoveLabel?: string;
@@ -717,6 +719,34 @@ export function BoardPane({
                   title="Next game in active database (PageDown)"
                 >
                   »
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-icon"
+                  onClick={gameNav.onRandom}
+                  disabled={!gameNav.canRandom || gameNav.loading}
+                  aria-label="Random game"
+                  title="Random game in active database (r)"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    style={{ display: "block" }}
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
+                    <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
+                    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+                    <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
+                    <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
+                  </svg>
                 </button>
               </div>
             )}

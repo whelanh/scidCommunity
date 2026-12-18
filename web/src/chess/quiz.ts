@@ -209,6 +209,55 @@ export function resolveStepGameIndex(
   return next;
 }
 
+export const RANDOM_HISTORY_LIMIT = 10_000;
+
+/**
+ * Pick a random 0-based game index in `[0, total - 1]` for the active database
+ * list, avoiding `currentIndex` whenever another game exists.
+ *
+ * For small/medium lists (`total <= RANDOM_HISTORY_LIMIT`), prefers indices not
+ * yet present in `visitedIndices` so drill decks shuffle without repeats until
+ * every game has been seen, then starts a fresh cycle (still excluding
+ * `currentIndex`). For very large databases (>10k games), uses O(1) uniform
+ * sampling over all indices other than `currentIndex`.
+ */
+export function pickRandomGameIndex(
+  total: number,
+  currentIndex: number | null,
+  visitedIndices?: ReadonlySet<number>,
+  rng: () => number = Math.random
+): number | null {
+  if (total <= 0) return null;
+  if (total === 1) {
+    return currentIndex === 0 ? null : 0;
+  }
+
+  const raw = rng();
+  const unit = Number.isFinite(raw)
+    ? Math.min(0.9999999999999999, Math.max(0, raw))
+    : 0;
+
+  if (total <= RANDOM_HISTORY_LIMIT && visitedIndices && visitedIndices.size > 0) {
+    const unvisited: number[] = [];
+    for (let i = 0; i < total; i++) {
+      if (i !== currentIndex && !visitedIndices.has(i)) {
+        unvisited.push(i);
+      }
+    }
+    if (unvisited.length > 0) {
+      return unvisited[Math.floor(unit * unvisited.length)];
+    }
+  }
+
+  const hasValidCurrent =
+    currentIndex !== null && currentIndex >= 0 && currentIndex < total;
+  if (!hasValidCurrent) {
+    return Math.floor(unit * total);
+  }
+  const pick = Math.floor(unit * (total - 1));
+  return pick >= currentIndex ? pick + 1 : pick;
+}
+
 /**
  * Choose the Chessnut Evo RGB confirmation LED tone for a Quiz guess, or
  * `null` when no confirmation flash is needed (e.g. a hinted move whose guide

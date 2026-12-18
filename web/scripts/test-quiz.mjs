@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  RANDOM_HISTORY_LIMIT,
   classifyQuizMove,
   createQuizScore,
   firstReferenceChildId,
   isReferenceMoveNodeId,
+  pickRandomGameIndex,
   quizFeedbackLedToneFor,
   quizPositionKey,
   recordQuizOutcome,
@@ -274,4 +276,31 @@ test("resolveStepGameIndex handles empty lists, initial selection, and list boun
   assert.equal(resolveStepGameIndex(0, 221, 1), 1);
   assert.equal(resolveStepGameIndex(220, 221, 1), null);
   assert.equal(resolveStepGameIndex(220, 221, -1), 219);
+});
+
+test("pickRandomGameIndex avoids current game, shuffles without repeats, and scales to large DBs", () => {
+  assert.equal(pickRandomGameIndex(0, null, undefined, () => 0.5), null);
+  assert.equal(pickRandomGameIndex(1, null, undefined, () => 0.5), 0);
+  assert.equal(pickRandomGameIndex(1, 0, undefined, () => 0.5), null);
+
+  // Excludes currentIndex cleanly even at RNG boundaries (0, 1, NaN)
+  assert.equal(pickRandomGameIndex(5, 0, undefined, () => 0), 1);
+  assert.equal(pickRandomGameIndex(5, 4, undefined, () => 1), 3);
+  assert.equal(pickRandomGameIndex(5, 2, undefined, () => Number.NaN), 0);
+
+  // Small/medium list prefers unvisited indices until exhausted, then wraps cleanly
+  const visited = new Set([0, 2]);
+  assert.equal(pickRandomGameIndex(4, 1, visited, () => 0), 3);
+  visited.add(1);
+  visited.add(3);
+  // All visited -> falls back to any index other than currentIndex (1)
+  const wrapped = pickRandomGameIndex(4, 1, visited, () => 0.5);
+  assert.notEqual(wrapped, 1);
+  assert.ok(wrapped !== null && wrapped >= 0 && wrapped < 4);
+
+  // Large DB (> RANDOM_HISTORY_LIMIT) uses O(1) math and never repeats currentIndex
+  const bigTotal = RANDOM_HISTORY_LIMIT + 500_000;
+  const bigPick = pickRandomGameIndex(bigTotal, 12345, visited, () => 0.999999);
+  assert.ok(bigPick !== null && bigPick >= 0 && bigPick < bigTotal);
+  assert.notEqual(bigPick, 12345);
 });
