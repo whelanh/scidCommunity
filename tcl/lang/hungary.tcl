@@ -260,6 +260,8 @@ menuText H ToolsImportExportFolder "Adatbázismappák importálása/exportálás
 menuText H DbImportLumbra "Importálja a Lumbra Gigabase-t" 7 {Importálja a Lumbra Gigabase-jét egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
 menuText H DbImportAjedrezCorr "Import Ajedrez levelezés" 8 {Töltse le az Ajedrez Data levelezési játékokat egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
 menuText H DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Töltse le az Ajedrez Data over-the-board játékokat egy új vagy egy nyílt adatbázisba, kihagyva a már meglévő játékokat}
+menuText H DbImportMillionBase "Importálja a MillionBase-t" 7 {Töltse le a MillionBase 3.45-öt egy új vagy egy nyitott adatbázisba, és hagyja ki a már meglévő játékokat}
+menuText H ToolsDownloadManager "Letöltéskezelő..." 0 {Motorok, felhőmotorok, adatbázisok és tanulmányok letöltése}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -930,6 +932,16 @@ translate H DbDlLumbraThenChoose {Amikor a letöltés befejeződött, kiválaszt
 translate H DbDlLumbraWaiting {Kattintson az OK gombra, amikor a letöltés befejeződött, majd válassza ki a letöltött fájlt.}
 translate H DbDlLumbraFiles {Lumbra Gigabase fájljai}
 translate H DbDlChooseFile {Válassza ki a letöltött Lumbra Gigabase fájlját}
+translate H DbImportTwicLatest {TWIC importálása (legújabb)}
+translate H DbImportTwicCurrentYear {TWIC importálása (jelenlegi év)}
+translate H DbImportTwicAll {TWIC importálása (minden probléma)}
+translate H DbDlTwicChecking {A legújabb TWIC-probléma ellenőrzése...}
+translate H DbDlTwicProgress {TWIC # letöltése%d (%d -ból %d)...}
+translate H DbDlTwicUnpacking {TWIC # kicsomagolása és egyesítése%d (%d -ból %d)...}
+translate H DbDlTwicMissing {%d -ból %d A TWIC-problémákat nem sikerült letölteni:
+%s
+
+Importálja a letöltött problémákat?}
 
 # Import games (skip duplicates):
 translate H ImportInto {Importálás ide:}
@@ -2698,6 +2710,90 @@ translate H StackPosition {Pozíció}
 translate H StackCQL {CQL}
 translate H StackTags {Címkék}
 translate H MergedRemoveFromFilter {Vegye ki a szűrőből}
+
+# Download Manager
+translate H DmTabEngines {Motorok}
+translate H DmTabDatabases {Adatbázisok}
+translate H DmTabStudies {Tanulmányok}
+translate H DmTabLocal {Helyi}
+translate H DmTabCloud {Felhő}
+translate H DmTabOtherLucas {Egyéb (Lucas Chess)}
+translate H DmTabEndgames {Végjátékok}
+translate H DmTabOpenings {Nyitások}
+translate H DmTabMiddlegames {Középjátékok}
+translate H DmTabGameCollections {Játékgyűjtemények}
+translate H DmTabTournaments {Versenyjátékok}
+translate H DmDetails {Részletek}
+translate H DmOpenWebsite {Webhely megnyitása}
+translate H DmFilter {Szűrő}
+translate H DmShowAvailOnly {Csak a műsor elérhető}
+translate H DmLoadLocalEngine {Helyi motor betöltése...}
+translate H DmOpenLocalDb {Helyi fájl megnyitása...}
+translate H DmOpenLocalPgn {Helyi PGN megnyitása...}
+translate H DmCloudHint {Adjon hozzá egy felhőkiértékelő szolgáltatást a motorlistához, hogy elemezze a pozíciókat közvetlenül a motorablakon belül (F2 / F3).}
+translate H DmCloudEngine {Cloud Engine}
+translate H DmColName {Név}
+translate H DmColVersion {Változat}
+translate H DmColReleaseDate {Megjelenés dátuma}
+translate H DmColOwner {Tulajdonos}
+translate H DmColSize {Méret}
+translate H DmColSource {Forrás}
+translate H DmColStatus {Állapot}
+translate H DmColLucasElo {Lucas ELO beállítások}
+translate H DmColProvider {Szolgáltató URL-je}
+translate H DmColType {Írja be}
+translate H DmColGames {Játékok}
+translate H DmColPlayers {Játékosok}
+translate H DmColMethod {Módszer}
+translate H DmColTitle {Cím}
+translate H DmColAuthor {Szerző}
+translate H DmStatusInstalled {Telepítve}
+translate H DmStatusAdded {Hozzáadva}
+translate H DmStatusAvailable {Elérhető}
+translate H DmStatusUnavailable {Nem elérhető}
+translate H DmInstall {Telepítés}
+translate H DmReinstall {Telepítse újra}
+translate H DmRemove {Távolítsa el}
+translate H DmAdd {Hozzáadás}
+translate H DmReady {Kész.}
+translate H DmCancelling {Leállítás...}
+translate H DmSelectItemHint {A részletek megtekintéséhez és telepítéséhez válasszon egy elemet fent.}
+translate H DmBrowseLichess {Tallózás Lichess...}
+translate H DmBrowseListudy {Tallózás a listában...}
+translate H DmDirectImport {Importálás URL/ID vagy Lichess felhasználónév alapján}
+translate H DmStudyUrlLabel {Tanulmány URL/azonosítója:}
+translate H DmImportUrl {Importálás}
+translate H DmLichessUserLabel {Lichess Felhasználó:}
+translate H DmFetchUser {Fetch}
+translate H DmCloudAdded {Felhőmotor hozzáadva: „%s”.}
+translate H DmCloudAddedMsg {A „%s” felhőmotor hozzáadva a motorlistához.
+
+Megnyithatja az Eszközök > Motorok konfigurálása menüpontból, vagy közvetlenül a "Motorablak megnyitása" gombbal.}
+translate H DmEngineInstalledMsg {A(z) "%s" motor telepítve van, és felkerült a motorlistára.
+
+Helyszín: %s}
+translate H DmLocalEngineLoadedMsg {Betöltötte a "%s" helyi UCI-motort, és hozzáadta a motorlistához.
+
+Helyszín: %s}
+translate H DmRemoveConfirm {Eltávolítja a „%s” elemet a motorlistájáról?}
+translate H DmRemoveConfirmFiles {Eltávolítja a „%s” elemet a motorlistájáról?
+
+Kattintson az Igen gombra a letöltött motormappa lemezről való törléséhez:
+%s
+
+Kattintson a Nem gombra, ha csak a motorlista előre beállított értéket szeretné eltávolítani, vagy a Mégse gombra a megtartásához.}
+translate H DmRemoved {"%s eltávolítva".}
+translate H DmRemovedFolderLeft {A "%s" eltávolítva a motorlistáról, de a mappáját nem sikerült törölni (még mindig működik a motor?). Ön is törölheti:
+%s}
+translate H DmInstallFailed {A "%s" telepítése sikertelen:
+
+%s}
+translate H DmStudyUrlEmpty {Adjon meg egy Lichess tanulmány URL-jét/azonosítóját (pl. https://lichess.org/study/ZkCxh0nB) vagy egy Listudy vizsgálat URL-jét.}
+translate H DmStudyUrlInvalid {Ismeretlen tanulmányi link vagy azonosító. Illesszen be egy Lichess vizsgálat URL-jét/azonosítóját vagy egy Listudy-tanulmány URL-jét (https://listudy.org/en/studies/...).}
+translate H DmLichessUserEmpty {Adjon meg egy Lichess felhasználónevet nyilvános tanulmányaik listázásához.}
+translate H DmLichessUserNone {Nem található nyilvános tanulmány a Lichess "%s felhasználóról".}
+translate H DmLichessUserFound {Betöltötte %d nyilvános tanulmányait %s.}
+translate H DmCancelCloseConfirm {Jelenleg egy letöltés van folyamatban. Leállítja és bezárja a Letöltéskezelőt?}
 }
 # end of english.tcl
 

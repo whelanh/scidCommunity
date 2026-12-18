@@ -295,6 +295,8 @@ menuText L ToolsImportExportFolder "Importați/Exportați un folder de baze de d
 menuText L DbImportLumbra "Importați Lumbra Gigabase" 7 {Importă Gigabase Lumbra într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
 menuText L DbImportAjedrezCorr "Import Ajedrez Corespondență" 8 {Descărcați jocurile de corespondență Ajedrez Data într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
 menuText L DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Descărcați jocurile Ajedrez Data over-the-board într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L DbImportMillionBase "Import MillionBase" 7 {Descărcați MillionBase 3.45 într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L ToolsDownloadManager "Manager de descărcare..." 0 {Descărcați motoare, motoare cloud, baze de date și studii}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -963,6 +965,16 @@ translate L DbDlLumbraThenChoose {Când descărcarea s-a terminat, veți alege f
 translate L DbDlLumbraWaiting {Faceți clic pe OK când descărcarea s-a terminat, apoi alegeți fișierul descărcat.}
 translate L DbDlLumbraFiles {Fișierele Gigabase ale Lumbra}
 translate L DbDlChooseFile {Alegeți fișierul Gigabase Lumbra descărcat}
+translate L DbImportTwicLatest {Importați TWIC (cel mai recent)}
+translate L DbImportTwicCurrentYear {Import TWIC (Anul curent)}
+translate L DbImportTwicAll {Importați TWIC (toate problemele)}
+translate L DbDlTwicChecking {Se verifică cea mai recentă problemă TWIC...}
+translate L DbDlTwicProgress {Se descarcă TWIC #%d (%d din %d)...}
+translate L DbDlTwicUnpacking {Se despachetează și se îmbină TWIC #%d (%d din %d)...}
+translate L DbDlTwicMissing {%d de %d Problemele TWIC nu au putut fi descărcate:
+%s
+
+Importați problemele care au fost descărcate?}
 
 # Import games (skip duplicates):
 translate L ImportInto {Import în:}
@@ -2716,6 +2728,90 @@ translate L StackPosition {Poziţie}
 translate L StackCQL {CQL}
 translate L StackTags {Etichete}
 translate L MergedRemoveFromFilter {Scoateți din filtru}
+
+# Download Manager
+translate L DmTabEngines {Motoare}
+translate L DmTabDatabases {Baze de date}
+translate L DmTabStudies {Studii}
+translate L DmTabLocal {Local}
+translate L DmTabCloud {Nor}
+translate L DmTabOtherLucas {Altele (Lucas Chess)}
+translate L DmTabEndgames {Endgames}
+translate L DmTabOpenings {Deschideri}
+translate L DmTabMiddlegames {Jocuri de mijloc}
+translate L DmTabGameCollections {Colecții de jocuri}
+translate L DmTabTournaments {Jocuri de turneu}
+translate L DmDetails {Detalii}
+translate L DmOpenWebsite {Deschide site-ul web}
+translate L DmFilter {Filtra}
+translate L DmShowAvailOnly {Emisiune disponibilă numai}
+translate L DmLoadLocalEngine {Încărcați motorul local...}
+translate L DmOpenLocalDb {Deschideți fișierul local...}
+translate L DmOpenLocalPgn {Deschide PGN local...}
+translate L DmCloudHint {Adăugați un serviciu de evaluare în cloud la Lista dvs. de motoare pentru a analiza pozițiile direct în fereastra motorului (F2 / F3).}
+translate L DmCloudEngine {Cloud Engine}
+translate L DmColName {Nume}
+translate L DmColVersion {Versiune}
+translate L DmColReleaseDate {Data de lansare}
+translate L DmColOwner {Proprietar}
+translate L DmColSize {Dimensiune}
+translate L DmColSource {Sursă}
+translate L DmColStatus {Stare}
+translate L DmColLucasElo {Setări Lucas ELO}
+translate L DmColProvider {Adresa URL a furnizorului}
+translate L DmColType {Tip}
+translate L DmColGames {Jocuri}
+translate L DmColPlayers {Jucători}
+translate L DmColMethod {Metodă}
+translate L DmColTitle {Titlu}
+translate L DmColAuthor {Autor}
+translate L DmStatusInstalled {Instalat}
+translate L DmStatusAdded {Adăugat}
+translate L DmStatusAvailable {Disponibil}
+translate L DmStatusUnavailable {Indisponibil}
+translate L DmInstall {Instala}
+translate L DmReinstall {Reinstala}
+translate L DmRemove {Elimina}
+translate L DmAdd {Adăuga}
+translate L DmReady {Gata.}
+translate L DmCancelling {Oprire...}
+translate L DmSelectItemHint {Selectați un articol de mai sus pentru a vedea detaliile și pentru a instala.}
+translate L DmBrowseLichess {Răsfoiți Lichess...}
+translate L DmBrowseListudy {Răsfoiți Listudy...}
+translate L DmDirectImport {Importați după URL/ID sau Lichess Nume de utilizator}
+translate L DmStudyUrlLabel {Adresa URL/ID studiului:}
+translate L DmImportUrl {Import}
+translate L DmLichessUserLabel {Utilizator Lichess:}
+translate L DmFetchUser {Preluare}
+translate L DmCloudAdded {S-a adăugat motorul cloud „%s”.}
+translate L DmCloudAddedMsg {Motorul cloud „%s” a fost adăugat la Lista dvs. de motoare.
+
+Îl puteți deschide din Instrumente > Configurați motoare sau direct prin butonul „Deschideți fereastra motorului”.}
+translate L DmEngineInstalledMsg {motor"%s" a fost instalat și adăugat la Lista dvs. de motoare.
+
+Locație: %s}
+translate L DmLocalEngineLoadedMsg {Motorul UCI local încărcat "%s" și l-a adăugat la Lista dvs. de motoare.
+
+Locație: %s}
+translate L DmRemoveConfirm {Eliminați „%s” din lista de motoare?}
+translate L DmRemoveConfirmFiles {Eliminați "%s" din lista ta de motoare?
+
+Faceți clic pe Da pentru a șterge și folderul motor descărcat de pe disc:
+%s
+
+Faceți clic pe Nu pentru a elimina numai presetarea Lista de motor sau pe Anulare pentru a o păstra.}
+translate L DmRemoved {S-a eliminat „%s”.}
+translate L DmRemovedFolderLeft {Eliminat "%s" din Lista dvs. de motoare, dar folderul acestuia nu a putut fi șters (motorul mai funcționează?). Puteți să îl ștergeți singur:
+%s}
+translate L DmInstallFailed {Nu s-a putut instala "%s":
+
+%s}
+translate L DmStudyUrlEmpty {Introduceți o adresă URL/ID de studiu Lichess (de exemplu, https://lichess.org/study/ZkCxh0nB) sau o adresă URL de studiu Listă.}
+translate L DmStudyUrlInvalid {Link de studiu sau ID nerecunoscut. Lipiți o adresă URL/ID de studiu Lichess sau o adresă URL de studiu Listă (https://listudy.org/en/studies/...).}
+translate L DmLichessUserEmpty {Introduceți un nume de utilizator Lichess pentru a lista studiile lor publice.}
+translate L DmLichessUserNone {Nu au fost găsite studii publice pentru utilizatorul Lichess „%s”.}
+translate L DmLichessUserFound {%d studii publice au fost încărcate de %s.}
+translate L DmCancelCloseConfirm {O descărcare este în curs de desfășurare. Opriți-l și închideți Managerul de descărcări?}
 }
 # end of english.tcl
 

@@ -258,6 +258,8 @@ menuText T ToolsImportExportFolder "Bir Veritabanları Klasörünü İçe/Dışa
 menuText T DbImportLumbra "Lumbra Gigabase'i içe aktar" 7 {Lumbra'nın Gigabase'ini yeni veya açık bir veritabanına aktarın ve halihazırda sahip olduğu oyunları atlayın}
 menuText T DbImportAjedrezCorr "Ajedrez Yazışmalarını İçe Aktar" 8 {Ajedrez Data yazışma oyunlarını, halihazırda sahip olduğu oyunları atlayarak yeni veya açık bir veritabanına indirin}
 menuText T DbImportAjedrezOTB "Ajedrez OTB'yi içe aktar" 16 {Ajedrez Data'nın yerleşik oyunlarını yeni veya açık bir veritabanına indirin ve halihazırda sahip olduğu oyunları atlayın}
+menuText T DbImportMillionBase "MillionBase'i içe aktar" 7 {Halihazırda sahip olduğu oyunları atlayarak MillionBase 3.45'i yeni veya açık bir veritabanına indirin}
+menuText T ToolsDownloadManager "İndirme Yöneticisi..." 0 {Motorları, bulut motorlarını, veritabanlarını ve çalışmaları indirin}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -926,6 +928,16 @@ translate T DbDlLumbraThenChoose {İndirme işlemi bittiğinde indirilen dosyay�
 translate T DbDlLumbraWaiting {İndirme işlemi tamamlandığında Tamam'a tıklayın ve indirilen dosyayı seçin.}
 translate T DbDlLumbraFiles {Lumbra'nın Gigabase dosyaları}
 translate T DbDlChooseFile {İndirilen Lumbra'nın Gigabase dosyasını seçin}
+translate T DbImportTwicLatest {TWIC'i İçe Aktar (En Son)}
+translate T DbImportTwicCurrentYear {TWIC'i içe aktar (Geçerli Yıl)}
+translate T DbImportTwicAll {TWIC'i İçe Aktar (Tüm Sayılar)}
+translate T DbDlTwicChecking {En son TWIC sorunu kontrol ediliyor...}
+translate T DbDlTwicProgress {TWIC #%d (%d / %d) indiriliyor...}
+translate T DbDlTwicUnpacking {TWIC #%d (%d / %d) paketini açma ve birleştirme...}
+translate T DbDlTwicMissing {%d / %d TWIC sorunları indirilemedi:
+%s
+
+İndirilen sayılar içe aktarılsın mı?}
 
 # Import games (skip duplicates):
 translate T ImportInto {Şuraya aktar:}
@@ -2679,6 +2691,90 @@ translate T StackPosition {Konum}
 translate T StackCQL {CQL}
 translate T StackTags {Etiketler}
 translate T MergedRemoveFromFilter {Filtreden kaldır}
+
+# Download Manager
+translate T DmTabEngines {Motorlar}
+translate T DmTabDatabases {Veritabanları}
+translate T DmTabStudies {Çalışmalar}
+translate T DmTabLocal {Yerel}
+translate T DmTabCloud {Bulut}
+translate T DmTabOtherLucas {Diğer (Lucas Satranç)}
+translate T DmTabEndgames {Oyunsonları}
+translate T DmTabOpenings {Açılışlar}
+translate T DmTabMiddlegames {Orta oyunlar}
+translate T DmTabGameCollections {Oyun Koleksiyonları}
+translate T DmTabTournaments {Turnuva Oyunları}
+translate T DmDetails {Detaylar}
+translate T DmOpenWebsite {Web Sitesini Aç}
+translate T DmFilter {Filtre}
+translate T DmShowAvailOnly {Yalnızca mevcut olanı göster}
+translate T DmLoadLocalEngine {Yerel Motoru Yükle...}
+translate T DmOpenLocalDb {Yerel Dosyayı Aç...}
+translate T DmOpenLocalPgn {Yerel PGN'yi aç...}
+translate T DmCloudHint {Konumları doğrudan Motor Penceresi (F2 / F3) içinde analiz etmek için Motor Listenize bir bulut değerlendirme hizmeti ekleyin.}
+translate T DmCloudEngine {Bulut Motoru}
+translate T DmColName {İsim}
+translate T DmColVersion {Sürüm}
+translate T DmColReleaseDate {Yayın tarihi}
+translate T DmColOwner {Mal sahibi}
+translate T DmColSize {Boyut}
+translate T DmColSource {Kaynak}
+translate T DmColStatus {Durum}
+translate T DmColLucasElo {Lucas ELO ayarları}
+translate T DmColProvider {Sağlayıcı URL'si}
+translate T DmColType {Tip}
+translate T DmColGames {Oyunlar}
+translate T DmColPlayers {Oyuncular}
+translate T DmColMethod {Yöntem}
+translate T DmColTitle {Başlık}
+translate T DmColAuthor {Yazar}
+translate T DmStatusInstalled {Yüklendi}
+translate T DmStatusAdded {Eklendi}
+translate T DmStatusAvailable {Mevcut}
+translate T DmStatusUnavailable {Kullanılamıyor}
+translate T DmInstall {Düzenlemek}
+translate T DmReinstall {Yeniden yükle}
+translate T DmRemove {Kaldırmak}
+translate T DmAdd {Eklemek}
+translate T DmReady {Hazır.}
+translate T DmCancelling {Durduruluyor...}
+translate T DmSelectItemHint {Ayrıntıları görüntülemek ve yüklemek için yukarıdan bir öğe seçin.}
+translate T DmBrowseLichess {Lichess'a göz atın...}
+translate T DmBrowseListudy {Listeye Göz Atın...}
+translate T DmDirectImport {URL'ye / Kimliğe veya Lichess Kullanıcı Adına göre içe aktar}
+translate T DmStudyUrlLabel {Çalışma URL'si / Kimliği:}
+translate T DmImportUrl {İçe aktarmak}
+translate T DmLichessUserLabel {Lichess Kullanıcı:}
+translate T DmFetchUser {Gidip getirmek}
+translate T DmCloudAdded {"%s" bulut motoru eklendi.}
+translate T DmCloudAddedMsg {Bulut motoru "%s" Motor Listenize eklendi.
+
+Araçlar > Motorları Yapılandır'dan veya doğrudan "Motor Penceresini Aç" düğmesinden açabilirsiniz.}
+translate T DmEngineInstalledMsg {"%s" motoru kuruldu ve Motor Listenize eklendi.
+
+Konum: %s}
+translate T DmLocalEngineLoadedMsg {Yerel UCI motoru "%s" yüklendi ve Motor Listenize eklendi.
+
+Konum: %s}
+translate T DmRemoveConfirm {"%s" Motor Listenizden kaldırılsın mı?}
+translate T DmRemoveConfirmFiles {"%s" Motor Listenizden kaldırılsın mı?
+
+Diskteki indirilen motor klasörünü de silmek için Evet'i tıklayın:
+%s
+
+Yalnızca Motor Listesi ön ayarını kaldırmak için Hayır'a veya bunu korumak için İptal'e tıklayın.}
+translate T DmRemoved {"%s" kaldırıldı.}
+translate T DmRemovedFolderLeft {"%s", Motor Listenizden kaldırıldı, ancak klasörü silinemedi (motor hala çalışıyor mu?). Kendiniz silebilirsiniz:
+%s}
+translate T DmInstallFailed {"%s" yüklenemedi:
+
+%s}
+translate T DmStudyUrlEmpty {Bir Lichess çalışma URL'si/kimliği (ör. https://lichess.org/study/ZkCxh0nB) veya bir Listudy çalışma URL'si girin.}
+translate T DmStudyUrlInvalid {Tanınmayan çalışma bağlantısı veya kimliği. Bir Lichess çalışma URL'si/kimliği veya bir Listudy çalışma URL'si (https://listudy.org/en/studies/...) yapıştırın.}
+translate T DmLichessUserEmpty {Herkese açık çalışmalarını listelemek için bir Lichess kullanıcı adı girin.}
+translate T DmLichessUserNone {Lichess kullanıcısı "%s" için kamuya açık hiçbir çalışma bulunamadı.}
+translate T DmLichessUserFound {Yüklendi %d tarafından yapılan kamu çalışmaları %s.}
+translate T DmCancelCloseConfirm {Şu anda bir indirme işlemi yapılıyor. Durdurulup İndirme Yöneticisi kapatılsın mı?}
 }
 # end of english.tcl
 

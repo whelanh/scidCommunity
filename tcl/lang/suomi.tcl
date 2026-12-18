@@ -293,6 +293,8 @@ menuText U ToolsImportExportFolder "Tuo/vie tietokantakansio..." 0 \
 menuText U DbImportLumbra "Tuo Lumbra Gigabase" 7 {Tuo Lumbran Gigabase uuteen tai avoimeen tietokantaan ohittaen sillä jo olemassa olevat pelit}
 menuText U DbImportAjedrezCorr "Tuo Ajedrezin kirjeenvaihto" 8 {Lataa Ajedrez Data -kirjeenvaihtopelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
 menuText U DbImportAjedrezOTB "Tuo Ajedrez OTB" 16 {Lataa Ajedrez Data over-the-board -pelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
+menuText U DbImportMillionBase "Tuo MillionBase" 7 {Lataa MillionBase 3.45 uuteen tai avoimeen tietokantaan ohittaen sillä jo olemassa olevat pelit}
+menuText U ToolsDownloadManager "Download Manager..." 0 {Lataa moottoreita, pilvimoottoreita, tietokantoja ja tutkimuksia}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -961,6 +963,16 @@ translate U DbDlLumbraThenChoose {Kun lataus on valmis, valitset ladatun tiedost
 translate U DbDlLumbraWaiting {Napsauta OK, kun lataus on valmis, ja valitse sitten ladattu tiedosto.}
 translate U DbDlLumbraFiles {Lumbran Gigabase-tiedostot}
 translate U DbDlChooseFile {Valitse ladattu Lumbran Gigabase-tiedosto}
+translate U DbImportTwicLatest {Tuo TWIC (uusin)}
+translate U DbImportTwicCurrentYear {Tuo TWIC (nykyinen vuosi)}
+translate U DbImportTwicAll {Tuo TWIC (kaikki ongelmat)}
+translate U DbDlTwicChecking {Tarkistetaan viimeisintä TWIC-ongelmaa...}
+translate U DbDlTwicProgress {Ladataan TWIC #%d (%d / %d)...}
+translate U DbDlTwicUnpacking {Puretaan ja yhdistetään TWIC #%d (%d / %d)...}
+translate U DbDlTwicMissing {%d / %d TWIC-ongelmia ei voitu ladata:
+%s
+
+Tuodaanko ladatut ongelmat?}
 
 # Import games (skip duplicates):
 translate U ImportInto {Tuo kohteeseen:}
@@ -2728,6 +2740,90 @@ translate U StackPosition {asema}
 translate U StackCQL {CQL}
 translate U StackTags {Tunnisteet}
 translate U MergedRemoveFromFilter {Poista suodattimesta}
+
+# Download Manager
+translate U DmTabEngines {Moottorit}
+translate U DmTabDatabases {Tietokannat}
+translate U DmTabStudies {Opinnot}
+translate U DmTabLocal {Paikallinen}
+translate U DmTabCloud {Pilvi}
+translate U DmTabOtherLucas {Muut (Lucas Chess)}
+translate U DmTabEndgames {Loppupelit}
+translate U DmTabOpenings {Aukiot}
+translate U DmTabMiddlegames {Keskipelit}
+translate U DmTabGameCollections {Pelikokoelmat}
+translate U DmTabTournaments {Turnauspelit}
+translate U DmDetails {Yksityiskohdat}
+translate U DmOpenWebsite {Avaa Verkkosivusto}
+translate U DmFilter {Suodattaa}
+translate U DmShowAvailOnly {Näytä saatavilla vain}
+translate U DmLoadLocalEngine {Lataa paikallinen moottori...}
+translate U DmOpenLocalDb {Avaa paikallinen tiedosto...}
+translate U DmOpenLocalPgn {Avaa paikallinen PGN...}
+translate U DmCloudHint {Lisää pilviarviointipalvelu moottoriluetteloosi analysoidaksesi paikkoja suoraan moottoriikkunan sisällä (F2 / F3).}
+translate U DmCloudEngine {Pilvikone}
+translate U DmColName {Nimi}
+translate U DmColVersion {Versio}
+translate U DmColReleaseDate {Julkaisupäivä}
+translate U DmColOwner {Omistaja}
+translate U DmColSize {Koko}
+translate U DmColSource {Lähde}
+translate U DmColStatus {Status}
+translate U DmColLucasElo {Lucas ELO -asetukset}
+translate U DmColProvider {Palveluntarjoajan URL-osoite}
+translate U DmColType {Tyyppi}
+translate U DmColGames {Pelit}
+translate U DmColPlayers {Pelaajat}
+translate U DmColMethod {Menetelmä}
+translate U DmColTitle {Otsikko}
+translate U DmColAuthor {Tekijä}
+translate U DmStatusInstalled {Asennettu}
+translate U DmStatusAdded {Lisätty}
+translate U DmStatusAvailable {Saatavilla}
+translate U DmStatusUnavailable {Ei saatavilla}
+translate U DmInstall {Asentaa}
+translate U DmReinstall {Asenna uudelleen}
+translate U DmRemove {Poistaa}
+translate U DmAdd {Lisätä}
+translate U DmReady {Valmis.}
+translate U DmCancelling {Lopetetaan...}
+translate U DmSelectItemHint {Valitse kohde yllä nähdäksesi tiedot ja asentaaksesi.}
+translate U DmBrowseLichess {Selaa Lichess...}
+translate U DmBrowseListudy {Selaa listaa...}
+translate U DmDirectImport {Tuo URL-osoitteen/tunnuksen tai Lichess käyttäjänimen mukaan}
+translate U DmStudyUrlLabel {Tutkimuksen URL/ID:}
+translate U DmImportUrl {Tuoda}
+translate U DmLichessUserLabel {Lichess Käyttäjä:}
+translate U DmFetchUser {Hae}
+translate U DmCloudAdded {Lisätty pilvimoottori "%s".}
+translate U DmCloudAddedMsg {Pilvimoottori "%s" on lisätty moottoriluetteloosi.
+
+Voit avata sen kohdasta Työkalut > Konfiguroi moottorit tai suoraan "Avaa moottorin ikkuna" -painikkeen kautta.}
+translate U DmEngineInstalledMsg {Moottori "%s" on asennettu ja lisätty moottoriluetteloosi.
+
+Sijainti: %s}
+translate U DmLocalEngineLoadedMsg {Ladattiin paikallinen UCI-moottori "%s" ja lisättiin se moottoriluetteloosi.
+
+Sijainti: %s}
+translate U DmRemoveConfirm {Poistetaanko %s moottoriluettelostasi?}
+translate U DmRemoveConfirmFiles {Poistetaanko %s moottoriluettelostasi?
+
+Napsauta Kyllä poistaaksesi myös ladatun moottorikansion levyltä:
+%s
+
+Napsauta Ei, jos haluat poistaa vain moottoriluettelon esiasetuksen, tai Peruuta, jos haluat säilyttää sen.}
+translate U DmRemoved {Poistettu "%s".}
+translate U DmRemovedFolderLeft {Poistettiin "%s" moottoriluettelostasi, mutta sen kansiota ei voitu poistaa (onko moottori edelleen käynnissä?). Voit poistaa sen itse:
+%s}
+translate U DmInstallFailed {"%s":n asennus epäonnistui:
+
+%s}
+translate U DmStudyUrlEmpty {Anna Lichess tutkimuksen URL-osoite/tunnus (esim. https://lichess.org/study/ZkCxh0nB) tai Listudyn tutkimuksen URL-osoite.}
+translate U DmStudyUrlInvalid {Tuntematon tutkimuslinkki tai -tunnus. Liitä Lichess tutkimuksen URL/ID tai Listudyn tutkimuksen URL-osoite (https://listudy.org/en/studies/...).}
+translate U DmLichessUserEmpty {Kirjoita Lichess-käyttäjänimi listataksesi heidän julkiset tutkimuksensa.}
+translate U DmLichessUserNone {Julkisia tutkimuksia ei löytynyt Lichess-käyttäjälle "%s".}
+translate U DmLichessUserFound {Ladattu %d julkista tutkimusta %s.}
+translate U DmCancelCloseConfirm {Lataus on parhaillaan käynnissä. Lopetetaanko se ja suljetaan Download Manager?}
 }
 # end of english.tcl
 

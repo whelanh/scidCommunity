@@ -254,6 +254,8 @@ menuText Z ToolsImportExportFolder "Ingiza/Hamisha Folda ya Hifadhidata..." 0 \
 menuText Z DbImportLumbra "Ingiza Lumbra Gigabase" 7 {Ingiza Gigabase ya Lumbra kwenye hifadhidata mpya au wazi, kuruka michezo ambayo tayari inayo}
 menuText Z DbImportAjedrezCorr "Ingiza Mawasiliano ya Ajedrez" 8 {Pakua michezo ya mawasiliano ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo}
 menuText Z DbImportAjedrezOTB "Ingiza Ajedrez OTB" 16 {Pakua michezo ya ubaoni ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo.}
+menuText Z DbImportMillionBase "Ingiza MillionBase" 7 {Pakua MillionBase 3.45 kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo}
+menuText Z ToolsDownloadManager "Kidhibiti cha Upakuaji..." 0 {Pakua injini, injini za wingu, hifadhidata na masomo}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -922,6 +924,16 @@ translate Z DbDlLumbraThenChoose {Wakati upakuaji umekamilika, utachagua faili i
 translate Z DbDlLumbraWaiting {Bofya SAWA wakati upakuaji umekamilika, kisha uchague faili iliyopakuliwa.}
 translate Z DbDlLumbraFiles {Faili za Gigabase za Lumbra}
 translate Z DbDlChooseFile {Chagua faili ya Gigabase ya Lumbra iliyopakuliwa}
+translate Z DbImportTwicLatest {Ingiza TWIC (ya hivi punde)}
+translate Z DbImportTwicCurrentYear {Ingiza TWIC (Mwaka wa Sasa)}
+translate Z DbImportTwicAll {Ingiza TWIC (Masuala Yote)}
+translate Z DbDlTwicChecking {Inaangalia suala la hivi punde la TWIC...}
+translate Z DbDlTwicProgress {Inapakua TWIC #%d (%d kati ya %d)...}
+translate Z DbDlTwicUnpacking {Inafungua na kuunganisha TWIC #%d (%d kati ya %d)...}
+translate Z DbDlTwicMissing {%d ya %d Masuala ya TWIC hayakuweza kupakuliwa:
+%s
+
+Je, ungependa kuleta masuala ambayo yamepakuliwa?}
 
 # Import games (skip duplicates):
 translate Z ImportInto {Ingiza kwenye:}
@@ -2675,6 +2687,90 @@ translate Z StackPosition {Nafasi}
 translate Z StackCQL {CQL}
 translate Z StackTags {Lebo}
 translate Z MergedRemoveFromFilter {Ondoa kwenye kichujio}
+
+# Download Manager
+translate Z DmTabEngines {Injini}
+translate Z DmTabDatabases {Hifadhidata}
+translate Z DmTabStudies {Masomo}
+translate Z DmTabLocal {Ndani}
+translate Z DmTabCloud {Wingu}
+translate Z DmTabOtherLucas {Nyingine (Lucas Chess)}
+translate Z DmTabEndgames {Mwisho wa michezo}
+translate Z DmTabOpenings {Ufunguzi}
+translate Z DmTabMiddlegames {Michezo ya kati}
+translate Z DmTabGameCollections {Mkusanyiko wa Mchezo}
+translate Z DmTabTournaments {Michezo ya Mashindano}
+translate Z DmDetails {Maelezo}
+translate Z DmOpenWebsite {Fungua Tovuti}
+translate Z DmFilter {Chuja}
+translate Z DmShowAvailOnly {Onyesha inapatikana tu}
+translate Z DmLoadLocalEngine {Pakia Injini ya Ndani...}
+translate Z DmOpenLocalDb {Fungua Faili ya Karibu...}
+translate Z DmOpenLocalPgn {Fungua PGN ya Karibu...}
+translate Z DmCloudHint {Ongeza huduma ya kutathmini wingu kwenye Orodha yako ya Injini ili kuchanganua nafasi moja kwa moja ndani ya Dirisha la Injini (F2 / F3).}
+translate Z DmCloudEngine {Injini ya Wingu}
+translate Z DmColName {Jina}
+translate Z DmColVersion {Toleo}
+translate Z DmColReleaseDate {Tarehe ya Kutolewa}
+translate Z DmColOwner {Mmiliki}
+translate Z DmColSize {Ukubwa}
+translate Z DmColSource {Chanzo}
+translate Z DmColStatus {Hali}
+translate Z DmColLucasElo {Mipangilio ya Lucas ELO}
+translate Z DmColProvider {URL ya mtoa huduma}
+translate Z DmColType {Aina}
+translate Z DmColGames {Michezo}
+translate Z DmColPlayers {Wachezaji}
+translate Z DmColMethod {Mbinu}
+translate Z DmColTitle {Kichwa}
+translate Z DmColAuthor {Mwandishi}
+translate Z DmStatusInstalled {Imesakinishwa}
+translate Z DmStatusAdded {Imeongezwa}
+translate Z DmStatusAvailable {Inapatikana}
+translate Z DmStatusUnavailable {Haipatikani}
+translate Z DmInstall {Sakinisha}
+translate Z DmReinstall {Sakinisha upya}
+translate Z DmRemove {Ondoa}
+translate Z DmAdd {Ongeza}
+translate Z DmReady {Tayari.}
+translate Z DmCancelling {Inasimamisha...}
+translate Z DmSelectItemHint {Chagua kipengee hapo juu ili kuona maelezo na kusakinisha.}
+translate Z DmBrowseLichess {Vinjari Lichess...}
+translate Z DmBrowseListudy {Vinjari Listudy...}
+translate Z DmDirectImport {Ingiza kwa URL / Kitambulisho au Lichess Jina la mtumiaji}
+translate Z DmStudyUrlLabel {URL ya kusoma / kitambulisho:}
+translate Z DmImportUrl {Ingiza}
+translate Z DmLichessUserLabel {Mtumiaji wa Lichess:}
+translate Z DmFetchUser {Leta}
+translate Z DmCloudAdded {Imeongeza injini ya wingu "%s".}
+translate Z DmCloudAddedMsg {Injini ya wingu "%s" imeongezwa kwenye Orodha yako ya Injini.
+
+Unaweza kuifungua kutoka Kutools > Sanidi Injini au moja kwa moja kupitia kitufe cha "Open Engine Window".}
+translate Z DmEngineInstalledMsg {Injini "%s" imesakinishwa na kuongezwa kwenye Orodha ya Injini zako.
+
+Mahali: %s}
+translate Z DmLocalEngineLoadedMsg {Imepakia injini ya ndani ya UCI "%s" na kuiongeza kwenye Orodha yako ya Injini.
+
+Mahali: %s}
+translate Z DmRemoveConfirm {Je, ungependa kuondoa "%s" kutoka kwa Orodha ya Injini zako?}
+translate Z DmRemoveConfirmFiles {Ondoa"%s" kutoka kwa Orodha yako ya Injini?
+
+Bofya Ndiyo ili pia kufuta folda ya injini iliyopakuliwa kwenye diski:
+%s
+
+Bofya Hapana ili kuondoa tu Orodha ya Injini iliyowekwa mapema, au Ghairi ili kuiweka.}
+translate Z DmRemoved {Imeondolewa "%s".}
+translate Z DmRemovedFolderLeft {Imeondolewa"%s" kutoka kwa Orodha yako ya Injini, lakini folda yake haikuweza kufutwa (je injini bado inafanya kazi?). Unaweza kuifuta mwenyewe:
+%s}
+translate Z DmInstallFailed {Imeshindwa kusakinisha "%s":
+
+%s}
+translate Z DmStudyUrlEmpty {Weka Lichess URL/ID ya utafiti (k.m. https://lichess.org/study/ZkCxh0nB) au URL ya utafiti wa Listudy.}
+translate Z DmStudyUrlInvalid {Kiungo cha utafiti au kitambulisho kisichotambulika. Bandika Lichess URL/ID ya utafiti au URL ya utafiti ya Listudy (https://listudy.org/en/studies/...).}
+translate Z DmLichessUserEmpty {Weka Lichess jina la mtumiaji ili kuorodhesha masomo yao ya umma.}
+translate Z DmLichessUserNone {Hakuna masomo ya umma yaliyopatikana kwa mtumiaji wa Lichess "%s".}
+translate Z DmLichessUserFound {Imepakiwa %d masomo ya umma na %s.}
+translate Z DmCancelCloseConfirm {Upakuaji unaendelea kwa sasa. Uikomeshe na ufunge Kidhibiti cha Upakuaji?}
 }
 # end of english.tcl
 

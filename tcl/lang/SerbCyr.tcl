@@ -295,6 +295,8 @@ menuText J ToolsImportExportFolder "Увезите/извезите фасцик
 menuText J DbImportLumbra "Увезите Лумбра Гигабасе" 7 {Увезите Лумбрину Гигабасе у нову или отворену базу података, прескачући игре које већ има}
 menuText J DbImportAjedrezCorr "Импорт Аједрез Цорреспонденце" 8 {Преузмите дописне игре Аједрез Дата у нову или отворену базу података, прескачући игре које већ постоје}
 menuText J DbImportAjedrezOTB "Увоз Аједрез ОТБ" 16 {Преузмите игрице Аједрез Дата преко плоче у нову или отворену базу података, прескачући игре које већ има}
+menuText J DbImportMillionBase "Импорт МиллионБасе" 7 {Преузмите МиллионБасе 3.45 у нову или отворену базу података, прескачући игре које већ има}
+menuText J ToolsDownloadManager "Менаџер преузимања..." 0 {Преузмите машине, цлоуд машине, базе података и студије}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -963,6 +965,16 @@ translate J DbDlLumbraThenChoose {Када се преузимање заврш�
 translate J DbDlLumbraWaiting {Кликните на ОК када се преузимање заврши, а затим изаберите преузету датотеку.}
 translate J DbDlLumbraFiles {Лумбрине Гигабасе датотеке}
 translate J DbDlChooseFile {Изаберите преузету Лумбрину Гигабасе датотеку}
+translate J DbImportTwicLatest {Увези ТВИЦ (најновије)}
+translate J DbImportTwicCurrentYear {Увоз ТВИЦ (текућа година)}
+translate J DbImportTwicAll {Увези ТВИЦ (сви проблеми)}
+translate J DbDlTwicChecking {Проверавам најновије ТВИЦ издање...}
+translate J DbDlTwicProgress {Преузимање ТВИЦ #%d (%d оф %d)...}
+translate J DbDlTwicUnpacking {Распакивање и спајање ТВИЦ #%d (%d оф %d)...}
+translate J DbDlTwicMissing {%d оф %d ТВИЦ издања нису могла да се преузму:
+%s
+
+Желите ли да увезете издања која су преузета?}
 
 # Import games (skip duplicates):
 translate J ImportInto {Увези у:}
@@ -2716,6 +2728,90 @@ translate J StackPosition {Положај}
 translate J StackCQL {ЦКЛ}
 translate J StackTags {Ознаке}
 translate J MergedRemoveFromFilter {Уклоните из филтера}
+
+# Download Manager
+translate J DmTabEngines {Мотори}
+translate J DmTabDatabases {Базе података}
+translate J DmTabStudies {Студије}
+translate J DmTabLocal {Локални}
+translate J DmTabCloud {Цлоуд}
+translate J DmTabOtherLucas {Друго (Луцас Цхесс)}
+translate J DmTabEndgames {Ендгамес}
+translate J DmTabOpenings {Отвори}
+translate J DmTabMiddlegames {Миддлегамес}
+translate J DmTabGameCollections {Збирке игара}
+translate J DmTabTournaments {Турнирске игре}
+translate J DmDetails {Детаљи}
+translate J DmOpenWebsite {Отворите веб локацију}
+translate J DmFilter {Филтер}
+translate J DmShowAvailOnly {Прикажи само доступно}
+translate J DmLoadLocalEngine {Учитај локални мотор...}
+translate J DmOpenLocalDb {Отвори локалну датотеку...}
+translate J DmOpenLocalPgn {Отвори локални ПГН...}
+translate J DmCloudHint {Додајте услугу процене у облаку на своју листу мотора да бисте анализирали позиције директно унутар прозора мотора (Ф2 / Ф3).}
+translate J DmCloudEngine {Цлоуд Енгине}
+translate J DmColName {Име}
+translate J DmColVersion {Верзија}
+translate J DmColReleaseDate {Датум изласка}
+translate J DmColOwner {Власник}
+translate J DmColSize {Величина}
+translate J DmColSource {Извор}
+translate J DmColStatus {Статус}
+translate J DmColLucasElo {Луцас ЕЛО подешавања}
+translate J DmColProvider {УРЛ добављача}
+translate J DmColType {Тип}
+translate J DmColGames {Игре}
+translate J DmColPlayers {Играчи}
+translate J DmColMethod {Метод}
+translate J DmColTitle {Наслов}
+translate J DmColAuthor {Аутор}
+translate J DmStatusInstalled {Инсталиран}
+translate J DmStatusAdded {Додато}
+translate J DmStatusAvailable {Доступан}
+translate J DmStatusUnavailable {Недоступно}
+translate J DmInstall {Инсталирај}
+translate J DmReinstall {Поново инсталирај}
+translate J DmRemove {Уклони}
+translate J DmAdd {Додај}
+translate J DmReady {Спреман.}
+translate J DmCancelling {заустављање...}
+translate J DmSelectItemHint {Изаберите ставку изнад да бисте видели детаље и инсталирали.}
+translate J DmBrowseLichess {Прегледајте Лицхесс...}
+translate J DmBrowseListudy {Прегледај Листуди...}
+translate J DmDirectImport {Увези по УРЛ-у / ИД-у или Лицхесс корисничком имену}
+translate J DmStudyUrlLabel {УРЛ/ИД студије:}
+translate J DmImportUrl {Увоз}
+translate J DmLichessUserLabel {Лицхесс корисник:}
+translate J DmFetchUser {Дохвати}
+translate J DmCloudAdded {Додан цлоуд енгине "%s„.}
+translate J DmCloudAddedMsg {Цлоуд енгине"%s" has been added to your Engine List.
+
+Можете га отворити из Тоолс > Цонфигуре Енгинес или директно преко дугмета „Опен Енгине Виндов“.}
+translate J DmEngineInstalledMsg {мотор "%s" је инсталиран и додат на вашу листу мотора.
+
+Локација: %s}
+translate J DmLocalEngineLoadedMsg {Учитан локални УЦИ мотор "%s“ и додао је на вашу листу мотора.
+
+Локација: %s}
+translate J DmRemoveConfirm {Уклони "%s" са ваше листе мотора?}
+translate J DmRemoveConfirmFiles {Уклони "%s" са ваше листе мотора?
+
+Кликните на Да да бисте такође избрисали преузету фасциклу мотора на диску:
+%s
+
+Кликните на Не да бисте уклонили само унапред подешену листу мотора или Откажи да бисте је задржали.}
+translate J DmRemoved {Уклоњено "%s„.}
+translate J DmRemovedFolderLeft {Уклоњено "%s" са ваше листе мотора, али њен директоријум није могао да се обрише (да ли мотор још увек ради?). Можете га сами избрисати:
+%s}
+translate J DmInstallFailed {Инсталација није успела "%s":
+
+%s}
+translate J DmStudyUrlEmpty {Унесите УРЛ/ИД студије Лицхесс-а (нпр. хттпс://лицхесс.орг/студи/ЗкЦкх0нБ) или Листуди УРЛ студије.}
+translate J DmStudyUrlInvalid {Непрепозната веза или ИД за студију. Налепите УРЛ/ИД студије Лицхесс или УРЛ студије Листуди (хттпс://листуди.орг/ен/студиес/...).}
+translate J DmLichessUserEmpty {Унесите корисничко име за Лицхесс да бисте навели њихове јавне студије.}
+translate J DmLichessUserNone {Нису пронађене јавне студије за корисника Лицхесс-а "%s„.}
+translate J DmLichessUserFound {Лоадед %d јавне студије по %s.}
+translate J DmCancelCloseConfirm {Преузимање је тренутно у току. Желите ли да га зауставите и затворите Менаџер преузимања?}
 }
 # end of english.tcl
 

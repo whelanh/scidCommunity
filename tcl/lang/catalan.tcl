@@ -273,6 +273,8 @@ menuText K ToolsImportExportFolder "Importa/exporta una carpeta de bases de dade
 menuText K DbImportLumbra "Importa Lumbra Gigabase" 7 {Importeu la Gigabase de Lumbra a una base de dades nova o oberta, saltant els jocs que ja té}
 menuText K DbImportAjedrezCorr "Import Ajedrez Correspondència" 8 {Baixeu els jocs de correspondència de dades d'Ajedrez a una base de dades nova o oberta, saltant-vos els jocs que ja té}
 menuText K DbImportAjedrezOTB "Importa Ajedrez OTB" 16 {Baixeu els jocs de taula d'Ajedrez Data en una base de dades nova o oberta, saltant els jocs que ja té}
+menuText K DbImportMillionBase "Importa MillionBase" 7 {Baixeu MillionBase 3.45 en una base de dades nova o oberta, saltant els jocs que ja té}
+menuText K ToolsDownloadManager "Gestor de descàrregues..." 0 {Motors de descàrrega, motors en núvol, bases de dades i estudis}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -945,6 +947,16 @@ translate K DbDlLumbraThenChoose {Quan hagi acabat la descàrrega, triareu el fi
 translate K DbDlLumbraWaiting {Feu clic a D'acord quan s'hagi acabat la descàrrega i, a continuació, trieu el fitxer descarregat.}
 translate K DbDlLumbraFiles {Fitxers Gigabase de Lumbra}
 translate K DbDlChooseFile {Trieu el fitxer Gigabase de Lumbra descarregat}
+translate K DbImportTwicLatest {Importa TWIC (última)}
+translate K DbImportTwicCurrentYear {Importa TWIC (any actual)}
+translate K DbImportTwicAll {Importa TWIC (tots els problemes)}
+translate K DbDlTwicChecking {S'està comprovant l'últim problema de TWIC...}
+translate K DbDlTwicProgress {S'està baixant TWIC núm.%d (%d de %d)...}
+translate K DbDlTwicUnpacking {S'està desempaquetant i fusionant TWIC #%d (%d de %d)...}
+translate K DbDlTwicMissing {%d de %d Els problemes de TWIC no s'han pogut baixar:
+%s
+
+Voleu importar els problemes que s'han baixat?}
 
 # Import games (skip duplicates):
 translate K ImportInto {Importa a:}
@@ -2719,6 +2731,90 @@ translate K StackPosition {Posició}
 translate K StackCQL {CQL}
 translate K StackTags {Etiquetes}
 translate K MergedRemoveFromFilter {Eliminar del filtre}
+
+# Download Manager
+translate K DmTabEngines {Motors}
+translate K DmTabDatabases {Bases de dades}
+translate K DmTabStudies {Estudis}
+translate K DmTabLocal {Local}
+translate K DmTabCloud {Núvol}
+translate K DmTabOtherLucas {Altres (Lucas Chess)}
+translate K DmTabEndgames {Jocs finals}
+translate K DmTabOpenings {Obertures}
+translate K DmTabMiddlegames {Jocs mitjans}
+translate K DmTabGameCollections {Col·leccions de jocs}
+translate K DmTabTournaments {Jocs de Torneig}
+translate K DmDetails {Detalls}
+translate K DmOpenWebsite {Lloc web obert}
+translate K DmFilter {Filtre}
+translate K DmShowAvailOnly {Mostra només disponible}
+translate K DmLoadLocalEngine {Carrega el motor local...}
+translate K DmOpenLocalDb {Obre el fitxer local...}
+translate K DmOpenLocalPgn {Obre PGN local...}
+translate K DmCloudHint {Afegiu un servei d'avaluació al núvol a la vostra llista de motors per analitzar les posicions directament dins de la finestra del motor (F2 / F3).}
+translate K DmCloudEngine {Cloud Engine}
+translate K DmColName {Nom}
+translate K DmColVersion {Versió}
+translate K DmColReleaseDate {Data de llançament}
+translate K DmColOwner {Propietari}
+translate K DmColSize {Mida}
+translate K DmColSource {Font}
+translate K DmColStatus {Estat}
+translate K DmColLucasElo {Configuració de Lucas ELO}
+translate K DmColProvider {URL del proveïdor}
+translate K DmColType {Tipus}
+translate K DmColGames {Jocs}
+translate K DmColPlayers {Jugadors}
+translate K DmColMethod {Mètode}
+translate K DmColTitle {Títol}
+translate K DmColAuthor {Autor}
+translate K DmStatusInstalled {Instal·lat}
+translate K DmStatusAdded {Afegit}
+translate K DmStatusAvailable {Disponible}
+translate K DmStatusUnavailable {No disponible}
+translate K DmInstall {Instal·lar}
+translate K DmReinstall {Torneu a instal·lar}
+translate K DmRemove {Eliminar}
+translate K DmAdd {Afegeix}
+translate K DmReady {A punt.}
+translate K DmCancelling {Aturant...}
+translate K DmSelectItemHint {Seleccioneu un element a dalt per veure'n els detalls i instal·lar-lo.}
+translate K DmBrowseLichess {Navega per Lichess...}
+translate K DmBrowseListudy {Navega per Liststudy...}
+translate K DmDirectImport {Importa per URL/ID o Lichess Nom d'usuari}
+translate K DmStudyUrlLabel {URL/ID de l'estudi:}
+translate K DmImportUrl {Importar}
+translate K DmLichessUserLabel {Usuari de Lichess:}
+translate K DmFetchUser {Recupera}
+translate K DmCloudAdded {S'ha afegit el motor de núvol "%s".}
+translate K DmCloudAddedMsg {El motor de núvol "%s" s'ha afegit a la vostra llista de motors.
+
+Podeu obrir-lo des d'Eines > Configura motors o directament mitjançant el botó "Obre la finestra del motor".}
+translate K DmEngineInstalledMsg {motor"%s" s'ha instal·lat i afegit a la vostra llista de motors.
+
+Ubicació: %s}
+translate K DmLocalEngineLoadedMsg {S'ha carregat el motor UCI local "%s" i l'ha afegit a la vostra llista de motors.
+
+Ubicació: %s}
+translate K DmRemoveConfirm {Vols suprimir "%s" de la teva llista de motors?}
+translate K DmRemoveConfirmFiles {Elimina"%s" de la vostra llista de motors?
+
+Feu clic a Sí per suprimir també la carpeta del motor baixada del disc:
+%s
+
+Feu clic a No per eliminar només el valor predefinit de la llista de motors o a Cancel·la per mantenir-lo.}
+translate K DmRemoved {S'ha eliminat "%s".}
+translate K DmRemovedFolderLeft {Eliminat"%s" de la vostra llista de motors, però la seva carpeta no s'ha pogut suprimir (el motor encara funciona?). Podeu suprimir-la vosaltres mateixos:
+%s}
+translate K DmInstallFailed {No s'ha pogut instal·lar "%s":
+
+%s}
+translate K DmStudyUrlEmpty {Introduïu un Lichess URL/ID d'estudi (p. ex., https://lichess.org/study/ZkCxh0nB) o un URL d'estudi de List.}
+translate K DmStudyUrlInvalid {Enllaç o identificació de l'estudi no reconegut. Enganxeu un Lichess URL/ID d'estudi o un URL d'estudi Listudy (https://listudy.org/en/studies/...).}
+translate K DmLichessUserEmpty {Introduïu un nom d'usuari Lichess per llistar els seus estudis públics.}
+translate K DmLichessUserNone {No s'han trobat estudis públics per a l'usuari Lichess "%s".}
+translate K DmLichessUserFound {%d estudis públics carregats per %s.}
+translate K DmCancelCloseConfirm {Actualment hi ha una baixada en curs. Atureu-lo i tanqueu el Gestor de descàrregues?}
 }
 # end of english.tcl
 

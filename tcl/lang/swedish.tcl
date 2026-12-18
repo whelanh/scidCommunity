@@ -263,6 +263,8 @@ menuText W ToolsImportExportFolder "Importera/exportera en mapp med databaser...
 menuText W DbImportLumbra "Importera Lumbra Gigabase" 7 {Importera Lumbras Gigabase till en ny eller öppen databas och hoppa över spel som den redan har}
 menuText W DbImportAjedrezCorr "Importera Ajedrez-korrespondens" 8 {Ladda ner Ajedrez Data-korrespondensspelen till en ny eller öppen databas och hoppa över spel som redan har}
 menuText W DbImportAjedrezOTB "Importera Ajedrez OTB" 16 {Ladda ner Ajedrez Data över brädspelen till en ny eller öppen databas och hoppa över spel som redan har}
+menuText W DbImportMillionBase "Importera MillionBase" 7 {Ladda ner MillionBase 3.45 till en ny eller öppen databas och hoppa över spel som den redan har}
+menuText W ToolsDownloadManager "Download Manager..." 0 {Ladda ner motorer, molnmotorer, databaser och studier}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -933,6 +935,16 @@ translate W DbDlLumbraThenChoose {När nedladdningen är klar väljer du den ned
 translate W DbDlLumbraWaiting {Klicka på OK när nedladdningen är klar och välj sedan den nedladdade filen.}
 translate W DbDlLumbraFiles {Lumbras Gigabase-filer}
 translate W DbDlChooseFile {Välj den nedladdade Lumbras Gigabase-fil}
+translate W DbImportTwicLatest {Importera TWIC (senaste)}
+translate W DbImportTwicCurrentYear {Importera TWIC (nuvarande år)}
+translate W DbImportTwicAll {Importera TWIC (alla problem)}
+translate W DbDlTwicChecking {Kontrollerar senaste TWIC-problemet...}
+translate W DbDlTwicProgress {Laddar ned TWIC #%d (%d av %d)...}
+translate W DbDlTwicUnpacking {Uppackning och sammanslagning av TWIC #%d (%d av %d)...}
+translate W DbDlTwicMissing {%d av %d TWIC-problem kunde inte laddas ned:
+%s
+
+Importera problemen som laddades ner?}
 
 # Import games (skip duplicates):
 translate W ImportInto {Importera till:}
@@ -2703,6 +2715,90 @@ translate W StackPosition {Placera}
 translate W StackCQL {CQL}
 translate W StackTags {Taggar}
 translate W MergedRemoveFromFilter {Ta bort från filtret}
+
+# Download Manager
+translate W DmTabEngines {Motorer}
+translate W DmTabDatabases {Databaser}
+translate W DmTabStudies {Studier}
+translate W DmTabLocal {Lokal}
+translate W DmTabCloud {Moln}
+translate W DmTabOtherLucas {Annat (Lucas Chess)}
+translate W DmTabEndgames {Slutspel}
+translate W DmTabOpenings {Öppningar}
+translate W DmTabMiddlegames {Mellanspel}
+translate W DmTabGameCollections {Spelsamlingar}
+translate W DmTabTournaments {Turneringsspel}
+translate W DmDetails {Detaljer}
+translate W DmOpenWebsite {Öppna webbplatsen}
+translate W DmFilter {Filtrera}
+translate W DmShowAvailOnly {Visa endast tillgänglig}
+translate W DmLoadLocalEngine {Ladda lokal motor...}
+translate W DmOpenLocalDb {Öppna lokal fil...}
+translate W DmOpenLocalPgn {Öppna lokal PGN...}
+translate W DmCloudHint {Lägg till en molnutvärderingstjänst till din motorlista för att analysera positioner direkt i motorfönstret (F2 / F3).}
+translate W DmCloudEngine {Molnmotor}
+translate W DmColName {Namn}
+translate W DmColVersion {Version}
+translate W DmColReleaseDate {Releasedatum}
+translate W DmColOwner {Ägare}
+translate W DmColSize {Storlek}
+translate W DmColSource {Källa}
+translate W DmColStatus {Status}
+translate W DmColLucasElo {Lucas ELO-inställningar}
+translate W DmColProvider {Leverantörs URL}
+translate W DmColType {Typ}
+translate W DmColGames {Spel}
+translate W DmColPlayers {Spelare}
+translate W DmColMethod {Metod}
+translate W DmColTitle {Titel}
+translate W DmColAuthor {Författare}
+translate W DmStatusInstalled {Installerad}
+translate W DmStatusAdded {Tillagd}
+translate W DmStatusAvailable {Tillgänglig}
+translate W DmStatusUnavailable {Inte tillgänglig}
+translate W DmInstall {Installera}
+translate W DmReinstall {Installera om}
+translate W DmRemove {Ta bort}
+translate W DmAdd {Tillägga}
+translate W DmReady {Redo.}
+translate W DmCancelling {Stoppar...}
+translate W DmSelectItemHint {Välj ett objekt ovan för att se detaljer och installera.}
+translate W DmBrowseLichess {Bläddra Lichess...}
+translate W DmBrowseListudy {Bläddra i listan...}
+translate W DmDirectImport {Importera med URL / ID eller Lichess Användarnamn}
+translate W DmStudyUrlLabel {Studiens URL/ID:}
+translate W DmImportUrl {Importera}
+translate W DmLichessUserLabel {Lichess Användare:}
+translate W DmFetchUser {Hämta}
+translate W DmCloudAdded {Lade till molnmotor "%s".}
+translate W DmCloudAddedMsg {Molnmotorn "%s" har lagts till i din motorlista.
+
+Du kan öppna den från Verktyg > Konfigurera motorer eller direkt via knappen "Öppna motorfönster".}
+translate W DmEngineInstalledMsg {Motorn "%s" har installerats och lagts till i din motorlista.
+
+Plats: %s}
+translate W DmLocalEngineLoadedMsg {Laddade den lokala UCI-motorn "%s" och la till den i din motorlista.
+
+Plats: %s}
+translate W DmRemoveConfirm {Ta bort "%s" från din motorlista?}
+translate W DmRemoveConfirmFiles {Ta bort "%s" från din motorlista?
+
+Klicka på Ja för att också ta bort den nedladdade motormappen på disken:
+%s
+
+Klicka på Nej för att ta bort endast förinställningen för motorlistan, eller på Avbryt för att behålla den.}
+translate W DmRemoved {Tog bort "%s".}
+translate W DmRemovedFolderLeft {Tog bort "%s" från din motorlista, men dess mapp kunde inte raderas (kör motorn fortfarande?). Du kan ta bort det själv:
+%s}
+translate W DmInstallFailed {Det gick inte att installera "%s":
+
+%s}
+translate W DmStudyUrlEmpty {Ange en Lichess studie-URL/ID (t.ex. https://lichess.org/study/ZkCxh0nB) eller en Listudy-studie-URL.}
+translate W DmStudyUrlInvalid {Okänd studielänk eller ID. Klistra in en Lichess studie-URL/ID eller en Listudy-studie-URL (https://listudy.org/en/studies/...).}
+translate W DmLichessUserEmpty {Ange ett Lichess användarnamn för att lista deras offentliga studier.}
+translate W DmLichessUserNone {Inga offentliga studier hittades för Lichess användare "%s".}
+translate W DmLichessUserFound {Laddade %d offentliga studier av %s.}
+translate W DmCancelCloseConfirm {En nedladdning pågår för närvarande. Vill du stoppa det och stänga nedladdningshanteraren?}
 }
 # end of english.tcl
 

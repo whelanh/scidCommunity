@@ -261,6 +261,8 @@ menuText B ToolsImportExportFolder "Importar/Exportar uma pasta de bancos de dad
 menuText B DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe o Gigabase do Lumbra para um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
 menuText B DbImportAjedrezCorr "Importar correspondência de Ajedrez" 8 {Baixe os jogos de correspondência da Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que já possui}
 menuText B DbImportAjedrezOTB "Importar Ajedrez OTB" 16 {Baixe os jogos over-the-board do Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
+menuText B DbImportMillionBase "Importar MillionBase" 7 {Baixe o MillionBase 3.45 em um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
+menuText B ToolsDownloadManager "Gerenciador de downloads..." 0 {Mecanismos de download, mecanismos de nuvem, bancos de dados e estudos}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
 menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
@@ -931,6 +933,16 @@ translate B DbDlLumbraThenChoose {Quando o download terminar, você escolherá o
 translate B DbDlLumbraWaiting {Clique em OK quando o download terminar e escolha o arquivo baixado.}
 translate B DbDlLumbraFiles {Arquivos Gigabase de Lumbra}
 translate B DbDlChooseFile {Escolha o arquivo Gigabase do Lumbra baixado}
+translate B DbImportTwicLatest {Importar TWIC (mais recente)}
+translate B DbImportTwicCurrentYear {Importar TWIC (ano atual)}
+translate B DbImportTwicAll {Importar TWIC (todas as edições)}
+translate B DbDlTwicChecking {Verificando a última edição do TWIC...}
+translate B DbDlTwicProgress {Baixando TWIC #%d (%d de %d)...}
+translate B DbDlTwicUnpacking {Descompactando e mesclando TWIC #%d (%d de %d)...}
+translate B DbDlTwicMissing {%d de %d problemas do TWIC não puderam ser baixados:
+%s
+
+Importar os problemas que foram baixados?}
 
 # Import games (skip duplicates):
 translate B ImportInto {Importar para:}
@@ -2705,6 +2717,90 @@ translate B StackPosition {Posição}
 translate B StackCQL {CQL}
 translate B StackTags {Etiquetas}
 translate B MergedRemoveFromFilter {Remover do filtro}
+
+# Download Manager
+translate B DmTabEngines {Motores}
+translate B DmTabDatabases {Bancos de dados}
+translate B DmTabStudies {Estudos}
+translate B DmTabLocal {Local}
+translate B DmTabCloud {Nuvem}
+translate B DmTabOtherLucas {Outro (Lucas Xadrez)}
+translate B DmTabEndgames {Jogos finais}
+translate B DmTabOpenings {Aberturas}
+translate B DmTabMiddlegames {Meio-jogo}
+translate B DmTabGameCollections {Coleções de jogos}
+translate B DmTabTournaments {Jogos de Torneio}
+translate B DmDetails {Detalhes}
+translate B DmOpenWebsite {Abrir site}
+translate B DmFilter {Filtro}
+translate B DmShowAvailOnly {Mostrar disponível apenas}
+translate B DmLoadLocalEngine {Carregar mecanismo local...}
+translate B DmOpenLocalDb {Abra o arquivo local...}
+translate B DmOpenLocalPgn {Abra o PGN local...}
+translate B DmCloudHint {Adicione um serviço de avaliação em nuvem à sua lista de mecanismos para analisar posições diretamente dentro da janela do mecanismo (F2/F3).}
+translate B DmCloudEngine {Mecanismo de nuvem}
+translate B DmColName {Nome}
+translate B DmColVersion {Versão}
+translate B DmColReleaseDate {Data de lançamento}
+translate B DmColOwner {Proprietário}
+translate B DmColSize {Tamanho}
+translate B DmColSource {Fonte}
+translate B DmColStatus {Status}
+translate B DmColLucasElo {Configurações de Lucas ELO}
+translate B DmColProvider {URL do provedor}
+translate B DmColType {Tipo}
+translate B DmColGames {Jogos}
+translate B DmColPlayers {Jogadores}
+translate B DmColMethod {Método}
+translate B DmColTitle {Título}
+translate B DmColAuthor {Autor}
+translate B DmStatusInstalled {Instalado}
+translate B DmStatusAdded {Adicionado}
+translate B DmStatusAvailable {Disponível}
+translate B DmStatusUnavailable {Indisponível}
+translate B DmInstall {Instalar}
+translate B DmReinstall {Reinstale}
+translate B DmRemove {Remover}
+translate B DmAdd {Adicionar}
+translate B DmReady {Preparar.}
+translate B DmCancelling {Parando...}
+translate B DmSelectItemHint {Selecione um item acima para visualizar detalhes e instalar.}
+translate B DmBrowseLichess {Navegue por Lichess...}
+translate B DmBrowseListudy {Navegar na lista de estudos...}
+translate B DmDirectImport {Importar por URL/ID ou Lichess Nome de usuário}
+translate B DmStudyUrlLabel {URL/ID do estudo:}
+translate B DmImportUrl {Importar}
+translate B DmLichessUserLabel {Lichess Usuário:}
+translate B DmFetchUser {Buscar}
+translate B DmCloudAdded {Adicionado mecanismo de nuvem "%s".}
+translate B DmCloudAddedMsg {O mecanismo de nuvem "%s" foi adicionado à sua lista de mecanismos.
+
+Você pode abri-lo em Ferramentas > Configurar motores ou diretamente através do botão "Abrir janela do mecanismo".}
+translate B DmEngineInstalledMsg {O mecanismo "%s" foi instalado e adicionado à sua lista de mecanismos.
+
+Localização: %s}
+translate B DmLocalEngineLoadedMsg {Carregou o mecanismo UCI local "%s" e adicionou-o à sua lista de mecanismos.
+
+Localização: %s}
+translate B DmRemoveConfirm {Remover "%s" da sua lista de mecanismos?}
+translate B DmRemoveConfirmFiles {Remover "%s" da sua lista de mecanismos?
+
+Clique em Sim para excluir também a pasta do mecanismo baixado no disco:
+%s
+
+Clique em Não para remover apenas a predefinição da lista de mecanismos ou em Cancelar para mantê-la.}
+translate B DmRemoved {Removido "%s".}
+translate B DmRemovedFolderLeft {"%s" foi removido da sua lista de mecanismos, mas sua pasta não pôde ser excluída (o mecanismo ainda está funcionando?). Você mesmo pode excluí-lo:
+%s}
+translate B DmInstallFailed {Falha ao instalar "%s":
+
+%s}
+translate B DmStudyUrlEmpty {Insira um URL/ID de estudo Lichess (por exemplo, https://lichess.org/study/ZkCxh0nB) ou um URL de estudo Listudy.}
+translate B DmStudyUrlInvalid {Link ou ID do estudo não reconhecido. Cole um URL/ID de estudo Lichess ou um URL de estudo Listudy (https://listudy.org/en/studies/...).}
+translate B DmLichessUserEmpty {Digite um nome de usuário Lichess para listar seus estudos públicos.}
+translate B DmLichessUserNone {Nenhum estudo público foi encontrado para o usuário Lichess "%s".}
+translate B DmLichessUserFound {Carregado %d estudos públicos de %s.}
+translate B DmCancelCloseConfirm {Um download está em andamento. Pare e feche o Gerenciador de Download?}
 }
 # end of english.tcl
 

@@ -295,6 +295,8 @@ menuText A ToolsImportExportFolder "データベースのフォルダーをイ�
 menuText A DbImportLumbra "Lumbra ギガベースのインポート" 7 {Lumbra の Gigabase を新しいデータベースまたは開いているデータベースにインポートし、既存のゲームをスキップします}
 menuText A DbImportAjedrezCorr "アヘドレス通信の輸入" 8 {Ajedrez Data 対応ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
 menuText A DbImportAjedrezOTB "アヘドレスOTBを輸入" 16 {アジェドレス データのオーバーザボード ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
+menuText A DbImportMillionBase "ミリオンベースのインポート" 7 {MillionBase 3.45 を新しいデータベースまたは開いているデータベースにダウンロードし、既存のゲームをスキップします}
+menuText A ToolsDownloadManager "ダウンロードマネージャー..." 0 {ダウンロード エンジン、クラウド エンジン、データベース、研究}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -963,6 +965,16 @@ translate A DbDlLumbraThenChoose {ダウンロードが完了したら、ダウ�
 translate A DbDlLumbraWaiting {ダウンロードが完了したら「OK」をクリックし、ダウンロードしたファイルを選択します。}
 translate A DbDlLumbraFiles {Lumbra の Gigabase ファイル}
 translate A DbDlChooseFile {ダウンロードした Lumbra の Gigabase ファイルを選択します}
+translate A DbImportTwicLatest {TWICのインポート(最新)}
+translate A DbImportTwicCurrentYear {TWIC のインポート (当年)}
+translate A DbImportTwicAll {TWICのインポート（全号）}
+translate A DbDlTwicChecking {TWIC の最新号を確認しています...}
+translate A DbDlTwicProgress {TWIC #%d (%d/%d) をダウンロード中...}
+translate A DbDlTwicUnpacking {TWIC #%d (%d/%d) を解凍してマージしています...}
+translate A DbDlTwicMissing {%d/%d TWIC の問題をダウンロードできませんでした:
+%s
+
+ダウンロードした問題をインポートしますか?}
 
 # Import games (skip duplicates):
 translate A ImportInto {インポート先:}
@@ -2716,6 +2728,90 @@ translate A StackPosition {位置}
 translate A StackCQL {CQL}
 translate A StackTags {タグ}
 translate A MergedRemoveFromFilter {フィルターから外す}
+
+# Download Manager
+translate A DmTabEngines {エンジン}
+translate A DmTabDatabases {データベース}
+translate A DmTabStudies {研究}
+translate A DmTabLocal {地元}
+translate A DmTabCloud {雲}
+translate A DmTabOtherLucas {その他 (ルーカス・チェス)}
+translate A DmTabEndgames {エンドゲーム}
+translate A DmTabOpenings {開口部}
+translate A DmTabMiddlegames {ミドルゲーム}
+translate A DmTabGameCollections {ゲームコレクション}
+translate A DmTabTournaments {トーナメントゲーム}
+translate A DmDetails {詳細}
+translate A DmOpenWebsite {ウェブサイトを開く}
+translate A DmFilter {フィルター}
+translate A DmShowAvailOnly {のみ利用可能なショー}
+translate A DmLoadLocalEngine {ローカル エンジンをロード...}
+translate A DmOpenLocalDb {ローカルファイルを開く...}
+translate A DmOpenLocalPgn {ローカル PGN を開く...}
+translate A DmCloudHint {クラウド評価サービスをエンジン リストに追加して、エンジン ウィンドウ (F2 / F3) 内で直接位置を分析します。}
+translate A DmCloudEngine {クラウドエンジン}
+translate A DmColName {名前}
+translate A DmColVersion {バージョン}
+translate A DmColReleaseDate {発売日}
+translate A DmColOwner {所有者}
+translate A DmColSize {サイズ}
+translate A DmColSource {ソース}
+translate A DmColStatus {状態}
+translate A DmColLucasElo {ルーカスELOの設定}
+translate A DmColProvider {プロバイダーURL}
+translate A DmColType {タイプ}
+translate A DmColGames {ゲーム}
+translate A DmColPlayers {選手}
+translate A DmColMethod {方法}
+translate A DmColTitle {タイトル}
+translate A DmColAuthor {著者}
+translate A DmStatusInstalled {インストール済み}
+translate A DmStatusAdded {追加した}
+translate A DmStatusAvailable {利用可能}
+translate A DmStatusUnavailable {利用不可}
+translate A DmInstall {インストール}
+translate A DmReinstall {再インストール}
+translate A DmRemove {取り除く}
+translate A DmAdd {追加}
+translate A DmReady {準備ができて。}
+translate A DmCancelling {停止中...}
+translate A DmSelectItemHint {上の項目を選択して詳細を表示し、インストールします。}
+translate A DmBrowseLichess {Lichessを参照...}
+translate A DmBrowseListudy {リスタディを閲覧...}
+translate A DmDirectImport {URL / ID または Lichess ユーザー名によるインポート}
+translate A DmStudyUrlLabel {研究URL / ID:}
+translate A DmImportUrl {輸入}
+translate A DmLichessUserLabel {Lichess ユーザー:}
+translate A DmFetchUser {フェッチ}
+translate A DmCloudAdded {クラウドエンジン「%s」を追加しました。}
+translate A DmCloudAddedMsg {クラウド エンジン「%s」がエンジン リストに追加されました。
+
+[ツール] > [エンジンの設定] から開くか、[エンジン ウィンドウを開く] ボタンから直接開くことができます。}
+translate A DmEngineInstalledMsg {エンジン「%s」がインストールされ、エンジン リストに追加されました。
+
+場所: %s}
+translate A DmLocalEngineLoadedMsg {ローカル UCI エンジン「%s」をロードし、エンジン リストに追加しました。
+
+場所: %s}
+translate A DmRemoveConfirm {エンジンリストから「%s」を削除しますか?}
+translate A DmRemoveConfirmFiles {エンジンリストから「%s」を削除しますか?
+
+[はい] をクリックして、ディスク上のダウンロードしたエンジン フォルダーも削除します。
+%s
+
+エンジン リスト プリセットのみを削除するには [いいえ] をクリックし、プリセットを保持するには [キャンセル] をクリックします。}
+translate A DmRemoved {「%s」を削除しました。}
+translate A DmRemovedFolderLeft {エンジン リストから「%s」を削除しましたが、そのフォルダーを削除できませんでした (エンジンはまだ実行中ですか?)。自分で削除することもできます。
+%s}
+translate A DmInstallFailed {「%s」のインストールに失敗しました:
+
+%s}
+translate A DmStudyUrlEmpty {Lichess スタディ URL/ID (例: https://lichess.org/study/ZkCxh0nB) または Listudy スタディ URL を入力します。}
+translate A DmStudyUrlInvalid {認識されない研究リンクまたは ID。 Lichess の研究 URL/ID または Listudy の研究 URL (https://listudy.org/en/studies/...) を貼り付けます。}
+translate A DmLichessUserEmpty {Lichess ユーザー名を入力して公開研究をリストします。}
+translate A DmLichessUserNone {Lichess ユーザー「%s」に関する公開研究は見つかりませんでした。}
+translate A DmLichessUserFound {ロード済み %d による公開研究 %s。}
+translate A DmCancelCloseConfirm {現在ダウンロードが進行中です。停止してダウンロードマネージャーを閉じますか?}
 }
 # end of english.tcl
 

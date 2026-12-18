@@ -255,6 +255,8 @@ menuText V ToolsImportExportFolder "ייבוא/ייצוא תיקיית מסדי 
 menuText V DbImportLumbra "ייבוא ​​Lumbra Gigabase" 7 {ייבא את Gigabase של Lumbra למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
 menuText V DbImportAjedrezCorr "ייבוא ​​התכתבות של אג'דרז" 8 {הורד את משחקי ההתכתבות של Ajedrez Data למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
 menuText V DbImportAjedrezOTB "ייבוא ​​Ajedrez OTB" 16 {הורד את משחקי ה-Ajedrez Data מעל הלוח למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V DbImportMillionBase "ייבוא ​​MillionBase" 7 {הורד את MillionBase 3.45 למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V ToolsDownloadManager "מנהל הורדות..." 0 {הורד מנועים, מנועי ענן, מסדי נתונים ומחקרים}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -923,6 +925,16 @@ translate V DbDlLumbraThenChoose {בסיום ההורדה, תבחר את הקו�
 translate V DbDlLumbraWaiting {לחץ על אישור כשההורדה תסתיים, ולאחר מכן בחר את הקובץ שהורדת.}
 translate V DbDlLumbraFiles {קבצי Gigabase של Lumbra}
 translate V DbDlChooseFile {בחר את קובץ Gigabase של Lumbra שהורד}
+translate V DbImportTwicLatest {ייבוא ​​TWIC (האחרון)}
+translate V DbImportTwicCurrentYear {ייבוא ​​TWIC (שנה נוכחית)}
+translate V DbImportTwicAll {ייבוא ​​TWIC (כל הבעיות)}
+translate V DbDlTwicChecking {בודק את בעיית ה-TWIC האחרונה...}
+translate V DbDlTwicProgress {מוריד את TWIC #%d (%d מתוך %d)...}
+translate V DbDlTwicUnpacking {פריקה ומיזוג של TWIC #%d (%d מתוך %d)...}
+translate V DbDlTwicMissing {לא ניתן היה להוריד %d מתוך %d בעיות TWIC:
+%s
+
+לייבא את הבעיות שהורדו?}
 
 # Import games (skip duplicates):
 translate V ImportInto {ייבוא ​​לתוך:}
@@ -2676,6 +2688,90 @@ translate V StackPosition {מַצָב}
 translate V StackCQL {CQL}
 translate V StackTags {תגים}
 translate V MergedRemoveFromFilter {הסר מהמסנן}
+
+# Download Manager
+translate V DmTabEngines {מנועים}
+translate V DmTabDatabases {מאגרי מידע}
+translate V DmTabStudies {לימודים}
+translate V DmTabLocal {מְקוֹמִי}
+translate V DmTabCloud {עָנָן}
+translate V DmTabOtherLucas {אחר (לוקאס שח)}
+translate V DmTabEndgames {משחקי סוף}
+translate V DmTabOpenings {פתחים}
+translate V DmTabMiddlegames {משחקי אמצעי}
+translate V DmTabGameCollections {אוספי משחקים}
+translate V DmTabTournaments {משחקי טורניר}
+translate V DmDetails {פרטים}
+translate V DmOpenWebsite {פתח אתר}
+translate V DmFilter {לְסַנֵן}
+translate V DmShowAvailOnly {הצג זמין בלבד}
+translate V DmLoadLocalEngine {טען מנוע מקומי...}
+translate V DmOpenLocalDb {פתח קובץ מקומי...}
+translate V DmOpenLocalPgn {פתח PGN מקומי...}
+translate V DmCloudHint {הוסף שירות הערכת ענן לרשימת המנועים שלך כדי לנתח עמדות ישירות בתוך חלון המנוע (F2 / F3).}
+translate V DmCloudEngine {מנוע ענן}
+translate V DmColName {שֵׁם}
+translate V DmColVersion {גִרְסָה}
+translate V DmColReleaseDate {תאריך יציאה}
+translate V DmColOwner {בַּעַל}
+translate V DmColSize {גוֹדֶל}
+translate V DmColSource {מָקוֹר}
+translate V DmColStatus {סטָטוּס}
+translate V DmColLucasElo {הגדרות לוקאס ELO}
+translate V DmColProvider {כתובת האתר של הספק}
+translate V DmColType {סוּג}
+translate V DmColGames {משחקים}
+translate V DmColPlayers {שחקנים}
+translate V DmColMethod {שִׁיטָה}
+translate V DmColTitle {כּוֹתֶרֶת}
+translate V DmColAuthor {מְחַבֵּר}
+translate V DmStatusInstalled {מוּתקָן}
+translate V DmStatusAdded {נוסף}
+translate V DmStatusAvailable {זָמִין}
+translate V DmStatusUnavailable {לא זמין}
+translate V DmInstall {לְהַתְקִין}
+translate V DmReinstall {התקן מחדש}
+translate V DmRemove {לְהַסִיר}
+translate V DmAdd {לְהוֹסִיף}
+translate V DmReady {מוּכָן.}
+translate V DmCancelling {סְתִימָה...}
+translate V DmSelectItemHint {בחר פריט למעלה כדי להציג פרטים ולהתקין.}
+translate V DmBrowseLichess {עיין ב-Lichess...}
+translate V DmBrowseListudy {עיין ברשימה...}
+translate V DmDirectImport {ייבוא ​​לפי כתובת אתר / מזהה או שם משתמש Lichess}
+translate V DmStudyUrlLabel {כתובת אתר / מזהה של המחקר:}
+translate V DmImportUrl {יְבוּא}
+translate V DmLichessUserLabel {Lichess משתמש:}
+translate V DmFetchUser {לְהָבִיא}
+translate V DmCloudAdded {נוסף מנוע הענן "%s".}
+translate V DmCloudAddedMsg {מנוע הענן "%s" נוסף לרשימת המנועים שלך.
+
+אתה יכול לפתוח אותו מכלים > הגדר מנועים או ישירות דרך הלחצן "פתח חלון מנוע".}
+translate V DmEngineInstalledMsg {המנוע "%s" הותקן והתווסף לרשימת המנועים שלך.
+
+מיקום: %s}
+translate V DmLocalEngineLoadedMsg {טען את מנוע ה-UCI המקומי "%s" והוסיף אותו לרשימת המנועים שלך.
+
+מיקום: %s}
+translate V DmRemoveConfirm {להסיר את "%s" מרשימת המנועים שלך?}
+translate V DmRemoveConfirmFiles {להסיר את "%s" מרשימת המנועים שלך?
+
+לחץ על כן כדי למחוק גם את תיקיית המנוע שהורדת בדיסק:
+%s
+
+לחץ על לא כדי להסיר רק את הקביעה המוגדרת מראש של רשימת המנועים, או על ביטול כדי לשמור אותה.}
+translate V DmRemoved {הוסר "%s".}
+translate V DmRemovedFolderLeft {הוסר "%s" מרשימת המנועים שלך, אך לא ניתן היה למחוק את התיקייה שלו (האם המנוע עדיין פועל?). אתה יכול למחוק את זה בעצמך:
+%s}
+translate V DmInstallFailed {התקנת "%s" נכשלה:
+
+%s}
+translate V DmStudyUrlEmpty {הזן Lichess כתובת אתר/מזהה של מחקר (למשל https://lichess.org/study/ZkCxh0nB) או כתובת אתר למחקר Listudy.}
+translate V DmStudyUrlInvalid {קישור מחקר או תעודה מזהה לא מזוהים. הדבק כתובת URL/מזהה של מחקר Lichess או כתובת אתר של מחקר Listudy (https://listudy.org/en/studies/...).}
+translate V DmLichessUserEmpty {הזן שם משתמש Lichess כדי לרשום את המחקרים הציבוריים שלהם.}
+translate V DmLichessUserNone {לא נמצאו מחקרים ציבוריים עבור משתמש Lichess "%s.}
+translate V DmLichessUserFound {נטען %d מחקרים ציבוריים מאת %s.}
+translate V DmCancelCloseConfirm {כרגע מתבצעת הורדה. לעצור את זה ולסגור את מנהל ההורדות?}
 }
 # end of english.tcl
 

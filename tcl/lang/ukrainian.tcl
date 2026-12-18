@@ -255,6 +255,8 @@ menuText Q ToolsImportExportFolder "Імпорт/експорт папки ба�
 menuText Q DbImportLumbra "Імпорт Lumbra Gigabase" 7 {Імпортуйте Lumbra Gigabase у нову або відкриту базу даних, пропускаючи вже наявні в ній ігри}
 menuText Q DbImportAjedrezCorr "Імпорт кореспонденції Ajedrez" 8 {Завантажте відповідні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
 menuText Q DbImportAjedrezOTB "Імпорт Ajedrez OTB" 16 {Завантажте настільні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
+menuText Q DbImportMillionBase "Імпорт MillionBase" 7 {Завантажте MillionBase 3.45 у нову або відкриту базу даних, пропускаючи вже наявні в ній ігри}
+menuText Q ToolsDownloadManager "Менеджер завантажень..." 0 {Завантажуйте механізми, хмарні механізми, бази даних і дослідження}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -923,6 +925,16 @@ translate Q DbDlLumbraThenChoose {Коли завантаження заверш
 translate Q DbDlLumbraWaiting {Натисніть OK, коли завантаження завершиться, а потім виберіть завантажений файл.}
 translate Q DbDlLumbraFiles {Файли Lumbra Gigabase}
 translate Q DbDlChooseFile {Виберіть завантажений файл Lumbra Gigabase}
+translate Q DbImportTwicLatest {Імпорт TWIC (останній)}
+translate Q DbImportTwicCurrentYear {Імпорт TWIC (поточний рік)}
+translate Q DbImportTwicAll {Імпорт TWIC (усі випуски)}
+translate Q DbDlTwicChecking {Перевірка останньої проблеми TWIC...}
+translate Q DbDlTwicProgress {Завантаження TWIC #%d (%d з %d)...}
+translate Q DbDlTwicUnpacking {Розпакування та об’єднання TWIC #%d (%d з %d)...}
+translate Q DbDlTwicMissing {%d з %d випусків TWIC не вдалося завантажити:
+%s
+
+Імпортувати випуски, які були завантажені?}
 
 # Import games (skip duplicates):
 translate Q ImportInto {Імпортувати в:}
@@ -2676,6 +2688,90 @@ translate Q StackPosition {Позиція}
 translate Q StackCQL {CQL}
 translate Q StackTags {Теги}
 translate Q MergedRemoveFromFilter {Зняти з фільтра}
+
+# Download Manager
+translate Q DmTabEngines {Двигуни}
+translate Q DmTabDatabases {Бази даних}
+translate Q DmTabStudies {Дослідження}
+translate Q DmTabLocal {Місцевий}
+translate Q DmTabCloud {Хмара}
+translate Q DmTabOtherLucas {Інше (Лукас Чес)}
+translate Q DmTabEndgames {Ендшпілі}
+translate Q DmTabOpenings {Отвори}
+translate Q DmTabMiddlegames {Середні ігри}
+translate Q DmTabGameCollections {Колекції ігор}
+translate Q DmTabTournaments {Турнірні ігри}
+translate Q DmDetails {Подробиці}
+translate Q DmOpenWebsite {Відкрити веб-сайт}
+translate Q DmFilter {фільтр}
+translate Q DmShowAvailOnly {Показати лише доступно}
+translate Q DmLoadLocalEngine {Завантажити локальний механізм...}
+translate Q DmOpenLocalDb {Відкрити локальний файл...}
+translate Q DmOpenLocalPgn {Відкрити локальний PGN...}
+translate Q DmCloudHint {Додайте хмарну службу оцінювання до свого списку механізмів, щоб аналізувати позиції безпосередньо у вікні механізму (F2 / F3).}
+translate Q DmCloudEngine {Хмарний двигун}
+translate Q DmColName {Ім'я}
+translate Q DmColVersion {Версія}
+translate Q DmColReleaseDate {Дата випуску}
+translate Q DmColOwner {Власник}
+translate Q DmColSize {Розмір}
+translate Q DmColSource {Джерело}
+translate Q DmColStatus {Статус}
+translate Q DmColLucasElo {Налаштування Lucas ELO}
+translate Q DmColProvider {URL-адреса постачальника}
+translate Q DmColType {Тип}
+translate Q DmColGames {Ігри}
+translate Q DmColPlayers {Гравці}
+translate Q DmColMethod {метод}
+translate Q DmColTitle {Назва}
+translate Q DmColAuthor {автор}
+translate Q DmStatusInstalled {встановлено}
+translate Q DmStatusAdded {Додано}
+translate Q DmStatusAvailable {в наявності}
+translate Q DmStatusUnavailable {Недоступний}
+translate Q DmInstall {встановити}
+translate Q DmReinstall {Перевстановити}
+translate Q DmRemove {видалити}
+translate Q DmAdd {додати}
+translate Q DmReady {Готовий.}
+translate Q DmCancelling {Зупинка...}
+translate Q DmSelectItemHint {Виберіть пункт вище, щоб переглянути деталі та встановити.}
+translate Q DmBrowseLichess {Огляд Lichess...}
+translate Q DmBrowseListudy {Переглянути Listudy...}
+translate Q DmDirectImport {Імпорт за URL-адресою/ідентифікатором або ім’ям користувача Lichess.}
+translate Q DmStudyUrlLabel {URL/ID дослідження:}
+translate Q DmImportUrl {Імпорт}
+translate Q DmLichessUserLabel {Lichess Користувач:}
+translate Q DmFetchUser {Принести}
+translate Q DmCloudAdded {Додано хмарний механізм "%s".}
+translate Q DmCloudAddedMsg {Хмарний механізм "%s" додано до вашого списку механізмів.
+
+Ви можете відкрити його в меню «Інструменти» > «Налаштувати механізми» або безпосередньо за допомогою кнопки «Відкрити вікно механізму».}
+translate Q DmEngineInstalledMsg {Механізм "%s" встановлено та додано до вашого списку механізмів.
+
+Розташування: %s}
+translate Q DmLocalEngineLoadedMsg {Завантажено локальний механізм UCI "%s" і додано його до списку двигунів.
+
+Розташування: %s}
+translate Q DmRemoveConfirm {Видалити "%s" зі списку двигунів?}
+translate Q DmRemoveConfirmFiles {Видалити "%s" зі списку двигунів?
+
+Натисніть Так, щоб також видалити завантажену папку двигуна на диску:
+%s
+
+Натисніть «Ні», щоб видалити лише попередні налаштування «Список механізмів», або «Скасувати», щоб зберегти його.}
+translate Q DmRemoved {Видалено "%s".}
+translate Q DmRemovedFolderLeft {Видалено "%s" зі списку двигунів, але його папку не можна видалити (чи працює механізм?). Ви можете видалити його самостійно:
+%s}
+translate Q DmInstallFailed {Не вдалося встановити "%s":
+
+%s}
+translate Q DmStudyUrlEmpty {Введіть Lichess URL-адресу/ідентифікатор дослідження (наприклад, https://lichess.org/study/ZkCxh0nB) або URL-адресу дослідження Listudy.}
+translate Q DmStudyUrlInvalid {Нерозпізнане посилання або ідентифікатор дослідження. Вставте Lichess URL-адресу/ідентифікатор дослідження або URL-адресу дослідження Listudy (https://listudy.org/en/studies/...).}
+translate Q DmLichessUserEmpty {Введіть Lichess ім’я користувача, щоб отримати список їхніх публічних досліджень.}
+translate Q DmLichessUserNone {Для користувача Lichess «%s» не знайдено публічних досліджень.}
+translate Q DmLichessUserFound {Завантажено %d громадські дослідження %s.}
+translate Q DmCancelCloseConfirm {Зараз триває завантаження. Зупинити це та закрити диспетчер завантажень?}
 }
 # end of english.tcl
 

@@ -232,6 +232,8 @@ menuText M ToolsImportExportFolder "导入/导出数据库文件夹..." 0 \
 menuText M DbImportLumbra "导入 Lumbra Gigabase" 7 {将 Lumbra 的 Gigabase 导入新的或开放的数据库，跳过已有的游戏}
 menuText M DbImportAjedrezCorr "进口阿杰德雷斯信件" 8 {将 Ajedrez Data 对应游戏下载到新的或打开的数据库中，跳过已有的游戏}
 menuText M DbImportAjedrezOTB "进口阿杰德雷兹 OTB" 16 {将 Ajedrez 数据场外游戏下载到新的或开放的数据库中，跳过已有的游戏}
+menuText M DbImportMillionBase "导入MillionBase" 7 {将 MillionBase 3.45 下载到新的或打开的数据库中，跳过已有的游戏}
+menuText M ToolsDownloadManager "下载管理器..." 0 {下载引擎、云引擎、数据库和研究}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -900,6 +902,16 @@ translate M DbDlLumbraThenChoose {下载完成后，您将选择下载的文件�
 translate M DbDlLumbraWaiting {下载完成后单击“确定”，然后选择下载的文件。}
 translate M DbDlLumbraFiles {Lumbra 的 Gigabase 文件}
 translate M DbDlChooseFile {选择下载的 Lumbra 的 Gigabase 文件}
+translate M DbImportTwicLatest {导入 TWIC（最新）}
+translate M DbImportTwicCurrentYear {进口 TWIC（当年）}
+translate M DbImportTwicAll {导入 TWIC（所有问题）}
+translate M DbDlTwicChecking {检查最新的 TWIC 问题...}
+translate M DbDlTwicProgress {正在下载 TWIC #%d（%d of %d）...}
+translate M DbDlTwicUnpacking {解包并合并 TWIC #%d (%d of %d)...}
+translate M DbDlTwicMissing {%d 的 %d 无法下载 TWIC 问题：
+%s
+
+导入已下载的期刊？}
 
 # Import games (skip duplicates):
 translate M ImportInto {导入到：}
@@ -2653,6 +2665,90 @@ translate M StackPosition {位置}
 translate M StackCQL {CQL}
 translate M StackTags {标签}
 translate M MergedRemoveFromFilter {从过滤器中取出}
+
+# Download Manager
+translate M DmTabEngines {发动机}
+translate M DmTabDatabases {数据库}
+translate M DmTabStudies {研究}
+translate M DmTabLocal {当地的}
+translate M DmTabCloud {云}
+translate M DmTabOtherLucas {其他（卢卡斯国际象棋）}
+translate M DmTabEndgames {残局}
+translate M DmTabOpenings {开口}
+translate M DmTabMiddlegames {中局}
+translate M DmTabGameCollections {游戏合集}
+translate M DmTabTournaments {锦标赛游戏}
+translate M DmDetails {细节}
+translate M DmOpenWebsite {打开网站}
+translate M DmFilter {筛选}
+translate M DmShowAvailOnly {仅显示可用}
+translate M DmLoadLocalEngine {加载本地引擎...}
+translate M DmOpenLocalDb {打开本地文件...}
+translate M DmOpenLocalPgn {打开本地 PGN...}
+translate M DmCloudHint {将云评估服务添加到您的引擎列表中，以直接在引擎窗口 (F2 / F3) 内分析位置。}
+translate M DmCloudEngine {云引擎}
+translate M DmColName {姓名}
+translate M DmColVersion {版本}
+translate M DmColReleaseDate {发布日期}
+translate M DmColOwner {所有者}
+translate M DmColSize {尺寸}
+translate M DmColSource {来源}
+translate M DmColStatus {地位}
+translate M DmColLucasElo {卢卡斯 ELO 设置}
+translate M DmColProvider {提供商网址}
+translate M DmColType {类型}
+translate M DmColGames {游戏}
+translate M DmColPlayers {玩家}
+translate M DmColMethod {方法}
+translate M DmColTitle {标题}
+translate M DmColAuthor {作者}
+translate M DmStatusInstalled {已安装}
+translate M DmStatusAdded {额外}
+translate M DmStatusAvailable {可用的}
+translate M DmStatusUnavailable {不可用}
+translate M DmInstall {安装}
+translate M DmReinstall {重新安装}
+translate M DmRemove {消除}
+translate M DmAdd {添加}
+translate M DmReady {准备好。}
+translate M DmCancelling {停止...}
+translate M DmSelectItemHint {选择上面的项目以查看详细信息并安装。}
+translate M DmBrowseLichess {浏览Lichess...}
+translate M DmBrowseListudy {浏览列表研究...}
+translate M DmDirectImport {通过 URL/ID 或 Lichess 用户名导入}
+translate M DmStudyUrlLabel {研究网址/ID：}
+translate M DmImportUrl {进口}
+translate M DmLichessUserLabel {Lichess 用户：}
+translate M DmFetchUser {拿来}
+translate M DmCloudAdded {添加云引擎“%s”。}
+translate M DmCloudAddedMsg {云引擎“%s”已添加到您的引擎列表中。
+
+您可以从“工具”>“配置引擎”或直接通过“打开引擎窗口”按钮打开它。}
+translate M DmEngineInstalledMsg {引擎“%s”已安装并添加到您的引擎列表中。
+
+地点：%s}
+translate M DmLocalEngineLoadedMsg {已加载本地 UCI 引擎“%s”并将其添加到您的引擎列表中。
+
+地点：%s}
+translate M DmRemoveConfirm {从引擎列表中删除“%s”？}
+translate M DmRemoveConfirmFiles {从引擎列表中删除“%s”？
+
+单击是以同时删除磁盘上下载的引擎文件夹：
+%s
+
+单击“否”仅删除引擎列表预设，或单击“取消”保留它。}
+translate M DmRemoved {删除了“%s”。}
+translate M DmRemovedFolderLeft {从引擎列表中删除了“%s”，但无法删除其文件夹（引擎仍在运行吗？）。您可以自行删除：
+%s}
+translate M DmInstallFailed {安装“%s”失败：
+
+%s}
+translate M DmStudyUrlEmpty {输入 Lichess 研究 URL/ID（例如 https://lichess.org/study/ZkCxh0nB）或 Listudy 研究 URL。}
+translate M DmStudyUrlInvalid {无法识别的研究链接或 ID。粘贴 Lichess 研究 URL/ID 或 Listudy 研究 URL (https://listudy.org/en/studies/...)。}
+translate M DmLichessUserEmpty {输入 Lichess 用户名以列出他们的公共研究。}
+translate M DmLichessUserNone {未找到 Lichess 用户“%s”的公开研究。}
+translate M DmLichessUserFound {已加载 %d 公共研究 %s。}
+translate M DmCancelCloseConfirm {当前正在进行下载。停止它并关闭下载管理器？}
 }
 # end of english.tcl
 

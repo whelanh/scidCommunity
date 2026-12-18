@@ -262,6 +262,8 @@ menuText O ToolsImportExportFolder "Importer/eksporter en mappe med databaser...
 menuText O DbImportLumbra "Importer Lumbra Gigabase" 7 {Importer Lumbras Gigabase til en ny eller åpen database, og hopp over spill den allerede har}
 menuText O DbImportAjedrezCorr "Importer Ajedrez-korrespondanse" 8 {Last ned Ajedrez Data-korrespondansespillene til en ny eller åpen database, og hopp over spill den allerede har}
 menuText O DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Last ned Ajedrez Data over-the-board-spillene til en ny eller en åpen database, og hopp over spill den allerede har}
+menuText O DbImportMillionBase "Importer MillionBase" 7 {Last ned MillionBase 3.45 til en ny eller åpen database, og hopp over spill den allerede har}
+menuText O ToolsDownloadManager "Nedlastingsbehandler..." 0 {Last ned motorer, skymotorer, databaser og studier}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -932,6 +934,16 @@ translate O DbDlLumbraThenChoose {Når nedlastingen er fullført, velger du den 
 translate O DbDlLumbraWaiting {Klikk OK når nedlastingen er fullført, og velg deretter den nedlastede filen.}
 translate O DbDlLumbraFiles {Lumbras Gigabase-filer}
 translate O DbDlChooseFile {Velg den nedlastede Lumbras Gigabase-fil}
+translate O DbImportTwicLatest {Importer TWIC (siste)}
+translate O DbImportTwicCurrentYear {Importer TWIC (gjeldende år)}
+translate O DbImportTwicAll {Importer TWIC (alle problemer)}
+translate O DbDlTwicChecking {Sjekker siste TWIC-problem...}
+translate O DbDlTwicProgress {Laster ned TWIC #%d (%d av %d)...}
+translate O DbDlTwicUnpacking {Utpakking og sammenslåing av TWIC #%d (%d av %d)...}
+translate O DbDlTwicMissing {%d av %d TWIC-problemer kunne ikke lastes ned:
+%s
+
+Vil du importere problemene som ble lastet ned?}
 
 # Import games (skip duplicates):
 translate O ImportInto {Importer til:}
@@ -2697,6 +2709,90 @@ translate O StackPosition {Posisjon}
 translate O StackCQL {CQL}
 translate O StackTags {Tagger}
 translate O MergedRemoveFromFilter {Fjern fra filteret}
+
+# Download Manager
+translate O DmTabEngines {Motorer}
+translate O DmTabDatabases {Databaser}
+translate O DmTabStudies {Studier}
+translate O DmTabLocal {Lokalt}
+translate O DmTabCloud {Sky}
+translate O DmTabOtherLucas {Annet (Lucas Chess)}
+translate O DmTabEndgames {Sluttspill}
+translate O DmTabOpenings {Åpninger}
+translate O DmTabMiddlegames {Mellomspill}
+translate O DmTabGameCollections {Spillsamlinger}
+translate O DmTabTournaments {Turneringsspill}
+translate O DmDetails {Detaljer}
+translate O DmOpenWebsite {Åpne nettstedet}
+translate O DmFilter {Filter}
+translate O DmShowAvailOnly {Vis kun tilgjengelig}
+translate O DmLoadLocalEngine {Last inn lokal motor...}
+translate O DmOpenLocalDb {Åpne lokal fil...}
+translate O DmOpenLocalPgn {Åpne lokal PGN...}
+translate O DmCloudHint {Legg til en skyevalueringstjeneste til motorlisten din for å analysere posisjoner direkte inne i motorvinduet (F2 / F3).}
+translate O DmCloudEngine {Cloud Engine}
+translate O DmColName {Navn}
+translate O DmColVersion {Versjon}
+translate O DmColReleaseDate {Utgivelsesdato}
+translate O DmColOwner {Eier}
+translate O DmColSize {Størrelse}
+translate O DmColSource {Kilde}
+translate O DmColStatus {Status}
+translate O DmColLucasElo {Lucas ELO-innstillinger}
+translate O DmColProvider {Leverandørens URL}
+translate O DmColType {Type}
+translate O DmColGames {Spill}
+translate O DmColPlayers {Spillere}
+translate O DmColMethod {Metode}
+translate O DmColTitle {Tittel}
+translate O DmColAuthor {Forfatter}
+translate O DmStatusInstalled {Installert}
+translate O DmStatusAdded {Lagt til}
+translate O DmStatusAvailable {Tilgjengelig}
+translate O DmStatusUnavailable {Utilgjengelig}
+translate O DmInstall {Installer}
+translate O DmReinstall {Installer på nytt}
+translate O DmRemove {Fjerne}
+translate O DmAdd {Legge til}
+translate O DmReady {Ferdig.}
+translate O DmCancelling {Stopper...}
+translate O DmSelectItemHint {Velg et element ovenfor for å se detaljer og installere.}
+translate O DmBrowseLichess {Bla gjennom Lichess...}
+translate O DmBrowseListudy {Bla gjennom liste...}
+translate O DmDirectImport {Importer etter URL / ID eller Lichess brukernavn}
+translate O DmStudyUrlLabel {Studiens URL/ID:}
+translate O DmImportUrl {Import}
+translate O DmLichessUserLabel {Lichess Bruker:}
+translate O DmFetchUser {Hent}
+translate O DmCloudAdded {Lagt til skymotor "%s".}
+translate O DmCloudAddedMsg {Skymotoren «%s» er lagt til motorlisten din.
+
+Du kan åpne den fra Verktøy > Konfigurer motorer eller direkte via "Åpne motorvindu"-knappen.}
+translate O DmEngineInstalledMsg {Motoren "%s" er installert og lagt til motorlisten din.
+
+Sted: %s}
+translate O DmLocalEngineLoadedMsg {Lastet den lokale UCI-motoren "%s" og la den til motorlisten din.
+
+Sted: %s}
+translate O DmRemoveConfirm {Vil du fjerne «%s» fra motorlisten din?}
+translate O DmRemoveConfirmFiles {Vil du fjerne «%s» fra motorlisten din?
+
+Klikk Ja for også å slette den nedlastede motormappen på disken:
+%s
+
+Klikk Nei for å fjerne bare forhåndsinnstillingen for motorliste, eller Avbryt for å beholde den.}
+translate O DmRemoved {Fjernet "%s".}
+translate O DmRemovedFolderLeft {Fjernet "%s" fra motorlisten din, men mappen kunne ikke slettes (kjører motoren fortsatt?). Du kan slette den selv:
+%s}
+translate O DmInstallFailed {Kunne ikke installere "%s":
+
+%s}
+translate O DmStudyUrlEmpty {Skriv inn en Lichess studie-URL/ID (f.eks. https://lichess.org/study/ZkCxh0nB) eller en listestudie-URL.}
+translate O DmStudyUrlInvalid {Ukjent studielink eller ID. Lim inn en Lichess studie-URL/ID eller en Listudy-studie-URL (https://listudy.org/en/studies/...).}
+translate O DmLichessUserEmpty {Skriv inn et Lichess brukernavn for å vise de offentlige studiene deres.}
+translate O DmLichessUserNone {Ingen offentlige studier ble funnet for Lichess-brukeren "%s".}
+translate O DmLichessUserFound {Lastet %d offentlige studier av %s.}
+translate O DmCancelCloseConfirm {En nedlasting pågår for øyeblikket. Vil du stoppe det og lukke nedlastingsbehandlingen?}
 }
 # end of english.tcl
 

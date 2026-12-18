@@ -286,6 +286,8 @@ menuText G ToolsImportExportFolder "Εισαγωγή/Εξαγωγή φακέλο
 menuText G DbImportLumbra "Εισαγωγή Lumbra Gigabase" 7 {Εισαγάγετε το Gigabase της Lumbra σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
 menuText G DbImportAjedrezCorr "Εισαγωγή αλληλογραφίας Ajedrez" 8 {Πραγματοποιήστε λήψη των παιχνιδιών αλληλογραφίας Ajedrez Data σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
 menuText G DbImportAjedrezOTB "Εισαγωγή Ajedrez OTB" 16 {Κάντε λήψη των παιχνιδιών Ajedrez Data over-the-board σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G DbImportMillionBase "Εισαγωγή MillionBase" 7 {Κατεβάστε το MillionBase 3.45 σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G ToolsDownloadManager "Διαχείριση λήψεων..." 0 {Λήψη μηχανών, μηχανών cloud, βάσεων δεδομένων και μελετών}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -954,6 +956,16 @@ translate G DbDlLumbraThenChoose {Όταν ολοκληρωθεί η λήψη, �
 translate G DbDlLumbraWaiting {Κάντε κλικ στο OK όταν ολοκληρωθεί η λήψη και, στη συνέχεια, επιλέξτε το ληφθέν αρχείο.}
 translate G DbDlLumbraFiles {Τα αρχεία Gigabase της Lumbra}
 translate G DbDlChooseFile {Επιλέξτε το ληφθέν αρχείο Gigabase της Lumbra}
+translate G DbImportTwicLatest {Εισαγωγή TWIC (Τελευταία)}
+translate G DbImportTwicCurrentYear {Εισαγωγή TWIC (τρέχον έτος)}
+translate G DbImportTwicAll {Εισαγωγή TWIC (Όλα τα θέματα)}
+translate G DbDlTwicChecking {Έλεγχος του τελευταίου προβλήματος TWIC...}
+translate G DbDlTwicProgress {Λήψη TWIC #%d (%d από %d)...}
+translate G DbDlTwicUnpacking {Αποσυσκευασία και συγχώνευση TWIC #%d (%d από %d)...}
+translate G DbDlTwicMissing {Δεν ήταν δυνατή η λήψη %d από %d ζητήματα TWIC:
+%s
+
+Εισαγωγή των προβλημάτων που λήφθηκαν;}
 
 # Import games (skip duplicates):
 translate G ImportInto {Εισαγωγή σε:}
@@ -2724,6 +2736,90 @@ translate G StackPosition {Θέση}
 translate G StackCQL {CQL}
 translate G StackTags {Ετικέτες}
 translate G MergedRemoveFromFilter {Αφαίρεση από το φίλτρο}
+
+# Download Manager
+translate G DmTabEngines {Κινητήρες}
+translate G DmTabDatabases {Βάσεις δεδομένων}
+translate G DmTabStudies {Σπουδές}
+translate G DmTabLocal {Τοπικός}
+translate G DmTabCloud {Σύννεφο}
+translate G DmTabOtherLucas {Άλλο (Lucas Chess)}
+translate G DmTabEndgames {Τελικοί αγώνες}
+translate G DmTabOpenings {Ανοίγματα}
+translate G DmTabMiddlegames {Ενδιάμεσα παιχνίδια}
+translate G DmTabGameCollections {Συλλογές παιχνιδιών}
+translate G DmTabTournaments {Παιχνίδια τουρνουά}
+translate G DmDetails {Καθέκαστα}
+translate G DmOpenWebsite {Ανοίξτε τον ιστότοπο}
+translate G DmFilter {Φίλτρο}
+translate G DmShowAvailOnly {Εμφάνιση μόνο διαθέσιμων}
+translate G DmLoadLocalEngine {Φόρτωση τοπικού κινητήρα...}
+translate G DmOpenLocalDb {Άνοιγμα τοπικού αρχείου...}
+translate G DmOpenLocalPgn {Άνοιγμα Τοπικού PGN...}
+translate G DmCloudHint {Προσθέστε μια υπηρεσία αξιολόγησης cloud στη Λίστα μηχανών σας για να αναλύσετε θέσεις απευθείας μέσα στο παράθυρο του κινητήρα (F2 / F3).}
+translate G DmCloudEngine {Cloud Engine}
+translate G DmColName {Ονομα}
+translate G DmColVersion {Εκδοχή}
+translate G DmColReleaseDate {Ημερομηνία κυκλοφορίας}
+translate G DmColOwner {Ιδιοκτήτης}
+translate G DmColSize {Μέγεθος}
+translate G DmColSource {Πηγή}
+translate G DmColStatus {Κατάσταση}
+translate G DmColLucasElo {Ρυθμίσεις Lucas ELO}
+translate G DmColProvider {URL παρόχου}
+translate G DmColType {Τύπος}
+translate G DmColGames {Παιχνίδια}
+translate G DmColPlayers {Παίκτες}
+translate G DmColMethod {Μέθοδος}
+translate G DmColTitle {Τίτλος}
+translate G DmColAuthor {Συγγραφέας}
+translate G DmStatusInstalled {Εγκατεστημένο}
+translate G DmStatusAdded {Προστέθηκε}
+translate G DmStatusAvailable {Διαθέσιμος}
+translate G DmStatusUnavailable {Δυσεύρετος}
+translate G DmInstall {Εγκαθιστώ}
+translate G DmReinstall {Εγκαθιδρύω πάλι}
+translate G DmRemove {Αφαιρώ}
+translate G DmAdd {Προσθέτω}
+translate G DmReady {Ετοιμος.}
+translate G DmCancelling {Στάθμευση...}
+translate G DmSelectItemHint {Επιλέξτε ένα στοιχείο παραπάνω για προβολή λεπτομερειών και εγκατάσταση.}
+translate G DmBrowseLichess {Περιήγηση Lichess...}
+translate G DmBrowseListudy {Περιήγηση στη λίστα...}
+translate G DmDirectImport {Εισαγωγή με διεύθυνση URL / αναγνωριστικό ή Lichess Όνομα χρήστη}
+translate G DmStudyUrlLabel {Διεύθυνση URL / αναγνωριστικό μελέτης:}
+translate G DmImportUrl {Εισαγωγή}
+translate G DmLichessUserLabel {Lichess Χρήστης:}
+translate G DmFetchUser {Φέρω}
+translate G DmCloudAdded {Προστέθηκε η μηχανή cloud "%s".}
+translate G DmCloudAddedMsg {Η μηχανή cloud "%s" προστέθηκε στη Λίστα μηχανών σας.
+
+Μπορείτε να το ανοίξετε από το Tools > Configure Engines ή απευθείας μέσω του κουμπιού "Open Engine Window".}
+translate G DmEngineInstalledMsg {Ο κινητήρας "%s" έχει εγκατασταθεί και προστεθεί στη Λίστα μηχανών σας.
+
+Τοποθεσία: %s}
+translate G DmLocalEngineLoadedMsg {Φόρτωσε την τοπική μηχανή UCI "%s" και την πρόσθεσε στη Λίστα μηχανών σας.
+
+Τοποθεσία: %s}
+translate G DmRemoveConfirm {Να καταργηθεί το "%s" από τη Λίστα μηχανών σας;}
+translate G DmRemoveConfirmFiles {Να καταργηθεί το "%s" από τη Λίστα μηχανών σας;
+
+Κάντε κλικ στο Ναι για να διαγράψετε επίσης τον φάκελο του μηχανισμού λήψης στο δίσκο:
+%s
+
+Κάντε κλικ στο Όχι για να καταργήσετε μόνο την προεπιλογή της Λίστας κινητήρα ή στο Άκυρο για να τη διατηρήσετε.}
+translate G DmRemoved {Καταργήθηκε το "%s".}
+translate G DmRemovedFolderLeft {Καταργήθηκε το "%s" από τη Λίστα μηχανών σας, αλλά δεν ήταν δυνατή η διαγραφή του φακέλου του (ο κινητήρας εξακολουθεί να λειτουργεί;). Μπορείτε να το διαγράψετε μόνοι σας:
+%s}
+translate G DmInstallFailed {Η εγκατάσταση του "%s" απέτυχε:
+
+%s}
+translate G DmStudyUrlEmpty {Εισαγάγετε μια διεύθυνση URL/αναγνωριστικό μελέτης Lichess (π.χ. https://lichess.org/study/ZkCxh0nB) ή μια διεύθυνση URL μελέτης Listudy.}
+translate G DmStudyUrlInvalid {Μη αναγνωρισμένος σύνδεσμος ή αναγνωριστικό μελέτης. Επικολλήστε μια διεύθυνση URL/αναγνωριστικό μελέτης Lichess ή μια διεύθυνση URL μελέτης Listudy (https://listudy.org/en/studies/...).}
+translate G DmLichessUserEmpty {Εισαγάγετε ένα όνομα χρήστη Lichess για να παραθέσετε τις δημόσιες μελέτες τους.}
+translate G DmLichessUserNone {Δεν βρέθηκαν δημόσιες μελέτες για τον χρήστη Lichess χρήστη "%s".}
+translate G DmLichessUserFound {Φόρτωσε %d δημόσιες μελέτες από %s.}
+translate G DmCancelCloseConfirm {Αυτήν τη στιγμή βρίσκεται σε εξέλιξη μια λήψη. Διακοπή και κλείσιμο του Download Manager;}
 }
 # end of english.tcl
 

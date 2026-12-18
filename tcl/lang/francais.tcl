@@ -268,6 +268,8 @@ menuText F ToolsImportExportFolder "Importer/Exporter un dossier de bases de don
 menuText F DbImportLumbra "Importer une gigabase Lumbra" 7 {Importez la Lumbra Gigabase dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle possède déjà}
 menuText F DbImportAjedrezCorr "Importer Ajedrez" 0 {Téléchargez les parties par correspondance d’Ajedrez Data dans une base de données nouvelle ou ouverte, en ignorant les parties qu'elle possède déjà}
 menuText F DbImportAjedrezOTB "Importer Ajedrez (en présentiel)" 0 {Téléchargez les parties en présentiel d'Ajedrez Data dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle contient déjà.}
+menuText F DbImportMillionBase "Importer MillionBase" 7 {Téléchargez MillionBase 3.45 dans une base de données nouvelle ou ouverte, en ignorant les jeux déjà présents}
+menuText F ToolsDownloadManager "Gestionnaire de téléchargement..." 0 {Moteurs de téléchargement, moteurs cloud, bases de données et études}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -934,6 +936,16 @@ translate F DbDlLumbraThenChoose {Une fois le téléchargement terminé, vous ch
 translate F DbDlLumbraWaiting {Cliquez sur OK une fois le téléchargement terminé, puis choisissez le fichier téléchargé.}
 translate F DbDlLumbraFiles {Fichiers Lumbra Gigabase}
 translate F DbDlChooseFile {Choisissez le fichier Lumbra Gigabase téléchargé}
+translate F DbImportTwicLatest {Importer TWIC (dernier)}
+translate F DbImportTwicCurrentYear {Importer TWIC (année en cours)}
+translate F DbImportTwicAll {Importer TWIC (tous les numéros)}
+translate F DbDlTwicChecking {Vérification du dernier problème TWIC...}
+translate F DbDlTwicProgress {Téléchargement de TWIC #%d (%d de %d)...}
+translate F DbDlTwicUnpacking {Déballage et fusion de TWIC #%d (%d de %d)...}
+translate F DbDlTwicMissing {%d sur %d numéros TWIC n'ont pas pu être téléchargés :
+%s
+
+Importer les numéros téléchargés ?}
 
 # Import games (skip duplicates):
 translate F ImportInto {Importer dans :}
@@ -2677,6 +2689,90 @@ translate F StackPosition {Position}
 translate F StackCQL {CQL}
 translate F StackTags {Balises}
 translate F MergedRemoveFromFilter {Supprimer du filtre}
+
+# Download Manager
+translate F DmTabEngines {Moteurs}
+translate F DmTabDatabases {Bases de données}
+translate F DmTabStudies {Études}
+translate F DmTabLocal {Locale}
+translate F DmTabCloud {Nuage}
+translate F DmTabOtherLucas {Autre (Lucas Échecs)}
+translate F DmTabEndgames {Fins de partie}
+translate F DmTabOpenings {Ouvertures}
+translate F DmTabMiddlegames {Jeux intermédiaires}
+translate F DmTabGameCollections {Collections de jeux}
+translate F DmTabTournaments {Jeux de tournoi}
+translate F DmDetails {Détails}
+translate F DmOpenWebsite {Ouvrir le site Web}
+translate F DmFilter {Filtre}
+translate F DmShowAvailOnly {Spectacle disponible uniquement}
+translate F DmLoadLocalEngine {Charger le moteur local...}
+translate F DmOpenLocalDb {Ouvrir le fichier local...}
+translate F DmOpenLocalPgn {Ouvrir le PGN local...}
+translate F DmCloudHint {Ajoutez un service d'évaluation cloud à votre liste de moteurs pour analyser les positions directement dans la fenêtre du moteur (F2 / F3).}
+translate F DmCloudEngine {Moteur cloud}
+translate F DmColName {Nom}
+translate F DmColVersion {Version}
+translate F DmColReleaseDate {Date de sortie}
+translate F DmColOwner {Propriétaire}
+translate F DmColSize {Taille}
+translate F DmColSource {Source}
+translate F DmColStatus {Statut}
+translate F DmColLucasElo {Paramètres Lucas ELO}
+translate F DmColProvider {URL du fournisseur}
+translate F DmColType {Taper}
+translate F DmColGames {Jeux}
+translate F DmColPlayers {Joueurs}
+translate F DmColMethod {Méthode}
+translate F DmColTitle {Titre}
+translate F DmColAuthor {Auteur}
+translate F DmStatusInstalled {Installé}
+translate F DmStatusAdded {Ajouté}
+translate F DmStatusAvailable {Disponible}
+translate F DmStatusUnavailable {Indisponible}
+translate F DmInstall {Installer}
+translate F DmReinstall {Réinstaller}
+translate F DmRemove {Retirer}
+translate F DmAdd {Ajouter}
+translate F DmReady {Prêt.}
+translate F DmCancelling {Arrêt...}
+translate F DmSelectItemHint {Sélectionnez un élément ci-dessus pour afficher les détails et l'installer.}
+translate F DmBrowseLichess {Parcourir Lichess...}
+translate F DmBrowseListudy {Parcourir Listudy...}
+translate F DmDirectImport {Importer par URL / ID ou Lichess Nom d'utilisateur}
+translate F DmStudyUrlLabel {URL/ID de l'étude :}
+translate F DmImportUrl {Importer}
+translate F DmLichessUserLabel {Lichess Utilisateur :}
+translate F DmFetchUser {Aller chercher}
+translate F DmCloudAdded {Ajout du moteur cloud "%s".}
+translate F DmCloudAddedMsg {Le moteur cloud « %s » a été ajouté à votre liste de moteurs.
+
+Vous pouvez l'ouvrir depuis Outils > Configurer les moteurs ou directement via le bouton "Ouvrir la fenêtre du moteur".}
+translate F DmEngineInstalledMsg {Le moteur "%s" a été installé et ajouté à votre liste de moteurs.
+
+Emplacement : %s}
+translate F DmLocalEngineLoadedMsg {J'ai chargé le moteur UCI local "%s" et je l'ai ajouté à votre liste de moteurs.
+
+Emplacement : %s}
+translate F DmRemoveConfirm {Supprimer "%s" de votre liste de moteurs ?}
+translate F DmRemoveConfirmFiles {Supprimer "%s" de votre liste de moteurs ?
+
+Cliquez sur Oui pour supprimer également le dossier du moteur téléchargé sur le disque :
+%s
+
+Cliquez sur Non pour supprimer uniquement le préréglage de la liste des moteurs ou sur Annuler pour le conserver.}
+translate F DmRemoved {Suppression de "%s".}
+translate F DmRemovedFolderLeft {"%s" a été supprimé de votre liste de moteurs, mais son dossier n'a pas pu être supprimé (le moteur tourne-t-il toujours ?). Vous pouvez le supprimer vous-même :
+%s}
+translate F DmInstallFailed {Échec de l'installation de "%s :
+
+%s}
+translate F DmStudyUrlEmpty {Saisissez une URL/ID d'étude Lichess (par exemple https://lichess.org/study/ZkCxh0nB) ou une URL d'étude Listudy.}
+translate F DmStudyUrlInvalid {Lien d’étude ou identifiant non reconnu. Collez une URL/ID d'étude Lichess ou une URL d'étude Listudy (https://listudy.org/en/studies/...).}
+translate F DmLichessUserEmpty {Saisissez un nom d'utilisateur Lichess pour répertorier leurs études publiques.}
+translate F DmLichessUserNone {Aucune étude publique n'a été trouvée pour l'utilisateur Lichess "%s".}
+translate F DmLichessUserFound {Chargé %d études publiques par %s.}
+translate F DmCancelCloseConfirm {Un téléchargement est actuellement en cours. L'arrêter et fermer le gestionnaire de téléchargement ?}
 }
 # end of english.tcl
 

@@ -294,6 +294,8 @@ menuText P ToolsImportExportFolder "Importuj/Eksportuj katalog baz danych..." 0 
 menuText P DbImportLumbra "Importuj Lumbra Gigabase" 7 {Importuj bazę Lumbra Gigabase do nowej lub otwartej bazy      danych,  pomijając partie, które już się w niej znajdują}
 menuText P DbImportAjedrezCorr "Importuj partie korespondencyjne Ajedrez" 8 {Pobierz partie korespondencyjne z        Ajedrez    Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
 menuText P DbImportAjedrezOTB "Importuj partie turniejowe Ajedrez OTB" 16 {Pobierz partie rozegrane przy szachownicy    z Ajedrez Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
+menuText P DbImportMillionBase "Importuj milion baz" 7 {Pobierz MillionBase 3.45 do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
+menuText P ToolsDownloadManager "Menedżer pobierania..." 0 {Pobierz silniki, silniki chmurowe, bazy danych i badania}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -962,6 +964,16 @@ translate P DbDlLumbraThenChoose {Po zakończeniu pobierania wybierz pobrany pli
 translate P DbDlLumbraWaiting {Po zakończeniu pobierania kliknij OK, a następnie wybierz pobrany plik.}
 translate P DbDlLumbraFiles {Pliki Lumbra Gigabase}
 translate P DbDlChooseFile {Wybierz pobrany plik Lumbra Gigabase}
+translate P DbImportTwicLatest {Importuj TWIC (najnowszy)}
+translate P DbImportTwicCurrentYear {Importuj TWIC (bieżący rok)}
+translate P DbImportTwicAll {Importuj TWIC (wszystkie wydania)}
+translate P DbDlTwicChecking {Sprawdzam najnowsze wydanie TWIC...}
+translate P DbDlTwicProgress {Pobieram TWIC #%d (%d z %d)...}
+translate P DbDlTwicUnpacking {Rozpakowywanie i łączenie TWIC #%d (%d z %d)...}
+translate P DbDlTwicMissing {Nie można pobrać %d z %d zagadnień TWIC:
+%s
+
+Zaimportować pobrane wydania?}
 
 # Import games (skip duplicates):
 translate P ImportInto {Importuj do:}
@@ -2729,6 +2741,90 @@ translate P StackPosition {Pozycja}
 translate P StackCQL {CQL}
 translate P StackTags {Tagi}
 translate P MergedRemoveFromFilter {Usuń z filtra}
+
+# Download Manager
+translate P DmTabEngines {Silniki}
+translate P DmTabDatabases {Bazy danych}
+translate P DmTabStudies {Studia}
+translate P DmTabLocal {Lokalny}
+translate P DmTabCloud {Chmura}
+translate P DmTabOtherLucas {Inne (Lucas Chess)}
+translate P DmTabEndgames {Końcówki}
+translate P DmTabOpenings {Otwory}
+translate P DmTabMiddlegames {Gry środkowe}
+translate P DmTabGameCollections {Kolekcje gier}
+translate P DmTabTournaments {Gry turniejowe}
+translate P DmDetails {Bliższe dane}
+translate P DmOpenWebsite {Otwórz stronę internetową}
+translate P DmFilter {Filtr}
+translate P DmShowAvailOnly {Pokaż tylko dostępne}
+translate P DmLoadLocalEngine {Załaduj silnik lokalny...}
+translate P DmOpenLocalDb {Otwórz plik lokalny...}
+translate P DmOpenLocalPgn {Otwórz lokalny PGN...}
+translate P DmCloudHint {Dodaj usługę oceny w chmurze do swojej listy silników, aby analizować pozycje bezpośrednio w oknie silnika (F2 / F3).}
+translate P DmCloudEngine {Silnik chmury}
+translate P DmColName {Nazwa}
+translate P DmColVersion {Wersja}
+translate P DmColReleaseDate {Data wydania}
+translate P DmColOwner {Właściciel}
+translate P DmColSize {Rozmiar}
+translate P DmColSource {Źródło}
+translate P DmColStatus {Status}
+translate P DmColLucasElo {Ustawienia Lucasa ELO}
+translate P DmColProvider {Adres URL dostawcy}
+translate P DmColType {Typ}
+translate P DmColGames {Zawody sportowe}
+translate P DmColPlayers {Gracze}
+translate P DmColMethod {Metoda}
+translate P DmColTitle {Tytuł}
+translate P DmColAuthor {Autor}
+translate P DmStatusInstalled {Zainstalowany}
+translate P DmStatusAdded {W dodatku}
+translate P DmStatusAvailable {Dostępny}
+translate P DmStatusUnavailable {Nie płynny}
+translate P DmInstall {Zainstalować}
+translate P DmReinstall {Zainstaluj ponownie}
+translate P DmRemove {Usunąć}
+translate P DmAdd {Dodać}
+translate P DmReady {Gotowy.}
+translate P DmCancelling {Zatrzymanie...}
+translate P DmSelectItemHint {Wybierz element powyżej, aby wyświetlić szczegóły i zainstalować.}
+translate P DmBrowseLichess {Przeglądaj Lichess...}
+translate P DmBrowseListudy {Przeglądaj Listudy...}
+translate P DmDirectImport {Importuj według adresu URL/identyfikatora lub Lichess nazwy użytkownika}
+translate P DmStudyUrlLabel {Adres URL/identyfikator badania:}
+translate P DmImportUrl {Import}
+translate P DmLichessUserLabel {Lichess Użytkownik:}
+translate P DmFetchUser {Aportować}
+translate P DmCloudAdded {Dodano silnik chmurowy „%s”.}
+translate P DmCloudAddedMsg {Silnik chmurowy”%s" został dodany do Twojej listy silników.
+
+Możesz go otworzyć z menu Narzędzia > Konfiguruj silniki lub bezpośrednio za pomocą przycisku „Otwórz okno silnika”.}
+translate P DmEngineInstalledMsg {Silnik "%s" został zainstalowany i dodany do listy silników.
+
+Lokalizacja: %s}
+translate P DmLocalEngineLoadedMsg {Załadowano lokalny silnik UCI”%s" i dodałeś go do swojej listy silników.
+
+Lokalizacja: %s}
+translate P DmRemoveConfirm {Usunąć "%s" z listy silników?}
+translate P DmRemoveConfirmFiles {Usunąć "%s" z listy silników?
+
+Kliknij Tak, aby usunąć także pobrany folder silnika na dysku:
+%s
+
+Kliknij opcję Nie, aby usunąć tylko ustawienie wstępne Lista silników, lub opcję Anuluj, aby je zachować.}
+translate P DmRemoved {Usunięto „%s”.}
+translate P DmRemovedFolderLeft {REMOVED "%s" z listy silników, ale nie można usunąć jego folderu (czy silnik nadal działa?). Możesz go usunąć samodzielnie:
+%s}
+translate P DmInstallFailed {Nie udało się zainstalować”%s":
+
+%s}
+translate P DmStudyUrlEmpty {Wprowadź adres URL/identyfikator badania Lichess (np. https://lichess.org/study/ZkCxh0nB) lub adres URL badania Listudy.}
+translate P DmStudyUrlInvalid {Nierozpoznany link do badania lub identyfikator. Wklej adres URL/identyfikator badania Lichess lub adres URL badania Listudy (https://listudy.org/en/studies/...).}
+translate P DmLichessUserEmpty {Wprowadź nazwę użytkownika Lichess, aby wyświetlić listę badań publicznych.}
+translate P DmLichessUserNone {Nie znaleziono żadnych badań publicznych dla użytkownika Lichess ”%s„.}
+translate P DmLichessUserFound {Załadowano %d badania publiczne przeprowadzone przez %s.}
+translate P DmCancelCloseConfirm {Pobieranie jest aktualnie w toku. Zatrzymać i zamknąć Menedżera pobierania?}
 }
 # end of english.tcl
 

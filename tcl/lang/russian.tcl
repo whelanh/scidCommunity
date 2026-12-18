@@ -261,6 +261,8 @@ menuText R ToolsImportExportFolder "Импортировать/экспорти�
 menuText R DbImportLumbra "Импорт Lumbra Gigabase" 7 {Импортируйте Gigabase Lumbra в новую или открытую базу данных, пропуская уже имеющиеся игры.}
 menuText R DbImportAjedrezCorr "Импорт корреспонденции Ахедреса" 8 {Загрузите игры по переписке Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
 menuText R DbImportAjedrezOTB "Импортировать Ахедрес OTB" 16 {Загрузите дополнительные игры Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R DbImportMillionBase "Импортировать миллионную базу" 7 {Загрузите MillionBase 3.45 в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R ToolsDownloadManager "Менеджер загрузок..." 0 {Механизмы загрузки, облачные движки, базы данных и исследования}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -929,6 +931,16 @@ translate R DbDlLumbraThenChoose {Когда загрузка завершитс
 translate R DbDlLumbraWaiting {Нажмите «ОК», когда загрузка завершится, затем выберите загруженный файл.}
 translate R DbDlLumbraFiles {Файлы Gigabase от Lumbra}
 translate R DbDlChooseFile {Выберите загруженный файл Lumbra's Gigabase.}
+translate R DbImportTwicLatest {Импортировать TWIC (последний)}
+translate R DbImportTwicCurrentYear {Импорт TWIC (текущий год)}
+translate R DbImportTwicAll {Импорт TWIC (все выпуски)}
+translate R DbDlTwicChecking {Проверяем последний выпуск TWIC...}
+translate R DbDlTwicProgress {Загрузка TWIC #%d (%d из %d)...}
+translate R DbDlTwicUnpacking {Распаковка и объединение TWIC #%d (%d из %d)...}
+translate R DbDlTwicMissing {Не удалось загрузить %d из %d выпусков TWIC:
+%s
+
+Импортировать загруженные выпуски?}
 
 # Import games (skip duplicates):
 translate R ImportInto {Импортировать в:}
@@ -2699,6 +2711,90 @@ translate R StackPosition {Позиция}
 translate R StackCQL {ККЛ}
 translate R StackTags {Теги}
 translate R MergedRemoveFromFilter {Удалить из фильтра}
+
+# Download Manager
+translate R DmTabEngines {Двигатели}
+translate R DmTabDatabases {Базы данных}
+translate R DmTabStudies {Исследования}
+translate R DmTabLocal {Местный}
+translate R DmTabCloud {Облако}
+translate R DmTabOtherLucas {Другое (Лукас Чесс)}
+translate R DmTabEndgames {Эндшпиль}
+translate R DmTabOpenings {Открытия}
+translate R DmTabMiddlegames {Мидтлшпили}
+translate R DmTabGameCollections {Коллекции игр}
+translate R DmTabTournaments {Турнирные игры}
+translate R DmDetails {Подробности}
+translate R DmOpenWebsite {Открыть сайт}
+translate R DmFilter {Фильтр}
+translate R DmShowAvailOnly {Показать только доступные}
+translate R DmLoadLocalEngine {Загрузить локальный движок...}
+translate R DmOpenLocalDb {Открыть локальный файл...}
+translate R DmOpenLocalPgn {Открыть локальный PGN...}
+translate R DmCloudHint {Добавьте службу облачной оценки в свой список движков, чтобы анализировать позиции непосредственно в окне движка (F2/F3).}
+translate R DmCloudEngine {Облачный движок}
+translate R DmColName {Имя}
+translate R DmColVersion {Версия}
+translate R DmColReleaseDate {Дата выпуска}
+translate R DmColOwner {Владелец}
+translate R DmColSize {Размер}
+translate R DmColSource {Источник}
+translate R DmColStatus {Статус}
+translate R DmColLucasElo {Настройки Лукаса ЭЛО}
+translate R DmColProvider {URL-адрес поставщика}
+translate R DmColType {Тип}
+translate R DmColGames {Игры}
+translate R DmColPlayers {Игроки}
+translate R DmColMethod {Метод}
+translate R DmColTitle {Заголовок}
+translate R DmColAuthor {Автор}
+translate R DmStatusInstalled {Установлено}
+translate R DmStatusAdded {Добавлен}
+translate R DmStatusAvailable {Доступный}
+translate R DmStatusUnavailable {Недоступно}
+translate R DmInstall {Установить}
+translate R DmReinstall {Переустановить}
+translate R DmRemove {Удалять}
+translate R DmAdd {Добавлять}
+translate R DmReady {Готовый.}
+translate R DmCancelling {Остановка...}
+translate R DmSelectItemHint {Выберите элемент выше, чтобы просмотреть подробную информацию и установить.}
+translate R DmBrowseLichess {Просмотрите Lichess...}
+translate R DmBrowseListudy {Просмотрите список исследований...}
+translate R DmDirectImport {Импорт по URL/ID или Lichess имени пользователя}
+translate R DmStudyUrlLabel {URL/идентификатор исследования:}
+translate R DmImportUrl {Импорт}
+translate R DmLichessUserLabel {Lichess Пользователь:}
+translate R DmFetchUser {Принести}
+translate R DmCloudAdded {Добавлен облачный движок "%s".}
+translate R DmCloudAddedMsg {Облачный движок «%s» добавлен в ваш список движков.
+
+Вы можете открыть его из «Инструменты» > «Настроить движки» или напрямую с помощью кнопки «Открыть окно движка».}
+translate R DmEngineInstalledMsg {Двигатель «%s» установлен и добавлен в ваш список двигателей.
+
+Местоположение: %s}
+translate R DmLocalEngineLoadedMsg {Загрузил локальный движок UCI "%s" и добавил его в свой список движков.
+
+Местоположение: %s}
+translate R DmRemoveConfirm {Удалить «%s» из списка двигателей?}
+translate R DmRemoveConfirmFiles {Удалить «%s» из списка двигателей?
+
+Нажмите «Да», чтобы также удалить загруженную папку движка на диске:
+%s
+
+Нажмите «Нет», чтобы удалить только предустановку «Список двигателей», или «Отмена», чтобы сохранить ее.}
+translate R DmRemoved {Удален "%s".}
+translate R DmRemovedFolderLeft {Удален «%s» из вашего списка движков, но его папку невозможно удалить (движок все еще работает?). Вы можете удалить его самостоятельно:
+%s}
+translate R DmInstallFailed {Не удалось установить «%s»:
+
+%s}
+translate R DmStudyUrlEmpty {Введите URL/идентификатор исследования Lichess (например, https://lichess.org/study/ZkCxh0nB) или URL-адрес исследования Listudy.}
+translate R DmStudyUrlInvalid {Неизвестная ссылка или идентификатор исследования. Вставьте URL/идентификатор исследования Lichess или URL-адрес исследования Listudy (https://listudy.org/en/studies/...).}
+translate R DmLichessUserEmpty {Введите имя пользователя Lichess для отображения их общественных исследований.}
+translate R DmLichessUserNone {Для пользователя Lichess «%s» публичных исследований обнаружено не было.}
+translate R DmLichessUserFound {Загружено %d общедоступное исследование %s.}
+translate R DmCancelCloseConfirm {В настоящее время идет загрузка. Остановить и закрыть диспетчер загрузок?}
 }
 # end of english.tcl
 

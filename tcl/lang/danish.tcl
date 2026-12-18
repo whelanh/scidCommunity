@@ -197,6 +197,8 @@ menuText d ToolsImportExportFolder "Importer/eksporter en mappe med databaser...
 menuText d DbImportLumbra "Importer Lumbra Gigabase" 7 {Importer Lumbras Gigabase til en ny eller en åben database, og spring over spil, den allerede har}
 menuText d DbImportAjedrezCorr "Importer Ajedrez-korrespondance" 8 {Download Ajedrez Data-korrespondance-spillene til en ny eller en åben database, og spring over spil, den allerede har}
 menuText d DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Download Ajedrez Data over-the-board-spillene til en ny eller en åben database, og spring over de spil, den allerede har}
+menuText d DbImportMillionBase "Importer MillionBase" 7 {Download MillionBase 3.45 til en ny eller åben database, og spring over spil, den allerede har}
+menuText d ToolsDownloadManager "Download Manager..." 0 {Download motorer, cloud-motorer, databaser og undersøgelser}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -858,6 +860,16 @@ translate d DbDlLumbraThenChoose {Når overførslen er færdig, vælger du den d
 translate d DbDlLumbraWaiting {Klik på OK, når overførslen er færdig, og vælg derefter den downloadede fil.}
 translate d DbDlLumbraFiles {Lumbras Gigabase-filer}
 translate d DbDlChooseFile {Vælg den downloadede Lumbras Gigabase-fil}
+translate d DbImportTwicLatest {Importer TWIC (seneste)}
+translate d DbImportTwicCurrentYear {Import TWIC (aktuelt år)}
+translate d DbImportTwicAll {Importer TWIC (alle problemer)}
+translate d DbDlTwicChecking {Kontrollerer seneste TWIC-problem...}
+translate d DbDlTwicProgress {Downloader TWIC #%d (%d af %d)...}
+translate d DbDlTwicUnpacking {Udpakning og sammenlægning af TWIC #%d (%d af %d)...}
+translate d DbDlTwicMissing {%d af %d TWIC-problemer kunne ikke downloades:
+%s
+
+Vil du importere de problemer, der blev downloadet?}
 
 # Import games (skip duplicates):
 translate d ImportInto {Importer til:}
@@ -2617,5 +2629,89 @@ translate d StackPosition {Position}
 translate d StackCQL {CQL}
 translate d StackTags {Tags}
 translate d MergedRemoveFromFilter {Fjern fra filteret}
+
+# Download Manager
+translate d DmTabEngines {Motorer}
+translate d DmTabDatabases {Databaser}
+translate d DmTabStudies {Studier}
+translate d DmTabLocal {Lokal}
+translate d DmTabCloud {Sky}
+translate d DmTabOtherLucas {Andet (Lucas Chess)}
+translate d DmTabEndgames {Slutspil}
+translate d DmTabOpenings {Åbninger}
+translate d DmTabMiddlegames {Mellemspil}
+translate d DmTabGameCollections {Spilsamlinger}
+translate d DmTabTournaments {Turneringsspil}
+translate d DmDetails {Detaljer}
+translate d DmOpenWebsite {Åbn hjemmesiden}
+translate d DmFilter {Filter}
+translate d DmShowAvailOnly {Vis kun tilgængelig}
+translate d DmLoadLocalEngine {Indlæs lokal motor...}
+translate d DmOpenLocalDb {Åbn lokal fil...}
+translate d DmOpenLocalPgn {Åbn lokal PGN...}
+translate d DmCloudHint {Tilføj en cloud-evalueringstjeneste til din motorliste for at analysere positioner direkte inde i motorvinduet (F2 / F3).}
+translate d DmCloudEngine {Cloud Engine}
+translate d DmColName {Navn}
+translate d DmColVersion {Version}
+translate d DmColReleaseDate {Udgivelsesdato}
+translate d DmColOwner {Ejer}
+translate d DmColSize {Størrelse}
+translate d DmColSource {Kilde}
+translate d DmColStatus {Status}
+translate d DmColLucasElo {Lucas ELO indstillinger}
+translate d DmColProvider {Udbyder URL}
+translate d DmColType {Type}
+translate d DmColGames {Spil}
+translate d DmColPlayers {Spillere}
+translate d DmColMethod {Metode}
+translate d DmColTitle {Titel}
+translate d DmColAuthor {Forfatter}
+translate d DmStatusInstalled {Installeret}
+translate d DmStatusAdded {Tilføjet}
+translate d DmStatusAvailable {Tilgængelig}
+translate d DmStatusUnavailable {Ikke tilgængelig}
+translate d DmInstall {Installere}
+translate d DmReinstall {Geninstaller}
+translate d DmRemove {Fjerne}
+translate d DmAdd {Tilføje}
+translate d DmReady {Parat.}
+translate d DmCancelling {Stopper...}
+translate d DmSelectItemHint {Vælg et element ovenfor for at se detaljer og installere.}
+translate d DmBrowseLichess {Gennemse Lichess...}
+translate d DmBrowseListudy {Gennemse liste...}
+translate d DmDirectImport {Importer efter URL / ID eller Lichess Brugernavn}
+translate d DmStudyUrlLabel {Undersøgelses-URL/ID:}
+translate d DmImportUrl {Importere}
+translate d DmLichessUserLabel {Lichess Bruger:}
+translate d DmFetchUser {Hent}
+translate d DmCloudAdded {Tilføjet cloud-motor "%s".}
+translate d DmCloudAddedMsg {Cloud-motoren "%s" er blevet føjet til din motorliste.
+
+Du kan åbne den fra Værktøjer > Konfigurer motorer eller direkte via knappen "Åbn motorvindue".}
+translate d DmEngineInstalledMsg {Motoren "%s" er blevet installeret og føjet til din motorliste.
+
+Placering: %s}
+translate d DmLocalEngineLoadedMsg {Indlæste den lokale UCI-motor "%s" og føjede den til din motorliste.
+
+Placering: %s}
+translate d DmRemoveConfirm {Vil du fjerne "%s" fra din motorliste?}
+translate d DmRemoveConfirmFiles {Vil du fjerne "%s" fra din motorliste?
+
+Klik på Ja for også at slette den downloadede motormappe på disken:
+%s
+
+Klik på Nej for kun at fjerne Engine List-forudindstillingen eller Annuller for at beholde den.}
+translate d DmRemoved {Fjernede "%s".}
+translate d DmRemovedFolderLeft {Fjernede "%s" fra din motorliste, men dens mappe kunne ikke slettes (kører motoren stadig?). Du kan selv slette det:
+%s}
+translate d DmInstallFailed {Kunne ikke installere "%s":
+
+%s}
+translate d DmStudyUrlEmpty {Indtast en Lichess undersøgelses-URL/ID (f.eks. https://lichess.org/study/ZkCxh0nB) eller en Listudy-undersøgelses-URL.}
+translate d DmStudyUrlInvalid {Ugenkendt studielink eller ID. Indsæt en Lichess undersøgelses-URL/ID eller en Listudy-undersøgelses-URL (https://listudy.org/en/studies/...).}
+translate d DmLichessUserEmpty {Indtast et Lichess brugernavn for at vise deres offentlige undersøgelser.}
+translate d DmLichessUserNone {Der blev ikke fundet nogen offentlige undersøgelser for Lichess brugeren "%s".}
+translate d DmLichessUserFound {Indlæste %d offentlige undersøgelser af %s.}
+translate d DmCancelCloseConfirm {En download er i gang. Vil du stoppe det og lukke Download Manager?}
 }
 # end of english.tcl

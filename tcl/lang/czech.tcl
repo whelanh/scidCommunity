@@ -256,6 +256,8 @@ menuText C ToolsImportExportFolder "Importovat/exportovat složku databází..."
 menuText C DbImportLumbra "Import Lumbra Gigabase" 7 {Importujte Gigabase společnosti Lumbra do nové nebo otevřené databáze a vynechejte hry, které již má}
 menuText C DbImportAjedrezCorr "Import korespondence Ajedrez" 8 {Stáhněte si korespondenční hry Ajedrez Data do nové nebo otevřené databáze a vynechejte hry, které již má}
 menuText C DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Stáhněte si deskové hry Ajedrez Data do nové nebo otevřené databáze a vynechejte hry, které již existují}
+menuText C DbImportMillionBase "Importovat MillionBase" 7 {Stáhněte si MillionBase 3.45 do nové nebo otevřené databáze a vynechejte hry, které již má}
+menuText C ToolsDownloadManager "Správce stahování..." 0 {Stáhněte si motory, cloudové motory, databáze a studie}
 menuText C FileImportRTF "Importovat hru RTF..." 0 \
   {Importujte hru ze souboru RTF vytvořeného společností scidCommunity}
 menuText C ToolsStartEngine1 "Spustit hern program 1" 0  {Spustit hern program 1}
@@ -926,6 +928,16 @@ translate C DbDlLumbraThenChoose {Po dokončení stahování vyberete stažený 
 translate C DbDlLumbraWaiting {Po dokončení stahování klikněte na OK a vyberte stažený soubor.}
 translate C DbDlLumbraFiles {Soubory Gigabase společnosti Lumbra}
 translate C DbDlChooseFile {Vyberte stažený soubor Gigabase společnosti Lumbra}
+translate C DbImportTwicLatest {Importovat TWIC (nejnovější)}
+translate C DbImportTwicCurrentYear {Importovat TWIC (aktuální rok)}
+translate C DbImportTwicAll {Importovat TWIC (všechny problémy)}
+translate C DbDlTwicChecking {Kontrola nejnovějšího problému TWIC...}
+translate C DbDlTwicProgress {Stahování TWIC #%d (%d z %d)...}
+translate C DbDlTwicUnpacking {Rozbalení a sloučení TWIC #%d (%d z %d)...}
+translate C DbDlTwicMissing {%d z %d TWIC problémů se nepodařilo stáhnout:
+%s
+
+Importovat problémy, které byly staženy?}
 
 # Import games (skip duplicates):
 translate C ImportInto {Importovat do:}
@@ -2697,6 +2709,90 @@ translate C StackPosition {Pozice}
 translate C StackCQL {CQL}
 translate C StackTags {Tagy}
 translate C MergedRemoveFromFilter {Vyjměte z filtru}
+
+# Download Manager
+translate C DmTabEngines {Motory}
+translate C DmTabDatabases {Databáze}
+translate C DmTabStudies {Studie}
+translate C DmTabLocal {Místní}
+translate C DmTabCloud {Mrak}
+translate C DmTabOtherLucas {Jiné (Lucas Chess)}
+translate C DmTabEndgames {Koncové hry}
+translate C DmTabOpenings {Otvory}
+translate C DmTabMiddlegames {Střední hry}
+translate C DmTabGameCollections {Sbírky her}
+translate C DmTabTournaments {Turnajové hry}
+translate C DmDetails {Podrobnosti}
+translate C DmOpenWebsite {Otevřete web}
+translate C DmFilter {Filtr}
+translate C DmShowAvailOnly {Zobrazit pouze k dispozici}
+translate C DmLoadLocalEngine {Načíst místní vyhledávač...}
+translate C DmOpenLocalDb {Otevřít místní soubor...}
+translate C DmOpenLocalPgn {Otevřít místní PGN...}
+translate C DmCloudHint {Přidejte cloudovou vyhodnocovací službu do svého seznamu motorů a analyzujte pozice přímo v okně motoru (F2 / F3).}
+translate C DmCloudEngine {Cloud Engine}
+translate C DmColName {Jméno}
+translate C DmColVersion {Verze}
+translate C DmColReleaseDate {Datum vydání}
+translate C DmColOwner {Majitel}
+translate C DmColSize {Velikost}
+translate C DmColSource {Zdroj}
+translate C DmColStatus {Postavení}
+translate C DmColLucasElo {Nastavení Lucas ELO}
+translate C DmColProvider {Adresa URL poskytovatele}
+translate C DmColType {Typ}
+translate C DmColGames {Hry}
+translate C DmColPlayers {Hráči}
+translate C DmColMethod {Metoda}
+translate C DmColTitle {Titul}
+translate C DmColAuthor {Autor}
+translate C DmStatusInstalled {Instalováno}
+translate C DmStatusAdded {Přidáno}
+translate C DmStatusAvailable {K dispozici}
+translate C DmStatusUnavailable {Není k dispozici}
+translate C DmInstall {Instalovat}
+translate C DmReinstall {Přeinstalujte}
+translate C DmRemove {Odstranit}
+translate C DmAdd {Přidat}
+translate C DmReady {Připraveno.}
+translate C DmCancelling {Zastavení...}
+translate C DmSelectItemHint {Chcete-li zobrazit podrobnosti a nainstalovat, vyberte položku výše.}
+translate C DmBrowseLichess {Procházet Lichess...}
+translate C DmBrowseListudy {Procházet seznam...}
+translate C DmDirectImport {Importovat podle URL / ID nebo Lichess uživatelského jména}
+translate C DmStudyUrlLabel {Adresa URL / ID studie:}
+translate C DmImportUrl {Importovat}
+translate C DmLichessUserLabel {Lichess Uživatel:}
+translate C DmFetchUser {Vynést}
+translate C DmCloudAdded {Přidán cloudový stroj „%s“.}
+translate C DmCloudAddedMsg {Cloudový stroj „%s“ byl přidán do vašeho seznamu motorů.
+
+Můžete jej otevřít z Tools > Configure Engines nebo přímo přes tlačítko "Open Engine Window".}
+translate C DmEngineInstalledMsg {Engine „%s“ byl nainstalován a přidán do vašeho seznamu motorů.
+
+Místo: %s}
+translate C DmLocalEngineLoadedMsg {Nahráno místní UCI engine "%s" a přidáno do vašeho seznamu motorů.
+
+Místo: %s}
+translate C DmRemoveConfirm {Odebrat „%s“ ze seznamu motorů?}
+translate C DmRemoveConfirmFiles {Odebrat „%s“ ze seznamu motorů?
+
+Kliknutím na Ano odstraníte také staženou složku motoru na disku:
+%s
+
+Klikněte na Ne, chcete-li odebrat pouze předvolbu Engine List, nebo na Cancel, chcete-li ji zachovat.}
+translate C DmRemoved {Odstraněno „%s“.}
+translate C DmRemovedFolderLeft {Odebráno „%s“ z vašeho seznamu motorů, ale jeho složku nelze smazat (běží stroj stále?). Můžete to smazat sami:
+%s}
+translate C DmInstallFailed {Instalace „%s“ se nezdařila:
+
+%s}
+translate C DmStudyUrlEmpty {Zadejte Lichess adresu URL/ID studie (např. https://lichess.org/study/ZkCxh0nB) nebo adresu URL studie Listudy.}
+translate C DmStudyUrlInvalid {Nerozpoznaný odkaz nebo ID studie. Vložte Lichess adresu URL/ID studie nebo adresu URL studie Listudy (https://listudy.org/en/studies/...).}
+translate C DmLichessUserEmpty {Zadejte Lichess uživatelské jméno pro seznam jejich veřejných studií.}
+translate C DmLichessUserNone {Nebyly nalezeny žádné veřejné studie pro Lichess uživatele "%s".}
+translate C DmLichessUserFound {Načteno %d veřejné studie od %s.}
+translate C DmCancelCloseConfirm {Právě probíhá stahování. Zastavit a zavřít Správce stahování?}
 }
 # end of english.tcl
 

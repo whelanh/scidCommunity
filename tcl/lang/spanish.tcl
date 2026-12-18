@@ -277,6 +277,8 @@ menuText S ToolsImportExportFolder "Importar/Exportar una Carpeta de Bases de Da
 menuText S DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe Gigabase de Lumbra a una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
 menuText S DbImportAjedrezCorr "Importar Correspondencia Ajedrez" 8 {Descargue los juegos por correspondencia de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
 menuText S DbImportAjedrezOTB "Importación Ajedrez OTB" 16 {Descargue los juegos sobre el tablero de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S DbImportMillionBase "Importar MillionBase" 7 {Descargue MillionBase 3.45 en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S ToolsDownloadManager "Administrador de descargas..." 0 {Motores de descarga, motores en la nube, bases de datos y estudios}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -963,6 +965,16 @@ translate S DbDlLumbraThenChoose {Cuando la descarga haya finalizado, elegirás 
 translate S DbDlLumbraWaiting {Haga clic en Aceptar cuando la descarga haya finalizado y luego elija el archivo descargado.}
 translate S DbDlLumbraFiles {Archivos Gigabase de Lumbra}
 translate S DbDlChooseFile {Elija el archivo Gigabase de Lumbra descargado}
+translate S DbImportTwicLatest {Importar TWIC (Último)}
+translate S DbImportTwicCurrentYear {Importar TWIC (año en curso)}
+translate S DbImportTwicAll {Importar TWIC (Todos los números)}
+translate S DbDlTwicChecking {Comprobando el último número de TWIC...}
+translate S DbDlTwicProgress {Descargando TWIC #%d (%d de %d)...}
+translate S DbDlTwicUnpacking {Desempaquetando y fusionando TWIC #%d (%d de %d)...}
+translate S DbDlTwicMissing {%d de %d problemas de TWIC no se pudieron descargar:
+%s
+
+¿Importar los números que se descargaron?}
 
 # Import games (skip duplicates):
 translate S ImportInto {Importar a:}
@@ -2750,6 +2762,90 @@ translate S StackPosition {Posición}
 translate S StackCQL {CQL}
 translate S StackTags {Etiquetas}
 translate S MergedRemoveFromFilter {Quitar del filtro}
+
+# Download Manager
+translate S DmTabEngines {motores}
+translate S DmTabDatabases {Bases de datos}
+translate S DmTabStudies {Estudios}
+translate S DmTabLocal {Local}
+translate S DmTabCloud {Nube}
+translate S DmTabOtherLucas {Otro (Ajedrez Lucas)}
+translate S DmTabEndgames {finales}
+translate S DmTabOpenings {Aperturas}
+translate S DmTabMiddlegames {Mediojuegos}
+translate S DmTabGameCollections {Colecciones de juegos}
+translate S DmTabTournaments {Juegos de torneo}
+translate S DmDetails {Detalles}
+translate S DmOpenWebsite {Abrir sitio web}
+translate S DmFilter {Filtrar}
+translate S DmShowAvailOnly {Mostrar solo disponible}
+translate S DmLoadLocalEngine {Cargar motor local...}
+translate S DmOpenLocalDb {Abrir archivo local...}
+translate S DmOpenLocalPgn {Abrir PGN local...}
+translate S DmCloudHint {Agregue un servicio de evaluación en la nube a su lista de motores para analizar posiciones directamente dentro de la ventana del motor (F2/F3).}
+translate S DmCloudEngine {Motor de nube}
+translate S DmColName {Nombre}
+translate S DmColVersion {Versión}
+translate S DmColReleaseDate {Fecha de lanzamiento}
+translate S DmColOwner {Dueño}
+translate S DmColSize {Tamaño}
+translate S DmColSource {Fuente}
+translate S DmColStatus {Estado}
+translate S DmColLucasElo {Configuración de Lucas ELO}
+translate S DmColProvider {URL del proveedor}
+translate S DmColType {Tipo}
+translate S DmColGames {Juegos}
+translate S DmColPlayers {Jugadores}
+translate S DmColMethod {Método}
+translate S DmColTitle {Título}
+translate S DmColAuthor {Autor}
+translate S DmStatusInstalled {Instalado}
+translate S DmStatusAdded {Agregado}
+translate S DmStatusAvailable {Disponible}
+translate S DmStatusUnavailable {Indisponible}
+translate S DmInstall {Instalar}
+translate S DmReinstall {Reinstalar}
+translate S DmRemove {Eliminar}
+translate S DmAdd {Agregar}
+translate S DmReady {Listo.}
+translate S DmCancelling {Parada...}
+translate S DmSelectItemHint {Seleccione un elemento de arriba para ver los detalles e instalarlo.}
+translate S DmBrowseLichess {Explorar Lichess...}
+translate S DmBrowseListudy {Explorar listaestudiar...}
+translate S DmDirectImport {Importar por URL/ID o Lichess Nombre de usuario}
+translate S DmStudyUrlLabel {URL/ID del estudio:}
+translate S DmImportUrl {Importar}
+translate S DmLichessUserLabel {Lichess Usuario:}
+translate S DmFetchUser {Buscar}
+translate S DmCloudAdded {Se agregó el motor de nube "%s".}
+translate S DmCloudAddedMsg {El motor de nube "%s" se ha agregado a su lista de motores.
+
+Puede abrirlo desde Herramientas > Configurar motores o directamente mediante el botón "Abrir ventana del motor".}
+translate S DmEngineInstalledMsg {El motor "%s" ha sido instalado y agregado a su lista de motores.
+
+Ubicación: %s}
+translate S DmLocalEngineLoadedMsg {Cargó el motor UCI local "%s" y lo agregó a su lista de motores.
+
+Ubicación: %s}
+translate S DmRemoveConfirm {¿Eliminar "%s" de su lista de motores?}
+translate S DmRemoveConfirmFiles {¿Eliminar "%s" de su lista de motores?
+
+Haga clic en Sí para eliminar también la carpeta del motor descargado en el disco:
+%s
+
+Haga clic en No para eliminar solo el ajuste preestablecido de la lista de motores o en Cancelar para conservarlo.}
+translate S DmRemoved {Se eliminó "%s".}
+translate S DmRemovedFolderLeft {Se eliminó "%s" de su lista de motores, pero su carpeta no se pudo eliminar (¿el motor sigue funcionando?). Puedes eliminarlo tú mismo:
+%s}
+translate S DmInstallFailed {No se pudo instalar "%s":
+
+%s}
+translate S DmStudyUrlEmpty {Ingrese una URL/ID de estudio Lichess (por ejemplo, https://lichess.org/study/ZkCxh0nB) o una URL de estudio de Listudy.}
+translate S DmStudyUrlInvalid {Enlace o identificación del estudio no reconocido. Pegue una URL/ID de estudio Lichess o una URL de estudio de Listudy (https://listudy.org/en/studies/...).}
+translate S DmLichessUserEmpty {Ingrese un nombre de usuario Lichess para enumerar sus estudios públicos.}
+translate S DmLichessUserNone {No se encontraron estudios públicos para el usuario Lichess "%s".}
+translate S DmLichessUserFound {Cargado de %d estudios públicos por %s.}
+translate S DmCancelCloseConfirm {Actualmente hay una descarga en curso. ¿Detenerlo y cerrar el Administrador de descargas?}
 }
 # end of english.tcl
 

@@ -286,6 +286,8 @@ menuText D ToolsImportExportFolder "Einen Ordner mit Datenbanken importieren/exp
 menuText D DbImportLumbra "Lumbra Gigabase importieren" 7 {Importieren Sie die Gigabase von Lumbra in eine neue oder offene Datenbank und überspringen Sie dabei bereits vorhandene Spiele}
 menuText D DbImportAjedrezCorr "Ajedrez-Korrespondenz importieren" 8 {Laden Sie die Ajedrez Data-Korrespondenzspiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
 menuText D DbImportAjedrezOTB "Ajedrez OTB importieren" 16 {Laden Sie die Ajedrez Data-Over-the-Board-Spiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
+menuText D DbImportMillionBase "MillionBase importieren" 7 {Laden Sie MillionBase 3.45 in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
+menuText D ToolsDownloadManager "Download-Manager..." 0 {Laden Sie Engines, Cloud-Engines, Datenbanken und Studien herunter}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -956,6 +958,16 @@ translate D DbDlLumbraThenChoose {Wenn der Download abgeschlossen ist, wählen S
 translate D DbDlLumbraWaiting {Klicken Sie auf „OK“, wenn der Download abgeschlossen ist, und wählen Sie dann die heruntergeladene Datei aus.}
 translate D DbDlLumbraFiles {Lumbras Gigabase-Dateien}
 translate D DbDlChooseFile {Wählen Sie die heruntergeladene Gigabase-Datei von Lumbra}
+translate D DbImportTwicLatest {TWIC importieren (Neueste)}
+translate D DbImportTwicCurrentYear {TWIC importieren (aktuelles Jahr)}
+translate D DbImportTwicAll {TWIC importieren (alle Ausgaben)}
+translate D DbDlTwicChecking {Überprüfe die neueste TWIC-Ausgabe...}
+translate D DbDlTwicProgress {TWIC #%d (%d von %d) wird heruntergeladen...}
+translate D DbDlTwicUnpacking {Entpacken und Zusammenführen von TWIC #%d (%d von %d) ...}
+translate D DbDlTwicMissing {%d von %d TWIC-Ausgaben konnten nicht heruntergeladen werden:
+%s
+
+Die heruntergeladenen Ausgaben importieren?}
 
 # Import games (skip duplicates):
 translate D ImportInto {Importieren in:}
@@ -2747,6 +2759,90 @@ translate D StackPosition {Position}
 translate D StackCQL {CQL}
 translate D StackTags {Schlagworte}
 translate D MergedRemoveFromFilter {Aus dem Filter nehmen}
+
+# Download Manager
+translate D DmTabEngines {Motoren}
+translate D DmTabDatabases {Datenbanken}
+translate D DmTabStudies {Studien}
+translate D DmTabLocal {Lokal}
+translate D DmTabCloud {Wolke}
+translate D DmTabOtherLucas {Andere (Lucas Chess)}
+translate D DmTabEndgames {Endspiele}
+translate D DmTabOpenings {Eröffnungen}
+translate D DmTabMiddlegames {Mittelspiele}
+translate D DmTabGameCollections {Spielesammlungen}
+translate D DmTabTournaments {Turnierspiele}
+translate D DmDetails {Einzelheiten}
+translate D DmOpenWebsite {Website öffnen}
+translate D DmFilter {Filter}
+translate D DmShowAvailOnly {Nur verfügbar anzeigen}
+translate D DmLoadLocalEngine {Lokale Engine laden...}
+translate D DmOpenLocalDb {Lokale Datei öffnen...}
+translate D DmOpenLocalPgn {Lokales PGN öffnen...}
+translate D DmCloudHint {Fügen Sie Ihrer Engine-Liste einen Cloud-Bewertungsdienst hinzu, um Positionen direkt im Engine-Fenster (F2/F3) zu analysieren.}
+translate D DmCloudEngine {Cloud Engine}
+translate D DmColName {Name}
+translate D DmColVersion {Version}
+translate D DmColReleaseDate {Veröffentlichungsdatum}
+translate D DmColOwner {Eigentümer}
+translate D DmColSize {Größe}
+translate D DmColSource {Quelle}
+translate D DmColStatus {Status}
+translate D DmColLucasElo {Lucas ELO-Einstellungen}
+translate D DmColProvider {Anbieter-URL}
+translate D DmColType {Typ}
+translate D DmColGames {Spiele}
+translate D DmColPlayers {Spieler}
+translate D DmColMethod {Verfahren}
+translate D DmColTitle {Titel}
+translate D DmColAuthor {Autor}
+translate D DmStatusInstalled {Installiert}
+translate D DmStatusAdded {Hinzugefügt}
+translate D DmStatusAvailable {Verfügbar}
+translate D DmStatusUnavailable {Nicht verfügbar}
+translate D DmInstall {Installieren}
+translate D DmReinstall {Neu installieren}
+translate D DmRemove {Entfernen}
+translate D DmAdd {Hinzufügen}
+translate D DmReady {Bereit.}
+translate D DmCancelling {Stoppen...}
+translate D DmSelectItemHint {Wählen Sie oben ein Element aus, um Details anzuzeigen und zu installieren.}
+translate D DmBrowseLichess {Durchsuchen Lichess...}
+translate D DmBrowseListudy {Liste durchsuchen...}
+translate D DmDirectImport {Importieren nach URL/ID oder Lichess Benutzername}
+translate D DmStudyUrlLabel {Studien-URL/ID:}
+translate D DmImportUrl {Import}
+translate D DmLichessUserLabel {Lichess Benutzer:}
+translate D DmFetchUser {Bringen}
+translate D DmCloudAdded {Cloud-Engine „%s“ hinzugefügt.}
+translate D DmCloudAddedMsg {Die Cloud-Engine „%s“ wurde Ihrer Engine-Liste hinzugefügt.
+
+Sie können es über Tools > Engines konfigurieren oder direkt über die Schaltfläche „Engine-Fenster öffnen“ öffnen.}
+translate D DmEngineInstalledMsg {Engine „%s“ wurde installiert und zu Ihrer Engine-Liste hinzugefügt.
+
+Standort: %s}
+translate D DmLocalEngineLoadedMsg {Lokale UCI-Engine „%s“ geladen und zu Ihrer Engine-Liste hinzugefügt.
+
+Standort: %s}
+translate D DmRemoveConfirm {„%s“ aus Ihrer Engine-Liste entfernen?}
+translate D DmRemoveConfirmFiles {„%s“ aus Ihrer Engine-Liste entfernen?
+
+Klicken Sie auf „Ja“, um auch den heruntergeladenen Engine-Ordner auf der Festplatte zu löschen:
+%s
+
+Klicken Sie auf „Nein“, um nur die Voreinstellung „Engine-Liste“ zu entfernen, oder auf „Abbrechen“, um sie beizubehalten.}
+translate D DmRemoved {„%s“ entfernt.}
+translate D DmRemovedFolderLeft {„%s“ wurde aus Ihrer Engine-Liste entfernt, aber sein Ordner konnte nicht gelöscht werden (läuft die Engine noch?). Sie können es selbst löschen:
+%s}
+translate D DmInstallFailed {„%s“ konnte nicht installiert werden:
+
+%s}
+translate D DmStudyUrlEmpty {Geben Sie eine Lichess-Studien-URL/-ID (z. B. https://lichess.org/study/ZkCxh0nB) oder eine Listudy-Studien-URL ein.}
+translate D DmStudyUrlInvalid {Studienlink oder ID wurde nicht erkannt. Fügen Sie eine Lichess-Studien-URL/-ID oder eine Listudy-Studien-URL (https://listudy.org/en/studies/...) ein.}
+translate D DmLichessUserEmpty {Geben Sie einen Lichess-Benutzernamen ein, um ihre öffentlichen Studien aufzulisten.}
+translate D DmLichessUserNone {Für den Lichess-Benutzer „%s“ wurden keine öffentlichen Studien gefunden.}
+translate D DmLichessUserFound {Geladen %d öffentliche Studien von %s.}
+translate D DmCancelCloseConfirm {Ein Download wird derzeit durchgeführt. Stoppen Sie es und schließen Sie den Download-Manager?}
 }
 # end of english.tcl
 

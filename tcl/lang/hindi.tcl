@@ -254,6 +254,8 @@ menuText h ToolsImportExportFolder "डेटाबेस का एक फ़�
 menuText h DbImportLumbra "लुम्ब्रा गीगाबेस आयात करें" 7 {लुम्ब्रा के गीगाबेस को एक नए या खुले डेटाबेस में आयात करें, इसमें पहले से मौजूद गेम को छोड़ दें}
 menuText h DbImportAjedrezCorr "एजेड्रेज़ पत्राचार आयात करें" 8 {Ajedrez डेटा पत्राचार गेम को पहले से मौजूद गेम को छोड़कर, एक नए या खुले डेटाबेस में डाउनलोड करें}
 menuText h DbImportAjedrezOTB "एजेड्रेज़ ओटीबी आयात करें" 16 {Ajedrez डेटा ओवर-द-बोर्ड गेम को एक नए या खुले डेटाबेस में डाउनलोड करें, पहले से मौजूद गेम को छोड़ दें}
+menuText h DbImportMillionBase "मिलियनबेस आयात करें" 7 {पहले से मौजूद गेम्स को छोड़कर, MillionBase 3.45 को एक नए या खुले डेटाबेस में डाउनलोड करें}
+menuText h ToolsDownloadManager "अधःभारण प्रबंधक..." 0 {इंजन, क्लाउड इंजन, डेटाबेस और अध्ययन डाउनलोड करें}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -922,6 +924,16 @@ translate h DbDlLumbraThenChoose {जब डाउनलोड समाप्�
 translate h DbDlLumbraWaiting {डाउनलोड समाप्त होने पर ओके पर क्लिक करें, फिर डाउनलोड की गई फ़ाइल चुनें।}
 translate h DbDlLumbraFiles {लुम्ब्रा की गीगाबेस फ़ाइलें}
 translate h DbDlChooseFile {डाउनलोड की गई लुम्ब्रा की गीगाबेस फ़ाइल चुनें}
+translate h DbImportTwicLatest {आयात TWIC (नवीनतम)}
+translate h DbImportTwicCurrentYear {आयात TWIC (चालू वर्ष)}
+translate h DbImportTwicAll {आयात TWIC (सभी मुद्दे)}
+translate h DbDlTwicChecking {नवीनतम TWIC मुद्दे की जाँच कर रहा है...}
+translate h DbDlTwicProgress {TWIC डाउनलोड हो रहा है #%d (%d में से %d)...}
+translate h DbDlTwicUnpacking {TWIC को अनपैक करना और विलय करना #%d (%d का %d)...}
+translate h DbDlTwicMissing {%d में से %d TWIC अंक डाउनलोड नहीं किए जा सके:
+%s
+
+डाउनलोड किए गए अंक आयात करें?}
 
 # Import games (skip duplicates):
 translate h ImportInto {इसमें आयात करें:}
@@ -2675,6 +2687,90 @@ translate h StackPosition {पद}
 translate h StackCQL {सीक्यूएल}
 translate h StackTags {टैग}
 translate h MergedRemoveFromFilter {फ़िल्टर से निकालें}
+
+# Download Manager
+translate h DmTabEngines {इंजन}
+translate h DmTabDatabases {डेटाबेस}
+translate h DmTabStudies {अध्ययन करते हैं}
+translate h DmTabLocal {स्थानीय}
+translate h DmTabCloud {बादल}
+translate h DmTabOtherLucas {अन्य (लुकास शतरंज)}
+translate h DmTabEndgames {एंडगेम्स}
+translate h DmTabOpenings {उद्घाटन}
+translate h DmTabMiddlegames {मध्य खेल}
+translate h DmTabGameCollections {खेल संग्रह}
+translate h DmTabTournaments {टूर्नामेंट खेल}
+translate h DmDetails {विवरण}
+translate h DmOpenWebsite {वेबसाइट खोलें}
+translate h DmFilter {फ़िल्टर}
+translate h DmShowAvailOnly {केवल शो उपलब्ध है}
+translate h DmLoadLocalEngine {स्थानीय इंजन लोड करें...}
+translate h DmOpenLocalDb {स्थानीय फ़ाइल खोलें...}
+translate h DmOpenLocalPgn {स्थानीय पीजीएन खोलें...}
+translate h DmCloudHint {सीधे इंजन विंडो (F2/F3) के अंदर स्थिति का विश्लेषण करने के लिए अपनी इंजन सूची में एक क्लाउड मूल्यांकन सेवा जोड़ें।}
+translate h DmCloudEngine {क्लाउड इंजन}
+translate h DmColName {नाम}
+translate h DmColVersion {संस्करण}
+translate h DmColReleaseDate {रिलीज़ की तारीख}
+translate h DmColOwner {मालिक}
+translate h DmColSize {आकार}
+translate h DmColSource {स्रोत}
+translate h DmColStatus {स्थिति}
+translate h DmColLucasElo {लुकास ईएलओ सेटिंग्स}
+translate h DmColProvider {प्रदाता यूआरएल}
+translate h DmColType {प्रकार}
+translate h DmColGames {खेल}
+translate h DmColPlayers {खिलाड़ी}
+translate h DmColMethod {तरीका}
+translate h DmColTitle {शीर्षक}
+translate h DmColAuthor {लेखक}
+translate h DmStatusInstalled {स्थापित}
+translate h DmStatusAdded {जोड़ा}
+translate h DmStatusAvailable {उपलब्ध}
+translate h DmStatusUnavailable {अनुपलब्ध}
+translate h DmInstall {स्थापित करना}
+translate h DmReinstall {पुनर्स्थापित}
+translate h DmRemove {निकालना}
+translate h DmAdd {जोड़ना}
+translate h DmReady {तैयार।}
+translate h DmCancelling {रुकना...}
+translate h DmSelectItemHint {विवरण देखने और इंस्टॉल करने के लिए ऊपर एक आइटम का चयन करें।}
+translate h DmBrowseLichess {ब्राउज़ करें Lichess...}
+translate h DmBrowseListudy {सूची अध्ययन ब्राउज़ करें...}
+translate h DmDirectImport {यूआरएल/आईडी या Lichess उपयोगकर्ता नाम द्वारा आयात करें}
+translate h DmStudyUrlLabel {अध्ययन यूआरएल/आईडी:}
+translate h DmImportUrl {आयात}
+translate h DmLichessUserLabel {Lichess उपयोगकर्ता:}
+translate h DmFetchUser {लाना}
+translate h DmCloudAdded {क्लाउड इंजन "%s" जोड़ा गया।}
+translate h DmCloudAddedMsg {क्लाउड इंजन "%s" को आपकी इंजन सूची में जोड़ा गया है।
+
+आप इसे टूल्स > कॉन्फिगर इंजन से या सीधे "ओपन इंजन विंडो" बटन के माध्यम से खोल सकते हैं।}
+translate h DmEngineInstalledMsg {इंजन "%s" स्थापित कर दिया गया है और आपकी इंजन सूची में जोड़ दिया गया है।
+
+स्थान: %s}
+translate h DmLocalEngineLoadedMsg {स्थानीय यूसीआई इंजन "%s" लोड किया और इसे आपकी इंजन सूची में जोड़ा।
+
+स्थान: %s}
+translate h DmRemoveConfirm {अपनी इंजन सूची से "%s" हटाएं?}
+translate h DmRemoveConfirmFiles {अपनी इंजन सूची से "%s" हटाएं?
+
+डिस्क पर डाउनलोड किए गए इंजन फ़ोल्डर को हटाने के लिए हाँ पर क्लिक करें:
+%s
+
+केवल इंजन सूची प्रीसेट को हटाने के लिए नहीं पर क्लिक करें, या इसे बनाए रखने के लिए रद्द करें पर क्लिक करें।}
+translate h DmRemoved {"%s" हटा दिया गया।}
+translate h DmRemovedFolderLeft {आपकी इंजन सूची से "%s" हटा दिया गया है, लेकिन इसका फ़ोल्डर हटाया नहीं जा सका (क्या इंजन अभी भी चल रहा है?)। आप इसे स्वयं हटा सकते हैं:
+%s}
+translate h DmInstallFailed {"%s" स्थापित करने में विफल:
+
+%s}
+translate h DmStudyUrlEmpty {एक Lichess अध्ययन यूआरएल/आईडी (उदाहरण के लिए https://lichess.org/study/ZkCxh0nB) या एक लिस्टुडी अध्ययन यूआरएल दर्ज करें।}
+translate h DmStudyUrlInvalid {अपरिचित अध्ययन लिंक या आईडी. एक Lichess अध्ययन यूआरएल/आईडी या एक लिस्टुडी अध्ययन यूआरएल (https://listudy.org/en/studies/...) चिपकाएँ।}
+translate h DmLichessUserEmpty {उनके सार्वजनिक अध्ययनों को सूचीबद्ध करने के लिए एक Lichess उपयोगकर्ता नाम दर्ज करें।}
+translate h DmLichessUserNone {Lichess उपयोगकर्ता "%s" के लिए कोई सार्वजनिक अध्ययन नहीं मिला।}
+translate h DmLichessUserFound {%d द्वारा लोड किया गया सार्वजनिक अध्ययन %s।}
+translate h DmCancelCloseConfirm {एक डाउनलोड अभी प्रगति पर है. इसे रोकें और डाउनलोड मैनेजर बंद करें?}
 }
 # end of english.tcl
 

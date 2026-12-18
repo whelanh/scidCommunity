@@ -295,6 +295,8 @@ menuText g ToolsImportExportFolder "Импортиране/експортира�
 menuText g DbImportLumbra "Импортирайте Lumbra Gigabase" 7 {Импортирайте Gigabase на Lumbra в нова или отворена база данни, като пропускате игрите, които вече има}
 menuText g DbImportAjedrezCorr "Импортирайте кореспонденция в Ajedrez" 8 {Изтеглете игрите за кореспонденция на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
 menuText g DbImportAjedrezOTB "Внос Ajedrez OTB" 16 {Изтеглете игрите на борда на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g DbImportMillionBase "Импортирайте MillionBase" 7 {Изтеглете MillionBase 3.45 в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g ToolsDownloadManager "Мениджър на изтегляния..." 0 {Изтеглете двигатели, облачни двигатели, бази данни и проучвания}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -963,6 +965,16 @@ translate g DbDlLumbraThenChoose {Когато изтеглянето прикл
 translate g DbDlLumbraWaiting {Щракнете върху OK, когато изтеглянето приключи, след което изберете изтегления файл.}
 translate g DbDlLumbraFiles {Gigabase файлове на Lumbra}
 translate g DbDlChooseFile {Изберете изтегления Gigabase файл на Lumbra}
+translate g DbImportTwicLatest {Импортиране на TWIC (последно)}
+translate g DbImportTwicCurrentYear {Импортиране на TWIC (текуща година)}
+translate g DbImportTwicAll {Импортиране на TWIC (всички проблеми)}
+translate g DbDlTwicChecking {Проверява се последният проблем с TWIC...}
+translate g DbDlTwicProgress {Изтегля се TWIC #%d (%d от %d)...}
+translate g DbDlTwicUnpacking {Разопаковане и сливане на TWIC #%d (%d от %d)...}
+translate g DbDlTwicMissing {%d от %d TWIC проблеми не можаха да бъдат изтеглени:
+%s
+
+Импортиране на проблемите, които бяха изтеглени?}
 
 # Import games (skip duplicates):
 translate g ImportInto {Импортиране в:}
@@ -2716,6 +2728,90 @@ translate g StackPosition {Позиция}
 translate g StackCQL {CQL}
 translate g StackTags {Етикети}
 translate g MergedRemoveFromFilter {Извадете от филтъра}
+
+# Download Manager
+translate g DmTabEngines {Двигатели}
+translate g DmTabDatabases {Бази данни}
+translate g DmTabStudies {Проучвания}
+translate g DmTabLocal {Местен}
+translate g DmTabCloud {Облак}
+translate g DmTabOtherLucas {Друго (Лукас Шах)}
+translate g DmTabEndgames {Крайни игри}
+translate g DmTabOpenings {Отвори}
+translate g DmTabMiddlegames {Мидългейм}
+translate g DmTabGameCollections {Колекции от игри}
+translate g DmTabTournaments {Турнирни игри}
+translate g DmDetails {Подробности}
+translate g DmOpenWebsite {Отворете уебсайта}
+translate g DmFilter {Филтър}
+translate g DmShowAvailOnly {Показване само на разположение}
+translate g DmLoadLocalEngine {Зареждане на локалния двигател...}
+translate g DmOpenLocalDb {Отваряне на локален файл...}
+translate g DmOpenLocalPgn {Отворете локалния PGN...}
+translate g DmCloudHint {Добавете услуга за оценка в облака към вашия списък с двигатели, за да анализирате позиции директно в прозореца на двигателя (F2 / F3).}
+translate g DmCloudEngine {Облачен двигател}
+translate g DmColName {Име}
+translate g DmColVersion {Версия}
+translate g DmColReleaseDate {Дата на издаване}
+translate g DmColOwner {Собственик}
+translate g DmColSize {Размер}
+translate g DmColSource {Източник}
+translate g DmColStatus {Статус}
+translate g DmColLucasElo {Lucas ELO настройки}
+translate g DmColProvider {URL адрес на доставчика}
+translate g DmColType {Тип}
+translate g DmColGames {игри}
+translate g DmColPlayers {Играчи}
+translate g DmColMethod {Метод}
+translate g DmColTitle {Заглавие}
+translate g DmColAuthor {Автор}
+translate g DmStatusInstalled {Инсталиран}
+translate g DmStatusAdded {Добавено}
+translate g DmStatusAvailable {Наличен}
+translate g DmStatusUnavailable {Недостъпен}
+translate g DmInstall {Инсталирайте}
+translate g DmReinstall {Преинсталирайте}
+translate g DmRemove {Премахнете}
+translate g DmAdd {Добавете}
+translate g DmReady {Готови.}
+translate g DmCancelling {Спиране...}
+translate g DmSelectItemHint {Изберете елемент по-горе, за да видите подробности и да инсталирате.}
+translate g DmBrowseLichess {Преглед на Lichess...}
+translate g DmBrowseListudy {Преглед на Listudy...}
+translate g DmDirectImport {Импортиране чрез URL / ID или Lichess потребителско име}
+translate g DmStudyUrlLabel {URL/ID на изследването:}
+translate g DmImportUrl {Импортиране}
+translate g DmLichessUserLabel {Lichess Потребител:}
+translate g DmFetchUser {Извличане}
+translate g DmCloudAdded {Добавен облачен двигател „%s“.}
+translate g DmCloudAddedMsg {Облачната машина „%s“ е добавена към вашия списък с машини.
+
+Можете да го отворите от Tools > Configure Engines или директно чрез бутона "Open Engine Window".}
+translate g DmEngineInstalledMsg {Машината „%s“ е инсталирана и добавена към вашия списък с машини.
+
+Местоположение: %s}
+translate g DmLocalEngineLoadedMsg {Заредихте локалния UCI двигател "%s" и го добавихте към вашия списък с двигатели.
+
+Местоположение: %s}
+translate g DmRemoveConfirm {Да се ​​премахне ли „%s“ от вашия списък с двигатели?}
+translate g DmRemoveConfirmFiles {Да се ​​премахне ли „%s“ от вашия списък с двигатели?
+
+Щракнете върху Да, за да изтриете и изтеглената папка на двигателя на диска:
+%s
+
+Щракнете върху Не, за да премахнете само предварително зададения списък на двигателя, или Отказ, за да го запазите.}
+translate g DmRemoved {Премахнато е „%s“.}
+translate g DmRemovedFolderLeft {Премахнато е „%s“ от вашия списък с машини, но папката му не може да бъде изтрита (двигателят все още работи ли?). Можете да го изтриете сами:
+%s}
+translate g DmInstallFailed {Неуспешно инсталиране на „%s“:
+
+%s}
+translate g DmStudyUrlEmpty {Въведете Lichess URL/ИД на проучване (напр. https://lichess.org/study/ZkCxh0nB) или URL адрес на проучване Listudy.}
+translate g DmStudyUrlInvalid {Неразпозната връзка или ID на изследването. Поставете Lichess URL/ИД на проучване или URL адрес на проучване Listudy (https://listudy.org/en/studies/...).}
+translate g DmLichessUserEmpty {Въведете Lichess потребителско име, за да изброите техните публични проучвания.}
+translate g DmLichessUserNone {Не са намерени публични проучвания за Lichess потребител „%s“.}
+translate g DmLichessUserFound {Заредени са %d публични изследвания от %s.}
+translate g DmCancelCloseConfirm {В момента тече изтегляне. Да го спрете и да затворите Download Manager?}
 }
 # end of english.tcl
 

@@ -295,6 +295,8 @@ menuText k ToolsImportExportFolder "데이터베이스 폴더 가져오기/내�
 menuText k DbImportLumbra "Lumbra Gigabase 가져오기" 7 {이미 가지고 있는 게임을 건너뛰고 Lumbra의 Gigabase를 새로운 데이터베이스나 공개 데이터베이스로 가져옵니다.}
 menuText k DbImportAjedrezCorr "Ajedrez 서신 가져오기" 8 {Ajedrez Data 통신 게임을 새 데이터베이스나 공개 데이터베이스에 다운로드하고 이미 있는 게임은 건너뜁니다.}
 menuText k DbImportAjedrezOTB "Ajedrez OTB 수입" 16 {이미 있는 게임을 건너뛰고 새로운 또는 공개 데이터베이스에 Ajedrez Data 보드 게임을 다운로드하세요.}
+menuText k DbImportMillionBase "MillionBase 가져오기" 7 {MillionBase 3.45를 새 데이터베이스나 공개 데이터베이스에 다운로드하고 이미 있는 게임을 건너뜁니다.}
+menuText k ToolsDownloadManager "다운로드 관리자..." 0 {엔진, 클라우드 엔진, 데이터베이스 및 연구 다운로드}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -963,6 +965,16 @@ translate k DbDlLumbraThenChoose {다운로드가 완료되면 다운로드한 �
 translate k DbDlLumbraWaiting {다운로드가 완료되면 확인을 클릭한 다음 다운로드한 파일을 선택합니다.}
 translate k DbDlLumbraFiles {Lumbra의 Gigabase 파일}
 translate k DbDlChooseFile {다운로드한 Lumbra의 Gigabase 파일을 선택하세요.}
+translate k DbImportTwicLatest {TWIC 가져오기(최신)}
+translate k DbImportTwicCurrentYear {TWIC(현재 연도) 가져오기}
+translate k DbImportTwicAll {TWIC 가져오기(모든 이슈)}
+translate k DbDlTwicChecking {최신 TWIC 문제를 확인하는 중...}
+translate k DbDlTwicProgress {TWIC #%d (%d of %d) 다운로드 중...}
+translate k DbDlTwicUnpacking {TWIC #%d (%d of %d) 압축 풀기 및 병합 중...}
+translate k DbDlTwicMissing {%d 중 %d TWIC 문제를 다운로드할 수 없습니다.
+%s
+
+다운로드한 이슈를 가져오시겠습니까?}
 
 # Import games (skip duplicates):
 translate k ImportInto {다음으로 가져오기:}
@@ -2716,6 +2728,90 @@ translate k StackPosition {위치}
 translate k StackCQL {CQL}
 translate k StackTags {태그}
 translate k MergedRemoveFromFilter {필터에서 제거}
+
+# Download Manager
+translate k DmTabEngines {엔진}
+translate k DmTabDatabases {데이터베이스}
+translate k DmTabStudies {연구}
+translate k DmTabLocal {현지의}
+translate k DmTabCloud {구름}
+translate k DmTabOtherLucas {기타(루카스 체스)}
+translate k DmTabEndgames {엔드게임}
+translate k DmTabOpenings {오프닝}
+translate k DmTabMiddlegames {중간 게임}
+translate k DmTabGameCollections {게임 컬렉션}
+translate k DmTabTournaments {토너먼트 게임}
+translate k DmDetails {세부}
+translate k DmOpenWebsite {웹사이트 열기}
+translate k DmFilter {필터}
+translate k DmShowAvailOnly {표시만 가능}
+translate k DmLoadLocalEngine {로컬 엔진 로드...}
+translate k DmOpenLocalDb {로컬 파일 열기...}
+translate k DmOpenLocalPgn {로컬 PGN 열기...}
+translate k DmCloudHint {엔진 목록(F2/F3) 내에서 직접 위치를 분석하려면 클라우드 평가 서비스를 엔진 목록에 추가하세요.}
+translate k DmCloudEngine {클라우드 엔진}
+translate k DmColName {이름}
+translate k DmColVersion {버전}
+translate k DmColReleaseDate {출시일}
+translate k DmColOwner {소유자}
+translate k DmColSize {크기}
+translate k DmColSource {원천}
+translate k DmColStatus {상태}
+translate k DmColLucasElo {루카스 ELO 설정}
+translate k DmColProvider {제공업체 URL}
+translate k DmColType {유형}
+translate k DmColGames {계략}
+translate k DmColPlayers {플레이어}
+translate k DmColMethod {방법}
+translate k DmColTitle {제목}
+translate k DmColAuthor {작가}
+translate k DmStatusInstalled {설치됨}
+translate k DmStatusAdded {추가됨}
+translate k DmStatusAvailable {사용 가능}
+translate k DmStatusUnavailable {없는}
+translate k DmInstall {설치하다}
+translate k DmReinstall {재설치}
+translate k DmRemove {제거하다}
+translate k DmAdd {추가하다}
+translate k DmReady {준비가 된.}
+translate k DmCancelling {멎는...}
+translate k DmSelectItemHint {위에서 항목을 선택하여 세부정보를 확인하고 설치하세요.}
+translate k DmBrowseLichess {Lichess 찾아보기...}
+translate k DmBrowseListudy {목록 찾아보기...}
+translate k DmDirectImport {URL/ID 또는 Lichess 사용자 이름으로 가져오기}
+translate k DmStudyUrlLabel {연구 URL/ID:}
+translate k DmImportUrl {수입}
+translate k DmLichessUserLabel {Lichess 사용자:}
+translate k DmFetchUser {술책}
+translate k DmCloudAdded {클라우드 엔진 "%s"를 추가했습니다.}
+translate k DmCloudAddedMsg {클라우드 엔진 "%s"이(가) 엔진 목록에 추가되었습니다.
+
+도구 > 엔진 구성에서 열거나 "엔진 창 열기" 버튼을 통해 직접 열 수 있습니다.}
+translate k DmEngineInstalledMsg {"%s" 엔진이 설치되어 엔진 목록에 추가되었습니다.
+
+위치: %s}
+translate k DmLocalEngineLoadedMsg {로컬 UCI 엔진 "%s"를 로드하고 엔진 목록에 추가했습니다.
+
+위치: %s}
+translate k DmRemoveConfirm {제거하다 "%s"를 엔진 목록에서 삭제하시겠습니까?}
+translate k DmRemoveConfirmFiles {제거하다 "%s"를 엔진 목록에서 삭제하시겠습니까?
+
+디스크에 다운로드한 엔진 폴더도 삭제하려면 예를 클릭하세요.
+%s
+
+엔진 목록 사전 설정만 제거하려면 아니요를 클릭하고, 유지하려면 취소를 클릭하세요.}
+translate k DmRemoved {제거됨 "%s".}
+translate k DmRemovedFolderLeft {제거됨 "%s"를 엔진 목록에서 삭제했지만 해당 폴더를 삭제할 수 없습니다(엔진이 아직 실행 중입니까?). 직접 삭제할 수 있습니다.
+%s}
+translate k DmInstallFailed {"%s" 설치 실패:
+
+%s}
+translate k DmStudyUrlEmpty {Lichess 연구 URL/ID(예: https://lichess.org/study/ZkCxh0nB) 또는 Listudy 연구 URL을 입력하세요.}
+translate k DmStudyUrlInvalid {인식할 수 없는 연구 링크 또는 ID입니다. Lichess 연구 URL/ID 또는 Listudy 연구 URL(https://listudy.org/en/studies/...)을 붙여넣습니다.}
+translate k DmLichessUserEmpty {공개 연구를 나열하려면 Lichess 사용자 이름을 입력하세요.}
+translate k DmLichessUserNone {Lichess 사용자 "%s"에 대한 공개 연구를 찾을 수 없습니다.}
+translate k DmLichessUserFound {짐을 실은 %d 공공 연구 %s.}
+translate k DmCancelCloseConfirm {현재 다운로드가 진행 중입니다. 중지하고 다운로드 관리자를 닫으시겠습니까?}
 }
 # end of english.tcl
 

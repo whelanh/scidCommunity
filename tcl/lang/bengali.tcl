@@ -254,6 +254,8 @@ menuText b ToolsImportExportFolder "ডাটাবেসের একটি ফ
 menuText b DbImportLumbra "লুম্ব্রা গিগাবেস আমদানি করুন" 7 {Lumbra এর গিগাবেসকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে আমদানি করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
 menuText b DbImportAjedrezCorr "Ajedrez করেসপন্ডেন্স আমদানি করুন" 8 {Ajedrez ডেটা চিঠিপত্র গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
 menuText b DbImportAjedrezOTB "Ajedrez OTB আমদানি করুন" 16 {Ajedrez ডেটা ওভার-দ্য-বোর্ড গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
+menuText b DbImportMillionBase "MillionBase আমদানি করুন" 7 {MillionBase 3.45 একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান৷}
+menuText b ToolsDownloadManager "ডাউনলোড ম্যানেজার..." 0 {ইঞ্জিন, ক্লাউড ইঞ্জিন, ডাটাবেস এবং স্টাডি ডাউনলোড করুন}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -922,6 +924,16 @@ translate b DbDlLumbraThenChoose {ডাউনলোড শেষ হলে, আ
 translate b DbDlLumbraWaiting {ডাউনলোড শেষ হলে ওকে ক্লিক করুন, তারপর ডাউনলোড করা ফাইলটি বেছে নিন।}
 translate b DbDlLumbraFiles {লুম্বার গিগাবেস ফাইল}
 translate b DbDlChooseFile {ডাউনলোড করা Lumbra এর Gigabase ফাইলটি বেছে নিন}
+translate b DbImportTwicLatest {TWIC আমদানি করুন (সর্বশেষ)}
+translate b DbImportTwicCurrentYear {TWIC আমদানি করুন (চলতি বছর)}
+translate b DbImportTwicAll {TWIC আমদানি করুন (সমস্ত সমস্যা)}
+translate b DbDlTwicChecking {সর্বশেষ TWIC সমস্যা পরীক্ষা করা হচ্ছে...}
+translate b DbDlTwicProgress {TWIC # ডাউনলোড হচ্ছে%d (%d এর %d)...}
+translate b DbDlTwicUnpacking {TWIC #%d (%d এর %d) আনপ্যাকিং এবং মার্জ করা হচ্ছে...}
+translate b DbDlTwicMissing {%d এর মধ্যে %d TWIC সমস্যা ডাউনলোড করা যায়নি:
+%s
+
+ডাউনলোড করা সমস্যা আমদানি করবেন?}
 
 # Import games (skip duplicates):
 translate b ImportInto {এতে আমদানি করুন:}
@@ -2675,6 +2687,90 @@ translate b StackPosition {অবস্থান}
 translate b StackCQL {সিকিউএল}
 translate b StackTags {ট্যাগ}
 translate b MergedRemoveFromFilter {ফিল্টার থেকে সরান}
+
+# Download Manager
+translate b DmTabEngines {ইঞ্জিন}
+translate b DmTabDatabases {ডাটাবেস}
+translate b DmTabStudies {অধ্যয়ন}
+translate b DmTabLocal {স্থানীয়}
+translate b DmTabCloud {মেঘ}
+translate b DmTabOtherLucas {অন্যান্য (লুকাস দাবা)}
+translate b DmTabEndgames {এন্ডগেমস}
+translate b DmTabOpenings {খোলা}
+translate b DmTabMiddlegames {মিডলগেমস}
+translate b DmTabGameCollections {খেলা সংগ্রহ}
+translate b DmTabTournaments {টুর্নামেন্ট গেমস}
+translate b DmDetails {বিস্তারিত}
+translate b DmOpenWebsite {ওয়েবসাইট খুলুন}
+translate b DmFilter {ফিল্টার}
+translate b DmShowAvailOnly {শুধুমাত্র উপলব্ধ দেখান}
+translate b DmLoadLocalEngine {স্থানীয় ইঞ্জিন লোড করুন...}
+translate b DmOpenLocalDb {স্থানীয় ফাইল খুলুন...}
+translate b DmOpenLocalPgn {স্থানীয় PGN খুলুন...}
+translate b DmCloudHint {সরাসরি ইঞ্জিন উইন্ডো (F2 / F3) এর ভিতরে অবস্থান বিশ্লেষণ করতে আপনার ইঞ্জিন তালিকায় একটি ক্লাউড মূল্যায়ন পরিষেবা যোগ করুন।}
+translate b DmCloudEngine {ক্লাউড ইঞ্জিন}
+translate b DmColName {নাম}
+translate b DmColVersion {সংস্করণ}
+translate b DmColReleaseDate {মুক্তির তারিখ}
+translate b DmColOwner {মালিক}
+translate b DmColSize {আকার}
+translate b DmColSource {উৎস}
+translate b DmColStatus {স্ট্যাটাস}
+translate b DmColLucasElo {লুকাস ELO সেটিংস}
+translate b DmColProvider {প্রদানকারী URL}
+translate b DmColType {টাইপ}
+translate b DmColGames {গেমস}
+translate b DmColPlayers {খেলোয়াড়}
+translate b DmColMethod {পদ্ধতি}
+translate b DmColTitle {শিরোনাম}
+translate b DmColAuthor {লেখক}
+translate b DmStatusInstalled {ইনস্টল করা হয়েছে}
+translate b DmStatusAdded {যোগ করা হয়েছে}
+translate b DmStatusAvailable {পাওয়া যায়}
+translate b DmStatusUnavailable {অনুপলব্ধ}
+translate b DmInstall {ইনস্টল করুন}
+translate b DmReinstall {পুনরায় ইনস্টল করুন}
+translate b DmRemove {সরান}
+translate b DmAdd {যোগ করুন}
+translate b DmReady {প্রস্তুত.}
+translate b DmCancelling {থামছে...}
+translate b DmSelectItemHint {বিবরণ দেখতে এবং ইনস্টল করতে উপরে একটি আইটেম নির্বাচন করুন.}
+translate b DmBrowseLichess {ব্রাউজ করুন Lichess...}
+translate b DmBrowseListudy {তালিকা ব্রাউজ করুন...}
+translate b DmDirectImport {ইউআরএল / আইডি বা Lichess ব্যবহারকারীর নাম দ্বারা আমদানি করুন}
+translate b DmStudyUrlLabel {অধ্যয়ন URL/আইডি:}
+translate b DmImportUrl {আমদানি}
+translate b DmLichessUserLabel {Lichess ব্যবহারকারী:}
+translate b DmFetchUser {আনুন}
+translate b DmCloudAdded {ক্লাউড ইঞ্জিন "%s" যোগ করা হয়েছে।}
+translate b DmCloudAddedMsg {ক্লাউড ইঞ্জিন "%s" আপনার ইঞ্জিন তালিকায় যোগ করা হয়েছে৷
+
+আপনি এটি টুলস > কনফিগার ইঞ্জিন বা সরাসরি "ওপেন ইঞ্জিন উইন্ডো" বোতামের মাধ্যমে খুলতে পারেন।}
+translate b DmEngineInstalledMsg {ইঞ্জিন "%s" ইনস্টল করা হয়েছে এবং আপনার ইঞ্জিন তালিকায় যোগ করা হয়েছে।
+
+অবস্থান: %s}
+translate b DmLocalEngineLoadedMsg {স্থানীয় UCI ইঞ্জিন "%s" লোড করা হয়েছে এবং এটিকে আপনার ইঞ্জিন তালিকায় যুক্ত করেছে৷
+
+অবস্থান: %s}
+translate b DmRemoveConfirm {আপনার ইঞ্জিন তালিকা থেকে "%s" সরাতে চান?}
+translate b DmRemoveConfirmFiles {আপনার ইঞ্জিন তালিকা থেকে "%s" সরাতে চান?
+
+ডিস্কে ডাউনলোড করা ইঞ্জিন ফোল্ডারটি মুছতে হ্যাঁ ক্লিক করুন:
+%s
+
+শুধুমাত্র ইঞ্জিন তালিকা প্রিসেট অপসারণ করতে না ক্লিক করুন, অথবা এটি রাখতে বাতিল করুন।}
+translate b DmRemoved {"%s" সরানো হয়েছে।}
+translate b DmRemovedFolderLeft {আপনার ইঞ্জিন তালিকা থেকে "%s" সরানো হয়েছে, কিন্তু এর ফোল্ডার মুছে ফেলা যায়নি (ইঞ্জিন এখনও চলছে?) আপনি নিজেই এটি মুছে ফেলতে পারেন:
+%s}
+translate b DmInstallFailed {"%s" ইনস্টল করতে ব্যর্থ:
+
+%s}
+translate b DmStudyUrlEmpty {একটি Lichess স্টাডি URL/ID লিখুন (যেমন https://lichess.org/study/ZkCxh0nB) বা একটি তালিকা অধ্যয়ন URL।}
+translate b DmStudyUrlInvalid {অচেনা অধ্যয়ন লিঙ্ক বা আইডি। একটি Lichess অধ্যয়ন URL/ID বা একটি তালিকা অধ্যয়ন URL (https://listudy.org/en/studies/...) আটকে দিন।}
+translate b DmLichessUserEmpty {তাদের পাবলিক স্টাডি তালিকাভুক্ত করতে একটি Lichess ব্যবহারকারীর নাম লিখুন।}
+translate b DmLichessUserNone {Lichess ব্যবহারকারী "%s" এর জন্য কোনো পাবলিক স্টাডি পাওয়া যায়নি।}
+translate b DmLichessUserFound {লোড করা হয়েছে %d দ্বারা পাবলিক স্টাডিজ %s.}
+translate b DmCancelCloseConfirm {একটি ডাউনলোড বর্তমানে চলছে৷ এটা বন্ধ করে ডাউনলোড ম্যানেজার বন্ধ করবেন?}
 }
 # end of english.tcl
 

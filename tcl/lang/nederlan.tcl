@@ -279,6 +279,8 @@ menuText N ToolsImportExportFolder "Een map met databases importeren/exporteren.
 menuText N DbImportLumbra "Importeer Lumbra Gigabase" 7 {Importeer Lumbra's Gigabase in een nieuwe of open database en sla de games die al aanwezig zijn over}
 menuText N DbImportAjedrezCorr "Ajedrez-correspondentie importeren" 8 {Download de correspondentiespellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
 menuText N DbImportAjedrezOTB "Ajedrez OTB importeren" 16 {Download de over-the-board-spellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
+menuText N DbImportMillionBase "MiljoenBase importeren" 7 {Download MillionBase 3.45 naar een nieuwe of open database en sla de games die al aanwezig zijn over}
+menuText N ToolsDownloadManager "Beheerder downloaden..." 0 {Download-engines, cloud-engines, databases en onderzoeken}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -951,6 +953,16 @@ translate N DbDlLumbraThenChoose {Wanneer het downloaden is voltooid, kiest u he
 translate N DbDlLumbraWaiting {Klik op OK wanneer het downloaden is voltooid en kies vervolgens het gedownloade bestand.}
 translate N DbDlLumbraFiles {Lumbra's Gigabase-bestanden}
 translate N DbDlChooseFile {Kies het gedownloade Gigabase-bestand van Lumbra}
+translate N DbImportTwicLatest {TWIC importeren (nieuwste)}
+translate N DbImportTwicCurrentYear {TWIC importeren (huidig ​​jaar)}
+translate N DbImportTwicAll {TWIC importeren (alle problemen)}
+translate N DbDlTwicChecking {Laatste TWIC-probleem controleren...}
+translate N DbDlTwicProgress {TWIC #%d (%d van %d) downloaden...}
+translate N DbDlTwicUnpacking {TWIC # uitpakken en samenvoegen%d (%d van %d)...}
+translate N DbDlTwicMissing {%d van %d TWIC-problemen konden niet worden gedownload:
+%s
+
+De gedownloade uitgaven importeren?}
 
 # Import games (skip duplicates):
 translate N ImportInto {Importeren in:}
@@ -2722,6 +2734,90 @@ translate N StackPosition {Positie}
 translate N StackCQL {CQL}
 translate N StackTags {Labels}
 translate N MergedRemoveFromFilter {Verwijder uit het filter}
+
+# Download Manager
+translate N DmTabEngines {Motoren}
+translate N DmTabDatabases {Databases}
+translate N DmTabStudies {Studies}
+translate N DmTabLocal {Lokaal}
+translate N DmTabCloud {Wolk}
+translate N DmTabOtherLucas {Anders (Lucas Schaken)}
+translate N DmTabEndgames {Eindspelen}
+translate N DmTabOpenings {Openingen}
+translate N DmTabMiddlegames {Middenspelen}
+translate N DmTabGameCollections {Spelcollecties}
+translate N DmTabTournaments {Toernooi spellen}
+translate N DmDetails {Details}
+translate N DmOpenWebsite {Website openen}
+translate N DmFilter {Filter}
+translate N DmShowAvailOnly {Toon alleen beschikbaar}
+translate N DmLoadLocalEngine {Lokale engine laden...}
+translate N DmOpenLocalDb {Lokaal bestand openen...}
+translate N DmOpenLocalPgn {Lokale PGN openen...}
+translate N DmCloudHint {Voeg een cloudevaluatieservice toe aan uw Enginelijst om posities rechtstreeks in het Enginevenster (F2 / F3) te analyseren.}
+translate N DmCloudEngine {Cloud-engine}
+translate N DmColName {Naam}
+translate N DmColVersion {Versie}
+translate N DmColReleaseDate {Releasedatum}
+translate N DmColOwner {Eigenaar}
+translate N DmColSize {Maat}
+translate N DmColSource {Bron}
+translate N DmColStatus {Status}
+translate N DmColLucasElo {Lucas ELO-instellingen}
+translate N DmColProvider {Provider-URL}
+translate N DmColType {Type}
+translate N DmColGames {Spellen}
+translate N DmColPlayers {Spelers}
+translate N DmColMethod {Methode}
+translate N DmColTitle {Titel}
+translate N DmColAuthor {Auteur}
+translate N DmStatusInstalled {Geïnstalleerd}
+translate N DmStatusAdded {Toegevoegd}
+translate N DmStatusAvailable {Beschikbaar}
+translate N DmStatusUnavailable {Niet beschikbaar}
+translate N DmInstall {Installeren}
+translate N DmReinstall {Opnieuw installeren}
+translate N DmRemove {Verwijderen}
+translate N DmAdd {Toevoegen}
+translate N DmReady {Klaar.}
+translate N DmCancelling {Stoppen...}
+translate N DmSelectItemHint {Selecteer hierboven een item om details te bekijken en te installeren.}
+translate N DmBrowseLichess {Blader door Lichess...}
+translate N DmBrowseListudy {Blader door lijststudie...}
+translate N DmDirectImport {Importeer via URL / ID of Lichess Gebruikersnaam}
+translate N DmStudyUrlLabel {Studie-URL / ID:}
+translate N DmImportUrl {Importeren}
+translate N DmLichessUserLabel {Lichess Gebruiker:}
+translate N DmFetchUser {Ophalen}
+translate N DmCloudAdded {Cloud-engine "%s" toegevoegd.}
+translate N DmCloudAddedMsg {Cloudengine "%s" is toegevoegd aan uw enginelijst.
+
+Je kunt het openen via Extra > Engines configureren of rechtstreeks via de knop "Engine-venster openen".}
+translate N DmEngineInstalledMsg {Engine "%s" is geïnstalleerd en toegevoegd aan uw enginelijst.
+
+Locatie: %s}
+translate N DmLocalEngineLoadedMsg {Lokale UCI-engine "%s" geladen en toegevoegd aan uw enginelijst.
+
+Locatie: %s}
+translate N DmRemoveConfirm {"%s" verwijderen uit uw enginelijst?}
+translate N DmRemoveConfirmFiles {"%s" verwijderen uit uw enginelijst?
+
+Klik op Ja om ook de gedownloade enginemap op schijf te verwijderen:
+%s
+
+Klik op Nee om alleen de voorinstelling voor de Enginelijst te verwijderen, of op Annuleren om deze te behouden.}
+translate N DmRemoved {"%s" verwijderd.}
+translate N DmRemovedFolderLeft {"%s" is verwijderd uit uw enginelijst, maar de map ervan kon niet worden verwijderd (draait de engine nog?). Je kunt het zelf verwijderen:
+%s}
+translate N DmInstallFailed {Kan "%s" niet installeren:
+
+%s}
+translate N DmStudyUrlEmpty {Voer een Lichess-onderzoeks-URL/ID in (bijvoorbeeld https://lichess.org/study/ZkCxh0nB) of een Listudy-onderzoeks-URL.}
+translate N DmStudyUrlInvalid {Onbekende studielink of ID. Plak een Lichess-onderzoeks-URL/ID of een Listudy-onderzoeks-URL (https://listudy.org/en/studies/...).}
+translate N DmLichessUserEmpty {Voer een Lichess-gebruikersnaam in om hun openbare onderzoeken weer te geven.}
+translate N DmLichessUserNone {Er zijn geen openbare onderzoeken gevonden voor Lichess-gebruiker "%s".}
+translate N DmLichessUserFound {%d openbare onderzoeken geladen door %s.}
+translate N DmCancelCloseConfirm {Er wordt momenteel een download uitgevoerd. Stoppen en de Download Manager sluiten?}
 }
 # end of english.tcl
 
