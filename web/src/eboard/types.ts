@@ -6,6 +6,8 @@ export type EboardLedTone =
   | "guide"
   | "guide-from"
   | "mismatch"
+  | "quiz-hit"
+  | "quiz-miss"
   | "annotation-comment"
   | "annotation-good"
   | "annotation-mixed"

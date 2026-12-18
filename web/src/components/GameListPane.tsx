@@ -39,8 +39,11 @@ interface GameListPaneProps {
   baseId: number | null;
   filterId: string;
   filterVersion: number;
+  sort: string;
+  onSortChange: (nextSort: string) => void;
+  onMatchedChange?: (matched: number) => void;
   selectedGameNum: number | null;
-  onSelectGame: (gameNum: number) => void;
+  onSelectGame: (gameNum: number, listIndex?: number) => void;
   onQuickPlayerSearch: (player: string) => void;
   onOpenHeaderSearch: () => void;
   uiScale: ResolvedUiScale;
@@ -63,6 +66,9 @@ export function GameListPane({
   baseId,
   filterId,
   filterVersion,
+  sort,
+  onSortChange,
+  onMatchedChange,
   selectedGameNum,
   onSelectGame,
   onQuickPlayerSearch,
@@ -72,10 +78,11 @@ export function GameListPane({
   onToggleCollapse,
 }: GameListPaneProps) {
   const rowHeight = gameListRowHeight(uiScale);
-  const [sort, setSort] = useState("N+");
   const [windowIndex, setWindowIndex] = useState(0);
   const [matched, setMatched] = useState(0);
   const [total, setTotal] = useState(0);
+  const onMatchedChangeRef = useRef(onMatchedChange);
+  onMatchedChangeRef.current = onMatchedChange;
   const [initialLoading, setInitialLoading] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
   const [quickPlayer, setQuickPlayer] = useState("");
@@ -153,6 +160,7 @@ export function GameListPane({
     if (baseId === null) {
       setMatched(0);
       setTotal(0);
+      onMatchedChangeRef.current?.(0);
       setPageError(null);
       setInitialLoading(false);
       return;
@@ -170,6 +178,7 @@ export function GameListPane({
       .then((res) => {
         setMatched(res.matched);
         setTotal(res.total);
+        onMatchedChangeRef.current?.(res.matched);
         pageCacheRef.current.set(Math.floor(absStart / PAGE_SIZE), res.games);
         setInitialLoading(false);
         setCacheVersion((v) => v + 1);
@@ -272,9 +281,9 @@ export function GameListPane({
     const curField = sort[0];
     const curDir = sort[1] as "+" | "-";
     if (curField === col.sortCode) {
-      setSort(`${col.sortCode}${curDir === "+" ? "-" : "+"}`);
+      onSortChange(`${col.sortCode}${curDir === "+" ? "-" : "+"}`);
     } else {
-      setSort(`${col.sortCode}${col.defaultDir ?? "+"}`);
+      onSortChange(`${col.sortCode}${col.defaultDir ?? "+"}`);
     }
   };
 
@@ -677,7 +686,7 @@ export function GameListPane({
                           blockSize: `${rowHeight}px`,
                           transform: `translateY(${vi.start}px)`,
                         }}
-                        onClick={() => row && onSelectGame(row.gameNum)}
+                        onClick={() => row && onSelectGame(row.gameNum, absRow)}
                       >
                         {row ? (
                           visibleColumns.map((col) => {

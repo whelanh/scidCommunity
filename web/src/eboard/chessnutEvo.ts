@@ -22,6 +22,8 @@ export type RgbColor = readonly [number, number, number];
 export const EVO_LED_GUIDE_FROM: RgbColor = [0, 140, 255];
 export const EVO_LED_GUIDE_TO: RgbColor = [0, 210, 70];
 export const EVO_LED_MISMATCH: RgbColor = [255, 75, 0];
+export const EVO_LED_QUIZ_HIT: RgbColor = [0, 210, 70];
+export const EVO_LED_QUIZ_MISS: RgbColor = [255, 145, 0];
 export const EVO_LED_ANNOTATION_COMMENT: RgbColor = [175, 70, 255];
 export const EVO_LED_ANNOTATION_GOOD: RgbColor = [0, 225, 195];
 export const EVO_LED_ANNOTATION_MIXED: RgbColor = [235, 195, 0];
@@ -223,6 +225,10 @@ export function buildEvoLedTargetMap(
           : EVO_LED_GUIDE_TO;
     } else if (tone === "guide-from") {
       color = EVO_LED_GUIDE_FROM;
+    } else if (tone === "quiz-hit") {
+      color = EVO_LED_QUIZ_HIT;
+    } else if (tone === "quiz-miss") {
+      color = EVO_LED_QUIZ_MISS;
     } else if (tone === "annotation-comment") {
       color = EVO_LED_ANNOTATION_COMMENT;
     } else if (tone === "annotation-good") {

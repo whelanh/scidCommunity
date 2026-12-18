@@ -3,6 +3,7 @@ import { Chessground } from "chessground";
 import type { Api } from "chessground/api";
 import type { DrawShape } from "chessground/draw";
 import type { Key } from "chessground/types";
+import type { QuizFeedback, QuizScoreTotals } from "../chess/quiz";
 import { legalDestsForFen, uciToKeys } from "../chess/tree";
 import { moveHintSquares } from "../eboard/reconciler";
 import { PaneDragHandle } from "./DockWorkspace";
@@ -34,6 +35,26 @@ interface BoardPaneProps {
     uci?: string;
     label?: string;
     onReveal: () => void;
+  };
+  quizStatus?: {
+    quizColor: "white" | "black";
+    isPlayersTurn: boolean;
+    hasNextMove: boolean;
+    totals: QuizScoreTotals;
+    feedback: QuizFeedback | null;
+    autoStepFirstPly: boolean;
+    onToggleSide: () => void;
+    onResetScore: () => void;
+    onToggleAutoStep: () => void;
+  };
+  gameNav?: {
+    currentIndex: number | null;
+    total: number;
+    canPrev: boolean;
+    canNext: boolean;
+    loading: boolean;
+    onPrev: () => void;
+    onNext: () => void;
   };
   showCompactMoveStrip?: boolean;
   lastMoveLabel?: string;
@@ -95,6 +116,8 @@ export function BoardPane({
   bestMoveUci,
   topTreeMoveUci,
   quizHint,
+  quizStatus,
+  gameNav,
   showCompactMoveStrip,
   lastMoveLabel,
   nextMoveLabel,
@@ -467,6 +490,124 @@ export function BoardPane({
             </div>
           )}
 
+          {quizStatus && (
+            <div className="board-quiz-strip" aria-label="Quiz status">
+              <div className="quiz-strip-meta">
+                <button
+                  type="button"
+                  className="quiz-side-btn"
+                  onClick={quizStatus.onToggleSide}
+                  title={`Guessing as ${quizStatus.quizColor === "white" ? "White" : "Black"} (click to switch side)`}
+                >
+                  <span
+                    className={`quiz-side-dot ${quizStatus.quizColor}`}
+                    aria-hidden="true"
+                  />
+                  {quizStatus.quizColor === "white" ? "White" : "Black"}
+                </button>
+                <span
+                  className="quiz-score num"
+                  title={
+                    quizStatus.totals.attempts > 0
+                      ? `${quizStatus.totals.correct} mainline, ${quizStatus.totals.hinted} hinted, ${quizStatus.totals.sideline} sideline, ${quizStatus.totals.offMainline} off-mainline (${quizStatus.totals.attempts} position${quizStatus.totals.attempts === 1 ? "" : "s"} — first attempt per position)`
+                      : "Quiz score (first attempt per position)"
+                  }
+                >
+                  {quizStatus.totals.attempts > 0
+                    ? `${quizStatus.totals.correct}/${quizStatus.totals.attempts} (${quizStatus.totals.accuracyPct}%)`
+                    : "0/0"}
+                  {quizStatus.totals.hinted > 0 && (
+                    <span className="quiz-score-sub">
+                      {` · ${quizStatus.totals.hinted} hint`}
+                    </span>
+                  )}
+                  {quizStatus.totals.sideline > 0 && (
+                    <span className="quiz-score-sub">
+                      {` · ${quizStatus.totals.sideline} var`}
+                    </span>
+                  )}
+                </span>
+                {quizStatus.totals.attempts > 0 && (
+                  <button
+                    type="button"
+                    className="quiz-mini-btn"
+                    onClick={quizStatus.onResetScore}
+                    aria-label="Reset quiz score"
+                    title="Reset quiz session score"
+                  >
+                    ↺
+                  </button>
+                )}
+              </div>
+
+              <div
+                className="quiz-strip-feedback"
+                role="status"
+                aria-live="polite"
+              >
+                {quizStatus.feedback ? (
+                  <>
+                    <span
+                      key={quizStatus.feedback.id}
+                      className={`quiz-pill ${
+                        quizStatus.feedback.outcome === "correct"
+                          ? "quiz-pill-good"
+                          : quizStatus.feedback.outcome === "off-mainline"
+                            ? "quiz-pill-miss"
+                            : "quiz-pill-warn"
+                      }`}
+                    >
+                      {quizStatus.feedback.outcome === "correct"
+                        ? `✓ Mainline: ${quizStatus.feedback.playedSan}`
+                        : quizStatus.feedback.outcome === "hinted"
+                          ? `★ Hinted: ${quizStatus.feedback.playedSan}`
+                          : quizStatus.feedback.outcome === "sideline"
+                            ? `~ Sideline: ${quizStatus.feedback.playedSan}`
+                            : `✗ Off-mainline: ${quizStatus.feedback.playedSan}`}
+                    </span>
+                    {(quizStatus.feedback.outcome === "off-mainline" ||
+                      quizStatus.feedback.outcome === "sideline") && (
+                      <button
+                        type="button"
+                        className="quiz-retry-btn"
+                        onClick={onBack}
+                        title="Step back to retry this position"
+                      >
+                        Back
+                      </button>
+                    )}
+                    {(quizStatus.feedback.outcome === "correct" ||
+                      quizStatus.feedback.outcome === "hinted") &&
+                      !quizStatus.hasNextMove &&
+                      gameNav?.canNext && (
+                        <button
+                          type="button"
+                          className="quiz-next-btn"
+                          onClick={gameNav.onNext}
+                          disabled={gameNav.loading}
+                          title="Load next game / position (PageDown)"
+                        >
+                          Next »
+                        </button>
+                      )}
+                  </>
+                ) : !quizStatus.isPlayersTurn && quizStatus.hasNextMove ? (
+                  <span className="quiz-turn-hint">Opponent&rsquo;s move</span>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                className={`quiz-opt-btn ${quizStatus.autoStepFirstPly ? "is-on" : ""}`}
+                aria-pressed={quizStatus.autoStepFirstPly}
+                onClick={quizStatus.onToggleAutoStep}
+                title="Auto-play move 1 on game load to highlight the opponent's previous move (skipped for 1-move drills)"
+              >
+                Move 1
+              </button>
+            </div>
+          )}
+
           {showCompactMoveStrip && (lastMoveLabel || nextMoveLabel) && (
             <div className="board-move-strip" aria-label="Current and next game move">
               <span className="board-move-prev num">
@@ -523,6 +664,46 @@ export function BoardPane({
                 &gt;|
               </button>
             </div>
+
+            {gameNav && gameNav.total > 0 && (
+              <div
+                className="transport-group game-nav-group"
+                aria-label="Database game navigation"
+              >
+                <button
+                  type="button"
+                  className="btn btn-icon"
+                  onClick={gameNav.onPrev}
+                  disabled={!gameNav.canPrev || gameNav.loading}
+                  aria-label="Previous game"
+                  title="Previous game in active database (PageUp)"
+                >
+                  «
+                </button>
+                <span
+                  className="game-nav-pos num"
+                  title={
+                    gameNav.currentIndex !== null
+                      ? `Game ${gameNav.currentIndex + 1} of ${gameNav.total.toLocaleString()} in current database view`
+                      : `${gameNav.total.toLocaleString()} games in current database view — press » or PageDown to load first`
+                  }
+                >
+                  {gameNav.currentIndex !== null
+                    ? `${gameNav.currentIndex + 1}/${gameNav.total}`
+                    : `—/${gameNav.total}`}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-icon"
+                  onClick={gameNav.onNext}
+                  disabled={!gameNav.canNext || gameNav.loading}
+                  aria-label="Next game"
+                  title="Next game in active database (PageDown)"
+                >
+                  »
+                </button>
+              </div>
+            )}
 
             <div className="transport-group">
               <button
