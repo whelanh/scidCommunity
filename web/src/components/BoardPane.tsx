@@ -40,6 +40,7 @@ interface BoardPaneProps {
     quizColor: "white" | "black";
     isPlayersTurn: boolean;
     hasNextMove: boolean;
+    atCompletedEnd: boolean;
     totals: QuizScoreTotals;
     feedback: QuizFeedback | null;
     autoStepFirstPly: boolean;
@@ -593,6 +594,21 @@ export function BoardPane({
                   </>
                 ) : !quizStatus.isPlayersTurn && quizStatus.hasNextMove ? (
                   <span className="quiz-turn-hint">Opponent&rsquo;s move</span>
+                ) : quizStatus.atCompletedEnd &&
+                  !quizStatus.hasNextMove &&
+                  gameNav?.canNext ? (
+                  <>
+                    <span className="quiz-turn-hint">End of line</span>
+                    <button
+                      type="button"
+                      className="quiz-next-btn"
+                      onClick={gameNav.onNext}
+                      disabled={gameNav.loading}
+                      title="Load next game / position (PageDown)"
+                    >
+                      Next »
+                    </button>
+                  </>
                 ) : null}
               </div>
 

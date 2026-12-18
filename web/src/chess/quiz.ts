@@ -40,28 +40,47 @@ export function createQuizScore(): QuizScoreState {
 }
 
 /**
+ * True for imported reference move nodes (`n_*` from DB, `pgn_*` from PGN);
+ * false for user-created guess/exploration branches (`local_*` from `playUciMove`).
+ */
+export function isReferenceMoveNodeId(nodeId: string): boolean {
+  return !nodeId.startsWith("local_");
+}
+
+/**
+ * Return the first imported (non-local) mainline child ID for a node, if any.
+ */
+export function firstReferenceChildId(
+  children: readonly string[]
+): string | undefined {
+  return children.find(isReferenceMoveNodeId);
+}
+
+/**
  * Classify a move played from a quizzed node by comparing the resulting
  * `nextNodeId` from `playUciMove` against the node's pre-move `existingChildren`
- * list. Because `playUciMove` already resolves castling equivalence (e.g.
- * `e1g1` vs PGN-imported `e1h1`), matching by resolved child id stays exact
- * for all legal moves.
+ * list, ignoring user-created `local_*` branches so exploring past the end of
+ * a loaded line never fabricates a reference answer. Because `playUciMove`
+ * already resolves castling equivalence (e.g. `e1g1` vs PGN-imported `e1h1`),
+ * matching by resolved child id stays exact for all legal moves.
  *
- * Returns `null` when the pre-move position had no mainline continuation to
- * quiz against (e.g. end of line or exploring inside a newly branched variation).
+ * Returns `null` when the pre-move position had no imported reference
+ * continuation to quiz against.
  */
 export function classifyQuizMove(
   existingChildren: readonly string[],
   nextNodeId: string,
   hintRevealed: boolean
 ): QuizGuessOutcome | null {
-  if (existingChildren.length === 0) return null;
+  const referenceChildren = existingChildren.filter(isReferenceMoveNodeId);
+  if (referenceChildren.length === 0) return null;
 
-  if (existingChildren[0] === nextNodeId) {
+  if (referenceChildren[0] === nextNodeId) {
     return hintRevealed ? "hinted" : "correct";
   }
 
-  for (let i = 1; i < existingChildren.length; i++) {
-    if (existingChildren[i] === nextNodeId) {
+  for (let i = 1; i < referenceChildren.length; i++) {
+    if (referenceChildren[i] === nextNodeId) {
       return "sideline";
     }
   }

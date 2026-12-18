@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   classifyQuizMove,
   createQuizScore,
+  firstReferenceChildId,
+  isReferenceMoveNodeId,
   quizFeedbackLedToneFor,
   quizPositionKey,
   recordQuizOutcome,
@@ -76,6 +78,24 @@ test("classifyQuizMove distinguishes mainline, hinted, sideline, off-mainline, a
   assert.equal(classifyQuizMove(rootChildren, "local_new", false), "off-mainline");
   // End of line (no pre-move children) returns null
   assert.equal(classifyQuizMove([], "local_new", false), null);
+});
+
+test("classifyQuizMove ignores user-created local_* branches so end-of-line retries cannot fabricate hits", () => {
+  // Playing Nf3 at the end of 1. e4 e5 creates local_* child; retrying it must still return null
+  assert.equal(isReferenceMoveNodeId("n_1"), true);
+  assert.equal(isReferenceMoveNodeId("pgn_3"), true);
+  assert.equal(isReferenceMoveNodeId("local_1700000_abc12"), false);
+  assert.equal(firstReferenceChildId(["local_1", "n_2"]), "n_2");
+  assert.equal(firstReferenceChildId(["local_1"]), undefined);
+
+  assert.equal(classifyQuizMove(["local_1"], "local_1", false), null);
+  assert.equal(classifyQuizMove(["local_1"], "local_2", false), null);
+  // Existing local branch alongside imported mainline still classifies local retry as off-mainline
+  assert.equal(
+    classifyQuizMove(["n_1", "local_1"], "local_1", false),
+    "off-mainline"
+  );
+  assert.equal(classifyQuizMove(["n_1", "local_1"], "n_1", false), "correct");
 });
 
 test("classifyQuizMove paired with playUciMove recognizes castling across e1g1 and PGN e1h1", () => {

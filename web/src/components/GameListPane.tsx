@@ -185,6 +185,8 @@ export function GameListPane({
       })
       .catch((err) => {
         if (err?.name !== "AbortError") {
+          setMatched(0);
+          onMatchedChangeRef.current?.(0);
           setPageError(err instanceof Error ? err.message : "Failed to load games");
           setInitialLoading(false);
         }

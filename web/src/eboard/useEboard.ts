@@ -376,8 +376,12 @@ export function useEboard({
       window.clearTimeout(kingLiftTimerRef.current);
       kingLiftTimerRef.current = null;
     }
+    const wasQuizFlashing = quizFlashActiveRef.current;
     clearLedSequenceTimers();
-  }, [clearLedSequenceTimers]);
+    if (wasQuizFlashing) {
+      pushLeds([], "guide");
+    }
+  }, [clearLedSequenceTimers, pushLeds]);
 
   const isPlayersTurnInQuiz = useCallback((): boolean => {
     return (
@@ -813,17 +817,26 @@ export function useEboard({
       }
 
       const fb = quizFeedbackRef.current;
-      if (
-        p.ledsEnabled &&
-        activeAdapterRef.current?.transport === "ws" &&
+      const matchingNewFeedback =
         fb &&
         fb.id !== lastConsumedQuizFeedbackIdRef.current &&
         fb.toNodeId === nextNodeId &&
         fb.fromNodeId === parentNodeId
+          ? fb
+          : null;
+      if (matchingNewFeedback) {
+        lastConsumedQuizFeedbackIdRef.current = matchingNewFeedback.id;
+      }
+      if (
+        matchingNewFeedback &&
+        p.ledsEnabled &&
+        activeAdapterRef.current?.transport === "ws"
       ) {
-        lastConsumedQuizFeedbackIdRef.current = fb.id;
-        const quizTone = quizFeedbackLedToneFor(fb.outcome);
-        const destSq = resolveDestinationSquare(fb.playedUci, fb.preMoveFen);
+        const quizTone = quizFeedbackLedToneFor(matchingNewFeedback.outcome);
+        const destSq = resolveDestinationSquare(
+          matchingNewFeedback.playedUci,
+          matchingNewFeedback.preMoveFen
+        );
         pendingQuizFlashRef.current =
           quizTone && destSq ? { positionKey, tone: quizTone, square: destSq } : null;
       } else {
