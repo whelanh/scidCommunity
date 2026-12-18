@@ -87,6 +87,7 @@ export function GameListPane({
   const [pageError, setPageError] = useState<string | null>(null);
   const [quickPlayer, setQuickPlayer] = useState("");
   const [cacheVersion, setCacheVersion] = useState(0);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   // User-customizable column visibility & order (persisted in localStorage)
   const [columnsState, setColumnsState] = useState<GameListColumnsState>(() =>
@@ -186,14 +187,12 @@ export function GameListPane({
       })
       .catch((err) => {
         if (err?.name !== "AbortError") {
-          setMatched(0);
-          onMatchedChangeRef.current?.(0);
           setPageError(err instanceof Error ? err.message : "Failed to load games");
           setInitialLoading(false);
         }
       });
     return () => ctrl.abort();
-  }, [baseId, filterId, filterVersion, sort, windowIndex]);
+  }, [baseId, filterId, filterVersion, sort, windowIndex, retryNonce]);
 
   const windowOffset = windowIndex * WINDOW_ROWS;
   const rowsInWindow = Math.max(0, Math.min(WINDOW_ROWS, matched - windowOffset));
@@ -638,6 +637,7 @@ export function GameListPane({
                     onClick={() => {
                       failedPagesRef.current.clear();
                       setPageError(null);
+                      setRetryNonce((n) => n + 1);
                       setCacheVersion((v) => v + 1);
                     }}
                   >

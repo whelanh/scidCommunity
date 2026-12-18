@@ -840,6 +840,21 @@ export function App() {
       ? quizFeedback.feedback
       : null;
 
+  // Permanently clear Quiz feedback as soon as navigation leaves the guessed node
+  // so later jumps back to that node never resurrect a stale verdict pill.
+  useEffect(() => {
+    setQuizFeedback((prev) => {
+      if (!prev) return null;
+      if (
+        prev.gameEpoch === gameEpoch &&
+        prev.feedback.toNodeId === currentNodeId
+      ) {
+        return prev;
+      }
+      return null;
+    });
+  }, [gameEpoch, currentNodeId]);
+
   const handleQuizHintRevealed = useCallback((hintedNodeId: string) => {
     quizHintRevealedAtNodeRef.current = hintedNodeId;
     if (
@@ -1064,7 +1079,7 @@ export function App() {
     const expectedBaseId = activeBaseIdRef.current;
     if (expectedBaseId === null) return;
     const capturedListContext = listContextKeyRef.current;
-    pendingStepIndexRef.current = null;
+    cancelPendingGameStep();
     const reqId = ++gameLoadReqIdRef.current;
     try {
       const detail = await api.getGame(expectedBaseId, gameNum);
@@ -1120,7 +1135,7 @@ export function App() {
     gameNum: number,
     ply: number
   ) => {
-    pendingStepIndexRef.current = null;
+    cancelPendingGameStep();
     const reqId = ++gameLoadReqIdRef.current;
     try {
       const detail = await api.getGame(baseId, gameNum);
@@ -1334,8 +1349,15 @@ export function App() {
     index: number;
   } | null>(null);
 
-  useEffect(() => {
+  const stepGameReqIdRef = useRef(0);
+  const cancelPendingGameStep = useCallback(() => {
+    ++stepGameReqIdRef.current;
     pendingStepIndexRef.current = null;
+    setSteppingGame(false);
+  }, []);
+
+  useEffect(() => {
+    cancelPendingGameStep();
     setSelectedGameIndex(null);
     setGameListMatched(0);
   }, [
@@ -1343,6 +1365,7 @@ export function App() {
     effectiveGameListFilterId,
     filterVersion,
     gameListSort,
+    cancelPendingGameStep,
   ]);
 
   const effectiveGameIndex =
@@ -1358,7 +1381,6 @@ export function App() {
   const effectiveGameIndexRef = useRef(effectiveGameIndex);
   effectiveGameIndexRef.current = effectiveGameIndex;
 
-  const stepGameReqIdRef = useRef(0);
   const handleStepGame = useCallback(async (delta: -1 | 1) => {
     const expectedBaseId = activeBaseIdRef.current;
     if (expectedBaseId === null) return;
@@ -1573,7 +1595,7 @@ export function App() {
             onEnd={handleEnd}
             onResetBoard={() => {
               ++gameLoadReqIdRef.current;
-              pendingStepIndexRef.current = null;
+              cancelPendingGameStep();
               setGameEpoch((n) => n + 1);
               setGameTree(createEmptyTree());
               setCurrentNodeId("root");
@@ -1969,7 +1991,7 @@ export function App() {
         onClose={() => setLoadOpen(false)}
         onLoadTree={(tree) => {
           ++gameLoadReqIdRef.current;
-          pendingStepIndexRef.current = null;
+          cancelPendingGameStep();
           const targetNodeId = quizModeRef.current
             ? resolveQuizInitialNodeId(
                 tree,
