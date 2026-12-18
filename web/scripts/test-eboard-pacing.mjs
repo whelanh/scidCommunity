@@ -11,12 +11,15 @@ import {
   EVO_LED_ANNOTATION_MIXED,
   EVO_LED_GUIDE_FROM,
   EVO_LED_GUIDE_TO,
+  EVO_LED_QUIZ_HIT,
+  EVO_LED_QUIZ_MISS,
 } from "../src/eboard/chessnutEvo.ts";
 import {
   ANNOTATION_CORNER_SQUARES,
   annotationLedSquares,
   annotationLedToneFor,
   parseAnnotationLedMode,
+  resolveDestinationSquare,
   sanitizeGuideDelayMs,
 } from "../src/eboard/studyPacing.ts";
 
@@ -157,5 +160,28 @@ test("Evo annotation tones map to distinct RGB colors and honor flipped orientat
   assert.equal(
     badMap.get(encodeEvoLedIndex("h2", false)),
     rgb(EVO_LED_ANNOTATION_BAD)
+  );
+});
+
+test("Evo quiz confirmation tones map to green on hit and amber on miss", () => {
+  const hitMap = buildEvoLedTargetMap(["f3"], false, "quiz-hit");
+  assert.equal(
+    hitMap.get(encodeEvoLedIndex("f3", false)),
+    rgb(EVO_LED_QUIZ_HIT)
+  );
+
+  const missMap = buildEvoLedTargetMap(["c4"], true, "quiz-miss");
+  assert.equal(
+    missMap.get(encodeEvoLedIndex("c4", true)),
+    rgb(EVO_LED_QUIZ_MISS)
+  );
+
+  assert.equal(resolveDestinationSquare("0000"), null);
+  assert.equal(
+    resolveDestinationSquare(
+      "e1h1",
+      "r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1"
+    ),
+    "g1"
   );
 });
