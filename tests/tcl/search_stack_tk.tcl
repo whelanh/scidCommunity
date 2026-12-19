@@ -817,6 +817,17 @@ set ::stackedit::stack_($d) [::stack::Move $mixedStack {2} {} 1]
 update
 check "swapping an AND and an OR step still re-runs" \
     [expr {[string first "Re-runs" [$d.side.prev.text get 1.0 end]] >= 0}] 1
+# A free reorder leaves the levels in between {none}: dropping the tip then
+# reads one of them, so the preview says the chain re-runs, not that it is free.
+::searchsets::SetStack $setId $orStack
+::searchsets::SetLevels $setId 1 [list [list db dbfilter] [list own fx1 4] \
+    [list none] [list own fx3 9]]
+set ::stackedit::stack_($d) [lrange $orStack 0 1]
+::stackedit::Draw $d
+update
+check "dropping the tip over a {none} level says it re-runs every step" \
+    [expr {[string first "Re-runs 2 of 2" [$d.side.prev.text get 1.0 end]] >= 0}] 1
+::searchsets::SetLevels $setId 1 $levels
 
 puts "\n== Apply on an equal-order swap keeps the dragged order =="
 # The replay is suppressed, not the edit: pressing Apply writes the order the
@@ -950,6 +961,8 @@ event generate $tree <ButtonRelease-1> -x [expr {$bx + 4}] -y [expr {$by + 4}]
 update
 checkEq "a drag released over another row's operator cell flips nothing" \
     [leafOps $::stackedit::stack_($d)] $opsBefore
+checkEq "and a release on the upper half of the next row leaves the order alone" \
+    $::stackedit::stack_($d) $dragStack
 # A drop refused because it would cross a bracket boundary is not a click either.
 set grouped [list \
     [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \

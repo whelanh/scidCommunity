@@ -1385,7 +1385,8 @@ proc ::stack::NeutraliseLevels {levels first total} {
 # ::stack::ReplayStart setId newStack
 #   What an edit costs: 0 when nothing must run, the evaluation position of
 #   the first step that must run again, or one past the end when only steps at
-#   the tip were dropped (they are free: the level under them is still live).
+#   the tip were dropped (free while the level under them can be read: one a
+#   replay-free reorder marked {none} sends the replay back to step 1).
 proc ::stack::ReplayStart {setId newStack} {
     set oldStack [::searchsets::Stack $setId]
     set newTotal [::stack::Count $newStack]
@@ -1500,7 +1501,7 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     # What the replay actually ran from: a reorder whose final level is gone
     # replays from step 1, and a seed that cannot be read sends Eval back to
     # step 1, so the edit did not start where `start` says.
-    set started $start
+    set started [expr {$replayed ? $start : 0}]
     if {$replayed} {
         progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
         set w .progressWin
@@ -1642,6 +1643,20 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     }
     ::searchsets::SetSources $setId $newSources
     return $started
+}
+
+# ::stack::UnreadableBases setId level
+#   The databases whose level `level` names no filter: a replay-free reorder
+#   marked it {none}, or the set it was read from closed. An edit that seeds from
+#   that level replays those databases from step 1. Only the name is looked up,
+#   no filter is copied: the Edit stack dialog asks this on every preview redraw.
+proc ::stack::UnreadableBases {setId level} {
+    set out {}
+    foreach base [::searchsets::Bases $setId] {
+        set entry [lindex [::searchsets::Levels $setId $base] $level]
+        if {[::stack::LevelFilter $base $entry] eq ""} { lappend out $base }
+    }
+    return $out
 }
 
 # ::stack::ReorderReplayBases setId newStack

@@ -408,6 +408,16 @@ proc ::stackedit::Cost {d} {
         }
         return [::tr StackNothing]
     }
+    # A database whose level under the edit cannot be read (a replay-free
+    # reorder marked it {none}, or its set closed) replays from step 1.
+    set seed [expr {$start > $total ? $total : $start - 1}]
+    set stuck {}
+    if {$seed > 0} {
+        catch { set stuck [::stack::UnreadableBases $id $seed] }
+    }
+    if {[llength $stuck]} {
+        return [format [::tr StackRerun] $total $total [llength $stuck]]
+    }
     if {$start > $total} {
         return [format [::tr StackFreeTip] $bases]
     }

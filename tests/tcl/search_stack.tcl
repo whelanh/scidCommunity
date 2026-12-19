@@ -480,6 +480,29 @@ check "so applying the swap replays from step 1 and returns that position" \
     [::stack::ApplyEdits $goneSet $goneSwap] 1
 check "and the searches ran again" [expr {[llength [searchedSteps]] > 0}] 1
 ::searchsets::Close $goneSet
+# Dropping the tip runs nothing when the level under it is readable, and the
+# return says nothing ran. After a free reorder that level is {none}: the
+# preview helper names the database for it, and the drop replays from step 1.
+set tipSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set tipCut [lrange [stackOf $tipSet] 0 1]
+resetSearches
+check "with every level readable no database is named" \
+    [::stack::UnreadableBases $tipSet 2] ""
+check "dropping a readable tip returns 0: nothing ran" \
+    [::stack::ApplyEdits $tipSet $tipCut] 0
+check "and no search ran for it" [llength [searchedSteps]] 0
+::searchsets::Close $tipSet
+set tipSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+::stack::ApplyEdits $tipSet [::stack::Move [stackOf $tipSet] {2} {} 1]
+set tipCut [lrange [stackOf $tipSet] 0 1]
+check "after a free reorder the level under the tip is gone" \
+    [lindex [::searchsets::Levels $tipSet $db] 2] "none"
+check "so the preview helper names the database for that level" \
+    [llength [::stack::UnreadableBases $tipSet 2]] 1
+resetSearches
+check "and dropping the tip replays from step 1" \
+    [::stack::ApplyEdits $tipSet $tipCut] 1
+::searchsets::Close $tipSet
 # A bracket at the head joined with AND is the same as the flat chain.
 check "a head bracket joined with AND is the flat chain's result" \
     [::stack::SameResult [list [::stack::Group [list [stepNode "" $SA] \
