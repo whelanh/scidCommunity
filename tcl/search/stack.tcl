@@ -1328,8 +1328,38 @@ proc ::stack::LeafEndsElement {stack leaf} {
     return 1
 }
 
+# ::stack::FirstDifferingLeaf old new
+#   The 1-based evaluation position of the first step two chains place
+#   differently, comparing each step with its join and its grouping; one past the
+#   shorter chain when every shared position holds the same step.
+proc ::stack::FirstDifferingLeaf {old new} {
+    set a [::stack::LeafSignatures $old]
+    set b [::stack::LeafSignatures $new]
+    set n [llength $a]
+    if {[llength $b] < $n} { set n [llength $b] }
+    for {set i 0} {$i < $n} {incr i} {
+        if {![string equal [lindex $a $i] [lindex $b $i]]} { return [expr {$i + 1}] }
+    }
+    return [expr {$n + 1}]
+}
+
+# ::stack::NeutraliseLevels levels first total
+#   The levels list for a chain whose order changed without a replay: the entries
+#   before `first` and the final entry at `total` still hold for the new chain,
+#   while every entry between them was an intermediate result of the old order and
+#   is wrong for the chain now stored. Each is replaced by a marker that names no
+#   filter (::stack::LevelFilter answers ""), so a later resume replays the chain
+#   from its first step instead of trusting it.
+proc ::stack::NeutraliseLevels {levels first total} {
+    set out $levels
+    for {set i $first} {$i < $total} {incr i} {
+        if {$i < [llength $out]} { lset out $i [list none] }
+    }
+    return $out
+}
+
 # ::stack::ReplayStart setId newStack
-#   What an edit costs: 0 when it changes nothing, the evaluation position of
+#   What an edit costs: 0 when nothing must run, the evaluation position of
 #   the first step that must run again, or one past the end when only steps at
 #   the tip were dropped (they are free: the level under them is still live).
 proc ::stack::ReplayStart {setId newStack} {
@@ -1366,9 +1396,11 @@ proc ::stack::ReplayStart {setId newStack} {
 # ::stack::ApplyEdits setId newStack ?start? ?store?
 #   Makes the edit the dialog drew. The steps before the first changed one are
 #   not searched again; the changed step and everything after it are replayed
-#   in every database. A dropped tip is not searched at all. `start` overrides
-#   where the replay begins (what taking the last step off needs). Returns the
-#   evaluation position the replay started at, 0 when nothing changed.
+#   in every database. A dropped tip is not searched at all, and a reorder of
+#   plain steps that evaluates the same stores its new order without searching
+#   anything. `start` overrides where the replay begins (what taking the last
+#   step off needs). Returns the evaluation position the replay started at, 0
+#   when nothing ran.
 proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
     # A replay yields to the Tk event loop (progress bar, message boxes), so a
     # second edit started from a binding would reset the state under the first.
@@ -1391,7 +1423,18 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     } else {
         set start $startArg
     }
-    if {$start == 0} { return 0 }
+    # A reorder of plain steps that evaluates the same runs nothing, but the order
+    # the reader dragged is still stored: the chain changes and no search runs.
+    set reorder 0
+    if {$start == 0} {
+        if {$startArg eq "" && $store && [::searchsets::Get $setId] ne "" &&
+            [::searchsets::Stack $setId] ne $newStack &&
+            [::stack::ListEquivalent [::searchsets::Stack $setId] $newStack]} {
+            set reorder 1
+        } else {
+            return 0
+        }
+    }
     if {[::searchsets::Get $setId] eq ""} { return 0 }
 
     # A walk stops on the step it names, and the level that step left is its
@@ -1417,6 +1460,11 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     }
     set bases [::searchsets::Bases $setId]
     set newTotal [::stack::Count $newStack]
+    set firstLeaf $newTotal
+    if {$reorder} {
+        set firstLeaf [::stack::FirstDifferingLeaf \
+            [::searchsets::Stack $setId] $newStack]
+    }
     # What the set holds now, for every database: the edit is worked out beside
     # it and only written when the whole set has been brought to it.
     set oldLevels [dict create]
@@ -1425,7 +1473,7 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     set newSources {}
     set newLevels [dict create]
     set w ""
-    set replayed [expr {$start <= $newTotal}]
+    set replayed [expr {$start > 0 && $start <= $newTotal}]
     if {$replayed} {
         progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
         set w .progressWin
@@ -1449,6 +1497,10 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                 dict set newLevels $base $levels
             } else {
                 set levels [dict get $oldLevels $base]
+                if {$reorder} {
+                    set levels [::stack::NeutraliseLevels $levels $firstLeaf \
+                        $newTotal]
+                }
                 set filter ""
                 if {$newTotal > 0} {
                     set filter [::stack::DetachLevel $base \

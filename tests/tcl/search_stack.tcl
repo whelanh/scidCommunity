@@ -246,6 +246,8 @@ puts "\n== an equal-order swap of steps joined the same way is free =="
 # commutative operator can be reordered without changing the result, so the
 # replay starts nowhere.
 set orPair [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orBefore [countOf $orPair]
+set orLevelsBefore [::searchsets::Levels $orPair $db]
 set orSwapped [::stack::Move [stackOf $orPair] {2} {} 1]
 check "reordering two OR steps is no change" [::stack::ReplayStart $orPair $orSwapped] 0
 check "and ChangedLeaf agrees" [::stack::ChangedLeaf [stackOf $orPair] $orSwapped] 0
@@ -253,7 +255,51 @@ resetSearches
 set orStart [::stack::ApplyEdits $orPair $orSwapped]
 check "an Apply of it starts no replay" $orStart 0
 check "and runs no search" [llength [searchedSteps]] 0
+# The replay is suppressed, not the edit: the chain the reader dragged is what
+# the set holds afterwards.
+check "the applied chain is the swapped order" [stackOf $orPair] $orSwapped
+check "and the result did not move" [countOf $orPair] $orBefore
+# e4 is in the same place in both orders, so level 0 (the ground) and level 1
+# stay; e4 OR d4 is not the level the old order had at position 2, and the final
+# result is the same in both orders.
+set orLevels [::searchsets::Levels $orPair $db]
+check "the levels list keeps its length" [llength $orLevels] [llength $orLevelsBefore]
+check "the ground and the level before the change stay" \
+    [lrange $orLevels 0 1] [lrange $orLevelsBefore 0 1]
+check "the swapped intermediate level is an unusable marker" \
+    [::stack::LevelFilter $db [lindex $orLevels 2]] ""
+check "and the final level is the one that was there" \
+    [lindex $orLevels 3] [lindex $orLevelsBefore 3]
+check "the swapped row has no readable count" [::merged::StepCount $orPair 2] ""
+check "and the final row keeps the set's count" [::merged::StepCount $orPair 3] $orBefore
+# A step appended after the swapped block resumes from the final level.
+set orAppended [concat $orSwapped [list [stepNode or $SD]]]
+resetSearches
+::stack::ApplyEdits $orPair $orAppended
+check "an appended step runs only itself" [llength [searchedSteps]] 1
+check "and it is the step that was added" [lindex [searchedSteps] 0] \
+    "moves Nf6 wb 0"
+set orFresh [makeSet $db $orAppended]
+check "the result reads as a chain built that way" [countOf $orPair] [countOf $orFresh]
+::searchsets::Close $orFresh
 ::searchsets::Close $orPair
+# An edit that would seed from the neutralised level cannot trust it: the chain
+# is replayed from its first step instead.
+set orResume [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orResumeSwapped [::stack::Move [stackOf $orResume] {2} {} 1]
+::stack::ApplyEdits $orResume $orResumeSwapped
+set orEdited [lreplace $orResumeSwapped 2 2 \
+    [::stack::WithOp [lindex $orResumeSwapped 2] "and"]]
+resetSearches
+::stack::ApplyEdits $orResume $orEdited
+# The chain replayed from its first step: the marker named no filter to seed from.
+check "an edit that seeds from the marker replays whole" \
+    [llength [searchedSteps]] 3
+set orResumeFresh [makeSet $db $orEdited]
+check "and computes what a chain built that way does" \
+    [countOf $orResume] [countOf $orResumeFresh]
+::searchsets::Close $orResumeFresh
+::searchsets::Close $orResume
 # The same holds inside a bracket: its members are one list.
 set orGroup [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
     [stepNode and $SB] [stepNode or $SC] [stepNode or $SD]]]]]

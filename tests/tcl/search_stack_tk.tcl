@@ -783,6 +783,46 @@ update
 check "swapping an AND and an OR step still re-runs" \
     [expr {[string first "Re-runs" [$d.side.prev.text get 1.0 end]] >= 0}] 1
 
+puts "\n== Apply on an equal-order swap keeps the dragged order =="
+# The replay is suppressed, not the edit: pressing Apply writes the order the
+# reader dragged to the set, and a reopened dialog shows that order.
+set orChain [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+set orSwap [::stack::Move $orChain {2} {} 1]
+::searchsets::SetStack $setId $orChain
+set lv1 [sc_filter new 1]
+set lv2 [sc_filter new 1]
+set lv3 [sc_filter new 1]
+dict set ::filters $lv1 4
+dict set ::filters $lv2 7
+dict set ::filters $lv3 9
+::searchsets::SetLevels $setId 1 [list [list db dbfilter] \
+    [list own $lv1 4] [list own $lv2 7] [list own $lv3 9]]
+::searchsets::SetSources $setId [list [list 1 $lv3]]
+set ::stackedit::stack_($d) $orSwap
+::stackedit::Draw $d
+update
+$d.foot.apply invoke
+update
+checkEq "Apply on an equal-order swap stores the dragged order" \
+    [::searchsets::Stack $setId] $orSwap
+check "and the dialog closed" [expr {![winfo exists $d]}] 1
+set d [::stackedit::Open .w]
+update
+set tree $d.chain.tree
+for {set i 0} {$i < 4} {incr i} { update }
+checkEq "a reopened dialog shows the swapped order" \
+    $::stackedit::stack_($d) $orSwap
+set labels {}
+foreach row [$tree children {}] {
+    lappend labels [lindex [$tree item $row -values] 0]
+}
+check "and its rows read in the swapped order" \
+    [expr {[string match "Moves: Nc6*" [lindex $labels 1]] &&
+        [string match "Moves: Nf3*" [lindex $labels 2]]}] 1
+
 puts "\n== a drag shows what it is moving and where it lands, and is never a click =="
 proc leafOps {stack} {
     set out {}
