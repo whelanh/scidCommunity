@@ -874,17 +874,8 @@ proc ::dbdownload::importTwic {mode} {
 
         set issuePgns [lsort [::dbdownload::findFiles $dir {.pgn}]]
         foreach pf $issuePgns {
-          set infd [open $pf rb]
-          try {
-            if {$mergedBytes > 0} {
-              puts -nonewline $outfd "\n\n"
-              incr mergedBytes 2
-            }
-            set copied [fcopy $infd $outfd]
-            incr mergedBytes $copied
-          } finally {
-            close $infd
-          }
+          set copied [::dbdownload::appendPgnNoBom_ $pf $outfd [expr {$mergedBytes > 0}]]
+          incr mergedBytes $copied
         }
         if {[llength $issuePgns] > 0} {
           incr downloaded
@@ -920,6 +911,36 @@ proc ::dbdownload::importTwic {mode} {
     set cancelRequested 0
     set busy 0
   }
+}
+
+# Append a PGN file to an open binary channel, stripping any leading UTF-8 BOM
+# so concatenating multiple weekly files never leaves a mid-file BOM before a
+# game header. Returns the number of bytes written (including any separator).
+proc ::dbdownload::appendPgnNoBom_ {srcPath outfd addSep} {
+  set written 0
+  set infd [open $srcPath rb]
+  try {
+    set head [read $infd 3]
+    if {$head eq "\xEF\xBB\xBF"} {
+      set head ""
+    }
+    if {$head eq "" && [eof $infd]} {
+      return 0
+    }
+    if {$addSep} {
+      puts -nonewline $outfd "\n\n"
+      incr written 2
+    }
+    if {$head ne ""} {
+      puts -nonewline $outfd $head
+      incr written [string length $head]
+    }
+    set copied [fcopy $infd $outfd]
+    incr written $copied
+  } finally {
+    close $infd
+  }
+  return $written
 }
 
 # Lightweight single-GET download for a TWIC weekly zip (avoids redundant per-issue HEAD calls).

@@ -401,80 +401,239 @@ namespace {
 constexpr uint64_t kFnvOffsetBasis = 1469598103934665603ULL;
 constexpr uint64_t kFnvPrime = 1099511628211ULL;
 
-// Fold a code point to lowercase for the Latin-script ranges that occur in
-// chess player names (ASCII, Latin-1 Supplement and Latin Extended-A).
-// Characters outside these ranges are returned unchanged.
-uint32_t foldLatinCodepoint(uint32_t cp) {
+// Fold a code point to its ASCII lowercase base letter for the Latin-script
+// ranges that occur in chess player names (ASCII, Latin-1 Supplement and Latin
+// Extended-A). Diacritics are stripped so e.g. "Díaz", "DÍAZ" and "Diaz", or
+// "Širov" and "Sirov" fold to the same key. Characters outside these ranges are
+// returned unchanged.
+uint32_t foldLatinBaseCodepoint(uint32_t cp) {
 	if (cp < 0x80)
 		return (cp >= 'A' && cp <= 'Z') ? cp + ('a' - 'A') : cp;
 
-	// Latin-1 Supplement: U+00C0..U+00DE are the uppercase letters and map to
-	// U+00E0..U+00FE (U+00D7 is the multiplication sign, not a letter).
+	// Latin-1 Supplement (U+00C0..U+00FF): lowercase first, then strip marks.
 	if (cp >= 0x00C0 && cp <= 0x00DE && cp != 0x00D7)
-		return cp + 0x20;
+		cp += 0x20;
+	switch (cp) {
+	case 0x00E0: case 0x00E1: case 0x00E2: case 0x00E3: case 0x00E4: case 0x00E5:
+		return 'a';
+	case 0x00E7:
+		return 'c';
+	case 0x00E8: case 0x00E9: case 0x00EA: case 0x00EB:
+		return 'e';
+	case 0x00EC: case 0x00ED: case 0x00EE: case 0x00EF:
+		return 'i';
+	case 0x00F0:
+		return 'd';
+	case 0x00F1:
+		return 'n';
+	case 0x00F2: case 0x00F3: case 0x00F4: case 0x00F5: case 0x00F6: case 0x00F8:
+		return 'o';
+	case 0x00F9: case 0x00FA: case 0x00FB: case 0x00FC:
+		return 'u';
+	case 0x00FD: case 0x00FF:
+		return 'y';
+	default:
+		break;
+	}
 
-	if (cp == 0x0130) // İ (Latin capital I with dot) has no precomposed
-		return 0x0069; // lowercase here; fold it to plain 'i'.
-	if (cp == 0x0178) // Ÿ (Latin capital Y with diaeresis)
-		return 0x00FF; //   -> ÿ
-
-	// Latin Extended-A: uppercase letters sit on even code points and their
-	// lowercase counterparts on the following odd code point. Exceptions that
-	// are already lowercase (U+0138 ĸ) are left alone.
+	// Latin Extended-A (U+0100..U+017F).
+	if (cp == 0x0130 || cp == 0x0131) // İ, ı
+		return 'i';
+	if (cp == 0x0178) // Ÿ
+		return 'y';
 	if (cp >= 0x0100 && cp <= 0x017E && !(cp & 1) && cp != 0x0138)
-		return cp + 1;
+		cp += 1;
+	if (cp >= 0x0101 && cp <= 0x0105) return 'a'; // ā ă ą
+	if (cp >= 0x0107 && cp <= 0x010D) return 'c'; // ć ĉ ċ č
+	if (cp >= 0x010F && cp <= 0x0111) return 'd'; // ď đ
+	if (cp >= 0x0113 && cp <= 0x011B) return 'e'; // ē ĕ ė ę ě
+	if (cp >= 0x011D && cp <= 0x0123) return 'g'; // ĝ ğ ġ ģ
+	if (cp >= 0x0125 && cp <= 0x0127) return 'h'; // ĥ ħ
+	if (cp >= 0x0129 && cp <= 0x012F) return 'i'; // ĩ ī ĭ į
+	if (cp == 0x0135) return 'j';                 // ĵ
+	if (cp == 0x0137) return 'k';                 // ķ
+	if (cp >= 0x013A && cp <= 0x0142) return 'l'; // ĺ ļ ľ ŀ ł
+	if (cp >= 0x0144 && cp <= 0x014B) return 'n'; // ń ņ ň ŋ
+	if (cp >= 0x014D && cp <= 0x0151) return 'o'; // ō ŏ ő
+	if (cp >= 0x0155 && cp <= 0x0159) return 'r'; // ŕ ŗ ř
+	if (cp >= 0x015B && cp <= 0x0161) return 's'; // ś ŝ ş š
+	if (cp >= 0x0163 && cp <= 0x0167) return 't'; // ţ ť ŧ
+	if (cp >= 0x0169 && cp <= 0x0173) return 'u'; // ũ ū ŭ ů ű ų
+	if (cp == 0x0175) return 'w';                 // ŵ
+	if (cp == 0x0177) return 'y';                 // ŷ
+	if (cp >= 0x017A && cp <= 0x017E) return 'z'; // ź ż ž
 
 	return cp;
 }
 
-// Hash a normalized player name: leading/trailing whitespace is stripped and
-// the result is lowercased (ASCII and common Latin accents) before hashing.
-// This is the same normalization used by the duplicate fingerprint, so
-// "  CARLSEN, Magnus ", "carlsen, magnus", "DÍAZ" and "díaz" all hash to the
-// same value. Case folding is limited to the Latin ranges; other scripts are
-// left unchanged, which can only produce false negatives (a duplicate is
-// re-imported), never a false positive.
-uint64_t nameNormHash(const char* name) {
+uint32_t decodeUtf8(const unsigned char*& s, const unsigned char* e) {
+	uint32_t cp = *s;
+	int len = 1;
+	if (cp >= 0xC0) {
+		if ((cp & 0xE0) == 0xC0 && s + 1 < e) {
+			cp = ((*s & 0x1F) << 6) | (s[1] & 0x3F);
+			len = 2;
+		} else if ((cp & 0xF0) == 0xE0 && s + 2 < e) {
+			cp = ((*s & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+			len = 3;
+		} else if ((cp & 0xF8) == 0xF0 && s + 3 < e) {
+			cp = ((*s & 0x07) << 18) | ((s[1] & 0x3F) << 12) |
+			     ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+			len = 4;
+		}
+	}
+	s += len;
+	return cp;
+}
+
+bool isNameLetter(uint32_t cp) {
+	return (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || cp >= 0x80;
+}
+
+bool isNameDigit(uint32_t cp) { return cp >= '0' && cp <= '9'; }
+
+bool isNameAlnum(uint32_t cp) { return isNameLetter(cp) || isNameDigit(cp); }
+
+// Canonical representation of a chess player name used to match duplicates
+// across databases with different formatting conventions:
+//   - "Neckamm,L"         vs "Neckamm,Leonard" vs "Neckamm, Leonard"
+//   - "Carlsen,M"         vs "Carlsen, Magnus"
+//   - "Antipov,M2"        vs "Antipov, Mikhail Al."
+//   - "Lu Shanglei"       vs "Lu, Shanglei"
+//   - "Vachier-Lagrave,M" vs "Vachier Lagrave, Maxime"
+//   - "Díaz, Carlos"      vs "Diaz,Carlos"
+//   - "Mamedyarov,S"      vs "Mamedjarov, Shakhriyar" (via 4-char surname prefix)
+// while keeping distinct players separate ("Polgar,J" vs "Polgar,Z",
+// "Player 1" vs "Player 2", "Alireza2003" vs "Alireza2004").
+struct ParsedPlayerName {
+	std::vector<uint32_t> surname;
+	std::vector<uint32_t> given;
+	uint64_t prefix4Hash = kFnvOffsetBasis;
+	uint64_t exactNormHash = kFnvOffsetBasis;
+	bool surnameHasDigit = false;
+};
+
+ParsedPlayerName parsePlayerName(const char* name) {
+	ParsedPlayerName out;
 	if (name == nullptr)
-		return kFnvOffsetBasis;
+		return out;
 
 	const unsigned char* s = reinterpret_cast<const unsigned char*>(name);
-	const unsigned char* e = s;
-	while (*e)
-		++e;
+	const unsigned char* e = s + std::strlen(name);
 	while (s < e && std::isspace(*s))
 		++s;
 	while (e > s && std::isspace(e[-1]))
 		--e;
 
-	uint64_t hash = kFnvOffsetBasis;
-	while (s < e) {
-		uint32_t cp = *s;
-		int len = 1;
-		if (cp >= 0xC0) {
-			if ((cp & 0xE0) == 0xC0 && s + 1 < e) {
-				cp = ((*s & 0x1F) << 6) | (s[1] & 0x3F);
-				len = 2;
-			} else if ((cp & 0xF0) == 0xE0 && s + 2 < e) {
-				cp = ((*s & 0x0F) << 12) | ((s[1] & 0x3F) << 6) |
-				     (s[2] & 0x3F);
-				len = 3;
-			} else if ((cp & 0xF8) == 0xF0 && s + 3 < e) {
-				cp = ((*s & 0x07) << 18) | ((s[1] & 0x3F) << 12) |
-				     ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
-				len = 4;
-			} else {
-				// Invalid/truncated sequence: hash the raw byte.
-				cp = *s;
-				len = 1;
-			}
+	// Compute folded exact hash (used as fallback for punctuation-only names
+	// like "?").
+	{
+		const unsigned char* p = s;
+		uint64_t h = kFnvOffsetBasis;
+		while (p < e) {
+			h ^= foldLatinBaseCodepoint(decodeUtf8(p, e));
+			h *= kFnvPrime;
 		}
-
-		hash ^= foldLatinCodepoint(cp);
-		hash *= kFnvPrime;
-		s += len;
+		out.exactNormHash = h;
 	}
-	return hash;
+
+	// Split into surname and given-name slices:
+	// - If a comma is present ("Carlsen, Magnus", "Van Foreest,Jorden"),
+	//   everything before the first comma is the surname and after is given.
+	// - Otherwise, if whitespace is present ("Lu Shanglei", "Player 1"),
+	//   the first token is the surname and the rest is the given name.
+	// - Single token ("alice", "Kasparov") has an empty given name.
+	const unsigned char* comma = std::find(s, e, static_cast<unsigned char>(','));
+	const unsigned char* surEnd = e;
+	const unsigned char* givStart = e;
+	if (comma != e) {
+		surEnd = comma;
+		givStart = comma + 1;
+	} else {
+		const unsigned char* sp =
+		    std::find_if(s, e, [](unsigned char c) { return std::isspace(c); });
+		if (sp != e) {
+			surEnd = sp;
+			givStart = sp;
+		}
+	}
+
+	// Fold surname alphanumerics (ignoring spaces, hyphens, apostrophes, dots).
+	for (const unsigned char* p = s; p < surEnd;) {
+		const uint32_t cp = foldLatinBaseCodepoint(decodeUtf8(p, surEnd));
+		if (isNameAlnum(cp)) {
+			if (isNameDigit(cp))
+				out.surnameHasDigit = true;
+			out.surname.push_back(cp);
+		}
+	}
+
+	// Fold the first token of the given name:
+	// - Skip leading spaces/punctuation.
+	// - If it starts with a letter, collect letters until whitespace, dot, or
+	//   digit (so "M2" -> "m", "R. J." -> "r", "Mikhail Al." -> "mikhail").
+	// - If it starts with a digit ("Player 1"), keep digits so "1" != "2".
+	const unsigned char* gp = givStart;
+	while (gp < e) {
+		const unsigned char* prev = gp;
+		const uint32_t cp = foldLatinBaseCodepoint(decodeUtf8(gp, e));
+		if (isNameAlnum(cp)) {
+			gp = prev;
+			break;
+		}
+	}
+	if (gp < e) {
+		const unsigned char* prev = gp;
+		const uint32_t firstCp = foldLatinBaseCodepoint(decodeUtf8(gp, e));
+		gp = prev;
+		const bool digitToken = isNameDigit(firstCp);
+		while (gp < e) {
+			const uint32_t cp = foldLatinBaseCodepoint(decodeUtf8(gp, e));
+			if (digitToken ? isNameDigit(cp) : isNameLetter(cp))
+				out.given.push_back(cp);
+			else
+				break;
+		}
+	}
+
+	if (out.surname.empty()) {
+		out.prefix4Hash = out.exactNormHash;
+	} else {
+		uint64_t h = kFnvOffsetBasis;
+		const size_t n = std::min<size_t>(out.surname.size(), 4);
+		for (size_t i = 0; i < n; ++i) {
+			h ^= out.surname[i];
+			h *= kFnvPrime;
+		}
+		out.prefix4Hash = h;
+	}
+	return out;
+}
+
+bool isCodepointPrefix(const std::vector<uint32_t>& a,
+                       const std::vector<uint32_t>& b) {
+	if (a.size() > b.size())
+		return false;
+	return std::equal(a.begin(), a.end(), b.begin());
+}
+
+bool playerNamesCompatible(const ParsedPlayerName& a, const ParsedPlayerName& b,
+                           bool allowPrefix4Surname) {
+	if (a.surname.empty() || b.surname.empty())
+		return a.exactNormHash == b.exactNormHash;
+
+	if (a.surname != b.surname) {
+		if (!allowPrefix4Surname || a.surnameHasDigit || b.surnameHasDigit)
+			return false;
+		if (a.prefix4Hash != b.prefix4Hash)
+			return false;
+	}
+
+	if (a.given.empty() || b.given.empty())
+		return true;
+
+	return isCodepointPrefix(a.given, b.given) ||
+	       isCodepointPrefix(b.given, a.given);
 }
 
 // Hash an out-of-range name id. An index entry may reference a player-name id
@@ -497,14 +656,23 @@ uint64_t combinePlayers(uint64_t whiteHash, uint64_t blackHash) {
 	return (whiteHash ^ blackHash) * kFnvPrime;
 }
 
-// Combine the individual fingerprint components into a single 64-bit key.
-uint64_t combineFingerprint(uint64_t whiteHash, uint64_t blackHash, dateT date,
-                            resultT result) {
-	uint64_t key = whiteHash;
+// Combine canonical player prefix hashes and Year into an order-sensitive
+// 64-bit bucket key. Month, Day, Result, surname/given-name compatibility and
+// HomePawnData prefix are checked on bucket candidates in RAM before decoding
+// any game from disk.
+uint64_t combineLooseKey(uint64_t whiteHash, uint64_t blackHash,
+                         uint32_t year) {
+	uint64_t key = kFnvOffsetBasis;
+	key = (key ^ whiteHash) * kFnvPrime;
 	key = (key ^ blackHash) * kFnvPrime;
-	key = (key ^ static_cast<uint64_t>(date)) * kFnvPrime;
-	key = (key ^ static_cast<uint64_t>(result)) * kFnvPrime;
+	key = (key ^ static_cast<uint64_t>(year)) * kFnvPrime;
 	return key;
+}
+
+bool movesArePrefixMatch(const std::vector<std::string>& a,
+                         const std::vector<std::string>& b) {
+	const size_t minLen = std::min(a.size(), b.size());
+	return std::equal(a.begin(), a.begin() + minLen, b.begin());
 }
 
 // A 64-bit digest of a main line, so that games imported earlier in the same
@@ -618,16 +786,27 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		return errModify;
 
 	// Build a fingerprint index of the games already in the database.
-	// Each game is keyed by (normalized White, normalized Black, exact Date,
-	// Result); the exact move sequence is compared only against the (few)
-	// games that share the same key, which keeps the check fast even for
-	// very large databases.
+	// Each game is keyed by (White surname 4-char prefix, Black surname 4-char
+	// prefix, Year); Month, Day, Result, full player-name compatibility, and
+	// HomePawnData prefix are checked in RAM before decoding any game from disk.
+	//
+	// For games of at least 10 half-moves (5 full moves, matching Scid's Twin
+	// Checker), matching tolerates formatting differences in player names
+	// (comma spacing, abbreviated first names/initials, diacritics, and
+	// 4-char surname transliterations), differing/missing Day within the same
+	// Year+Month, differing Result, and truncated move prefixes (upgrading an
+	// unannotated shorter copy in place when the incoming game is longer).
+	// Short games (< 10 half-moves) stay strict (exact folded surname +
+	// compatible given name, exact Date, Result, and full move list) so
+	// 0-move forfeits and short draws are never falsely collapsed.
 	//
 	// Games marked for deletion are included: they are still in the database
 	// until it is compacted, and the Twin Checker may leave one copy of a
 	// duplicated pair flagged as deleted. If such a game matches, it is
 	// undeleted instead of importing another copy (which would make the old
 	// and new copies reappear as twins when the Twin Checker undeletes all).
+	constexpr uint16_t kMinPrefixPlies = 10;
+
 	struct DupKey {
 		uint64_t key;
 		gamenumT gnum;
@@ -637,39 +816,63 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	const gamenumT numGames = this->numGames();
 	const NameBase* nb = getNameBase();
 
-	std::vector<uint64_t> nameHash(nb->GetNumNames(NAME_PLAYER));
-	for (idNumberT id = 0; id < nameHash.size(); ++id)
-		nameHash[id] = nameNormHash(nb->GetName(NAME_PLAYER, id));
+	std::vector<uint64_t> playerPrefix4(nb->GetNumNames(NAME_PLAYER));
+	for (idNumberT id = 0; id < playerPrefix4.size(); ++id)
+		playerPrefix4[id] =
+		    parsePlayerName(nb->GetName(NAME_PLAYER, id)).prefix4Hash;
+
+	auto getPlayerPrefix4 = [&](idNumberT id) -> uint64_t {
+		if (id < playerPrefix4.size())
+			return playerPrefix4[id];
+		if (id < nb->GetNumNames(NAME_PLAYER))
+			return parsePlayerName(nb->GetName(NAME_PLAYER, id)).prefix4Hash;
+		return nameHashOfUnknownId(id);
+	};
+
+	auto getParsedPlayer = [&](idNumberT id) -> ParsedPlayerName {
+		if (id < nb->GetNumNames(NAME_PLAYER))
+			return parsePlayerName(nb->GetName(NAME_PLAYER, id));
+		ParsedPlayerName unknown;
+		unknown.exactNormHash = nameHashOfUnknownId(id);
+		unknown.prefix4Hash = unknown.exactNormHash;
+		return unknown;
+	};
 
 	std::vector<DupKey> index;
 	index.reserve(numGames);
-	// Existing games grouped by their two players. A game that changed while
-	// it was being played (or whose Result was corrected) keeps the same
-	// chess.com Link but may fail the exact fingerprint; this bucket lets us
-	// find it without decoding the whole database.
-	std::unordered_map<uint64_t, std::vector<gamenumT>> byPlayers;
-	byPlayers.reserve(std::min<size_t>(numGames, 100000));
 	for (gamenumT g = 0; g < numGames; ++g) {
 		if ((g & 0x1FFF) == 0 && !progress.report(g, numGames)) {
 			endTransaction();
 			return ERROR_UserCancel;
 		}
 		const IndexEntry* ie = getIndexEntry(g);
-		const auto whiteId = ie->GetWhite();
-		const auto blackId = ie->GetBlack();
-		const uint64_t wh = whiteId < nameHash.size()
-		                        ? nameHash[whiteId]
-		                        : nameHashOfUnknownId(whiteId);
-		const uint64_t bl = blackId < nameHash.size()
-		                        ? nameHash[blackId]
-		                        : nameHashOfUnknownId(blackId);
+		const uint64_t wh = getPlayerPrefix4(ie->GetWhite());
+		const uint64_t bl = getPlayerPrefix4(ie->GetBlack());
 		index.push_back(
-		    {combineFingerprint(wh, bl, ie->GetDate(), ie->GetResult()), g});
-		byPlayers[combinePlayers(wh, bl)].push_back(g);
+		    {combineLooseKey(wh, bl, date_GetYear(ie->GetDate())), g});
 	}
 	std::sort(index.begin(), index.end());
 
-	// Fingerprints of games imported during this run, used to skip
+	// Existing games grouped by their two players for online Link lookups.
+	// Built lazily on the first incoming game that actually carries a chess.com
+	// or Lichess Link, so large offline collection merges (TWIC/Lumbra/etc.)
+	// pay zero memory or startup time for it.
+	bool byPlayersBuilt = false;
+	std::unordered_map<uint64_t, std::vector<gamenumT>> byPlayers;
+	auto ensureByPlayers = [&]() {
+		if (byPlayersBuilt)
+			return;
+		byPlayersBuilt = true;
+		byPlayers.reserve(std::min<size_t>(numGames, 100000));
+		for (gamenumT g = 0; g < numGames; ++g) {
+			const IndexEntry* ie = getIndexEntry(g);
+			const uint64_t wh = getPlayerPrefix4(ie->GetWhite());
+			const uint64_t bl = getPlayerPrefix4(ie->GetBlack());
+			byPlayers[combinePlayers(wh, bl)].push_back(g);
+		}
+	};
+
+	// Fingerprints of games imported during this run, used to skip or upgrade
 	// duplicates within the batch itself.
 	struct BatchEntry {
 		uint64_t movesDigest;
@@ -677,34 +880,152 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	};
 	std::unordered_map<uint64_t, std::vector<BatchEntry>> batch;
 
-	// A match returns the game number and whether that game is flagged for
-	// deletion. A live match is preferred; the first deleted match is kept as
-	// a fallback so it can be restored instead of importing a duplicate.
-	struct ExistingMatch {
+	// Duplicate match result across both pre-existing games and earlier games
+	// in the current batch. Priority:
+	//   1. Live match with exPlies >= inPlies -> skip incoming immediately.
+	//   2. Longest live match with exPlies < inPlies -> upgrade in place.
+	//   3. Deleted match with exPlies >= inPlies -> restore deleted & skip.
+	//   4. Longest deleted match with exPlies < inPlies -> upgrade & restore.
+	enum class MatchAction { None, Skip, Upgrade };
+	struct DupMatch {
+		MatchAction action = MatchAction::None;
 		gamenumT gnum = INVALID_GAMEID;
 		bool deleted = false;
+		uint16_t existingPlies = 0;
 	};
-	auto findExisting = [&](uint64_t key,
-	                        const std::vector<std::string>& moves) {
-		ExistingMatch res;
+
+	auto findDuplicate = [&](uint64_t key, const ParsedPlayerName& inWhite,
+	                         const ParsedPlayerName& inBlack,
+	                         const IndexEntry& inIE,
+	                         const std::vector<std::string>& moves,
+	                         uint64_t digest,
+	                         const std::string& link) -> DupMatch {
+		const dateT inDate = inIE.GetDate();
+		const uint32_t inYear = date_GetYear(inDate);
+		const uint32_t inMonth = date_GetMonth(inDate);
+		const resultT inResult = inIE.GetResult();
+		const uint16_t inPlies = inIE.GetNumHalfMoves();
+		const byte* inHP = inIE.GetHomePawnData();
+		const bool inHasStart = inIE.GetStartFlag();
+
+		DupMatch bestLiveUpgrade;
+		DupMatch bestDeletedSkip;
+		DupMatch bestDeletedUpgrade;
+
+		auto inspectCandidate = [&](gamenumT gnum, bool hasBatchDigest,
+		                            uint64_t batchDigest) -> bool {
+			const IndexEntry* ie = getIndexEntry(gnum);
+			const uint16_t exPlies = ie->GetNumHalfMoves();
+			if (ie->GetStartFlag() != inHasStart)
+				return false;
+
+			const bool usePrefixMode =
+			    (exPlies >= kMinPrefixPlies && inPlies >= kMinPrefixPlies);
+			if (!usePrefixMode) {
+				if (exPlies != inPlies || ie->GetDate() != inDate ||
+				    ie->GetResult() != inResult ||
+				    ie->GetFinalMatSig() != inIE.GetFinalMatSig())
+					return false;
+			} else {
+				const dateT exDate = ie->GetDate();
+				if (date_GetYear(exDate) != inYear)
+					return false;
+				const uint32_t exMonth = date_GetMonth(exDate);
+				if (exMonth != 0 && inMonth != 0 && exMonth != inMonth)
+					return false;
+				if (!hpSig_Prefix(ie->GetHomePawnData(), inHP))
+					return false;
+			}
+
+			const ParsedPlayerName exWhite = getParsedPlayer(ie->GetWhite());
+			if (!playerNamesCompatible(exWhite, inWhite, usePrefixMode))
+				return false;
+			const ParsedPlayerName exBlack = getParsedPlayer(ie->GetBlack());
+			if (!playerNamesCompatible(exBlack, inBlack, usePrefixMode))
+				return false;
+
+			const bool isDeleted = ie->GetDeleteFlag();
+			if (hasBatchDigest && exPlies == inPlies &&
+			    batchDigest == digest && link.empty()) {
+				// Exact move digest hit against a game already added in this
+				// batch; no disk decode needed.
+				if (!isDeleted)
+					return true;
+				if (bestDeletedSkip.action == MatchAction::None)
+					bestDeletedSkip = {MatchAction::Skip, gnum, true, exPlies};
+				return false;
+			}
+
+			Game existing;
+			if (getGame(*ie, existing) != OK)
+				return false;
+
+			if (!link.empty()) {
+				const std::string exLink = gameLink(existing);
+				if (!exLink.empty()) {
+					if (exLink != link)
+						return false;
+					// Same online Link with a changed Result (e.g. "*" ->
+					// "1-0") on the same move count: let the Link updater
+					// refresh it in place instead of skipping it.
+					if (ie->GetResult() != inResult && inPlies == exPlies)
+						return false;
+				}
+			}
+
+			const auto exMoves = existing.mainLineUCI();
+			if (!usePrefixMode) {
+				if (exMoves != moves)
+					return false;
+			} else {
+				if (!movesArePrefixMatch(exMoves, moves))
+					return false;
+			}
+
+			if (inPlies <= exPlies) {
+				if (!isDeleted)
+					return true;
+				if (bestDeletedSkip.action == MatchAction::None ||
+				    exPlies > bestDeletedSkip.existingPlies)
+					bestDeletedSkip = {MatchAction::Skip, gnum, true, exPlies};
+			} else {
+				if (!isDeleted) {
+					if (bestLiveUpgrade.action == MatchAction::None ||
+					    exPlies > bestLiveUpgrade.existingPlies)
+						bestLiveUpgrade = {MatchAction::Upgrade, gnum, false,
+						                   exPlies};
+				} else {
+					if (bestDeletedUpgrade.action == MatchAction::None ||
+					    exPlies > bestDeletedUpgrade.existingPlies)
+						bestDeletedUpgrade = {MatchAction::Upgrade, gnum, true,
+						                      exPlies};
+				}
+			}
+			return false;
+		};
+
+		if (auto batchIt = batch.find(key); batchIt != batch.end()) {
+			for (const auto& e : batchIt->second) {
+				if (inspectCandidate(e.gnum, true, e.movesDigest))
+					return {MatchAction::Skip, e.gnum, false, inPlies};
+			}
+		}
+
 		auto range = std::equal_range(
 		    index.begin(), index.end(), DupKey{key, 0},
 		    [](const DupKey& a, const DupKey& b) { return a.key < b.key; });
 		for (auto it = range.first; it != range.second; ++it) {
-			const IndexEntry* ie = getIndexEntry(it->gnum);
-			Game existing;
-			if (getGame(*ie, existing) != OK)
-				continue;
-			if (existing.mainLineUCI() != moves)
-				continue;
-			if (!ie->GetDeleteFlag()) {
-				return ExistingMatch{it->gnum, false};
-			}
-			if (res.gnum == INVALID_GAMEID) {
-				res = ExistingMatch{it->gnum, true};
-			}
+			if (inspectCandidate(it->gnum, false, 0))
+				return {MatchAction::Skip, it->gnum, false, inPlies};
 		}
-		return res;
+
+		if (bestLiveUpgrade.action != MatchAction::None)
+			return bestLiveUpgrade;
+		if (bestDeletedSkip.action != MatchAction::None)
+			return bestDeletedSkip;
+		if (bestDeletedUpgrade.action != MatchAction::None)
+			return bestDeletedUpgrade;
+		return {};
 	};
 
 	// Links of games added during this run, so a later record for the same
@@ -714,6 +1035,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	// Find an existing game with the same online identity. Only the games
 	// between the same two players are decoded, which keeps this cheap.
 	auto findLinked = [&](const std::string& link, uint64_t playersKey) {
+		ensureByPlayers();
 		auto bucket = byPlayers.find(playersKey);
 		if (bucket == byPlayers.end())
 			return INVALID_GAMEID;
@@ -750,7 +1072,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		if (getGame(oldIE, oldGame) == OK) {
 			if (gameHasUserAnnotations(oldGame, oldIE)) {
 				// Keep the user's analysis. Do not add a second copy either:
-				// the existing game already represents this Link.
+				// the existing game already represents this game.
 				if (oldIE.GetDeleteFlag()) {
 					IndexEntry restored = oldIE;
 					restored.SetDeleteFlag(false);
@@ -768,10 +1090,10 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			}
 		}
 
-		std::vector<byte> buf;
-		auto [ie, tags] = game.Encode(buf);
-		const uint64_t newKey = combineFingerprint(
-		    whiteHash, blackHash, ie.GetDate(), ie.GetResult());
+		std::vector<byte> updateBuf;
+		auto [ie, tags] = game.Encode(updateBuf);
+		const uint64_t newKey =
+		    combineLooseKey(whiteHash, blackHash, date_GetYear(ie.GetDate()));
 		if (oldIE.GetNumHalfMoves() > ie.GetNumHalfMoves()) {
 			// Never replace a longer game with a shorter one. If the longer
 			// copy was marked deleted, bring it back instead.
@@ -787,7 +1109,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		}
 
 		ie.SetDeleteFlag(false);
-		auto err = codec_->saveGame(ie, tags, {buf.data(), buf.size()}, gnum);
+		auto err =
+		    codec_->saveGame(ie, tags, {updateBuf.data(), updateBuf.size()}, gnum);
 		if (err == ERROR_CodecChess960) {
 			++nChess960Errors;
 			return OK;
@@ -800,46 +1123,93 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		return OK;
 	};
 
+	auto refreshIndicesAfterUpdate = [&](gamenumT gnum, uint64_t oldKey,
+	                                     uint64_t updatedKey, uint64_t digest) {
+		if (updatedKey == 0)
+			return;
+		if (gnum < numGames) {
+			if (updatedKey != oldKey) {
+				auto pos = std::lower_bound(
+				    index.begin(), index.end(), DupKey{updatedKey, gnum},
+				    [](const DupKey& a, const DupKey& b) {
+					    return a.key < b.key;
+				    });
+				index.insert(pos, {updatedKey, gnum});
+			}
+			return;
+		}
+		if (updatedKey == oldKey) {
+			if (auto it = batch.find(oldKey); it != batch.end()) {
+				for (auto& entry : it->second) {
+					if (entry.gnum == gnum) {
+						entry.movesDigest = digest;
+						return;
+					}
+				}
+			}
+		} else if (auto it = batch.find(oldKey); it != batch.end()) {
+			auto& entries = it->second;
+			entries.erase(std::remove_if(entries.begin(), entries.end(),
+			                             [&](const BatchEntry& entry) {
+				                             return entry.gnum == gnum;
+			                             }),
+			              entries.end());
+			if (entries.empty())
+				batch.erase(it);
+		}
+		batch[updatedKey].push_back({digest, gnum});
+	};
+
 	CodecPgn pgn;
 	auto res = pgn.open(filename, FMODE_ReadOnly);
 	if (res == OK) {
 		std::vector<byte> buf;
 		res = CodecPgn::parseGames(progress, pgn, [&](Game& game) {
-			const uint64_t whiteHash = nameNormHash(game.GetWhiteStr());
-			const uint64_t blackHash = nameNormHash(game.GetBlackStr());
-			const uint64_t key = combineFingerprint(
-			    whiteHash, blackHash, game.GetDate(), game.GetResult());
-			const uint64_t playersKey = combinePlayers(whiteHash, blackHash);
+			const ParsedPlayerName inWhite = parsePlayerName(game.GetWhiteStr());
+			const ParsedPlayerName inBlack = parsePlayerName(game.GetBlackStr());
+			const uint64_t key = combineLooseKey(
+			    inWhite.prefix4Hash, inBlack.prefix4Hash,
+			    date_GetYear(game.GetDate()));
+			const uint64_t playersKey =
+			    combinePlayers(inWhite.prefix4Hash, inBlack.prefix4Hash);
 			const std::string link = gameLink(game);
 
+			buf.clear();
+			auto [ie, tags] = game.Encode(buf);
 			auto moves = game.mainLineUCI();
 			const uint64_t digest = movesDigest(moves);
 
-			// Skip duplicates against games imported earlier in this batch.
-			auto batchIt = batch.find(key);
-			if (batchIt != batch.end()) {
-				for (const auto& e : batchIt->second) {
-					if (e.movesDigest == digest) {
-						++nSkipped;
-						return OK;
-					}
-				}
-			}
-
-			// Skip duplicates against games already in the database. If the
-			// only match was marked for deletion, restore it instead of
-			// adding another copy.
-			auto match = findExisting(key, moves);
-			if (match.gnum != INVALID_GAMEID) {
+			// Check for duplicates against earlier games in this batch and
+			// games already in the database.
+			auto match =
+			    findDuplicate(key, inWhite, inBlack, ie, moves, digest, link);
+			if (match.action == MatchAction::Skip) {
 				if (match.deleted) {
-					IndexEntry ie = *getIndexEntry(match.gnum);
-					ie.SetDeleteFlag(false);
-					if (auto err = codec_->saveIndexEntry(ie, match.gnum))
+					IndexEntry restored = *getIndexEntry(match.gnum);
+					restored.SetDeleteFlag(false);
+					if (auto err = codec_->saveIndexEntry(restored, match.gnum))
 						return err;
-					idx->replaceEntry(ie, match.gnum);
+					idx->replaceEntry(restored, match.gnum);
 					++nRestored;
 				}
 				++nSkipped;
+				return OK;
+			}
+			if (match.action == MatchAction::Upgrade) {
+				const IndexEntry oldIE = *getIndexEntry(match.gnum);
+				const uint64_t oldKey = combineLooseKey(
+				    getPlayerPrefix4(oldIE.GetWhite()),
+				    getPlayerPrefix4(oldIE.GetBlack()),
+				    date_GetYear(oldIE.GetDate()));
+				uint64_t updatedKey = 0;
+				auto err = updateExisting(match.gnum, game, inWhite.prefix4Hash,
+				                          inBlack.prefix4Hash, updatedKey);
+				if (err != OK)
+					return err;
+				refreshIndicesAfterUpdate(match.gnum, oldKey, updatedKey,
+				                          digest);
+				if (!link.empty() && updatedKey != 0)
+					batchLinks[link] = match.gnum;
 				return OK;
 			}
 
@@ -855,42 +1225,22 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 					linked = findLinked(link, playersKey);
 
 				if (linked != INVALID_GAMEID) {
+					const IndexEntry oldIE = *getIndexEntry(linked);
+					const uint64_t oldKey = combineLooseKey(
+					    getPlayerPrefix4(oldIE.GetWhite()),
+					    getPlayerPrefix4(oldIE.GetBlack()),
+					    date_GetYear(oldIE.GetDate()));
 					uint64_t updatedKey = 0;
-					auto err = updateExisting(linked, game, whiteHash, blackHash,
-					                          updatedKey);
+					auto err = updateExisting(linked, game, inWhite.prefix4Hash,
+					                          inBlack.prefix4Hash, updatedKey);
 					if (err != OK)
 						return err;
-					if (updatedKey != 0) {
-						// Subsequent games in this batch must compare against
-						// the updated moves/Result, not the replaced ones.
-						auto pos = std::lower_bound(
-						    index.begin(), index.end(), DupKey{updatedKey, linked},
-						    [](const DupKey& a, const DupKey& b) {
-							    return a.key < b.key;
-						    });
-						index.insert(pos, {updatedKey, linked});
-
-						for (auto it = batch.begin(); it != batch.end();) {
-							auto& entries = it->second;
-							entries.erase(
-							    std::remove_if(entries.begin(), entries.end(),
-							                   [&](const BatchEntry& entry) {
-								                   return entry.gnum == linked;
-							                   }),
-							    entries.end());
-							if (entries.empty())
-								it = batch.erase(it);
-							else
-								++it;
-						}
-						batch[updatedKey].push_back({digest, linked});
-					}
+					refreshIndicesAfterUpdate(linked, oldKey, updatedKey,
+					                          digest);
 					return OK;
 				}
 			}
 
-			buf.clear();
-			auto [ie, tags] = game.Encode(buf);
 			auto err = codec_->addGame(ie, tags, {buf.data(), buf.size()});
 			if (err == ERROR_CodecChess960) {
 				++nChess960Errors;
