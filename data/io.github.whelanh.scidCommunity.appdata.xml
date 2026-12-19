@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.93" date="2026-12-19">
+      <description>
+        <p>New feature follow-ups</p>
+      </description>
+    </release>
  <release version="5.1.4.92" date="2026-12-18">
       <description>
         <p>Download Manager, scid-web enhancements, others</p>
