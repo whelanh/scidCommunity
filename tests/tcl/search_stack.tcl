@@ -424,6 +424,19 @@ set assocOrGrp [list [stepNode "" $SA] \
 set assocOrFlat [list [stepNode "" $SA] [stepNode or $SC] [stepNode or $SD]]
 check "A OR (C OR D) and A OR C OR D are the same result" \
     [::stack::SameResult $assocOrGrp $assocOrFlat] 1
+# A swap of two equal OR steps inside a bracket is the same result too, and
+# storing it runs nothing.
+set eqGrp [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode or $SB] [stepNode or $SC]]]]]
+set eqGrpSwap [::stack::Move [stackOf $eqGrp] {1 1} {1} 0]
+check "swapping two equal OR steps inside a bracket is the same result" \
+    [::stack::SameResult [stackOf $eqGrp] $eqGrpSwap] 1
+resetSearches
+check "so applying that bracket swap starts no replay" \
+    [::stack::ApplyEdits $eqGrp $eqGrpSwap] 0
+check "it keeps the swapped bracket" [stackOf $eqGrp] $eqGrpSwap
+check "and runs no search" [llength [searchedSteps]] 0
+::searchsets::Close $eqGrp
 # A bracket at the head joined with AND is the same as the flat chain.
 check "a head bracket joined with AND is the flat chain's result" \
     [::stack::SameResult [list [::stack::Group [list [stepNode "" $SA] \

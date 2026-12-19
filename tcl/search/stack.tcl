@@ -43,8 +43,8 @@ namespace eval ::stack {
     # replay runs at a time; EvalSeq recurses into the same state for a group's
     # members.
     variable st
-    # The most distinct atoms ::stack::SameResult checks by enumeration (the
-    # ground and each distinct search step); a chain with more is replayed.
+    # The most atoms ::stack::SameResult enumerates: the ground counts as one
+    # atom, each distinct search adds the next; a chain with more is replayed.
     variable AtomCap 14
 }
 
@@ -1409,11 +1409,11 @@ proc ::stack::ReplayStart {setId newStack} {
 # ::stack::ApplyEdits setId newStack ?start? ?store?
 #   Makes the edit the dialog drew. The steps before the first changed one are
 #   not searched again; the changed step and everything after it are replayed
-#   in every database. A dropped tip is not searched at all, and a reorder of
-#   plain steps that evaluates the same stores its new order without searching
-#   anything. `start` overrides where the replay begins (what taking the last
-#   step off needs). Returns the evaluation position the replay started at, 0
-#   when nothing ran.
+#   in every database. A dropped tip is not searched at all, and a reorder or
+#   regrouping that computes the same result stores the new chain without
+#   searching anything. `start` overrides where the replay begins (what taking
+#   the last step off needs). Returns the evaluation position the replay started
+#   at, 0 when nothing ran.
 proc ::stack::ApplyEdits {setId newStack {startArg ""} {store 1}} {
     # A replay yields to the Tk event loop (progress bar, message boxes), so a
     # second edit started from a binding would reset the state under the first.
