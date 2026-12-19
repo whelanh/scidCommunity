@@ -241,6 +241,65 @@ check "and the replay matches a replay of the whole chain" \
     [countOf $as] [countOf $afull]
 ::searchsets::Close $afull
 
+puts "\n== an equal-order swap of steps joined the same way is free =="
+# Evaluation is left-associative; steps of a list joined with the same
+# commutative operator can be reordered without changing the result, so the
+# replay starts nowhere.
+set orPair [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orSwapped [::stack::Move [stackOf $orPair] {2} {} 1]
+check "reordering two OR steps is no change" [::stack::ReplayStart $orPair $orSwapped] 0
+check "and ChangedLeaf agrees" [::stack::ChangedLeaf [stackOf $orPair] $orSwapped] 0
+resetSearches
+set orStart [::stack::ApplyEdits $orPair $orSwapped]
+check "an Apply of it starts no replay" $orStart 0
+check "and runs no search" [llength [searchedSteps]] 0
+::searchsets::Close $orPair
+# The same holds inside a bracket: its members are one list.
+set orGroup [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode and $SB] [stepNode or $SC] [stepNode or $SD]]]]]
+set orGroupSwapped [::stack::Move [stackOf $orGroup] {1 2} {1} 1]
+check "a swap of two equal OR steps inside a group is no change" \
+    [::stack::ReplayStart $orGroup $orGroupSwapped] 0
+::searchsets::Close $orGroup
+# AND members of one list are interchangeable the same way.
+set andPair [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SD]]]
+set andSwapped [::stack::Move [stackOf $andPair] {2} {} 1]
+check "reordering two AND steps is no change" [::stack::ReplayStart $andPair $andSwapped] 0
+::searchsets::Close $andPair
+
+puts "\n== a reorder that changes the evaluation is replayed =="
+# Mixed joins: (A AND B) OR C is not (A AND C) OR B.
+set mixed [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode or $SC]]]
+set mixedSwapped [::stack::Move [stackOf $mixed] {2} {} 1]
+check "swapping an AND step with an OR step replays from the first that differs" \
+    [::stack::ReplayStart $mixed $mixedSwapped] 2
+::searchsets::Close $mixed
+# An inverted step is not an interchangeable plain step.
+set invChain [makeSet $db [list [stepNode "" $SA] [stepNode or $SB 1] [stepNode or $SC]]]
+set invSwapped [::stack::Move [stackOf $invChain] {2} {} 1]
+check "a swap that moves an inverted step replays" \
+    [expr {[::stack::ReplayStart $invChain $invSwapped] > 0}] 1
+::searchsets::Close $invChain
+# A removal is a subtraction in place: it never trades places for free.
+set rmChain [makeSet $db [list [stepNode "" $SA] [::stack::RemoveStep [list [list $db 2]]] [stepNode or $SC]]]
+set rmSwapped [::stack::Move [stackOf $rmChain] {2} {} 1]
+check "a swap that moves a removal replays" \
+    [expr {[::stack::ReplayStart $rmChain $rmSwapped] > 0}] 1
+::searchsets::Close $rmChain
+# Moving a step across a bracket changes the list it belongs to.
+set across [makeSet $db [list [::stack::Group [list [stepNode "" $SA] [stepNode or $SB]]] [stepNode or $SC]]]
+set acrossNew [list [stepNode or $SC] [::stack::Group [list [stepNode "" $SA] [stepNode or $SB]]]]
+check "a swap across a bracket boundary replays" \
+    [expr {[::stack::ReplayStart $across $acrossNew] > 0}] 1
+::searchsets::Close $across
+# The first member of a group is the group's join: swapping it for a step that
+# joins differently changes the bracket's operator.
+set joinGroup [makeSet $db [list [::stack::Group [list [stepNode or $SA] [stepNode and $SB]]]]]
+set joinSwapped [::stack::Move [stackOf $joinGroup] {0 1} {0} 0]
+check "a swap that turns a list head's join over replays" \
+    [expr {[::stack::ReplayStart $joinGroup $joinSwapped] > 0}] 1
+::searchsets::Close $joinGroup
+
 puts "\n== RESET is a directive, and the chain never stores it =="
 # RESET says the chain starts here. The first member carries AND whether or not
 # one was written, and the first member's operator is not shown, so the row that

@@ -457,8 +457,10 @@ proc ::stack::SignaturesOf {nodes ctx} {
 #   The evaluation position of the first step that means something different
 #   between two stacks, 1-based; 0 when the chain means the same thing. When one
 #   chain is a prefix of the other, the answer is the first position the shorter
-#   one does not have.
+#   one does not have. A reorder of plain steps that evaluates the same is no
+#   change and answers 0.
 proc ::stack::ChangedLeaf {old new} {
+    if {[::stack::SameEvaluation $old $new]} { return 0 }
     set a [::stack::LeafSignatures $old]
     set b [::stack::LeafSignatures $new]
     set n [llength $a]
@@ -469,6 +471,107 @@ proc ::stack::ChangedLeaf {old new} {
     }
     if {$n != $m} { return [expr {$common + 1}] }
     return 0
+}
+
+# ::stack::PlainStep node
+#   A search that is not inverted: the only kind of step a reorder can move
+#   without changing what the chain computes. A group, a removal and an
+#   inverted step are not interchangeable.
+proc ::stack::PlainStep {node} {
+    if {![::stack::IsStep $node]} { return 0 }
+    if {[::stack::IsRemove $node]} { return 0 }
+    return [expr {![::stack::Inverted $node]}]
+}
+
+# ::stack::EvalKey node
+#   What evaluation reads of a plain step: its join operator, its operation and
+#   its inversion. The stored operator is normalized: "" and RESET join as AND.
+proc ::stack::EvalKey {node} {
+    return [list s [::stack::JoinOp $node] [::stack::StepOf $node] \
+        [::stack::Inverted $node]]
+}
+
+# ::stack::Segments nodes
+#   A list split into consecutive plain runs and the fixed nodes between them.
+#   A run is {run <join> <sorted keys>} of plain steps that all join with the
+#   same operator; every other node is {group <node>} or {fixed <node>}.
+proc ::stack::Segments {nodes} {
+    set out {}
+    set run {}
+    set runOp ""
+    foreach node $nodes {
+        if {[::stack::PlainStep $node]} {
+            set op [::stack::JoinOp $node]
+            if {[llength $run] && $op ne $runOp} {
+                lappend out [list run $runOp \
+                    [lsort [lmap n $run {::stack::EvalKey $n}]]]
+                set run {}
+            }
+            set runOp $op
+            lappend run $node
+            continue
+        }
+        if {[llength $run]} {
+            lappend out [list run $runOp \
+                [lsort [lmap n $run {::stack::EvalKey $n}]]]
+            set run {}
+        }
+        if {[::stack::IsGroup $node]} {
+            lappend out [list group $node]
+        } else {
+            lappend out [list fixed $node]
+        }
+    }
+    if {[llength $run]} {
+        lappend out [list run $runOp \
+            [lsort [lmap n $run {::stack::EvalKey $n}]]]
+    }
+    return $out
+}
+
+# ::stack::SameEvaluation old new
+#   Whether two chains evaluate to the same result under the reorder rule: the
+#   only difference is a reordering of consecutive plain steps within one list
+#   whose join operators are all the same one (AND or OR), with no list's head
+#   join changed.
+proc ::stack::SameEvaluation {old new} {
+    return [::stack::ListEquivalent $old $new]
+}
+
+# ::stack::ListEquivalent a b
+#   One list (the chain or a group's members) against another. Lists whose head
+#   joins differ are not equivalent; each list is compared segment by segment,
+#   with a plain run compared as a multiset of its steps and a group by its
+#   members recursively.
+proc ::stack::ListEquivalent {a b} {
+    if {$a eq $b} { return 1 }
+    if {[llength $a] != [llength $b]} { return 0 }
+    if {![llength $a]} { return 1 }
+    if {[::stack::JoinOp [lindex $a 0]] ne [::stack::JoinOp [lindex $b 0]]} {
+        return 0
+    }
+    set sa [::stack::Segments $a]
+    set sb [::stack::Segments $b]
+    if {[llength $sa] != [llength $sb]} { return 0 }
+    foreach x $sa y $sb {
+        if {[lindex $x 0] ne [lindex $y 0]} { return 0 }
+        switch -- [lindex $x 0] {
+            run {
+                if {[lindex $x 1] ne [lindex $y 1]} { return 0 }
+                if {[lindex $x 2] ne [lindex $y 2]} { return 0 }
+            }
+            group {
+                if {![::stack::ListEquivalent [::stack::Members [lindex $x 1]] \
+                        [::stack::Members [lindex $y 1]]]} {
+                    return 0
+                }
+            }
+            default {
+                if {[lindex $x 1] ne [lindex $y 1]} { return 0 }
+            }
+        }
+    }
+    return 1
 }
 
 # --------------------------------------------------------------- negation --
@@ -1252,6 +1355,7 @@ proc ::stack::ReplayStart {setId newStack} {
         return [expr {$newTotal + 1}]
     }
     set first [::stack::ChangedLeaf $oldStack $newStack]
+    if {$first == 0} { return 0 }
     if {$first < 1 || $first > $newTotal} { set first 1 }
     # A bracket is evaluated as one thing: changing a member changes what the
     # bracket hands back, so the replay starts at the first member of the bracket

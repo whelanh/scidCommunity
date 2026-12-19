@@ -17,6 +17,9 @@ namespace eval ::stackedit {
     variable stack_
     variable path_
     variable next_
+    # Pixels the pointer may move before a press becomes a drag rather than a
+    # click.
+    variable dragThreshold 3
 }
 
 # ::stackedit::Open win
@@ -154,9 +157,13 @@ proc ::stackedit::Open {win} {
     # have replaced the first and left dragging dead. The cell acts on release so
     # the row is already selected, and never after a drag changed the order.
     bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::ReleaseCell $d %x %y]
+    bind $d.chain.tree <B1-Motion> [list ::stackedit::Motion $d %x %y]
+    bind $d.chain.tree <Leave> [list ::stackedit::Leave $d]
     bind $d.chain.tree <Delete> [list ::stackedit::RemoveStep $d]
     bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
     $d.chain.tree tag configure group -foreground #2f9e9e
+    $d.chain.tree tag configure drag -background $saccent -foreground $sfg
+    set ::stackedit::accent_($d) $saccent
 
     # The window appears with its frame, and its contents are drawn as soon as
     # the event loop is idle: filling it first makes a large view's dialog
@@ -195,6 +202,7 @@ proc ::stackedit::Style {} {
 proc ::stackedit::Draw {d} {
     set tree $d.chain.tree
     if {![winfo exists $tree]} { return }
+    ::stackedit::ClearDrag $d
     $tree delete [$tree children {}]
     set ::stackedit::path_($d) [dict create]
     set ::stackedit::next_($d) 0
@@ -219,16 +227,38 @@ proc ::stackedit::Draw {d} {
 # ::stackedit::Settled d
 #   How many steps of the working chain are the ones the set was replayed with.
 #   A count is read from the applied chain, so it belongs to a row only while the
-#   rows and the chain agree up to it.
+#   rows and the chain mean the same up to it; a reorder that evaluates the same
+#   as the applied chain does not part them.
 proc ::stackedit::Settled {d} {
     set applied ""
     catch { set applied [::searchsets::Chain $::stackedit::set_($d)] }
     set working $::stackedit::stack_($d)
-    set total [llength $working]
-    if {[llength $applied] < $total} { set total [llength $applied] }
-    set n 0
-    while {$n < $total && [lindex $working $n] eq [lindex $applied $n]} { incr n }
-    return [::stack::Count [lrange $working 0 [expr {$n - 1}]]]
+    set total [::stack::Count $working]
+    set first 0
+    catch { set first [::stack::ChangedLeaf $applied $working] }
+    if {$first == 0} { return $total }
+    if {$first - 1 < $total} { return [expr {$first - 1}] }
+    return $total
+}
+
+# ::stackedit::AppliedLeaf d leaf
+#   The applied chain's evaluation position of the working chain's `leaf`th
+#   step. They are the same position unless a reorder that evaluates the same
+#   moved the step: a count belongs to the step it was read from, not to the
+#   row that step's index used to name.
+proc ::stackedit::AppliedLeaf {d leaf} {
+    set applied ""
+    catch { set applied [::stack::Leaves [::searchsets::Chain $::stackedit::set_($d)]] }
+    set working [::stack::Leaves $::stackedit::stack_($d)]
+    set node [lindex $working [expr {$leaf - 1}]]
+    if {$node eq ""} { return $leaf }
+    if {[lindex $applied [expr {$leaf - 1}]] eq $node} { return $leaf }
+    set i 0
+    foreach a $applied {
+        incr i
+        if {$a eq $node} { return $i }
+    }
+    return $leaf
 }
 
 # ::stackedit::CountNext d leaf gen
@@ -245,7 +275,7 @@ proc ::stackedit::CountNext {d leaf gen} {
     if {$leaf > [::stackedit::Settled $d]} { return }
     set id $::stackedit::set_($d)
     set n ""
-    catch { set n [::merged::StepCount $id $leaf] }
+    catch { set n [::merged::StepCount $id [::stackedit::AppliedLeaf $d $leaf]] }
     if {$n ne ""} {
         lappend ::stackedit::counts_($d) $n
         set item [lindex $items [expr {$leaf - 1}]]
@@ -303,8 +333,11 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
                 [expr {$::stackedit::leaves_($d) - 1}]]
             if {$count ne ""} { append label "  ($count)" }
             # Every row shows the operator it is joined with, the first included:
-            # that is the operator the chain applies there.
+            # that is the operator the chain applies there. Inside a group the
+            # first member's operator is the group's join, drawn on the group
+            # row above, so that member leaves the column empty.
             set opText $op
+            if {[llength $pathPrefix] && $i == 0} { set opText "" }
             $tree insert $parent end -id $item -text $opText \
                 -values [list $label $mark]
         }
@@ -485,10 +518,197 @@ proc ::stackedit::ComparePaths {a b} {
     return [expr {[llength $a] - [llength $b]}]
 }
 
-# ::stackedit::Press d y
-#   Records the row a drag starts on. The selection itself is the treeview's.
+# ::stackedit::Press d x y
+#   Records the row a drag starts on and where the press landed. The selection
+#   itself is the treeview's.
 proc ::stackedit::Press {d x y} {
+    ::stackedit::ClearDrag $d
+    unset -nocomplain ::stackedit::moving_($d)
+    set ::stackedit::press_($d) [list $x $y]
     set ::stackedit::drag_($d) [::stackedit::RowAt $d.chain.tree $x $y]
+    return
+}
+
+# ::stackedit::DragMoved d x y
+#   Whether the pointer is far enough from the press point to make the press a
+#   drag. A movement shorter than ::stackedit::dragThreshold is still a click.
+proc ::stackedit::DragMoved {d x y} {
+    if {![info exists ::stackedit::press_($d)]} { return 0 }
+    lassign $::stackedit::press_($d) px py
+    return [expr {abs($x - $px) >= $::stackedit::dragThreshold ||
+        abs($y - $py) >= $::stackedit::dragThreshold}]
+}
+
+# ::stackedit::Motion d x y
+#   The pointer moved with the button down. Past the threshold the dragged row
+#   carries the drag tag and the drop indicator stands where the row would land:
+#   once a press is a drag it stays one, so a release back over the pressed cell
+#   is never a click.
+proc ::stackedit::Motion {d x y} {
+    if {![info exists ::stackedit::drag_($d)]} { return }
+    set from $::stackedit::drag_($d)
+    if {$from eq "" || ![dict exists $::stackedit::path_($d) $from]} { return }
+    if {![::stackedit::DragMoved $d $x $y]} { return }
+    set ::stackedit::moving_($d) 1
+    ::stackedit::MarkDrag $d $from 1
+    ::stackedit::ShowDrop $d $x $y $from
+    return
+}
+
+# ::stackedit::Leave d
+#   The pointer left the tree: the cues go, but the press is still a drag to be
+#   ended by the release (or the next press).
+proc ::stackedit::Leave {d} {
+    ::stackedit::ClearDrag $d
+    return
+}
+
+# ::stackedit::MarkDrag d item on
+#   Adds or removes the drag tag on a row, keeping the tags it already carries.
+proc ::stackedit::MarkDrag {d item on} {
+    set tree $d.chain.tree
+    if {![winfo exists $tree] || ![$tree exists $item]} { return }
+    set tags [lsearch -all -inline -not -exact [$tree item $item -tags] drag]
+    if {$on} { lappend tags drag }
+    $tree item $item -tags $tags
+    return
+}
+
+# ::stackedit::SubtreeLast tree item
+#   The last row drawn under a row, itself when it has no children.
+proc ::stackedit::SubtreeLast {tree item} {
+    set kids [$tree children $item]
+    if {![llength $kids]} { return $item }
+    return [::stackedit::SubtreeLast $tree [lindex $kids end]]
+}
+
+# ::stackedit::DropTarget d x y from
+#   Where a release at x y puts the row `from`: {ok item parent index edge
+#   marker}. `index` is the position handed to ::stack::Move, counted after the
+#   row is taken out, and `edge` (top or bottom) is the boundary the indicator
+#   marks on `marker`. The pointer's half of the target row chooses the edge; a
+#   pointer below every row names the place after the last row of the row's list.
+proc ::stackedit::DropTarget {d x y from} {
+    set tree $d.chain.tree
+    if {![dict exists $::stackedit::path_($d) $from]} {
+        return {0 "" "" 0 "" ""}
+    }
+    set fromPath [dict get $::stackedit::path_($d) $from]
+    set parent [::stack::ParentPath $fromPath]
+    set fromIndex [lindex $fromPath end]
+    set item [::stackedit::RowAt $tree $x $y]
+    if {$item eq ""} {
+        set rows [::stackedit::RowsUnder $tree]
+        if {![llength $rows]} { return {0 "" "" 0 "" ""} }
+        set box [$tree bbox [lindex $rows end] #0]
+        if {[llength $box] != 4} { return {0 "" "" 0 "" ""} }
+        lassign $box lx ly lw lh
+        if {$y < $ly + $lh} { return {0 "" "" 0 "" ""} }
+        # Below every row: the boundary after the last sibling of the list the
+        # dragged row is in.
+        set best -1
+        set lastItem ""
+        foreach row $rows {
+            if {![dict exists $::stackedit::path_($d) $row]} { continue }
+            set p [dict get $::stackedit::path_($d) $row]
+            if {[::stack::ParentPath $p] ne $parent} { continue }
+            set i [lindex $p end]
+            if {$i > $best} { set best $i; set lastItem $row }
+        }
+        if {$lastItem eq ""} { return {0 "" "" 0 "" ""} }
+        set boundary [expr {$best + 1}]
+        if {$fromIndex < $boundary} {
+            set index [expr {$boundary - 1}]
+        } else {
+            set index $boundary
+        }
+        return [list 1 $lastItem $parent $index bottom \
+            [::stackedit::SubtreeLast $tree $lastItem]]
+    }
+    if {$item eq $from} { return {0 "" "" 0 "" ""} }
+    if {![dict exists $::stackedit::path_($d) $item]} {
+        return {0 "" "" 0 "" ""}
+    }
+    set toPath [dict get $::stackedit::path_($d) $item]
+    if {[::stack::ParentPath $toPath] ne $parent} {
+        return {0 "" "" 0 "" ""}
+    }
+    set box [$tree bbox $item #0]
+    if {[llength $box] != 4} { return {0 "" "" 0 "" ""} }
+    lassign $box bx by bw bh
+    if {$y >= $by + $bh / 2} {
+        set edge bottom
+        set boundary [expr {[lindex $toPath end] + 1}]
+    } else {
+        set edge top
+        set boundary [lindex $toPath end]
+    }
+    if {$fromIndex < $boundary} {
+        set index [expr {$boundary - 1}]
+    } else {
+        set index $boundary
+    }
+    return [list 1 $item $parent $index $edge $item]
+}
+
+# ::stackedit::ShowDrop d x y from
+#   Draws the drop indicator as a thin marker at the edge the release would use.
+proc ::stackedit::ShowDrop {d x y from} {
+    set tree $d.chain.tree
+    lassign [::stackedit::DropTarget $d $x $y $from] ok item parent index edge marker
+    if {!$ok} {
+        ::stackedit::HideIndicator $d
+        return
+    }
+    set box [$tree bbox $marker #0]
+    if {[llength $box] != 4} {
+        ::stackedit::HideIndicator $d
+        return
+    }
+    lassign $box bx by bw bh
+    set x0 $bx
+    set x1 [expr {$bx + $bw}]
+    set lbox [$tree bbox $marker label]
+    if {[llength $lbox] == 4} {
+        set x1 [expr {[lindex $lbox 0] + [lindex $lbox 2]}]
+    }
+    if {$edge eq "top"} {
+        set iy $by
+    } else {
+        set iy [expr {$by + $bh - 2}]
+    }
+    set ind $tree.drop
+    if {![winfo exists $ind]} {
+        set colour "#2f9e9e"
+        if {[info exists ::stackedit::accent_($d)]} {
+            set colour $::stackedit::accent_($d)
+        }
+        frame $ind -height 2 -bd 0 -highlightthickness 0 -background $colour
+    }
+    place $ind -x $x0 -y $iy -width [expr {$x1 - $x0}] -height 2
+    return
+}
+
+# ::stackedit::HideIndicator d
+proc ::stackedit::HideIndicator {d} {
+    set ind $d.chain.tree.drop
+    if {[winfo exists $ind]} { destroy $ind }
+    return
+}
+
+# ::stackedit::ClearDrag d
+#   Removes the drag tag and the drop indicator.
+proc ::stackedit::ClearDrag {d} {
+    set tree $d.chain.tree
+    if {[winfo exists $tree]} {
+        foreach item [::stackedit::RowsUnder $tree] {
+            if {[lsearch -exact [$tree item $item -tags] drag] >= 0} {
+                ::stackedit::MarkDrag $d $item 0
+            }
+        }
+    }
+    ::stackedit::HideIndicator $d
+    return
 }
 
 # ::stackedit::ReleaseCell d x y
@@ -497,7 +717,8 @@ proc ::stackedit::Press {d x y} {
 #   whatever cell the pointer ended over.
 proc ::stackedit::ReleaseCell {d x y} {
     # Release answers 0 for a plain click, 1 for a drop that moved a row and 2
-    # for a drop that was refused: only the first is a click.
+    # for any other drag (refused, or released without placing the row): only
+    # the first is a click.
     if {[::stackedit::Release $d $x $y]} { return }
     ::stackedit::ClickCell $d $x $y
 }
@@ -505,27 +726,30 @@ proc ::stackedit::ReleaseCell {d x y} {
 # ::stackedit::Release d x y
 #   Ends a drag, moving the row that was pressed to where it was released; the
 #   row carries its operator and its ¬. 0 when there was no drag (a plain click),
-#   1 when a row moved, 2 when the drop was refused (another list, or the row
-#   itself) - which is still a drag, not a click.
+#   1 when a row moved, 2 when the drop was refused or was a drag that moved
+#   nothing (released back on its own row, or outside a list) - never a click.
 proc ::stackedit::Release {d x y} {
-    set from [expr {[info exists ::stackedit::drag_($d)] ? $::stackedit::drag_($d) : ""}]
-    unset -nocomplain ::stackedit::drag_($d)
-    if {$from eq ""} { return 0 }
-    set item [::stackedit::RowAt $d.chain.tree $x $y]
-    if {$item eq "" || $item eq $from} { return 0 }
+    set from ""
+    if {[info exists ::stackedit::drag_($d)]} { set from $::stackedit::drag_($d) }
+    set moved 0
+    if {[info exists ::stackedit::moving_($d)] && $::stackedit::moving_($d)} {
+        set moved 1
+    } elseif {[::stackedit::DragMoved $d $x $y]} {
+        set moved 1
+    }
+    unset -nocomplain ::stackedit::drag_($d) ::stackedit::press_($d) \
+        ::stackedit::moving_($d)
+    ::stackedit::ClearDrag $d
+    if {$from eq "" || ![dict exists $::stackedit::path_($d) $from]} {
+        return [expr {$moved ? 2 : 0}]
+    }
+    lassign [::stackedit::DropTarget $d $x $y $from] ok item parent index edge marker
+    if {!$ok} { return [expr {$moved ? 2 : 0}] }
+    # A release over another row is a drop whatever the pointer reported, and
+    # never the click the cell under it would have been.
     set fromPath [dict get $::stackedit::path_($d) $from]
-    set toPath [dict get $::stackedit::path_($d) $item]
-    set parent [::stack::ParentPath $toPath]
-    # A drop refused because the row cannot go there is still a drag: the release
-    # must not fall through to the cell under it and turn an operator over.
-    if {[::stack::ParentPath $fromPath] ne $parent} { return 2 }
-    set siblings [expr {[llength $parent] ? [::stack::Members \
-        [::stack::Get $::stackedit::stack_($d) $parent]] : $::stackedit::stack_($d)}]
-    # The place the row was dropped on, by position: two steps of a chain can be
-    # the same search, and a search by value would name the first of them.
-    set index [lindex $toPath end]
     set out [::stack::Move $::stackedit::stack_($d) $fromPath $parent $index]
-    if {$out eq ""} { return 0 }
+    if {$out eq ""} { return 2 }
     set ::stackedit::stack_($d) $out
     ::stackedit::Draw $d
     return 1

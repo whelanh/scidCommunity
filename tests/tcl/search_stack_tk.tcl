@@ -302,7 +302,12 @@ checkEq "an untouched chain is settled all the way" \
     [::stackedit::Settled $d] [::stack::Count $applied]
 set moved $::stackedit::stack_($d)
 set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
-checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
+checkEq "an equal-order swap keeps the chain settled" \
+    [::stackedit::Settled $d] [::stack::Count $moved]
+# A change that alters the evaluation stops the counts at the step it changes.
+set ::stackedit::stack_($d) [::stack::Replace $moved {0} \
+    [::stack::WithOp [lindex $moved 0] "or"]]
+checkEq "turning the head's operator over settles nothing" [::stackedit::Settled $d] 0
 # Put it back: the chain is the applied one again.
 set ::stackedit::stack_($d) $applied
 checkEq "and the chain it was replayed with settles again" \
@@ -695,6 +700,189 @@ checkEq "a failed Apply reports the error" [llength $::dialogs] 1
 checkEq "and leaves the dialog holding the grab" [grab current $d] $d
 rename ::stack::ApplyEdits {}
 rename ::stack::ApplyEdits_real ::stack::ApplyEdits
+
+puts "\n== a bracket's join is drawn once, before the bracket =="
+# The group row carries the join; its first member leaves the operator column
+# empty so the same operator is not drawn twice.
+if {![winfo exists $d]} { set d [::stackedit::Open .w]; update }
+set tree $d.chain.tree
+set ::stackedit::stack_($d) [list [::stack::Group [list \
+    [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set groupRow [lindex $rows 0]
+checkEq "the group row carries the group's join" [$tree item $groupRow -text] "AND"
+set kids [$tree children $groupRow]
+checkEq "the group's first member draws no operator" [$tree item [lindex $kids 0] -text] ""
+checkEq "the next member still shows its own operator" [$tree item [lindex $kids 1] -text] "OR"
+checkEq "and the group's join is still its first member's in the chain" \
+    [::stack::JoinOp [::stack::Get $::stackedit::stack_($d) {0}]] "and"
+# The chain's own head keeps its operator at top level.
+set ::stackedit::stack_($d) [list \
+    [::stack::Step or [list or {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+checkEq "the chain's own head still shows its operator" \
+    [$tree item [lindex $rows 0] -text] "OR"
+
+puts "\n== an equal-order swap reads as nothing to re-run =="
+set orStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $orStack
+set ::stackedit::stack_($d) [::stack::Move $orStack {2} {} 1]
+::stackedit::Draw $d
+update
+checkEq "swapping the last two OR steps needs no replay" \
+    [::stack::ReplayStart $setId $::stackedit::stack_($d)] 0
+check "and the preview says nothing to re-run" \
+    [expr {[string first "Nothing to re-run." [$d.side.prev.text get 1.0 end]] >= 0}] 1
+checkEq "and the swapped rows stay settled" \
+    [::stackedit::Settled $d] [::stack::Count $::stackedit::stack_($d)]
+# A mixed swap still says what it re-runs.
+set mixedStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $mixedStack
+set ::stackedit::stack_($d) [::stack::Move $mixedStack {2} {} 1]
+::stackedit::Draw $d
+update
+check "swapping an AND and an OR step still re-runs" \
+    [expr {[string first "Re-runs" [$d.side.prev.text get 1.0 end]] >= 0}] 1
+
+puts "\n== a drag shows what it is moving and where it lands, and is never a click =="
+proc leafOps {stack} {
+    set out {}
+    foreach node [::stack::Leaves $stack] { lappend out [::stack::JoinOp $node] }
+    return $out
+}
+set dragStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $dragStack
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+check "the motion binding is on the tree" \
+    [expr {[string first "Motion" [bind $tree <B1-Motion>]] >= 0}] 1
+check "and the pointer leaving the tree clears the drag" \
+    [expr {[string first "Leave" [bind $tree <Leave>]] >= 0}] 1
+# A plain click on the operator cell flips it: press and release at one point.
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+check "a plain click still turns the operator over" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A movement under the threshold is still a click.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 5}] -y [expr {$ay + 4}]
+update
+check "a movement under the threshold shows no drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] < 0}] 1
+check "and no drop indicator" [expr {![winfo exists $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 5}] -y [expr {$ay + 4}]
+update
+check "and still counts as a click" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A real drag past the threshold marks the row and shows where it will land.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowC [lindex $rows 2]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowC #0] cx cy cw ch
+set opsBefore [leafOps $::stackedit::stack_($d)]
+set dropY [expr {$cy + $ch - 3}]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$cx + 4}] -y $dropY
+update
+check "the row being dragged carries the drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] >= 0}] 1
+check "and the drop indicator is shown" \
+    [expr {[winfo exists $tree.drop] && [winfo ismapped $tree.drop]}] 1
+if {[winfo exists $tree.drop]} {
+    set placeY ""
+    array set placeOpts [place info $tree.drop]
+    if {[info exists placeOpts(-y)]} { set placeY $placeOpts(-y) }
+    check "at the bottom edge of the row it would land on" \
+        [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
+        "y '$placeY' want near [expr {$cy + $ch - 2}]"
+}
+event generate $tree <ButtonRelease-1> -x [expr {$cx + 4}] -y $dropY
+update
+checkEq "the drag moved the row to the bottom" \
+    [lindex [::stack::StepOf [lindex [::stack::Leaves $::stackedit::stack_($d)] 0]] 1] \
+    {moves {Nf3} wb 0}
+check "the drag tag is gone after release" \
+    [expr {[lsearch -exact [$tree item [lindex [$tree children {}] end] -tags] drag] < 0}] 1
+check "and so is the drop indicator" [expr {![winfo exists $tree.drop]}] 1
+# Releasing over another row's operator cell after motion is not a click.
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $dragStack]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+update
+checkEq "a drag released over another row's operator cell flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# Releasing back over the pressed cell after motion is not a click either.
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+set opsBefore [leafOps $dragStack]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y [expr {$ay + 14}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+checkEq "a release back over the pressed cell after motion flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# Leaving the tree removes the cues, and the release that follows is no click.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+update
+check "the drag cues are up before the pointer leaves" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] >= 0 && [winfo exists $tree.drop]}] 1
+event generate $tree <Leave>
+update
+check "leaving removes the drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] < 0}] 1
+check "and the drop indicator" [expr {![winfo exists $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+checkEq "and the release after leaving flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]
