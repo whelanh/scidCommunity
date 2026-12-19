@@ -192,26 +192,29 @@ proc ::stackedit::TakeGrab {d} {
 
 # ::stackedit::Style
 #   The colours of the row style, worked out from the theme in use and written
-#   to the style once per theme. Called when the file is loaded, from
-#   ::configure_style on a theme change (a style configured while the app is on
-#   screen makes every widget repaint), and from every open, where it returns
-#   at once unless the theme changed.
+#   to the style once per theme and colour set: called when the file is loaded,
+#   from ::configure_style on a theme change (a style configured while the app is
+#   on screen makes every widget repaint), and from every open, where it returns
+#   at once unless the theme or its colours changed. The colours are part of the
+#   key because a theme can be re-made under the same name (a desktop theme
+#   regenerated, a colour option changed) without the theme name moving.
 proc ::stackedit::Style {} {
     set theme ""
     catch { set theme [ttk::style theme use] }
-    if {[info exists ::stackedit::styled_] && $::stackedit::styled_ eq $theme} {
-        return
-    }
     lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
     set selbg $raccent
     if {[::merged::ColorDistance $selbg $rchip] < 90} {
         set selbg [::merged::Shade $rchip \
             [expr {[::merged::IsDark $rchip] ? 70 : -70}]]}
+    set wanted [list $theme $rchip $rfg $selbg]
+    if {[info exists ::stackedit::styled_] && $::stackedit::styled_ eq $wanted} {
+        return
+    }
     ttk::style configure StackRow.Treeview \
         -background $rchip -foreground $rfg \
         -selectbackground $selbg -selectforeground $rfg \
         -fieldbackground $rchip
-    set ::stackedit::styled_ $theme
+    set ::stackedit::styled_ $wanted
     return
 }
 

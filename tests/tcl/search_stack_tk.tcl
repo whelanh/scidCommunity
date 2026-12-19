@@ -1081,6 +1081,31 @@ check "dropping below an expanded bracket draws the indicator under its last chi
 event generate $tree <ButtonRelease-1> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
 update
 
+puts "\n== the row style follows the theme's colours, not only its name =="
+# A theme can be re-made under the same name with other colours; the style is
+# keyed on the colours it derived, so the next call writes the new ones.
+rename ::merged::StripColors ::merged::StripColors_real
+proc ::merged::StripColors {} {
+    return [list "#ffffff" "#000000" $::tstChip "#808080" "#666666" $::tstAccent]
+}
+set ::tstChip "#112233"
+set ::tstAccent "#445566"
+::stackedit::Style
+set firstBg [ttk::style lookup StackRow.Treeview -background]
+set firstSel [ttk::style lookup StackRow.Treeview -selectbackground]
+checkEq "the row style takes the theme's list colour" $firstBg $::tstChip
+checkEq "and its selection colour" $firstSel $::tstAccent
+set ::tstChip "#778899"
+set ::tstAccent "#aabbcc"
+::stackedit::Style
+checkEq "a colour change under the same theme name rewrites the background" \
+    [ttk::style lookup StackRow.Treeview -background] $::tstChip
+checkEq "and the selection colour" \
+    [ttk::style lookup StackRow.Treeview -selectbackground] $::tstAccent
+rename ::merged::StripColors {}
+rename ::merged::StripColors_real ::merged::StripColors
+::stackedit::Style
+
 puts "\n== the dialog opens without draining a pending idle chain =="
 # The app keeps rescheduling idle work (game list rows, merged sync). Opening
 # the dialog ran update idletasks, which ran the whole backlog before a widget
