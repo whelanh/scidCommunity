@@ -37,10 +37,10 @@ proc ::stackedit::Open {win} {
     ::win::createDialog $d
     wm title $d "scidCommunity: [::tr StackTitle]"
     # The window is asked for its size before anything is put in it, so the
-    # frame is the right size as it maps. The map is left to Tk's own idle pass:
-    # an `update idletasks` here drains every pending idle handler, including the
-    # app's rescheduling ones, and the click waited for the whole backlog before
-    # a widget was built.
+    # frame is the right size as it maps. An `update idletasks` here would drain
+    # every pending idle handler, including the app's rescheduling ones, and the
+    # click waited for the whole backlog before a widget was built; the map is
+    # requested explicitly at the end instead.
     wm geometry $d 860x560
     wm minsize $d 640 380
     set ::stackedit::set_($d) $id
@@ -168,9 +168,13 @@ proc ::stackedit::Open {win} {
 
     # The window appears with its frame, and its contents are drawn on a timer:
     # a timer runs ahead of pending idle work, where an idle callback would wait
-    # behind the app's idle backlog. The grab is taken when the window maps, not
-    # before it is viewable.
+    # behind the app's idle backlog. `deiconify` and `raise` map the dialog now,
+    # without draining that backlog the way Tk's idle-pass map would; the grab
+    # is taken as soon as the window is viewable, and the Map binding remains
+    # the fallback where the window maps later.
     bind $d <Map> [list ::stackedit::Mapped $d %W]
+    catch { wm deiconify $d }
+    catch { raise $d }
     ::stackedit::TakeGrab $d
     after 1 [list ::stackedit::Draw $d]
     return $d

@@ -1024,6 +1024,7 @@ check "opening the dialog does not drain the idle queue" \
 check "and the pending chain was not touched" \
     [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
 check "and the dialog is built" [winfo exists .mergedStack] 1
+checkEq "and the dialog holds its grab as soon as it opens" [grab current $d] $d
 # The rows are drawn on a timer, ahead of the pending idle work. Tk drains a
 # rescheduling idle chain in one pass once it starts, so the test records how
 # many chunks were left when Draw ran rather than waiting on another timer.
@@ -1040,15 +1041,26 @@ proc ::stackedit::CountNext {args} {
     if {$::countChunks < 0} { set ::countChunks $::idleChunksLeft }
     return [::stackedit::CountNext_real {*}$args]
 }
-busyWait 5
-vwait ::drawChunks
+set ::mappedDone 0
+after 1 [list set ::mappedDone 1]
+vwait ::mappedDone
+checkEq "the dialog is mapped while the idle chain is still pending" \
+    [winfo viewable $d] 1
+check "and the map did not drain the pending chain" \
+    [expr {$::idleChunksLeft > 0}] "left $::idleChunksLeft"
+if {$::drawChunks < 0} {
+    busyWait 5
+    vwait ::drawChunks
+}
 check "the rows are drawn while the idle chain is still pending" \
     [expr {$::drawChunks > 0}] "chunks left at Draw: $::drawChunks"
 set rowCount [llength [$d.chain.tree children {}]]
 checkEq "and it is the whole chain" $rowCount [::stack::Count $fastChain]
 # The first count is read on its own timer, still ahead of the idle chain.
-busyWait 5
-vwait ::countChunks
+if {$::countChunks < 0} {
+    busyWait 5
+    vwait ::countChunks
+}
 check "the counts start arriving before the chain finishes" \
     [expr {[llength $::stackedit::counts_($d)] > 0 && $::countChunks > 0}] \
     "counts [llength $::stackedit::counts_($d)] chunks $::countChunks"
