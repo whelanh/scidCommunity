@@ -54,6 +54,13 @@ proc moveEntry_Backspace {} {
     global moveEntry
     set moveEntry(Text) [string range $moveEntry(Text) 0 \
             [expr {[string length $moveEntry(Text)] - 2}]]
+    # An empty prefix matches every legal move: matching it would let
+    # AutoExpand play the only legal move although nothing was typed.
+    if {$moveEntry(Text) eq ""} {
+        moveEntry_Clear
+        updateStatusBar
+        return
+    }
     moveEntry_Char ""
 }
 
@@ -458,6 +465,18 @@ proc ::mainBoardSpaceKey {widget} {
         ::playMainEngineBestMove
     }
     return true
+}
+
+# Give the board frame $w the keyboard focus after a button release on widget
+# $clicked inside it, so moves can be typed after one was played with the mouse.
+proc ::mainBoardClickFocus {w clicked} {
+    # Read-only text keeps the focus its own click gave it, so that a
+    # selection in it can be copied.
+    if {[winfo class $clicked] eq "Text" || ![::spaceIsPlayArea $clicked]} { return }
+    # The variation chooser (showVars) may have taken the focus on the press,
+    # e.g. a mouse-wheel step on X11; losing it would close the chooser.
+    if {[winfo exists .variations]} { return }
+    focus $w
 }
 
 # Return true if <space> over/at widget $w should play an engine move.
@@ -2177,9 +2196,7 @@ proc CreateMainBoard { {w} } {
   # (Lichess-style shortcut).
   bind MainBoardKeys <space> "if {\[::mainBoardSpaceKey %W\]} { break }"
   ::addBindtagToTree $w MainBoardKeys
-  # A click on the board gives it the keyboard focus, so moves can be typed
-  # after one was played with the mouse.
-  bind MainBoardKeys <ButtonRelease> "if {\[::spaceIsPlayArea %W\]} { focus $w }"
+  bind MainBoardKeys <ButtonRelease> [list ::mainBoardClickFocus $w %W]
   bind $w <Configure> {+::resizeMainBoard }
 
   bindMouseWheel $w.board "main_mousewheelHandler"
