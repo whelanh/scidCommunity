@@ -462,6 +462,7 @@ proc ::mainBoardSpaceKey {widget} {
 
 # Return true if <space> over/at widget $w should play an engine move.
 # Editable fields and controls that use the spacebar themselves keep it.
+# The board's keyboard move entry uses the same test (see CreateMainBoard).
 proc ::spaceIsPlayArea {w} {
     set cls [winfo class $w]
     if {[regexp -nocase {Checkbutton$|Radiobutton$|Menubutton$|Entry$|Combobox$|Spinbox$} $cls] || $cls eq "Menu"} {
@@ -2158,22 +2159,27 @@ proc CreateMainBoard { {w} } {
     ::board::bind $w.board $i <ButtonRelease-1> "releaseSquare $w.board %X %Y"
   }
 
-  bind $w <Key> {
+  # Keyboard move entry and the space shortcut are bound on the MainBoardKeys
+  # tag, which ::addBindtagToTree gives to $w and every widget inside it: the
+  # focus is usually on the board itself (::docking::layout_restore puts it
+  # there), where a binding on $w alone is never reached. Editable fields and
+  # controls inside $w keep their keys, as they keep the spacebar.
+  bind MainBoardKeys <Key> {
     set ch %A
-    if {(%s & 0xC) == 0 && $ch ne "" && [moveEntry_Char $ch]} {
+    if {(%s & 0xC) == 0 && $ch ne "" && [::spaceIsPlayArea %W] && [moveEntry_Char $ch]} {
       break
     }
   }
-  bind $w <BackSpace> moveEntry_Backspace
-  bind $w <Delete> moveEntry_Backspace
+  bind MainBoardKeys <BackSpace> { if {[::spaceIsPlayArea %W]} { moveEntry_Backspace } }
+  bind MainBoardKeys <Delete> { if {[::spaceIsPlayArea %W]} { moveEntry_Backspace } }
   # Space completes an in-progress keyboard move entry; when nothing is being
   # typed it plays the best move of the engine currently driving the board
-  # (Lichess-style shortcut). A custom bind tag is used because the board
-  # window is a frame that can be docked inside a notebook, where a binding on
-  # $w alone would not reach the widgets inside it.
+  # (Lichess-style shortcut).
   bind MainBoardKeys <space> "if {\[::mainBoardSpaceKey %W\]} { break }"
   ::addBindtagToTree $w MainBoardKeys
-  bind $w <ButtonRelease> "focus $w"
+  # A click on the board gives it the keyboard focus, so moves can be typed
+  # after one was played with the mouse.
+  bind MainBoardKeys <ButtonRelease> "if {\[::spaceIsPlayArea %W\]} { focus $w }"
   bind $w <Configure> {+::resizeMainBoard }
 
   bindMouseWheel $w.board "main_mousewheelHandler"
