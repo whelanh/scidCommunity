@@ -1379,6 +1379,8 @@ translate E EngineFlipEvaluation {Flip evaluation perspective}
 translate E EngineShowLog {Show communication log}
 translate E EboardGuideReplay {E-board: guided replay}
 translate E EboardGuideReplayTip {Once you have made the move the board lights, go on to the game's next move}
+translate E EboardGuidePause {E-board: pause before the next move (seconds)}
+translate E EboardGuidePauseTip {Time to think after you make a move, before the board lights the next one}
 translate E EngineNetworkd {Accept remote connections}
 translate E EngineSelect {Select the current engine}
 translate E EngineAddLocal {Add a local engine}

@@ -343,6 +343,7 @@ set ::pinfo::dnburl        "http://d-nb.info/gnd"
 # An e-board steps the game on once the move it lit has been made on it.
 namespace eval ::enginewin {}
 set ::enginewin::eboardGuide 1
+set ::enginewin::eboardGuidePause 0
 
 # Defaults for Play versus Engine
 set ::sergame::isOpening 0
@@ -793,7 +794,7 @@ proc options.write {{atExit 0}} {
           ::utils::sound::soundFolder ::utils::sound::announceNew \
           ::utils::sound::announceForward ::utils::sound::announceBack \
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
-          ::utils::sound::annotationCues ::enginewin::eboardGuide \
+          ::utils::sound::annotationCues ::enginewin::eboardGuide ::enginewin::eboardGuidePause \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
           ::sergame::showDigitalClock ::sergame::clockFromGame \

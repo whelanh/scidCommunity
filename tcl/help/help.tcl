@@ -5954,7 +5954,8 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   the game waits. At a move with variations, choose one on the screen
   (or play it on the board). It is on by default; the switch is
   <b>E-board: guided replay</b> in the engine window's configuration
-  pane. It needs a driver that reports the finished move, which Graham
+  pane. Below it, <b>E-board: pause before the next move</b> gives you
+  time to think, in seconds, before the board lights the next move. It needs a driver that reports the finished move, which Graham
   O'Neill is adding to his drivers (December 2026); with an older driver
   the board simply follows the screen as before.</li>
   <li>The driver can also step back through the game, or go to its
@@ -6044,7 +6045,9 @@ set helpText(Sounds) {<h1>Sounds</h1>
   The cues are the files <b>cue_brilliant</b>, <b>cue_good</b>,
   <b>cue_interesting</b>, <b>cue_dubious</b>, <b>cue_mistake</b>,
   <b>cue_blunder</b> and <b>cue_comment</b> (.wav) in the sounds folder. A sound
-  theme can include its own files with the same names.
+  theme can include its own files with the same names. A sound folder that
+  has no cues of its own, such as the spoken German moves, uses the ones
+  shipped with scidCommunity.
   </p>
   <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }

@@ -169,6 +169,22 @@ foreach cue {cue_brilliant cue_good cue_interesting cue_dubious cue_mistake cue_
             && [string range $head 8 11] eq "WAVE"}]
     }
 }
+
+# jottojott (#658): German switches the sound folder to deutsch_sounds, the
+# spoken German moves, which has no cues; the cues went silent.
+puts "\na language's own sound folder"
+set ::utils::sound::soundFolder [file join $root sounds deutsch_sounds]
+check "the German folder has no cues of its own" \
+    [expr {![file exists [file join $::utils::sound::soundFolder cue_comment.wav]]}]
+checkEq "a cue comes from the shipped sounds" [::utils::sound::SoundFile cue_comment] \
+    [file join $root sounds cue_comment.wav]
+checkEq "a spoken word still comes from the language's folder" [::utils::sound::SoundFile King] \
+    [file join $root sounds deutsch_sounds King.wav]
+set ::utils::sound::soundFolder [file join $root nonexistent]
+checkEq "only cues are borrowed: a spoken word the folder lacks is not" \
+    [::utils::sound::SoundFile King] ""
+set ::utils::sound::soundFolder [file join $root sounds]
+
 check "their source and licence are recorded" \
     [file readable [file join $root sounds cues-copyright.txt]]
 

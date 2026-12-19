@@ -3439,11 +3439,29 @@ proc ::enginewin::isEboard {id} {
 # sent; once that move has been made on the board it reports the board's
 # placement. If that is the position on the screen, the game steps to its next
 # move, which the board then lights: a game is replayed on the board at the
-# player's own pace. A report that does not match (the screen moved on in the
-# meantime, or a piece is on the wrong square) changes nothing.
+# player's own pace. eboardGuidePause, in seconds, is a time to think before
+# the next move is lit. A report that does not match (the screen moved on in
+# the meantime, or a piece is on the wrong square) changes nothing.
 if {![info exists ::enginewin::eboardGuide]} { set ::enginewin::eboardGuide 1 }
+if {![info exists ::enginewin::eboardGuidePause]} { set ::enginewin::eboardGuidePause 0 }
 proc ::enginewin::eboardPlaced {id placement} {
     if {!$::enginewin::eboardGuide} { return }
+    catch { after cancel $::enginewin::guideTimer($id) }
+    set pause $::enginewin::eboardGuidePause
+    if {[string is double -strict $pause] && $pause > 0} {
+        set ::enginewin::guideTimer($id) [after [expr {int($pause * 1000)}] \
+            [list ::enginewin::eboardGuideStep $id $placement]]
+    } else {
+        ::enginewin::eboardGuideStep $id $placement
+    }
+}
+
+# The step itself. After a pause the window, the switch or the screen may have
+# changed, so all of it is checked again here.
+proc ::enginewin::eboardGuideStep {id placement} {
+    unset -nocomplain ::enginewin::guideTimer($id)
+    if {!$::enginewin::eboardGuide || ![::engine::connected $id]
+        || ![::enginewin::stateFollow $id] || ![::enginewin::isEboard $id]} { return }
     if {[lindex [split [sc_pos fen]] 0] ne $placement} { return }
     # As the Forward button: at a move with variations it shows them and waits
     # for a choice (on the screen, or a move made on the board), and against an

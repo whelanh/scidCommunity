@@ -165,6 +165,7 @@ check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{i
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
 check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
 check "eboardPlaced is lifted" [lift "proc ::enginewin::eboardPlaced \{id placement\} \{"]
+check "eboardGuideStep is lifted" [lift "proc ::enginewin::eboardGuideStep \{id placement\} \{"]
 check "eboardIdentified is lifted" [lift "proc ::enginewin::eboardIdentified \{id\} \{"]
 
 puts "\nwhen the engine says who it is"
@@ -298,6 +299,7 @@ set ::fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
 proc sc_pos {sub} { return $::fen }
 set e4 rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR
 set ::enginewin::eboardGuide 1
+set ::enginewin::eboardGuidePause 0
 
 fresh
 ::enginewin::eboardNav 1 placed $e4
@@ -323,6 +325,45 @@ set ::enginewin::pgnviewer(1) 2
 ::enginewin::eboardNav 1 placed $e4
 checkEq "a PGN viewer's pane: nothing" $::log {}
 unset ::enginewin::pgnviewer(1)
+
+# jottojott (#658): "one is rushed through a game". A pause before the next
+# move is lit gives time to think.
+puts "\nguided replay with a pause"
+proc settle {ms} { after $ms set ::settled 1; vwait ::settled }
+set ::enginewin::eboardGuidePause 0.2
+
+fresh
+::enginewin::eboardNav 1 placed $e4
+checkEq "not at once" $::log {}
+settle 400
+checkEq "but after the pause" $::log {forward}
+
+fresh
+::enginewin::eboardNav 1 placed $e4
+set ::fen "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2"
+settle 400
+checkEq "the screen moved on during the pause: nothing" $::log {}
+set ::fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
+
+fresh
+::enginewin::eboardNav 1 placed $e4
+set ::enginewin::eboardGuide 0
+settle 400
+checkEq "switched off during the pause: nothing" $::log {}
+set ::enginewin::eboardGuide 1
+
+fresh
+::enginewin::eboardNav 1 placed $e4
+settle 100
+::enginewin::eboardNav 1 placed $e4
+settle 400
+checkEq "a second report restarts the pause: one step, not two" $::log {forward}
+
+fresh
+set ::enginewin::eboardGuidePause ""
+::enginewin::eboardNav 1 placed $e4
+checkEq "an empty pause is no pause" $::log {forward}
+set ::enginewin::eboardGuidePause 0
 
 puts "\nAutoscan and Play from here"
 # Autoscan is on by default ({{movetime 50}}): for an engine it searches the
