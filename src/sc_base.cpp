@@ -573,7 +573,10 @@ UI_res_t sc_base_import(scidBaseT* dbase, UI_handle_t ti, int argc,
  * White and Black player names (tolerating comma spacing, initials/abbreviated
  * first names, Latin diacritics and 4-char surname transliterations), Year and
  * Month, and move prefix match a game already in the database (or one imported
- * earlier in the same batch). Shorter incoming copies are skipped; if the
+ * earlier in the same batch). When one move list is only a prefix of the
+ * other, the round number, the full date or the online Link must also match.
+ * Players named "?" or an unknown year fall back to the short-game rules.
+ * Shorter incoming copies are skipped; if the
  * incoming game is longer and the existing copy has no user annotations, the
  * existing game is upgraded in place. Short games (< 10 half-moves) require
  * exact surname + compatible given name, exact Date, Result and full move list.

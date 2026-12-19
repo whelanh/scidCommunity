@@ -620,14 +620,14 @@ proc importFolderStart {w} {
 ### Import a PGN file into a chosen database, skipping duplicate games.
 #
 #   Prompts the user to pick a destination database (the clipbase or any
-#   open, writable database) and imports the PGN file into it. Games whose
-#   normalized White and Black players, exact Date, Result and exact move
-#   sequence all match a game already present (or an earlier game in the
-#   same batch) are skipped. If the only matching game is marked for
-#   deletion, it is restored instead of importing a duplicate. If the same
-#   online game (chess.com Link or Lichess Site URL) is present with a
-#   different move list or Result, that game is updated instead of adding a
-#   second copy.
+#   open, writable database) and imports the PGN file into it. Games that
+#   match a game already present (or an earlier game in the same batch) are
+#   skipped, or upgrade that game when they are longer; sc_base_import_nodup
+#   in src/sc_base.cpp gives the matching rules. If the only matching game is
+#   marked for deletion, it is restored instead of importing a duplicate. If
+#   the same online game (chess.com Link or Lichess Site URL) is present with
+#   a different move list or Result, that game is updated instead of adding
+#   a second copy.
 #
 #   Reports the outcome itself (success summary, import error, or the
 #   "no writable database" message) and returns 1 on success, 0 otherwise

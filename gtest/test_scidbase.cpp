@@ -1262,3 +1262,51 @@ TEST_F(Test_Scidbase, importGamesNoDup_shortGamesStrictAndOnlineLinksDistinct) {
 
 	std::filesystem::remove(path);
 }
+
+TEST_F(Test_Scidbase, importGamesNoDup_foldsLatinExtendedAAndNumberedPlayers) {
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_nodup_fold_numbers.pgn";
+	const std::string tenPlies =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	auto import = [&](const std::string& pgn, gamenumT& ni, gamenumT& ns) {
+		{
+			std::ofstream out(path);
+			out << pgn;
+		}
+		scidBaseT dbase;
+		ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+		gamenumT nu = 0;
+		std::vector<gamenumT> updated;
+		std::string errMsg;
+		ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     path.string().c_str(), {}, errMsg,
+		                                     ni, ns, nu, updated));
+		EXPECT_EQ(0u, nu);
+	};
+
+	// Lowercase z with caron (U+017E) must fold like z, and lowercase l with
+	// stroke (U+0142) like L with stroke (U+0141).
+	gamenumT ni = 0, ns = 0;
+	import("[Event \"Open\"]\n[Date \"2026.05.01\"]\n[Round \"1\"]\n"
+	       "[White \"Ko\xC5\xBEul, Zdenko\"]\n"
+	       "[Black \"\xC5\x81" "awniczak, Pawel\"]\n[Result \"1-0\"]\n\n" +
+	           tenPlies + " 1-0\n\n"
+	           "[Event \"Open\"]\n[Date \"2026.05.01\"]\n[Round \"1.4\"]\n"
+	           "[White \"Kozul,Z\"]\n[Black \"\xC5\x82" "awniczak,P\"]\n"
+	           "[Result \"1-0\"]\n\n" +
+	           tenPlies + " 1-0\n\n",
+	       ni, ns);
+	EXPECT_EQ(1u, ni);
+	EXPECT_EQ(1u, ns);
+
+	// "Player 1" and "Player 10" are different players.
+	import("[Event \"Forfeits\"]\n[Date \"2026.05.02\"]\n[White \"Player 1\"]\n"
+	       "[Black \"Smith, John\"]\n[Result \"0-1\"]\n\n0-1\n\n"
+	       "[Event \"Forfeits\"]\n[Date \"2026.05.02\"]\n[White \"Player 10\"]\n"
+	       "[Black \"Smith, John\"]\n[Result \"0-1\"]\n\n0-1\n\n",
+	       ni, ns);
+	EXPECT_EQ(2u, ni);
+	EXPECT_EQ(0u, ns);
+
+	std::filesystem::remove(path);
+}

@@ -37,6 +37,7 @@
 #include <thread>
 #include <type_traits>
 #include <unordered_map>
+#include <unordered_set>
 
 std::pair<ICodecDatabase*, errorT>
 ICodecDatabase::open(Codec codec, fileModeT fMode, const char* filename,
@@ -441,8 +442,16 @@ uint32_t foldLatinBaseCodepoint(uint32_t cp) {
 		return 'i';
 	if (cp == 0x0178) // Ÿ
 		return 'y';
-	if (cp >= 0x0100 && cp <= 0x017E && !(cp & 1) && cp != 0x0138)
-		cp += 1;
+	// Uppercase letters have even code points in U+0100..U+0137 and
+	// U+014A..U+0177, but odd ones in U+0139..U+0148 and U+0179..U+017E.
+	if ((cp >= 0x0100 && cp <= 0x0137) || (cp >= 0x014A && cp <= 0x0177)) {
+		if (!(cp & 1))
+			cp += 1;
+	} else if ((cp >= 0x0139 && cp <= 0x0148) ||
+	           (cp >= 0x0179 && cp <= 0x017E)) {
+		if (cp & 1)
+			cp += 1;
+	}
 	if (cp >= 0x0101 && cp <= 0x0105) return 'a'; // ā ă ą
 	if (cp >= 0x0107 && cp <= 0x010D) return 'c'; // ć ĉ ċ č
 	if (cp >= 0x010F && cp <= 0x0111) return 'd'; // ď đ
@@ -632,6 +641,11 @@ bool playerNamesCompatible(const ParsedPlayerName& a, const ParsedPlayerName& b,
 	if (a.given.empty() || b.given.empty())
 		return true;
 
+	// "Player 1" and "Player 10" are different players: a number is not an
+	// abbreviation, so numeric given names must match exactly.
+	if (isNameDigit(a.given.front()) || isNameDigit(b.given.front()))
+		return a.given == b.given;
+
 	return isCodepointPrefix(a.given, b.given) ||
 	       isCodepointPrefix(b.given, a.given);
 }
@@ -669,6 +683,17 @@ uint64_t combineLooseKey(uint64_t whiteHash, uint64_t blackHash,
 	return key;
 }
 
+// The round number before any board number ("6.3" -> 6, "6" -> 6), or -1 for
+// "?", "-" and other values that start without a digit.
+int leadingRoundNumber(const char* round) {
+	if (round == nullptr || !std::isdigit(static_cast<unsigned char>(*round)))
+		return -1;
+	int n = 0;
+	for (; std::isdigit(static_cast<unsigned char>(*round)) && n < 100000; ++round)
+		n = n * 10 + (*round - '0');
+	return n;
+}
+
 bool movesArePrefixMatch(const std::vector<std::string>& a,
                          const std::vector<std::string>& b) {
 	const size_t minLen = std::min(a.size(), b.size());
@@ -678,8 +703,9 @@ bool movesArePrefixMatch(const std::vector<std::string>& a,
 // A 64-bit digest of a main line, so that games imported earlier in the same
 // run can be compared without keeping every move list in memory: a large
 // import (millions of games) would otherwise hold gigabytes of strings. The
-// digest is compared only between games that already share the players, Date
-// and Result, so a false match is not a practical concern.
+// digest is compared only between games that already share compatible
+// players, the year and the move count, so a false match is not a practical
+// concern.
 uint64_t movesDigest(const std::vector<std::string>& moves) {
 	uint64_t h = kFnvOffsetBasis;
 	for (const auto& mv : moves) {
@@ -796,6 +822,9 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	// 4-char surname transliterations), differing/missing Day within the same
 	// Year+Month, differing Result, and truncated move prefixes (upgrading an
 	// unannotated shorter copy in place when the incoming game is longer).
+	// A truncated-prefix match also needs the same round number, the same
+	// full date or the same online Link. Loose matching applies only when
+	// both players are named and the year is known.
 	// Short games (< 10 half-moves) stay strict (exact folded surname +
 	// compatible given name, exact Date, Result, and full move list) so
 	// 0-move forfeits and short draws are never falsely collapsed.
@@ -815,6 +844,21 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 
 	const gamenumT numGames = this->numGames();
 	const NameBase* nb = getNameBase();
+
+	// A SCID5 base buffers the games written by this run, and cannot read them
+	// back until its files are flushed: flush before reading a game added or
+	// rewritten earlier in the run. Each flush syncs the files, so do it only
+	// when such a game is read, not after every write.
+	std::unordered_set<gamenumT> rewritten;
+	bool unflushed = false;
+	auto readGame = [&](gamenumT gnum, Game& game) -> errorT {
+		if (unflushed && (gnum >= numGames || rewritten.count(gnum))) {
+			if (auto err = codec_->flush())
+				return err;
+			unflushed = false;
+		}
+		return getGame(*getIndexEntry(gnum), game);
+	};
 
 	std::vector<uint64_t> playerPrefix4(nb->GetNumNames(NAME_PLAYER));
 	for (idNumberT id = 0; id < playerPrefix4.size(); ++id)
@@ -899,7 +943,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	                         const IndexEntry& inIE,
 	                         const std::vector<std::string>& moves,
 	                         uint64_t digest,
-	                         const std::string& link) -> DupMatch {
+	                         const std::string& link,
+	                         const char* inRound) -> DupMatch {
 		const dateT inDate = inIE.GetDate();
 		const uint32_t inYear = date_GetYear(inDate);
 		const uint32_t inMonth = date_GetMonth(inDate);
@@ -907,6 +952,12 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		const uint16_t inPlies = inIE.GetNumHalfMoves();
 		const byte* inHP = inIE.GetHomePawnData();
 		const bool inHasStart = inIE.GetStartFlag();
+		const int inRoundNum = leadingRoundNumber(inRound);
+		// Loose matching needs real names and a known year: "?" players or
+		// "????" dates are typical of repertoire and study files, whose lines
+		// often extend one another without being the same game.
+		const bool inLooseOk = inYear != 0 && !inWhite.surname.empty() &&
+		                       !inBlack.surname.empty();
 
 		DupMatch bestLiveUpgrade;
 		DupMatch bestDeletedSkip;
@@ -919,7 +970,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			if (ie->GetStartFlag() != inHasStart)
 				return false;
 
-			const bool usePrefixMode =
+			const bool usePrefixMode = inLooseOk &&
 			    (exPlies >= kMinPrefixPlies && inPlies >= kMinPrefixPlies);
 			if (!usePrefixMode) {
 				if (exPlies != inPlies || ie->GetDate() != inDate ||
@@ -957,7 +1008,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			}
 
 			Game existing;
-			if (getGame(*ie, existing) != OK)
+			if (readGame(gnum, existing) != OK)
 				return false;
 
 			if (!link.empty()) {
@@ -971,6 +1022,25 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 					if (ie->GetResult() != inResult && inPlies == exPlies)
 						return false;
 				}
+			}
+
+			// When one game is only a prefix of the other, a loose match is
+			// not enough: two games of a match in the same month can share the
+			// shorter one's moves, and an upgrade overwrites the existing game
+			// for good. Ask for the same online game, the same round number
+			// ("6" matches "6.3") or the same full date.
+			if (inPlies != exPlies && usePrefixMode &&
+			    (link.empty() || gameLink(existing) != link)) {
+				const idNumberT roundId = ie->GetRound();
+				const int exRoundNum =
+				    roundId < nb->GetNumNames(NAME_ROUND)
+				        ? leadingRoundNumber(nb->GetName(NAME_ROUND, roundId))
+				        : -1;
+				const bool sameRound = inRoundNum >= 0 && inRoundNum == exRoundNum;
+				const bool sameDay =
+				    date_GetDay(inDate) != 0 && ie->GetDate() == inDate;
+				if (!sameRound && !sameDay)
+					return false;
 			}
 
 			const auto exMoves = existing.mainLineUCI();
@@ -1044,7 +1114,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		for (auto gnum : bucket->second) {
 			const IndexEntry* ie = getIndexEntry(gnum);
 			Game existing;
-			if (getGame(*ie, existing) != OK)
+			if (readGame(gnum, existing) != OK)
 				continue;
 			if (gameLink(existing) != link)
 				continue;
@@ -1069,7 +1139,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		game.SetScidFlags(flags);
 
 		Game oldGame;
-		if (getGame(oldIE, oldGame) == OK) {
+		if (readGame(gnum, oldGame) == OK) {
 			if (gameHasUserAnnotations(oldGame, oldIE)) {
 				// Keep the user's analysis. Do not add a second copy either:
 				// the existing game already represents this game.
@@ -1109,6 +1179,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 		}
 
 		ie.SetDeleteFlag(false);
+		unflushed = true;
+		rewritten.insert(gnum);
 		auto err =
 		    codec_->saveGame(ie, tags, {updateBuf.data(), updateBuf.size()}, gnum);
 		if (err == ERROR_CodecChess960) {
@@ -1182,7 +1254,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			// Check for duplicates against earlier games in this batch and
 			// games already in the database.
 			auto match =
-			    findDuplicate(key, inWhite, inBlack, ie, moves, digest, link);
+			    findDuplicate(key, inWhite, inBlack, ie, moves, digest, link,
+			                  game.GetRoundStr());
 			if (match.action == MatchAction::Skip) {
 				if (match.deleted) {
 					IndexEntry restored = *getIndexEntry(match.gnum);
@@ -1201,6 +1274,31 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				    getPlayerPrefix4(oldIE.GetWhite()),
 				    getPlayerPrefix4(oldIE.GetBlack()),
 				    date_GetYear(oldIE.GetDate()));
+				if (link.empty()) {
+					// The upgrade takes the longer move list, but must not
+					// make the header worse: keep the existing player name
+					// when it is the fuller one ("Carlsen, Magnus", not
+					// "Carlsen,M"), and the existing date when the incoming
+					// one is less precise.
+					auto keepFullerName = [&](idNumberT exId,
+					                          const ParsedPlayerName& in,
+					                          auto setName) {
+						if (exId >= nb->GetNumNames(NAME_PLAYER))
+							return;
+						const char* exName = nb->GetName(NAME_PLAYER, exId);
+						if (parsePlayerName(exName).given.size() >= in.given.size())
+							setName(exName);
+					};
+					keepFullerName(oldIE.GetWhite(), inWhite,
+					               [&](const char* n) { game.SetWhiteStr(n); });
+					keepFullerName(oldIE.GetBlack(), inBlack,
+					               [&](const char* n) { game.SetBlackStr(n); });
+					const dateT exDate = oldIE.GetDate();
+					const dateT inDate = game.GetDate();
+					if ((date_GetMonth(inDate) == 0 && date_GetMonth(exDate) != 0) ||
+					    (date_GetDay(inDate) == 0 && date_GetDay(exDate) != 0))
+						game.SetDate(exDate);
+				}
 				uint64_t updatedKey = 0;
 				auto err = updateExisting(match.gnum, game, inWhite.prefix4Hash,
 				                          inBlack.prefix4Hash, updatedKey);
@@ -1241,6 +1339,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				}
 			}
 
+			unflushed = true;
 			auto err = codec_->addGame(ie, tags, {buf.data(), buf.size()});
 			if (err == ERROR_CodecChess960) {
 				++nChess960Errors;

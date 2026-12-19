@@ -7,9 +7,9 @@
 #
 # Database > Import Lumbra Gigabase / Import Ajedrez Correspondence /
 # Import Ajedrez OTB. The games go into a new database or into an open one;
-# into an open one, games it already has are skipped (sc_base import_nodup:
-# same players, Date, Result and moves), so running an import again later
-# adds only the new games.
+# into an open one, games it already has are skipped (sc_base import_nodup,
+# whose matching rules are in src/sc_base.cpp), so running an import again
+# later adds only the new games.
 #
 # Ajedrez Data publishes a base file (000) and numbered updates (001, ...)
 # as .7z archives with direct links: all of them are downloaded. Lumbra's
