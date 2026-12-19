@@ -445,13 +445,32 @@ proc ::stackedit::SelectedPaths {d} {
 #   reads what it just did (the ¬ box stays ticked) and a second press acts on
 #   the same steps.
 proc ::stackedit::Redraw {d paths} {
+    set tree $d.chain.tree
+    set hadFocus [expr {[focus] eq $tree}]
     ::stackedit::Draw $d
     set items {}
     dict for {item p} $::stackedit::path_($d) {
         if {[lsearch -exact $paths $p] >= 0} { lappend items $item }
     }
     if {[llength $items]} {
-        catch { $d.chain.tree selection set $items }
+        catch { $tree selection set $items }
+        if {$hadFocus} {
+            # Draw deleted the row that had the focus, so the tree has no
+            # focused row for the arrow keys to move from. Put it back on the
+            # row the selection starts on, with the keyboard still in the tree.
+            set first [lindex $items 0]
+            set firstPath [dict get $::stackedit::path_($d) $first]
+            foreach item [lrange $items 1 end] {
+                set p [dict get $::stackedit::path_($d) $item]
+                if {[::stackedit::ComparePaths $p $firstPath] < 0} {
+                    set first $item
+                    set firstPath $p
+                }
+            }
+            catch { focus $tree }
+            catch { $tree focus $first }
+            catch { $tree see $first }
+        }
     }
 }
 
@@ -883,12 +902,16 @@ proc ::stackedit::Apply {d} {
         ::stack::ApplyEdits $id $::stackedit::stack_($d)
     } msg opts]
     if {$code != 0} {
-        if {[dict exists $opts -errorcode] &&
-            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
-            return
+        set stopped [expr {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel}]
+        if {!$stopped} {
+            tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
+                -message $msg
         }
-        tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
-            -message $msg
+        # The replay's progress window took the dialog's grab and released it on
+        # its way out. A completed Apply destroys the dialog above; one that was
+        # stopped or failed leaves it open, so it takes its grab back.
+        if {[winfo exists $d]} { catch { grab $d } }
         return
     }
     destroy $d

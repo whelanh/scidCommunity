@@ -635,5 +635,66 @@ set rel [bind $tree <ButtonRelease-1>]
 check "the release binding ends a drag" \
     [expr {[string first "ReleaseCell" $rel] >= 0}] 1
 
+puts "\n== a redraw puts the keyboard back on the selected row =="
+# Draw rebuilds every row, so the item that held the tree's focus is gone. The
+# reader's next arrow key must move from the row the selection is on rather
+# than do nothing until they click a row again.
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set tree $d.chain.tree
+set rows [$tree children {}]
+set chosen [lindex $rows 2]
+$tree selection set $chosen
+$tree focus $chosen
+focus -force $tree
+update
+set chosenPath [dict get $::stackedit::path_($d) $chosen]
+::stackedit::Redraw $d [list $chosenPath]
+update
+checkEq "the keyboard is still in the tree" [focus] $tree
+set focusedItem [$tree focus]
+checkEq "and the row the selection starts on has the focus" \
+    [expr {$focusedItem eq "" ? "" : [dict get $::stackedit::path_($d) $focusedItem]}] \
+    $chosenPath
+focus -force $d.foot.apply
+update
+::stackedit::Redraw $d [list $chosenPath]
+update
+checkEq "a redraw does not take the focus from a button" [focus] $d.foot.apply
+
+namespace eval ::ERROR { variable UserCancel 2 }
+
+puts "\n== an Apply that leaves the dialog open keeps the dialog modal =="
+# The replay runs under a progress window that takes the grab and releases it on
+# its way out. A Stop or a failure leaves the dialog open, so it has to take its
+# grab back once the progress window is gone; a successful Apply closes it.
+if {![winfo exists $d]} { set d [::stackedit::Open .w]; update }
+set ::applied ""
+set ::applyDialog $d
+set ::applyMode stop
+rename ::stack::ApplyEdits ::stack::ApplyEdits_real
+proc ::stack::ApplyEdits {args} {
+    set ::applied $args
+    catch { grab release $::applyDialog }
+    if {$::applyMode eq "stop"} {
+        return -code error -errorcode $::ERROR::UserCancel "stopped"
+    }
+    error "simulated backend failure"
+}
+checkEq "the dialog held the grab before the replay" [grab current $d] $d
+$d.foot.apply invoke
+update
+check "a Stop leaves the dialog open" [winfo exists $d] 1
+checkEq "and the dialog takes its grab back" [grab current $d] $d
+set ::applyMode fail
+set ::dialogs {}
+$d.foot.apply invoke
+update
+checkEq "a failed Apply reports the error" [llength $::dialogs] 1
+checkEq "and leaves the dialog holding the grab" [grab current $d] $d
+rename ::stack::ApplyEdits {}
+rename ::stack::ApplyEdits_real ::stack::ApplyEdits
+
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]
