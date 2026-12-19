@@ -1263,6 +1263,81 @@ TEST_F(Test_Scidbase, importGamesNoDup_shortGamesStrictAndOnlineLinksDistinct) {
 	std::filesystem::remove(path);
 }
 
+// chess.com now writes a GUID into the PGN Link of every game, including those
+// imported earlier under their numeric id. The same game under the two forms
+// is a duplicate; two games that merely repeat the moves are not.
+TEST_F(Test_Scidbase, importGamesNoDup_chesscomNumericAndGuidLinks) {
+	const auto oldPath = std::filesystem::temp_directory_path() /
+	                     "scid_import_nodup_link_forms_old.pgn";
+	const auto newPath = std::filesystem::temp_directory_path() /
+	                     "scid_import_nodup_link_forms_new.pgn";
+	const std::string tenPlies =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	auto game = [&](const char* link, const char* utcTime, const char* body,
+	                const char* result = "1-0") {
+		return std::string("[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n"
+		                   "[Date \"2026.12.05\"]\n[White \"alice\"]\n"
+		                   "[Black \"bob\"]\n[Result \"") +
+		       result + "\"]\n[UTCDate \"2026.12.05\"]\n[UTCTime \"" +
+		       utcTime + "\"]\n[Link \"" + link + "\"]\n\n" + body + " " +
+		       result + "\n\n";
+	};
+	{
+		// Imported earlier, under the numeric ids.
+		std::ofstream out(oldPath);
+		out << game("https://www.chess.com/game/live/188833178574", "23:58:49",
+		            "1. e4 {[Book]} e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7");
+		// Same moves and day, another numeric id: a different game.
+		out << game("https://www.chess.com/game/live/188833178999", "23:58:50",
+		            tenPlies.c_str());
+		// Unfinished daily game.
+		out << game("https://www.chess.com/game/daily/2001", "10:00:00",
+		            tenPlies.c_str(), "*");
+		out << game("https://www.chess.com/game/live/188833179111", "11:00:00",
+		            tenPlies.c_str());
+	}
+	{
+		// The same games as chess.com's PGN download writes them now.
+		std::ofstream out(newPath);
+		// Same game as the first (same start time): a duplicate.
+		out << game("https://www.chess.com/game/live/d1029b8d-f107-11f1-a318-bc853001000f",
+		            "23:58:49", tenPlies.c_str());
+		// Identical moves but another start time: a different game.
+		out << game("https://www.chess.com/game/live/e2bd5c3e-f107-11f1-a318-bc853001000f",
+		            "23:59:50", tenPlies.c_str());
+		// The finished copy of the unfinished daily game: same moves, new
+		// Result. The stored game takes the Result; no twin.
+		out << game("https://www.chess.com/game/daily/f1a2b3c4-f107-11f1-a318-bc853001000f",
+		            "10:00:00", tenPlies.c_str());
+		// A suffix that is not a GUID (a query string) is not the other form
+		// of a numeric id: a different game from the stored one.
+		out << game("https://www.chess.com/game/live/188833179222?foo=1",
+		            "11:00:00", tenPlies.c_str());
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT ni = 0, ns = 0, nu = 0;
+	std::vector<gamenumT> updated;
+	std::string errMsg;
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     oldPath.string().c_str(), {}, errMsg,
+	                                     ni, ns, nu, updated));
+	EXPECT_EQ(4u, ni);
+	EXPECT_EQ(0u, ns);
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     newPath.string().c_str(), {}, errMsg,
+	                                     ni, ns, nu, updated));
+	EXPECT_EQ(2u, ni);
+	EXPECT_EQ(1u, ns);
+	EXPECT_EQ(1u, nu);
+	ASSERT_EQ(6u, dbase.numGames());
+	EXPECT_EQ(RESULT_White, dbase.getIndexEntry(2)->GetResult());
+
+	std::filesystem::remove(oldPath);
+	std::filesystem::remove(newPath);
+}
+
 TEST_F(Test_Scidbase, importGamesNoDup_foldsLatinExtendedAAndNumberedPlayers) {
 	const auto path = std::filesystem::temp_directory_path() /
 	                  "scid_import_nodup_fold_numbers.pgn";

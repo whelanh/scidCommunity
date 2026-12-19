@@ -811,6 +811,59 @@ std::string gameLink(const Game& game) {
 	return {};
 }
 
+// chess.com Links come in two forms for the same game: the older numeric id
+// (".../game/live/188833178574") and, in the PGN download for every game now,
+// a GUID (".../game/live/d1029b8d-f107-11f1-a318-bc853001000f").
+std::string chesscomLinkId(const std::string& link) {
+	if (link.find("chess.com/game/") == std::string::npos)
+		return {};
+	const size_t slash = link.rfind('/');
+	if (slash == std::string::npos)
+		return {};
+	return link.substr(slash + 1);
+}
+
+bool isNumericId(const std::string& id) {
+	return !id.empty() && std::all_of(id.begin(), id.end(), [](char c) {
+		return std::isdigit(static_cast<unsigned char>(c)) != 0;
+	});
+}
+
+// 8-4-4-4-12 hexadecimal digits, nothing else (no query string).
+bool isGuidId(const std::string& id) {
+	if (id.size() != 36)
+		return false;
+	for (size_t i = 0; i < id.size(); ++i) {
+		const bool dash = i == 8 || i == 13 || i == 18 || i == 23;
+		if (dash ? id[i] != '-'
+		         : std::isxdigit(static_cast<unsigned char>(id[i])) == 0)
+			return false;
+	}
+	return true;
+}
+
+// True if two different online Links can still name the same game: both are
+// chess.com Links of different forms (numeric id vs GUID) and both games
+// started at the same UTC moment. Two Links of the same form that differ are
+// two different games (quick games can repeat their moves exactly), and so
+// is a pair whose start time is missing or differs.
+bool sameGameUnderOtherLinkForm(const Game& a, const std::string& linkA,
+                                const Game& b, const std::string& linkB) {
+	const std::string idA = chesscomLinkId(linkA);
+	const std::string idB = chesscomLinkId(linkB);
+	const bool numericThenGuid = isNumericId(idA) && isGuidId(idB);
+	const bool guidThenNumeric = isGuidId(idA) && isNumericId(idB);
+	if (!numericThenGuid && !guidThenNumeric)
+		return false;
+	const char* timeA = a.FindExtraTag("UTCTime");
+	const char* timeB = b.FindExtraTag("UTCTime");
+	if (!timeA || !timeB || std::strcmp(timeA, timeB) != 0)
+		return false;
+	const char* dateA = a.FindExtraTag("UTCDate");
+	const char* dateB = b.FindExtraTag("UTCDate");
+	return !dateA || !dateB || std::strcmp(dateA, dateB) == 0;
+}
+
 } // namespace
 
 errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
@@ -1117,7 +1170,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 
 	// Find an existing game with the same online identity. Only the games
 	// between the same two players are decoded, which keeps this cheap.
-	auto findLinked = [&](const std::string& link, uint64_t playersKey) {
+	auto findLinked = [&](const std::string& link, uint64_t playersKey,
+	                      const Game& inGame) {
 		ensureByPlayers();
 		auto bucket = byPlayers.find(playersKey);
 		if (bucket == byPlayers.end())
@@ -1129,7 +1183,9 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			Game existing;
 			if (readGame(gnum, existing) != OK)
 				continue;
-			if (gameLink(existing) != link)
+			const std::string exLink = gameLink(existing);
+			if (exLink != link &&
+			    !sameGameUnderOtherLinkForm(existing, exLink, inGame, link))
 				continue;
 			if (!ie->GetDeleteFlag())
 				return gnum;
@@ -1282,7 +1338,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				if (batchLink != batchLinks.end())
 					linked = batchLink->second;
 				else
-					linked = findLinked(link, playersKey);
+					linked = findLinked(link, playersKey, game);
 
 				if (linked != INVALID_GAMEID) {
 					const IndexEntry oldIE = *getIndexEntry(linked);
