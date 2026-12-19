@@ -176,19 +176,21 @@ public:
 			// Accept FIDE/ChessBase forfeit markers ("+/-", "-/+", "-/-") as
 			// game termination when no moves have been played yet or when the
 			// header explicitly carried that forfeit result. In normal games
-			// with moves, "+/-" and "-/+" remain NAG evaluation symbols.
+			// with moves, "+/-" and "-/+" remain NAG evaluation symbols, and so
+			// do they inside a variation.
 			const bool noMoves = (game.GetNumHalfMoves() == 0);
-			if (std::equal(tok.first, tok.first + 3, "+/-") &&
+			const bool mainLine = (game.GetVarLevel() == 0);
+			if (std::equal(tok.first, tok.first + 3, "+/-") && mainLine &&
 			    (noMoves || headerForfeitResult_ == '1')) {
 				visitPGN_ResultFinal('1');
 				return false;
 			}
-			if (std::equal(tok.first, tok.first + 3, "-/+") &&
+			if (std::equal(tok.first, tok.first + 3, "-/+") && mainLine &&
 			    (noMoves || headerForfeitResult_ == '0')) {
 				visitPGN_ResultFinal('0');
 				return false;
 			}
-			if (std::equal(tok.first, tok.first + 3, "-/-") &&
+			if (std::equal(tok.first, tok.first + 3, "-/-") && mainLine &&
 			    (noMoves || headerForfeitResult_ == '*')) {
 				visitPGN_ResultFinal('*');
 				return false;
@@ -260,6 +262,7 @@ public:
 				static constexpr char kCastle[] = "O-O";
 				if (game.GetCurrentPos()->ParseMove(&sm, kCastle, kCastle + 3) !=
 				        OK &&
+				    game.GetVarLevel() == 0 &&
 				    (headerForfeitResult_ == '*' ||
 				     game.GetNumHalfMoves() == 0)) {
 					visitPGN_ResultFinal('*');
@@ -321,6 +324,8 @@ private:
 	}
 
 	bool parseTagResult(TView str) {
+		// A repeated Result tag replaces the earlier one, forfeit marker too.
+		headerForfeitResult_ = 0;
 		auto len = std::distance(str.first, str.second);
 		if (len > 0 && *str.first == '*') {
 			game.SetResult(RESULT_None);

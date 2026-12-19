@@ -734,3 +734,36 @@ TEST(Test_PgnParser, TwicTrailingDateNoiseAndForfeitResults) {
   EXPECT_TRUE(badLog.has_errors);
   EXPECT_NE(std::string::npos, badLog.log.find("Failed to parse the move: O-O"));
 }
+
+TEST(Test_PgnParser, ForfeitMarkerIsAnEvaluationInVariationsAndAfterResultTag) {
+  // A later ordinary Result tag replaces a forfeit one, and a forfeit marker
+  // inside a variation stays an evaluation: neither may end the game early.
+  const char *pgn =
+      "[Event \"Result tag replaced\"]\n"
+      "[Result \"+/-\"]\n"
+      "[Result \"1-0\"]\n\n"
+      "1. e4 e5 2. Nf3 +/- Nc6 1-0\n\n"
+      "[Event \"Variation evaluation\"]\n"
+      "[Result \"+/-\"]\n\n"
+      "1. e4 e5 (1... c5 +/-) 2. Nf3 Nc6 +/-\n\n";
+
+  const size_t len = std::strlen(pgn);
+  PgnParseLog parseLog;
+  Game game;
+  auto next = [&]() {
+    game.Clear();
+    return pgnParseGame(pgn + parseLog.n_bytes, len - parseLog.n_bytes, game,
+                        parseLog);
+  };
+
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Result tag replaced", game.GetEventStr());
+  EXPECT_EQ(4u, game.GetNumHalfMoves());
+
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Variation evaluation", game.GetEventStr());
+  EXPECT_EQ(4u, game.GetNumHalfMoves());
+  EXPECT_EQ(RESULT_White, game.GetResult());
+
+  EXPECT_FALSE(next());
+}
