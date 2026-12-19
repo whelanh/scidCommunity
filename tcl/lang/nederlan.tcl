@@ -2541,7 +2541,9 @@ translate N OptionsBoard "Bord"
 translate N OptionsAnalysis {Analyse}
 # ====== TODO To be translated ======
 translate N OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate N OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate N OptionsSearchCloseAfter {Close a search window after a search}
 translate N OptionsEvalBarRange {Evaluatiebalkbereik}
 translate N OptionsBoardSize "Grootte van bord"

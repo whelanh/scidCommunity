@@ -2494,7 +2494,9 @@ translate Z OptionsBoard "Ubao wa Chess"
 translate Z OptionsAnalysis {Uchambuzi}
 # ====== TODO To be translated ======
 translate Z OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate Z OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate Z OptionsSearchCloseAfter {Close a search window after a search}
 translate Z OptionsEvalBarRange {Safu ya Upau wa Tathmini}
 translate Z OptionsBoardSize "Ukubwa wa bodi"

@@ -2517,7 +2517,9 @@ translate H OptionsBoard "Sakktábla"
 translate H OptionsAnalysis {Elemzés}
 # ====== TODO To be translated ======
 translate H OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate H OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate H OptionsSearchCloseAfter {Close a search window after a search}
 translate H OptionsEvalBarRange {Értékelési sáv tartomány}
 translate H OptionsBoardSize "Táblaméret"

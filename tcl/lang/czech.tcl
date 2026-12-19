@@ -2516,7 +2516,9 @@ translate C OptionsBoard "achovnice"
 translate C OptionsAnalysis {Analýza}
 # ====== TODO To be translated ======
 translate C OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate C OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate C OptionsSearchCloseAfter {Close a search window after a search}
 translate C OptionsEvalBarRange {Rozsah hodnoticích sloupců}
 translate C OptionsBoardSize "Velikost achovnice"

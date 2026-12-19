@@ -2522,7 +2522,9 @@ translate W OptionsBoard "Brädet"
 translate W OptionsAnalysis {Analys}
 # ====== TODO To be translated ======
 translate W OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate W OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate W OptionsSearchCloseAfter {Close a search window after a search}
 translate W OptionsEvalBarRange {Utvärdering Bar Range}
 translate W OptionsBoardSize "Brädstorlek"

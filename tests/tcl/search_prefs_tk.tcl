@@ -160,7 +160,8 @@ puts "\nevery catalogue carries the Search page's strings"
 set missing {}
 foreach f [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tcl]] {
     set name [file tail $f]
-    if {$name in {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl}} {
+    # serbian.tcl is legacy and is not maintained with new keys (docs/TESTING.md).
+    if {$name in {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl serbian.tcl}} {
         continue
     }
     set fh [open $f r]

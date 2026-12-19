@@ -2535,7 +2535,9 @@ translate g OptionsBoard "Шахматна дъска"
 translate g OptionsAnalysis {Анализ}
 # ====== TODO To be translated ======
 translate g OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate g OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate g OptionsSearchCloseAfter {Close a search window after a search}
 translate g OptionsEvalBarRange {Диапазон на лентата за оценка}
 translate g OptionsBoardSize "Размер на дъската"

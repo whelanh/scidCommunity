@@ -2548,7 +2548,9 @@ translate P OptionsBoard "Szachownica"
 translate P OptionsAnalysis {Analiza}
 # ====== TODO To be translated ======
 translate P OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate P OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate P OptionsSearchCloseAfter {Close a search window after a search}
 translate P OptionsEvalBarRange {Zakres słupków oceny}
 translate P OptionsBoardSize "Rozmiar szachownicy"

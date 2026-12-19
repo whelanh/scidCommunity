@@ -2535,7 +2535,9 @@ translate L OptionsBoard "Tablă de şah"
 translate L OptionsAnalysis {Analiză}
 # ====== TODO To be translated ======
 translate L OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate L OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate L OptionsSearchCloseAfter {Close a search window after a search}
 translate L OptionsEvalBarRange {Gama bară de evaluare}
 translate L OptionsBoardSize "Dimensiunea plăcii"

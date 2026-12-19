@@ -2496,7 +2496,9 @@ translate F OptionsBoard "Échiquier"
 translate F OptionsAnalysis {Analyse}
 # ====== TODO To be translated ======
 translate F OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate F OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate F OptionsSearchCloseAfter {Close a search window after a search}
 translate F OptionsEvalBarRange {Plage de barres d'évaluation}
 translate F OptionsBoardSize "Taille d'échiquier"

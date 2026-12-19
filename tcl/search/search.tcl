@@ -513,8 +513,9 @@ proc ::search::runAll_ {w optionsCmd args} {
   set databases [::search::withinSet_ $w $databases]
   if {![llength $databases]} { return $report }
   # A run over several databases, or inside a view, presents a set and hands the
-  # reader to it; a one-database run publishes into the database's own filter
-  # and leaves its window open, so the next search can join that result.
+  # reader to it; a one-database run publishes into the database's own filter.
+  # Either window stays open unless the "Close a search window after a search"
+  # preference is on.
   set presentsSet [expr {[llength $databases] > 1 || $setId ne ""}]
 
   ::search::progress_ $w show

@@ -2535,7 +2535,9 @@ translate k OptionsBoard "체스판"
 translate k OptionsAnalysis {분석}
 # ====== TODO To be translated ======
 translate k OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate k OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate k OptionsSearchCloseAfter {Close a search window after a search}
 translate k OptionsEvalBarRange {평가 막대 범위}
 translate k OptionsBoardSize "보드 크기"

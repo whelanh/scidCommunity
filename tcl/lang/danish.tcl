@@ -2436,7 +2436,9 @@ translate d OptionsBoard {Skakbræt}
 translate d OptionsAnalysis {Analyse}
 # ====== TODO To be translated ======
 translate d OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate d OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate d OptionsSearchCloseAfter {Close a search window after a search}
 translate d OptionsEvalBarRange {Evaluering Bar Range}
 translate d OptionsBoardSize {Brætstørrelse}

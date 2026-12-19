@@ -2566,7 +2566,9 @@ translate D OptionsBoard "Schachbrett"
 translate D OptionsAnalysis {Analyse}
 # ====== TODO To be translated ======
 translate D OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate D OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate D OptionsSearchCloseAfter {Close a search window after a search}
 translate D OptionsEvalBarRange {Bereich der Bewertungsleiste}
 translate D OptionsBoardSize "Brettgröße"

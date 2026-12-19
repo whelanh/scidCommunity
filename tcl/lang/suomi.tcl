@@ -2547,7 +2547,9 @@ translate U OptionsBoard "Shakkilauta"
 translate U OptionsAnalysis {Analyysi}
 # ====== TODO To be translated ======
 translate U OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate U OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate U OptionsSearchCloseAfter {Close a search window after a search}
 translate U OptionsEvalBarRange {Arviointipalkin alue}
 translate U OptionsBoardSize "Koko"
