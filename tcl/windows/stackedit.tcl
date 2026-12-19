@@ -53,24 +53,12 @@ proc ::stackedit::Open {win} {
     ttk::labelframe $d.chain -text [::tr StackChain]
     # A dedicated style, because the selection has to be visible in the theme
     # the reader is in: a row that does not show as selected makes every
-    # control below look dead.
-    # Configured per open, because the colours belong to the theme in use. A
-    # theme whose selection colour is its own list background would hide the
-    # selection, and a row that does not show as selected reads as a row that
-    # cannot be edited: the selection is moved until it can be seen.
-    catch {
-        lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
-        set selbg $raccent
-        if {[::merged::ColorDistance $selbg $rchip] < 90} {
-            set selbg [::merged::Shade $rchip \
-                [expr {[::merged::IsDark $rchip] ? 70 : -70}]]
-        }
-        ttk::style configure StackRow.Treeview \
-            -background $rchip -foreground $rfg \
-            -selectbackground $selbg -selectforeground $rfg \
-            -fieldbackground $rchip
-    }
-    # The row style belongs to the theme in use, and is written once per theme.
+    # control below look dead. Its colours are written when the file is loaded
+    # and again on a theme change (::configure_style), not here: configuring a
+    # style makes ttk repaint every widget in the app, and on Windows that
+    # repaint ran ahead of this dialog and held it off screen for seconds. The
+    # call below still catches a theme switched without ::configure_style, and
+    # returns at once when the style already matches the theme.
     catch { ::stackedit::Style }
     # The operator comes first: a row reads as its step does - the operator that
     # joins it, then the search it joins, then whether that search is inverted.
@@ -204,8 +192,10 @@ proc ::stackedit::TakeGrab {d} {
 
 # ::stackedit::Style
 #   The colours of the row style, worked out from the theme in use and written
-#   to the style once per theme. Called from every open, which returns at once
-#   unless the theme changed.
+#   to the style once per theme. Called when the file is loaded, from
+#   ::configure_style on a theme change (a style configured while the app is on
+#   screen makes every widget repaint), and from every open, where it returns
+#   at once unless the theme changed.
 proc ::stackedit::Style {} {
     set theme ""
     catch { set theme [ttk::style theme use] }
@@ -1175,3 +1165,9 @@ proc ::stackedit::Apply {d} {
     destroy $d
     return
 }
+
+# The row style is written when the file is loaded, while the main window does
+# not exist yet. Configured later, with the app on screen, the style change
+# makes ttk repaint every widget before the dialog can paint, which on Windows
+# held the dialog off screen for seconds.
+catch { ::stackedit::Style }
