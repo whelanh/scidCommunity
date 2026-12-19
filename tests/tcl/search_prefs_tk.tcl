@@ -111,6 +111,8 @@ checkEq "its label reads as named" [$kb cget -text] \
     "Keep search windows above the main window"
 checkEq "it is bound to the keep-above preference" \
     [$kb cget -variable] ::search::keepAbove
+checkEq "its command applies the switch to open windows" \
+    [$kb cget -command] ::search::keepAboveApply
 check "and starts ticked" [expr {[$kb instate selected]}] 1
 check "the page has a close-after-search checkbutton" [winfo exists $cb] 1
 checkEq "its label reads as named" [$cb cget -text] \
@@ -126,6 +128,19 @@ $cb invoke
 checkEq "toggling the close switch stores it on" $::search::closeAfterSearch 1
 $cb invoke
 checkEq "and back off" $::search::closeAfterSearch 0
+# The switch acts on the search windows already open, not only on the next one:
+# a window that registered in ::search::dbase_ (every search window does) is
+# made transient or a peer window when the switch is turned over.
+toplevel .tstSearchWin
+set ::search::dbase_(.tstSearchWin) {}
+$kb invoke
+checkEq "turning keep-above off makes an open search window a peer window" \
+    [wm transient .tstSearchWin] ""
+$kb invoke
+checkEq "and turning it back on makes it transient to the main window" \
+    [wm transient .tstSearchWin] .
+unset -nocomplain ::search::dbase_(.tstSearchWin)
+destroy .tstSearchWin
 destroy .page
 
 # ----------------------------------------------------------- page placement --
@@ -157,6 +172,22 @@ destroy $w
 
 # --------------------------------------------------------------- catalogues --
 puts "\nevery catalogue carries the Search page's strings"
+# The keys a catalogue defines, read from the translate lines themselves: a
+# substring test would take OptionsSearchKeepAbove as carrying OptionsSearch.
+proc catalogueKeys {text} {
+    set out [dict create]
+    foreach line [split $text "\n"] {
+        if {[regexp {^\s*translate\s+\S+\s+(\S+)(?:\s|$)} $line -> k]} {
+            dict set out $k 1
+        }
+    }
+    return $out
+}
+set probeKeys [catalogueKeys "translate D OptionsSearchKeepAbove {a}\ntranslate D OptionsSearchCloseAfter {b}\n"]
+check "the catalogue reader needs the exact key, not a longer one it sits in" \
+    [expr {[dict exists $probeKeys OptionsSearchKeepAbove] &&
+           [dict exists $probeKeys OptionsSearchCloseAfter] &&
+           ![dict exists $probeKeys OptionsSearch]}] 1
 set missing {}
 foreach f [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tcl]] {
     set name [file tail $f]
@@ -168,8 +199,9 @@ foreach f [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tcl]]
     fconfigure $fh -encoding utf-8
     set text [read $fh]
     close $fh
+    set defined [catalogueKeys $text]
     foreach key {OptionsSearch OptionsSearchKeepAbove OptionsSearchCloseAfter} {
-        if {[string first $key $text] < 0} { lappend missing "$name:$key" }
+        if {![dict exists $defined $key]} { lappend missing "$name:$key" }
     }
 }
 checkEq "no catalogue is missing a Search page key" $missing ""

@@ -308,8 +308,8 @@ checkEq "an untouched chain is settled all the way" \
     [::stackedit::Settled $d] [::stack::Count $applied]
 set moved $::stackedit::stack_($d)
 set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
-checkEq "an equal-order swap keeps the chain settled" \
-    [::stackedit::Settled $d] [::stack::Count $moved]
+checkEq "an equal-order swap puts the head step last, so no leading row stays settled" \
+    [::stackedit::Settled $d] 0
 # A change that alters the evaluation stops the counts at the step it changes.
 set ::stackedit::stack_($d) [::stack::Replace $moved {0} \
     [::stack::WithOp [lindex $moved 0] "or"]]
@@ -766,6 +766,13 @@ set orStack [list \
     [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]] \
     [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
 ::searchsets::SetStack $setId $orStack
+# The applied levels the counts are read from: the swapped chain keeps the
+# first row's level, the final one and nothing in between.
+set levels [list [list db dbfilter] [list own fx1 4] [list own fx2 7] \
+    [list own fx3 9]]
+::searchsets::SetLevels $setId 1 $levels
+dict set ::filters $src 9
+::searchsets::SetSources $setId [list [list 1 $src]]
 set ::stackedit::stack_($d) [::stack::Move $orStack {2} {} 1]
 ::stackedit::Draw $d
 update
@@ -773,23 +780,19 @@ checkEq "swapping the last two OR steps needs no replay" \
     [::stack::ReplayStart $setId $::stackedit::stack_($d)] 0
 check "and the preview says nothing to re-run" \
     [expr {[string first "Nothing to re-run." [$d.side.prev.text get 1.0 end]] >= 0}] 1
-checkEq "and the swapped rows stay settled" \
-    [::stackedit::Settled $d] [::stack::Count $::stackedit::stack_($d)]
-# The counts on the swapped rows stay, and each reads the position its own
-# step has in the applied chain - not the row's old position.
-set levels [list [list db dbfilter] [list own fx1 4] [list own fx2 7] \
-    [list own fx3 9]]
-::searchsets::SetLevels $setId 1 $levels
-dict set ::filters $src 9
-::searchsets::SetSources $setId [list [list 1 $src]]
+checkEq "and only the leading row the swap left in place stays settled" \
+    [::stackedit::Settled $d] 1
+# The row the swap left where it was keeps its number, the row the swap made in
+# the middle says nothing (its prefix is not the chain the set ran), and the
+# last row carries the chain's result, which the swap does not change.
 ::stackedit::Draw $d
 for {set i 0} {$i < 4} {incr i} { update }
 set labels {}
 foreach row [$tree children {}] {
     lappend labels [lindex [$tree item $row -values] 0]
 }
-checkEq "the swapped rows keep the counts of their own steps" $labels \
-    [list "Moves: e4 e5  (4)" "Moves: Nc6  (9)" "Moves: Nf3  (7)"]
+checkEq "the swapped chain keeps the untouched row's count, leaves the moved row blank and ends on the result's count" $labels \
+    [list "Moves: e4 e5  (4)" "Moves: Nc6" "Moves: Nf3  (9)"]
 # A mixed swap still says what it re-runs.
 set mixedStack [list \
     [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
@@ -991,6 +994,92 @@ event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
 update
 checkEq "and the release after leaving flips nothing" \
     [leafOps $::stackedit::stack_($d)] $opsBefore
+# A press and a release on two rows without crossing the threshold is a click
+# on the release cell, not a drop: the row order stays as it was.
+set ::stackedit::stack_($d) $dragStack
+::searchsets::SetStack $setId $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set stepsBefore {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsBefore [::stack::StepOf $node]
+}
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + $ah - 1}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$by}]
+update
+set stepsAfter {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsAfter [::stack::StepOf $node]
+}
+checkEq "a release one row down under the drag threshold keeps the row order" \
+    $stepsAfter $stepsBefore
+check "and acts on the cell under the release point instead" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A drag that lands the row back where it was moved nothing: the tree is not
+# redrawn (the item ids stand) and the row order is unchanged.
+set ::stackedit::stack_($d) $dragStack
+::searchsets::SetStack $setId $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set stepsBefore {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsBefore [::stack::StepOf $node]
+}
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y [expr {$by + 2}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$by + 2}]
+update
+set stepsAfter {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsAfter [::stack::StepOf $node]
+}
+checkEq "a drop onto the upper half of the next row leaves the order as it was" \
+    $stepsAfter $stepsBefore
+# A redraw would clear the selection the press made on the pressed row.
+checkEq "and a drop that moved nothing is not redrawn: the selection stays on the pressed row" \
+    [$tree selection] $rowA
+# The indicator for a drop below an expanded bracket stands below its last
+# child, not below the bracket's header.
+set grouped [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Group [list \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set header [lindex $rows 1]
+set lastChild [lindex [$tree children $header] end]
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $header #0] hx hy hw hh
+lassign [$tree bbox $lastChild #0] cx cy cw ch
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
+update
+set placeY ""
+catch {
+    array set placeOpts [place info $tree.drop]
+    if {[info exists placeOpts(-y)]} { set placeY $placeOpts(-y) }
+}
+check "dropping below an expanded bracket draws the indicator under its last child" \
+    [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
+    "y '$placeY' want near [expr {$cy + $ch - 2}] under the last child"
+event generate $tree <ButtonRelease-1> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
+update
 
 puts "\n== the dialog opens without draining a pending idle chain =="
 # The app keeps rescheduling idle work (game list rows, merged sync). Opening
@@ -1029,16 +1118,25 @@ checkEq "and the dialog holds its grab as soon as it opens" [grab current $d] $d
 # rescheduling idle chain in one pass once it starts, so the test records how
 # many chunks were left when Draw ran rather than waiting on another timer.
 set ::drawChunks -1
+set ::drawGen -1
 rename ::stackedit::Draw ::stackedit::Draw_real
 proc ::stackedit::Draw {d} {
     set ::drawChunks $::idleChunksLeft
     ::stackedit::Draw_real $d
+    # The new draw starts its own count queue: the previous dialog's timers
+    # still run and must not be taken for a count arriving on this draw.
+    set ::drawGen $::stackedit::gen_($d)
+    set ::countChunks -1
     return
 }
 set ::countChunks -1
 rename ::stackedit::CountNext ::stackedit::CountNext_real
 proc ::stackedit::CountNext {args} {
-    if {$::countChunks < 0} { set ::countChunks $::idleChunksLeft }
+    lassign $args d leaf gen
+    if {$::countChunks < 0 && $gen == $::drawGen &&
+        [info exists ::stackedit::gen_($d)] && $::stackedit::gen_($d) == $gen} {
+        set ::countChunks $::idleChunksLeft
+    }
     return [::stackedit::CountNext_real {*}$args]
 }
 set ::mappedDone 0

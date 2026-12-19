@@ -437,6 +437,49 @@ check "so applying that bracket swap starts no replay" \
 check "it keeps the swapped bracket" [stackOf $eqGrp] $eqGrpSwap
 check "and runs no search" [llength [searchedSteps]] 0
 ::searchsets::Close $eqGrp
+# Moving the last member of a trailing bracket out is the same result too, and
+# the level the bracket's new last member left inside the old bracket was the
+# bracket alone: it no longer is what the chain has up to that step.
+set tailA [stepNode "" {moves {Bc4} wb 0}]
+set tailB [stepNode and {moves {e4} wb 0}]
+set tailC [stepNode and {moves {e5} wb 0}]
+set tailD [stepNode and {moves {Nf6} wb 0}]
+set tailGrp [makeSet $db [list $tailA \
+    [::stack::Group [list $tailB $tailC $tailD]]]]
+set tailOut [list $tailA \
+    [::stack::Group [list $tailB $tailC]] $tailD]
+set lvBefore [::searchsets::Levels $tailGrp $db]
+check "inside the old bracket the third leaf's level counted the bracket alone" \
+    [lindex $lvBefore 3 2] 3
+check "moving the last member out of the bracket is the same result" \
+    [::stack::SameResult [stackOf $tailGrp] $tailOut] 1
+resetSearches
+check "so applying it starts no replay" \
+    [::stack::ApplyEdits $tailGrp $tailOut] 0
+check "it runs no search" [llength [searchedSteps]] 0
+set lvAfter [::searchsets::Levels $tailGrp $db]
+check "the level the bracket's new last member left is neutralised" \
+    [lindex $lvAfter 3] "none"
+check "the result the set keeps is the one the chain computes" \
+    [countOf $tailGrp] 1
+::searchsets::Close $tailGrp
+# A reorder whose final level is gone has nothing to keep: the database is
+# replayed from step 1, and both the Edit path's return and the preview's
+# helper say so.
+set goneSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set goneSwap [::stack::Move [stackOf $goneSet] {2} {} 1]
+check "a reorder with its levels readable has no database to replay" \
+    [::stack::ReorderReplayBases $goneSet $goneSwap] ""
+set goneLv [::searchsets::Levels $goneSet $db]
+lset goneLv 3 [list none]
+::searchsets::SetLevels $goneSet $db $goneLv
+check "a database whose final level is gone is named by the preview helper" \
+    [llength [::stack::ReorderReplayBases $goneSet $goneSwap]] 1
+resetSearches
+check "so applying the swap replays from step 1 and returns that position" \
+    [::stack::ApplyEdits $goneSet $goneSwap] 1
+check "and the searches ran again" [expr {[llength [searchedSteps]] > 0}] 1
+::searchsets::Close $goneSet
 # A bracket at the head joined with AND is the same as the flat chain.
 check "a head bracket joined with AND is the flat chain's result" \
     [::stack::SameResult [list [::stack::Group [list [stepNode "" $SA] \

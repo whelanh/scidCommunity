@@ -244,10 +244,10 @@ proc ::stackedit::Draw {d} {
 }
 
 # ::stackedit::Settled d
-#   How many steps of the working chain are the ones the set was replayed with.
-#   A count is read from the applied chain, so it belongs to a row only while the
-#   rows and the chain mean the same up to it; a reorder that evaluates the same
-#   as the applied chain does not part them.
+#   How many leading rows of the working chain still stand exactly where the
+#   set's own chain has them: same step, same bracket and same position. A
+#   number on a row is a count of the chain up to that step, so it belongs to
+#   the row only while the chain up to it is the one the set ran.
 proc ::stackedit::Settled {d} {
     set applied ""
     catch { set applied [::searchsets::Chain $::stackedit::set_($d)] }
@@ -255,32 +255,14 @@ proc ::stackedit::Settled {d} {
     set total [::stack::Count $working]
     # An applied chain that cannot be read settles nothing: no row has a chain
     # its count could have been read from.
-    if {$applied eq "" && $total > 0} { return 0 }
-    set first 0
-    catch { set first [::stack::ChangedLeaf $applied $working] }
-    if {$first == 0} { return $total }
-    if {$first - 1 < $total} { return [expr {$first - 1}] }
-    return $total
-}
-
-# ::stackedit::AppliedLeaf d leaf
-#   The applied chain's evaluation position of the working chain's `leaf`th
-#   step. They are the same position unless a reorder that evaluates the same
-#   moved the step: a count belongs to the step it was read from, not to the
-#   row that step's index used to name.
-proc ::stackedit::AppliedLeaf {d leaf} {
-    set applied ""
-    catch { set applied [::stack::Leaves [::searchsets::Chain $::stackedit::set_($d)]] }
-    set working [::stack::Leaves $::stackedit::stack_($d)]
-    set node [lindex $working [expr {$leaf - 1}]]
-    if {$node eq ""} { return $leaf }
-    if {[lindex $applied [expr {$leaf - 1}]] eq $node} { return $leaf }
-    set i 0
-    foreach a $applied {
-        incr i
-        if {$a eq $node} { return $i }
-    }
-    return $leaf
+    if {$applied eq ""} { return 0 }
+    if {$applied eq $working} { return $total }
+    set first 1
+    catch { set first [::stack::FirstDifferingLeaf $applied $working] }
+    set same [expr {$first - 1}]
+    if {$same < 0} { set same 0 }
+    if {$same > $total} { set same $total }
+    return $same
 }
 
 # ::stackedit::CountNext d leaf gen
@@ -292,12 +274,26 @@ proc ::stackedit::CountNext {d leaf gen} {
     if {![info exists ::stackedit::gen_($d)] || $::stackedit::gen_($d) != $gen} { return }
     set items $::stackedit::leafItems_($d)
     if {$leaf > [llength $items]} { return }
-    # Steps past the first edit are not the steps the set ran: no number is the
-    # honest answer for them.
-    if {$leaf > [::stackedit::Settled $d]} { return }
     set id $::stackedit::set_($d)
+    set working $::stackedit::stack_($d)
+    set total [::stack::Count $working]
+    # A number is the count of the chain up to this row, so it is known where the
+    # row stands where the set's chain has it, and - on the last row - for a
+    # chain that evaluates to the same result, which is the result the set
+    # holds. A row a free reorder created in between means something else now;
+    # the number from its old step would be a stranger's count.
+    set known [expr {$leaf <= [::stackedit::Settled $d]}]
+    if {!$known && $leaf == $total} {
+        set applied ""
+        catch { set applied [::searchsets::Chain $id] }
+        if {$applied ne "" && [::stack::SameResult $applied $working]} {
+            set known 1
+        }
+    }
     set n ""
-    catch { set n [::merged::StepCount $id [::stackedit::AppliedLeaf $d $leaf]] }
+    if {$known} {
+        catch { set n [::merged::StepCount $id $leaf] }
+    }
     if {$n ne ""} {
         lappend ::stackedit::counts_($d) $n
         set item [lindex $items [expr {$leaf - 1}]]
@@ -392,7 +388,22 @@ proc ::stackedit::Cost {d} {
     }
     set total [::stack::Count $::stackedit::stack_($d)]
     set bases [llength [::searchsets::Bases $id]]
-    if {$start == 0} { return [::tr StackNothing] }
+    if {$start == 0} {
+        # A chain that evaluates to the same result runs nothing - unless a
+        # database's saved result is gone, which sends that database back to
+        # step 1: say so rather than promise nothing.
+        set working $::stackedit::stack_($d)
+        set applied ""
+        catch { set applied [::searchsets::Chain $id] }
+        if {$applied ne "" && $applied ne $working} {
+            set stuck {}
+            catch { set stuck [::stack::ReorderReplayBases $id $working] }
+            if {[llength $stuck]} {
+                return [format [::tr StackRerun] $total $total [llength $stuck]]
+            }
+        }
+        return [::tr StackNothing]
+    }
     if {$start > $total} {
         return [format [::tr StackFreeTip] $bases]
     }
@@ -662,16 +673,20 @@ proc ::stackedit::DropTarget {d x y from} {
     if {$y >= $by + $bh / 2} {
         set edge bottom
         set boundary [expr {[lindex $toPath end] + 1}]
+        # Below an expanded bracket is below its last child, not below its
+        # header: the indicator stands on the row the row would land under.
+        set marker [::stackedit::SubtreeLast $tree $item]
     } else {
         set edge top
         set boundary [lindex $toPath end]
+        set marker $item
     }
     if {$fromIndex < $boundary} {
         set index [expr {$boundary - 1}]
     } else {
         set index $boundary
     }
-    return [list 1 $item $parent $index $edge $item]
+    return [list 1 $item $parent $index $edge $marker]
 }
 
 # ::stackedit::ShowDrop d x y from
@@ -764,16 +779,20 @@ proc ::stackedit::Release {d x y} {
     unset -nocomplain ::stackedit::drag_($d) ::stackedit::press_($d) \
         ::stackedit::moving_($d)
     ::stackedit::ClearDrag $d
+    # Under the threshold the press is a click on the cell under the release
+    # point, whatever row that is: only a press that became a drag can drop.
+    if {!$moved} { return 0 }
     if {$from eq "" || ![dict exists $::stackedit::path_($d) $from]} {
-        return [expr {$moved ? 2 : 0}]
+        return 2
     }
     lassign [::stackedit::DropTarget $d $x $y $from] ok item parent index edge marker
-    if {!$ok} { return [expr {$moved ? 2 : 0}] }
-    # A release over another row is a drop whatever the pointer reported, and
-    # never the click the cell under it would have been.
+    if {!$ok} { return 2 }
     set fromPath [dict get $::stackedit::path_($d) $from]
     set out [::stack::Move $::stackedit::stack_($d) $fromPath $parent $index]
     if {$out eq ""} { return 2 }
+    # A drop that puts the row back where it was moved nothing: the tree is not
+    # redrawn and the selection stays where the press left it.
+    if {$out eq $::stackedit::stack_($d)} { return 2 }
     set ::stackedit::stack_($d) $out
     ::stackedit::Draw $d
     return 1

@@ -64,6 +64,19 @@ proc ::search::keepAboveWindow {w} {
   return
 }
 
+# ::search::keepAboveApply
+#   Applies the keep-above preference to the search windows already open, so
+#   the switch on the Search preferences page acts on the windows the reader
+#   has in front of it rather than only on the next one opened. Every search
+#   window registers in ::search::dbase_ (the target frame's own bookkeeping),
+#   and forget_ drops the entry when its window is destroyed.
+proc ::search::keepAboveApply {} {
+  foreach w [array names ::search::dbase_] {
+    if {[winfo exists $w]} { ::search::keepAboveWindow $w }
+  }
+  return
+}
+
 
 # search::filter::reset
 # TODO: remove this function

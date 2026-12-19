@@ -431,11 +431,15 @@ proc ::stack::UngroupAt {stack path} {
 }
 
 # ::stack::LeafSignatures stack
-#   One entry per step in evaluation order: the step, the operators of the
-#   groups it sits in, and whether it starts its own list. Two stacks whose
-#   signatures agree at a position evaluate that position the same way, which
-#   is what tells a replay where to start (grouping changes the signature of
-#   its members even though their steps are unchanged).
+#   One entry per step in evaluation order: the step, the groups it sits in
+#   (each with its operator and how many members it holds) and whether it starts
+#   its own list. Two stacks whose signatures agree at a position evaluate that
+#   position the same way, which is what tells a replay where to start. The
+#   member count is part of the signature because a bracket's extent decides
+#   whose result its last member leaves: A AND (B AND C AND D) and
+#   A AND (B AND C) AND D agree on C's own context, yet C ends the bracket - and
+#   so the chain - only in the second, so the level C left in the first is not
+#   the value C ends with in the second.
 proc ::stack::LeafSignatures {stack} {
     return [::stack::SignaturesOf $stack {}]
 }
@@ -446,8 +450,9 @@ proc ::stack::SignaturesOf {nodes ctx} {
     foreach node $nodes {
         set first [expr {$i == 0}]
         if {[::stack::IsGroup $node]} {
-            lappend out {*}[::stack::SignaturesOf [::stack::Members $node] \
-                [concat $ctx [list [::stack::JoinOp $node]]]]
+            set members [::stack::Members $node]
+            lappend out {*}[::stack::SignaturesOf $members \
+                [concat $ctx [list [list [::stack::JoinOp $node] [llength $members]]]]]
         } else {
             lappend out [list $ctx $first $node]
         }
@@ -558,6 +563,11 @@ proc ::stack::FormulaMask {nodes running groupCtx atomOf masks all} {
 #   answer is exact rather than a rewrite heuristic. More distinct atoms than
 #   ::stack::AtomCap cannot be enumerated, and answer "not equivalent" so the
 #   caller replays.
+#   The result compared is which games the chain matches. A filter also carries
+#   for each game the ply of its match, and that value belongs to the search
+#   whose evaluation set it (the step that ran last over the game), so a replay
+#   of a reordered chain would leave other positions: a chain that answers this
+#   test keeps the level it holds, positions included, until a step next runs.
 proc ::stack::SameResult {a b} {
     if {$a eq $b} { return 1 }
     set la [::stack::Leaves $a]
@@ -1201,11 +1211,12 @@ proc ::stack::copyFilter {base filter} {
 
 # ::stack::Eval setId base ?start? ?w?
 #   Replays the set's chain in one database. `start` is the evaluation position
-#   of the first step to run (1 for the whole chain). Returns {filter levels}:
-#   the chain's result, owned by the caller, and the level entries for the whole
-#   chain. Nothing already stored is released here: the caller publishes what the
-#   replay made and releases what it replaced, so a replay that is stopped leaves
-#   the set exactly as it was.
+#   of the first step to run (1 for the whole chain). Returns {filter levels
+#   start}: the chain's result, owned by the caller, the level entries for the
+#   whole chain, and the position the replay actually began at - a seed that
+#   could not be read sends it back to step 1. Nothing already stored is
+#   released here: the caller publishes what the replay made and releases what
+#   it replaced, so a replay that is stopped leaves the set exactly as it was.
 proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
     # The chain to evaluate: the one the set holds, cut at its cursor, unless the
     # caller is applying an edit it has not written yet.
@@ -1305,7 +1316,7 @@ proc ::stack::Eval {setId base {start 1} {w ""} {chain ""}} {
             set ::stack::st(levels) [lrange $old 0 [expr {$start - 1}]]
         }
     }
-    return [list $filter $::stack::st(levels)]
+    return [list $filter $::stack::st(levels) $start]
 }
 
 # ::stack::Run setId base ?start? ?w?
@@ -1486,6 +1497,10 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     set newLevels [dict create]
     set w ""
     set replayed [expr {$start > 0 && $start <= $newTotal}]
+    # What the replay actually ran from: a reorder whose final level is gone
+    # replays from step 1, and a seed that cannot be read sends Eval back to
+    # step 1, so the edit did not start where `start` says.
+    set started $start
     if {$replayed} {
         progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
         set w .progressWin
@@ -1505,7 +1520,8 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                 # it made, and the set keeps what it had until all of them are
                 # in hand.
                 lassign [::stack::Eval $setId $base $start $w $newStack] \
-                    filter levels
+                    filter levels began
+                if {$began < $started} { set started $began }
                 dict set newLevels $base $levels
             } else {
                 set levels [dict get $oldLevels $base]
@@ -1527,6 +1543,7 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
                     # The level is gone (its set closed): the chain is replayed.
                     # This database's own levels, before the replay replaced them.
                     set keptLevels $levels
+                    set started 1
                     progressWindow scidCommunity [::tr StackReplaying] [::tr Stop]
                     set w .progressWin
                     set ::search::barWidget_($w) $w.f.c
@@ -1624,5 +1641,30 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
         }
     }
     ::searchsets::SetSources $setId $newSources
-    return $start
+    return $started
+}
+
+# ::stack::ReorderReplayBases setId newStack
+#   The databases a replay-free reorder would still have to replay from step 1:
+#   those whose final level names no readable filter (its filter was released
+#   when the set it belonged to closed). The dialog asks this before promising
+#   that nothing will run.
+proc ::stack::ReorderReplayBases {setId newStack} {
+    set out {}
+    set total [::stack::Count $newStack]
+    foreach base [::searchsets::Bases $setId] {
+        set levels [::searchsets::Levels $setId $base]
+        if {$total > 0} {
+            set filter [::stack::DetachLevel $base [lindex $levels $total]]
+        } else {
+            set filter [sc_filter new $base]
+            sc_filter reset $base $filter full
+        }
+        if {$filter eq ""} {
+            lappend out $base
+        } else {
+            catch { sc_filter release $base $filter }
+        }
+    }
+    return $out
 }

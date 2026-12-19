@@ -275,7 +275,7 @@ proc ::preferences::analysis { t } {
 # whether a search window closes itself after a search that presented a result.
 proc ::preferences::search { t } {
     ttk::checkbutton $t.keepAbove -variable ::search::keepAbove \
-        -text [tr OptionsSearchKeepAbove]
+        -text [tr OptionsSearchKeepAbove] -command ::search::keepAboveApply
     ttk::checkbutton $t.closeAfter -variable ::search::closeAfterSearch \
         -text [tr OptionsSearchCloseAfter]
     pack $t.keepAbove -side top -anchor w
