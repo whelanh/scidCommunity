@@ -341,10 +341,11 @@ set mixedSwapped [::stack::Move [stackOf $mixed] {2} {} 1]
 check "swapping an AND step with an OR step replays from the first that differs" \
     [::stack::ReplayStart $mixed $mixedSwapped] 2
 ::searchsets::Close $mixed
-# An inverted step is not an interchangeable plain step.
-set invChain [makeSet $db [list [stepNode "" $SA] [stepNode or $SB 1] [stepNode or $SC]]]
+# An inverted step is not interchangeable with an upright one, and moving it
+# across a join that is not its own changes the result.
+set invChain [makeSet $db [list [stepNode "" $SA] [stepNode and $SB 1] [stepNode or $SC]]]
 set invSwapped [::stack::Move [stackOf $invChain] {2} {} 1]
-check "a swap that moves an inverted step replays" \
+check "a swap that moves an inverted step across a different join replays" \
     [expr {[::stack::ReplayStart $invChain $invSwapped] > 0}] 1
 ::searchsets::Close $invChain
 # A removal is a subtraction in place: it never trades places for free.
@@ -366,6 +367,103 @@ set joinSwapped [::stack::Move [stackOf $joinGroup] {0 1} {0} 0]
 check "a swap that turns a list head's join over replays" \
     [expr {[::stack::ReplayStart $joinGroup $joinSwapped] > 0}] 1
 ::searchsets::Close $joinGroup
+
+puts "\n== re-run suppression compares what the final chains compute =="
+# The question is whether the two chains mean the same thing, not whether they
+# look like an adjacent swap: any reorder, regrouping or operator spelling that
+# keeps the result stores the edit and runs nothing.
+set eq [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set eqSwap [::stack::Move [stackOf $eq] {2} {} 1]
+check "swapping two OR steps is the same result" \
+    [::stack::SameResult [stackOf $eq] $eqSwap] 1
+resetSearches
+check "so applying the swap starts no replay" [::stack::ApplyEdits $eq $eqSwap] 0
+check "it stores the order the edit made" [stackOf $eq] $eqSwap
+check "and runs no search" [llength [searchedSteps]] 0
+::searchsets::Close $eq
+# A AND B and B AND A: the operator rides with the step and the result does not
+# move.
+set eqAnd [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+set eqAndSwap [::stack::Move [stackOf $eqAnd] {1} {} 0]
+check "swapping A AND B is the same result" \
+    [::stack::SameResult [stackOf $eqAnd] $eqAndSwap] 1
+resetSearches
+check "so applying that swap starts no replay" [::stack::ApplyEdits $eqAnd $eqAndSwap] 0
+check "and stores the swapped order" [stackOf $eqAnd] $eqAndSwap
+check "with no search run" [llength [searchedSteps]] 0
+check "and the one game they share still shows" [countOf $eqAnd] 1
+::searchsets::Close $eqAnd
+# An inverted step moved among joins of the same operator is the same result
+# too: OR is commutative with a complement among its members.
+set eqInv [makeSet $db [list [stepNode "" $SA] [stepNode or $SB 1] [stepNode or $SC]]]
+set eqInvSwap [::stack::Move [stackOf $eqInv] {2} {} 1]
+check "moving an inverted OR step is the same result" \
+    [::stack::SameResult [stackOf $eqInv] $eqInvSwap] 1
+check "and needs no replay" [::stack::ReplayStart $eqInv $eqInvSwap] 0
+::searchsets::Close $eqInv
+# Spelling out the implicit AND on the head's own operator changes nothing.
+check "spelling out the head's implicit AND is the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [::stack::WithOp [stepNode "" $SA] "and"] [stepNode and $SB]]] 1
+# Regrouping equal-associative joins: A AND (B AND D) and A AND B AND D.
+set assocGrp [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode and $SB] [stepNode and $SD]]]]
+set assocFlat [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SD]]
+check "A AND (B AND D) and A AND B AND D are the same result" \
+    [::stack::SameResult $assocGrp $assocFlat] 1
+set eqAssoc [makeSet $db $assocGrp]
+resetSearches
+check "so flattening the AND bracket starts no replay" \
+    [::stack::ApplyEdits $eqAssoc $assocFlat] 0
+check "it keeps the flattened chain" [stackOf $eqAssoc] $assocFlat
+check "runs no search" [llength [searchedSteps]] 0
+check "and the result is unchanged" [countOf $eqAssoc] 1
+::searchsets::Close $eqAssoc
+set assocOrGrp [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode or $SC] [stepNode or $SD]]]]
+set assocOrFlat [list [stepNode "" $SA] [stepNode or $SC] [stepNode or $SD]]
+check "A OR (C OR D) and A OR C OR D are the same result" \
+    [::stack::SameResult $assocOrGrp $assocOrFlat] 1
+# A bracket at the head joined with AND is the same as the flat chain.
+check "a head bracket joined with AND is the flat chain's result" \
+    [::stack::SameResult [list [::stack::Group [list [stepNode "" $SA] \
+        [stepNode and $SB]]]] [list [stepNode "" $SA] [stepNode and $SB]]] 1
+# What is not the same result still replays: a different search, the head's join
+# turned over, and the mixed bracket the owner tried.
+check "a chain over different searches is not the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [stepNode "" $SA] [stepNode and $SC]]] 0
+check "turning the head's join over is not the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [stepNode or $SA] [stepNode and $SB]]] 0
+set mixedGrp [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode and $SB] [stepNode or $SC]]]]
+set mixedGrpSwap [::stack::Move $mixedGrp {1 1} {1} 0]
+check "swapping the members of a mixed bracket changes the result" \
+    [::stack::SameResult $mixedGrp $mixedGrpSwap] 0
+# Past the atom cap the test does not guess: it falls back to replay.
+set nearChain {}
+for {set i 1} {$i <= 13} {incr i} {
+    lappend nearChain [stepNode [expr {$i == 1 ? "" : "or"}] \
+        [list moves [list "n$i"] wb 0]]
+}
+set nearSwap [::stack::Move $nearChain {12} {} 11]
+check "a chain at the atom cap is still compared exactly" \
+    [::stack::SameResult $nearChain $nearSwap] 1
+set capChain {}
+for {set i 1} {$i <= 15} {incr i} {
+    lappend capChain [stepNode [expr {$i == 1 ? "" : "or"}] \
+        [list moves [list "m$i"] wb 0]]
+}
+set capSwap [::stack::Move $capChain {14} {} 13]
+check "a chain past the atom cap is not declared equivalent" \
+    [::stack::SameResult $capChain $capSwap] 0
+set capF [sc_filter new $db]
+set capSet [::searchsets::Create [list [list $db $capF]]]
+::searchsets::SetStack $capSet $capChain
+check "so it falls back to replaying from the first differing leaf" \
+    [::stack::ReplayStart $capSet $capSwap] 14
+::searchsets::Close $capSet
 
 puts "\n== RESET is a directive, and the chain never stores it =="
 # RESET says the chain starts here. The first member carries AND whether or not

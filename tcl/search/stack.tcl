@@ -43,6 +43,9 @@ namespace eval ::stack {
     # replay runs at a time; EvalSeq recurses into the same state for a group's
     # members.
     variable st
+    # The most distinct atoms ::stack::SameResult checks by enumeration (the
+    # ground and each distinct search step); a chain with more is replayed.
+    variable AtomCap 14
 }
 
 # ---------------------------------------------------------------- nodes --
@@ -475,107 +478,112 @@ proc ::stack::SignatureDiff {old new} {
 #   The evaluation position of the first step that means something different
 #   between two stacks, 1-based; 0 when the chain means the same thing. When one
 #   chain is a prefix of the other, the answer is the first position the shorter
-#   one does not have. A reorder of plain steps that evaluates the same is no
-#   change and answers 0.
+#   one does not have. A change that leaves the chain computing the same result
+#   (a reorder, a regrouping, an operator spelling) is no change and answers 0.
 proc ::stack::ChangedLeaf {old new} {
-    if {[::stack::ListEquivalent $old $new]} { return 0 }
+    if {[::stack::SameResult $old $new]} { return 0 }
     lassign [::stack::SignatureDiff $old $new] first n m
     if {$n != $m} { return $first }
     if {$first > $n} { return 0 }
     return $first
 }
 
-# ::stack::PlainStep node
-#   A search that is not inverted: the only kind of step a reorder can move
-#   without changing what the chain computes. A group, a removal and an
-#   inverted step are not interchangeable.
-proc ::stack::PlainStep {node} {
-    if {![::stack::IsStep $node]} { return 0 }
-    if {[::stack::IsRemove $node]} { return 0 }
-    return [expr {![::stack::Inverted $node]}]
+# ::stack::AtomKey node
+#   What identifies a leaf as a search: its operation without the element's own
+#   invert flag, which is a NOT on the result rather than part of the search.
+proc ::stack::AtomKey {node} {
+    lassign [::stack::StepOf $node] kind options hack oldinv native
+    return [list $kind $options $hack $native]
 }
 
-# ::stack::EvalKey node
-#   What evaluation reads of a plain step: the join operator it is applied with
-#   (a step stored with "" or RESET joins as AND) and its operation.
-proc ::stack::EvalKey {node} {
-    return [list [::stack::JoinOp $node] [::stack::StepOf $node]]
+# ::stack::AtomMask k rows
+#   Atom k's truth table over `rows` assignments packed into one integer: bit i
+#   is the atom's value under assignment i, where assignment i sets atom k to
+#   bit k of i.
+proc ::stack::AtomMask {k rows} {
+    set half [expr {1 << $k}]
+    set m [expr {((1 << $half) - 1) << $half}]
+    set p [expr {$half << 1}]
+    while {$p < $rows} {
+        set m [expr {($m << $p) | $m}]
+        incr p $p
+    }
+    return $m
 }
 
-# ::stack::Segments nodes
-#   A list split into consecutive plain runs and the fixed nodes between them.
-#   A run is {run <join> <sorted keys>} of plain steps that all join with the
-#   same operator; every other node is {group <node>} or {fixed <node>}.
-proc ::stack::Segments {nodes} {
-    set out {}
-    set run {}
-    set runOp ""
+# ::stack::FormulaMask nodes running groupCtx atomOf masks all
+#   One node list's Boolean formula as a truth-table mask, mirroring EvalSeq:
+#   a removal always subtracts (AND NOT its atom), a group starts from TRUE,
+#   and a top-level list starts from the ground atom. `all` has every row set.
+proc ::stack::FormulaMask {nodes running groupCtx atomOf masks all} {
+    set first 1
     foreach node $nodes {
-        if {[::stack::PlainStep $node]} {
-            set op [::stack::JoinOp $node]
-            if {[llength $run] && $op ne $runOp} {
-                lappend out [list run $runOp \
-                    [lsort [lmap n $run {::stack::EvalKey $n}]]]
-                set run {}
+        if {[::stack::IsGroup $node]} {
+            set g [::stack::FormulaMask [::stack::Members $node] $all 1 \
+                $atomOf $masks $all]
+            if {$first && $groupCtx} {
+                set running $g
+            } elseif {[::stack::JoinOp $node] eq "or"} {
+                set running [expr {$running | $g}]
+            } else {
+                set running [expr {$running & $g}]
             }
-            set runOp $op
-            lappend run $node
+            set first 0
             continue
         }
-        if {[llength $run]} {
-            lappend out [list run $runOp \
-                [lsort [lmap n $run {::stack::EvalKey $n}]]]
-            set run {}
-        }
-        if {[::stack::IsGroup $node]} {
-            lappend out [list group $node]
+        set atom [lindex $masks [dict get $atomOf [::stack::AtomKey $node]]]
+        set val [expr {[::stack::Inverted $node] ? ($all ^ $atom) : $atom}]
+        if {[::stack::IsRemove $node]} {
+            # A removal is subtraction wherever it sits and whatever its
+            # operator says: the games it names come out of the running result.
+            set running [expr {$running & ($all ^ $atom)}]
+        } elseif {$first && $groupCtx} {
+            # The first member of a group replaces the group's base.
+            set running $val
+        } elseif {[::stack::JoinOp $node] eq "or"} {
+            set running [expr {$running | $val}]
         } else {
-            lappend out [list fixed $node]
+            set running [expr {$running & $val}]
         }
+        set first 0
     }
-    if {[llength $run]} {
-        lappend out [list run $runOp \
-            [lsort [lmap n $run {::stack::EvalKey $n}]]]
-    }
-    return $out
+    return $running
 }
 
-# ::stack::ListEquivalent a b
-#   Whether two chains evaluate to the same result under the reorder rule: the
-#   only difference is a reordering of consecutive plain steps within one list
-#   whose join operators are all the same one (AND or OR), with no list's head
-#   join changed. A list (the chain or a group's members) is compared segment by
-#   segment, a plain run as a multiset of its steps and a group by its members
-#   recursively.
-proc ::stack::ListEquivalent {a b} {
+# ::stack::SameResult a b
+#   Whether two chains compute the same result. The searches must be the same
+#   multiset (an edit that changed a search is a change, not a reorder); given
+#   that, both chains are read as Boolean formulas over the ground and one atom
+#   per distinct leaf, and compared by enumerating every truth assignment - the
+#   answer is exact rather than a rewrite heuristic. More distinct atoms than
+#   ::stack::AtomCap cannot be enumerated, and answer "not equivalent" so the
+#   caller replays.
+proc ::stack::SameResult {a b} {
     if {$a eq $b} { return 1 }
-    if {[llength $a] != [llength $b]} { return 0 }
-    if {![llength $a]} { return 1 }
-    if {[::stack::JoinOp [lindex $a 0]] ne [::stack::JoinOp [lindex $b 0]]} {
-        return 0
+    set la [::stack::Leaves $a]
+    set lb [::stack::Leaves $b]
+    if {[llength $la] != [llength $lb]} { return 0 }
+    if {![llength $la]} { return 1 }
+    set ka [lmap n $la {::stack::AtomKey $n}]
+    set kb [lmap n $lb {::stack::AtomKey $n}]
+    if {[lsort $ka] ne [lsort $kb]} { return 0 }
+    set atoms [lsort -unique $ka]
+    # Atom 0 is the ground; the distinct searches follow it.
+    set n [expr {[llength $atoms] + 1}]
+    if {$n > $::stack::AtomCap} { return 0 }
+    set rows [expr {1 << $n}]
+    set all [expr {(1 << $rows) - 1}]
+    set masks [list [::stack::AtomMask 0 $rows]]
+    set atomOf [dict create]
+    set i 1
+    foreach key $atoms {
+        dict set atomOf $key $i
+        lappend masks [::stack::AtomMask $i $rows]
+        incr i
     }
-    set sa [::stack::Segments $a]
-    set sb [::stack::Segments $b]
-    if {[llength $sa] != [llength $sb]} { return 0 }
-    foreach x $sa y $sb {
-        if {[lindex $x 0] ne [lindex $y 0]} { return 0 }
-        switch -- [lindex $x 0] {
-            run {
-                if {[lindex $x 1] ne [lindex $y 1]} { return 0 }
-                if {[lindex $x 2] ne [lindex $y 2]} { return 0 }
-            }
-            group {
-                if {![::stack::ListEquivalent [::stack::Members [lindex $x 1]] \
-                        [::stack::Members [lindex $y 1]]]} {
-                    return 0
-                }
-            }
-            default {
-                if {[lindex $x 1] ne [lindex $y 1]} { return 0 }
-            }
-        }
-    }
-    return 1
+    set ma [::stack::FormulaMask $a [lindex $masks 0] 0 $atomOf $masks $all]
+    set mb [::stack::FormulaMask $b [lindex $masks 0] 0 $atomOf $masks $all]
+    return [expr {$ma == $mb}]
 }
 
 # --------------------------------------------------------------- negation --
@@ -1429,13 +1437,13 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
         set start $startArg
     }
     if {[::searchsets::Get $setId] eq ""} { return 0 }
-    # A reorder of plain steps that evaluates the same runs nothing, but the order
-    # the reader dragged is still stored: the chain changes and no search runs.
+    # A reorder that evaluates the same runs nothing, but the order the reader
+    # dragged is still stored: the chain changes and no search runs.
     set reorder 0
     if {$start == 0} {
         if {$startArg eq "" && $store &&
             [::searchsets::Stack $setId] ne $newStack &&
-            [::stack::ListEquivalent [::searchsets::Stack $setId] $newStack]} {
+            [::stack::SameResult [::searchsets::Stack $setId] $newStack]} {
             set reorder 1
         } else {
             return 0
