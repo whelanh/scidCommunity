@@ -569,14 +569,22 @@ UI_res_t sc_base_import(scidBaseT* dbase, UI_handle_t ti, int argc,
 /**
  * sc_base_import_nodup() - import games from a PGN file skipping duplicates.
  *
- * A game is considered a duplicate if its normalized White and Black player
- * names, exact Date, Result and exact move sequence all match a game already
- * in the database (or one imported earlier in the same batch). Games that are
- * only present because they are marked for deletion are also matched: the
- * existing game is restored instead of importing another copy. If the same
- * online game (chess.com Link or Lichess Site URL) is already present with a
- * different move list or Result, that game is updated in place instead of
- * adding a second copy.
+ * A game of at least 10 half-moves is considered a duplicate if its canonical
+ * White and Black player names (tolerating comma spacing, initials/abbreviated
+ * first names, Latin diacritics and 4-char surname transliterations), Year and
+ * Month, and move prefix match a game already in the database (or one imported
+ * earlier in the same batch). When one move list is only a prefix of the
+ * other, the round number, the full date or the online Link must also match.
+ * Players named "?" or an unknown year fall back to the short-game rules.
+ * Shorter incoming copies are skipped; if the
+ * incoming game is longer and the existing copy has no user annotations, the
+ * existing game is upgraded in place. Short games (< 10 half-moves) require
+ * exact surname + compatible given name, exact Date, Result and full move list.
+ * Games that are only present because they are marked for deletion are also
+ * matched: the existing game is restored instead of importing another copy. If
+ * the same online game (chess.com Link or Lichess Site URL) is already present
+ * with a different move list or Result, that game is updated in place instead
+ * of adding a second copy.
  *
  * Return:
  *   On success, returns a list of five elements: the number of games

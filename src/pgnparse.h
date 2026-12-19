@@ -46,6 +46,10 @@ class PgnVisitor {
 	bool hasErrors_ = false;
 	size_t linenum_ = 0;
 	int nErrorsAllowed_ = 2;
+	/// Non-zero when the Result header used a non-standard forfeit marker
+	/// ('1' for "+/-", '0' for "-/+", '*' for "0-0" or "-/-"), so a matching
+	/// movetext terminator ends the game instead of being parsed as a move/NAG.
+	char headerForfeitResult_ = 0;
 	/// The moves already reported as full of NAGs. A set, not the last one:
 	/// the parse returns to a main-line move after a variation's `)`, and that
 	/// move must not be reported a second time.
@@ -162,6 +166,37 @@ public:
 		if (nErrorsAllowed_ < 0) // Skip until the end of the game
 			return true;
 
+		const auto len = std::distance(tok.first, tok.second);
+		if (len == 3) {
+			// Accept common typo "O-1" as Black wins termination.
+			if (std::equal(tok.first, tok.first + 3, "O-1")) {
+				visitPGN_ResultFinal('0');
+				return false;
+			}
+			// Accept FIDE/ChessBase forfeit markers ("+/-", "-/+", "-/-") as
+			// game termination when no moves have been played yet or when the
+			// header explicitly carried that forfeit result. In normal games
+			// with moves, "+/-" and "-/+" remain NAG evaluation symbols, and so
+			// do they inside a variation.
+			const bool noMoves = (game.GetNumHalfMoves() == 0);
+			const bool mainLine = (game.GetVarLevel() == 0);
+			if (std::equal(tok.first, tok.first + 3, "+/-") && mainLine &&
+			    (noMoves || headerForfeitResult_ == '1')) {
+				visitPGN_ResultFinal('1');
+				return false;
+			}
+			if (std::equal(tok.first, tok.first + 3, "-/+") && mainLine &&
+			    (noMoves || headerForfeitResult_ == '0')) {
+				visitPGN_ResultFinal('0');
+				return false;
+			}
+			if (std::equal(tok.first, tok.first + 3, "-/-") && mainLine &&
+			    (noMoves || headerForfeitResult_ == '*')) {
+				visitPGN_ResultFinal('*');
+				return false;
+			}
+		}
+
 		simpleMoveT sm;
 		auto err = game.GetCurrentPos()->ParseMove(&sm, tok.first, tok.second);
 		if (err != OK) {
@@ -217,9 +252,23 @@ public:
 		if (nErrorsAllowed_ < 0) // Skip until the end of the game
 			return true;
 
-		// Accept misspelled castling moves
+		// Accept misspelled castling moves, or a double-forfeit "0-0"
+		// terminator when castling is not legal in the position and either
+		// the header declared a double forfeit or no moves have been played.
 		std::string tmp(token.first, token.second);
 		if (tmp == "0-0" || tmp == "00") {
+			if (tmp == "0-0") {
+				simpleMoveT sm;
+				static constexpr char kCastle[] = "O-O";
+				if (game.GetCurrentPos()->ParseMove(&sm, kCastle, kCastle + 3) !=
+				        OK &&
+				    game.GetVarLevel() == 0 &&
+				    (headerForfeitResult_ == '*' ||
+				     game.GetNumHalfMoves() == 0)) {
+					visitPGN_ResultFinal('*');
+					return false;
+				}
+			}
 			tmp = "O-O";
 			return visitPGN_SANMove({tmp.c_str(), tmp.c_str() + 3});
 		}
@@ -275,22 +324,42 @@ private:
 	}
 
 	bool parseTagResult(TView str) {
+		// A repeated Result tag replaces the earlier one, forfeit marker too.
+		headerForfeitResult_ = 0;
 		auto len = std::distance(str.first, str.second);
 		if (len > 0 && *str.first == '*') {
 			game.SetResult(RESULT_None);
 			return true;
 		}
 		if (len >= 3) {
-			if (std::equal(str.first, str.first + 3, "1-0")) {
+			if (std::equal(str.first, str.first + 3, "1-0") ||
+			    std::equal(str.first, str.first + 3, "1-O")) {
 				game.SetResult(RESULT_White);
 				return true;
 			}
-			if (std::equal(str.first, str.first + 3, "0-1")) {
+			if (std::equal(str.first, str.first + 3, "+/-")) {
+				game.SetResult(RESULT_White);
+				headerForfeitResult_ = '1';
+				return true;
+			}
+			if (std::equal(str.first, str.first + 3, "0-1") ||
+			    std::equal(str.first, str.first + 3, "O-1")) {
 				game.SetResult(RESULT_Black);
+				return true;
+			}
+			if (std::equal(str.first, str.first + 3, "-/+")) {
+				game.SetResult(RESULT_Black);
+				headerForfeitResult_ = '0';
 				return true;
 			}
 			if (std::equal(str.first, str.first + 3, "1/2")) {
 				game.SetResult(RESULT_Draw);
+				return true;
+			}
+			if (std::equal(str.first, str.first + 3, "0-0") ||
+			    std::equal(str.first, str.first + 3, "-/-")) {
+				game.SetResult(RESULT_None);
+				headerForfeitResult_ = '*';
 				return true;
 			}
 		}

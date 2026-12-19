@@ -313,6 +313,12 @@ TEST(Test_PgnParser, date_parsePGNTag) {
   test("2023.10.2", "2023.10.02");
   test("2023.3.14", "2023.03.14");
   test("2023.1.2", "2023.01.02");
+
+  // Trailing non-digit noise (e.g. stray backtick or space in TWIC PGNs)
+  test("2021.05.09`", "2021.05.09");
+  test("2016.11.17`", "2016.11.17");
+  test("2021.05.09 ", "2021.05.09");
+  test("2021.05.091", "????.??.??");
 }
 
 TEST(Test_PgnParser, TagPairs) {
@@ -628,4 +634,136 @@ TEST(Test_PgnParser, MalformedAnnotationSymbolSpendsTheErrorBudget) {
             parseLog.log.find("ignored the part after the last error"));
   EXPECT_EQ(std::string::npos,
             parseLog.log.find("Too many annotation symbols"));
+}
+
+TEST(Test_PgnParser, TwicTrailingDateNoiseAndForfeitResults) {
+  const char *pgn =
+      "[Event \"Backtick date\"]\n"
+      "[Date \"2021.05.09`\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"1-0\"]\n\n"
+      "1. e4 e5 1-0\n\n"
+      "[Event \"Double forfeit\"]\n"
+      "[Date \"2020.01.01\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"0-0\"]\n\n"
+      "0-0\n\n"
+      "[Event \"White forfeit win\"]\n"
+      "[Date \"2020.01.02\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"+/-\"]\n\n"
+      "+/-\n\n"
+      "[Event \"Black forfeit win\"]\n"
+      "[Date \"2020.01.03\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"-/+\"]\n\n"
+      "-/+\n\n"
+      "[Event \"Typo result 1-O\"]\n"
+      "[Date \"2020.01.04\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"1-O\"]\n\n"
+      "1. d4 d5 1-O\n\n"
+      "[Event \"Castling 0-0 and NAG +/- preserved\"]\n"
+      "[Date \"2020.01.05\"]\n"
+      "[White \"A\"]\n"
+      "[Black \"B\"]\n"
+      "[Result \"1-0\"]\n\n"
+      "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. 0-0 +/- Be7 -/+ 1-0\n\n";
+
+  const size_t len = std::strlen(pgn);
+  PgnParseLog parseLog;
+  Game game;
+
+  auto next = [&]() {
+    game.Clear();
+    return pgnParseGame(pgn + parseLog.n_bytes, len - parseLog.n_bytes, game,
+                        parseLog);
+  };
+
+  // 1. Backtick date
+  ASSERT_TRUE(next());
+  char dateBuf[16];
+  date_DecodeToString(game.GetDate(), dateBuf);
+  EXPECT_STREQ("2021.05.09", dateBuf);
+  EXPECT_EQ(RESULT_White, game.GetResult());
+
+  // 2. Double forfeit 0-0
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Double forfeit", game.GetEventStr());
+  EXPECT_EQ(RESULT_None, game.GetResult());
+  EXPECT_EQ(0u, game.GetNumHalfMoves());
+
+  // 3. White forfeit win +/-
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("White forfeit win", game.GetEventStr());
+  EXPECT_EQ(RESULT_White, game.GetResult());
+  EXPECT_EQ(0u, game.GetNumHalfMoves());
+
+  // 4. Black forfeit win -/+
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Black forfeit win", game.GetEventStr());
+  EXPECT_EQ(RESULT_Black, game.GetResult());
+  EXPECT_EQ(0u, game.GetNumHalfMoves());
+
+  // 5. Typo result 1-O
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Typo result 1-O", game.GetEventStr());
+  EXPECT_EQ(RESULT_White, game.GetResult());
+  EXPECT_EQ(2u, game.GetNumHalfMoves());
+
+  // 6. Regular game using 0-0 castling and +/-, -/+ as NAGs
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Castling 0-0 and NAG +/- preserved", game.GetEventStr());
+  EXPECT_EQ(RESULT_White, game.GetResult());
+  EXPECT_EQ(10u, game.GetNumHalfMoves());
+
+  EXPECT_FALSE(next());
+  EXPECT_TRUE(parseLog.log.empty()) << parseLog.log;
+
+  // Illegal 0-0 castling after moves in a non-forfeit game still logs an error.
+  const char *badCastle =
+      "[Event \"Illegal 0-0\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. 0-0 1-0\n";
+  PgnParseLog badLog;
+  game.Clear();
+  EXPECT_FALSE(pgnParseGame(badCastle, std::strlen(badCastle), game, badLog));
+  EXPECT_TRUE(badLog.has_errors);
+  EXPECT_NE(std::string::npos, badLog.log.find("Failed to parse the move: O-O"));
+}
+
+TEST(Test_PgnParser, ForfeitMarkerIsAnEvaluationInVariationsAndAfterResultTag) {
+  // A later ordinary Result tag replaces a forfeit one, and a forfeit marker
+  // inside a variation stays an evaluation: neither may end the game early.
+  const char *pgn =
+      "[Event \"Result tag replaced\"]\n"
+      "[Result \"+/-\"]\n"
+      "[Result \"1-0\"]\n\n"
+      "1. e4 e5 2. Nf3 +/- Nc6 1-0\n\n"
+      "[Event \"Variation evaluation\"]\n"
+      "[Result \"+/-\"]\n\n"
+      "1. e4 e5 (1... c5 +/-) 2. Nf3 Nc6 +/-\n\n";
+
+  const size_t len = std::strlen(pgn);
+  PgnParseLog parseLog;
+  Game game;
+  auto next = [&]() {
+    game.Clear();
+    return pgnParseGame(pgn + parseLog.n_bytes, len - parseLog.n_bytes, game,
+                        parseLog);
+  };
+
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Result tag replaced", game.GetEventStr());
+  EXPECT_EQ(4u, game.GetNumHalfMoves());
+
+  ASSERT_TRUE(next());
+  EXPECT_STREQ("Variation evaluation", game.GetEventStr());
+  EXPECT_EQ(4u, game.GetNumHalfMoves());
+  EXPECT_EQ(RESULT_White, game.GetResult());
+
+  EXPECT_FALSE(next());
 }

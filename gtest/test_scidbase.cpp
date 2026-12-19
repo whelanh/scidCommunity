@@ -1031,3 +1031,282 @@ TEST_F(Test_Scidbase, compactPgnHonorsTagOrder) {
 
 	std::filesystem::remove(path);
 }
+
+TEST_F(Test_Scidbase, importGamesNoDup_matchesTwicAndLumbraNameVariants) {
+	const std::string moves =
+	    "1.e4 c5 2.Nc3 Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 Nf6 6.Nge2 d6 7.O-O O-O "
+	    "8.h3 Rb8 9.a4 a6 10.f4 Bd7 1-0\n\n";
+	auto makeGame = [&](const std::string& white, const std::string& black,
+	                    const std::string& date = "2026.12.13") {
+		return "[Event \"Test\"]\n[Site \"Vienna AUT\"]\n[Date \"" + date +
+		       "\"]\n[Round \"7.20\"]\n[White \"" + white +
+		       "\"]\n[Black \"" + black + "\"]\n[Result \"1-0\"]\n\n" + moves;
+	};
+
+	const auto basePath = std::filesystem::temp_directory_path() /
+	                      "scid_import_nodup_lumbra_base.pgn";
+	const auto twicPath = std::filesystem::temp_directory_path() /
+	                      "scid_import_nodup_twic_merge.pgn";
+	{
+		std::ofstream out(basePath);
+		out << makeGame("Neckamm,L", "Brezlan,Noel");
+		out << makeGame("Carlsen, Magnus", "Nepomniachtchi, Ian");
+		out << makeGame("Antipov, Mikhail Al.", "Flores, Diego");
+		out << makeGame("D\xC3\xAD" "az, Carlos", "Lu, Shanglei");
+		out << makeGame("Vachier-Lagrave, Maxime", "Mamedyarov, Shakhriyar");
+		out << makeGame("Polgar,J", "Brezlan,Noel");
+		out << makeGame("Alireza2003", "Player 1");
+	}
+	{
+		std::ofstream out(twicPath);
+		// Exact case from Discussion #724 plus TWIC-style formatting variants:
+		// all 5 should be recognized as duplicates of the existing games.
+		out << makeGame("Neckamm,Leonard", "Brezlan, Noel");
+		out << makeGame("Carlsen,M", "Nepomnyashchy,I");
+		out << makeGame("Antipov,M2", "Flores,Di");
+		out << makeGame("Diaz,Carlos", "Lu Shanglei");
+		out << makeGame("Vachier Lagrave,M", "Mamedjarov,S");
+		// Distinct players MUST NOT collide even with identical moves & date:
+		out << makeGame("Polgar,Z", "Brezlan,Noel");
+		out << makeGame("Alireza2004", "Player 1");
+		out << makeGame("Alireza2003", "Player 2");
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT nImported = 0, nSkipped = 0, nUpdated = 0;
+	std::vector<gamenumT> updatedGames;
+	std::string errorMsg;
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     basePath.string().c_str(), {},
+	                                     errorMsg, nImported, nSkipped,
+	                                     nUpdated, updatedGames));
+	EXPECT_EQ(7u, nImported);
+	EXPECT_EQ(0u, nSkipped);
+	EXPECT_EQ(0u, nUpdated);
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     twicPath.string().c_str(), {},
+	                                     errorMsg, nImported, nSkipped,
+	                                     nUpdated, updatedGames));
+	EXPECT_EQ(3u, nImported); // Polgar,Z; Alireza2004; Player 2
+	EXPECT_EQ(5u, nSkipped);  // All 5 TWIC-formatted duplicates skipped
+	EXPECT_EQ(0u, nUpdated);
+	EXPECT_EQ(10u, dbase.numGames());
+
+	std::filesystem::remove(basePath);
+	std::filesystem::remove(twicPath);
+}
+
+TEST_F(Test_Scidbase, importGamesNoDup_matchesYearMonthPrefixAndUpgradesLonger) {
+	const std::string shortMoves =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	const std::string longMoves =
+	    shortMoves + " 6. Re1 b5 7. Bb3 d6 8. c3 O-O";
+
+	const auto path1 = std::filesystem::temp_directory_path() /
+	                   "scid_import_nodup_prefix_1.pgn";
+	const auto path2 = std::filesystem::temp_directory_path() /
+	                   "scid_import_nodup_prefix_2.pgn";
+	const auto path3 = std::filesystem::temp_directory_path() /
+	                   "scid_import_nodup_prefix_3.pgn";
+	{
+		std::ofstream out(path1);
+		// Unannotated truncated copy (10 plies, unknown day, "*" result).
+		out << "[Event \"Open\"]\n[Site \"Vienna\"]\n[Date \"2026.12.??\"]\n"
+		       "[Round \"1\"]\n[White \"Carlsen, Magnus\"]\n[Black \"Caruana, Fabiano\"]\n"
+		       "[Result \"*\"]\n\n"
+		    << shortMoves << " *\n\n";
+		// Annotated truncated copy: must NOT be overwritten by a longer copy.
+		out << "[Event \"Open\"]\n[Site \"Vienna\"]\n[Date \"2026.12.10\"]\n"
+		       "[Round \"2\"]\n[White \"Anand, Viswanathan\"]\n[Black \"Kramnik, Vladimir\"]\n"
+		       "[Result \"*\"]\n\n"
+		       "1. e4 {keep me} e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 *\n\n";
+	}
+	{
+		std::ofstream out(path2);
+		// Longer TWIC copy on a specific day in the same month with final result:
+		// upgrades game 0 in place.
+		out << "[Event \"Open\"]\n[Site \"Vienna AUT\"]\n[Date \"2026.12.13\"]\n"
+		       "[Round \"1.1\"]\n[White \"Carlsen,M\"]\n[Black \"Caruana,F\"]\n"
+		       "[Result \"1-0\"]\n\n"
+		    << longMoves << " 1-0\n\n";
+		// Longer copy of annotated game 1: must keep annotated copy and skip.
+		out << "[Event \"Open\"]\n[Site \"Vienna AUT\"]\n[Date \"2026.12.11\"]\n"
+		       "[Round \"2.1\"]\n[White \"Anand,V\"]\n[Black \"Kramnik,V\"]\n"
+		       "[Result \"1/2-1/2\"]\n\n"
+		    << longMoves << " 1/2-1/2\n\n";
+		// Different month: distinct game, must be imported.
+		out << "[Event \"Open\"]\n[Site \"Vienna AUT\"]\n[Date \"2026.11.13\"]\n"
+		       "[Round \"1.1\"]\n[White \"Carlsen,M\"]\n[Black \"Caruana,F\"]\n"
+		       "[Result \"1-0\"]\n\n"
+		    << longMoves << " 1-0\n\n";
+	}
+	{
+		std::ofstream out(path3);
+		// Shorter copy arriving later must be skipped (never downgrades).
+		out << "[Event \"Open\"]\n[Site \"Vienna\"]\n[Date \"2026.12.14\"]\n"
+		       "[Round \"1\"]\n[White \"Carlsen, Magnus\"]\n[Black \"Caruana, Fabiano\"]\n"
+		       "[Result \"*\"]\n\n"
+		    << shortMoves << " *\n\n";
+		// Within the same batch: short copy followed by longer copy, then short again.
+		out << "[Event \"Batch\"]\n[Site \"?\"]\n[Date \"2025.05.01\"]\n"
+		       "[Round \"1\"]\n[White \"Nakamura,H\"]\n[Black \"Firouzja,A\"]\n"
+		       "[Result \"*\"]\n\n"
+		    << shortMoves << " *\n\n";
+		out << "[Event \"Batch\"]\n[Site \"?\"]\n[Date \"2025.05.02\"]\n"
+		       "[Round \"1\"]\n[White \"Nakamura, Hikaru\"]\n[Black \"Firouzja, Alireza\"]\n"
+		       "[Result \"1-0\"]\n\n"
+		    << longMoves << " 1-0\n\n";
+		out << "[Event \"Batch\"]\n[Site \"?\"]\n[Date \"2025.05.03\"]\n"
+		       "[Round \"1\"]\n[White \"Nakamura,H\"]\n[Black \"Firouzja,A\"]\n"
+		       "[Result \"*\"]\n\n"
+		    << shortMoves << " *\n\n";
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	const auto import = [&](const std::filesystem::path& p) {
+		gamenumT ni = 0, ns = 0, nu = 0;
+		std::vector<gamenumT> updated;
+		std::string errMsg;
+		EXPECT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     p.string().c_str(), {}, errMsg, ni,
+		                                     ns, nu, updated));
+		return std::make_tuple(ni, ns, nu);
+	};
+
+	auto [ni, ns, nu] = import(path1);
+	EXPECT_EQ(2u, ni);
+	EXPECT_EQ(0u, ns);
+	EXPECT_EQ(0u, nu);
+	ASSERT_EQ(OK, dbase.setFlag(true, 1u << IndexEntry::IDX_FLAG_WHITE_OP, 0));
+
+	std::tie(ni, ns, nu) = import(path2);
+	EXPECT_EQ(1u, ni); // different month imported
+	EXPECT_EQ(1u, ns); // annotated game kept
+	EXPECT_EQ(1u, nu); // game 0 upgraded to 16 half-moves
+	ASSERT_EQ(3u, dbase.numGames());
+	EXPECT_EQ(16u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+	EXPECT_EQ(RESULT_White, dbase.getIndexEntry(0)->GetResult());
+	EXPECT_TRUE(dbase.getIndexEntry(0)->GetFlag(1u << IndexEntry::IDX_FLAG_WHITE_OP));
+	EXPECT_EQ(10u, dbase.getIndexEntry(1)->GetNumHalfMoves());
+
+	std::tie(ni, ns, nu) = import(path3);
+	EXPECT_EQ(1u, ni); // Nakamura vs Firouzja imported once
+	EXPECT_EQ(2u, ns); // Carlsen shorter skipped + Nakamura 3rd shorter skipped
+	EXPECT_EQ(1u, nu); // Nakamura upgraded in-batch to 16 half-moves
+	ASSERT_EQ(4u, dbase.numGames());
+	EXPECT_EQ(16u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+	EXPECT_EQ(16u, dbase.getIndexEntry(3)->GetNumHalfMoves());
+
+	std::filesystem::remove(path1);
+	std::filesystem::remove(path2);
+	std::filesystem::remove(path3);
+}
+
+TEST_F(Test_Scidbase, importGamesNoDup_shortGamesStrictAndOnlineLinksDistinct) {
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_nodup_short_links.pgn";
+	{
+		std::ofstream out(path);
+		// Short (< 10 plies) games on different days or results must NOT collapse.
+		out << "[Event \"Match\"]\n[Date \"2026.05.01\"]\n[White \"Neckamm,L\"]\n"
+		       "[Black \"Brezlan,Noel\"]\n[Result \"1/2-1/2\"]\n\n"
+		       "1. e4 e5 2. Nf3 Nc6 1/2-1/2\n\n";
+		out << "[Event \"Match\"]\n[Date \"2026.05.02\"]\n[White \"Neckamm, Leonard\"]\n"
+		       "[Black \"Brezlan, Noel\"]\n[Result \"1/2-1/2\"]\n\n"
+		       "1. e4 e5 2. Nf3 Nc6 1/2-1/2\n\n";
+		// Exact same date, result & moves with variant name formatting: IS a duplicate.
+		out << "[Event \"Match\"]\n[Date \"2026.05.01\"]\n[White \"Neckamm, Leonard\"]\n"
+		       "[Black \"Brezlan, Noel\"]\n[Result \"1/2-1/2\"]\n\n"
+		       "1. e4 e5 2. Nf3 Nc6 1/2-1/2\n\n";
+		// Two >= 10-ply online games with identical moves/date but DIFFERENT Links:
+		// both must be kept.
+		const std::string tenPlies =
+		    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+		out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+		       "[White \"alice\"]\n[Black \"bob\"]\n[Result \"1/2-1/2\"]\n"
+		       "[Link \"https://www.chess.com/game/live/1001\"]\n\n"
+		    << tenPlies << " 1/2-1/2\n\n";
+		out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+		       "[White \"alice\"]\n[Black \"bob\"]\n[Result \"1/2-1/2\"]\n"
+		       "[Link \"https://www.chess.com/game/live/1002\"]\n\n"
+		    << tenPlies << " 1/2-1/2\n\n";
+		// Online game (>= 10 plies) whose Result finishes on the same move count:
+		// must update in place rather than be skipped.
+		out << "[Event \"Daily\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.05\"]\n"
+		       "[White \"alice\"]\n[Black \"bob\"]\n[Result \"*\"]\n"
+		       "[Link \"https://www.chess.com/game/daily/2001\"]\n\n"
+		    << tenPlies << " *\n\n";
+		out << "[Event \"Daily\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.05\"]\n"
+		       "[White \"alice\"]\n[Black \"bob\"]\n[Result \"1-0\"]\n"
+		       "[Link \"https://www.chess.com/game/daily/2001\"]\n\n"
+		    << tenPlies << " 1-0\n\n";
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT ni = 0, ns = 0, nu = 0;
+	std::vector<gamenumT> updated;
+	std::string errMsg;
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     path.string().c_str(), {}, errMsg, ni,
+	                                     ns, nu, updated));
+	EXPECT_EQ(5u, ni); // 2 short games + 2 distinct live Links + 1 daily game
+	EXPECT_EQ(1u, ns); // 3rd short game skipped
+	EXPECT_EQ(1u, nu); // daily game Result "*" -> "1-0" updated in place
+	ASSERT_EQ(5u, dbase.numGames());
+	EXPECT_EQ(RESULT_White, dbase.getIndexEntry(4)->GetResult());
+
+	std::filesystem::remove(path);
+}
+
+TEST_F(Test_Scidbase, importGamesNoDup_foldsLatinExtendedAAndNumberedPlayers) {
+	const auto path = std::filesystem::temp_directory_path() /
+	                  "scid_import_nodup_fold_numbers.pgn";
+	const std::string tenPlies =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	auto import = [&](const std::string& pgn, gamenumT& ni, gamenumT& ns) {
+		{
+			std::ofstream out(path);
+			out << pgn;
+		}
+		scidBaseT dbase;
+		ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+		gamenumT nu = 0;
+		std::vector<gamenumT> updated;
+		std::string errMsg;
+		ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     path.string().c_str(), {}, errMsg,
+		                                     ni, ns, nu, updated));
+		EXPECT_EQ(0u, nu);
+	};
+
+	// Lowercase z with caron (U+017E) must fold like z, and lowercase l with
+	// stroke (U+0142) like L with stroke (U+0141).
+	gamenumT ni = 0, ns = 0;
+	import("[Event \"Open\"]\n[Date \"2026.05.01\"]\n[Round \"1\"]\n"
+	       "[White \"Ko\xC5\xBEul, Zdenko\"]\n"
+	       "[Black \"\xC5\x81" "awniczak, Pawel\"]\n[Result \"1-0\"]\n\n" +
+	           tenPlies + " 1-0\n\n"
+	           "[Event \"Open\"]\n[Date \"2026.05.01\"]\n[Round \"1.4\"]\n"
+	           "[White \"Kozul,Z\"]\n[Black \"\xC5\x82" "awniczak,P\"]\n"
+	           "[Result \"1-0\"]\n\n" +
+	           tenPlies + " 1-0\n\n",
+	       ni, ns);
+	EXPECT_EQ(1u, ni);
+	EXPECT_EQ(1u, ns);
+
+	// "Player 1" and "Player 10" are different players.
+	import("[Event \"Forfeits\"]\n[Date \"2026.05.02\"]\n[White \"Player 1\"]\n"
+	       "[Black \"Smith, John\"]\n[Result \"0-1\"]\n\n0-1\n\n"
+	       "[Event \"Forfeits\"]\n[Date \"2026.05.02\"]\n[White \"Player 10\"]\n"
+	       "[Black \"Smith, John\"]\n[Result \"0-1\"]\n\n0-1\n\n",
+	       ni, ns);
+	EXPECT_EQ(2u, ni);
+	EXPECT_EQ(0u, ns);
+
+	std::filesystem::remove(path);
+}

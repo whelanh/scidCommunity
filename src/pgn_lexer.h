@@ -127,7 +127,8 @@ inline bool is_PGNwhitespace(unsigned char ch) {
 template <typename TView> char is_PGNtermination(TView tok) {
 	auto n_chars = std::distance(tok.first, tok.second);
 	if (n_chars == 3) {
-		if (std::equal(tok.first, tok.first + 3, "1-0"))
+		if (std::equal(tok.first, tok.first + 3, "1-0") ||
+		    std::equal(tok.first, tok.first + 3, "1-O"))
 			return '1';
 		if (std::equal(tok.first, tok.first + 3, "0-1"))
 			return '0';

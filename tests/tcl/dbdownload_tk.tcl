@@ -328,6 +328,34 @@ if {$sh ne ""} {
     set ::twicTestMissingIssues {}
 }
 
+# appendPgnNoBom_ strips a leading UTF-8 BOM from each concatenated issue PGN.
+set bom1 [file join $work "issue1.pgn"]
+set bom2 [file join $work "issue2.pgn"]
+set bomEmpty [file join $work "empty_bom.pgn"]
+set mergedOut [file join $work "merged_bom.pgn"]
+foreach {p content} [list \
+    $bom1 "\xEF\xBB\xBF\[Event \"First\"\]\n\n1. e4 e5 1-0\n" \
+    $bom2 "\xEF\xBB\xBF\[Event \"Second\"\]\n\n1. d4 d5 0-1\n" \
+    $bomEmpty "\xEF\xBB\xBF"] {
+    set fh [open $p wb]
+    puts -nonewline $fh $content
+    close $fh
+}
+set outfd [open $mergedOut wb]
+set totalBytes 0
+incr totalBytes [::dbdownload::appendPgnNoBom_ $bom1 $outfd 0]
+incr totalBytes [::dbdownload::appendPgnNoBom_ $bomEmpty $outfd [expr {$totalBytes > 0}]]
+incr totalBytes [::dbdownload::appendPgnNoBom_ $bom2 $outfd [expr {$totalBytes > 0}]]
+close $outfd
+set fh [open $mergedOut rb]
+set mergedRaw [read $fh]
+close $fh
+checkEq "appendPgnNoBom_ strips UTF-8 BOM from every concatenated file" \
+    [string first "\xEF\xBB\xBF" $mergedRaw] -1
+check "appendPgnNoBom_ keeps both games separated cleanly" \
+    [expr {[string first {[Event "First"]} $mergedRaw] == 0 && \
+           [string first "\n\n\[Event \"Second\"\]" $mergedRaw] > 0}]
+
 rename ::dbdownload::chooseTarget ""
 rename ::dbdownload::chooseTarget_orig ::dbdownload::chooseTarget
 rename ::dbdownload::downloadTwicZip_ ""

@@ -166,6 +166,15 @@ date_EncodeFromString (const char * str)
 inline dateT date_parsePGNTag(const char* str, size_t len) {
 	auto is_digit = [](auto v) { return v >= 0 && v <= 9; };
 
+	// Strip trailing non-digit, non-'?' noise (e.g. stray backtick or space
+	// such as TWIC's `Date "2021.05.09`"`), so a valid date is not discarded.
+	while (len > 0) {
+		const unsigned char ch = static_cast<unsigned char>(str[len - 1]);
+		if ((ch >= '0' && ch <= '9') || ch == '?')
+			break;
+		--len;
+	}
+
 	if (len < 1 || len > 10)
 		return {};
 

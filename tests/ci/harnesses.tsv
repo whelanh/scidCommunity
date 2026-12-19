@@ -127,6 +127,7 @@ startup-smoke	smoke	tests/startup_smoke.sh	Start with a clean profile	STARTUP_SM
 startup-smoke	app	tests/tcl/game_info_comment.tcl	Game Info comment markup		
 startup-smoke	app	tests/tcl/name_editor_wildcard.tcl	Name Editor wildcards		
 startup-smoke	app	tests/tcl/import_nodup_link.tcl	Import updates an online game by Link		
+startup-smoke	app	tests/tcl/import_nodup_loose.tcl	Import matches TWIC copies of a game		
 startup-smoke	app	tests/tcl/pgn_column_export.tcl	Column PGN export conforms to the export format		
 startup-smoke	app	tests/tcl/cb2_import.tcl	Import ChessBase databases		
 startup-smoke	app	tests/tcl/cb2_export.tcl	Export to a ChessBase database		
