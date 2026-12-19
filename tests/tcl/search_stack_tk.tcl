@@ -27,6 +27,12 @@ proc check {label cond {detail ""}} {
 proc checkEq {label got want} {
     check $label [expr {$got eq $want}] "got '$got' want '$want'"
 }
+# busyWait ms: burns wall time without entering the event loop, so a timer set
+# just before is due when the loop is entered next.
+proc busyWait {ms} {
+    set until [expr {[clock milliseconds] + $ms}]
+    while {[clock milliseconds] < $until} {}
+}
 
 # --------------------------------------------------------------- environment --
 set root [file normalize [file join [file dirname [info script]] .. ..]]
@@ -222,11 +228,11 @@ check "the bracket is gone" [expr {[string first "(" $flat] < 0}] 1
 check "the flat chain is back" [expr {[llength [$tree children {}]] == 6}] 1
 checkEq "the expression is the one it started with" $flat $before
 
-puts "\n== the head shows the AND it is joined with, and ¬ follows the row =="
-# The head is joined with the set's content by AND: the cell says so and turns
-# nothing over, because there is nothing to choose while the step is first.
-checkEq "the first row shows the AND the head is joined with" \
-    [$tree item [lindex [$tree children {}] 0] -text] "AND"
+puts "\n== the head's implicit AND is not drawn, and ¬ follows the row =="
+# The head is joined with the set's content by the implicit AND, which the row
+# does not show: a reader who has not set an operator on the head sees none.
+checkEq "the first row shows no operator for the implicit AND" \
+    [$tree item [lindex [$tree children {}] 0] -text] ""
 set rows [$tree children {}]
 $tree selection set [lindex $rows 0]
 update
@@ -594,8 +600,8 @@ update
 set rows [$tree children {}]
 set ops {}
 foreach item $rows { lappend ops [$tree item $item -text] }
-checkEq "the reset step is first, and the head shows the AND it is joined with" \
-    [lindex $ops 0] "AND"
+checkEq "the reset step is first, and the head shows no operator" \
+    [lindex $ops 0] ""
 check "and no row says RESET" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
 $tree selection set [lindex $rows 0]
@@ -604,8 +610,8 @@ $d.foot.down invoke
 update
 set ops {}
 foreach item [$tree children {}] { lappend ops [$tree item $item -text] }
-checkEq "after moving it down, the new first row shows the head's AND too" \
-    [lindex $ops 0] "AND"
+checkEq "after moving it down, the new first row shows no operator either" \
+    [lindex $ops 0] ""
 checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
 check "no row says RESET anywhere" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
@@ -707,35 +713,48 @@ puts "\n== a bracket's join is drawn once, before the bracket =="
 if {![winfo exists $d]} { set d [::stackedit::Open .w]; update }
 set tree $d.chain.tree
 set ::stackedit::stack_($d) [list [::stack::Group [list \
-    [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
-    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]
+    [::stack::Step or [list or {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]]]
 ::stackedit::Draw $d
 update
 set rows [$tree children {}]
 set groupRow [lindex $rows 0]
-checkEq "the group row carries the group's join" [$tree item $groupRow -text] "AND"
+checkEq "the group row carries the group's join" [$tree item $groupRow -text] "OR"
 set kids [$tree children $groupRow]
 checkEq "the group's first member draws no operator" [$tree item [lindex $kids 0] -text] ""
-checkEq "the next member still shows its own operator" [$tree item [lindex $kids 1] -text] "OR"
+checkEq "the next member still shows its own operator" [$tree item [lindex $kids 1] -text] "AND"
 checkEq "and the group's join is still its first member's in the chain" \
-    [::stack::JoinOp [::stack::Get $::stackedit::stack_($d) {0}]] "and"
-# The chain's own head keeps its operator at top level.
+    [::stack::JoinOp [::stack::Get $::stackedit::stack_($d) {0}]] "or"
+# A bracket that starts the chain joined with AND is the implicit join, shown
+# no more than a head step's own AND is.
+set ::stackedit::stack_($d) [list [::stack::Group [list \
+    [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]]]
+::stackedit::Draw $d
+update
+set groupRow [lindex [$tree children {}] 0]
+checkEq "a bracket at the head joined with AND shows no operator" \
+    [$tree item $groupRow -text] ""
+# The chain's own head keeps an operator the reader set that is not the
+# implicit AND: OR there means OR with the whole set.
 set ::stackedit::stack_($d) [list \
     [::stack::Step or [list or {moves {e4 e5} wb 0} {} 0 0]] \
     [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]
 ::stackedit::Draw $d
 update
 set rows [$tree children {}]
-checkEq "the chain's own head still shows its operator" \
+checkEq "the chain's own head still shows an operator it was given" \
     [$tree item [lindex $rows 0] -text] "OR"
 # A bracket that starts another bracket repeats neither join.
-set ::stackedit::stack_($d) [list [::stack::Group [list \
+set ::stackedit::stack_($d) [list \
+    [::stack::Step "" [list "" {moves {d4} wb 0} {} 0 0]] \
     [::stack::Group [list \
-        [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
-        [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]]]
+        [::stack::Group [list \
+            [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+            [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]]]
 ::stackedit::Draw $d
 update
-set outerRow [lindex [$tree children {}] 0]
+set outerRow [lindex [$tree children {}] 1]
 set innerRow [lindex [$tree children $outerRow] 0]
 checkEq "the outer bracket shows its join" [$tree item $outerRow -text] "AND"
 checkEq "and the bracket starting inside it shows none" \
@@ -972,6 +991,76 @@ event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
 update
 checkEq "and the release after leaving flips nothing" \
     [leafOps $::stackedit::stack_($d)] $opsBefore
+
+puts "\n== the dialog opens without draining a pending idle chain =="
+# The app keeps rescheduling idle work (game list rows, merged sync). Opening
+# the dialog ran update idletasks, which ran the whole backlog before a widget
+# was built: the click waited for every chunk. Each chunk here burns 10 ms and
+# re-arms itself the way the app's idle chains do.
+if {[winfo exists $d]} { destroy $d }
+set ::idleChunksLeft 0
+proc idleChunk {} {
+    if {$::idleChunksLeft <= 0} { return }
+    incr ::idleChunksLeft -1
+    set until [expr {[clock milliseconds] + 10}]
+    while {[clock milliseconds] < $until} {}
+    if {$::idleChunksLeft > 0} { after idle idleChunk }
+    set ::idleChainDone [expr {$::idleChunksLeft <= 0}]
+    return
+}
+set fastChain [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $fastChain
+set ::idleChunksLeft 25
+set ::idleChainDone 0
+after idle idleChunk
+set openStart [clock milliseconds]
+set d [::stackedit::Open .w]
+set openMs [expr {[clock milliseconds] - $openStart}]
+check "opening the dialog does not drain the idle queue" \
+    [expr {$openMs < 50}] "took ${openMs} ms"
+check "and the pending chain was not touched" \
+    [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
+check "and the dialog is built" [winfo exists .mergedStack] 1
+# The rows are drawn on a timer, ahead of the pending idle work. Tk drains a
+# rescheduling idle chain in one pass once it starts, so the test records how
+# many chunks were left when Draw ran rather than waiting on another timer.
+set ::drawChunks -1
+rename ::stackedit::Draw ::stackedit::Draw_real
+proc ::stackedit::Draw {d} {
+    set ::drawChunks $::idleChunksLeft
+    ::stackedit::Draw_real $d
+    return
+}
+set ::countChunks -1
+rename ::stackedit::CountNext ::stackedit::CountNext_real
+proc ::stackedit::CountNext {args} {
+    if {$::countChunks < 0} { set ::countChunks $::idleChunksLeft }
+    return [::stackedit::CountNext_real {*}$args]
+}
+busyWait 5
+vwait ::drawChunks
+check "the rows are drawn while the idle chain is still pending" \
+    [expr {$::drawChunks > 0}] "chunks left at Draw: $::drawChunks"
+set rowCount [llength [$d.chain.tree children {}]]
+checkEq "and it is the whole chain" $rowCount [::stack::Count $fastChain]
+# The first count is read on its own timer, still ahead of the idle chain.
+busyWait 5
+vwait ::countChunks
+check "the counts start arriving before the chain finishes" \
+    [expr {[llength $::stackedit::counts_($d)] > 0 && $::countChunks > 0}] \
+    "counts [llength $::stackedit::counts_($d)] chunks $::countChunks"
+# Let the chain finish before moving on.
+while {!$::idleChainDone} { update }
+checkEq "the chain finished without disturbing the dialog" \
+    [llength [$d.chain.tree children {}]] $rowCount
+checkEq "and the dialog took its grab once mapped" [grab current $d] $d
+rename ::stackedit::Draw {}
+rename ::stackedit::Draw_real ::stackedit::Draw
+rename ::stackedit::CountNext {}
+rename ::stackedit::CountNext_real ::stackedit::CountNext
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

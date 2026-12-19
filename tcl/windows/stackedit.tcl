@@ -36,12 +36,13 @@ proc ::stackedit::Open {win} {
     if {[winfo exists $d]} { destroy $d }
     ::win::createDialog $d
     wm title $d "scidCommunity: [::tr StackTitle]"
-    # The window is asked for its size and mapped before anything is put in it:
-    # building forty widgets first leaves the reader looking at nothing while
-    # the click is processed, and on a slow widget set that is the whole wait.
+    # The window is asked for its size before anything is put in it, so the
+    # frame is the right size as it maps. The map is left to Tk's own idle pass:
+    # an `update idletasks` here drains every pending idle handler, including the
+    # app's rescheduling ones, and the click waited for the whole backlog before
+    # a widget was built.
     wm geometry $d 860x560
     wm minsize $d 640 380
-    update idletasks
     set ::stackedit::set_($d) $id
     set ::stackedit::stack_($d) [::searchsets::Stack $id]
     set ::stackedit::next_($d) 0
@@ -165,12 +166,36 @@ proc ::stackedit::Open {win} {
     $d.chain.tree tag configure drag -background $saccent -foreground $sfg
     set ::stackedit::accent_($d) $saccent
 
-    # The window appears with its frame, and its contents are drawn as soon as
-    # the event loop is idle: filling it first makes a large view's dialog
-    # arrive late for no reason the reader can see.
-    grab $d
-    after idle [list ::stackedit::Draw $d]
+    # The window appears with its frame, and its contents are drawn on a timer:
+    # a timer runs ahead of pending idle work, where an idle callback would wait
+    # behind the app's idle backlog. The grab is taken when the window maps, not
+    # before it is viewable.
+    bind $d <Map> [list ::stackedit::Mapped $d %W]
+    ::stackedit::TakeGrab $d
+    after 1 [list ::stackedit::Draw $d]
     return $d
+}
+
+# ::stackedit::Mapped d w
+#   A `<Map>` binding on the dialog: only the dialog itself mapping counts, not
+#   a child widget, and the grab is taken once it is on screen.
+proc ::stackedit::Mapped {d w} {
+    if {$w ne $d} { return }
+    ::stackedit::TakeGrab $d
+    return
+}
+
+# ::stackedit::TakeGrab d
+#   Gives the dialog the modal grab once it is viewable, unless it already holds
+#   it. A window that is not viewable yet is left for its Map event; one that is
+#   already viewable when the dialog is built takes the grab at once.
+proc ::stackedit::TakeGrab {d} {
+    if {![winfo exists $d] || ![winfo viewable $d]} { return }
+    set cur ""
+    catch { set cur [grab current $d] }
+    if {$cur eq $d} { return }
+    catch { grab $d }
+    return
 }
 
 # ::stackedit::Style
@@ -220,7 +245,7 @@ proc ::stackedit::Draw {d} {
     ::stackedit::DrawPreview $d
     ::stackedit::DrawFoot $d
     set gen $::stackedit::gen_($d)
-    after idle [list ::stackedit::CountNext $d 1 $gen]
+    after 1 [list ::stackedit::CountNext $d 1 $gen]
     return
 }
 
@@ -297,7 +322,7 @@ proc ::stackedit::CountNext {d leaf gen} {
     } else {
         lappend ::stackedit::counts_($d) ""
     }
-    after idle [list ::stackedit::CountNext $d [expr {$leaf + 1}] $gen]
+    after 1 [list ::stackedit::CountNext $d [expr {$leaf + 1}] $gen]
     return
 }
 
@@ -308,13 +333,16 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
         set path [concat $pathPrefix [list $i]]
         set item "n[incr ::stackedit::next_($d)]"
         set op [string toupper [::stack::JoinOp $node]]
+        # The operator column is empty where the operator is not the reader's
+        # to see on this row: a group's first member repeats the bracket's join
+        # drawn above it, and the chain's head is joined with the set by the
+        # implicit AND, which is not shown. A head joined with OR is shown: that
+        # operator is the reader's own and means OR with the whole set.
+        set opText $op
+        if {$i == 0 && ([llength $pathPrefix] || [::stack::JoinOp $node] eq "and")} {
+            set opText ""
+        }
         if {[::stack::IsGroup $node]} {
-            # A bracket shows its join wherever it sits, the head included: the
-            # join is its first member's operator, and the chain applies it.
-            # Inside another bracket its first-member position is the enclosing
-            # bracket's join already, so that row leaves the column empty.
-            set opText $op
-            if {[llength $pathPrefix] && $i == 0} { set opText "" }
             $tree insert $parent end -id $item -open 1 -tags group \
                 -text $opText -values [list [::tr StackGroup] ""]
             ::stackedit::DrawNodes $d $tree $item [::stack::Members $node] $path
@@ -338,12 +366,6 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
             set count [lindex $::stackedit::counts_($d) \
                 [expr {$::stackedit::leaves_($d) - 1}]]
             if {$count ne ""} { append label "  ($count)" }
-            # Every row shows the operator it is joined with, the first included:
-            # that is the operator the chain applies there. Inside a group the
-            # first member's operator is the group's join, drawn on the group
-            # row above, so that member leaves the column empty.
-            set opText $op
-            if {[llength $pathPrefix] && $i == 0} { set opText "" }
             $tree insert $parent end -id $item -text $opText \
                 -values [list $label $mark]
         }
