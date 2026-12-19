@@ -496,7 +496,21 @@ uint32_t decodeUtf8(const unsigned char*& s, const unsigned char* e) {
 }
 
 bool isNameLetter(uint32_t cp) {
-	return (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || cp >= 0x80;
+	if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z'))
+		return true;
+	// Exclude ASCII non-letters, C1 controls, NBSP, Latin-1 punctuation/symbols,
+	// math symbols (× ÷), General Punctuation (curly quotes, en/em dashes,
+	// Unicode spaces), CJK punctuation, and BOM so they act as separators like
+	// ASCII punctuation rather than letters (e.g. "O’Neill" == "O'Neill").
+	if (cp < 0xC0 || cp == 0x00D7 || cp == 0x00F7)
+		return false;
+	if (cp >= 0x2000 && cp <= 0x206F)
+		return false;
+	if (cp >= 0x3000 && cp <= 0x303F)
+		return false;
+	if (cp == 0xFEFF)
+		return false;
+	return true;
 }
 
 bool isNameDigit(uint32_t cp) { return cp >= '0' && cp <= '9'; }
@@ -762,6 +776,23 @@ bool gameHasUserAnnotations(Game& game, const IndexEntry& ie) {
 	return false;
 }
 
+// True if a Site tag carries a unique Lichess game URL (eight alphanumeric
+// characters), as opposed to a study/tournament URL shared by many games.
+bool isLichessGameUrl(const char* site) {
+	if (!site)
+		return false;
+	const char* lichess = nullptr;
+	if (std::strncmp(site, "https://lichess.org/", 20) == 0)
+		lichess = site + 20;
+	else if (std::strncmp(site, "http://lichess.org/", 19) == 0)
+		lichess = site + 19;
+	return lichess && std::strlen(lichess) == 8 &&
+	       std::strspn(
+	           lichess,
+	           "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") ==
+	           8;
+}
+
 // Return the stable identity of an online game: the chess.com Link tag, or
 // the Lichess game URL stored in the Site tag. Empty for local PGNs.
 std::string gameLink(const Game& game) {
@@ -774,20 +805,9 @@ std::string gameLink(const Game& game) {
 		}
 	}
 
-	// Only a Lichess game URL, not a study/tournament URL shared by many
-	// games. Lichess game ids are eight alphanumeric characters.
 	const char* site = game.GetSiteStr();
-	const char* lichess = nullptr;
-	if (site && std::strncmp(site, "https://lichess.org/", 20) == 0)
-		lichess = site + 20;
-	else if (site && std::strncmp(site, "http://lichess.org/", 19) == 0)
-		lichess = site + 19;
-	if (lichess && std::strlen(lichess) == 8 &&
-	    std::strspn(lichess,
-	                "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") ==
-	        8) {
+	if (isLichessGameUrl(site))
 		return site;
-	}
 	return {};
 }
 
@@ -1013,15 +1033,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 
 			if (!link.empty()) {
 				const std::string exLink = gameLink(existing);
-				if (!exLink.empty()) {
-					if (exLink != link)
-						return false;
-					// Same online Link with a changed Result (e.g. "*" ->
-					// "1-0") on the same move count: let the Link updater
-					// refresh it in place instead of skipping it.
-					if (ie->GetResult() != inResult && inPlies == exPlies)
-						return false;
-				}
+				if (!exLink.empty() && exLink != link)
+					return false;
 			}
 
 			// When one game is only a prefix of the other, a loose match is
@@ -1158,6 +1171,14 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				if (game.FindExtraTag(tag.first.c_str()) == nullptr)
 					game.addTag(tag.first, tag.second);
 			}
+			// Preserve an existing Lichess game URL in Site when an incoming
+			// linkless copy upgrades it (chess.com Links are preserved above as
+			// extra tags, but Lichess stores its game URL in the standard Site
+			// header).
+			if (!isLichessGameUrl(game.GetSiteStr()) &&
+			    isLichessGameUrl(oldGame.GetSiteStr())) {
+				game.SetSiteStr(oldGame.GetSiteStr());
+			}
 		}
 
 		std::vector<byte> updateBuf;
@@ -1251,6 +1272,60 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			auto moves = game.mainLineUCI();
 			const uint64_t digest = movesDigest(moves);
 
+			// Check exact online identity (chess.com Link or Lichess Site URL)
+			// before fuzzy duplicate matching so an existing linked record is
+			// always matched and updated rather than shadowed by a linkless
+			// copy of the same game.
+			if (!link.empty()) {
+				gamenumT linked = INVALID_GAMEID;
+				auto batchLink = batchLinks.find(link);
+				if (batchLink != batchLinks.end())
+					linked = batchLink->second;
+				else
+					linked = findLinked(link, playersKey);
+
+				if (linked != INVALID_GAMEID) {
+					const IndexEntry oldIE = *getIndexEntry(linked);
+					const uint16_t exPlies = oldIE.GetNumHalfMoves();
+					const uint16_t inPlies = ie.GetNumHalfMoves();
+					Game existing;
+					const bool unchangedOrShorter =
+					    exPlies > inPlies ||
+					    (exPlies == inPlies &&
+					     oldIE.GetStartFlag() == ie.GetStartFlag() &&
+					     oldIE.GetResult() == ie.GetResult() &&
+					     readGame(linked, existing) == OK &&
+					     existing.mainLineUCI() == moves);
+					if (unchangedOrShorter) {
+						if (oldIE.GetDeleteFlag()) {
+							IndexEntry restored = oldIE;
+							restored.SetDeleteFlag(false);
+							if (auto err =
+							        codec_->saveIndexEntry(restored, linked))
+								return err;
+							idx->replaceEntry(restored, linked);
+							++nRestored;
+						}
+						++nSkipped;
+						batchLinks[link] = linked;
+						return OK;
+					}
+					const uint64_t oldKey = combineLooseKey(
+					    getPlayerPrefix4(oldIE.GetWhite()),
+					    getPlayerPrefix4(oldIE.GetBlack()),
+					    date_GetYear(oldIE.GetDate()));
+					uint64_t updatedKey = 0;
+					auto err = updateExisting(linked, game, inWhite.prefix4Hash,
+					                          inBlack.prefix4Hash, updatedKey);
+					if (err != OK)
+						return err;
+					refreshIndicesAfterUpdate(linked, oldKey, updatedKey,
+					                          digest);
+					batchLinks[link] = linked;
+					return OK;
+				}
+			}
+
 			// Check for duplicates against earlier games in this batch and
 			// games already in the database.
 			auto match =
@@ -1309,34 +1384,6 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 				if (!link.empty() && updatedKey != 0)
 					batchLinks[link] = match.gnum;
 				return OK;
-			}
-
-			// The online game may already exist with different moves/result
-			// (e.g. a daily game imported while it was still in progress).
-			// Update that copy instead of adding another one.
-			if (!link.empty()) {
-				gamenumT linked = INVALID_GAMEID;
-				auto batchLink = batchLinks.find(link);
-				if (batchLink != batchLinks.end())
-					linked = batchLink->second;
-				else
-					linked = findLinked(link, playersKey);
-
-				if (linked != INVALID_GAMEID) {
-					const IndexEntry oldIE = *getIndexEntry(linked);
-					const uint64_t oldKey = combineLooseKey(
-					    getPlayerPrefix4(oldIE.GetWhite()),
-					    getPlayerPrefix4(oldIE.GetBlack()),
-					    date_GetYear(oldIE.GetDate()));
-					uint64_t updatedKey = 0;
-					auto err = updateExisting(linked, game, inWhite.prefix4Hash,
-					                          inBlack.prefix4Hash, updatedKey);
-					if (err != OK)
-						return err;
-					refreshIndicesAfterUpdate(linked, oldKey, updatedKey,
-					                          digest);
-					return OK;
-				}
 			}
 
 			unflushed = true;
