@@ -34,6 +34,19 @@ proc busyWait {ms} {
     while {[clock milliseconds] < $until} {}
 }
 
+# waitCounts d want
+#   Waits until the dialog has read `want` counts. The counts come one row to a
+#   timer, so the number of `update` passes it takes is the machine's speed, not
+#   the dialog's doing: wait on the counts themselves.
+proc waitCounts {d want} {
+    set until [expr {[clock milliseconds] + 5000}]
+    while {[llength $::stackedit::counts_($d)] < $want && [clock milliseconds] < $until} {
+        unset -nocomplain ::countTick
+        after 5 { set ::countTick 1 }
+        vwait ::countTick
+    }
+}
+
 # --------------------------------------------------------------- environment --
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 proc tr {tag args} {
@@ -786,7 +799,7 @@ checkEq "and only the leading row the swap left in place stays settled" \
 # the middle says nothing (its prefix is not the chain the set ran), and the
 # last row carries the chain's result, which the swap does not change.
 ::stackedit::Draw $d
-for {set i 0} {$i < 4} {incr i} { update }
+waitCounts $d 3
 set labels {}
 foreach row [$tree children {}] {
     lappend labels [lindex [$tree item $row -values] 0]
@@ -1134,10 +1147,9 @@ rename ::merged::StripColors_real ::merged::StripColors
 ::stackedit::Style
 
 puts "\n== the dialog opens without draining a pending idle chain =="
-# The app keeps rescheduling idle work (game list rows, merged sync). Opening
-# the dialog ran update idletasks, which ran the whole backlog before a widget
-# was built: the click waited for every chunk. Each chunk here burns 10 ms and
-# re-arms itself the way the app's idle chains do.
+# Opening the dialog used to run update idletasks, which ran the whole idle
+# backlog before a widget was built: the click waited for every chunk. Each
+# chunk here burns 10 ms and re-arms itself the way the app's idle chains do.
 if {[winfo exists $d]} { destroy $d }
 set ::idleChunksLeft 0
 proc idleChunk {} {
@@ -1166,63 +1178,22 @@ check "and the pending chain was not touched" \
     [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
 check "and the dialog is built" [winfo exists .mergedStack] 1
 checkEq "and the dialog holds its grab as soon as it opens" [grab current $d] $d
-# The rows are drawn on a timer, ahead of the pending idle work. Tk drains a
-# rescheduling idle chain in one pass once it starts, so the test records how
-# many chunks were left when Draw ran rather than waiting on another timer.
-set ::drawChunks -1
-set ::drawGen -1
-rename ::stackedit::Draw ::stackedit::Draw_real
-proc ::stackedit::Draw {d} {
-    set ::drawChunks $::idleChunksLeft
-    ::stackedit::Draw_real $d
-    # The new draw starts its own count queue: the previous dialog's timers
-    # still run and must not be taken for a count arriving on this draw.
-    set ::drawGen $::stackedit::gen_($d)
-    set ::countChunks -1
-    return
-}
-set ::countChunks -1
-rename ::stackedit::CountNext ::stackedit::CountNext_real
-proc ::stackedit::CountNext {args} {
-    lassign $args d leaf gen
-    if {$::countChunks < 0 && $gen == $::drawGen &&
-        [info exists ::stackedit::gen_($d)] && $::stackedit::gen_($d) == $gen} {
-        set ::countChunks $::idleChunksLeft
-    }
-    return [::stackedit::CountNext_real {*}$args]
-}
-set ::mappedDone 0
-after 1 [list set ::mappedDone 1]
-vwait ::mappedDone
-checkEq "the dialog is mapped while the idle chain is still pending" \
-    [winfo viewable $d] 1
-check "and the map did not drain the pending chain" \
-    [expr {$::idleChunksLeft > 0}] "left $::idleChunksLeft"
-if {$::drawChunks < 0} {
-    busyWait 5
-    vwait ::drawChunks
-}
-check "the rows are drawn while the idle chain is still pending" \
-    [expr {$::drawChunks > 0}] "chunks left at Draw: $::drawChunks"
-set rowCount [llength [$d.chain.tree children {}]]
-checkEq "and it is the whole chain" $rowCount [::stack::Count $fastChain]
-# The first count is read on its own timer, still ahead of the idle chain.
-if {$::countChunks < 0} {
-    busyWait 5
-    vwait ::countChunks
-}
-check "the counts start arriving before the chain finishes" \
-    [expr {[llength $::stackedit::counts_($d)] > 0 && $::countChunks > 0}] \
-    "counts [llength $::stackedit::counts_($d)] chunks $::countChunks"
-# Let the chain finish before moving on.
+set tree $d.chain.tree
+# The rows are built before Open returns, so no timer has to beat the pending
+# idle chain for the dialog to show its contents.
+checkEq "and the dialog opens with its rows already built" \
+    [llength [$tree children {}]] [::stack::Count $fastChain]
+check "while the idle chain is still pending" \
+    [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
+# The counts are asked for one row at a time on a timer, after the rows are up.
+waitCounts $d [::stack::Count $fastChain]
+checkEq "and every row's count arrives" \
+    [llength $::stackedit::counts_($d)] [::stack::Count $fastChain]
+# Let the chain finish; the dialog keeps its rows and its grab.
 while {!$::idleChainDone} { update }
 checkEq "the chain finished without disturbing the dialog" \
-    [llength [$d.chain.tree children {}]] $rowCount
-checkEq "and the dialog took its grab once mapped" [grab current $d] $d
-rename ::stackedit::Draw {}
-rename ::stackedit::Draw_real ::stackedit::Draw
-rename ::stackedit::CountNext {}
-rename ::stackedit::CountNext_real ::stackedit::CountNext
+    [llength [$tree children {}]] [::stack::Count $fastChain]
+checkEq "and the dialog kept its grab" [grab current $d] $d
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

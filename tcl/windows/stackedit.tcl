@@ -154,17 +154,18 @@ proc ::stackedit::Open {win} {
     $d.chain.tree tag configure drag -background $saccent -foreground $sfg
     set ::stackedit::accent_($d) $saccent
 
-    # The window appears with its frame, and its contents are drawn on a timer:
-    # a timer runs ahead of pending idle work, where an idle callback would wait
-    # behind the app's idle backlog. `deiconify` and `raise` map the dialog now,
-    # without draining that backlog the way Tk's idle-pass map would; the grab
-    # is taken as soon as the window is viewable, and the Map binding remains
+    # The window maps with its frame and its rows: `deiconify` and `raise` map
+    # the dialog without draining the app's idle backlog the way Tk's idle-pass
+    # map would, and the rows are built before Open returns because no
+    # scheduling order between a timer and a rescheduling idle chain can be
+    # relied on - on one Tk a timer runs first, on another the chain does. The
+    # grab is taken as soon as the window is viewable; the Map binding remains
     # the fallback where the window maps later.
     bind $d <Map> [list ::stackedit::Mapped $d %W]
     catch { wm deiconify $d }
     catch { raise $d }
     ::stackedit::TakeGrab $d
-    after 1 [list ::stackedit::Draw $d]
+    ::stackedit::Draw $d
     return $d
 }
 
