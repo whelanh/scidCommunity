@@ -1080,6 +1080,33 @@ check "dropping below an expanded bracket draws the indicator under its last chi
     "y '$placeY' want near [expr {$cy + $ch - 2}] under the last child"
 event generate $tree <ButtonRelease-1> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
 update
+# A collapsed bracket hides its children: they are still rows of the chain, but
+# they have no box, and the drop below the visible list must not be measured
+# against a hidden row.
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set header [lindex $rows 1]
+$tree item $header -open 0
+update
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $header #0] hx hy hw hh
+set belowY [expr {$hy + $hh + 8}]
+checkEq "the drop target below a collapsed bracket is the end of its list" \
+    [lindex [::stackedit::DropTarget $d [expr {$ax + 4}] $belowY $outer] 0] 1
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y $belowY
+update
+check "and the indicator stands on the collapsed bracket's header" \
+    [expr {[winfo exists $tree.drop] && [winfo ismapped $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y $belowY
+update
+checkEq "so releasing there moves the row after the bracket" \
+    [lindex [::stack::StepOf [lindex [::stack::Leaves $::stackedit::stack_($d)] 0]] 1] \
+    {moves {Nf3} wb 0}
 
 puts "\n== the row style follows the theme's colours, not only its name =="
 # A theme can be re-made under the same name with other colours; the style is

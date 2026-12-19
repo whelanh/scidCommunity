@@ -611,8 +611,10 @@ proc ::stackedit::MarkDrag {d item on} {
 }
 
 # ::stackedit::SubtreeLast tree item
-#   The last row drawn under a row, itself when it has no children.
+#   The last row drawn under a row, itself when it has no children or its
+#   children are folded away: a hidden child has no row on screen.
 proc ::stackedit::SubtreeLast {tree item} {
+    if {![$tree item $item -open]} { return $item }
     set kids [$tree children $item]
     if {![llength $kids]} { return $item }
     return [::stackedit::SubtreeLast $tree [lindex $kids end]]
@@ -635,10 +637,18 @@ proc ::stackedit::DropTarget {d x y from} {
     set fromIndex [lindex $fromPath end]
     set item [::stackedit::RowAt $tree $x $y]
     if {$item eq ""} {
+        # Below every visible row: the geometry comes from the last VISIBLE row,
+        # because RowsUnder also lists the children of a collapsed bracket and a
+        # hidden row has no box. A chain whose last row sits in a collapsed
+        # bracket would otherwise read as "above the last row" and refuse the drop.
         set rows [::stackedit::RowsUnder $tree]
         if {![llength $rows]} { return $fail }
-        set box [$tree bbox [lindex $rows end] #0]
-        if {[llength $box] != 4} { return $fail }
+        set lastRow ""
+        foreach row [lreverse $rows] {
+            if {[llength [$tree bbox $row #0]] == 4} { set lastRow $row; break }
+        }
+        if {$lastRow eq ""} { return $fail }
+        set box [$tree bbox $lastRow #0]
         lassign $box lx ly lw lh
         if {$y < $ly + $lh} { return $fail }
         # Below every row: the boundary after the last sibling of the list the
