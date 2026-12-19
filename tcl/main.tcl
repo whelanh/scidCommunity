@@ -54,6 +54,13 @@ proc moveEntry_Backspace {} {
     global moveEntry
     set moveEntry(Text) [string range $moveEntry(Text) 0 \
             [expr {[string length $moveEntry(Text)] - 2}]]
+    # An empty prefix matches every legal move: matching it would let
+    # AutoExpand play the only legal move although nothing was typed.
+    if {$moveEntry(Text) eq ""} {
+        moveEntry_Clear
+        updateStatusBar
+        return
+    }
     moveEntry_Char ""
 }
 
@@ -460,8 +467,21 @@ proc ::mainBoardSpaceKey {widget} {
     return true
 }
 
+# Give the board frame $w the keyboard focus after a button release on widget
+# $clicked inside it, so moves can be typed after one was played with the mouse.
+proc ::mainBoardClickFocus {w clicked} {
+    # Read-only text keeps the focus its own click gave it, so that a
+    # selection in it can be copied.
+    if {[winfo class $clicked] eq "Text" || ![::spaceIsPlayArea $clicked]} { return }
+    # The variation chooser (showVars) may have taken the focus on the press,
+    # e.g. a mouse-wheel step on X11; losing it would close the chooser.
+    if {[winfo exists .variations]} { return }
+    focus $w
+}
+
 # Return true if <space> over/at widget $w should play an engine move.
 # Editable fields and controls that use the spacebar themselves keep it.
+# The board's keyboard move entry uses the same test (see CreateMainBoard).
 proc ::spaceIsPlayArea {w} {
     set cls [winfo class $w]
     if {[regexp -nocase {Checkbutton$|Radiobutton$|Menubutton$|Entry$|Combobox$|Spinbox$} $cls] || $cls eq "Menu"} {
@@ -2158,22 +2178,25 @@ proc CreateMainBoard { {w} } {
     ::board::bind $w.board $i <ButtonRelease-1> "releaseSquare $w.board %X %Y"
   }
 
-  bind $w <Key> {
+  # Keyboard move entry and the space shortcut are bound on the MainBoardKeys
+  # tag, which ::addBindtagToTree gives to $w and every widget inside it: the
+  # focus is usually on the board itself (::docking::layout_restore puts it
+  # there), where a binding on $w alone is never reached. Editable fields and
+  # controls inside $w keep their keys, as they keep the spacebar.
+  bind MainBoardKeys <Key> {
     set ch %A
-    if {(%s & 0xC) == 0 && $ch ne "" && [moveEntry_Char $ch]} {
+    if {(%s & 0xC) == 0 && $ch ne "" && [::spaceIsPlayArea %W] && [moveEntry_Char $ch]} {
       break
     }
   }
-  bind $w <BackSpace> moveEntry_Backspace
-  bind $w <Delete> moveEntry_Backspace
+  bind MainBoardKeys <BackSpace> { if {[::spaceIsPlayArea %W]} { moveEntry_Backspace } }
+  bind MainBoardKeys <Delete> { if {[::spaceIsPlayArea %W]} { moveEntry_Backspace } }
   # Space completes an in-progress keyboard move entry; when nothing is being
   # typed it plays the best move of the engine currently driving the board
-  # (Lichess-style shortcut). A custom bind tag is used because the board
-  # window is a frame that can be docked inside a notebook, where a binding on
-  # $w alone would not reach the widgets inside it.
+  # (Lichess-style shortcut).
   bind MainBoardKeys <space> "if {\[::mainBoardSpaceKey %W\]} { break }"
   ::addBindtagToTree $w MainBoardKeys
-  bind $w <ButtonRelease> "focus $w"
+  bind MainBoardKeys <ButtonRelease> [list ::mainBoardClickFocus $w %W]
   bind $w <Configure> {+::resizeMainBoard }
 
   bindMouseWheel $w.board "main_mousewheelHandler"

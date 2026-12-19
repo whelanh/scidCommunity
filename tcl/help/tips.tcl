@@ -85,19 +85,17 @@ set tips(E) {
     You can see all the moves of the current game
     (with any variations and comments) using the <a PGN>PGN window</a>.
     In the PGN window, you can go to any move by clicking
-    the left mouse button on it, or use the middle or right mouse button
-    to see a preview of that position.
+    the left mouse button on it, or press the right mouse button for a
+    menu of editing commands and annotation symbols.
   }
   {
     You can copy games from one database to another using drag and drop
     with the left mouse button in the <a Switcher>database switcher</a> window.
   }
   {
-    scidCommunity can open PGN files, even if they are compressed with Gzip
-    (with a .gz filename suffix). PGN files are opened read-only, so
-    if you want to edit a PGN file in scidCommunity, create a new scidCommunity database
-    and copy the PGN file games to it using the
-    <a Switcher>database switcher</a>.
+    scidCommunity can open PGN files directly, and you can add, edit and
+    replace games in them. Compressed PGN files (with a .gz filename
+    suffix) must be uncompressed first.
   }
   {
     The <a Tree>tree</a> window can show you all moves played from the
@@ -109,8 +107,10 @@ set tips(E) {
     To quickly import your own games from online sites, use <b>Import my Lichess</b> or <b>Import my chess.com</b> from the <b>File</b> menu. Simply enter your username and a start date to download your games with full metadata.
   }
   {
-    In the <a GameList>game list</a> window, press the left or right mouse
-    button on the heading of each column to adjust its width.
+    In the <a GameList>game list</a> window, click a column heading to
+    sort by that column, drag the edge of a heading to adjust its width,
+    or drag a heading to move the column. Press the right mouse button
+    on a heading to add, remove or align columns.
   }
   {
     With the <a PInfo>player information</a> window (just click on either
@@ -160,8 +160,7 @@ set tips(E) {
   {
     To find the most prominent games (with high-rated opponents)
     reaching a particular position, open the <a Tree>tree</a> window
-    and from there, open the best games list. You can even restrict
-    the best games list to show only games with a particular result.
+    and from there, open the best games list.
   }
   {
     Use the <b>chessdb Engine Tree</b> button in the <a PGN>PGN window</a> to consult the <b>ChessDB.cn</b> cloud database. It contains billions of pre-analyzed positions and computer evaluations for almost any opening.
@@ -201,8 +200,7 @@ set tips(E) {
   }
   {
     If you have an important database you do not want to accidentally
-    alter, select <b>Read-only...</b> from the <b>File</b> menu after
-    opening it, or change its file permissions to be read-only.
+    alter, change its file permissions to be read-only.
   }
   {
     If you use XBoard or WinBoard (or some other chess program that
@@ -247,10 +245,9 @@ set tips(E) {
   }
   {
     You can add the most common annotation symbols (!, !?, +=, etc) to the
-    current move or position with keyboard shortcuts without needing to
-    use the <a Comment>comment editor</a> -- for example, type "!" then
-    the Return key to add a "!" annotation symbol. See the
-    <a Moves>Entering chess moves</a> help page for details.
+    current move with the buttons of the <a Comment>comment editor</a>
+    (Ctrl+E), or by pressing the right mouse button on the move in the
+    <a PGN>PGN window</a>.
   }
   {
     If you are browsing openings in a database with the <a Tree>tree</a>,
