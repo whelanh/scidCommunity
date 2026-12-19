@@ -163,7 +163,7 @@ menuText F WindowsTree "Fenêtre d'arbre" 10 \
 menuText F WindowsBook "Bibliothèque d'ouvertures" 0 {Ouvrir/Fermer la bibliothèque d'ouverture}
 menuText F WindowsCorrChess "Jeu par correspondance" 0 {Ouvrir/Fermer la fenêtre de jeu par correspondance}
 menuText F WindowsGraph "Graphique d'analyse" 0 {Ouvre la fenêtre Graphique avec les temps et évaluations des mouvements}
-menuText F WindowsWebInterface "Interface Web" 0 {Démarrez l'interface Web et ouvrez-la dans votre navigateur Web (elle sert votre dossier de bases et les bases de données récemment utilisées)}
+menuText F WindowsWebInterface "Interface Web" 0 {Démarrez l'interface Web et ouvrez-la dans votre navigateur Web (elle utilise votre dossier de bases et les bases de données récemment utilisées)}
 menuText F WindowsWebStop "Arrêter l'interface Web" 1 {Arrêtez l'interface Web}
 menuText F WindowsPresentationBoard "Tableau de présentation" 0 {Ouvrir/fermer une fenêtre contenant uniquement un échiquier qui suit l’échiquier principal, pour un projecteur ou un deuxième écran}
 menuText F WindowsPresentationFreeze "Tableau de présentation gelé" 0 {Arrêtez/reprenez le tableau de présentation afin que la partie puisse être parcourue sans que le public ne la voie}
@@ -221,7 +221,7 @@ menuText F ToolsOpenBaseAsTree "Ouvrir une base comme arbre" 11 {Ouvrir une base
 menuText F ToolsOpenRecentBaseAsTree "Ouvrir une base récente comme arbre" 3 {Ouvrir une base récente dans la fenêtre d'arbre}
 menuText F ToolsTracker "Suivi de pièce"  3 {Ouvrir la fenêtre de suivi de pièce}
 menuText F ToolsTraining "Entraînement"  0 {Entraînement (tactique, ouvertures, ...) }
-menuText F ToolsPlayVsEngine "Jouer contre un moteur"  0 {Jouez à une partie contre un moteur d'échecs}
+menuText F ToolsPlayVsEngine "Jouer contre un moteur"  0 {Jouez une partie contre un moteur d'échecs}
 menuText F ToolsTrainOpenings "Ouvertures"  0 {S’entraîner avec un répertoire d'ouvertures}
 menuText F ToolsTrainTactics "Exercices tactiques"  0 {Résoudre des problèmes tactiques}
 menuText F ToolsTrainFindBestMove "Trouver le meilleur coup"  0 {Trouver le meilleur coup}
@@ -268,8 +268,8 @@ menuText F ToolsImportExportFolder "Importer/Exporter un dossier de bases de don
 menuText F DbImportLumbra "Importer une gigabase Lumbra" 7 {Importez la Lumbra Gigabase dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle possède déjà}
 menuText F DbImportAjedrezCorr "Importer Ajedrez" 0 {Téléchargez les parties par correspondance d’Ajedrez Data dans une base de données nouvelle ou ouverte, en ignorant les parties qu'elle possède déjà}
 menuText F DbImportAjedrezOTB "Importer Ajedrez (en présentiel)" 0 {Téléchargez les parties en présentiel d'Ajedrez Data dans une nouvelle base de données ou dans une base de données ouverte, en ignorant les parties qu'elle contient déjà.}
-menuText F DbImportMillionBase "Importer MillionBase" 7 {Téléchargez MillionBase 3.45 dans une base de données nouvelle ou ouverte, en ignorant les jeux déjà présents}
-menuText F ToolsDownloadManager "Gestionnaire de téléchargement..." 0 {Moteurs de téléchargement, moteurs cloud, bases de données et études}
+menuText F DbImportMillionBase "Importer MillionBase" 7 {Téléchargez MillionBase 3.45 dans une nouvelle base de données nouvelle ou une base ouverte, en ignorant les jeux déjà présents}
+menuText F ToolsDownloadManager "Gestionnaire de téléchargement..." 0 {Télécharger des moteurs, bases de données et études ; moteurs dans le cloud}
 menuText F FileImportRTF "Importer une partie en RTF..." 0 \
   {Importer une partie à partir d’un fichier RTF}
 menuText F ToolsStartEngine1 "Démarrer moteur 1" 16  {Démarrer moteur 1}
@@ -332,7 +332,7 @@ menuText F OptionsRepetitionDialog "Boîte de dialogue" 0 {Afficher une boîte d
 translate F RepetitionTwice {Répétition 2 fois}
 translate F RepetitionThreefold {Nulle - Répétition 3 fois}
 menuText F OptionsMovesSpace "Ajouter un espace après le n° du coup" 1 {Ajouter un espace après le numéro du coup}
-menuText F OptionsMovesEngineMoveNumbers "Déplacer les nombres dans la fenêtre du moteur" 0 {Afficher les numéros de coups sur les lignes de la fenêtre moteur}
+menuText F OptionsMovesEngineMoveNumbers "Numéro des coups dans la fenêtre moteur" 0 {Afficher les numéros de coups sur les lignes de la fenêtre moteur}
 menuText F OptionsMovesLichess "Format Lichess/ChessBase pour les annotations" 0 {Utiliser le format Lichess/ChessBase pour les marqueurs et flèches}
 menuText F OptionsMovesKey "Auto-complétion clavier" 1 \
   {Activer/Désactiver le mode d'auto-complétion du clavier}
@@ -351,7 +351,7 @@ menuText F OptionsResources "Ressources..." 0 {Choisir les fichiers et dossiers 
 menuText F OptionsWindowsDock "Fenêtres groupées" 0 {Fenêtres groupées (nécessite un redémarrage)}
 menuText F OptionsWindowsSaveLayout "Enregistrer disposition" 0 {Enregistrer disposition}
 menuText F OptionsWindowsRestoreLayout "Restaurer disposition" 0 {Restaurer disposition}
-menuText F OptionsResetGeometry "Réinitialiser la géométrie de la fenêtre" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText F OptionsResetGeometry "Réinitialiser la géométrie de la fenêtre" 0 {Oublier la position et la taille sauvegardée pour chaque fenêtre et remettre les fenêtres ouvertes à la taille adaptée à leur contenu.}
 menuText F OptionsLayoutDefault "1 (par défaut)" 0
 menuText F OptionsWindowsShowGameInfo "Montrer le panneau d'info" 0 {Montrer le panneau d'information}
 menuText F OptionsWindowsAutoLoadLayout "Chargement auto 1ère disposition" 0 {Chargement auto de la première disposition au démarrage}
@@ -939,9 +939,9 @@ translate F DbDlChooseFile {Choisissez le fichier Lumbra Gigabase téléchargé}
 translate F DbImportTwicLatest {Importer TWIC (dernier)}
 translate F DbImportTwicCurrentYear {Importer TWIC (année en cours)}
 translate F DbImportTwicAll {Importer TWIC (tous les numéros)}
-translate F DbDlTwicChecking {Vérification du dernier problème TWIC...}
+translate F DbDlTwicChecking {Vérification du dernier numéro TWIC...}
 translate F DbDlTwicProgress {Téléchargement de TWIC #%d (%d de %d)...}
-translate F DbDlTwicUnpacking {Déballage et fusion de TWIC #%d (%d de %d)...}
+translate F DbDlTwicUnpacking {Décompression et fusion de TWIC #%d (%d de %d)...}
 translate F DbDlTwicMissing {%d sur %d numéros TWIC n'ont pas pu être téléchargés :
 %s
 
@@ -1347,7 +1347,7 @@ translate F EngineNotation {Notation des coups}
 translate F EngineFlipEvaluation {Perspective d'évaluation inversée}
 translate F EngineShowLog {Afficher le journal des communications}
 translate F EboardGuideReplay {E-board : rediffusion guidée}
-translate F EboardGuideReplayTip {Une fois que vous avez effectué le mouvement, le plateau s'allume, passez au prochain mouvement du jeu.}
+translate F EboardGuideReplayTip {Une fois que vous avez effectué le coup, le plateau s'allume, passez au prochain coup de la partie.}
 translate F EngineNetworkd {Accepter les connexions à distance}
 translate F EngineSelect {Sélectionnez le moteur actuel}
 translate F EngineAddLocal {Ajouter un moteur local}
@@ -1626,7 +1626,7 @@ translate F TwinCriteria1 { Les paramètres pour trouver des doublons risquent d
 translate F TwinCriteria2 {Il est recommandé de sélectionner "Non" pour "mêmes coups", vous devriez sélectionner "Oui" pour les couleurs, événement, site, ronde, année et mois.\nVoulez-vous continuer et effacer les doublons quand même ? }
 translate F TwinCriteria3 {Il est recommandé de sélectionner "Oui" pour au moins deux des paramètres "même site", "même ronde" et "même année".\nVoulez-vous continuer et effacer les doublons quand même ?}
 translate F TwinCriteriaConfirm {scidCommunity: Confirmer les paramètres de doublons}
-translate F TwinChangeTag "Changer les tags de partie suivants:\n\n"
+translate F TwinChangeTag {Changer les tags des parties suivantes:\n}
 translate F AllocRatingDescription "Cette commande va utiliser les fichiers de vérification de noms et de classement Elo pour les parties de cette base. Chaque fois qu'un joueur n'a pas de classement mais que son classement est listé dans le fichier de vérification de noms à la date de la partie, ce classement est pris en compte."
 translate F RatingOverride "Remplacer le classement non nul existant"
 translate F AddRatings "ajouter classement à:"
@@ -2428,7 +2428,7 @@ translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
-translate F NoSavedLayout {Pas de disposition d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvearder Disposition pour le changer.}
+translate F NoSavedLayout {Pas de disposition d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvegarder Disposition pour le changer.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}
 
 translate F ConvertNullMove {Convertir les coups nuls en commentaires}
@@ -2638,7 +2638,7 @@ translate F RtfImportSuccessMulti {%d parties importées avec succès dans la ba
 # Review progress pane (#422 item 3).
 # Keep this block before the CQL entries: the language files carry it there,
 # and tcl/lang/propagatelang.tcl compares entry positions.
-translate F ReviewProgressTitle {Examiner les progrès}
+translate F ReviewProgressTitle {Progrès}
 translate F ReviewProgressIdle {Aucune analyse n’est en cours}
 translate F ReviewProgressGameOf {partie %s de %s}
 translate F ReviewProgressEngineWindow {Fenêtres moteur %s}
@@ -2664,26 +2664,26 @@ translate F StackStep {Étape}
 translate F StackOperator {Opérateur}
 translate F StackGroup {Groupe}
 translate F StackUngroup {Dissocier}
-translate F StackGroupNeeds {Le groupe encapsule les étapes qui se trouvent dans la même liste ; ceux-ci sont entre parenthèses différentes. Dissociez-les d’abord.}
+translate F StackGroupNeeds {Le groupe encapsule les étapes qui se trouvent dans la même liste ; celles-ci sont entre des parenthèses différentes. Dissociez-les d’abord.}
 translate F StackMatchInverted {Correspondance inversée}
-translate F StackNegate {Annuler la pile}
+translate F StackNegate {Inverser la pile}
 translate F StackApply {Appliquer et réexécuter}
 translate F StackInvert {Inverser}
 translate F StackInvertHint {complément du résultat ci-dessus}
-translate F StackRemoved {%s jeux supprimés}
-translate F StackRemovedOne {1 jeu}
+translate F StackRemoved {%s parties supprimées}
+translate F StackRemovedOne {1 partie}
 translate F StackRemove {Retirer}
 translate F StackNone {Rien n'est appliqué à l'ensemble de la chaîne.}
 translate F StackNothing {Rien à refaire.}
-translate F StackFreeTip {Rien à refaire : les étapes précédant l'astuce sont déjà là, dans les bases de données %s.}
-translate F StackRerun {Réexécute %s des %s étapes dans les bases de données %s.}
+translate F StackFreeTip {Rien à refaire : les étapes précédant l'astuce sont déjà là, dans %s bases de données.}
+translate F StackRerun {Réexécute %s des %s étapes dans %s bases de données.}
 translate F StackReplaying {Réappliquer la pile}
 translate F StackReplayingBase {Réappliquer la pile à %s}
 translate F StackReapplying {Réapplication de l'étape %s de %s : %s}
 translate F StackEarlier {… %s plus tôt}
 translate F StackInvertLine {inverser tout ce résultat}
-translate F StackRemoveLine {puis supprimez les jeux %s}
-translate F StackRemoveLineOne {puis supprimez 1 jeu}
+translate F StackRemoveLine {puis supprimez %s parties}
+translate F StackRemoveLineOne {puis supprimez 1 partie}
 translate F StackHeader {Recherche d'en-tête}
 translate F StackPosition {Position}
 translate F StackCQL {CQL}
@@ -2694,14 +2694,14 @@ translate F MergedRemoveFromFilter {Supprimer du filtre}
 translate F DmTabEngines {Moteurs}
 translate F DmTabDatabases {Bases de données}
 translate F DmTabStudies {Études}
-translate F DmTabLocal {Locale}
-translate F DmTabCloud {Nuage}
-translate F DmTabOtherLucas {Autre (Lucas Échecs)}
-translate F DmTabEndgames {Fins de partie}
+translate F DmTabLocal {Local}
+translate F DmTabCloud {Cloud}
+translate F DmTabOtherLucas {Autre (Lucas Chess)}
+translate F DmTabEndgames {Finales}
 translate F DmTabOpenings {Ouvertures}
-translate F DmTabMiddlegames {Jeux intermédiaires}
-translate F DmTabGameCollections {Collections de jeux}
-translate F DmTabTournaments {Jeux de tournoi}
+translate F DmTabMiddlegames {Milieu de jeu}
+translate F DmTabGameCollections {Collections de parties}
+translate F DmTabTournaments {Parties de tournoi}
 translate F DmDetails {Détails}
 translate F DmOpenWebsite {Ouvrir le site Web}
 translate F DmFilter {Filtre}
@@ -2710,7 +2710,7 @@ translate F DmLoadLocalEngine {Charger le moteur local...}
 translate F DmOpenLocalDb {Ouvrir le fichier local...}
 translate F DmOpenLocalPgn {Ouvrir le PGN local...}
 translate F DmCloudHint {Ajoutez un service d'évaluation cloud à votre liste de moteurs pour analyser les positions directement dans la fenêtre du moteur (F2 / F3).}
-translate F DmCloudEngine {Moteur cloud}
+translate F DmCloudEngine {Moteur Cloud}
 translate F DmColName {Nom}
 translate F DmColVersion {Version}
 translate F DmColReleaseDate {Date de sortie}
@@ -2718,10 +2718,10 @@ translate F DmColOwner {Propriétaire}
 translate F DmColSize {Taille}
 translate F DmColSource {Source}
 translate F DmColStatus {Statut}
-translate F DmColLucasElo {Paramètres Lucas ELO}
+translate F DmColLucasElo {Paramètres ELO Lucas}
 translate F DmColProvider {URL du fournisseur}
-translate F DmColType {Taper}
-translate F DmColGames {Jeux}
+translate F DmColType {Type}
+translate F DmColGames {Parties}
 translate F DmColPlayers {Joueurs}
 translate F DmColMethod {Méthode}
 translate F DmColTitle {Titre}
@@ -2739,10 +2739,10 @@ translate F DmCancelling {Arrêt...}
 translate F DmSelectItemHint {Sélectionnez un élément ci-dessus pour afficher les détails et l'installer.}
 translate F DmBrowseLichess {Parcourir Lichess...}
 translate F DmBrowseListudy {Parcourir Listudy...}
-translate F DmDirectImport {Importer par URL / ID ou Lichess Nom d'utilisateur}
+translate F DmDirectImport {Importer par URL / ID ou Nom d'utilisateur Lichess}
 translate F DmStudyUrlLabel {URL/ID de l'étude :}
 translate F DmImportUrl {Importer}
-translate F DmLichessUserLabel {Lichess Utilisateur :}
+translate F DmLichessUserLabel {Utilisateur Lichess :}
 translate F DmFetchUser {Aller chercher}
 translate F DmCloudAdded {Ajout du moteur cloud "%s".}
 translate F DmCloudAddedMsg {Le moteur cloud « %s » a été ajouté à votre liste de moteurs.
@@ -2761,7 +2761,7 @@ Cliquez sur Oui pour supprimer également le dossier du moteur téléchargé sur
 %s
 
 Cliquez sur Non pour supprimer uniquement le préréglage de la liste des moteurs ou sur Annuler pour le conserver.}
-translate F DmRemoved {Suppression de "%s".}
+translate F DmRemoved {"%s" supprimé.}
 translate F DmRemovedFolderLeft {"%s" a été supprimé de votre liste de moteurs, mais son dossier n'a pas pu être supprimé (le moteur tourne-t-il toujours ?). Vous pouvez le supprimer vous-même :
 %s}
 translate F DmInstallFailed {Échec de l'installation de "%s :
