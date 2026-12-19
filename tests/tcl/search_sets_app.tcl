@@ -186,15 +186,16 @@ check "a set whose database went reads as no set" [::searchsets::Get $direct] ""
 check "and it is off the list" \
     [expr {[lsearch -exact [::searchsets::List] $direct] < 0}] 1
 
-# The dialog that ran the search hands the reader to the result and closes: a
-# search window left open over a list nobody can see is a window to dig out of
-# the way before reading what was just searched for.
-puts "\n== the search dialog closes and the view has the front =="
-# A search that presents a set closes its own window, so this section opens one
-# and refines a set that is still open: the sets made above are gone by now (the
-# section before closed them with their database), and a window pointing at a
-# set that is gone searches its own database instead - a one-database search,
-# whose window stays open (see the next section).
+# The dialog that ran the search stays where the reader put it by default, and
+# closes only when the reader asks for that; closing the window is not closing
+# the search.
+puts "\n== a set-presenting search keeps its window by default, and closes when asked =="
+# A search that presents a set stays open by default; with the close preference
+# on, it closes its window and leaves the reader with the view of what was found.
+# This section opens a window and refines a set that is still open: the sets
+# made above are gone by now (the section before closed them with their
+# database), and a window pointing at a set that is gone searches its own
+# database instead - a one-database search (see the next section).
 set livePath [list [::dbselect::PathOf $db]]
 set liveFilter [sc_filter new $db]
 sc_filter reset $db $liveFilter full
@@ -204,14 +205,25 @@ set w .wnd_BoardSearch
 set ::search::target_($w) [dict create kind set id $live paths $livePath]
 ::search::targetChanged_ $w
 check "the window refines a set that is open" [::search::targetSet_ $w] $live
+check "the close-after-search preference is off by default" \
+    $::search::closeAfterSearch 0
 set ::search::filterOp_($w) and
 $w.buttons.search invoke
 update
-check "the dialog that ran the search is gone" [winfo exists $w] 0
-# Closing the window is not closing the search: the list the reader is left with
-# still holds what was found.
+check "the dialog that ran the search stays open by default" [winfo exists $w] 1
+# Closing the window is not closing the search: the list the reader is left
+# with still holds what was found.
 checkTrue "and the list holds the result the search found" \
     [expr {[sc_filter count $db dbfilter] > 0}]
+# With the preference on, the search that presented the set closes its window.
+set ::search::closeAfterSearch 1
+$w.buttons.search invoke
+update
+check "with the preference on the dialog that ran the search is gone" \
+    [winfo exists $w] 0
+checkTrue "and the list holds the result the search found" \
+    [expr {[sc_filter count $db dbfilter] > 0}]
+set ::search::closeAfterSearch 0
 
 puts "\n== a one-database search keeps its window for the next one =="
 # A search of one database publishes into that database's own filter, which its

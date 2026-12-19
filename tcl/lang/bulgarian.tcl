@@ -2533,6 +2533,10 @@ translate g Ambiguous {Двусмислен}
 translate g OptionsToolbar "Лента с инструменти"
 translate g OptionsBoard "Шахматна дъска"
 translate g OptionsAnalysis {Анализ}
+# ====== TODO To be translated ======
+translate g OptionsSearch {Search}
+translate g OptionsSearchKeepAbove {Keep search windows above the main window}
+translate g OptionsSearchCloseAfter {Close a search window after a search}
 translate g OptionsEvalBarRange {Диапазон на лентата за оценка}
 translate g OptionsBoardSize "Размер на дъската"
 translate g OptionsBoardPieces "Стил на парчета"

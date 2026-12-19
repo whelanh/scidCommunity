@@ -40,10 +40,23 @@ proc checkEq {label got want} {
 
 # --------------------------------------------------------------- environment --
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+set ::COMMAND Control
 source [file join $root tcl misc.tcl]
 proc tr {tag args} { return $tag }
 namespace eval ::win {}
-proc ::win::createDialog {w args} { toplevel $w }
+# createDialog gives a dialog the hints that keep it above the main window:
+# transient to it, and a dialog type.
+proc ::win::createDialog {w args} {
+    toplevel $w
+    catch { wm transient $w . }
+    catch { wm attributes $w -type dialog }
+}
+proc ::win::closeWindow {w} { destroy $w }
+namespace eval ::ERROR {
+    variable UserCancel 2
+    variable messages {}
+    proc MessageBox {args} { lappend ::ERROR::messages $args }
+}
 proc ::setTitle {w title} { wm title $w $title }
 namespace eval ::file {}
 proc ::file::BaseName {id} { return "Base $id" }
@@ -92,6 +105,8 @@ proc ::options.store {varname {default ""}} {
 }
 namespace eval ::utils {}
 proc ::utils::thousands {n args} { return $n }
+namespace eval ::utils::tooltip {}
+proc ::utils::tooltip::Set {args} {}
 source [file join $root tcl dbselect.tcl]
 source [file join $root tcl search search.tcl]
 source [file join $root tcl search board.tcl]
@@ -250,6 +265,85 @@ set ::search::dbase_($cw) {}
 checkEq "a single closed database is named, not called unselected" \
     [$cw.status cget -text] [::dbselect::Summary $::search::target_($cw)]
 destroy $cw
+
+puts "\n== search windows stay above the main window =="
+# The preference defaults on: every search window is transient to the main
+# window and keeps the dialog type, so it stays above the board.
+checkEq "the keep-above preference is on by default" $::search::keepAbove 1
+::search::moves
+set mw .wnd_SearchMoves
+checkEq "the Moves window is transient to the main window" [wm transient $mw] "."
+checkEq "and keeps the dialog type" [wm attributes $mw -type] dialog
+# Off is the tiling window manager's escape hatch: the hints are stripped and
+# the window is a normal peer the WM may tile.
+set ::search::keepAbove 0
+::search::moves
+checkEq "with the preference off the Moves window is not transient" \
+    [wm transient $mw] ""
+checkEq "and is a normal window" [wm attributes $mw -type] normal
+destroy $mw
+set ::search::keepAbove 1
+
+# Comments builds its toplevel without createDialog; the preference still
+# gives it the same transient dialog hints.
+# (The describe test above pointed the namespace at its stub window.)
+set ::search::comments::win .searchCommentsWin
+::search::comments::Open
+set cw .searchCommentsWin
+check "the Comments window opened" [winfo exists $cw] 1
+checkEq "it is transient to the main window" [wm transient $cw] "."
+checkEq "and is a dialog while the preference is on" [wm attributes $cw -type] dialog
+set ::search::keepAbove 0
+destroy $cw
+::search::comments::Open
+checkEq "with the preference off it is not transient" [wm transient $cw] ""
+checkEq "and is a normal window" [wm attributes $cw -type] normal
+destroy $cw
+set ::search::keepAbove 1
+
+puts "\n== a search window closes after a search only when asked =="
+# Default off: the window stays open so the next search (AND, OR) is made from
+# the same window without reopening it.
+checkEq "the close-after-search preference is off by default" \
+    $::search::closeAfterSearch 0
+::search::moves
+set mw .wnd_SearchMoves
+set ::search::movesOptText_ "e4"
+$mw.buttons.search invoke
+update
+check "with the preference off the window stays open after a run" \
+    [winfo exists $mw] 1
+# On: every search window that presented a result closes, one database or set.
+set ::search::closeAfterSearch 1
+$mw.buttons.search invoke
+update
+checkEq "with the preference on the window closes after a successful run" \
+    [winfo exists $mw] 0
+# A failed run keeps its window with the preference on: what has to change is
+# in the window.
+::search::moves
+set mw .wnd_SearchMoves
+rename sc_filter ::sc_filter_real
+proc sc_filter {args} {
+    lappend ::calls $args
+    switch -- [lindex $args 0] {
+        sizes   { return {0 0 0} }
+        compose { return composed }
+        new     { return newfilter }
+        search  { error "simulated backend failure" }
+    }
+    return ""
+}
+set ::ERROR::messages {}
+$mw.buttons.search invoke
+update
+check "a failed run keeps its window with the preference on" \
+    [winfo exists $mw] 1
+checkEq "and the failure was reported" [llength $::ERROR::messages] 1
+rename sc_filter {}
+rename ::sc_filter_real sc_filter
+destroy $mw
+set ::search::closeAfterSearch 0
 
 puts ""
 if {$fails} {

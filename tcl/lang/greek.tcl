@@ -2541,6 +2541,10 @@ translate G Ambiguous {Ασαφής}
 translate G OptionsToolbar "Γραμμή εργαλειών"
 translate G OptionsBoard "Σκακιέρα"
 translate G OptionsAnalysis {Ανάλυση}
+# ====== TODO To be translated ======
+translate G OptionsSearch {Search}
+translate G OptionsSearchKeepAbove {Keep search windows above the main window}
+translate G OptionsSearchCloseAfter {Close a search window after a search}
 translate G OptionsEvalBarRange {Εύρος ράβδων αξιολόγησης}
 translate G OptionsBoardSize "Μέγεθος"
 translate G OptionsBoardPieces "Είδος κομματιών"

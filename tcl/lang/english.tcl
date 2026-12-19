@@ -2546,6 +2546,9 @@ translate E Ambiguous {Ambiguous}
 translate E OptionsToolbar "Toolbar"
 translate E OptionsBoard "Chessboard"
 translate E OptionsAnalysis {Analysis}
+translate E OptionsSearch {Search}
+translate E OptionsSearchKeepAbove {Keep search windows above the main window}
+translate E OptionsSearchCloseAfter {Close a search window after a search}
 translate E OptionsEvalBarRange {Evaluation Bar Range}
 translate E OptionsBoardSize "Board size"
 translate E OptionsBoardPieces "Piece Style"

@@ -10,10 +10,6 @@
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
-# A search window closes itself once it has presented a result, which is pinned
-# in search_sets_app and in search_stack_clicks. This harness drives one search
-# after another through the same window, so its windows stay open.
-proc ::search::closeWhenDone_ {w} { return }
 
 
 set ::checks 0
@@ -167,10 +163,10 @@ if {$child ne ""} {
 }
 
 puts "\n== a search window opened again still searches inside the view =="
-# A search window closes itself once it has presented its result, so the next
-# search is made in a window opened fresh. Opened over one of the view's own
-# databases, it must still search inside the view: otherwise every search after
-# the first would make a view of its own beside the one on screen.
+# A search window stays open by default, so this opens a fresh one for the next
+# search. Opened over one of the view's own databases, it must still search
+# inside the view: otherwise every search after the first would make a view of
+# its own beside the one on screen.
 set viewSet [lindex [::searchsets::List] 0]
 foreach s [::searchsets::List] {
     if {[::merged::WinFor $s] ne ""} { set viewSet $s }

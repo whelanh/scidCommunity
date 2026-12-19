@@ -2492,6 +2492,10 @@ translate h Ambiguous {अस्पष्ट}
 translate h OptionsToolbar "उपकरण पट्टी"
 translate h OptionsBoard "बिसात"
 translate h OptionsAnalysis {विश्लेषण}
+# ====== TODO To be translated ======
+translate h OptionsSearch {Search}
+translate h OptionsSearchKeepAbove {Keep search windows above the main window}
+translate h OptionsSearchCloseAfter {Close a search window after a search}
 translate h OptionsEvalBarRange {मूल्यांकन बार रेंज}
 translate h OptionsBoardSize "बोर्ड का आकार"
 translate h OptionsBoardPieces "टुकड़ा शैली"

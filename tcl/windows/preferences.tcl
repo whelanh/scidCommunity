@@ -271,6 +271,17 @@ proc ::preferences::analysis { t } {
     pack $t.range -anchor w -pady {2 0}
 }
 
+# The Search page: whether search windows stay above the main window, and
+# whether a search window closes itself after a search that presented a result.
+proc ::preferences::search { t } {
+    ttk::checkbutton $t.keepAbove -variable ::search::keepAbove \
+        -text [tr OptionsSearchKeepAbove]
+    ttk::checkbutton $t.closeAfter -variable ::search::closeAfterSearch \
+        -text [tr OptionsSearchCloseAfter]
+    pack $t.keepAbove -side top -anchor w
+    pack $t.closeAfter -side top -anchor w -pady {4 0}
+}
+
 proc ::preferences::updateScrollBar { w } {
   set l [winfo reqwidth $w.f]
   set h [winfo reqheight $w.f]
@@ -315,6 +326,7 @@ proc ::preferences::Open { {toggle ""} } {
   lappend configList [tr OptionsSounds] ::utils::sound::OptionsDialog
   lappend configList [tr OptionsMoves] ::preferences::moves
   lappend configList [tr OptionsGamelist] ::preferences::gamelist
+  lappend configList [tr OptionsSearch] ::preferences::search
   lappend configList [tr OptionsPGNExport] ::preferences::pgnExport
   lappend configList [tr ConfigureInformant] configInformant
   lappend configList [tr OptionsFICS] configFICS

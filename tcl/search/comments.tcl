@@ -25,6 +25,7 @@ proc ::search::comments::Open {} {
     toplevel $win
     wm title $win "scidCommunity: [tr SearchComments]"
     wm minsize $win 640 360
+    ::search::keepAboveWindow $win
 
     ttk::frame $win.top -padding 6
     pack $win.top -side top -fill x

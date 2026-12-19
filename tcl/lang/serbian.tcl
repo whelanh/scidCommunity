@@ -3231,6 +3231,10 @@ translate Y OptionsToolbar "Toolbar"
 translate Y OptionsBoard "Chessboard"
 # ====== TODO To be translated ======
 translate Y OptionsAnalysis {Analysis}
+# ====== TODO To be translated ======
+translate Y OptionsSearch {Search}
+translate Y OptionsSearchKeepAbove {Keep search windows above the main window}
+translate Y OptionsSearchCloseAfter {Close a search window after a search}
 translate Y OptionsEvalBarRange {Evaluation Bar Range}
 # ====== TODO To be translated ======
 translate Y OptionsBoardSize "Board size"
