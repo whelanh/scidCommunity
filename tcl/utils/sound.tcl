@@ -172,8 +172,11 @@ proc ::utils::sound::ListThemes {} {
 
 # ::utils::sound::SoundFile
 #   Resolves the full path of a sound "name" (without the .wav extension),
-#   honouring the active theme. Returns "" when the file is unavailable in
-#   both the theme and the base sound folder.
+#   honouring the active theme. The annotation cues (cue_*) are not spoken, so
+#   one set serves every language: a sound folder without them, such as the
+#   deutsch_sounds folder that German switches to (updateSoundFolderForLanguage),
+#   uses those shipped in the base sounds directory. Returns "" when the file
+#   is found nowhere.
 proc ::utils::sound::SoundFile {name} {
   variable soundFolder
   variable soundTheme
@@ -188,6 +191,12 @@ proc ::utils::sound::SoundFile {name} {
   set base [file join $soundFolder "$name.wav"]
   if {[file readable $base]} {
     return $base
+  }
+  if {[string match cue_* $name]} {
+    set shipped [file join $::scidShareDir sounds "$name.wav"]
+    if {[file readable $shipped]} {
+      return $shipped
+    }
   }
   return ""
 }

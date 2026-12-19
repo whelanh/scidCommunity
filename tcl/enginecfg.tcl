@@ -1313,7 +1313,8 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
     # Use the last element from the sorted list of the labels' width.
     $w configure -tabs [lindex [lsort -integer [lmap elem [list \
         EngineCmd EngineArgs EngineDir EngineProtocol EngineNotation \
-        EngineFlipEvaluation EngineShowLog EboardGuideReplay LowPriority EngineNetworkd \
+        EngineFlipEvaluation EngineShowLog EboardGuideReplay EboardGuidePause \
+        LowPriority EngineNetworkd \
         EngineLimits] {
              font measure font_Regular -displayof $w "[tr $elem]: "
         }]] end]
@@ -1433,6 +1434,12 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
         ::update_switch_btn $w.eboardguide $::enginewin::eboardGuide
         $w window create end -window $w.eboardguide -pady 2
         ::utils::tooltip::Set $w.eboardguide [tr EboardGuideReplayTip]
+        $w insert end "\n[tr EboardGuidePause]:\t"
+        ttk::spinbox $w.eboardpause -from 0 -to 60 -increment 1 -width 4 \
+            -textvariable ::enginewin::eboardGuidePause \
+            -validate key -validatecommand {regexp {^[0-9]*\.?[0-9]*$} %P}
+        $w window create end -window $w.eboardpause -pady 2
+        ::utils::tooltip::Set $w.eboardpause [tr EboardGuidePauseTip]
     }
 
     if {[catch {::engine::pid $id} enginePid]} {
