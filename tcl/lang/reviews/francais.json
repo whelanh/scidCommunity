@@ -651,9 +651,9 @@
     },
     "menuText:ToolsPlayVsEngine": {
       "english": "2834d8d091a091b83a1c0bd35a4f5679fec32520",
-      "translation": "6e6d15b34beb334ea96cd2ee551f219ad95baa9b",
+      "translation": "2835c1d96f03e8519e5f0bf29d17c371d7b51645",
       "reviewer": "H. B.",
-      "date": "2026-11-23"
+      "date": "2026-12-19"
     },
     "menuText:ToolsTrainOpenings": {
       "english": "a7e4c9bfc9725a06782cd4b5c9c6bf27184de26d",
@@ -1755,9 +1755,9 @@
     },
     "translate:LichessRecentGames": {
       "english": "41c1d8b01e9ca35fdee0cb268c15de1a31b6f39a",
-      "translation": "0d653c61071f5326b8c2700bc0c46ae3436facd3",
+      "translation": "be1d535dc7c47d77714a188ada6cc827f7ee4812",
       "reviewer": "H. B.",
-      "date": "2026-12-12"
+      "date": "2026-12-19"
     },
     "translate:LichessSinceYear": {
       "english": "7eb39d1b8799eec3dd0dd658a14a116aeb4ffb4c",
@@ -4851,9 +4851,9 @@
     },
     "translate:TreeTitleRow": {
       "english": "4661413260199d28aa15c39b2d60417459617927",
-      "translation": "e6d995d757473c138cd899ba04bad2ae1dc32d6b",
+      "translation": "4d44fb027cf9c98d1d60796ac753ffe3ed01c19a",
       "reviewer": "H. B.",
-      "date": "2026-12-12"
+      "date": "2026-12-19"
     },
     "translate:TreeTotal": {
       "english": "48e5e73194d29b590d6ede56954a2364db59099b",
@@ -7821,9 +7821,9 @@
     },
     "translate:TwinChangeTag": {
       "english": "0e9602cec28ea4f1c1538501ae034e85b9fa37c4",
-      "translation": "2389ddc1183f074c252acc49ea4fe29bb885bbd8",
+      "translation": "1dd96759053d6a561b98613680e033a06e97c9bb",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-19"
     },
     "translate:AllocRatingDescription": {
       "english": "d9a0e7f85cf96bcb64af4dbb922c22c2ae167a1e",
@@ -12471,9 +12471,9 @@
     },
     "translate:ReviewProgressTitle": {
       "english": "5e64e9788cc4dc9c04f5ac61915aa71f9f03dd90",
-      "translation": "f80dc66773cd7f1afc97fe572c454724045ed7bf",
+      "translation": "faa9e2848ab0303fa1eccbe48185aaafc81eee93",
       "reviewer": "H. B.",
-      "date": "2026-11-27"
+      "date": "2026-12-19"
     },
     "translate:ReviewProgressIdle": {
       "english": "20684e4f45d6d35e65dd8faf780084f432520adc",
@@ -13035,9 +13035,9 @@
     },
     "translate:DbDlConfirm": {
       "english": "2315cfd731cfe45492409809722fa9a9f7dca219",
-      "translation": "bf0bd71b4040ff94e1e660bba2590ac565af02d7",
+      "translation": "f37e9645007f7352c49f156d73957bc94c0e6dc4",
       "reviewer": "H. B.",
-      "date": "2026-12-12"
+      "date": "2026-12-19"
     },
     "translate:DbDlDownloading": {
       "english": "c56ab1e887651e3ac907cb5025c58d2a57c16cb5",
@@ -13761,9 +13761,9 @@
     },
     "translate:NoSavedLayout": {
       "english": "2dfce01ede8f919a029795ad992c69432a75ac1c",
-      "translation": "9926e205b2c2f98ce460762d2c86b37c2cdaaa12",
+      "translation": "1ce0b6c1f3e763f147103bd393447eabb41ff00c",
       "reviewer": "H. B.",
-      "date": "2026-12-12"
+      "date": "2026-12-19"
     },
     "translate:ExportNagComments": {
       "english": "2a4e9922116f6fe33cf0ab162647d32a38bbe96c",
@@ -13800,6 +13800,768 @@
       "translation": "0a4594cb90c6c593f7401363e234018978cd0536",
       "reviewer": "H. B.",
       "date": "2026-12-12"
+    },
+    "menuText:WindowsWebInterface": {
+      "english": "536591b20e14a7f1ce533bbb1ce5727d916f5087",
+      "translation": "d71d80268d48985c30f85b04e29b534ba1806e16",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "menuText:WindowsWebStop": {
+      "english": "4d39dbea41aa56fee98ab7d305aa6f56f16d6744",
+      "translation": "d85b853fcdbf09352351f4ad370dc935869424f3",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "menuText:DbImportMillionBase": {
+      "english": "0dc65681d64f1ea3866264d68e3b7e3eebfb1d7e",
+      "translation": "624512988698603a10a50e5ea947c70070455fa2",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "menuText:ToolsDownloadManager": {
+      "english": "f05a246f37975eb22246f32f8795ae0f694ce4bc",
+      "translation": "a1968ec0b3fb03331dafd8fefc0db9b6be5a8baa",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "menuText:OptionsMovesEngineMoveNumbers": {
+      "english": "8110b9f7341591f0ca28f61d1ca3191200b06ee1",
+      "translation": "0e4724f27bf2593514403f6ff3fc4f19167c1253",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "menuText:OptionsResetGeometry": {
+      "english": "dd390d4ba60334df37eedf32f76669ee3b875044",
+      "translation": "1b3ed0fc35f276b127d0eb686e4890a2c69fbf88",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbImportTwicLatest": {
+      "english": "430abdf835ce03d25a27d1c562b2a2f8e4ae8742",
+      "translation": "19817ab5a64f7d2dcb5b8f19f10ecb916028dd8d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbImportTwicCurrentYear": {
+      "english": "ee43c6de5bdc33d9c067c28602d23d8d28c803d4",
+      "translation": "e3802d5f32d93327570c6c4304ada451c46a08a6",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbImportTwicAll": {
+      "english": "31c2b1281761abfbcb337a45e0cbb51f505f47af",
+      "translation": "49ff9f87f9fdae59a88935d9dcfae792697eb909",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbDlTwicChecking": {
+      "english": "05c3fe1f3bd2ef28c04cb3c0a2a81a5b1e3f9a3c",
+      "translation": "7ed0bba8afa90410d87dc25627d7502d64af6952",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbDlTwicProgress": {
+      "english": "abb0b4dd04311471d781afb7d44c3d09de09f92f",
+      "translation": "1ac63b725d337f45fa4720b463da4e98851acf43",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbDlTwicUnpacking": {
+      "english": "568ec557e19bdadf509a269bd2cdab89bdfd920d",
+      "translation": "cde783d14c2cd706d8bfb191c27cf288021af1f9",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DbDlTwicMissing": {
+      "english": "b4fa020b4fdeabdb362ee84d4dbe8becc0df92fe",
+      "translation": "0fe049a6b7e72b62522f15d4550963e309cd2c3e",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:WebInterfaceMissing": {
+      "english": "bc7e1c8c537e84af7aa0b1ba132203c1a766dc37",
+      "translation": "98825597a8e6e22d16e578d17326bd06cb6f59cb",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:WebInterfaceFailed": {
+      "english": "58e511af6cdfdba44a5617864f4a4eb087f07959",
+      "translation": "a3041c88b82797981f6bae81c05d0ee63cfbbda0",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:WebInterfaceOpenBases": {
+      "english": "a5c27f8ca1a8bf6c35f3a630f6718883f94612bd",
+      "translation": "7ad1473761399084a7631a8181714b19eb2603e5",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:WebInterfaceOpenBasesWin": {
+      "english": "74e2961342a0b0a4b9b549bb696a51d035e156af",
+      "translation": "90df343cfafb67ec212e81d0f94a168be785444a",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:ReviewCoachOpeningPhase": {
+      "english": "c79d92f0a7d0a3bcaba29ed79bfed1c7a5745137",
+      "translation": "d9276d3a4c57c5e7f153d35ea9bc91bfc55fd216",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:ReviewCoachMiddlegamePhase": {
+      "english": "a2ee492a0e344c3eb6806279b42607156b7aae38",
+      "translation": "9c06dfc642bf4157c9850fb086a417fad8e179c1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:ReviewCoachEndgamePhase": {
+      "english": "13b633e5515325a57c070c24c54547269467b731",
+      "translation": "004841e4b502b3f90e313f42eec2b849b33b9a82",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:EboardGuideReplay": {
+      "english": "3e038e74235e3187180e9fb08abc9e1f05999922",
+      "translation": "48f9dfe3c6743ac1b029a00e1decc70a7c7bf8c6",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:EboardGuideReplayTip": {
+      "english": "4c6718bdb20079674b94274d3c24bb67538be631",
+      "translation": "55005fc0c72e4024d769b1e138b77af48f5fc888",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:FilterInvert": {
+      "english": "f8a98c0709a10c92ecb806f7f62054679c63be3e",
+      "translation": "c76759b37258f77a8ba9c08cdb17eebe63fdbdcb",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:SoundsAnnotationCues": {
+      "english": "864f7690e869c640a6a24167cfd32d5c129aacdf",
+      "translation": "8b4293238e92390648f5ebd2c295c2b611b73436",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:OptionsAnalysis": {
+      "english": "2320c0a975e6437b9b2d0fe3cd953e1ae7b4312e",
+      "translation": "3e64da7a1fd27c7e5fb0504788c57a3b99d303cf",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:OptionsEvalBarRange": {
+      "english": "ad74403d946403c059b946e752b94e65519a7e71",
+      "translation": "a1da3a24e18d761ab605e5e98edf4ffe3fcc1a62",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackTitle": {
+      "english": "b45ce00b28a2d4135cf3f73ff901ae7e7fdc979c",
+      "translation": "376688f51e344b7bf032361e19b0fad2541615c1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackEdit": {
+      "english": "2e7488448a026ff1d7350c54a9750a2e15f979da",
+      "translation": "3a6ca1650870cf9f3d0e10752a50988afe8b3083",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackChain": {
+      "english": "9be2ec988703a7ce8e3b9a7ee2963d7b04d53b10",
+      "translation": "261465f78bbf4876950405023aec557dc4de0405",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackWholeChain": {
+      "english": "a708762b571d49cc3d62f822fcc97caa969867b6",
+      "translation": "f5b6d0f5d37a0efe8e314dee0d2373c18a49071a",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackEvaluates": {
+      "english": "3966f95d28f73255a62f13611688356a534112d2",
+      "translation": "626a2819a51b88be8ec76b25688d7e7eb7f3d710",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackStep": {
+      "english": "f34dfe2079f82f055710e3989559e5cf15237c8d",
+      "translation": "bead59c17ee6ef043a2a85d686e88f76cb499229",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackOperator": {
+      "english": "549087828a7c2a0fc16d8f240bf59719afa3cb7b",
+      "translation": "106322e5f5db89894db09b850f54841c159e1fdd",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackGroup": {
+      "english": "c8e34990865cbc5c8742a38d903173d34efc0891",
+      "translation": "b4e38f6fe41aa280af7796d25214391f5a59bdd8",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackUngroup": {
+      "english": "82439573b8953d5254a6abf9f95cb4decf8de4b3",
+      "translation": "f93020994d060d8ebd95835eaa3cd24e3ecf7fa7",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackGroupNeeds": {
+      "english": "940e8715bc789baa2ff94814a5c533269ab59b63",
+      "translation": "7768dfa2d979eec054ed3fcdb023484cc2982c30",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackMatchInverted": {
+      "english": "4c5cf3429a90bcbfe1360a954abc1d7900290a85",
+      "translation": "3f512544176e5946aaaac339a682f29159174c5e",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackNegate": {
+      "english": "3b7462df2466fd6baa56aa00b0eaf511b167766c",
+      "translation": "ee818d8aaa8d1ca965288e63aacf7ce54479d24c",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackApply": {
+      "english": "33904ac4f1e6151810f812a942f617f38b773f76",
+      "translation": "93bb74174da7d9980b09bd51ed6a3b40443ceda3",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackInvert": {
+      "english": "2f14dba44c4fbfec5d09389cbae9bd311000df9e",
+      "translation": "3dbc38574fbc72800d88cda2b899675767dd9574",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackInvertHint": {
+      "english": "8c79227ccd56c7c7af3ba3b0368e23732f006ccd",
+      "translation": "3adb390dc1033f742adc1582f2b3e42eb795fe8e",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRemoved": {
+      "english": "04a83f6b8b38c6a7b293725f177f81a25f6467cd",
+      "translation": "0b02bde5eca7c0a2c8cd3da11843b41a1a449eed",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRemovedOne": {
+      "english": "64127f8af21113cc481633df361d52e0dbf2237a",
+      "translation": "9f969d111fac8984a7618ef467fe292804976127",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRemove": {
+      "english": "e21e7f62a68f05680537364400b0b74a3f6adb69",
+      "translation": "e09484d107df8ef81a6d9d59b44d2e4fd3e03c35",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackNone": {
+      "english": "cdd8173194e7e68e5559bcfdead6ba1c3b0bf08e",
+      "translation": "eaf50d167c543fe5f3af5e2e50659e6bf133e0f6",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackNothing": {
+      "english": "653143671e90bdac9a9cc232d8c500d40e039db5",
+      "translation": "99670c45ee5584e7bf57010cad998c8f5591e0de",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackFreeTip": {
+      "english": "6da10f1513bfb521baf5f99e929cbec64ca63959",
+      "translation": "abcd88d1411b89b25c02506fd69bb3dbfdbd5da5",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRerun": {
+      "english": "3fc56c08ab959c31b22b598e07fdf76248f32990",
+      "translation": "a7c6bf86bc4ec30b9e907da729c295861de45751",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackReplaying": {
+      "english": "1a1a3934078668f1a6cbe184db06d34dd97d281c",
+      "translation": "92f6d776015234cd137b4b02b64319b57513caf1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackReplayingBase": {
+      "english": "d69293c07b6d031fad48cc5b789b7b45905b07c4",
+      "translation": "295293f4b6b6ebfc9095c76e4c8b6298650cadfe",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackReapplying": {
+      "english": "57e625945291302b0c497e3d4caaf0e5ce70c56a",
+      "translation": "fd6071312b7f3e0050c8b5269a463b131b0751ef",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackEarlier": {
+      "english": "697b8a68e76ad509bae3be2cd00824cdf5669657",
+      "translation": "54d249a9112e53a1734c85efbb13c0dc0c0b867c",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackInvertLine": {
+      "english": "3448bd93b13a5e1d13a6c67035d0ec636d02db5b",
+      "translation": "4df078768ff44388389335cf0dc8235b4d913a7a",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRemoveLine": {
+      "english": "0149498ad1a93819d26e5e957d9aedc59a47111b",
+      "translation": "876ca97e4e5581f58a654537fed1340e997a1129",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackRemoveLineOne": {
+      "english": "fdfa6816706f898e15caae430409ad9ef74d46e8",
+      "translation": "508c6bef5f92fb7471b812328d92b0df1c02c122",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackHeader": {
+      "english": "5e1f2ffbc1df2b8a684c51d68d88eb3e47a46460",
+      "translation": "ab6b07e02317fc2164eb648e8b40cca79b9a4abb",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackPosition": {
+      "english": "81951ec01ffb50d6e74d1609724fa863969f7bb2",
+      "translation": "81951ec01ffb50d6e74d1609724fa863969f7bb2",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackCQL": {
+      "english": "13a47c310c11702beda13c17b645be1f011480fa",
+      "translation": "13a47c310c11702beda13c17b645be1f011480fa",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:StackTags": {
+      "english": "c47664548986f74eb026eebe73ced8d092701433",
+      "translation": "02d51af979454ccf609788cb90d0cbccbce19250",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:MergedRemoveFromFilter": {
+      "english": "41efc08ead67724a1462eec2262b7bb637f553e1",
+      "translation": "f5cf04fbb529299722a1aedee922a916da969df7",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabEngines": {
+      "english": "136790caa2e981c309c430d38dca3e6bb566a4a0",
+      "translation": "ddeb7c494a5ae3c97b2e631eec02d077d7f0606e",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabDatabases": {
+      "english": "981a0239ef713f2d145d1b065f75255d1ea18e64",
+      "translation": "9c49dd91986ce57bb322c84917a063b8b29214db",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabStudies": {
+      "english": "b95a3b9ac2fcb1194e1de6779d06b75f4c4ce4bd",
+      "translation": "aee80217a92f06f7c5b40009877aed1fb1f17810",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabLocal": {
+      "english": "39b02cb93d01ce8cb28e5c359acbb2a20b7a419d",
+      "translation": "39b02cb93d01ce8cb28e5c359acbb2a20b7a419d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabCloud": {
+      "english": "5e7910bcbe8a1254a865fe8d58c1e0a10089d68e",
+      "translation": "5e7910bcbe8a1254a865fe8d58c1e0a10089d68e",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabOtherLucas": {
+      "english": "c0f973cade16cf465e8142dcd7eb057bbc2c6e4f",
+      "translation": "f492786e185410701d564b2e67f6c95089a82c83",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabEndgames": {
+      "english": "ac0a8beca4a7beb77b22769c80d62081bca881ee",
+      "translation": "fa9ced7664148fead49853d68380c8c423d19ff1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabOpenings": {
+      "english": "e21986692cb50da43af58b61a83dfd06623e571e",
+      "translation": "89e3e7f7ad4ee935b4ca92eeb3b4ed33e0248b5f",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabMiddlegames": {
+      "english": "2b870c919a4649fc101f748643b136014ccaaadf",
+      "translation": "da73158a5b0d1bfea43396e07668d5394e0a30bc",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabGameCollections": {
+      "english": "148be39adbfd0e91bad8f30b3997d697f55516da",
+      "translation": "5c1faa7cdabf9fa6f6e849590d7f54b84e2f38c8",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmTabTournaments": {
+      "english": "ffb5841e116c56c615f0e829e375e73c9b5f3ba6",
+      "translation": "c52263d8603c28bfcbd4d29ba1a0ccdcd0c9dc56",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmDetails": {
+      "english": "db861a89ed94555851dee19c19560258e3591000",
+      "translation": "e4cdf10a03fc3ae58b06b98d74b88ea1d1d37a82",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmOpenWebsite": {
+      "english": "12b0bf549a0872513f272f2c0f7e0c6234402990",
+      "translation": "145c2987afeffed2258cfa86ad8b510a784f3a0d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmFilter": {
+      "english": "512599315c8756db08896dd7e10417dbbcdfa138",
+      "translation": "ce752c732cc74834f8dbceedc225f955d3342171",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLoadLocalEngine": {
+      "english": "3bb54a2d967281f5cce3b55f01198e6a79d567f5",
+      "translation": "86f84ccb251cadb2ce20cbfe1fec63ba8c8c3e29",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmOpenLocalDb": {
+      "english": "cb855e6191a02af8e60044c958e3a5ce848c9a0a",
+      "translation": "9dfbad18b098eefa83992bfb50c1345145e162a2",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmOpenLocalPgn": {
+      "english": "f25bc3419b536f401b29ca2a8c76888e14103630",
+      "translation": "61f02525f268a39f59ada4aaaff6b53a96b651fb",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCloudHint": {
+      "english": "4c4423d25cd964813923d36891f2362ecc9a47fb",
+      "translation": "6373b6cbbf034a0f05f784c029f3d9eeb5741b79",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCloudEngine": {
+      "english": "b7300d5726ffa1a4c399f7183fe6688a4ff5bbf3",
+      "translation": "459da90a362df274f4adee55cef43f51bafd6bf1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColName": {
+      "english": "b447bd572f6c41964ceefa56446342082c17b730",
+      "translation": "eaeb819d6d907fe63edb0cca107e720cf85c821b",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColVersion": {
+      "english": "27cdf789e3c8ada22833dcf6060bf9a38a35ddeb",
+      "translation": "27cdf789e3c8ada22833dcf6060bf9a38a35ddeb",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColReleaseDate": {
+      "english": "80cd0759728bc505e1adaf4da7a2042c4c76be91",
+      "translation": "631a61ae7f996fcd88d98979054c0b1414f16718",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColOwner": {
+      "english": "9d9f597fd855f4eef5dd8b6e027a685b0e5053cc",
+      "translation": "ae7c640bf07f752d9587e59661ac4bfbe3405cb6",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColSize": {
+      "english": "81b5ecd6319be64ee7a19ce71a9e0ecdae9aa154",
+      "translation": "161c2cde259e722f087632b9d105d355927807c7",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColSource": {
+      "english": "a38c0e4ac98fb5affd426c95c01700601e654a13",
+      "translation": "a38c0e4ac98fb5affd426c95c01700601e654a13",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColStatus": {
+      "english": "d96774d047e11a86171823a54824acb471c1efa4",
+      "translation": "4605729792771e497531a5d223b12d3f551092a4",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColLucasElo": {
+      "english": "77bca26c63755d8908d083b2c776d344eb992c3d",
+      "translation": "f17955b565125a1a80f67dbb988900d99eaca952",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColProvider": {
+      "english": "9942225105581f58c9f2b567dc5e242c71473f88",
+      "translation": "803c56cd704c9321cabcdd4d7a1c68bf8d69e10f",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColType": {
+      "english": "08bfcbcc6255e2e6de2f325f010c63bfb88a084d",
+      "translation": "08bfcbcc6255e2e6de2f325f010c63bfb88a084d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColGames": {
+      "english": "fe44062c8e274b552a1e6831e63dc9835684c980",
+      "translation": "b45440a0002436c42b0860ef65cd93cde3283e46",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColPlayers": {
+      "english": "37be937402ebaeeceeb6cb1c786e8ec6b4732c11",
+      "translation": "f4cbc4dc76342809c2a87fd2ffc0bf761b79e4fe",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColMethod": {
+      "english": "1b8885ba7d727f0c9cdf2ca4331461d478f9098c",
+      "translation": "cb5d900f3b55288bde01b33d93a2f92472a0636d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColTitle": {
+      "english": "ac8e4bab3939cb84f968cccad508f57e8dd4be7c",
+      "translation": "5d284d1bc7d98aa84430d52f2ffbfb82ffe299ea",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmColAuthor": {
+      "english": "afd64adf4555318b8b925526ca20e417f494e3d8",
+      "translation": "3fa4fc7af01096b910eb2dd9c10920485e28b7ec",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStatusInstalled": {
+      "english": "0df1c0cc855670343cd2db1b95b487979bd0d48b",
+      "translation": "093566e56b3ac03429c048073597689891b93c8a",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStatusAdded": {
+      "english": "7f7c268659122e29aa9db1bc640b0128aa1f9f3e",
+      "translation": "8210a9b3b06a6aaf06e809bdd3cb3a7d8853e1bd",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStatusAvailable": {
+      "english": "3a3cc9a3cfd5880c7087e0bdefd4b63ffcfeb896",
+      "translation": "638cead2b70b56985600f5d8250360203aeefdc1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStatusUnavailable": {
+      "english": "72250b38e797e9e0bf95d8348eb6c8f06e249d9c",
+      "translation": "e42c47c48cda04edd18dd02249c5bb1c31d5b36b",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmInstall": {
+      "english": "61d08f2d3378f9d69b1f3445f7d238e08f6ab070",
+      "translation": "780e25ea678e6457c65d297dc275734653d695e8",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmReinstall": {
+      "english": "914a2bc031d2360dbde4541639491c56c7dc0c73",
+      "translation": "dceafb019f67c9e7bb2010deeb11f5cce86481d1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmRemove": {
+      "english": "96a91d8f8b85e2d5a14282d7e05ca07b72af66c2",
+      "translation": "9fa4a67e339e323b96d74b05ac26920cce852dd2",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmAdd": {
+      "english": "4d0873d9e65bbff40ef06d007bb0359ac5f52422",
+      "translation": "5e3bbbcac8ee2fac008c7a2b141428e2a580cee9",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmReady": {
+      "english": "3a0b12519e50f715c711e1e756e1c377bb4a8632",
+      "translation": "79f7311a145c2870258e776dc6edf048b0fcf58f",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCancelling": {
+      "english": "302a8e1f70765354d0664e99ac834246fca53ca1",
+      "translation": "de5a0763e32db464a49f53a32026f75a7cba00a1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmSelectItemHint": {
+      "english": "80ca307e28a517b5a0c912e9c5e1f2e206f8f659",
+      "translation": "a3127c64761faf4a50c1f9b5f4cd635598cd7b4a",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmBrowseLichess": {
+      "english": "c7009e489307b19e0977f200febbb7c57d814228",
+      "translation": "96eaa3f5470d5f98540b3f58118a8d03a214d4ab",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmBrowseListudy": {
+      "english": "5b290cdfbb953f524088604e18f2a5af6e3584ee",
+      "translation": "f7be2764ba7e216e51c2e05895765f73a19b97b1",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmDirectImport": {
+      "english": "f581daa23363073307c35278087d2388b1a3b159",
+      "translation": "112c6fcf6476bf3c40812f78223d2cd4440c20a8",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStudyUrlLabel": {
+      "english": "0acf41dfd6fbcfcca97ed49faa7a0949c8a6ea94",
+      "translation": "bf834af0fc83c04f1dd8a64d3d3238c8ca169163",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmImportUrl": {
+      "english": "c96dc040840ef1e34c690a7886a0266c6e91f3fc",
+      "translation": "75ad5db53524dcda8749288fd06b78089034658d",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLichessUserLabel": {
+      "english": "d4e76706b7eb0f51578fce6b8afb8be9cdb3d1d5",
+      "translation": "130a3ca6fc2e701ff106a77843b6203ff9e822e0",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmFetchUser": {
+      "english": "a8d8974aff2fceb6c70a4f5a9d01dbbaa0ddadb5",
+      "translation": "0b5657eb6579d017d79cf920c9cc97f1f1482487",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCloudAdded": {
+      "english": "f10bd3911a213cf74ab164c8668a54ae6a96bb8b",
+      "translation": "5cf3b2068623087fd136c229b1630d85110b4993",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCloudAddedMsg": {
+      "english": "c9080e12d86210e88d7d4a44e4122ab8b1ff43ae",
+      "translation": "7df02a92d40da814c94401dd78eac14c3addae21",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmEngineInstalledMsg": {
+      "english": "b830fbe0ba444b4f1f94dc256c70e9db0f8ff40a",
+      "translation": "579ad47818810e179109c14a10b1a0b39a1ecb83",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLocalEngineLoadedMsg": {
+      "english": "c4b684a4fc404bd07d81b17e4decaafbd6d224b1",
+      "translation": "ff2c6a07723a0473850e4df2bc734ae13497c1ef",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmRemoveConfirm": {
+      "english": "c49567ddb3a572d76c2dd2669aef7fb2dcccae11",
+      "translation": "4eed17cf8aba40bb7bd2c582857337c2e862a223",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmRemoveConfirmFiles": {
+      "english": "046a28b9058477221170cb1fa25191237bdffbea",
+      "translation": "85295550a7be1f8ea9089de37eacd777379e0e07",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmRemoved": {
+      "english": "d55dc111d5775cdf6f8c1a1b1913a900ab137ece",
+      "translation": "51c42a46426c8e45e2e665aca7a972f0b3160be8",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmRemovedFolderLeft": {
+      "english": "54d43d75e0f1b543d2b75ae22a0f0b2a58a4ac97",
+      "translation": "7040087be538cd838978ad03e627026e1ea1f7ad",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmInstallFailed": {
+      "english": "ba5237e3c2541f5ccfacf4f6071f00bd0c2b9eda",
+      "translation": "c36bd41fcc8a8feee460d9198178f1157a04d078",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStudyUrlEmpty": {
+      "english": "dbc5a3ff7be3143ea0ac0dd3bfaf0d14cb476c7f",
+      "translation": "e00ca5741c6ed4fa3d24cb1292b6c2c5a8468817",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmStudyUrlInvalid": {
+      "english": "368ef916b4ee363fce10cec434811a0a1b33bc9c",
+      "translation": "b8b767ba4ca389724d96cb19526e1d86abc40dbe",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLichessUserEmpty": {
+      "english": "302b3be30e11e88d4568c6c30f83f633b191909f",
+      "translation": "00fb6dbeffb6315fc7e63fb804f3aa09bf284bb6",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLichessUserNone": {
+      "english": "af1848d563f0970acbba4d0289d4b608cca45bd4",
+      "translation": "06dbe6064bd8cad454a61333037fc34aa73d9eaf",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmLichessUserFound": {
+      "english": "3d629760a58a6bcf071a48f692df63be93a77c01",
+      "translation": "bf62b5e219e2f37688f48f3e32ba8b96660af295",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
+    },
+    "translate:DmCancelCloseConfirm": {
+      "english": "bb9602696e353470eac85175dad48adb483a7496",
+      "translation": "01a9f7bb696324563db9dbb3bf9d1cd4cd59e705",
+      "reviewer": "H. B.",
+      "date": "2026-12-19"
     }
   }
 }
