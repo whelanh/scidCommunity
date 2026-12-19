@@ -234,6 +234,9 @@ proc ::stackedit::Settled {d} {
     catch { set applied [::searchsets::Chain $::stackedit::set_($d)] }
     set working $::stackedit::stack_($d)
     set total [::stack::Count $working]
+    # An applied chain that cannot be read settles nothing: no row has a chain
+    # its count could have been read from.
+    if {$applied eq "" && $total > 0} { return 0 }
     set first 0
     catch { set first [::stack::ChangedLeaf $applied $working] }
     if {$first == 0} { return $total }
@@ -308,7 +311,10 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
         if {[::stack::IsGroup $node]} {
             # A bracket shows its join wherever it sits, the head included: the
             # join is its first member's operator, and the chain applies it.
+            # Inside another bracket its first-member position is the enclosing
+            # bracket's join already, so that row leaves the column empty.
             set opText $op
+            if {[llength $pathPrefix] && $i == 0} { set opText "" }
             $tree insert $parent end -id $item -open 1 -tags group \
                 -text $opText -values [list [::tr StackGroup] ""]
             ::stackedit::DrawNodes $d $tree $item [::stack::Members $node] $path
@@ -590,8 +596,9 @@ proc ::stackedit::SubtreeLast {tree item} {
 #   pointer below every row names the place after the last row of the row's list.
 proc ::stackedit::DropTarget {d x y from} {
     set tree $d.chain.tree
+    set fail {0 "" "" 0 "" ""}
     if {![dict exists $::stackedit::path_($d) $from]} {
-        return {0 "" "" 0 "" ""}
+        return $fail
     }
     set fromPath [dict get $::stackedit::path_($d) $from]
     set parent [::stack::ParentPath $fromPath]
@@ -599,11 +606,11 @@ proc ::stackedit::DropTarget {d x y from} {
     set item [::stackedit::RowAt $tree $x $y]
     if {$item eq ""} {
         set rows [::stackedit::RowsUnder $tree]
-        if {![llength $rows]} { return {0 "" "" 0 "" ""} }
+        if {![llength $rows]} { return $fail }
         set box [$tree bbox [lindex $rows end] #0]
-        if {[llength $box] != 4} { return {0 "" "" 0 "" ""} }
+        if {[llength $box] != 4} { return $fail }
         lassign $box lx ly lw lh
-        if {$y < $ly + $lh} { return {0 "" "" 0 "" ""} }
+        if {$y < $ly + $lh} { return $fail }
         # Below every row: the boundary after the last sibling of the list the
         # dragged row is in.
         set best -1
@@ -615,7 +622,7 @@ proc ::stackedit::DropTarget {d x y from} {
             set i [lindex $p end]
             if {$i > $best} { set best $i; set lastItem $row }
         }
-        if {$lastItem eq ""} { return {0 "" "" 0 "" ""} }
+        if {$lastItem eq ""} { return $fail }
         set boundary [expr {$best + 1}]
         if {$fromIndex < $boundary} {
             set index [expr {$boundary - 1}]
@@ -625,16 +632,16 @@ proc ::stackedit::DropTarget {d x y from} {
         return [list 1 $lastItem $parent $index bottom \
             [::stackedit::SubtreeLast $tree $lastItem]]
     }
-    if {$item eq $from} { return {0 "" "" 0 "" ""} }
+    if {$item eq $from} { return $fail }
     if {![dict exists $::stackedit::path_($d) $item]} {
-        return {0 "" "" 0 "" ""}
+        return $fail
     }
     set toPath [dict get $::stackedit::path_($d) $item]
     if {[::stack::ParentPath $toPath] ne $parent} {
-        return {0 "" "" 0 "" ""}
+        return $fail
     }
     set box [$tree bbox $item #0]
-    if {[llength $box] != 4} { return {0 "" "" 0 "" ""} }
+    if {[llength $box] != 4} { return $fail }
     lassign $box bx by bw bh
     if {$y >= $by + $bh / 2} {
         set edge bottom
@@ -679,7 +686,8 @@ proc ::stackedit::ShowDrop {d x y from} {
     }
     set ind $tree.drop
     if {![winfo exists $ind]} {
-        set colour "#2f9e9e"
+        lassign [::merged::StripColors] tbg tfg tchip tedge tmute taccent
+        set colour $taccent
         if {[info exists ::stackedit::accent_($d)]} {
             set colour $::stackedit::accent_($d)
         }

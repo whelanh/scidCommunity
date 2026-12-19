@@ -460,7 +460,7 @@ proc ::stack::SignaturesOf {nodes ctx} {
 #   one does not have. A reorder of plain steps that evaluates the same is no
 #   change and answers 0.
 proc ::stack::ChangedLeaf {old new} {
-    if {[::stack::SameEvaluation $old $new]} { return 0 }
+    if {[::stack::ListEquivalent $old $new]} { return 0 }
     set a [::stack::LeafSignatures $old]
     set b [::stack::LeafSignatures $new]
     set n [llength $a]
@@ -484,11 +484,10 @@ proc ::stack::PlainStep {node} {
 }
 
 # ::stack::EvalKey node
-#   What evaluation reads of a plain step: its join operator, its operation and
-#   its inversion. The stored operator is normalized: "" and RESET join as AND.
+#   What evaluation reads of a plain step: the join operator it is applied with
+#   (a step stored with "" or RESET joins as AND) and its operation.
 proc ::stack::EvalKey {node} {
-    return [list s [::stack::JoinOp $node] [::stack::StepOf $node] \
-        [::stack::Inverted $node]]
+    return [list [::stack::JoinOp $node] [::stack::StepOf $node]]
 }
 
 # ::stack::Segments nodes
@@ -529,20 +528,13 @@ proc ::stack::Segments {nodes} {
     return $out
 }
 
-# ::stack::SameEvaluation old new
+# ::stack::ListEquivalent a b
 #   Whether two chains evaluate to the same result under the reorder rule: the
 #   only difference is a reordering of consecutive plain steps within one list
 #   whose join operators are all the same one (AND or OR), with no list's head
-#   join changed.
-proc ::stack::SameEvaluation {old new} {
-    return [::stack::ListEquivalent $old $new]
-}
-
-# ::stack::ListEquivalent a b
-#   One list (the chain or a group's members) against another. Lists whose head
-#   joins differ are not equivalent; each list is compared segment by segment,
-#   with a plain run compared as a multiset of its steps and a group by its
-#   members recursively.
+#   join changed. A list (the chain or a group's members) is compared segment by
+#   segment, a plain run as a multiset of its steps and a group by its members
+#   recursively.
 proc ::stack::ListEquivalent {a b} {
     if {$a eq $b} { return 1 }
     if {[llength $a] != [llength $b]} { return 0 }

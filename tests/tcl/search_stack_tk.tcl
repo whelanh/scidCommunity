@@ -728,6 +728,18 @@ update
 set rows [$tree children {}]
 checkEq "the chain's own head still shows its operator" \
     [$tree item [lindex $rows 0] -text] "OR"
+# A bracket that starts another bracket repeats neither join.
+set ::stackedit::stack_($d) [list [::stack::Group [list \
+    [::stack::Group [list \
+        [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+        [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]]]
+::stackedit::Draw $d
+update
+set outerRow [lindex [$tree children {}] 0]
+set innerRow [lindex [$tree children $outerRow] 0]
+checkEq "the outer bracket shows its join" [$tree item $outerRow -text] "AND"
+checkEq "and the bracket starting inside it shows none" \
+    [$tree item $innerRow -text] ""
 
 puts "\n== an equal-order swap reads as nothing to re-run =="
 set orStack [list \
@@ -744,6 +756,21 @@ check "and the preview says nothing to re-run" \
     [expr {[string first "Nothing to re-run." [$d.side.prev.text get 1.0 end]] >= 0}] 1
 checkEq "and the swapped rows stay settled" \
     [::stackedit::Settled $d] [::stack::Count $::stackedit::stack_($d)]
+# The counts on the swapped rows stay, and each reads the position its own
+# step has in the applied chain - not the row's old position.
+set levels [list [list db dbfilter] [list own fx1 4] [list own fx2 7] \
+    [list own fx3 9]]
+::searchsets::SetLevels $setId 1 $levels
+dict set ::filters $src 9
+::searchsets::SetSources $setId [list [list 1 $src]]
+::stackedit::Draw $d
+for {set i 0} {$i < 4} {incr i} { update }
+set labels {}
+foreach row [$tree children {}] {
+    lappend labels [lindex [$tree item $row -values] 0]
+}
+checkEq "the swapped rows keep the counts of their own steps" $labels \
+    [list "Moves: e4 e5  (4)" "Moves: Nc6  (9)" "Moves: Nf3  (7)"]
 # A mixed swap still says what it re-runs.
 set mixedStack [list \
     [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
@@ -816,14 +843,14 @@ check "the row being dragged carries the drag tag" \
     [expr {[lsearch -exact [$tree item $rowA -tags] drag] >= 0}] 1
 check "and the drop indicator is shown" \
     [expr {[winfo exists $tree.drop] && [winfo ismapped $tree.drop]}] 1
-if {[winfo exists $tree.drop]} {
-    set placeY ""
+set placeY ""
+catch {
     array set placeOpts [place info $tree.drop]
     if {[info exists placeOpts(-y)]} { set placeY $placeOpts(-y) }
-    check "at the bottom edge of the row it would land on" \
-        [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
-        "y '$placeY' want near [expr {$cy + $ch - 2}]"
 }
+check "at the bottom edge of the row it would land on" \
+    [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
+    "y '$placeY' want near [expr {$cy + $ch - 2}]"
 event generate $tree <ButtonRelease-1> -x [expr {$cx + 4}] -y $dropY
 update
 checkEq "the drag moved the row to the bottom" \
@@ -847,6 +874,28 @@ event generate $tree <B1-Motion> -x [expr {$bx + 4}] -y [expr {$by + 4}]
 event generate $tree <ButtonRelease-1> -x [expr {$bx + 4}] -y [expr {$by + 4}]
 update
 checkEq "a drag released over another row's operator cell flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# A drop refused because it would cross a bracket boundary is not a click either.
+set grouped [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Group [list \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set child [lindex [$tree children [lindex $rows 1]] 0]
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $child #0] cx cy cw ch
+set opsBefore [leafOps $grouped]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$cx + 4}] -y [expr {$cy + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$cx + 4}] -y [expr {$cy + 4}]
+update
+checkEq "a drop refused across a bracket boundary still flips nothing" \
     [leafOps $::stackedit::stack_($d)] $opsBefore
 # Releasing back over the pressed cell after motion is not a click either.
 set ::stackedit::stack_($d) $dragStack
