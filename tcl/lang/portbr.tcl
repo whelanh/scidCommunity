@@ -177,14 +177,14 @@ translate B EpdSaveLog {Salvar resultados em arquivo}
 translate B EpdAnalysisTitle {Análise de EPD}
 translate B EpdAnalysisRunning {Outra análise de EPD já está em execução.}
 translate B EpdAnalysisMinTime {O tempo de análise deve ser de pelo menos 1 segundo.}
-translate B EpdAnalysisStartFailed {Falha ao iniciar o mecanismo de análise: %s}
+translate B EpdAnalysisStartFailed {Falha ao iniciar o motor de análise: %s}
 translate B EpdAnalysisError {Erro de análise de EPD: %s}
 translate B EpdAnalysisStopped {A análise parou.}
 translate B EpdAnalysisStopping {Parando...}
-translate B EpdEngineNotStarted {o mecanismo não iniciou a pesquisa}
+translate B EpdEngineNotStarted {o motor não iniciou a pesquisa}
 translate B EpdEngineNoResult {o motor não retornou nenhum resultado}
 translate B EpdSearchAlreadyRunning {uma pesquisa já está em execução}
-translate B EpdNoEngineConfigured {nenhum mecanismo está configurado}
+translate B EpdNoEngineConfigured {nenhum motor está configurado}
 translate B EpdOnlyUci {Apenas motores UCI suportados}
 translate B EpdEngineDisconnected {o motor está desligado}
 translate B EpdEngineNoAnswer {o motor não respondeu}
@@ -262,7 +262,7 @@ menuText B DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe o Gigabase do Lu
 menuText B DbImportAjedrezCorr "Importar correspondência de Ajedrez" 8 {Baixe os jogos de correspondência da Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que já possui}
 menuText B DbImportAjedrezOTB "Importar Ajedrez OTB" 16 {Baixe os jogos over-the-board do Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
 menuText B DbImportMillionBase "Importar MillionBase" 7 {Baixe o MillionBase 3.45 em um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
-menuText B ToolsDownloadManager "Gerenciador de downloads..." 0 {Mecanismos de download, mecanismos de nuvem, bancos de dados e estudos}
+menuText B ToolsDownloadManager "Gerenciador de downloads..." 0 {Motores de download, motores de nuvem, bancos de dados e estudos}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
 menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
@@ -325,7 +325,7 @@ menuText B OptionsRepetitionDialog "Caixa de diálogo pop-up" 0 {Mostrar uma cai
 translate B RepetitionTwice {Repetição de 2 vezes}
 translate B RepetitionThreefold {Empate - Repetição de 3 Dobras}
 menuText B OptionsMovesSpace "Adicionar espaços após o número do movimento" 0 {Adiciona espaços após o número do movimento}  
-menuText B OptionsMovesEngineMoveNumbers "Mover números na janela do mecanismo" 0 {Mostrar números de movimentos nas linhas da janela do mecanismo}
+menuText B OptionsMovesEngineMoveNumbers "Mover números na janela do motor" 0 {Mostrar números de movimentos nas linhas da janela do motor}
 menuText B OptionsMovesLichess "Formato Lichess/ChessBase para anotações" 0 {Use o formato Lichess/ChessBase para marcadores quadrados e setas}
 menuText B OptionsMovesKey "Autocompletar" 0 \
   {Liga/desliga auto completar a partir do que for digitado}
@@ -335,7 +335,7 @@ menuText B OptionsMovesGlossOfDanger "Códigos de Cor para Perigo" 0 {Liga/Desli
 translate B OptionsGlistWheelRows {Linhas por entalhe de roda}
 translate B OptionsMovesTreeDepth {Profundidade de movimentação da janela de árvore padrão}
 translate B OptionsMovesEnginePvLength {Comprimento do display PV do motor}
-translate B OptionsMovesEngineHistory {Mostrar histórico de pesquisa do mecanismo}
+translate B OptionsMovesEngineHistory {Mostrar histórico de pesquisa do motor}
 menuText B OptionsNumbers "Formato de Números" 0 {Selecione o formato usado para números}
 menuText B OptionsTheme "Tema" 0 {Muda a aparência da interface}
 menuText B OptionsWindows "Janelas" 0 {Opções para Janelas}
@@ -634,8 +634,8 @@ translate B WoodpeckerEvalPhase_deep {Revisão: buscando as soluções}
 translate B WoodpeckerEvalPhase_shallow {Revisão: quais movimentos são óbvios}
 translate B WoodpeckerEvalPhase_write {Escrevendo as marcas}
 translate B WoodpeckerEvalDone {Avaliação realizada: exercícios %d; %d movimentos marcados! e %d marcado !!, de %d movimentos para encontrar.}
-translate B WoodpeckerNoEngine {Nenhum mecanismo UCI está configurado (Ferramentas > Motores).}
-translate B WoodpeckerEvalAsk {Avalie exercícios %d com este mecanismo:}
+translate B WoodpeckerNoEngine {Nenhum motor UCI está configurado (Ferramentas > Motores).}
+translate B WoodpeckerEvalAsk {Avalie exercícios %d com este motor:}
 translate B WoodpeckerOtherMode {Outro treino ou jogo é usar o tabuleiro.}
 translate B WoodpeckerDatabaseBusy {O banco de dados do conjunto não pode ser lido enquanto outro jogo ou treino estiver utilizando o tabuleiro. Termine e tente novamente.}
 translate B WoodpeckerDatabaseUnsaved {O banco de dados do conjunto possui alterações não salvas. Salve ou descarte-os antes de continuar.}
@@ -1352,8 +1352,6 @@ translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
 translate B EboardGuideReplay {E-board: repetição guiada}
 translate B EboardGuideReplayTip {Depois de fazer o movimento, as luzes do tabuleiro passam para o próximo movimento do jogo}
-translate B EboardGuidePause {E-board: pausa antes do próximo movimento (segundos)}
-translate B EboardGuidePauseTip {Hora de pensar depois de fazer um movimento, antes que o tabuleiro acenda o próximo}
 translate B EngineNetworkd {Aceitar conexões remotas}
 translate B EngineSelect {Selecione o motor atual}
 translate B EngineAddLocal {Adicione um motor local}
@@ -2188,7 +2186,7 @@ translate B compCanceledGames {Jogos cancelados ou expirados:}
 translate B Replay {Repetir}
 translate B compStart {Começar}
 translate B compSave {Salve depois de cada jogo}
-translate B compStop {Pare após o fim do ato. jogo}
+translate B compStop {Pause após o fim do jogo}
 translate B compRunning {Torneio em andamento}
 translate B Restart {Reiniciar}
 translate B compFinished {Torneio terminado}
@@ -2583,7 +2581,7 @@ translate B ICCFSendMoves {Enviar movimentos}
 translate B ICCFEvaluate {Avaliar}
 translate B ICCFEvaluating {Avaliando o jogo %s de %s...}
 translate B ICCFEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
-translate B ICCFEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
+translate B ICCFEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um motor ao atalho F2 em Configurar motores.}
 translate B ICCFYourMessage {Sua mensagem}
 translate B ICCFGameID {Jogo}
 translate B ICCFOpponent {Adversário}
@@ -2623,7 +2621,7 @@ translate B LSSSendMoves {Enviar movimentos}
 translate B LSSEvaluate {Avaliar}
 translate B LSSEvaluating {Avaliando o jogo %s de %s...}
 translate B LSSEvaluated {Avaliado: %s movimentos adicionados, %s ignorados, %s falhados}
-translate B LSSEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um mecanismo ao atalho F2 em Configurar motores.}
+translate B LSSEvaluateNoEngine {Nenhum motor está disponível. Atribua primeiro um motor ao atalho F2 em Configurar motores.}
 translate B LSSGamesList {Lista de jogos}
 translate B LSSOpponentMessage {Mensagem do oponente}
 translate B LSSYourMessage {Sua mensagem}
@@ -2736,11 +2734,11 @@ translate B DmDetails {Detalhes}
 translate B DmOpenWebsite {Abrir site}
 translate B DmFilter {Filtro}
 translate B DmShowAvailOnly {Mostrar disponível apenas}
-translate B DmLoadLocalEngine {Carregar mecanismo local...}
+translate B DmLoadLocalEngine {Carregar motor local...}
 translate B DmOpenLocalDb {Abra o arquivo local...}
 translate B DmOpenLocalPgn {Abra o PGN local...}
-translate B DmCloudHint {Adicione um serviço de avaliação em nuvem à sua lista de mecanismos para analisar posições diretamente dentro da janela do mecanismo (F2/F3).}
-translate B DmCloudEngine {Mecanismo de nuvem}
+translate B DmCloudHint {Adicione um serviço de avaliação em nuvem à sua lista de motores para analisar posições diretamente dentro da janela do motor (F2/F3).}
+translate B DmCloudEngine {Motor de nuvem}
 translate B DmColName {Nome}
 translate B DmColVersion {Versão}
 translate B DmColReleaseDate {Data de lançamento}
@@ -2774,25 +2772,25 @@ translate B DmStudyUrlLabel {URL/ID do estudo:}
 translate B DmImportUrl {Importar}
 translate B DmLichessUserLabel {Lichess Usuário:}
 translate B DmFetchUser {Buscar}
-translate B DmCloudAdded {Adicionado mecanismo de nuvem "%s".}
-translate B DmCloudAddedMsg {O mecanismo de nuvem "%s" foi adicionado à sua lista de mecanismos.
+translate B DmCloudAdded {Adicionado motor de nuvem "%s".}
+translate B DmCloudAddedMsg {O motor de nuvem "%s" foi adicionado à sua lista de motores.
 
-Você pode abri-lo em Ferramentas > Configurar motores ou diretamente através do botão "Abrir janela do mecanismo".}
-translate B DmEngineInstalledMsg {O mecanismo "%s" foi instalado e adicionado à sua lista de mecanismos.
-
-Localização: %s}
-translate B DmLocalEngineLoadedMsg {Carregou o mecanismo UCI local "%s" e adicionou-o à sua lista de mecanismos.
+Você pode abri-lo em Ferramentas > Configurar motores ou diretamente através do botão "Abrir janela do motor".}
+translate B DmEngineInstalledMsg {O motor "%s" foi instalado e adicionado à sua lista de motores.
 
 Localização: %s}
-translate B DmRemoveConfirm {Remover "%s" da sua lista de mecanismos?}
-translate B DmRemoveConfirmFiles {Remover "%s" da sua lista de mecanismos?
+translate B DmLocalEngineLoadedMsg {Carregou o mtor UCI local "%s" e adicionou-o à sua lista de motores.
 
-Clique em Sim para excluir também a pasta do mecanismo baixado no disco:
+Localização: %s}
+translate B DmRemoveConfirm {Remover "%s" da sua lista de motores?}
+translate B DmRemoveConfirmFiles {Remover "%s" da sua lista de motores?
+
+Clique em Sim para excluir também a pasta do motor baixado no disco:
 %s
 
-Clique em Não para remover apenas a predefinição da lista de mecanismos ou em Cancelar para mantê-la.}
+Clique em Não para remover apenas a predefinição da lista de motores ou em Cancelar para mantê-la.}
 translate B DmRemoved {Removido "%s".}
-translate B DmRemovedFolderLeft {"%s" foi removido da sua lista de mecanismos, mas sua pasta não pôde ser excluída (o mecanismo ainda está funcionando?). Você mesmo pode excluí-lo:
+translate B DmRemovedFolderLeft {"%s" foi removido da sua lista de motores, mas sua pasta não pôde ser excluída (o motor ainda está funcionando?). Você mesmo pode excluí-lo:
 %s}
 translate B DmInstallFailed {Falha ao instalar "%s":
 
@@ -2862,7 +2860,7 @@ set tips(B) {
     Se você costuma fazer muitos bancos de dados <a Maintenance>manutenção</a> em um banco de dados grande, você pode realizar vários trabalhos de manutenção ao mesmo tempo usando o <a Maintenance Cleaner>limpador</a>.
   }
   {
-    A janela <a PGN>PGN </a> possui botões de acesso rápido para enviar seu jogo atual para <b>Lichess.org</b> ou <b>Chess.com</b>. Isso permite que você use instantaneamente seus poderosos recursos de análise e compartilhamento de mecanismo baseados em nuvem.
+    A janela <a PGN>PGN </a> possui botões de acesso rápido para enviar seu jogo atual para <b>Lichess.org</b> ou <b>Chess.com</b>. Isso permite que você use instantaneamente seus poderosos recursos de análise e compartilhamento de motores baseados em nuvem.
   }
   {
     Se você tiver um banco de dados grande onde a maioria dos jogos tem um EventDate e quiser os jogos em ordem de data, considere <a Sorting>classificá-lo </a> por EventDate e depois Event em vez de Date e Event, pois isso ajudará a manter os jogos no mesmo torneio com datas diferentes juntos (assumindo que todos tenham o mesmo EventDate, é claro).
