@@ -811,6 +811,44 @@ std::string gameLink(const Game& game) {
 	return {};
 }
 
+// chess.com Links come in two forms for the same game: the older numeric id
+// (".../game/live/188833178574") and, in the PGN download for every game now,
+// a GUID (".../game/live/d1029b8d-f107-11f1-...").
+bool isNumericChesscomLink(const std::string& link) {
+	if (link.find("chess.com/game/") == std::string::npos)
+		return false;
+	const size_t slash = link.rfind('/');
+	if (slash == std::string::npos || slash + 1 >= link.size())
+		return false;
+	return std::all_of(link.begin() + slash + 1, link.end(), [](char c) {
+		return std::isdigit(static_cast<unsigned char>(c)) != 0;
+	});
+}
+
+bool isChesscomLink(const std::string& link) {
+	return link.find("chess.com/game/") != std::string::npos;
+}
+
+// True if two different online Links can still name the same game: both are
+// chess.com Links of different forms (numeric id vs GUID) and both games
+// started at the same UTC moment. Two Links of the same form that differ are
+// two different games (quick games can repeat their moves exactly), and so
+// is a pair whose start time is missing or differs.
+bool sameGameUnderOtherLinkForm(const Game& a, const std::string& linkA,
+                                const Game& b, const std::string& linkB) {
+	if (!isChesscomLink(linkA) || !isChesscomLink(linkB))
+		return false;
+	if (isNumericChesscomLink(linkA) == isNumericChesscomLink(linkB))
+		return false;
+	const char* timeA = a.FindExtraTag("UTCTime");
+	const char* timeB = b.FindExtraTag("UTCTime");
+	if (!timeA || !timeB || std::strcmp(timeA, timeB) != 0)
+		return false;
+	const char* dateA = a.FindExtraTag("UTCDate");
+	const char* dateB = b.FindExtraTag("UTCDate");
+	return !dateA || !dateB || std::strcmp(dateA, dateB) == 0;
+}
+
 } // namespace
 
 errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
@@ -964,7 +1002,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	                         const std::vector<std::string>& moves,
 	                         uint64_t digest,
 	                         const std::string& link,
-	                         const char* inRound) -> DupMatch {
+	                         const char* inRound,
+	                         const Game& inGame) -> DupMatch {
 		const dateT inDate = inIE.GetDate();
 		const uint32_t inYear = date_GetYear(inDate);
 		const uint32_t inMonth = date_GetMonth(inDate);
@@ -1033,7 +1072,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 
 			if (!link.empty()) {
 				const std::string exLink = gameLink(existing);
-				if (!exLink.empty() && exLink != link)
+				if (!exLink.empty() && exLink != link &&
+				    !sameGameUnderOtherLinkForm(existing, exLink, inGame, link))
 					return false;
 			}
 
@@ -1330,7 +1370,7 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			// games already in the database.
 			auto match =
 			    findDuplicate(key, inWhite, inBlack, ie, moves, digest, link,
-			                  game.GetRoundStr());
+			                  game.GetRoundStr(), game);
 			if (match.action == MatchAction::Skip) {
 				if (match.deleted) {
 					IndexEntry restored = *getIndexEntry(match.gnum);
