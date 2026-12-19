@@ -1440,6 +1440,12 @@ proc ::enginecfg::createConfigWidgets {id configFrame engCfg} {
             -validate key -validatecommand {regexp {^[0-9]*\.?[0-9]*$} %P}
         $w window create end -window $w.eboardpause -pady 2
         ::utils::tooltip::Set $w.eboardpause [tr EboardGuidePauseTip]
+        $w insert end "\n[tr EboardGuidePauseAnnotated]:\t"
+        ttk::checkbutton $w.eboardpauseann -style Switch.Toolbutton \
+            -command "set ::enginewin::eboardGuidePauseAnnotated \[::update_switch_btn $w.eboardpauseann \]"
+        ::update_switch_btn $w.eboardpauseann $::enginewin::eboardGuidePauseAnnotated
+        $w window create end -window $w.eboardpauseann -pady 2
+        ::utils::tooltip::Set $w.eboardpauseann [tr EboardGuidePauseAnnotatedTip]
     }
 
     if {[catch {::engine::pid $id} enginePid]} {

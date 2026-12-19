@@ -12,6 +12,7 @@ set ::utils::sound::backend "none"
 set ::utils::sound::pipe ""
 set ::utils::sound::hasSound 0
 set ::utils::sound::isPlayingSound 0
+set ::utils::sound::currentSound ""
 if {![info exists ::utils::sound::moveSoundOnly]} { set ::utils::sound::moveSoundOnly 0 }
 set ::utils::sound::soundQueue {}
 set ::utils::sound::soundFiles [list \
@@ -367,8 +368,24 @@ proc ::utils::sound::AnnounceBack {} {
 proc ::utils::sound::SoundFinished {} {
   after cancel ::utils::sound::CancelSounds
   set ::utils::sound::isPlayingSound 0
+  set ::utils::sound::currentSound ""
   # Add a small delay (150ms) between concatenated sounds
   after 150 ::utils::sound::CheckSoundQueue
+}
+
+# ::utils::sound::CuePending
+#   True while an annotation cue (sound_cue_*) is playing or still queued
+#   behind an earlier sound. Returns 0 when sound is off.
+proc ::utils::sound::CuePending {} {
+  variable hasSound
+  variable currentSound
+  variable soundQueue
+  if {!$hasSound} { return 0 }
+  if {[string match sound_cue_* $currentSound]} { return 1 }
+  foreach s $soundQueue {
+    if {[string match sound_cue_* $s]} { return 1 }
+  }
+  return 0
 }
 
 proc ::utils::sound::CancelSounds {} {
@@ -389,6 +406,7 @@ proc ::utils::sound::CancelSounds {} {
   
   set ::utils::sound::soundQueue {}
   set ::utils::sound::isPlayingSound 0
+  set ::utils::sound::currentSound ""
 }
 
 proc ::utils::sound::PlaySound {sound} {
@@ -456,11 +474,13 @@ proc ::utils::sound::CheckSoundQueue {} {
   set next [lindex $soundQueue 0]
   set soundQueue [lrange $soundQueue 1 end]
   set isPlayingSound 1
+  set ::utils::sound::currentSound $next
   
   set name [string range $next 6 end]
   set f [SoundFile $name]
   if {$f eq "" || ! [file readable $f]} {
     set isPlayingSound 0
+    set ::utils::sound::currentSound ""
     after idle ::utils::sound::CheckSoundQueue
     return
   }
@@ -479,6 +499,7 @@ proc ::utils::sound::CheckSoundQueue {} {
     if {[catch { exec {*}$cmd & } err]} {
       puts stderr "scidCommunity sound error (powershell): $err"
       set isPlayingSound 0
+      set ::utils::sound::currentSound ""
       after idle ::utils::sound::CheckSoundQueue
       return
     }

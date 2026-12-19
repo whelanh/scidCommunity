@@ -165,7 +165,8 @@ check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{i
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
 check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
 check "eboardPlaced is lifted" [lift "proc ::enginewin::eboardPlaced \{id placement\} \{"]
-check "eboardGuideStep is lifted" [lift "proc ::enginewin::eboardGuideStep \{id placement\} \{"]
+check "eboardPosAnnotated is lifted" [lift "proc ::enginewin::eboardPosAnnotated \{\} \{"]
+check "eboardGuideStep is lifted" [lift "proc ::enginewin::eboardGuideStep \{id placement \{deadline \"\"\}\} \{"]
 check "eboardIdentified is lifted" [lift "proc ::enginewin::eboardIdentified \{id\} \{"]
 
 puts "\nwhen the engine says who it is"
@@ -300,6 +301,9 @@ proc sc_pos {sub} { return $::fen }
 set e4 rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR
 set ::enginewin::eboardGuide 1
 set ::enginewin::eboardGuidePause 0
+set ::enginewin::eboardGuidePauseAnnotated 1
+set ::enginewin::eboardSoundPollMs 100
+set ::enginewin::eboardSoundWaitCapMs 5000
 
 fresh
 ::enginewin::eboardNav 1 placed $e4
@@ -364,6 +368,97 @@ set ::enginewin::eboardGuidePause ""
 ::enginewin::eboardNav 1 placed $e4
 checkEq "an empty pause is no pause" $::log {forward}
 set ::enginewin::eboardGuidePause 0
+
+puts "\nguided replay: annotated moves and cue playback"
+set ::nags {}
+set ::comment ""
+proc sc_pos {sub} {
+    switch -- $sub {
+        fen { return $::fen }
+        getNags { return $::nags }
+        getComment { return $::comment }
+    }
+    return ""
+}
+# Lift ::utils::sound::CuesFor and nagCue from sound.tcl via minimal source stub.
+namespace eval ::utils::sound {
+    array set nagCue {
+        3 cue_brilliant 1 cue_good 5 cue_interesting
+        6 cue_dubious 2 cue_mistake 4 cue_blunder
+    }
+}
+set ::scidShareDir $root
+set sndFh [open [file join $root tcl utils sound.tcl] r]
+set ::sndLines [split [read $sndFh] "\n"]
+close $sndFh
+set cueStart [lsearch -exact $::sndLines "proc ::utils::sound::CuesFor \{nags comment\} \{"]
+check "CuesFor is lifted from sound.tcl" [expr {$cueStart >= 0}]
+if {$cueStart >= 0} {
+    set cueText ""
+    for {set i $cueStart} {$i < [llength $::sndLines]} {incr i} {
+        append cueText [lindex $::sndLines $i] "\n"
+        if {[info complete $cueText]} break
+    }
+    eval $cueText
+}
+set ::cuePending 0
+proc ::utils::sound::CuePending {} { return $::cuePending }
+set ::enginewin::eboardGuidePause 0
+set ::enginewin::eboardGuidePauseAnnotated 1
+set ::enginewin::eboardSoundPollMs 25
+set ::enginewin::eboardSoundWaitCapMs 120
+
+fresh
+set ::nags {}
+set ::comment {[%clk 0:05:00] [%eval +0.35]}
+::enginewin::eboardNav 1 placed $e4
+checkEq "clock/eval-only comment does not stop guided replay" $::log {forward}
+
+fresh
+set ::nags {}
+set ::comment "A sharp idea."
+::enginewin::eboardNav 1 placed $e4
+checkEq "human comment stops guided replay when enabled" $::log {}
+
+fresh
+set ::nags {!}
+set ::comment ""
+::enginewin::eboardNav 1 placed $e4
+checkEq "NAG mark stops guided replay when enabled" $::log {}
+
+fresh
+set ::enginewin::eboardGuidePauseAnnotated 0
+::enginewin::eboardNav 1 placed $e4
+checkEq "annotated move advances when stop-on-annotated is off" $::log {forward}
+
+fresh
+set ::cuePending 1
+::enginewin::eboardNav 1 placed $e4
+checkEq "waits while an annotation cue is playing" $::log {}
+after 40 { set ::cuePending 0 }
+settle 120
+checkEq "advances once the cue finishes" $::log {forward}
+
+fresh
+set ::cuePending 1
+::enginewin::eboardNav 1 placed $e4
+checkEq "still waiting before cap" $::log {}
+settle 200
+checkEq "advances after bounded timeout cap even if cue stays pending" $::log {forward}
+set ::cuePending 0
+
+fresh
+set ::cuePending 1
+::enginewin::eboardNav 1 placed $e4
+set ::fen "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2"
+after 40 { set ::cuePending 0 }
+settle 120
+checkEq "screen moved on while waiting for cue: nothing" $::log {}
+set ::fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
+set ::cuePending 0
+set ::enginewin::eboardGuidePauseAnnotated 1
+set ::nags {}
+set ::comment ""
 
 puts "\nAutoscan and Play from here"
 # Autoscan is on by default ({{movetime 50}}): for an engine it searches the

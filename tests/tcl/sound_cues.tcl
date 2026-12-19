@@ -49,6 +49,7 @@ rename auto_execok {}
 rename _auto_execok auto_execok
 
 # The recorder: what would be played, in order.
+rename ::utils::sound::CancelSounds ::utils::sound::_realCancelSounds
 proc ::utils::sound::PlaySound {s} { lappend ::played $s }
 proc ::utils::sound::CancelSounds {} { lappend ::played CANCEL }
 proc ::utils::sound::AnnounceMove {m} { lappend ::played "move $m" }
@@ -187,6 +188,37 @@ set ::utils::sound::soundFolder [file join $root sounds]
 
 check "their source and licence are recorded" \
     [file readable [file join $root sounds cues-copyright.txt]]
+
+puts "\nCuePending tracks active and queued annotation cues"
+set ::utils::sound::currentSound ""
+set ::utils::sound::soundQueue {}
+checkEq "idle: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::currentSound sound_King
+set ::utils::sound::soundQueue {sound_e sound_4}
+checkEq "only spoken move playing/queued: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::soundQueue {sound_e sound_cue_good}
+checkEq "cue queued behind a spoken move: pending" [::utils::sound::CuePending] 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+checkEq "cue currently playing: pending" [::utils::sound::CuePending] 1
+set ::utils::sound::hasSound 0
+checkEq "sound disabled: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::hasSound 1
+set ::utils::sound::soundQueue {sound_cue_comment}
+set ::utils::sound::currentSound sound_cue_good
+::utils::sound::SoundFinished
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "gap between chained cues: still pending" [::utils::sound::CuePending] 1
+set ::utils::sound::soundQueue {}
+set ::utils::sound::currentSound sound_cue_comment
+::utils::sound::SoundFinished
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "after last cue finishes: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::currentSound sound_cue_blunder
+set ::utils::sound::soundQueue {sound_cue_comment}
+::utils::sound::_realCancelSounds
+checkEq "after CancelSounds: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::hasSound 1
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
