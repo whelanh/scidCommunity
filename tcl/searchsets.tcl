@@ -325,7 +325,11 @@ proc ::searchsets::LastSearchLeaf {nodes} {
 # ::searchsets::Levels id base
 #   The filter each step of the chain left in one database, oldest first. Entry
 #   0 is the content the chain started from: {db dbfilter}, {own filter} or
-#   {set setId}, the filter another set holds there.
+#   {set setId}, the filter another set holds there. An entry between them may be
+#   a marker that names no filter ({none}) when a reorder stored a new order
+#   without replaying the steps whose intermediate result is no longer known:
+#   reading such an entry answers "" (::stack::LevelFilter) and a replay runs
+#   from the first step instead.
 proc ::searchsets::Levels {id base} {
     variable sets
     if {![dict exists $sets $id]} { return {{db dbfilter}} }

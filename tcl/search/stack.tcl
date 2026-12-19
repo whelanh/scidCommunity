@@ -453,6 +453,24 @@ proc ::stack::SignaturesOf {nodes ctx} {
     return $out
 }
 
+# ::stack::SignatureDiff old new
+#   Where two chains' leaf signatures first disagree, and the two lengths:
+#   {first n m}. `first` is 1-based, or one past the shorter chain when every
+#   shared position holds the same step.
+proc ::stack::SignatureDiff {old new} {
+    set a [::stack::LeafSignatures $old]
+    set b [::stack::LeafSignatures $new]
+    set n [llength $a]
+    set m [llength $b]
+    set common [expr {$n < $m ? $n : $m}]
+    for {set i 0} {$i < $common} {incr i} {
+        if {![string equal [lindex $a $i] [lindex $b $i]]} {
+            return [list [expr {$i + 1}] $n $m]
+        }
+    }
+    return [list [expr {$common + 1}] $n $m]
+}
+
 # ::stack::ChangedLeaf old new
 #   The evaluation position of the first step that means something different
 #   between two stacks, 1-based; 0 when the chain means the same thing. When one
@@ -461,16 +479,10 @@ proc ::stack::SignaturesOf {nodes ctx} {
 #   change and answers 0.
 proc ::stack::ChangedLeaf {old new} {
     if {[::stack::ListEquivalent $old $new]} { return 0 }
-    set a [::stack::LeafSignatures $old]
-    set b [::stack::LeafSignatures $new]
-    set n [llength $a]
-    set m [llength $b]
-    set common [expr {$n < $m ? $n : $m}]
-    for {set i 0} {$i < $common} {incr i} {
-        if {![string equal [lindex $a $i] [lindex $b $i]]} { return [expr {$i + 1}] }
-    }
-    if {$n != $m} { return [expr {$common + 1}] }
-    return 0
+    lassign [::stack::SignatureDiff $old $new] first n m
+    if {$n != $m} { return $first }
+    if {$first > $n} { return 0 }
+    return $first
 }
 
 # ::stack::PlainStep node
@@ -1333,14 +1345,7 @@ proc ::stack::LeafEndsElement {stack leaf} {
 #   differently, comparing each step with its join and its grouping; one past the
 #   shorter chain when every shared position holds the same step.
 proc ::stack::FirstDifferingLeaf {old new} {
-    set a [::stack::LeafSignatures $old]
-    set b [::stack::LeafSignatures $new]
-    set n [llength $a]
-    if {[llength $b] < $n} { set n [llength $b] }
-    for {set i 0} {$i < $n} {incr i} {
-        if {![string equal [lindex $a $i] [lindex $b $i]]} { return [expr {$i + 1}] }
-    }
-    return [expr {$n + 1}]
+    return [lindex [::stack::SignatureDiff $old $new] 0]
 }
 
 # ::stack::NeutraliseLevels levels first total
@@ -1423,11 +1428,12 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     } else {
         set start $startArg
     }
+    if {[::searchsets::Get $setId] eq ""} { return 0 }
     # A reorder of plain steps that evaluates the same runs nothing, but the order
     # the reader dragged is still stored: the chain changes and no search runs.
     set reorder 0
     if {$start == 0} {
-        if {$startArg eq "" && $store && [::searchsets::Get $setId] ne "" &&
+        if {$startArg eq "" && $store &&
             [::searchsets::Stack $setId] ne $newStack &&
             [::stack::ListEquivalent [::searchsets::Stack $setId] $newStack]} {
             set reorder 1
@@ -1435,7 +1441,6 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
             return 0
         }
     }
-    if {[::searchsets::Get $setId] eq ""} { return 0 }
 
     # A walk stops on the step it names, and the level that step left is its
     # result only when the step ends an element. Inside a bracket the level a
@@ -1460,7 +1465,6 @@ proc ::stack::ApplyEdits_ {setId newStack {startArg ""} {store 1}} {
     }
     set bases [::searchsets::Bases $setId]
     set newTotal [::stack::Count $newStack]
-    set firstLeaf $newTotal
     if {$reorder} {
         set firstLeaf [::stack::FirstDifferingLeaf \
             [::searchsets::Stack $setId] $newStack]

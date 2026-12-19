@@ -300,6 +300,27 @@ check "and computes what a chain built that way does" \
     [countOf $orResume] [countOf $orResumeFresh]
 ::searchsets::Close $orResumeFresh
 ::searchsets::Close $orResume
+# A final level that cannot be read is not stored as the result: that database
+# is replayed from its first step instead.
+set orGone [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orGoneSwapped [::stack::Move [stackOf $orGone] {2} {} 1]
+set goneBefore [::searchsets::Levels $orGone $db]
+::searchsets::SetLevels $orGone $db [lreplace $goneBefore 3 3 [list none]]
+resetSearches
+::stack::ApplyEdits $orGone $orGoneSwapped
+check "a final level that cannot be read replays the chain" \
+    [llength [searchedSteps]] 3
+check "and the swapped order is stored" [stackOf $orGone] $orGoneSwapped
+set orGoneFresh [makeSet $db $orGoneSwapped]
+check "with the result a fresh chain gives" [countOf $orGone] [countOf $orGoneFresh]
+set goneLevels [::searchsets::Levels $orGone $db]
+set goneReadable 1
+foreach entry [lrange $goneLevels 1 end] {
+    if {[::stack::LevelFilter $db $entry] eq ""} { set goneReadable 0 }
+}
+check "and every level of the replay is readable" $goneReadable 1
+::searchsets::Close $orGoneFresh
+::searchsets::Close $orGone
 # The same holds inside a bracket: its members are one list.
 set orGroup [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
     [stepNode and $SB] [stepNode or $SC] [stepNode or $SD]]]]]
