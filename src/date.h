@@ -226,6 +226,9 @@ inline dateT date_parsePGNTag(const char* str, size_t len) {
 			if (day_end >= len || !is_digit(tmp[day_end])) {
 				// Single digit day
 				day = tmp[day_start];
+			} else if (day_end + 1 < len && is_digit(tmp[day_end + 1])) {
+				// Reject 3+ digit day fields (e.g. "2021.5.099" or "17.07.2018")
+				day = 0;
 			} else {
 				// Two digit day
 				day = tmp[day_start] * 10 + tmp[day_end];

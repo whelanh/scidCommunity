@@ -1310,3 +1310,229 @@ TEST_F(Test_Scidbase, importGamesNoDup_foldsLatinExtendedAAndNumberedPlayers) {
 
 	std::filesystem::remove(path);
 }
+
+TEST_F(Test_Scidbase, importGamesNoDup_onlineLinkBeatsLinklessCopy) {
+	const std::string moves10 =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	const std::string moves12 = moves10 + " 6. Re1 b5";
+	const std::string moves16 = moves12 + " 7. Bb3 d6 8. c3 O-O";
+
+	const auto seedPath = std::filesystem::temp_directory_path() /
+	                      "scid_import_nodup_link_prec_seed.pgn";
+	const auto updatePath = std::filesystem::temp_directory_path() /
+	                        "scid_import_nodup_link_prec_upd.pgn";
+
+	// Case 1: a full linkless copy precedes a shorter linked copy. Importing
+	// the finished linked copy must update the linked copy rather than
+	// skipping against the linkless one.
+	{
+		{
+			std::ofstream out(seedPath);
+			out << "[Event \"Live\"]\n[Site \"?\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"1-0\"]\n\n"
+			    << moves16 << " 1-0\n\n";
+			out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"*\"]\n"
+			       "[Link \"https://www.chess.com/game/daily/777001\"]\n\n"
+			    << moves10 << " *\n\n";
+		}
+		{
+			std::ofstream out(updatePath);
+			out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"1-0\"]\n"
+			       "[Link \"https://www.chess.com/game/daily/777001\"]\n\n"
+			    << moves16 << " 1-0\n\n";
+		}
+
+		scidBaseT dbase;
+		ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+		gamenumT ni = 0, ns = 0, nu = 0;
+		std::vector<gamenumT> updated;
+		std::string errMsg;
+		// Import the two seed games via standard PGN import so both exist in
+		// the database before import_nodup runs.
+		ASSERT_EQ(OK, dbase.importGames(ICodecDatabase::PGN,
+		                                seedPath.string().c_str(), {}, errMsg));
+		ASSERT_EQ(2u, dbase.numGames());
+		ASSERT_EQ(16u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+		ASSERT_EQ(10u, dbase.getIndexEntry(1)->GetNumHalfMoves());
+
+		ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     updatePath.string().c_str(), {},
+		                                     errMsg, ni, ns, nu, updated));
+		EXPECT_EQ(0u, ni);
+		EXPECT_EQ(0u, ns);
+		EXPECT_EQ(1u, nu);
+		ASSERT_EQ(1u, updated.size());
+		EXPECT_EQ(1u, updated[0]);
+		EXPECT_EQ(16u, dbase.getIndexEntry(1)->GetNumHalfMoves());
+		EXPECT_EQ(RESULT_White, dbase.getIndexEntry(1)->GetResult());
+	}
+
+	// Case 2: a 12-ply linkless copy precedes a 10-ply linked copy. Importing
+	// the 16-ply linked copy must upgrade game 1 (the linked copy), not game 0.
+	{
+		{
+			std::ofstream out(seedPath);
+			out << "[Event \"Live\"]\n[Site \"?\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"*\"]\n\n"
+			    << moves12 << " *\n\n";
+			out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"*\"]\n"
+			       "[Link \"https://www.chess.com/game/daily/777002\"]\n\n"
+			    << moves10 << " *\n\n";
+		}
+		{
+			std::ofstream out(updatePath);
+			out << "[Event \"Live\"]\n[Site \"Chess.com\"]\n[Date \"2026.05.01\"]\n"
+			       "[Round \"1\"]\n[White \"alice\"]\n[Black \"bob\"]\n"
+			       "[Result \"1-0\"]\n"
+			       "[Link \"https://www.chess.com/game/daily/777002\"]\n\n"
+			    << moves16 << " 1-0\n\n";
+		}
+
+		scidBaseT dbase;
+		ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+		gamenumT ni = 0, ns = 0, nu = 0;
+		std::vector<gamenumT> updated;
+		std::string errMsg;
+		ASSERT_EQ(OK, dbase.importGames(ICodecDatabase::PGN,
+		                                seedPath.string().c_str(), {}, errMsg));
+		ASSERT_EQ(2u, dbase.numGames());
+
+		ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+		                                     updatePath.string().c_str(), {},
+		                                     errMsg, ni, ns, nu, updated));
+		EXPECT_EQ(0u, ni);
+		EXPECT_EQ(0u, ns);
+		EXPECT_EQ(1u, nu);
+		ASSERT_EQ(1u, updated.size());
+		EXPECT_EQ(1u, updated[0]);
+		EXPECT_EQ(12u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+		EXPECT_EQ(16u, dbase.getIndexEntry(1)->GetNumHalfMoves());
+	}
+
+	std::filesystem::remove(seedPath);
+	std::filesystem::remove(updatePath);
+}
+
+TEST_F(Test_Scidbase, importGamesNoDup_preservesLichessSiteOnLinklessUpgrade) {
+	const std::string moves10 =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7";
+	const std::string moves16 = moves10 + " 6. Re1 b5 7. Bb3 d6 8. c3 O-O";
+
+	const auto lichessPath = std::filesystem::temp_directory_path() /
+	                         "scid_import_nodup_lichess_preserve_1.pgn";
+	const auto linklessPath = std::filesystem::temp_directory_path() /
+	                          "scid_import_nodup_lichess_preserve_2.pgn";
+	{
+		std::ofstream out(lichessPath);
+		out << "[Event \"Broadcast\"]\n"
+		       "[Site \"https://lichess.org/AbCd1234\"]\n"
+		       "[Date \"2026.05.10\"]\n[Round \"1\"]\n"
+		       "[White \"Carlsen, Magnus\"]\n[Black \"Caruana, Fabiano\"]\n"
+		       "[Result \"*\"]\n\n"
+		    << moves10 << " *\n\n";
+	}
+	{
+		std::ofstream out(linklessPath);
+		out << "[Event \"Broadcast\"]\n[Site \"Oslo NOR\"]\n"
+		       "[Date \"2026.05.10\"]\n[Round \"1.1\"]\n"
+		       "[White \"Carlsen,M\"]\n[Black \"Caruana,F\"]\n"
+		       "[Result \"1-0\"]\n\n"
+		    << moves16 << " 1-0\n\n";
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT ni = 0, ns = 0, nu = 0;
+	std::vector<gamenumT> updated;
+	std::string errMsg;
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     lichessPath.string().c_str(), {},
+	                                     errMsg, ni, ns, nu, updated));
+	ASSERT_EQ(1u, ni);
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     linklessPath.string().c_str(), {},
+	                                     errMsg, ni, ns, nu, updated));
+	EXPECT_EQ(0u, ni);
+	EXPECT_EQ(0u, ns);
+	EXPECT_EQ(1u, nu);
+	ASSERT_EQ(1u, dbase.numGames());
+	EXPECT_EQ(16u, dbase.getIndexEntry(0)->GetNumHalfMoves());
+
+	Game stored;
+	ASSERT_EQ(OK, dbase.getGame(*dbase.getIndexEntry(0), stored));
+	EXPECT_STREQ("https://lichess.org/AbCd1234", stored.GetSiteStr());
+
+	// Re-importing the shorter Lichess copy still matches by Site URL and skips.
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     lichessPath.string().c_str(), {},
+	                                     errMsg, ni, ns, nu, updated));
+	EXPECT_EQ(0u, ni);
+	EXPECT_EQ(1u, ns);
+	EXPECT_EQ(0u, nu);
+
+	std::filesystem::remove(lichessPath);
+	std::filesystem::remove(linklessPath);
+}
+
+TEST_F(Test_Scidbase, importGamesNoDup_ignoresUnicodePunctuationAndSpacesInNames) {
+	const std::string moves =
+	    "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0\n\n";
+	auto makeGame = [&](const std::string& white, const std::string& black) {
+		return "[Event \"Open\"]\n[Site \"?\"]\n[Date \"2026.06.01\"]\n"
+		       "[Round \"1\"]\n[White \"" + white + "\"]\n[Black \"" + black +
+		       "\"]\n[Result \"1-0\"]\n\n" + moves;
+	};
+
+	const auto path1 = std::filesystem::temp_directory_path() /
+	                   "scid_import_nodup_unicode_punct_1.pgn";
+	const auto path2 = std::filesystem::temp_directory_path() /
+	                   "scid_import_nodup_unicode_punct_2.pgn";
+	{
+		std::ofstream out(path1);
+		// Curly apostrophe (U+2019), en-dash (U+2013), NBSP (U+00A0),
+		// and Cyrillic letters (must still be treated as letters).
+		out << makeGame("O\xE2\x80\x99Neill, Paul",
+		                "Vachier\xE2\x80\x93Lagrave, Maxime");
+		out << makeGame("Carlsen,\xC2\xA0Magnus",
+		                "\xD0\x9A\xD0\xB0\xD1\x80\xD0\xBF\xD0\xBE\xD0\xB2, "
+		                "\xD0\x90\xD0\xBD\xD0\xB0\xD1\x82\xD0\xBE\xD0\xBB\xD0\xB8\xD0\xB9");
+	}
+	{
+		std::ofstream out(path2);
+		out << makeGame("O'Neill,P", "Vachier-Lagrave,M");
+		out << makeGame("Carlsen,M",
+		                "\xD0\x9A\xD0\xB0\xD1\x80\xD0\xBF\xD0\xBE\xD0\xB2,\xD0\x90");
+	}
+
+	scidBaseT dbase;
+	ASSERT_EQ(OK, dbase.open("MEMORY", FMODE_Create, "Memory"));
+	gamenumT ni = 0, ns = 0, nu = 0;
+	std::vector<gamenumT> updated;
+	std::string errMsg;
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     path1.string().c_str(), {}, errMsg, ni,
+	                                     ns, nu, updated));
+	EXPECT_EQ(2u, ni);
+
+	ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+	                                     path2.string().c_str(), {}, errMsg, ni,
+	                                     ns, nu, updated));
+	EXPECT_EQ(0u, ni);
+	EXPECT_EQ(2u, ns);
+	EXPECT_EQ(0u, nu);
+	EXPECT_EQ(2u, dbase.numGames());
+
+	std::filesystem::remove(path1);
+	std::filesystem::remove(path2);
+}
