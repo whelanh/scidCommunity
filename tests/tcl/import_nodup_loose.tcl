@@ -76,16 +76,16 @@ check "the upgrade keeps the fuller player names" \
     "[sc_game tags get White] - [sc_game tags get Black]"
 sc_base close $h
 
-# The same upgrade when the TWIC copy comes in a later import.
+# The same upgrade when the TWIC copy, without a day, comes in a later import.
 lassign [importInto later [list \
     [list "Carlsen, Magnus" "Caruana, Fabiano" 2026.07.01 1 * $short] \
-    [list "Carlsen,M" "Caruana,F" 2026.07.03 1.1 1-0 $long]] 1 1] h counts
+    [list "Carlsen,M" "Caruana,F" 2026.07.?? 1.1 1-0 $long]] 1 1] h counts
 lassign $counts ni ns nu n
 sc_base switch $h
 sc_game load 1
 check "a later import upgrades the game but keeps names and date" \
     [expr {$nu == 1 && $n == 1 && [sc_game tags get White] eq "Carlsen, Magnus"
-           && [sc_game tags get Date] eq "2026.07.03"}] \
+           && [sc_game tags get Date] eq "2026.07.01"}] \
     "updated=$nu games=$n [sc_game tags get White] [sc_game tags get Date]"
 sc_base close $h
 
