@@ -1380,6 +1380,8 @@ translate k EngineFlipEvaluation {평가를 뒤집다}
 translate k EngineShowLog {통신 로그인 표시}
 translate k EboardGuideReplay {전자보드: 안내 재생}
 translate k EboardGuideReplayTip {이동을 완료하면 보드에 불이 들어오고 게임의 다음 이동으로 넘어갑니다.}
+translate k EboardGuidePause {전자보드: 다음 이동 전 일시 정지(초)}
+translate k EboardGuidePauseTip {움직인 후 보드가 다음 보드에 불을 켜기 전에 생각할 시간입니다.}
 translate k EngineNetworkd {원격 연결 제조업}
 translate k EngineSelect {현재 엔진을 선택하세요}
 translate k EngineAddLocal {위치 엔진 추가}

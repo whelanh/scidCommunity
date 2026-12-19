@@ -1380,6 +1380,8 @@ translate A EngineFlipEvaluation {評価の視点を反転する}
 translate A EngineShowLog {通信ログを表示する}
 translate A EboardGuideReplay {Eボード: ガイド付きリプレイ}
 translate A EboardGuideReplayTip {ボードが点灯したら、次のゲームに進みます。}
+translate A EboardGuidePause {Eボード: 次の動きの前に一時停止します(秒)}
+translate A EboardGuidePauseTip {行動を起こした後、ボードが次の行動に移る前に考える時間です}
 translate A EngineNetworkd {リモート接続を受け入れる}
 translate A EngineSelect {現在のエンジンを選択してください}
 translate A EngineAddLocal {ローカルエンジンを追加する}

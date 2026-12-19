@@ -1339,6 +1339,8 @@ translate h EngineFlipEvaluation {मूल्यांकन परिप्र
 translate h EngineShowLog {संचार लॉग दिखाएँ}
 translate h EboardGuideReplay {ई-बोर्ड: गाइडेड रीप्ले}
 translate h EboardGuideReplayTip {एक बार जब आप चाल चल लें तो बोर्ड की रोशनी शुरू हो जाए, खेल की अगली चाल पर आगे बढ़ें}
+translate h EboardGuidePause {ई-बोर्ड: अगली चाल से पहले रुकें (सेकंड)}
+translate h EboardGuidePauseTip {एक कदम उठाने के बाद सोचने का समय, इससे पहले कि बोर्ड अगला कदम उठाए}
 translate h EngineNetworkd {दूरस्थ कनेक्शन स्वीकार करें}
 translate h EngineSelect {वर्तमान इंजन का चयन करें}
 translate h EngineAddLocal {एक स्थानीय इंजन जोड़ें}

@@ -1380,6 +1380,8 @@ translate L EngineFlipEvaluation {Flip perspectiva de evaluare}
 translate L EngineShowLog {Afișează jurnalul de comunicare}
 translate L EboardGuideReplay {E-board: reluare ghidată}
 translate L EboardGuideReplayTip {Odată ce ați făcut mișcarea, luminile de bord, treceți la următoarea mișcare a jocului}
+translate L EboardGuidePause {E-board: pauză înainte de următoarea mișcare (secunde)}
+translate L EboardGuidePauseTip {E timpul să te gândești după ce faci o mișcare, înainte ca tabla să o aprindă pe următoarea}
 translate L EngineNetworkd {Acceptați conexiuni la distanță}
 translate L EngineSelect {Selectați motorul curent}
 translate L EngineAddLocal {Adăugați un motor local}

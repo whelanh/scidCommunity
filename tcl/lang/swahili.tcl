@@ -1339,6 +1339,8 @@ translate Z EngineFlipEvaluation {Geuza mtazamo wa tathmini}
 translate Z EngineShowLog {Onyesha logi ya mawasiliano}
 translate Z EboardGuideReplay {E-board: mchezo wa marudiano unaoongozwa}
 translate Z EboardGuideReplayTip {Mara tu unaposogeza taa za ubao, nenda kwenye hatua inayofuata ya mchezo}
+translate Z EboardGuidePause {E-board: sitisha kabla ya hatua inayofuata (sekunde)}
+translate Z EboardGuidePauseTip {Wakati wa kufikiria baada ya kuchukua hatua, kabla ya ubao kuwasha inayofuata}
 translate Z EngineNetworkd {Kubali miunganisho ya mbali}
 translate Z EngineSelect {Chagua injini ya sasa}
 translate Z EngineAddLocal {Ongeza injini ya ndani}

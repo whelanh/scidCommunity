@@ -1340,6 +1340,8 @@ translate Q EngineFlipEvaluation {Перевернути перспективу 
 translate Q EngineShowLog {Показати журнал спілкування}
 translate Q EboardGuideReplay {Електронна дошка: керований повтор}
 translate Q EboardGuideReplayTip {Коли ви зробите хід, дошка засвітиться, перейдіть до наступного ходу гри}
+translate Q EboardGuidePause {Електронна дошка: пауза перед наступним ходом (секунди)}
+translate Q EboardGuidePauseTip {Час подумати після того, як ви зробите хід, перш ніж дошка засвітить наступний}
 translate Q EngineNetworkd {Прийняти віддалені підключення}
 translate Q EngineSelect {Виберіть поточний двигун}
 translate Q EngineAddLocal {Додайте локальний двигун}

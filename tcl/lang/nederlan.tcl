@@ -1369,6 +1369,8 @@ translate N EngineFlipEvaluation {Evaluatieperspectief omdraaien}
 translate N EngineShowLog {Toon communicatielogboek}
 translate N EboardGuideReplay {E-board: begeleide herhaling}
 translate N EboardGuideReplayTip {Zodra u de zet heeft gedaan, licht het bord op en gaat u verder met de volgende zet van het spel}
+translate N EboardGuidePause {E-board: pauzeren voor de volgende zet (seconden)}
+translate N EboardGuidePauseTip {Tijd om na te denken nadat u een zet heeft gedaan, voordat het bord de volgende oplicht}
 translate N EngineNetworkd {Accepteer externe verbindingen}
 translate N EngineSelect {Selecteer de huidige motor}
 translate N EngineAddLocal {Voeg een lokale engine toe}

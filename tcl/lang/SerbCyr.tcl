@@ -1380,6 +1380,8 @@ translate J EngineFlipEvaluation {Окрените перспективу ева
 translate J EngineShowLog {Прикажи дневник комуникације}
 translate J EboardGuideReplay {Е-боард: вођена реприза}
 translate J EboardGuideReplayTip {Када направите потез, табла светли, пређите на следећи потез игре}
+translate J EboardGuidePause {Е-табла: пауза пре следећег потеза (секунде)}
+translate J EboardGuidePauseTip {Време је за размишљање након што направите потез, пре него што табла упали следећи}
 translate J EngineNetworkd {Прихватите удаљене везе}
 translate J EngineSelect {Изаберите тренутни мотор}
 translate J EngineAddLocal {Додајте локални мотор}

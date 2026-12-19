@@ -1347,6 +1347,8 @@ translate H EngineFlipEvaluation {Fordítsa meg az értékelési perspektívát}
 translate H EngineShowLog {Kommunikációs napló megjelenítése}
 translate H EboardGuideReplay {E-board: irányított visszajátszás}
 translate H EboardGuideReplayTip {Miután megtetted a lépést, a tábla világít, folytasd a játék következő lépésével}
+translate H EboardGuidePause {E-tábla: szünet a következő lépés előtt (másodpercek)}
+translate H EboardGuidePauseTip {Ideje gondolkodni egy lépés után, mielőtt a tábla felgyújtja a következőt}
 translate H EngineNetworkd {Távoli kapcsolatok elfogadása}
 translate H EngineSelect {Válassza ki az aktuális motort}
 translate H EngineAddLocal {Adjon hozzá egy helyi motort}

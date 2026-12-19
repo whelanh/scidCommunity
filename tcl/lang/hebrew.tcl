@@ -1340,6 +1340,8 @@ translate V EngineFlipEvaluation {פרספקטיבה של הערכת היפוך}
 translate V EngineShowLog {הצג יומן תקשורת}
 translate V EboardGuideReplay {לוח אלקטרוני: שידור חוזר מודרך}
 translate V EboardGuideReplayTip {לאחר שביצעתם את המהלך האורות של הלוח, המשיכו למהלך הבא של המשחק}
+translate V EboardGuidePause {לוח אלקטרוני: השהה לפני המהלך הבא (שניות)}
+translate V EboardGuidePauseTip {הגיע הזמן לחשוב אחרי שאתה עושה מהלך, לפני שהלוח ידליק את הבא}
 translate V EngineNetworkd {קבל חיבורים מרחוק}
 translate V EngineSelect {בחר את המנוע הנוכחי}
 translate V EngineAddLocal {הוסף מנוע מקומי}

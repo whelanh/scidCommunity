@@ -1348,6 +1348,8 @@ translate F EngineFlipEvaluation {Perspective d'évaluation inversée}
 translate F EngineShowLog {Afficher le journal des communications}
 translate F EboardGuideReplay {E-board : rediffusion guidée}
 translate F EboardGuideReplayTip {Une fois que vous avez effectué le coup, le plateau s'allume, passez au prochain coup de la partie.}
+translate F EboardGuidePause {E-board : pause avant le prochain mouvement (secondes)}
+translate F EboardGuidePauseTip {Il est temps de réfléchir après avoir joué un coup, avant que le tableau n'allume le suivant.}
 translate F EngineNetworkd {Accepter les connexions à distance}
 translate F EngineSelect {Sélectionnez le moteur actuel}
 translate F EngineAddLocal {Ajouter un moteur local}

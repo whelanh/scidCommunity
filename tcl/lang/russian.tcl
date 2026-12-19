@@ -1346,6 +1346,8 @@ translate R EngineFlipEvaluation {Перевернуть оценку роста
 translate R EngineShowLog {Показать журнал связи}
 translate R EboardGuideReplay {Электронная доска: управляемый повтор}
 translate R EboardGuideReplayTip {Как только вы сделаете ход, загорится доска и перейдите к следующему ходу игры.}
+translate R EboardGuidePause {Электронная доска: пауза перед следующим ходом (секунды)}
+translate R EboardGuidePauseTip {Время подумать после того, как вы сделаете ход, прежде чем доска зажжет следующий ход.}
 translate R EngineNetworkd {Принимать удаленные подключения}
 translate R EngineSelect {Выберите настоящий движок}
 translate R EngineAddLocal {Добавить локальный движок}

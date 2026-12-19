@@ -1350,6 +1350,8 @@ translate I EngineFlipEvaluation {Cambia la prospettiva di valutazione}
 translate I EngineShowLog {Mostra registro di comunicazione}
 translate I EboardGuideReplay {Scheda elettronica: riproduzione guidata}
 translate I EboardGuideReplayTip {Una volta eseguita la mossa, il tabellone si illumina e passa alla mossa successiva del gioco}
+translate I EboardGuidePause {Tabellone elettronico: pausa prima della mossa successiva (secondi)}
+translate I EboardGuidePauseTip {È tempo di pensare dopo aver fatto una mossa, prima che il tabellone illumini quella successiva}
 translate I EngineNetworkd {Accetta connessioni remote}
 translate I EngineSelect {Seleziona il motore corrente}
 translate I EngineAddLocal {Aggiunge un motore locale}

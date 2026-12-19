@@ -1270,6 +1270,8 @@ translate d EngineFlipEvaluation {Vend vurderingens fortegn}
 translate d EngineShowLog {Vis kommunikationslog}
 translate d EboardGuideReplay {E-board: guidet replay}
 translate d EboardGuideReplayTip {Når du har foretaget træk, lyser brættet, gå videre til spillets næste træk}
+translate d EboardGuidePause {E-board: pause før næste træk (sekunder)}
+translate d EboardGuidePauseTip {Tid til at tænke efter, efter du har foretaget et træk, før brættet tænder det næste}
 translate d EngineNetworkd {Tillad fjernforbindelser}
 translate d EngineSelect {Vælg den aktuelle motor}
 translate d EngineAddLocal {Tilføj en lokal motor}

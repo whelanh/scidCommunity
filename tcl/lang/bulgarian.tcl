@@ -1380,6 +1380,8 @@ translate g EngineFlipEvaluation {Обърнете перспективата з
 translate g EngineShowLog {Показване на регистъра на комуникацията}
 translate g EboardGuideReplay {Електронна дъска: насочвано повторение}
 translate g EboardGuideReplayTip {След като направите хода, дъската светва, преминете към следващия ход на играта}
+translate g EboardGuidePause {E-board: пауза преди следващия ход (секунди)}
+translate g EboardGuidePauseTip {Време е да помислите, след като направите ход, преди дъската да освети следващия}
 translate g EngineNetworkd {Приемайте отдалечени връзки}
 translate g EngineSelect {Изберете текущия двигател}
 translate g EngineAddLocal {Добавете локален двигател}

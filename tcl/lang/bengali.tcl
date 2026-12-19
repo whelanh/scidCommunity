@@ -1339,6 +1339,8 @@ translate b EngineFlipEvaluation {ফ্লিপ মূল্যায়ন �
 translate b EngineShowLog {যোগাযোগ লগ দেখান}
 translate b EboardGuideReplay {ই-বোর্ড: নির্দেশিত রিপ্লে}
 translate b EboardGuideReplayTip {একবার আপনি বোর্ড লাইটগুলি সরানোর পরে, গেমের পরবর্তী পদক্ষেপে যান}
+translate b EboardGuidePause {ই-বোর্ড: পরবর্তী পদক্ষেপের আগে বিরাম দিন (সেকেন্ড)}
+translate b EboardGuidePauseTip {আপনি একটি পদক্ষেপ করার পরে চিন্তা করার সময়, বোর্ড পরবর্তী একটি আলো আগে}
 translate b EngineNetworkd {দূরবর্তী সংযোগ গ্রহণ করুন}
 translate b EngineSelect {বর্তমান ইঞ্জিন নির্বাচন করুন}
 translate b EngineAddLocal {একটি স্থানীয় ইঞ্জিন যোগ করুন}

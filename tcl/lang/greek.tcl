@@ -1371,6 +1371,8 @@ translate G EngineFlipEvaluation {Αναποδογυρίστε την προοπ
 translate G EngineShowLog {Εμφάνιση αρχείου καταγραφής επικοινωνίας}
 translate G EboardGuideReplay {E-board: καθοδηγούμενη επανάληψη}
 translate G EboardGuideReplayTip {Μόλις κάνετε την κίνηση τα φώτα του πίνακα, προχωρήστε στην επόμενη κίνηση του παιχνιδιού}
+translate G EboardGuidePause {E-board: παύση πριν από την επόμενη κίνηση (δευτερόλεπτα)}
+translate G EboardGuidePauseTip {Ώρα να σκεφτείτε αφού κάνετε μια κίνηση, πριν ανάψει ο πίνακας την επόμενη}
 translate G EngineNetworkd {Αποδεχτείτε τις απομακρυσμένες συνδέσεις}
 translate G EngineSelect {Επιλέξτε τον τρέχοντα κινητήρα}
 translate G EngineAddLocal {Προσθέστε έναν τοπικό κινητήρα}

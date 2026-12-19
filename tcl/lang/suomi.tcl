@@ -1378,6 +1378,8 @@ translate U EngineFlipEvaluation {Käännä arvioinnin näkökulma}
 translate U EngineShowLog {Näytä viestintäloki}
 translate U EboardGuideReplay {E-board: ohjattu toisto}
 translate U EboardGuideReplayTip {Kun olet tehnyt liikkeen, laudalla syttyvät valot, siirry pelin seuraavaan siirtoon}
+translate U EboardGuidePause {E-board: tauko ennen seuraavaa siirtoa (sekuntia)}
+translate U EboardGuidePauseTip {Aika ajatella liikkeen jälkeen, ennen kuin taulu sytyttää seuraavan}
 translate U EngineNetworkd {Hyväksy etäyhteydet}
 translate U EngineSelect {Valitse nykyinen moottori}
 translate U EngineAddLocal {Lisää paikallinen moottori}

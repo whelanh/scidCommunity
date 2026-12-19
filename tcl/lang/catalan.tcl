@@ -1365,6 +1365,8 @@ translate K EngineFlipEvaluation {Inverteix perspectiva d'avaluació}
 translate K EngineShowLog {Mostra històric de comunicacions}
 translate K EboardGuideReplay {E-board: reproducció guiada}
 translate K EboardGuideReplayTip {Un cop hagis fet el moviment, el tauler s'il·lumina, passa al següent moviment del joc}
+translate K EboardGuidePause {E-board: pausa abans del següent moviment (segons)}
+translate K EboardGuidePauseTip {És hora de pensar després de fer un moviment, abans que el tauler il·lumini el següent}
 translate K EngineNetworkd {Accepta connexions remotes}
 translate K EngineSelect {Selecciona el motor actual}
 translate K EngineAddLocal {Afegeix motor local}

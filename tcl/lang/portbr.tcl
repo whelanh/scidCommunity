@@ -1352,6 +1352,8 @@ translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
 translate B EboardGuideReplay {E-board: repetição guiada}
 translate B EboardGuideReplayTip {Depois de fazer o movimento, as luzes do tabuleiro passam para o próximo movimento do jogo}
+translate B EboardGuidePause {E-board: pausa antes do próximo movimento (segundos)}
+translate B EboardGuidePauseTip {Hora de pensar depois de fazer um movimento, antes que o tabuleiro acenda o próximo}
 translate B EngineNetworkd {Aceitar conexões remotas}
 translate B EngineSelect {Selecione o motor atual}
 translate B EngineAddLocal {Adicione um motor local}
