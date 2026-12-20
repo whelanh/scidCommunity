@@ -3,8 +3,10 @@ Help page translation scaffold generator
 =========================================
 
 scidCommunity ships a full English help file (tcl/help/help.tcl).
-Only Polish (helpPL.tcl) has a translation.  The htext.tcl help viewer already
-supports language-prefixed keys:
+Every language in LANGUAGE_FILE_MAP below now has a help file, and several of
+them have been corrected by native speakers (French through helptool.py, whose
+review records live in reviews/help-<language>.json).  The htext.tcl help
+viewer supports language-prefixed keys:
 
     helpTitle(<letter>,<topic>)   helpText(<letter>,<topic>)
 
@@ -16,7 +18,8 @@ This script:
      htext markup tags (<h1>, <a Target>, <b>, <red>, <term>, ...) so that link
      targets and formatting are preserved verbatim and only the visible prose /
      link text is translated.
-  3. Writes a help<LETTER>.tcl scaffold to ../help/ for each language.
+  3. Writes a help<LETTER>.tcl scaffold to ../help/ for each language that
+     has none yet.
      A few letters use a two-letter file name instead, to avoid file names
      that differ only by case; see HELP_FILE_OVERRIDES below.
   4. Registers the new file in the ::helpLangFile array in ../language.tcl.
@@ -29,11 +32,17 @@ because helpPL.tcl already exists.
 All target files are written UTF-8.  The result is a MACHINE-TRANSLATED SCAFFOLD
 intended to be reviewed and corrected by a human translator.
 
+An existing help file is never overwritten: it may hold a translator's work,
+and a fresh scaffold would replace every page of it with machine output.
+--force regenerates an existing file as a <helpX.tcl>.new preview beside it,
+to compare by hand.  To change pages of an existing translation, use
+helptool.py (see HELPTOOL.md).
+
 Usage:
-  python3 translateHelp.py --all                 # all languages, write in place
-  python3 translateHelp.py deutsch.tcl           # one file, write in place
+  python3 translateHelp.py --all                 # languages with no help file yet
+  python3 translateHelp.py deutsch.tcl           # one file, if it does not exist
   python3 translateHelp.py --all --dry-run       # write <helpX.tcl>.new previews only
-  python3 translateHelp.py --all --force         # overwrite even if file exists
+  python3 translateHelp.py --all --force         # also preview existing files as .new
   python3 translateHelp.py --list                # show resolved mapping and exit
 """
 
@@ -466,10 +475,14 @@ async def process_language(translator, filename, letter, encoding, lang_name,
     out_name = help_filename_for(letter)
     out_path = os.path.join(help_dir, out_name)
 
-    if not force and already_has_help_file(help_dir, letter):
-        print('  Skipping %s: %s already exists (use --force to overwrite)'
-              % (filename, out_name))
-        return False
+    if already_has_help_file(help_dir, letter):
+        if not force:
+            print('  Skipping %s: %s already exists (--force writes a .new '
+                  'preview; helptool.py edits existing pages)'
+                  % (filename, out_name))
+            return False
+        # Never in place: the file may carry a translator's corrections.
+        dry_run = True
 
     print('\n%s  ->  %s  [googletrans: %s]' % (filename, out_name, gt_code))
 
@@ -587,7 +600,7 @@ def main():
     )
     parser.add_argument(
         '--force', action='store_true',
-        help='Overwrite existing help files',
+        help='Also regenerate existing help files, as .new previews only',
     )
     parser.add_argument(
         '--list', action='store_true',

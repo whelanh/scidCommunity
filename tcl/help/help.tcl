@@ -918,9 +918,9 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   
   <h4>Retracting a move</h4>
   <p>
-  To take back a move, press the right mouse button, Control + Delete
-  or Control + Backspace. This goes back one move, and deletes the
-  move if it is the last in the game or variation.
+  To take back a move you have just entered, press <b>Ctrl+Z</b>
+  (<menu>Edit</menu>, <menu>Undo</menu>). To step back through the game
+  without deleting anything, press the <b>Left</b> arrow key.
   </p>
   
   <h4>Replacing old moves</h4>
@@ -1022,26 +1022,12 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   
   <h3><name Informant>Entering common annotation symbols</h3>
   <p>
-  You can also add common <a NAGs>annotation symbols</a> using the keyboard
-  in the main window, without needing to use the <a Comment>comment editor</a>
-  window. The following list shows which symbols you can add, and their
-  keyboard shortcuts:
-  <ul>
-  <li> !  : [!][Return] </li>
-  <li> ?  : [?][Return] </li>
-  <li> !? : [!][?][Return] </li>
-  <li> ?! : [?][!][Return] </li>
-  <li> !! : [!][!][Return] </li>
-  <li> ?? : [?][?][Return] </li>
-  <li> </li>
-  <li> +- : [+][-] </li>
-  <li> +/-: [+][/] </li>
-  <li> += : [+][=] </li>
-  <li> =  : [=][Return] </li>
-  <li> -+ : [-][+] </li>
-  <li> -/+: [-][/] </li>
-  <li> =+ : [=][+] </li>
-  </ul>
+  To add an <a NAGs>annotation symbol</a> such as !, ?! or += to the
+  current move, use the buttons of the <a Comment>comment editor</a>
+  window (<b>Ctrl+E</b>), or right-click the move in the <a PGN>PGN window</a>
+  and choose the symbol from the menu.
+  </p>
+  <p>
   <b>Note</b> scidCommunity uses some of these symbols for automatic
   annotations, also. To this end, these symbols have to be associated
   with a certain pawn value. These pawn values can be set via Options
@@ -1050,9 +1036,10 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   supports UTF-8 properly. The connection between a NAGs numeric value
   and its symbolic representation within scidCommunity is given on the page <a
   NAGs>Standard NAG values</a> which can be accessed e.g. by Ctrl-N
-  from the <a Comment>Comment editor</a>
+  from the <a Comment>Comment editor</a>.
+  </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 

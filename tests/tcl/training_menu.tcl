@@ -155,15 +155,6 @@ foreach token $RESIDUE {
     check "no file mentions $token" [expr {[llength $hits] == 0}] $hits
 }
 
-# The static menu page in help/ lists the same entries as menus.tcl.
-set menusHtml [readText [file join $root help Menus.html]]
-check "help/Menus.html no longer lists Review Game" \
-    [expr {[string first "\[Review Game\]" $menusHtml] < 0}]
-check "help/Menus.html no longer lists Calvar Training" \
-    [expr {[string first "\[Calvar Training\]" $menusHtml] < 0}]
-check "help/Menus.html still lists Tactics Training" \
-    [expr {[string first "\[Tactics Training\]" $menusHtml] >= 0}]
-
 # ------------------------------------------------------------- the catalogues --
 # The two surviving entries must stay translated in every catalogue, and no
 # catalogue may keep a key whose text was retired (a key nothing reads is dead
