@@ -1299,15 +1299,17 @@ translate N ReviewFailed {Beoordeling mislukt: %s}
 translate N ReviewCoach {Coachtekst}
 translate N ReviewCoachProgress {annoteren %s van %s · tekst %s van %s}
 translate N ReviewWriting {Bezig het verslag te schrijven...}
-translate N ReviewCoachSettings {Coachinstellingen...}
+translate N ReviewTab {Review}
+translate N ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate N CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate N CoachRequestCeilingLabel {Total time limit (seconds):}
+translate N CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate N CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate N CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate N CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate N CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate N CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate N CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1346,7 +1348,7 @@ translate N CoachPresetDelete {Delete}
 translate N CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate N CoachPresetSaveTitle {Save preset}
-translate N ReviewCoachNoModel {Coachtekst staat aan, maar er is geen model ingesteld. Open de verslaginstellingen en druk op Coachinstellingen... om een provider en model te kiezen.}
+translate N ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
 translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}
 translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is weggegooid: er is een andere partij geopend terwijl het model schreef.}

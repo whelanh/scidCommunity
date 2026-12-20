@@ -1700,16 +1700,21 @@ proc ::enginewin::reviewRefreshAll {} {
     }
 }
 
-# The settings dialog: the five settings the pass's own decisions read.
+# The settings dialog: the five settings the pass's own decisions read on a
+# Review tab, and the coach's model configuration on a Coach tab beside it.
 #
 # Threads and Hash are deliberately not here. They belong to the engine preset
 # (#382) and are set from the window's own controls; the dialog shows what the
 # preset carries, read-only, so the numbers are visible where the review's are.
+#
+# The window remembers where and at what size it was left, like a window: a
+# dialog the reader places once comes back there, clamped to the screen. The
+# Coach tab is not a dialog of its own, so the window holds no grab.
 proc ::enginewin::reviewSettings {id} {
     set w [::enginewin::reviewWindow $id].reviewSettings
     if {[winfo exists $w]} {
         raise $w
-        return
+        return $w
     }
     set name ""
     catch { set name $::enginewin_lastengine($id) }
@@ -1725,16 +1730,22 @@ proc ::enginewin::reviewSettings {id} {
     if {$::enginewin::reviewsetcfg($id) ne ""} {
         catch { set presetMpv [dict get [::review::effective $::enginewin::reviewsetcfg($id)] mpv] }
     }
-    toplevel $w
-    # The ttk widgets inside follow the theme, but a toplevel keeps Tk's
-    # classic background, and the button row does not cover the window's width:
-    # the strip beside OK/Cancel stayed light grey on every dark theme. Paint
-    # the window itself with the theme's colour and follow a theme change.
-    catch { ::applyThemeColor_background $w }
+    # The theme background, the transient-to-engine-window hint and the geometry
+    # memory all come from the dialog helper; the Coach tab inside the window
+    # inherits the window's memory.
+    ::win::createDialog $w 10 -remember 1
     wm title $w [::reviewui::label ReviewSettings]
     catch { wm transient $w [::enginewin::reviewWindow $id] }
-    ttk::frame $w.f -padding 10
-    grid $w.f -sticky news
+    ttk::notebook $w.nb
+    grid $w.nb -row 0 -column 0 -sticky news
+    grid rowconfigure $w 0 -weight 1
+    grid columnconfigure $w 0 -weight 1
+    set reviewTab $w.nb.review
+    set coachTab $w.nb.coach
+    ttk::frame $reviewTab -padding 10
+    ttk::frame $coachTab
+    $w.nb add $reviewTab -text [::reviewui::label ReviewTab]
+    $w.nb add $coachTab -text [::reviewui::label ReviewCoachTab]
     set row 0
     foreach key [::reviewui::settingKeys] {
         set value [::review::get $key]
@@ -1742,8 +1753,8 @@ proc ::enginewin::reviewSettings {id} {
             # On/off settings are a checkbox, not a number box holding 0 or 1: a
             # spinbox beside "Coach prose" offers "2", which the setter refuses.
             set ::enginewin::reviewsetting($id,$key) $value
-            ttk::label $w.f.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
-            ttk::checkbutton $w.f.v$key -onvalue 1 -offvalue 0 \
+            ttk::label $reviewTab.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
+            ttk::checkbutton $reviewTab.v$key -onvalue 1 -offvalue 0 \
                 -variable ::enginewin::reviewsetting($id,$key)
         } elseif {$key eq "verifier"} {
             # The verifier names an engine preset, so its row is a list of the
@@ -1752,31 +1763,22 @@ proc ::enginewin::reviewSettings {id} {
             # produced and nothing else". The variable holds the label on show;
             # ::reviewui::verifierValue turns it back into the setting's value.
             set ::enginewin::reviewsetting($id,$key) [::reviewui::verifierLabel $value]
-            ttk::label $w.f.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
-            ttk::combobox $w.f.v$key -values [::reviewui::verifierChoices] \
+            ttk::label $reviewTab.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
+            ttk::combobox $reviewTab.v$key -values [::reviewui::verifierChoices] \
                 -state readonly -width 22 \
                 -textvariable ::enginewin::reviewsetting($id,$key)
         } else {
             lassign [::reviewui::settingRange $key $presetMpv] lo hi
             set ::enginewin::reviewsetting($id,$key) $value
-            ttk::label $w.f.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
-            ttk::spinbox $w.f.v$key -from $lo -to $hi -increment 1 -width 6 \
+            ttk::label $reviewTab.l$key -text "[::reviewui::settingLabel $key]:" -anchor w
+            ttk::spinbox $reviewTab.v$key -from $lo -to $hi -increment 1 -width 6 \
                 -textvariable ::enginewin::reviewsetting($id,$key)
         }
-        grid $w.f.l$key -row $row -column 0 -sticky w -pady 2
-        grid $w.f.v$key -row $row -column 1 -sticky w -padx {10 0} -pady 2
+        grid $reviewTab.l$key -row $row -column 0 -sticky w -pady 2
+        grid $reviewTab.v$key -row $row -column 1 -sticky w -padx {10 0} -pady 2
         # Kept per key so a row can be revisited: the time cap's note is a third
         # column of the row the setting is on.
         set rowOf($key) $row
-        incr row
-    }
-    # The coach's provider, key and model live in the Game Comment settings; put
-    # the way there beside the coach switch instead of leaving it behind a menu.
-    if {[llength [info commands ::auto_comment::openSettings]]} {
-        ttk::button $w.f.coachsettings -text [::reviewui::label ReviewCoachSettings] \
-            -command {::auto_comment::openSettings {}}
-        grid $w.f.coachsettings -row $row -column 0 -columnspan 2 \
-            -sticky w -pady {6 0}
         incr row
     }
     # The review keeps no MultiPV, depth or time cap of its own any more: they
@@ -1789,31 +1791,69 @@ proc ::enginewin::reviewSettings {id} {
         catch { set note [::reviewui::presetNote [::enginecfg::get $name]] }
     }
     if {$note ne ""} {
-        ttk::label $w.f.preset -text $note -anchor w
-        grid $w.f.preset -row $row -column 0 -columnspan 2 -sticky w -pady {8 0}
+        ttk::label $reviewTab.preset -text $note -anchor w
+        grid $reviewTab.preset -row $row -column 0 -columnspan 2 -sticky w -pady {8 0}
         incr row
+    }
+    # Coach tab: the model configuration, built by the module that owns it.
+    set ::enginewin::reviewcoachsnap($id) {}
+    if {[llength [info commands ::auto_comment::buildSettings]]} {
+        ::auto_comment::buildSettings $coachTab
+        # What Cancel and the window's close button put back: the tab edits the
+        # live coach variables, and a cancelled edit must not ride the next
+        # options write.
+        set ::enginewin::reviewcoachsnap($id) [::auto_comment::settingsSnapshot]
     }
     # A refusal is shown here rather than in a message box: the dialog stays open
     # on the value that was refused, so it can be corrected without losing the
-    # rest of the edit. The variable exists before the label names it.
+    # rest of the edit. The variable exists before the label names it, and it
+    # sits below both tabs so a Coach refusal is visible there too.
     set ::enginewin::reviewwhy($id) ""
-    ttk::label $w.f.why -textvariable ::enginewin::reviewwhy($id) -anchor w
-    grid $w.f.why -row $row -column 0 -columnspan 2 -sticky w -pady {8 0}
-    incr row
+    ttk::label $w.why -textvariable ::enginewin::reviewwhy($id) -anchor w
+    grid $w.why -row 1 -column 0 -sticky w -padx 10 -pady {0 4}
     ttk::frame $w.b
-    grid $w.b -row $row -column 0 -columnspan 2 -sticky e -pady {10 0}
+    grid $w.b -row 2 -column 0 -sticky e -padx 10 -pady {0 10}
     ttk::button $w.b.ok -text [tr OK] \
         -command [list ::enginewin::reviewSettingsApply $id $w]
     ttk::button $w.b.cancel -text [tr Cancel] -command [list destroy $w]
     grid $w.b.ok $w.b.cancel -padx 4
-    # No grab. This dialog opens another one - Coach settings - and a grab here
-    # swallows every event meant for it: the child came up and nothing in it
-    # could be clicked, the provider and model lists included.
+    bind $w <Destroy> [list ::enginewin::reviewSettingsClosed $id %W]
     return $w
 }
 
+# ::enginewin::reviewSettingsClosed id target
+#   The Review Settings window is being destroyed. Cancel and the close button
+#   both leave without an accepted edit, so the coach values go back to what
+#   they were when the window opened. OK clears the snapshot first, and a child
+#   widget's own destroy event names another window.
+proc ::enginewin::reviewSettingsClosed {id target} {
+    set w [::enginewin::reviewWindow $id].reviewSettings
+    if {$target ne $w} { return }
+    if {![info exists ::enginewin::reviewcoachsnap($id)]} { return }
+    set snap $::enginewin::reviewcoachsnap($id)
+    unset ::enginewin::reviewcoachsnap($id)
+    if {[llength [info commands ::auto_comment::settingsRestore]]} {
+        ::auto_comment::settingsRestore $snap
+    }
+}
+
+# ::enginewin::reviewSettingsApply id w
+#   The window's OK: the coach fields are checked, the review settings applied
+#   through ::reviewui::applySettings (which owns the rules), and both halves
+#   written to the options file. A refusal of either kind leaves the window open
+#   with the reason on its own line.
 proc ::enginewin::reviewSettingsApply {id w} {
     if {![winfo exists $w]} { return }
+    if {[llength [info commands ::auto_comment::settingsError]]} {
+        set coachWhy [::auto_comment::settingsError]
+        if {$coachWhy ne ""} {
+            set ::enginewin::reviewwhy($id) $coachWhy
+            # The refusal is on the Coach tab: bring it forward so the edit
+            # that has to be corrected is the one on screen.
+            catch { $w.nb select $w.nb.coach }
+            return
+        }
+    }
     set values [dict create]
     foreach key [::reviewui::settingKeys] {
         if {[info exists ::enginewin::reviewsetting($id,$key)]} {
@@ -1823,8 +1863,18 @@ proc ::enginewin::reviewSettingsApply {id w} {
     set why [::reviewui::applySettings $values]
     if {[llength $why]} {
         set ::enginewin::reviewwhy($id) [join $why "; "]
+        # The refusal is on the Review tab: bring it forward.
+        catch { $w.nb select $w.nb.review }
         return
     }
+    if {[catch {set saved [options.write]} err]} {
+        set ::enginewin::reviewwhy($id) \
+            "Could not save the settings to the options file: $err"
+        return
+    }
+    if {!$saved} { return }
+    # Accepted: keep the coach values when the window goes.
+    unset -nocomplain ::enginewin::reviewcoachsnap($id)
     destroy $w
     ::enginewin::reviewRefresh $id
 }

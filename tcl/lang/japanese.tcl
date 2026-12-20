@@ -1310,15 +1310,17 @@ translate A ReviewFailed {検討に失敗しました: %s}
 translate A ReviewCoach {コーチの解説}
 translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
 translate A ReviewWriting {レビューを書き込み中...}
-translate A ReviewCoachSettings {コーチ設定...}
+translate A ReviewTab {Review}
+translate A ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate A CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate A CoachRequestCeilingLabel {Total time limit (seconds):}
+translate A CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate A CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate A CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate A CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate A CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate A CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate A CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1357,7 +1359,7 @@ translate A CoachPresetDelete {Delete}
 translate A CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate A CoachPresetSaveTitle {Save preset}
-translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「コーチ設定...」を押してプロバイダーとモデルを選んでください。}
+translate A ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
 translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}
 translate A ReviewCoachDiscarded {レビューは完了しましたが、コーチの解説は破棄されました: モデルが書いている間に別の対局が開かれました。}

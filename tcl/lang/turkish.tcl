@@ -1273,15 +1273,17 @@ translate T ReviewFailed {İnceleme başarısız: %s}
 translate T ReviewCoach {Antrenör metni}
 translate T ReviewCoachProgress {%s / %s işaretlendi · metin %s / %s}
 translate T ReviewWriting {İnceleme yazılıyor...}
-translate T ReviewCoachSettings {Antrenör ayarları...}
+translate T ReviewTab {Review}
+translate T ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate T CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate T CoachRequestCeilingLabel {Total time limit (seconds):}
+translate T CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate T CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate T CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate T CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate T CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate T CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate T CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1320,7 +1322,7 @@ translate T CoachPresetDelete {Delete}
 translate T CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate T CoachPresetSaveTitle {Save preset}
-translate T ReviewCoachNoModel {Antrenör metni açık, ancak model yapılandırılmamış. İnceleme ayarlarını açın ve sağlayıcı ile modeli seçmek için Antrenör ayarları... düğmesine basın.}
+translate T ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate T ReviewCoachKept {İnceleme iptal edildi: %s / %s antrenör notu korundu.}
 translate T ReviewCoachFailed {Koçun düzyazısı: %s / %s yanıtları başarısız oldu; %s düzyazıyla geri döndü. İlk başarısızlık şuydu: %s}
 translate T ReviewCoachDiscarded {İnceleme tamamlandı, ancak antrenör metni atıldı: model yazarken başka bir oyun açıldı.}

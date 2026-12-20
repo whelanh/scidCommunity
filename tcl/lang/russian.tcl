@@ -1276,15 +1276,17 @@ translate R ReviewFailed {Разбор не удался: %s}
 translate R ReviewCoach {Текст тренера}
 translate R ReviewCoachProgress {разметка %s из %s · текст %s из %s}
 translate R ReviewWriting {Запись обзора...}
-translate R ReviewCoachSettings {Настройки тренера...}
+translate R ReviewTab {Review}
+translate R ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate R CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate R CoachRequestCeilingLabel {Total time limit (seconds):}
+translate R CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate R CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate R CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate R CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate R CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate R CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate R CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1323,7 +1325,7 @@ translate R CoachPresetDelete {Delete}
 translate R CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate R CoachPresetSaveTitle {Save preset}
-translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и нажмите Настройки тренера..., чтобы выбрать провайдера и модель.}
+translate R ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
 translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}
 translate R ReviewCoachDiscarded {Обзор завершён, но текст тренера отброшен: во время работы модели была открыта другая партия.}

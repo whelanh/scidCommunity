@@ -1274,15 +1274,17 @@ translate C ReviewFailed {Prohlídka selhala: %s}
 translate C ReviewCoach {Text trenéra}
 translate C ReviewCoachProgress {anotace %s z %s · text %s z %s}
 translate C ReviewWriting {Zapisuji přehled...}
-translate C ReviewCoachSettings {Nastavení trenéra...}
+translate C ReviewTab {Review}
+translate C ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate C CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate C CoachRequestCeilingLabel {Total time limit (seconds):}
+translate C CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate C CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate C CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate C CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate C CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate C CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate C CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1321,7 +1323,7 @@ translate C CoachPresetDelete {Delete}
 translate C CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate C CoachPresetSaveTitle {Save preset}
-translate C ReviewCoachNoModel {Text trenéra je zapnutý, ale není nastaven žádný model. V nastavení přehledu stiskněte Nastavení trenéra... a vyberte poskytovatele a model.}
+translate C ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate C ReviewCoachKept {Přehled zrušen: zachováno %s z %s poznámek trenéra.}
 translate C ReviewCoachFailed {Kouč próza: %s z %s odpovědí selhalo; %s se vrátil s prózou. První selhání bylo: %s}
 translate C ReviewCoachDiscarded {Přehled je hotový, ale text trenéra byl zahozen: během psaní modelu byla otevřena jiná partie.}

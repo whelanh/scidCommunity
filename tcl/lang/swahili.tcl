@@ -1269,15 +1269,17 @@ translate Z ReviewFailed {Mapitio yameshindikana: %s}
 translate Z ReviewCoach {Maandishi ya kocha}
 translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya %s}
 translate Z ReviewWriting {Inaandika ukaguzi...}
-translate Z ReviewCoachSettings {Mipangilio ya kocha...}
+translate Z ReviewTab {Review}
+translate Z ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate Z CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate Z CoachRequestCeilingLabel {Total time limit (seconds):}
+translate Z CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate Z CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate Z CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate Z CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate Z CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate Z CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate Z CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1316,7 +1318,7 @@ translate Z CoachPresetDelete {Delete}
 translate Z CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Z CoachPresetSaveTitle {Save preset}
-translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na bonyeza Mipangilio ya kocha... kuchagua mtoa huduma na modeli.}
+translate Z ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
 translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}
 translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha yametupwa: mchezo mwingine ulifunguliwa wakati modeli ilikuwa inaandika.}

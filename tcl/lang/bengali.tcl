@@ -1269,15 +1269,17 @@ translate b ReviewFailed {পর্যালোচনা ব্যর্থ: %s}
 translate b ReviewCoach {কোচের লেখা}
 translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %s / %s}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
-translate b ReviewCoachSettings {কোচ সেটিংস...}
+translate b ReviewTab {Review}
+translate b ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate b CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate b CoachRequestCeilingLabel {Total time limit (seconds):}
+translate b CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate b CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate b CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate b CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate b CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate b CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate b CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1316,7 +1318,7 @@ translate b CoachPresetDelete {Delete}
 translate b CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate b CoachPresetSaveTitle {Save preset}
-translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে কোচ সেটিংস... চাপুন।}
+translate b ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
 translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}
 translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন্ন, কিন্তু কোচের লেখা বাদ দেওয়া হয়েছে: মডেল লেখার সময় অন্য একটি খেলা খোলা হয়েছিল।}

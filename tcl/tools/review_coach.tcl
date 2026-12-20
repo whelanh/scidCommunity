@@ -2283,7 +2283,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
-    # The ceiling is the coach's Request ceiling setting, passed by the
+    # The ceiling is the coach's Total time limit setting, passed by the
     # transport itself: a whole-game request carries more than a single answer,
     # and the setting's default lets a long generation run to its end.
     set token ""

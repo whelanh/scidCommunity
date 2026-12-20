@@ -1280,15 +1280,17 @@ translate I ReviewFailed {Revisione non riuscita: %s}
 translate I ReviewCoach {Testo del coach}
 translate I ReviewCoachProgress {annotazione %s di %s · testo %s di %s}
 translate I ReviewWriting {Scrittura dell'analisi...}
-translate I ReviewCoachSettings {Impostazioni del coach...}
+translate I ReviewTab {Review}
+translate I ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate I CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate I CoachRequestCeilingLabel {Total time limit (seconds):}
+translate I CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate I CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate I CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate I CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate I CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate I CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate I CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1327,7 +1329,7 @@ translate I CoachPresetDelete {Delete}
 translate I CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate I CoachPresetSaveTitle {Save preset}
-translate I ReviewCoachNoModel {Il testo del coach è attivo, ma nessun modello è configurato. Apri le impostazioni dell'analisi e premi Impostazioni del coach... per scegliere provider e modello.}
+translate I ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
 translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}
 translate I ReviewCoachDiscarded {L'analisi è completa, ma il testo del coach è stato scartato: è stata aperta un'altra partita mentre il modello scriveva.}

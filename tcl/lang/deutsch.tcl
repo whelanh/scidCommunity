@@ -1309,15 +1309,17 @@ translate D ReviewFailed {Prüfung fehlgeschlagen: %s}
 translate D ReviewCoach {Trainertext}
 translate D ReviewCoachProgress {Annotierung %s von %s · Text %s von %s}
 translate D ReviewWriting {Bericht wird geschrieben...}
-translate D ReviewCoachSettings {Trainer-Einstellungen...}
+translate D ReviewTab {Review}
+translate D ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate D CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate D CoachRequestCeilingLabel {Total time limit (seconds):}
+translate D CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate D CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate D CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate D CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate D CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate D CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate D CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1356,7 +1358,7 @@ translate D CoachPresetDelete {Delete}
 translate D CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate D CoachPresetSaveTitle {Save preset}
-translate D ReviewCoachNoModel {Trainertext ist eingeschaltet, aber kein Modell eingerichtet. Öffnen Sie die Bericht-Einstellungen und drücken Sie Trainer-Einstellungen..., um Anbieter und Modell zu wählen.}
+translate D ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
 translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}
 translate D ReviewCoachDiscarded {Der Bericht ist fertig, aber der Trainertext wurde verworfen: Während das Modell schrieb, wurde eine andere Partie geöffnet.}

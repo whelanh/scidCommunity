@@ -77,13 +77,13 @@ namespace eval ::auto_comment {
     variable geminiApiBase "https://generativelanguage.googleapis.com/v1beta/models"
     variable deepseekApiBase "https://api.deepseek.com"
 
-    # Request ceiling in seconds: 0 is no limit, otherwise a whole number in
+    # Total time limit in seconds: 0 is no limit, otherwise a whole number in
     # the range sc_httpPost accepts. It replaces every fixed per-request cut in
     # the coach request path.
     options.store ::auto_comment::requestCeiling 0
 
-    # Idle timeout in minutes: nothing received for this long fails the
-    # request with "nothing arrived for N minutes". 0 turns the timer off.
+    # Give up after no reply for, in minutes: nothing received for this long
+    # fails the request with "nothing arrived for N minutes". 0 turns it off.
     options.store ::auto_comment::idleTimeout 5
 
     # Reasoning effort for the active provider's own control. "model default"
@@ -128,39 +128,6 @@ proc ::auto_comment::logDebug {message} {
     } else {
         flush stderr
     }
-}
-
-# ::auto_comment::fitWindow
-#   Sizes a toplevel window to fit its content and centers it on screen.
-#   Wayland/Hyprland (via XWayland) does not reliably honor the requested
-#   size of a Tk toplevel, which leaves popups clipped. Explicitly setting
-#   the geometry ensures the whole popup is visible. Optional minimum
-#   width/height can be supplied for windows with a preferred floor size.
-#
-proc ::auto_comment::fitWindow {w {minW 0} {minH 0}} {
-    if {![winfo exists $w]} { return }
-    update idletasks
-    set reqW [winfo reqwidth $w]
-    set reqH [winfo reqheight $w]
-    if {$reqW < $minW} { set reqW $minW }
-    if {$reqH < $minH} { set reqH $minH }
-
-    # Keep the window on screen (leave a small margin).
-    set screenW [winfo screenwidth $w]
-    set screenH [winfo screenheight $w]
-    set maxW [expr {$screenW - 40}]
-    set maxH [expr {$screenH - 80}]
-    if {$maxW < 200} { set maxW 200 }
-    if {$maxH < 100} { set maxH 100 }
-    if {$reqW > $maxW} { set reqW $maxW }
-    if {$reqH > $maxH} { set reqH $maxH }
-
-    set x [expr {($screenW - $reqW) / 2}]
-    set y [expr {($screenH - $reqH) / 2}]
-    if {$x < 0} { set x 0 }
-    if {$y < 0} { set y 0 }
-
-    wm geometry $w "${reqW}x${reqH}+${x}+${y}"
 }
 
 # ::auto_comment::providerList
@@ -332,7 +299,7 @@ proc ::auto_comment::cleartextKeyError {url key} {
 }
 
 # ::auto_comment::requestCeilingValue
-#   The request ceiling in seconds: 0 for no limit, otherwise the stored whole
+#   The total time limit in seconds: 0 for no limit, otherwise the stored whole
 #   number when it is inside the range the transport accepts (sc_httpPost is
 #   the authority). A stored value outside that range (a hand-edited options
 #   file) is read as no limit.
@@ -346,18 +313,18 @@ proc ::auto_comment::requestCeilingValue {} {
 }
 
 # ::auto_comment::ceilingError
-#   Why a Request ceiling value cannot be stored, or "" when it can. 0 is no
-#   limit; a finite ceiling is the range sc_httpPost accepts.
+#   Why a Total time limit value cannot be stored, or "" when it can. 0 is no
+#   limit; a finite limit is the range sc_httpPost accepts.
 proc ::auto_comment::ceilingError {value} {
     set text [string trim $value]
     if {![string is integer -strict $text] || $text < 0 || $text > 3600} {
-        return "The request ceiling is a whole number of seconds from 1 to 3600, or No limit."
+        return "The total time limit is a whole number of seconds from 1 to 3600, or No limit."
     }
     return ""
 }
 
 # ::auto_comment::idleTimeoutValue
-#   The idle timeout in minutes: 0 when off, otherwise the stored whole number
+#   The reply timeout in minutes: 0 when off, otherwise the stored whole number
 #   within the range the settings field accepts.
 proc ::auto_comment::idleTimeoutValue {} {
     variable idleTimeout
@@ -375,11 +342,11 @@ proc ::auto_comment::idleTimeoutSeconds {} {
 }
 
 # ::auto_comment::idleError
-#   Why an Idle timeout value cannot be stored, or "" when it can.
+#   Why a Give up after no reply for value cannot be stored, or "" when it can.
 proc ::auto_comment::idleError {value} {
     set text [string trim $value]
     if {![string is integer -strict $text] || $text < 0 || $text > 1440} {
-        return "The idle timeout is a whole number of minutes from 0 to 1440."
+        return "The reply timeout is a whole number of minutes from 0 to 1440."
     }
     return ""
 }
@@ -1006,8 +973,8 @@ proc ::auto_comment::post303Flag {} {
 #   two cannot drift in their endpoints, headers or redirect rules.
 #
 #   timeout is the whole request's ceiling in seconds (0 = no limit); "" takes
-#   the Request ceiling setting. idle is the idle timeout in seconds (0 = off);
-#   "" takes the Idle timeout setting.
+#   the Total time limit setting. idle is the reply timeout in seconds (0 = off);
+#   "" takes the Give up after no reply for setting.
 proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
@@ -1194,8 +1161,8 @@ proc ::auto_comment::finishReply {raw} {
 #
 #   The review is the reason this exists: a coach run asks up to fourteen
 #   questions, and a request that blocks the thread freezes the board, the
-#   status line and Cancel for as long as the model takes. The request ceiling
-#   and the idle timer still bound a hung endpoint: the transport exits and the
+#   status line and Cancel for as long as the model takes. The total time limit
+#   and the reply timeout still bound a hung endpoint: the transport exits and the
 #   callback reports it.
 proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
     set why ""
@@ -1205,7 +1172,7 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
         return ""
     }
     set parser ""
-    # The ceiling is the setting unless the caller named one; the idle timeout
+    # The ceiling is the setting unless the caller named one; the reply timeout
     # is always the setting - it is what makes "no limit" safe.
     set ceiling [expr {$timeout eq "" ? [::auto_comment::requestCeilingValue] : $timeout}]
     set idle [::auto_comment::idleTimeoutSeconds]
@@ -1994,7 +1961,7 @@ proc ::auto_comment::presetSelectionClear {w} {
 }
 
 # ::auto_comment::loadLimitFields
-#   Show the stored request ceiling and idle timeout in the dialog's fields.
+#   Show the stored total time limit and reply timeout in the Coach tab's fields.
 proc ::auto_comment::loadLimitFields {w} {
     if {![winfo exists $w.content.limits]} { return }
     set ::auto_comment::ceilingNoLimit \
@@ -2045,7 +2012,7 @@ proc ::auto_comment::presetNames {} {
 
 # ::auto_comment::presetSettings
 #   The coach settings a preset captures: the active provider, its endpoint and
-#   model, the reasoning effort, the request ceiling and the idle timeout, plus
+#   model, the reasoning effort, the total time limit and the reply timeout, plus
 #   the NAME of the key field the provider uses - never the key's value.
 proc ::auto_comment::presetSettings {} {
     set p $::auto_comment::provider
@@ -2188,7 +2155,7 @@ proc ::auto_comment::presetAskName {w title initial} {
     catch { destroy $top }
     toplevel $top
     wm title $top $title
-    wm transient $top $w
+    wm transient $top [winfo toplevel $w]
     ttk::label $top.lbl -text [::auto_comment::t CoachPresetName "Preset name:"]
     pack $top.lbl -anchor w -padx 10 -pady {8 2}
     set ::auto_comment::presetNameEntry $initial
@@ -2252,54 +2219,68 @@ proc ::auto_comment::presetDeleteButton {w} {
 }
 
 # ::auto_comment::openSettings
-#   Opens the settings dialog and, once it is closed, refreshes the supplied
-#   comboboxes in case the provider or model was changed there.
+#   Opens Review Settings on an open engine window - the coach fields are its
+#   Coach tab now - and, once the window is closed, refreshes the supplied
+#   comboboxes in case the provider or model was changed there. Kept as a
+#   wrapper so a caller that opened the old coach dialog by itself still
+#   reaches the settings.
 #
 proc ::auto_comment::openSettings {combo {providerCombo ""}} {
-    ::auto_comment::configureApiKey
-    if {[winfo exists .autoCommentConfig]} {
-        # The script runs when the dialog is destroyed, so `winfo exists` has to
-        # be evaluated then: in the old double-quoted bind it was substituted
-        # here, the test became a constant, and the refresh never ran.
-        bind .autoCommentConfig <Destroy> \
-            "+if {!\[winfo exists .autoCommentConfig\]} { ::auto_comment::refreshAfterSettings {$combo} {$providerCombo} }"
+    if {[llength [info commands ::enginewin::reviewSettings]] == 0} { return "" }
+    if {![array exists ::enginewin::engState]} { return "" }
+    set id ""
+    foreach cand [lsort [array names ::enginewin::engState]] {
+        if {[winfo exists [::enginewin::reviewWindow $cand]]} {
+            set id $cand
+            break
+        }
     }
+    if {$id eq ""} { return "" }
+    set w [::enginewin::reviewSettings $id]
+    if {[winfo exists $w]} {
+        # The script runs when the window is destroyed, so `winfo exists` has to
+        # be evaluated then: in a double-quoted bind it would be substituted
+        # here, the test would become a constant, and the refresh never ran.
+        set script "if {!\[winfo exists $w\]} { ::auto_comment::refreshAfterSettings \[list $combo\] \[list $providerCombo\] }"
+        bind $w <Destroy> "+$script"
+    }
+    return $w
 }
 
 # ::auto_comment::refitDialog
-#   Resize a dialog that is already on screen to fit its content: a section that
-#   grows after fitWindow pinned its size (a provider switch, or an effort field
-#   arriving from /api/show) would otherwise be clipped. Size only: the window
-#   keeps its place and is lifted only when the new height would hang past the
-#   bottom edge. Passing a position read back from winfo would hand the window
+#   Resize the Review Settings window that holds `w` (the Coach tab) when a
+#   section grows after a provider switch: the remembered size is the reader's
+#   own, so the window is only grown when the content needs more room, never
+#   shrunk back, and a window that would hang past the bottom edge is lifted by
+#   the overlap. Passing a position read back from winfo would hand the window
 #   manager its own coordinates and let the dialog drift on every change.
 proc ::auto_comment::refitDialog {w} {
-    if {![winfo exists $w] || ![winfo ismapped $w]} { return }
+    set top [winfo toplevel $w]
+    if {![winfo exists $top] || ![winfo ismapped $top]} { return }
     update idletasks
-    set wd [winfo reqwidth $w]
-    set ht [winfo reqheight $w]
-    # fitWindow caps a new dialog on the screen; this path grows one that is
-    # already up, so it has to cap the same way, floors included. Without the
-    # cap a switch made near the bottom edge grows the window downward and
-    # takes the OK row off the screen, and the tallest section already fills
-    # most of the height a small display leaves after fitWindow's margins.
-    set maxW [expr {[winfo screenwidth $w] - 40}]
-    set maxH [expr {[winfo screenheight $w] - 80}]
+    set wd [winfo reqwidth $top]
+    set ht [winfo reqheight $top]
+    set maxW [expr {[winfo screenwidth $top] - 40}]
+    set maxH [expr {[winfo screenheight $top] - 80}]
     if {$maxW < 200} { set maxW 200 }
     if {$maxH < 100} { set maxH 100 }
     if {$wd > $maxW} { set wd $maxW }
     if {$ht > $maxH} { set ht $maxH }
+    set curW [winfo width $top]
+    set curH [winfo height $top]
+    if {$wd < $curW} { set wd $curW }
+    if {$ht < $curH} { set ht $curH }
     # Capping the height is not enough on its own: the window keeps its top, so
     # a capped dialog can still hang past the bottom edge. Lift it by the
     # overlap it would have, which leaves a dialog that fits exactly where the
     # user put it and needs no assumption about the window decoration.
-    set limit [expr {[winfo screenheight $w] - 40}]
-    set over [expr {[winfo rooty $w] + $ht - $limit}]
+    set limit [expr {[winfo screenheight $top] - 40}]
+    set over [expr {[winfo rooty $top] + $ht - $limit}]
     if {$over > 0} {
-        set y [expr {max(0, [winfo y $w] - $over)}]
-        wm geometry $w "${wd}x${ht}+[winfo x $w]+${y}"
-    } else {
-        wm geometry $w "${wd}x${ht}"
+        set y [expr {max(0, [winfo y $top] - $over)}]
+        wm geometry $top "${wd}x${ht}+[winfo x $top]+${y}"
+    } elseif {$wd != $curW || $ht != $curH} {
+        wm geometry $top "${wd}x${ht}"
     }
     return
 }
@@ -2333,18 +2314,81 @@ proc ::auto_comment::syncProviderSections {w} {
     ::auto_comment::refitDialog $w
 }
 
-# ::auto_comment::configureApiKey
-#   Dialog to configure LLM provider and API keys.
-#
-proc ::auto_comment::configureApiKey {} {
-    set w .autoCommentConfig
-    if {[winfo exists $w]} {
-        raise $w
-        return
+# ::auto_comment::settingsVars
+#   The saved options the Coach tab edits, fully qualified. Cancel puts them
+#   back from the snapshot taken when Review Settings opened: the tab edits the
+#   live variables, and leaving an edit behind would let the next options write
+#   keep a cancelled edit.
+proc ::auto_comment::settingsVars {} {
+    return [list \
+        ::auto_comment::provider \
+        ::auto_comment::localUrl ::auto_comment::localModel \
+        ::auto_comment::openaiUrl ::auto_comment::openaiKey ::auto_comment::openaiModel \
+        ::auto_comment::ollamaKey ::auto_comment::ollamaModel \
+        ::auto_comment::opencodeKey ::auto_comment::opencodeModel \
+        ::auto_comment::apiKey ::auto_comment::model \
+        ::auto_comment::deepseekApiKey ::auto_comment::deepseekModel \
+        ::auto_comment::requestCeiling ::auto_comment::idleTimeout \
+        ::auto_comment::reasoningEffort \
+        {::reviewopt(coach_presets)}]
+}
+
+# ::auto_comment::settingsSnapshot
+#   The coach values as they are now, in a dict keyed by variable name.
+proc ::auto_comment::settingsSnapshot {} {
+    set snap [dict create]
+    foreach var [::auto_comment::settingsVars] {
+        if {[info exists $var]} {
+            dict set snap $var [set $var]
+        } else {
+            dict set snap $var ""
+        }
     }
-    # One model-list fetch per endpoint for this dialog session: closing and
-    # reopening starts a fresh session with a fresh cache. The session number
-    # lets an answer from a closed dialog be told apart and dropped.
+    return $snap
+}
+
+# ::auto_comment::settingsRestore snap
+#   Put back the values settingsSnapshot recorded.
+proc ::auto_comment::settingsRestore {snap} {
+    if {[llength $snap] == 0} { return }
+    dict for {var value} $snap {
+        set $var $value
+    }
+    return
+}
+
+# ::auto_comment::settingsError
+#   The reason the coach fields cannot be saved, or "" when they can. The two
+#   bounded fields are normalised on success: the total time limit is stored as
+#   seconds (0 for No limit) and the reply timeout as whole minutes. The effort
+#   control needs no check here: buildEffortField has already reset a value a
+#   closed choice set does not offer to the model default.
+proc ::auto_comment::settingsError {} {
+    if {[info exists ::auto_comment::ceilingNoLimit] && $::auto_comment::ceilingNoLimit} {
+        set ::auto_comment::requestCeiling 0
+    } else {
+        set err [::auto_comment::ceilingError $::auto_comment::requestCeiling]
+        if {$err ne ""} { return $err }
+        set ::auto_comment::requestCeiling [string trim $::auto_comment::requestCeiling]
+    }
+    set err [::auto_comment::idleError $::auto_comment::idleTimeout]
+    if {$err ne ""} { return $err }
+    set ::auto_comment::idleTimeout [string trim $::auto_comment::idleTimeout]
+    return ""
+}
+
+# ::auto_comment::buildSettings root
+#   Build the Coach settings into `root`, the Coach tab of Review Settings: the
+#   preset row, the provider selector, the two time limits and the provider
+#   sections. The controls live at $root.content.*, the path every
+#   ::auto_comment handler is passed. The window's own OK/Cancel row and the
+#   option write belong to ::enginewin::reviewSettings.
+proc ::auto_comment::buildSettings {root} {
+    set w $root
+    # One model-list fetch per endpoint for this window session: closing and
+    # reopening Review Settings starts a fresh session with a fresh cache. The
+    # session number lets an answer from a closed window be told apart and
+    # dropped.
     set ::auto_comment::modelCache [dict create]
     set ::auto_comment::modelInflight [dict create]
     if {![info exists ::auto_comment::modelSession]} {
@@ -2352,12 +2396,7 @@ proc ::auto_comment::configureApiKey {} {
     }
     incr ::auto_comment::modelSession
 
-    toplevel $w
-    wm title $w "Auto Comment - Settings"
-    wm resizable $w 1 1
-    wm minsize $w 320 200
-
-    ttk::frame $w.content -padding 15
+    ttk::frame $w.content -padding 10
     pack $w.content -fill both -expand 1
 
     ttk::label $w.content.info -text \
@@ -2366,7 +2405,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.info -anchor w -pady {0 10}
 
     # Preset row: a saved set of the coach settings (provider, endpoint, model,
-    # reasoning effort, request ceiling, idle timeout). Applying one fills the
+    # reasoning effort, total time limit, reply timeout). Applying one fills the
     # fields below; no preset is marked active.
     ttk::frame $w.content.presets
     pack $w.content.presets -anchor w -fill x -pady {0 10}
@@ -2404,35 +2443,39 @@ proc ::auto_comment::configureApiKey {} {
     bind $w.content.provider <<ComboboxSelected>> \
         [list ::auto_comment::chooseProvider $w]
 
-    # One request ceiling and one idle timeout for every provider. The ceiling
-    # is No limit (0) or 1..3600 seconds; the idle timer fails a silent request
-    # after the chosen number of minutes (0 turns it off).
+    # Two time limits for every provider, and they answer different questions.
+    # The total time limit is the whole request (1..3600 seconds, or No limit);
+    # the reply timeout only fires when nothing at all has arrived for that many
+    # minutes (0 turns it off).
     ttk::frame $w.content.limits
     pack $w.content.limits -anchor w -fill x -pady {0 10}
     ttk::label $w.content.limits.ceilingLbl \
-        -text [::auto_comment::t CoachRequestCeilingLabel "Request ceiling (seconds):"]
-    pack $w.content.limits.ceilingLbl -side left
+        -text [::auto_comment::t CoachRequestCeilingLabel "Total time limit (seconds):"]
+    grid $w.content.limits.ceilingLbl -row 0 -column 0 -columnspan 2 -sticky w
     ttk::entry $w.content.limits.ceiling -width 8 \
         -textvariable ::auto_comment::requestCeiling
-    pack $w.content.limits.ceiling -side left -padx {4 8}
+    grid $w.content.limits.ceiling -row 1 -column 0 -sticky w -pady {2 0}
     bind $w.content.limits.ceiling <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
     bind $w.content.limits.ceiling <FocusOut> [list ::auto_comment::presetSelectionClear $w]
     ttk::checkbutton $w.content.limits.nolimit \
         -text [::auto_comment::t CoachCeilingNoLimit "No limit"] \
         -variable ::auto_comment::ceilingNoLimit \
         -command [list ::auto_comment::toggleCeilingAndClear $w]
-    pack $w.content.limits.nolimit -side left -padx {0 12}
+    grid $w.content.limits.nolimit -row 1 -column 1 -sticky w -padx {12 0}
+    ttk::label $w.content.limits.ceilingHint -justify left -wraplength 420 \
+        -text [::auto_comment::t CoachRequestCeilingHint "The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs."]
+    grid $w.content.limits.ceilingHint -row 2 -column 0 -columnspan 2 -sticky w -pady {4 0}
     ttk::label $w.content.limits.idleLbl \
-        -text [::auto_comment::t CoachIdleTimeoutLabel "Idle timeout (minutes):"]
-    pack $w.content.limits.idleLbl -side left
+        -text [::auto_comment::t CoachIdleTimeoutLabel "Give up after no reply for (minutes):"]
+    grid $w.content.limits.idleLbl -row 3 -column 0 -columnspan 2 -sticky w -pady {8 0}
     ttk::entry $w.content.limits.idle -width 6 \
         -textvariable ::auto_comment::idleTimeout
-    pack $w.content.limits.idle -side left -padx {4 0}
+    grid $w.content.limits.idle -row 4 -column 0 -sticky w -pady {2 0}
     bind $w.content.limits.idle <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
     bind $w.content.limits.idle <FocusOut> [list ::auto_comment::presetSelectionClear $w]
     ttk::label $w.content.limits.idleHint -justify left -wraplength 420 \
-        -text [::auto_comment::t CoachIdleTimeoutHint "Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time."]
-    pack $w.content.limits.idleHint -anchor w -pady {4 0}
+        -text [::auto_comment::t CoachIdleTimeoutHint "If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off."]
+    grid $w.content.limits.idleHint -row 5 -column 0 -columnspan 2 -sticky w -pady {4 0}
 
     # --- none ---
     ttk::label $w.content.note -justify left -wraplength 420 -text \
@@ -2607,71 +2650,12 @@ proc ::auto_comment::configureApiKey {} {
     }
     pack $w.content.deepseek.open -anchor w
 
-    # --- Buttons ---
-    ttk::frame $w.buttons -padding {15 5}
-    pack $w.buttons -fill x
-
-    ttk::button $w.buttons.ok -text "OK" -command [list ::auto_comment::saveSettings $w]
-    pack $w.buttons.ok -side right -padx 5
-
-    bind $w <Return> [list ::auto_comment::saveSettings $w]
-    bind $w <Escape> "destroy $w"
-
     ::auto_comment::syncProviderCombo $w.content.provider
     ::auto_comment::syncProviderSections $w
     ::auto_comment::loadLimitFields $w
     ::auto_comment::buildEffortField $w $::auto_comment::provider
     ::auto_comment::autoLoadModels $w $::auto_comment::provider
-    ::auto_comment::fitWindow $w
-}
-
-# ::auto_comment::saveSettings
-#   Persist the provider settings and close the dialog.
-#
-#   These variables live in this namespace, and options.dat is loaded before
-#   tcl/tools/auto_comment.tcl exists, so a file holding only
-#   "set ::auto_comment::provider ..." would fail to load ("parent namespace
-#   doesn't exist") at the next start. options.write is the whole-file saver
-#   behind Options > Save Options: it writes "namespace eval" for every
-#   registered namespace first, so the namespace exists by the time the value
-#   is set. Using it here is also why the dialog no longer asks the user to
-#   remember a separate menu action: a key typed and then lost on exit is the
-#   one failure that looks like the feature is broken.
-proc ::auto_comment::saveSettings {w} {
-    # Validate the two bounded fields before anything is written: a ceiling or
-    # idle timeout outside its range would be silently read as the default.
-    if {[info exists ::auto_comment::ceilingNoLimit] && $::auto_comment::ceilingNoLimit} {
-        set ::auto_comment::requestCeiling 0
-    } else {
-        set ceilingErr [::auto_comment::ceilingError $::auto_comment::requestCeiling]
-        if {$ceilingErr ne ""} {
-            tk_messageBox -icon warning -type ok -title "Auto Comment" \
-                -message $ceilingErr -parent $w
-            return
-        }
-        set ::auto_comment::requestCeiling [string trim $::auto_comment::requestCeiling]
-    }
-    set idleErr [::auto_comment::idleError $::auto_comment::idleTimeout]
-    if {$idleErr ne ""} {
-        tk_messageBox -icon warning -type ok -title "Auto Comment" \
-            -message $idleErr -parent $w
-        return
-    }
-    set ::auto_comment::idleTimeout [string trim $::auto_comment::idleTimeout]
-    set saved 0
-    if {[catch {set saved [options.write]} err]} {
-        tk_messageBox -icon warning -type ok -title "Auto Comment" \
-            -message "Could not save the settings to the options file:\n\n$err" \
-            -parent $w
-        return
-    }
-    if {!$saved} {
-        # options.write reports a failed open itself and returns 0. Keep the
-        # dialog: a provider and a key typed and then thrown away with the
-        # window is the silent loss this persistence exists to prevent.
-        return
-    }
-    destroy $w
+    return $w
 }
 
 # ::auto_comment::cleanupText

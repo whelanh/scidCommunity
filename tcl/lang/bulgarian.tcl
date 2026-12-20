@@ -1310,15 +1310,17 @@ translate g ReviewFailed {Прегледът е неуспешен: %s}
 translate g ReviewCoach {Текст на треньора}
 translate g ReviewCoachProgress {отбелязване %s от %s · текст %s от %s}
 translate g ReviewWriting {Записване на прегледа...}
-translate g ReviewCoachSettings {Настройки на треньора...}
+translate g ReviewTab {Review}
+translate g ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate g CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate g CoachRequestCeilingLabel {Total time limit (seconds):}
+translate g CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate g CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate g CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate g CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate g CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate g CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate g CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1357,7 +1359,7 @@ translate g CoachPresetDelete {Delete}
 translate g CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate g CoachPresetSaveTitle {Save preset}
-translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и натиснете Настройки на треньора..., за да изберете доставчик и модел.}
+translate g ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
 translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
 translate g ReviewCoachDiscarded {Прегледът е готов, но текстът на треньора бе изхвърлен: друга партия бе отворена, докато моделът пишеше.}

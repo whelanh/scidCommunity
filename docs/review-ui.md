@@ -258,9 +258,17 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** opens nine rows and the verifier engine. Lines, depth and the
-time cap are not among them: they are the engine preset's, and the note under the
-fields says which numbers the pass will use.
+**Review Settings** is a window with two tabs: **Review** opens nine rows and
+the verifier engine, and **Coach** holds the coach's model configuration (see
+"The coach's prose" below). Lines, depth and the time cap are not among the Review
+rows: they are the engine preset's, and the note under the fields says which
+numbers the pass will use. The window remembers where and at what size it was
+left, clamped to the screen, and holds no grab.
+
+One OK/Cancel row serves both tabs: OK checks the coach fields, applies the
+review rows and writes the options file, staying open with the reason on its own
+line if anything is refused; Cancel closes and puts the coach values back as
+they were when the window opened, so neither tab's edit is kept.
 
 | Row | Setting | Range |
 | --- | --- | --- |
@@ -1168,21 +1176,25 @@ and pastes the figures on the next line keeps both lines, where a `\s+` gap
 deleted the second one — and a full review saves that deletion even with the
 coach switched off.
 
-The coach's endpoint and model are the Game Comment provider settings; Review
-Settings carries the switch (`Coach prose`) and a `Coach settings…` button that
-opens them. Review Settings no longer holds a Tk grab, because that grab
-swallowed every event meant for the dialog it opens.
+The coach's endpoint and model are the Game Comment provider settings; the
+**Coach** tab of Review Settings holds them. The window is a notebook: **Review**
+holds the pass's rows above, **Coach** holds the model configuration. It keeps
+no Tk grab, because there is no second dialog any more.
 
-The `Coach settings…` dialog is the whole model configuration: a **Preset** row
-at the top (a saved set of the fields below; a preset records which key field
-its provider uses, never the key), then **LLM Provider**, then one **Request
-ceiling** (seconds, or *No limit* — the default) and one **Idle timeout**
-(minutes, default 5, 0 turns it off) shared by every provider. Every coach
+The **Coach** tab is the whole model configuration: a **Preset** row at the top
+(a saved set of the fields below; a preset records which key field its provider
+uses, never the key), then **LLM Provider**, then two time limits shared by
+every provider and named for the two different questions they answer: **Total
+time limit (seconds)** (1..3600, or *No limit* — the default) stops the whole
+request however long it has been running, even while the model is still
+answering; **Give up after no reply for (minutes)** (default 5, 0 turns it off)
+only fires when nothing at all has arrived for that many minutes. Every coach
 request — the whole-game batch, the per-question queue and a single-comment
-annotation — carries the chosen ceiling; the transport drops `--max-time` (and
-sends WinHTTP / libcurl no total timeout) when it is *No limit*. The idle timer
-fails a request that receives no bytes for the chosen number of minutes with
-"nothing arrived for N minutes", which the queue treats as transient and retries.
+annotation — carries the chosen total limit; the transport drops `--max-time`
+(and sends WinHTTP / libcurl no total timeout) when it is *No limit*. The reply
+timeout fails a request that receives no bytes for the chosen number of minutes
+with "nothing arrived for N minutes", which the queue treats as transient and
+retries.
 Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
 answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from
@@ -1204,12 +1216,12 @@ user set it and a request sent in that window carries no `think`; once the
 answer is known, a value the model does not offer is neither sent nor kept in
 that model's effort field.
 
-The model list loads itself when the dialog opens and whenever the provider,
+The model list loads itself when the window opens and whenever the provider,
 endpoint or key changes: "Loading models..." shows while it runs, one fetch per
-endpoint is cached for the dialog's lifetime, and a failure (or an empty
+endpoint is cached for the window's lifetime, and a failure (or an empty
 endpoint/key) is one inline line under the model field — no Load Models button
 and no modal box. Both that fetch and Ollama's `/api/show` lookup run off the
-dialog's event loop, so a slow or unreachable endpoint leaves the window
+window's event loop, so a slow or unreachable endpoint leaves the window
 responsive; the effort control appears when its answer lands.
 
 ### What a failure looks like
@@ -1219,7 +1231,7 @@ responsive; the effort control appears when its answer lands.
 | no provider configured, coach on | one message when the review ends; the review itself is complete |
 | a request fails (`ERROR: …`) | that move or phase has no prose; the labels, `[%eval]`s and marks are untouched. When every answer has landed, one message says how many questions failed and gives the first reason (`Coach prose: 3 of 12 answers failed…`) — a run that wrote no prose must not read as a coach with nothing to say |
 | nothing answers (`request failed: …`, or the gateway's own 502/503/504) | the question never reached the model, so it is asked again after 2 s and then after 8 s, three attempts in all, and the run spends at most three retries in total. A retry is never forced on a model that was answering: a ceiling that expired while the reply was still arriving (or between redirect hops), a total timeout, any HTTP answer other than the gateway's own 502/503/504, a redirect the chain refuses to follow down to http, and any failure that arrives late are recorded and not repeated — a retry re-pays the whole generation. Both the whole-game request and the per-question queue ask again on that rule — the whole-game one is the coach's usual path, so a gateway that blinks for a second costs a retry rather than the review's prose. A failure that survives its attempts ends the run, with every question the request carried reported as failed. When the attempts are spent the reason is reported with the count (`… (asked 3 times)`) |
-| the endpoint hangs | the idle timer (no bytes for N minutes) or the request ceiling ends it; the same as a failed request, and an idle timeout is retried as transient |
+| the endpoint hangs | the give-up-after-no-reply timer (no bytes for N minutes) or the total time limit ends it; the same as a failed request, and a silent-connection timeout is retried as transient |
 | Cancel while waiting | the queue is dropped, the prose already written stays, and one message says how many notes were kept |
 | another game opened while the model wrote | the prose is discarded and one message says so; the review stays written |
 | a second review, coach on | the previous prose is replaced, not stacked |
@@ -1271,9 +1283,9 @@ plain-text form.
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tests/tcl/review_settings_dialog.tcl` | 72 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
+| `tests/tcl/review_settings_dialog.tcl` | 129 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review and Coach tabs; the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
 | `tests/tcl/engine_review_options_tk.tcl` | 68 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
-| `tests/tcl/review_ui.tcl` | 239 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_ui.tcl` | 240 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
 | `tests/tcl/review_driver.tcl` | 722 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 1 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |

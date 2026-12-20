@@ -33,6 +33,9 @@ proc checkEq {label got want} {
 # --------------------------------------------------------------- environment --
 proc options.store {varname {default ""}} {
     if {![info exists $varname]} { set $varname $default }
+    if {![info exists ::autosave_opt] || [lsearch -exact $::autosave_opt $varname] < 0} {
+        lappend ::autosave_opt $varname
+    }
 }
 set ::savedCount 0
 set ::saveResult 1
@@ -51,11 +54,56 @@ proc tk_messageBox {args} {
     lappend ::boxes $args
     return ok
 }
+proc tr {tag args} {
+    if {[info exists ::TR($tag)]} { return $::TR($tag) }
+    if {[llength $args]} { return [lindex $args 0] }
+    return $tag
+}
+array set ::TR {
+    ReviewSettings {Review Settings}
+    ReviewTab {Review}
+    ReviewCoachTab {Coach}
+    OK {OK}
+    Cancel {Cancel}
+    ReviewFromPreset {%s (from engine preset)}
+    ReviewMovetime {Time cap (ms)}
+}
+proc ::button_image {args} { return "" }
+proc isHyprlandSession {} { return 0 }
+proc ::applyThemeColor_background {widget} {
+    set bg [ttk::style lookup . -background "" #d9d9d9]
+    catch { $widget configure -background $bg }
+    bind $widget <<ThemeChanged>> [list ::applyThemeColor_background $widget]
+}
+namespace eval ::utils::tooltip {}
+proc ::utils::tooltip::Set {args} {}
+namespace eval ::board {}
+proc ::board::update {args} {}
+proc ::board::setmarks {args} {}
+namespace eval ::pgn {}
+proc ::pgn::Refresh {args} {}
+namespace eval ::enginecfg {}
+proc ::enginecfg::get {name} { return "" }
+set ::enginewin_lastengine(1) Stockfish
 set ::language E
 set ::translatePieces 0
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+set ::scidTclDir [file join $root tcl]
+set ::scidShareDir $root
+set ::scidVersion test
+set ::scidName Scid
+set ::initialdir $root
+set ::showGameInfo 0
+source [file join $root tcl tools score_seed.tcl]
+source [file join $root tcl tools move_labels.tcl]
+source [file join $root tcl tools engine_limits.tcl]
+source [file join $root tcl tools comment_colors.tcl]
+source [file join $root tcl tools game_review.tcl]
+source [file join $root tcl tools review_ui.tcl]
 source [file join $root tcl tools auto_comment.tcl]
+source [file join $root tcl windows engine.tcl]
+source [file join $root tcl utils win.tcl]
 
 # The model-list requests and /api/show go to a curl script on PATH, the way
 # review_transport.tcl stubs its curl: the dialog's real fetch paths run, and
@@ -109,12 +157,30 @@ proc visibleSections {w} {
     return $out
 }
 
+# The coach controls live on the Coach tab of the Review Settings window, so
+# every open builds that window and points w at the tab: the $w.content.*
+# widget paths are the ones buildSettings creates.
+wm withdraw .
+toplevel .engineWin1
+set ::enginewin::engState(1) {}
+set ::enginewin::pgnviewer(1) 0
+::review::reset
+proc openCoach {} {
+    if {[winfo exists .engineWin1.reviewSettings]} {
+        destroy .engineWin1.reviewSettings
+        update
+    }
+    set win [::enginewin::reviewSettings 1]
+    $win.nb select $win.nb.coach
+    update
+    return $win
+}
+
 # ------------------------------------------------------------ settings dialog --
 puts "\n== settings dialog =="
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
-check "dialog is built" [winfo exists $w]
+set win [openCoach]
+set w $win.nb.coach
+check "the Coach tab is built" [winfo exists $w.content]
 
 foreach p {none local ollama openai opencode gemini deepseek} {
     set ::auto_comment::provider $p
@@ -283,45 +349,45 @@ checkEq "and the line says which is missing" [$w.content.openai.models cget -tex
 set ::auto_comment::openaiUrl "https://api.example.com"
 
 # ------------------------------------------------------- staying on the screen --
-# The switch resizes the dialog in place, so the position it already has is the
-# one it grows from. A user who left the dialog near the bottom edge would lose
+# The switch resizes the window in place, so the position it already has is the
+# one it grows from. A user who left the window near the bottom edge would lose
 # the OK row below the screen, and on a small display the tallest section is
 # already close to the usable height. Both are capped the way fitWindow caps a
 # new dialog.
 puts "\n== a switch near the bottom edge keeps the OK row on the screen =="
-set scrH [winfo screenheight $w]
-set scrW [winfo screenwidth $w]
-wm geometry $w "[winfo width $w]x[winfo height $w]+40+[expr {$scrH - [winfo height $w] - 60}]"
+set scrH [winfo screenheight $win]
+set scrW [winfo screenwidth $win]
+wm geometry $win "[winfo width $win]x[winfo height $win]+40+[expr {$scrH - [winfo height $win] - 60}]"
 update
-check "the dialog starts out above the bottom edge" \
-    [expr {[winfo rooty $w] + [winfo height $w] <= $scrH}] \
-    "top [winfo rooty $w] height [winfo height $w] screen $scrH"
+check "the window starts out above the bottom edge" \
+    [expr {[winfo rooty $win] + [winfo height $win] <= $scrH}] \
+    "top [winfo rooty $win] height [winfo height $win] screen $scrH"
 
 foreach p {opencode openai gemini none} {
     set ::auto_comment::provider $p
-    ::auto_comment::syncProviderSections $w
+    ::auto_comment::syncProviderSections $win
     update
-    set bottom [expr {[winfo rooty $w] + [winfo height $w]}]
-    check "the $p switch keeps the dialog above the bottom edge" \
+    set bottom [expr {[winfo rooty $win] + [winfo height $win]}]
+    check "the $p switch keeps the window above the bottom edge" \
         [expr {$bottom <= $scrH - 40}] "bottom $bottom screen $scrH"
-    check "the $p switch keeps the dialog inside the screen height" \
-        [expr {[winfo height $w] <= $scrH - 80}] \
-        "height [winfo height $w] screen $scrH"
-    check "the $p switch keeps the dialog inside the screen width" \
-        [expr {[winfo width $w] <= $scrW - 40}] \
-        "width [winfo width $w] screen $scrW"
+    check "the $p switch keeps the window inside the screen height" \
+        [expr {[winfo height $win] <= $scrH - 80}] \
+        "height [winfo height $win] screen $scrH"
+    check "the $p switch keeps the window inside the screen width" \
+        [expr {[winfo width $win] <= $scrW - 40}] \
+        "width [winfo width $win] screen $scrW"
 }
 # and back to a middle position: the ordinary case must not be moved around
 set ::auto_comment::provider none
-::auto_comment::syncProviderSections $w
+::auto_comment::syncProviderSections $win
 update
-wm geometry $w "[winfo width $w]x[winfo height $w]+40+[expr {int(($scrH - [winfo height $w]) / 2)}]"
+wm geometry $win "[winfo width $win]x[winfo height $win]+40+[expr {int(($scrH - [winfo height $win]) / 2)}]"
 update
-set before [winfo rooty $w]
+set before [winfo rooty $win]
 set ::auto_comment::provider opencode
-::auto_comment::syncProviderSections $w
+::auto_comment::syncProviderSections $win
 update
-checkEq "a switch that fits does not move the dialog" [winfo rooty $w] $before
+checkEq "a switch that fits does not move the window" [winfo rooty $win] $before
 
 # ------------------------------------ moving an existing setup to a channel --
 # A user who has a Gemini key stored must be able to pick another provider
@@ -347,9 +413,9 @@ set ::auto_comment::openaiKey "new-key"
 set ::auto_comment::openaiModel "glm-5.3-flash"
 set ::savedCount 0
 set ::saveResult 1
-::auto_comment::saveSettings $w
+$win.b.ok invoke
 update
-check "the dialog closed" [expr {![winfo exists $w]}]
+check "the window closed" [expr {![winfo exists $win]}]
 checkEq "the provider that was saved is the new one" $::auto_comment::provider openai
 checkEq "the Gemini key is still there" $::auto_comment::apiKey {stored-gemini-key}
 checkEq "the new channel kept its own key" $::auto_comment::openaiKey {new-key}
@@ -358,9 +424,8 @@ checkEq "the new channel kept its own key" $::auto_comment::openaiKey {new-key}
 puts "\n== request ceiling, idle timeout, effort and presets are in the dialog =="
 # The previous section saved and closed the dialog; open a fresh one for the
 # fields that live in it.
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
+set win [openCoach]
+set w $win.nb.coach
 # Load Models is gone from every section; the model list fills itself.
 foreach p {local ollama openai opencode gemini deepseek} {
     check "no Load Models button in the $p section" \
@@ -516,43 +581,45 @@ checkEq "the preset round-trips through an options.dat line" \
 
 # ---------------------------------------------------------------- saving ------
 puts "\n== OK saves and closes =="
-::auto_comment::configureApiKey
-update
+set win [openCoach]
+set w $win.nb.coach
 set ::auto_comment::provider opencode
 set ::auto_comment::opencodeKey "secret"
 set ::savedCount 0
 set ::saveResult 1
-::auto_comment::saveSettings $w
+$win.b.ok invoke
 update
 check "options.write ran" [expr {$::savedCount == 1}] "count $::savedCount"
-check "the dialog closed" [expr {![winfo exists $w]}]
+check "the window closed" [expr {![winfo exists $win]}]
 
 # A refused write must not take the typed key with it. options.write has
 # already told the user, so the dialog adds nothing and stays open.
 puts "\n== a failed save keeps the dialog and its values =="
-::auto_comment::configureApiKey
-update
+set win [openCoach]
+set w $win.nb.coach
 set ::auto_comment::provider opencode
 set ::auto_comment::opencodeKey "typed-but-unsaved"
 set ::saveResult 0
 set ::savedCount 0
 set ::messages {}
-::auto_comment::saveSettings $w
+$win.b.ok invoke
 update
 check "options.write was asked once" [expr {$::savedCount == 1}] "count $::savedCount"
-check "the dialog stayed open" [winfo exists $w]
+check "the window stayed open" [winfo exists $win]
 check "the key is still there" \
     [expr {$::auto_comment::opencodeKey eq "typed-but-unsaved"}] $::auto_comment::opencodeKey
-check "no second complaint" [expr {[llength $::messages] == 0}] $::messages
+check "no complaint was raised" [expr {[llength $::messages] == 0}] $::messages
 
-# An unexpected error keeps it open too, and says why.
+# An unexpected error keeps it open too, and says why on the window's own line.
 set ::saveResult "error"
 set ::messages {}
-::auto_comment::saveSettings $w
+$win.b.ok invoke
 update
-check "the dialog stayed open after an error" [winfo exists $w]
-check "the user was told once" [expr {[llength $::messages] == 1}] $::messages
-destroy $w
+check "the window stayed open after an error" [winfo exists $win]
+check "the reason is on the window's line" \
+    [string match "*disk full*" $::enginewin::reviewwhy(1)] $::enginewin::reviewwhy(1)
+check "and no modal box was opened" [expr {[llength $::messages] == 0}] $::messages
+destroy $win
 
 # ------------------------------- the dialog stays live while models load ------
 # The dialog loads its model list on open and on a provider or endpoint change.
@@ -567,9 +634,8 @@ set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl ""
 set ::auto_comment::openaiKey ""
 set ::auto_comment::openaiModel ""
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
+set win [openCoach]
+set w $win.nb.coach
 set ::auto_comment::openaiUrl "http://slow.example"
 
 set t0 [clock milliseconds]
@@ -613,7 +679,7 @@ check "the request bounded its connect" \
     [expr {[string first "--connect-timeout 4" \
         [lindex [split [string trim [curlSent]] "\n"] end]] >= 0}] \
     [lindex [split [string trim [curlSent]] "\n"] end]
-destroy $w
+destroy $win
 
 # ------------------------ an answer for a closed dialog session is dropped ----
 # The dialog's session cache is reset when it is reopened. A fetch from the
@@ -627,9 +693,8 @@ set ::auto_comment::openaiUrl "https://old.example"
 set ::auto_comment::openaiKey "k"
 set ::auto_comment::openaiModel ""
 set oldHits [curlHits]
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
+set win [openCoach]
+set w $win.nb.coach
 set tStart [clock milliseconds]
 proc waitHitsOnly {want} {
     for {set i 0} {$i < 300} {incr i} {
@@ -644,14 +709,13 @@ proc waitHitsOnly {want} {
 # Wait until the on-open fetch has started, then close the dialog while the
 # request is still in flight.
 waitHitsOnly [expr {$oldHits + 1}]
-destroy $w
+destroy $win
 update
 set ::env(STUB_CURL_SLEEP) "0"
 set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"new-model"}]}}
 set ::auto_comment::openaiUrl "https://new.example"
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
+set win [openCoach]
+set w $win.nb.coach
 check "the new session loads its own list" \
     [waitApplied $w.content.openai.model 8000]
 checkEq "and is not filled from the old endpoint" \
@@ -670,7 +734,7 @@ check "nor its cache" \
     [expr {[llength [dict keys $::auto_comment::modelCache]] == 1 \
         && [dict exists $::auto_comment::modelCache \
             [list openai "https://new.example" "k"]]}]
-destroy $w
+destroy $win
 update
 
 # ---------------------- the dialog stays live while /api/show is in flight ---
@@ -722,10 +786,10 @@ set ::auto_comment::localModel "slow-model"
 set ::auto_comment::reasoningEffort high
 set showBefore [llength [showLines]]
 set t0 [clock milliseconds]
-::auto_comment::configureApiKey
-update
+set win [openCoach]
+set w $win.nb.coach
 set openMs [expr {[clock milliseconds] - $t0}]
-set w .autoCommentConfig
+set w $win.nb.coach
 check "opening the dialog with a slow /api/show returns at once" \
     [expr {$openMs < 500}] "took ${openMs} ms"
 checkEq "the saved effort is kept while the answer is pending" \
@@ -779,13 +843,12 @@ update
 checkEq "and back to the Ollama channel" $::auto_comment::reasoningEffort high
 
 # The answer is cached: a new dialog session builds the field with no request.
-destroy $w
+destroy $win
 update
 set ::env(STUB_CURL_SLEEP) "0"
 set showBefore [llength [showLines]]
-::auto_comment::configureApiKey
-update
-set w .autoCommentConfig
+set win [openCoach]
+set w $win.nb.coach
 check "a cached answer builds the effort field at once" \
     [winfo exists $w.content.local.effortbox.control]
 checkEq "without another /api/show request" \
@@ -975,7 +1038,7 @@ checkEq "with the true/false free-text fallback" \
     [$w.content.local.effortbox.control cget -values] \
     {{model default} true false}
 set ::env(STUB_CURL_FAIL_MATCH) ""
-destroy $w
+destroy $win
 update
 
 # An unreachable endpoint (a blackholed host sleeps until curl's connect
@@ -990,10 +1053,10 @@ set ::auto_comment::provider local
 set ::auto_comment::localUrl "http://10.255.255.1:11434"
 set ::auto_comment::localModel "blackhole-model"
 set t0 [clock milliseconds]
-::auto_comment::configureApiKey
-update
+set win [openCoach]
+set w $win.nb.coach
 set openMs [expr {[clock milliseconds] - $t0}]
-set w .autoCommentConfig
+set w $win.nb.coach
 check "opening against an unreachable endpoint returns in tens of ms" \
     [expr {$openMs < 250}] "took ${openMs} ms"
 after 200 {set ::tick 1}
@@ -1004,7 +1067,7 @@ check "the event loop is live while the requests hang" \
     [expr {$liveMs < 1500}] "held for ${liveMs} ms"
 checkEq "no effort control is shown while /api/show hangs" \
     [llength [winfo children $w.content.local.effortbox]] 0
-destroy $w
+destroy $win
 update
 set ::env(STUB_CURL_SLEEP) "0"
 

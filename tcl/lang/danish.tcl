@@ -1200,15 +1200,17 @@ translate d ReviewFailed {Gennemgangen mislykkedes: %s}
 translate d ReviewCoach {Trænerkommentarer}
 translate d ReviewCoachProgress {kommenterer %s af %s · trænerkommentar %s af %s}
 translate d ReviewWriting {Gemmer gennemgangen...}
-translate d ReviewCoachSettings {Trænerindstillinger...}
+translate d ReviewTab {Review}
+translate d ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate d CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate d CoachRequestCeilingLabel {Total time limit (seconds):}
+translate d CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate d CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate d CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate d CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate d CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate d CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate d CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1247,7 +1249,7 @@ translate d CoachPresetDelete {Delete}
 translate d CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate d CoachPresetSaveTitle {Save preset}
-translate d ReviewCoachNoModel {Trænerkommentarer er slået til. Vælg udbyder og model under Trænerindstillinger i indstillingerne for gennemgang.}
+translate d ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate d ReviewCoachKept {Gennemgangen blev afbrudt. %s af %s trænerkommentarer blev bevaret.}
 translate d ReviewCoachFailed {Trænerprosa: %s af %s svar mislykkedes; %s kom tilbage med prosa. Den første fejl var: %s}
 translate d ReviewCoachDiscarded {Gennemgangen er færdig. Trænerkommentarerne blev kasseret, fordi et andet parti blev åbnet, mens modellen skrev.}

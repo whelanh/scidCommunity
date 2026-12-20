@@ -1270,15 +1270,17 @@ translate V ReviewFailed {הסקירה נכשלה: %s}
 translate V ReviewCoach {טקסט המאמן}
 translate V ReviewCoachProgress {מסמן %s מתוך %s · טקסט %s מתוך %s}
 translate V ReviewWriting {כותב את הסקירה...}
-translate V ReviewCoachSettings {הגדרות המאמן...}
+translate V ReviewTab {Review}
+translate V ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate V CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate V CoachRequestCeilingLabel {Total time limit (seconds):}
+translate V CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate V CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate V CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate V CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate V CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate V CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate V CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1317,7 +1319,7 @@ translate V CoachPresetDelete {Delete}
 translate V CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate V CoachPresetSaveTitle {Save preset}
-translate V ReviewCoachNoModel {טקסט המאמן מופעל, אך לא הוגדר מודל. פתח את הגדרות הסקירה ולחץ על הגדרות המאמן... כדי לבחור ספק ומודל.}
+translate V ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
 translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}
 translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המאמן נמחק: משחק אחר נפתח בזמן שהמודל כתב.}

@@ -1310,15 +1310,17 @@ translate J ReviewFailed {Преглед није успео: %s}
 translate J ReviewCoach {Текст тренера}
 translate J ReviewCoachProgress {обележавање %s од %s · текст %s од %s}
 translate J ReviewWriting {Упис прегледа...}
-translate J ReviewCoachSettings {Подешавања тренера...}
+translate J ReviewTab {Review}
+translate J ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate J CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate J CoachRequestCeilingLabel {Total time limit (seconds):}
+translate J CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate J CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate J CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate J CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate J CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate J CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate J CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1357,7 +1359,7 @@ translate J CoachPresetDelete {Delete}
 translate J CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate J CoachPresetSaveTitle {Save preset}
-translate J ReviewCoachNoModel {Текст тренера је укључен, али модел није подешен. Отворите подешавања прегледа и притисните Подешавања тренера... да изаберете добављача и модел.}
+translate J ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
 translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}
 translate J ReviewCoachDiscarded {Преглед је завршен, али је текст тренера одбачен: друга партија је отворена док је модел писао.}

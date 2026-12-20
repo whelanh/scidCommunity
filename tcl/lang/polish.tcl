@@ -1309,15 +1309,17 @@ translate P ReviewFailed {Analiza nie powiodła się: %s}
 translate P ReviewCoach {Komentarz trenera}
 translate P ReviewCoachProgress {ocena %s z %s · komentarze %s z %s}
 translate P ReviewWriting {Tworzenie analizy...}
-translate P ReviewCoachSettings {Ustawienia trenera...}
+translate P ReviewTab {Review}
+translate P ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate P CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate P CoachRequestCeilingLabel {Total time limit (seconds):}
+translate P CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate P CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate P CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate P CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate P CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate P CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate P CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1356,7 +1358,7 @@ translate P CoachPresetDelete {Delete}
 translate P CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate P CoachPresetSaveTitle {Save preset}
-translate P ReviewCoachNoModel {Komentarze trenera są włączone, ale nie skonfigurowano modelu. Wybierz dostawcę i model AI w Ustawieniach trenera dostępnych w oknie Ustaw parametry analizy.}
+translate P ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate P ReviewCoachKept {Analiza anulowana. Zachowano %s z %s komentarzy trenera.}
 translate P ReviewCoachFailed {Komentarz trenera: nie udało się uzyskać %s z %s odpowiedzi; %s zawierały komentarz. Pierwszy błąd: %s}
 translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze trenera nie zostały zachowane, ponieważ podczas ich tworzenia otwarto inną partię.}

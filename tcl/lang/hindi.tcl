@@ -1269,15 +1269,17 @@ translate h ReviewFailed {समीक्षा विफल: %s}
 translate h ReviewCoach {कोच की टिप्पणी}
 translate h ReviewCoachProgress {%2$s में से %1$s पर टिप्पणी · पाठ %4$s में से %3$s}
 translate h ReviewWriting {समीक्षा लिखी जा रही है...}
-translate h ReviewCoachSettings {कोच सेटिंग्स...}
+translate h ReviewTab {Review}
+translate h ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate h CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate h CoachRequestCeilingLabel {Total time limit (seconds):}
+translate h CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate h CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate h CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate h CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate h CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate h CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate h CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1316,7 +1318,7 @@ translate h CoachPresetDelete {Delete}
 translate h CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate h CoachPresetSaveTitle {Save preset}
-translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए कोच सेटिंग्स... दबाएँ।}
+translate h ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
 translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}
 translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, लेकिन कोच की टिप्पणी हटा दी गई: मॉडल के लिखते समय दूसरा खेल खोला गया।}

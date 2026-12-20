@@ -1310,15 +1310,17 @@ translate k ReviewFailed {검토 실패: %s}
 translate k ReviewCoach {코치 해설}
 translate k ReviewCoachProgress {%s / %s 표시 · 해설 %s / %s}
 translate k ReviewWriting {리뷰를 쓰는 중...}
-translate k ReviewCoachSettings {코치 설정...}
+translate k ReviewTab {Review}
+translate k ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate k CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate k CoachRequestCeilingLabel {Total time limit (seconds):}
+translate k CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate k CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate k CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate k CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate k CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate k CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate k CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1357,7 +1359,7 @@ translate k CoachPresetDelete {Delete}
 translate k CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate k CoachPresetSaveTitle {Save preset}
-translate k ReviewCoachNoModel {코치 해설이 켜져 있지만 모델이 설정되지 않았습니다. 리뷰 설정을 열고 코치 설정...을 눌러 공급자와 모델을 선택하십시오.}
+translate k ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
 translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}
 translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 버려졌습니다: 모델이 쓰는 동안 다른 게임이 열렸습니다.}

@@ -60,8 +60,9 @@ array set ::EN {
     ReviewCoach             {Coach prose}
     ReviewCoachProgress     {annotating %s of %s · prose %s of %s}
     ReviewWriting           {Writing the review...}
-    ReviewCoachSettings     {Coach settings...}
-    ReviewCoachNoModel      {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
+    ReviewTab               {Review}
+    ReviewCoachTab          {Coach}
+    ReviewCoachNoModel      {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
     ReviewCoachKept         {Review cancelled: %s of %s coach notes were kept.}
     ReviewCoachDiscarded    {The review is complete, but the coach prose was discarded: another game was opened while the model was writing.}
     ToolsWhatThreat         {What's the threat?}
@@ -92,7 +93,7 @@ set ::NEWKEYS {
     ReviewVarLines ReviewVarCp
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
-    ReviewCoach ReviewCoachProgress ReviewWriting ReviewCoachSettings
+    ReviewCoach ReviewCoachProgress ReviewWriting ReviewTab ReviewCoachTab
     ReviewCoachNoModel ReviewCoachKept ReviewCoachDiscarded
     ReviewCloudAdopted
     ToolsWhatThreat ToolsWhatThreatTooltip

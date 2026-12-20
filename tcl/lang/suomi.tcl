@@ -1308,15 +1308,17 @@ translate U ReviewFailed {Tarkastus epäonnistui: %s}
 translate U ReviewCoach {Valmentajan teksti}
 translate U ReviewCoachProgress {merkintä %s / %s · teksti %s / %s}
 translate U ReviewWriting {Kirjoitetaan analyysia...}
-translate U ReviewCoachSettings {Valmentajan asetukset...}
+translate U ReviewTab {Review}
+translate U ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate U CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate U CoachRequestCeilingLabel {Total time limit (seconds):}
+translate U CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate U CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate U CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate U CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate U CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate U CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate U CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1355,7 +1357,7 @@ translate U CoachPresetDelete {Delete}
 translate U CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate U CoachPresetSaveTitle {Save preset}
-translate U ReviewCoachNoModel {Valmentajan teksti on päällä, mutta mallia ei ole määritetty. Avaa analyysin asetukset ja paina Valmentajan asetukset... valitaksesi palveluntarjoajan ja mallin.}
+translate U ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate U ReviewCoachKept {Analyysi peruutettu: %s / %s valmentajan merkintää säilytettiin.}
 translate U ReviewCoachFailed {Valmentajan proosaa: %s / %s vastaukset epäonnistuivat; %s palasi proosan kanssa. Ensimmäinen epäonnistuminen oli: %s}
 translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti hylättiin: toinen peli avattiin mallin kirjoittaessa.}

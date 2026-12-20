@@ -1279,15 +1279,17 @@ translate O ReviewFailed {Vurderingen mislyktes: %s}
 translate O ReviewCoach {Trenertekst}
 translate O ReviewCoachProgress {merker %s av %s · tekst %s av %s}
 translate O ReviewWriting {Skriver gjennomgangen...}
-translate O ReviewCoachSettings {Trenerinnstillinger...}
+translate O ReviewTab {Review}
+translate O ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate O CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate O CoachRequestCeilingLabel {Total time limit (seconds):}
+translate O CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate O CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate O CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate O CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate O CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate O CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate O CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1326,7 +1328,7 @@ translate O CoachPresetDelete {Delete}
 translate O CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate O CoachPresetSaveTitle {Save preset}
-translate O ReviewCoachNoModel {Trenertekst er på, men ingen modell er satt opp. Åpne innstillingene for gjennomgangen og trykk Trenerinnstillinger... for å velge leverandør og modell.}
+translate O ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate O ReviewCoachKept {Gjennomgang avbrutt: %s av %s trenernotater ble beholdt.}
 translate O ReviewCoachFailed {Trenerprosa: %s av %s svar mislyktes; %s kom tilbake med prosa. Den første feilen var: %s}
 translate O ReviewCoachDiscarded {Gjennomgangen er ferdig, men trenerteksten ble forkastet: et annet parti ble åpnet mens modellen skrev.}

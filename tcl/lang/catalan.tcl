@@ -1295,15 +1295,17 @@ translate K ReviewFailed {La revisió ha fallat: %s}
 translate K ReviewCoach {Text de l'entrenador}
 translate K ReviewCoachProgress {anotació %s de %s · text %s de %s}
 translate K ReviewWriting {S'està escrivint l'anàlisi...}
-translate K ReviewCoachSettings {Configuració de l'entrenador...}
+translate K ReviewTab {Review}
+translate K ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate K CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate K CoachRequestCeilingLabel {Total time limit (seconds):}
+translate K CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate K CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate K CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate K CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate K CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate K CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate K CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1342,7 +1344,7 @@ translate K CoachPresetDelete {Delete}
 translate K CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate K CoachPresetSaveTitle {Save preset}
-translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i premeu Configuració de l'entrenador... per triar un proveïdor i un model.}
+translate K ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
 translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}
 translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'entrenador s'ha descartat: s'ha obert una altra partida mentre el model escrivia.}

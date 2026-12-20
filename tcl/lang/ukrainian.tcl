@@ -1270,15 +1270,17 @@ translate Q ReviewFailed {Огляд не вдався: %s}
 translate Q ReviewCoach {Текст тренера}
 translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %s}
 translate Q ReviewWriting {Запис огляду...}
-translate Q ReviewCoachSettings {Налаштування тренера...}
+translate Q ReviewTab {Review}
+translate Q ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate Q CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate Q CoachRequestCeilingLabel {Total time limit (seconds):}
+translate Q CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate Q CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate Q CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate Q CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate Q CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate Q CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate Q CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1317,7 +1319,7 @@ translate Q CoachPresetDelete {Delete}
 translate Q CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Q CoachPresetSaveTitle {Save preset}
-translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й натисніть Налаштування тренера..., щоб вибрати постачальника та модель.}
+translate Q ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
 translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}
 translate Q ReviewCoachDiscarded {Огляд завершено, але текст тренера відкинуто: під час роботи моделі відкрито іншу партію.}

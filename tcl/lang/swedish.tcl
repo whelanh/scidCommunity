@@ -1280,15 +1280,17 @@ translate W ReviewFailed {Granskningen misslyckades: %s}
 translate W ReviewCoach {Tränartext}
 translate W ReviewCoachProgress {annoterar %s av %s · text %s av %s}
 translate W ReviewWriting {Skriver granskningen...}
-translate W ReviewCoachSettings {Tränarinställningar...}
+translate W ReviewTab {Review}
+translate W ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
-translate W CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate W CoachRequestCeilingLabel {Total time limit (seconds):}
+translate W CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate W CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
-translate W CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate W CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate W CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate W CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 # ====== TODO To be translated ======
 translate W CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1327,7 +1329,7 @@ translate W CoachPresetDelete {Delete}
 translate W CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate W CoachPresetSaveTitle {Save preset}
-translate W ReviewCoachNoModel {Tränartexten är på, men ingen modell är konfigurerad. Öppna granskningsinställningarna och tryck på Tränarinställningar... för att välja leverantör och modell.}
+translate W ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate W ReviewCoachKept {Granskning avbruten: %s av %s tränarnoter behölls.}
 translate W ReviewCoachFailed {Coachprosa: %s av %s svar misslyckades; %s kom tillbaka med prosa. Det första felet var: %s}
 translate W ReviewCoachDiscarded {Granskningen är klar, men tränartexten kasserades: ett annat parti öppnades medan modellen skrev.}
