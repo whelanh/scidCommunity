@@ -734,6 +734,10 @@ check "the stub was really slow" [expr {$totalMs >= 2500}] "took ${totalMs} ms"
 checkEq "the effort combo offers the model's thinking levels" \
     [$w.content.local.effortbox.control cget -values] \
     {{model default} low high}
+checkEq "the saved effort is restored when the answer lands" \
+    $::auto_comment::reasoningEffort high
+checkEq "and the restored effort shows in the field" \
+    [$w.content.local.effortbox.control get] high
 set show [lindex [showLines] end]
 checkEq "one /api/show request was sent" \
     [expr {[llength [showLines]] - $showBefore}] 1
@@ -741,6 +745,20 @@ check "the /api/show request bounds its connect" \
     [expr {[string first "--connect-timeout 4" $show] >= 0}] $show
 check "and posts to the server's /show" \
     [string match "*http://slow-ollama.example:11434/api/show*" $show] $show
+
+# Switching away and back keeps the restored value, the way it did when the
+# lookup answered in line.
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+::auto_comment::buildEffortField $w openai
+update
+checkEq "the restored effort survives switching to another provider" \
+    $::auto_comment::reasoningEffort high
+set ::auto_comment::provider local
+::auto_comment::buildEffortField $w local
+update
+checkEq "and back to the Ollama channel" $::auto_comment::reasoningEffort high
 
 # The answer is cached: a new dialog session builds the field with no request.
 destroy $w
@@ -754,6 +772,23 @@ check "a cached answer builds the effort field at once" \
     [winfo exists $w.content.local.effortbox.control]
 checkEq "without another /api/show request" \
     [expr {[llength [showLines]] - $showBefore}] 0
+
+# A saved effort the model does not offer is still dropped once the answer
+# lands: only the pending window resets it unconditionally.
+set ::auto_comment::localModel "narrow-model"
+set ::auto_comment::reasoningEffort "max"
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","medium"],"default":"low"}}}
+::auto_comment::modelChanged $w
+checkEq "the saved effort is reset while the answer is pending" \
+    $::auto_comment::reasoningEffort "model default"
+check "the narrow model's effort field appears when its answer lands" \
+    [waitControl $w.content.local.effortbox 8000]
+checkEq "an effort the model does not offer is dropped once the answer lands" \
+    $::auto_comment::reasoningEffort "model default"
+checkEq "and the field offers only the model's levels" \
+    [$w.content.local.effortbox.control cget -values] \
+    {{model default} low medium}
 
 # One request per (URL, model): rebuilding the field while the request is in
 # flight shares it instead of asking again, and the choices follow the model.
