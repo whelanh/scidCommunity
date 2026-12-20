@@ -144,7 +144,9 @@ proc migrateEnginePaths {content oldDir newDir} {
 }
 
 # Rewrite paths that point into a snap revision's home directory
-# ($snapDir/<revision>/...), which snapd deletes a few refreshes later.
+# ($snapDir/<revision>/..., where <revision> is a number, x<number> for a
+# sideloaded snap, or the "current" link), which snapd deletes a few
+# refreshes later.
 # Paths into the user directory $userDirName of any revision go to
 # $commonUserDir; any other path into a revision home goes to $currentHome,
 # the current revision's home, which snapd copies forward on each refresh.
@@ -153,7 +155,7 @@ proc snapFixRevisionPaths {content snapDir userDirName commonUserDir currentHome
   set reEscape {[][{}()*+?.\\^$|]}
   set snapRe [regsub -all $reEscape $snapDir {\\&}]
   set nameRe [regsub -all $reEscape $userDirName {\\&}]
-  set revRe "$snapRe/(?:\[0-9\]+|current)"
+  set revRe "$snapRe/(?:x?\[0-9\]+|current)"
   # The user directory name must end there: ".scid5.1" is not ".scid5.10".
   set endRe {(?=[/\s"'{}\]]|$)}
   set subEscape {\\ \\\\ & \\&}
@@ -251,16 +253,21 @@ proc InitDirs {} {
   }
 
   # Snap: on the first launch with the stable user directory, bring over the
-  # current revision's one whole, through a temporary sibling so that a
-  # failed copy is retried on the next launch.
+  # current revision's one whole, through a temporary sibling. If the copy
+  # fails, this session keeps using the revision's directory, and since the
+  # stable one is then not created, the next launch tries again.
   if {[info exists snapRevisionUserDir] && ![file exists $scidUserDir] &&
       [file isdirectory $snapRevisionUserDir]} {
     set tmpDir "$scidUserDir.migrating"
     catch {file delete -force -- $tmpDir}
-    if {![catch {file copy -- $snapRevisionUserDir $tmpDir}]} {
-      catch {file rename -- $tmpDir $scidUserDir}
-    } else {
+    if {[catch {file copy -- $snapRevisionUserDir $tmpDir}] ||
+        [catch {file rename -- $tmpDir $scidUserDir}]} {
       catch {file delete -force -- $tmpDir}
+      set scidUserDir $snapRevisionUserDir
+      set scidConfigDir [file nativename [file join $scidUserDir "config"]]
+      set scidDataDir [file nativename [file join $scidUserDir "data"]]
+      set scidLogDir [file nativename [file join $scidUserDir "log"]]
+      unset snapRevisionUserDir
     }
   }
 
@@ -268,21 +275,27 @@ proc InitDirs {} {
 
   # Snap: repair paths saved into a revision folder, by this or an older
   # version, before the config files are read. Runs on every launch, since
-  # file dialogs open in HOME and a user may still pick a file there.
+  # file dialogs open in HOME and a user may still pick a file there. Each
+  # file is replaced only by a complete copy, so a failed write keeps it.
   if {[info exists snapRevisionUserDir]} {
     set snapDir [file dirname $::env(SNAP_USER_DATA)]
     foreach cfgFile [glob -nocomplain -directory $scidConfigDir *.dat] {
-      catch {
+      set tmpFile "$cfgFile.tmp"
+      if {[catch {
         set fd [open $cfgFile r]
         set content [read $fd]
         close $fd
         set fixed [snapFixRevisionPaths $content $snapDir \
             [file tail $scidUserDir] $scidUserDir $::env(SNAP_USER_DATA)]
         if {$fixed ne $content} {
-          set fd [open $cfgFile w]
+          set fd [open $tmpFile w]
           puts -nonewline $fd $fixed
           close $fd
+          file rename -force -- $tmpFile $cfgFile
         }
+      }]} {
+        catch {close $fd}
+        catch {file delete -- $tmpFile}
       }
     }
   }

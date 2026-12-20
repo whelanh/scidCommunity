@@ -79,6 +79,10 @@ set got [fix "/home/user/snap/scidcommunity/current/.scid5.1/engines"]
 check "the 'current' revision link is rewritten" \
         [expr {$got eq "$common/engines"}] $got
 
+set got [fix "Cmd /home/user/snap/scidcommunity/x1/.scid5.1/engines/sf"]
+check "a sideloaded revision (x1) is rewritten" \
+        [expr {$got eq "Cmd $common/engines/sf"}] $got
+
 set got [fix "base /home/user/snap/scidcommunity/349/chess/games.si4"]
 check "other files in an old revision home go to the current home" \
         [expr {$got eq "base $home/chess/games.si4"}] $got
@@ -135,6 +139,32 @@ set dat [read $fd]
 close $fd
 check "engines.dat no longer points into revision 349" \
         [expr {[string first /349/ $dat] < 0 && [string first "Dir $newDir\n" $dat] >= 0}] $dat
+check "no temporary file is left in config" \
+        [expr {[glob -nocomplain -directory [file join $newDir config] *.tmp] eq ""}]
+file delete -force -- $tmpRoot
+
+# A copy that fails (here an unreadable folder; for a user, a full disk) must
+# leave the stable directory absent so the next launch retries, and this
+# session must keep the user's settings in the revision directory.
+set snap [file join $tmpRoot snap scidcommunity]
+set rev [file join $snap 352 .scid5.1]
+file mkdir [file join $snap common] [file join $rev config] [file join $rev locked]
+file attributes [file join $rev locked] -permissions 000
+set env(HOME) [file join $snap 352]
+set env(SNAP_USER_DATA) [file join $snap 352]
+set env(SNAP_USER_COMMON) [file join $snap common]
+if {[file readable [file join $rev locked]]} {
+    puts "  skip failed-copy checks: running with permission to read anything"
+} else {
+    InitDirs
+    check "a failed copy keeps using the revision directory" \
+            [expr {$::scidUserDir eq $rev}] $::scidUserDir
+    check "a failed copy leaves no stable directory, so it is retried" \
+            [expr {![file exists [file join $snap common .scid5.1]]}]
+    check "the config directory follows the user directory" \
+            [expr {$::scidConfigDir eq [file join $rev config]}] $::scidConfigDir
+}
+file attributes [file join $rev locked] -permissions 0700
 file delete -force -- $tmpRoot
 
 puts "$checks checks, $fails failures"
