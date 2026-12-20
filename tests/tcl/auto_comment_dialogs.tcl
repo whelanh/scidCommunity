@@ -614,7 +614,66 @@ check "the stub was really slow" [expr {$totalMs >= 2500}] "took ${totalMs} ms"
 checkEq "the combo offers the endpoint's models" \
     [$w.content.openai.model cget -values] {slow-a slow-b}
 check "the request bounded its connect" \
-    [expr {[string first "--connect-timeout 4" [curlSent]] >= 0}] [curlSent]
+    [expr {[string first "--connect-timeout 4" \
+        [lindex [split [string trim [curlSent]] "\n"] end]] >= 0}] \
+    [lindex [split [string trim [curlSent]] "\n"] end]
+destroy $w
+
+# ------------------------ an answer for a closed dialog session is dropped ----
+# The dialog's session cache is reset when it is reopened. A fetch from the
+# previous session that answers afterwards must neither fill the new dialog nor
+# land in its cache.
+puts "\n== an answer for a closed dialog session is dropped =="
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"old-model"}]}}
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://old.example"
+set ::auto_comment::openaiKey "k"
+set ::auto_comment::openaiModel ""
+set oldHits [curlHits]
+::auto_comment::configureApiKey
+update
+set w .autoCommentConfig
+set tStart [clock milliseconds]
+proc waitHitsOnly {want} {
+    for {set i 0} {$i < 300} {incr i} {
+        update
+        if {[curlHits] >= $want} { break }
+        unset -nocomplain ::tick
+        after 10 {set ::tick 1}
+        vwait ::tick
+    }
+    update
+}
+# Wait until the on-open fetch has started, then close the dialog while the
+# request is still in flight.
+waitHitsOnly [expr {$oldHits + 1}]
+destroy $w
+update
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"new-model"}]}}
+set ::auto_comment::openaiUrl "https://new.example"
+::auto_comment::configureApiKey
+update
+set w .autoCommentConfig
+check "the new session loads its own list" \
+    [waitApplied $w.content.openai.model 8000]
+checkEq "and is not filled from the old endpoint" \
+    [$w.content.openai.model cget -values] {new-model}
+# Let the old request answer after the new session exists.
+for {set i 0} {$i < 200} {incr i} {
+    if {[clock milliseconds] - $tStart >= 1300} { break }
+    unset -nocomplain ::tick
+    after 20 {set ::tick 1}
+    vwait ::tick
+}
+update
+checkEq "the old session's answer never reaches the new dialog" \
+    [$w.content.openai.model cget -values] {new-model}
+check "nor its cache" \
+    [expr {[llength [dict keys $::auto_comment::modelCache]] == 1 \
+        && [dict exists $::auto_comment::modelCache \
+            [list openai "https://new.example" "k"]]}]
 destroy $w
 file delete -force $::curlBin
 
