@@ -2567,12 +2567,9 @@ translate S Ambiguous {Ambiguo}
 translate S OptionsToolbar "Barra de herramientas ventana principal"
 translate S OptionsBoard "Tablero"
 translate S OptionsAnalysis {Análisis}
-# ====== TODO To be translated ======
-translate S OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate S OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate S OptionsSearchCloseAfter {Close a search window after a search}
+translate S OptionsSearch {Buscar}
+translate S OptionsSearchKeepAbove {Mantenga las ventanas de búsqueda encima de la ventana principal}
+translate S OptionsSearchCloseAfter {Cerrar una ventana de búsqueda después de una búsqueda}
 translate S OptionsEvalBarRange {Rango de barra de evaluación}
 translate S OptionsBoardSize "Tamaño del tablero"
 translate S OptionsBoardPieces "Estilo de piezas"

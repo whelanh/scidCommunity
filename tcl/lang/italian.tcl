@@ -2516,12 +2516,9 @@ translate I Ambiguous {Ambiguo}
 translate I OptionsToolbar "Barra degli strumenti"
 translate I OptionsBoard "Scacchiera"
 translate I OptionsAnalysis {Analisi}
-# ====== TODO To be translated ======
-translate I OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate I OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate I OptionsSearchCloseAfter {Close a search window after a search}
+translate I OptionsSearch {Ricerca}
+translate I OptionsSearchKeepAbove {Mantieni le finestre di ricerca sopra la finestra principale}
+translate I OptionsSearchCloseAfter {Chiudere una finestra di ricerca dopo una ricerca}
 translate I OptionsEvalBarRange {Intervallo della barra di valutazione}
 translate I OptionsBoardSize "Dimensione della scacchiera"
 translate I OptionsBoardPieces "Stile dei pezzi"

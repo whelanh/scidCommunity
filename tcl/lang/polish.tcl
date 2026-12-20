@@ -2546,12 +2546,9 @@ translate P Ambiguous {Niejednoznaczne}
 translate P OptionsToolbar "Pasek narzędzi"
 translate P OptionsBoard "Szachownica"
 translate P OptionsAnalysis {Analiza}
-# ====== TODO To be translated ======
-translate P OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate P OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate P OptionsSearchCloseAfter {Close a search window after a search}
+translate P OptionsSearch {Szukaj}
+translate P OptionsSearchKeepAbove {Umieść okna wyszukiwania nad oknem głównym}
+translate P OptionsSearchCloseAfter {Po zakończeniu wyszukiwania zamknij okno wyszukiwania}
 translate P OptionsEvalBarRange {Zakres słupków oceny}
 translate P OptionsBoardSize "Rozmiar szachownicy"
 translate P OptionsBoardPieces "Styl figur"

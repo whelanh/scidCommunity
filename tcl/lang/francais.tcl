@@ -2494,12 +2494,9 @@ translate F Ambiguous {Ambigus}
 translate F OptionsToolbar "Barre d'outils de la fenêtre principale"
 translate F OptionsBoard "Échiquier"
 translate F OptionsAnalysis {Analyse}
-# ====== TODO To be translated ======
-translate F OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate F OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate F OptionsSearchCloseAfter {Close a search window after a search}
+translate F OptionsSearch {Recherche}
+translate F OptionsSearchKeepAbove {Gardez les fenêtres de recherche au-dessus de la fenêtre principale}
+translate F OptionsSearchCloseAfter {Fermer une fenêtre de recherche après une recherche}
 translate F OptionsEvalBarRange {Plage de barres d'évaluation}
 translate F OptionsBoardSize "Taille d'échiquier"
 translate F OptionsBoardPieces "Style des pièces"

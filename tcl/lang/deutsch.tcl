@@ -2564,12 +2564,9 @@ translate D Ambiguous {Mehrdeutig}
 translate D OptionsToolbar "Werkzeugleiste"
 translate D OptionsBoard "Schachbrett"
 translate D OptionsAnalysis {Analyse}
-# ====== TODO To be translated ======
-translate D OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate D OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate D OptionsSearchCloseAfter {Close a search window after a search}
+translate D OptionsSearch {Suchen}
+translate D OptionsSearchKeepAbove {Behalten Sie die Suchfenster oberhalb des Hauptfensters bei}
+translate D OptionsSearchCloseAfter {Schließen Sie ein Suchfenster nach einer Suche}
 translate D OptionsEvalBarRange {Bereich der Bewertungsleiste}
 translate D OptionsBoardSize "Brettgröße"
 translate D OptionsBoardPieces "Figurensatz"

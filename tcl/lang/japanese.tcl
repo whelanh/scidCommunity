@@ -2533,12 +2533,9 @@ translate A Ambiguous {あいまいな}
 translate A OptionsToolbar "ツールバー"
 translate A OptionsBoard "チェス盤"
 translate A OptionsAnalysis {分析}
-# ====== TODO To be translated ======
-translate A OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate A OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate A OptionsSearchCloseAfter {Close a search window after a search}
+translate A OptionsSearch {検索}
+translate A OptionsSearchKeepAbove {検索ウィンドウをメイン ウィンドウの上に配置する}
+translate A OptionsSearchCloseAfter {検索後に検索ウィンドウを閉じる}
 translate A OptionsEvalBarRange {評価バーの範囲}
 translate A OptionsBoardSize "基板サイズ"
 translate A OptionsBoardPieces "ピーススタイル"

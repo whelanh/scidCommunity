@@ -2492,12 +2492,9 @@ translate Z Ambiguous {Utata}
 translate Z OptionsToolbar "Upau wa vidhibiti"
 translate Z OptionsBoard "Ubao wa Chess"
 translate Z OptionsAnalysis {Uchambuzi}
-# ====== TODO To be translated ======
-translate Z OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate Z OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate Z OptionsSearchCloseAfter {Close a search window after a search}
+translate Z OptionsSearch {Tafuta}
+translate Z OptionsSearchKeepAbove {Weka madirisha ya utafutaji juu ya dirisha kuu}
+translate Z OptionsSearchCloseAfter {Funga dirisha la utafutaji baada ya utafutaji}
 translate Z OptionsEvalBarRange {Safu ya Upau wa Tathmini}
 translate Z OptionsBoardSize "Ukubwa wa bodi"
 translate Z OptionsBoardPieces "Mtindo wa kipande"

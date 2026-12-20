@@ -2514,12 +2514,9 @@ translate O Ambiguous {Tvetydig}
 translate O OptionsToolbar "Verktøylinje i hovedvindu"
 translate O OptionsBoard "Brett"
 translate O OptionsAnalysis {Analyse}
-# ====== TODO To be translated ======
-translate O OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate O OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate O OptionsSearchCloseAfter {Close a search window after a search}
+translate O OptionsSearch {Søk}
+translate O OptionsSearchKeepAbove {Hold søkevinduer over hovedvinduet}
+translate O OptionsSearchCloseAfter {Lukk et søkevindu etter et søk}
 translate O OptionsEvalBarRange {Evaluering Bar Range}
 translate O OptionsBoardSize "Brettstørrelse"
 translate O OptionsBoardPieces "Brikkeutseende"

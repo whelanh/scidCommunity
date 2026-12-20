@@ -2470,12 +2470,9 @@ translate M Ambiguous {模糊的}
 translate M OptionsToolbar "工具栏"
 translate M OptionsBoard "棋盘"
 translate M OptionsAnalysis {分析}
-# ====== TODO To be translated ======
-translate M OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate M OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate M OptionsSearchCloseAfter {Close a search window after a search}
+translate M OptionsSearch {搜索}
+translate M OptionsSearchKeepAbove {将搜索窗口保持在主窗口上方}
+translate M OptionsSearchCloseAfter {搜索后关闭搜索窗口}
 translate M OptionsEvalBarRange {评估栏范围}
 translate M OptionsBoardSize "板尺寸"
 translate M OptionsBoardPieces "作品风格"

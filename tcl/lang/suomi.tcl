@@ -2545,12 +2545,9 @@ translate U Ambiguous {Epäselvä}
 translate U OptionsToolbar "Työkalupalkki"
 translate U OptionsBoard "Shakkilauta"
 translate U OptionsAnalysis {Analyysi}
-# ====== TODO To be translated ======
-translate U OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate U OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate U OptionsSearchCloseAfter {Close a search window after a search}
+translate U OptionsSearch {Haku}
+translate U OptionsSearchKeepAbove {Pidä hakuikkunat pääikkunan yläpuolella}
+translate U OptionsSearchCloseAfter {Sulje hakuikkuna haun jälkeen}
 translate U OptionsEvalBarRange {Arviointipalkin alue}
 translate U OptionsBoardSize "Koko"
 translate U OptionsBoardPieces "Nappulat"

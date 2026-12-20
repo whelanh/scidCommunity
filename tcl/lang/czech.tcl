@@ -2514,12 +2514,9 @@ translate C Ambiguous {Dvojznan}
 translate C OptionsToolbar "Nstrojov lita"
 translate C OptionsBoard "achovnice"
 translate C OptionsAnalysis {Analýza}
-# ====== TODO To be translated ======
-translate C OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate C OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate C OptionsSearchCloseAfter {Close a search window after a search}
+translate C OptionsSearch {Vyhledávání}
+translate C OptionsSearchKeepAbove {Ponechejte okna vyhledávání nad hlavním oknem}
+translate C OptionsSearchCloseAfter {Po vyhledávání zavřete vyhledávací okno}
 translate C OptionsEvalBarRange {Rozsah hodnoticích sloupců}
 translate C OptionsBoardSize "Velikost achovnice"
 translate C OptionsBoardPieces "Styl figur"

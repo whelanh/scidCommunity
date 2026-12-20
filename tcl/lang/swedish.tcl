@@ -2520,12 +2520,9 @@ translate W Ambiguous {Tvetydig}
 translate W OptionsToolbar "Verktygsfält"
 translate W OptionsBoard "Brädet"
 translate W OptionsAnalysis {Analys}
-# ====== TODO To be translated ======
-translate W OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate W OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate W OptionsSearchCloseAfter {Close a search window after a search}
+translate W OptionsSearch {Söka}
+translate W OptionsSearchKeepAbove {Håll sökfönster ovanför huvudfönstret}
+translate W OptionsSearchCloseAfter {Stäng ett sökfönster efter en sökning}
 translate W OptionsEvalBarRange {Utvärdering Bar Range}
 translate W OptionsBoardSize "Brädstorlek"
 translate W OptionsBoardPieces "Pjäsutseende"

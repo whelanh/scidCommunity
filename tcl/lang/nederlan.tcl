@@ -2539,12 +2539,9 @@ translate N Ambiguous {Ambigu}
 translate N OptionsToolbar "Gereedschappenbalk"
 translate N OptionsBoard "Bord"
 translate N OptionsAnalysis {Analyse}
-# ====== TODO To be translated ======
-translate N OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate N OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate N OptionsSearchCloseAfter {Close a search window after a search}
+translate N OptionsSearch {Zoekopdracht}
+translate N OptionsSearchKeepAbove {Houd zoekvensters boven het hoofdvenster}
+translate N OptionsSearchCloseAfter {Sluit een zoekvenster na een zoekopdracht}
 translate N OptionsEvalBarRange {Evaluatiebalkbereik}
 translate N OptionsBoardSize "Grootte van bord"
 translate N OptionsBoardPieces "Bord Stukken Stijl"

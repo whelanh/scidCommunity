@@ -2533,12 +2533,9 @@ translate k Ambiguous {모호한}
 translate k OptionsToolbar "도구바"
 translate k OptionsBoard "체스판"
 translate k OptionsAnalysis {분석}
-# ====== TODO To be translated ======
-translate k OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate k OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate k OptionsSearchCloseAfter {Close a search window after a search}
+translate k OptionsSearch {찾다}
+translate k OptionsSearchKeepAbove {검색 창을 기본 창 위에 유지}
+translate k OptionsSearchCloseAfter {검색 후 검색창 닫기}
 translate k OptionsEvalBarRange {평가 막대 범위}
 translate k OptionsBoardSize "보드 크기"
 translate k OptionsBoardPieces "조각 스타일"

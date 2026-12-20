@@ -2492,12 +2492,9 @@ translate b Ambiguous {অস্পষ্ট}
 translate b OptionsToolbar "টুলবার"
 translate b OptionsBoard "দাবাবোর্ড"
 translate b OptionsAnalysis {বিশ্লেষণ}
-# ====== TODO To be translated ======
-translate b OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate b OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate b OptionsSearchCloseAfter {Close a search window after a search}
+translate b OptionsSearch {অনুসন্ধান করুন}
+translate b OptionsSearchKeepAbove {সার্চ উইন্ডোগুলিকে প্রধান উইন্ডোর উপরে রাখুন}
+translate b OptionsSearchCloseAfter {অনুসন্ধানের পরে একটি অনুসন্ধান উইন্ডো বন্ধ করুন}
 translate b OptionsEvalBarRange {মূল্যায়ন বার পরিসীমা}
 translate b OptionsBoardSize "বোর্ডের আকার"
 translate b OptionsBoardPieces "টুকরা শৈলী"
