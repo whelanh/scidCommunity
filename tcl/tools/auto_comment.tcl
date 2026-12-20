@@ -2444,9 +2444,9 @@ proc ::auto_comment::buildSettings {root} {
         [list ::auto_comment::chooseProvider $w]
 
     # Two time limits for every provider, and they answer different questions.
-    # The total time limit is the whole request (1..3600 seconds, or No limit);
-    # the reply timeout only fires when nothing at all has arrived for that many
-    # minutes (0 turns it off).
+    # The total time limit bounds the whole request (No limit is 0); the reply
+    # timeout only fires when nothing at all has arrived for that many minutes
+    # (0 turns it off).
     ttk::frame $w.content.limits
     pack $w.content.limits -anchor w -fill x -pady {0 10}
     ttk::label $w.content.limits.ceilingLbl \
