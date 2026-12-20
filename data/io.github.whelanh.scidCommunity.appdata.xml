@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.94" date="2026-12-20">
+      <description>
+        <p>Multi-DB search and e-board refinements</p>
+      </description>
+    </release>
  <release version="5.1.4.93" date="2026-12-19">
       <description>
         <p>New feature follow-ups</p>

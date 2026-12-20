@@ -1,10 +1,10 @@
 # Commit hash from github branch
 # (the macros must be defined before Release uses shortcommit)
-%global commit adb1230fc169b1e11e350af02819ff7fd73d3551
+%global commit e70321f5c77718c64da0f84224b7ec83fe49818a
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Name:           scidcommunity
-Version:        5.1.4.93
+Version:        5.1.4.94
 Release:        1.git%{shortcommit}%{?dist}
 Summary:        Chess database application with play and training functionality
 
@@ -78,6 +78,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/io.github.whel
 %{_metainfodir}/io.github.whelanh.scidCommunity.appdata.xml
 
 %changelog
+* Sun Dec 20 2026 Hugh Whelan <brickhousedevelopers@gmail.com> - 5.1.4-94
+- "Multi-DB search and e-board refinements"
 * Sat Dec 19 2026 Hugh Whelan <brickhousedevelopers@gmail.com> - 5.1.4-93
 - "New feature follow-ups"
 * Fri Dec 18 2026 Hugh Whelan <brickhousedevelopers@gmail.com> - 5.1.4-92
