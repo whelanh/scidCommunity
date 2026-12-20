@@ -820,7 +820,7 @@ set ::auto_comment::openaiModel "glm-5.3"
 set ::auto_comment::provider local
 ::auto_comment::syncProviderCombo $w.content.provider
 ::auto_comment::syncProviderSections $w
-set ::auto_comment::localModel "f1-model"
+set ::auto_comment::localModel "switch-away-model"
 set ::auto_comment::reasoningEffort high
 set ::env(STUB_CURL_SLEEP) "2"
 set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","high"],"default":"high"}}}
@@ -834,7 +834,7 @@ update
 checkEq "switching to another provider keeps the pending channel's effort" \
     $::auto_comment::reasoningEffort high
 check "the answer lands while openai is active" \
-    [waitShowCache "http://slow-ollama.example:11434/api" "f1-model" 8000]
+    [waitShowCache "http://slow-ollama.example:11434/api" "switch-away-model" 8000]
 update
 $w.content.provider set [::auto_comment::providerLabel local]
 event generate $w.content.provider <<ComboboxSelected>>
@@ -854,7 +854,7 @@ set ::auto_comment::reasoningEffort high
 ::auto_comment::syncProviderSections $w
 ::auto_comment::buildEffortField $w openai
 update
-set ::auto_comment::localModel "f2-model"
+set ::auto_comment::localModel "visit-back-model"
 $w.content.provider set [::auto_comment::providerLabel local]
 event generate $w.content.provider <<ComboboxSelected>>
 update
@@ -870,7 +870,7 @@ checkEq "returning before the answer keeps the value on its provider" \
 checkEq "with the openai field still showing it" \
     [$w.content.openai.effortbox.control get] high
 check "the answer still lands while openai is active" \
-    [waitShowCache "http://slow-ollama.example:11434/api" "f2-model" 8000]
+    [waitShowCache "http://slow-ollama.example:11434/api" "visit-back-model" 8000]
 update
 checkEq "the late answer leaves the active provider's effort alone" \
     $::auto_comment::reasoningEffort high
@@ -894,7 +894,7 @@ set ::auto_comment::reasoningEffort high
 ::auto_comment::syncProviderSections $w
 ::auto_comment::buildEffortField $w openai
 update
-set ::auto_comment::localModel "f3-model"
+set ::auto_comment::localModel "narrow-away-model"
 $w.content.provider set [::auto_comment::providerLabel local]
 event generate $w.content.provider <<ComboboxSelected>>
 update
@@ -902,7 +902,7 @@ $w.content.provider set [::auto_comment::providerLabel openai]
 event generate $w.content.provider <<ComboboxSelected>>
 update
 check "the narrow answer lands while openai is active" \
-    [waitShowCache "http://slow-ollama.example:11434/api" "f3-model" 8000]
+    [waitShowCache "http://slow-ollama.example:11434/api" "narrow-away-model" 8000]
 update
 checkEq "openai keeps its valid effort after the narrow answer" \
     $::auto_comment::reasoningEffort high

@@ -978,6 +978,18 @@ proc ::fakeProviderCombo {sub args} {
 }
 set ::comboValue ""
 set ::comboValues {}
+# chooseProvider rebuilds the effort field, which would otherwise start a real
+# /api/show lookup (the stub curl is not on PATH yet): cache "no thinking
+# controls" for both channels' current endpoint and model.
+set ::auto_comment::thinkingCache [dict create]
+foreach {base model} [list \
+        $::auto_comment::ollamaBase $::auto_comment::ollamaModel \
+        [::auto_comment::ollamaThinkingBase local] $::auto_comment::localModel] {
+    if {$base ne "" && $model ne ""} {
+        dict set ::auto_comment::thinkingCache [list $base $model] \
+            [dict create status none values {} default ""]
+    }
+}
 set ::auto_comment::provider none
 ::auto_comment::syncProviderCombo .autoCommentConfig.content.provider
 checkEq "the combo shows the stored provider's label" $::comboValue {No model}
@@ -1298,11 +1310,6 @@ check "queryChat fails a cut stream instead of keeping half" \
     [string match {ERROR: request failed: the reply stream ended*} [::auto_comment::queryChat "hi" 50]] \
     [::auto_comment::queryChat "hi" 50]
 
-# The combobox tests above opened the settings dialog before the stub curl was
-# on PATH, which started real /api/show lookups that are still in flight. The
-# effort checks below assume no pending lookup, so drop the in-flight markers:
-# a request built while one is marked sends no think value.
-set ::auto_comment::thinkingInflight [dict create]
 puts "\n== reasoning effort uses each provider's own control =="
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"
@@ -1639,6 +1646,32 @@ unset -nocomplain ::showAnswer
 checkEq "a failed /api/show answers error, not none" \
     [dict get [waitAsyncVar ::showAnswer 8000] status] error
 set ::env(STUB_CURL_FAIL_MATCH) ""
+
+# A request built while the lookup is in flight, or after an answer whose
+# levels do not offer the saved effort, carries no think value.
+set ::auto_comment::provider local
+set ::auto_comment::localUrl "http://localhost:11434"
+set ::auto_comment::localModel "pending-model"
+set ::auto_comment::reasoningEffort "xhigh"
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","medium"],"default":"low"}}}
+unset -nocomplain ::pendingShow
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "pending-model" "" \
+    {apply {{res} {set ::pendingShow $res}}}
+check "a request built while /api/show is in flight sends no think value" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] \
+    [::auto_comment::chatBody "x" 50]
+checkEq "the pending lookup answers the model's levels" \
+    [dict get [waitAsyncVar ::pendingShow 8000] values] {low medium}
+check "a request built after a cached answer drops an unoffered effort" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] \
+    [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "low"
+check "a cached answer keeps an effort the model offers" \
+    [string match {*"think":"low"*} [::auto_comment::chatBody "x" 50]] \
+    [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "model default"
+set ::env(STUB_CURL_SLEEP) "0"
 
 # A dead endpoint: the real curl, no stub. A blackholed address must fail in
 # about the connect timeout, not sit through the whole --max-time.
