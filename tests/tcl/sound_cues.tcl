@@ -232,6 +232,30 @@ checkEq "stale watchdog CancelSounds leaves replacement cue pending" [::utils::s
 ::utils::sound::SoundFinished $::utils::sound::playToken
 after cancel ::utils::sound::CheckSoundQueue
 checkEq "matching SoundFinished clears replacement cue" [::utils::sound::CuePending] 0
+
+# scidsnd pipe reader drains stale lines when idle and honours playToken.
+set tmpPipe [file tempfile tmpPipePath sound_cues.txt]
+puts $tmpPipe "done1"
+puts $tmpPipe "done2"
+puts $tmpPipe "done3"
+close $tmpPipe
+set ::utils::sound::pipe [open $tmpPipePath r]
+incr ::utils::sound::playToken
+set scidOldToken $::utils::sound::playToken
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+::utils::sound::ScidsndReadable ""
+checkEq "scidsnd drain mode ignores stale line" [::utils::sound::CuePending] 1
+::utils::sound::ScidsndReadable $scidOldToken
+checkEq "scidsnd stale token ignores completion line" [::utils::sound::CuePending] 1
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "scidsnd matching token clears cue" [::utils::sound::CuePending] 0
+close $::utils::sound::pipe
+set ::utils::sound::pipe ""
+file delete $tmpPipePath
 set ::utils::sound::hasSound 1
 
 puts "\n$checks checks, $fails failures"

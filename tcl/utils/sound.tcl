@@ -90,7 +90,7 @@ proc ::utils::sound::Setup {} {
       set backend "scidsnd"
       set hasSound 1
       fconfigure $pipe -blocking 0 -buffering line
-      fileevent $pipe readable { gets $::utils::sound::pipe ; ::utils::sound::SoundFinished }
+      fileevent $pipe readable [list ::utils::sound::ScidsndReadable ""]
     }
   }
 
@@ -403,6 +403,24 @@ proc ::utils::sound::CuePending {} {
   return 0
 }
 
+# ::utils::sound::ScidsndReadable
+#   Reads one completion line from scidsnd.exe and finishes @p token when it
+#   still owns playback. Passing "" drains stale lines while idle or cancelled.
+proc ::utils::sound::ScidsndReadable {token} {
+  variable pipe
+  if {$pipe eq ""} { return }
+  if {[catch {gets $pipe}] || [eof $pipe]} {
+    catch {fileevent $pipe readable {}}
+    if {$token ne ""} {
+      ::utils::sound::SoundFinished $token
+    }
+    return
+  }
+  if {$token ne ""} {
+    ::utils::sound::SoundFinished $token
+  }
+}
+
 # ::utils::sound::CancelSounds
 #   Stops playback and clears the queue. @p token, when given (the Snack
 #   watchdog), cancels only the playback instance that armed it.
@@ -426,6 +444,7 @@ proc ::utils::sound::CancelSounds {{token ""}} {
   if {$backend == "snack"} {
     snack::audio stop
   } elseif {$backend == "scidsnd"} {
+    fileevent $pipe readable [list ::utils::sound::ScidsndReadable ""]
     puts $pipe "stop"
   }
   # Note: External system players usually play short files rapidly;
@@ -526,6 +545,7 @@ proc ::utils::sound::CheckSoundQueue {} {
     catch { $next play -blocking 0 -command [list ::utils::sound::SoundFinished $token] }
     set ::utils::sound::watchdogTimer [after 5000 [list ::utils::sound::CancelSounds $token]]
   } elseif {$backend == "scidsnd"} {
+    fileevent $pipe readable [list ::utils::sound::ScidsndReadable $token]
     puts $pipe "[file nativename $f]"
   } elseif {$backend == "powershell"} {
     # Windows PowerShell backend - uses .NET SoundPlayer for async playback
