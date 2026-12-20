@@ -143,6 +143,26 @@ proc migrateEnginePaths {content oldDir newDir} {
   return [string range $result 0 end-1]
 }
 
+# Rewrite paths that point into a snap revision's home directory
+# ($snapDir/<revision>/...), which snapd deletes a few refreshes later.
+# Paths into the user directory $userDirName of any revision go to
+# $commonUserDir; any other path into a revision home goes to $currentHome,
+# the current revision's home, which snapd copies forward on each refresh.
+# Returns the rewritten content; text without such paths is unchanged.
+proc snapFixRevisionPaths {content snapDir userDirName commonUserDir currentHome} {
+  set reEscape {[][{}()*+?.\\^$|]}
+  set snapRe [regsub -all $reEscape $snapDir {\\&}]
+  set nameRe [regsub -all $reEscape $userDirName {\\&}]
+  set revRe "$snapRe/(?:\[0-9\]+|current)"
+  # The user directory name must end there: ".scid5.1" is not ".scid5.10".
+  set endRe {(?=[/\s"'{}\]]|$)}
+  set subEscape {\\ \\\\ & \\&}
+  regsub -all "$revRe/$nameRe$endRe" $content \
+      [string map $subEscape $commonUserDir] content
+  regsub -all "$revRe/" $content [string map $subEscape "$currentHome/"] content
+  return $content
+}
+
 proc InitDirs {} {
   global scidExeDir scidUserDir scidConfigDir scidDataDir scidLogDir scidShareDir scidImgDir scidTclDir
   global scidBooksDir scidBasesDir ecoFile
@@ -161,7 +181,8 @@ proc InitDirs {} {
   }
 
   # scidUserDir: location of user-specific Scid files.
-  # This is "~/.scidX.Y" on Unix, "%APPDATA%\scidCommunity" on Windows and
+  # This is "~/.scidX.Y" on Unix ("$SNAP_USER_COMMON/.scidX.Y" in a snap),
+  # "%APPDATA%\scidCommunity" on Windows and
   # "~/Library/Application Support/scidCommunity" on macOS.
   # Windows user files must live somewhere the current user can write to;
   # the executable directory is read-only for standard users when installed
@@ -182,6 +203,15 @@ proc InitDirs {} {
     set legacyUserDir [file join $::env(HOME) ".scid$::scidVersionShort"]
   } else {
     set scidUserDir [file join $::env(HOME) ".scid$::scidVersionShort"]
+    # In a snap, HOME is $SNAP_USER_DATA, a folder named after the snap
+    # revision that snapd deletes a few refreshes later, taking with it every
+    # path saved into it (issue #737). $SNAP_USER_COMMON is kept across
+    # revisions. The user's real ~/.scidX.Y is out of reach: the snap's home
+    # plug does not allow hidden files.
+    if {[info exists ::env(SNAP_USER_COMMON)] && [info exists ::env(SNAP_USER_DATA)]} {
+      set snapRevisionUserDir $scidUserDir
+      set scidUserDir [file join $::env(SNAP_USER_COMMON) ".scid$::scidVersionShort"]
+    }
   }
 
   # scidConfigDir, scidDataDir, scidLogDir:
@@ -219,7 +249,43 @@ proc InitDirs {} {
       file mkdir $dir
     }
   }
+
+  # Snap: on the first launch with the stable user directory, bring over the
+  # current revision's one whole, through a temporary sibling so that a
+  # failed copy is retried on the next launch.
+  if {[info exists snapRevisionUserDir] && ![file exists $scidUserDir] &&
+      [file isdirectory $snapRevisionUserDir]} {
+    set tmpDir "$scidUserDir.migrating"
+    catch {file delete -force -- $tmpDir}
+    if {![catch {file copy -- $snapRevisionUserDir $tmpDir}]} {
+      catch {file rename -- $tmpDir $scidUserDir}
+    } else {
+      catch {file delete -force -- $tmpDir}
+    }
+  }
+
   makeScidDir $scidUserDir
+
+  # Snap: repair paths saved into a revision folder, by this or an older
+  # version, before the config files are read. Runs on every launch, since
+  # file dialogs open in HOME and a user may still pick a file there.
+  if {[info exists snapRevisionUserDir]} {
+    set snapDir [file dirname $::env(SNAP_USER_DATA)]
+    foreach cfgFile [glob -nocomplain -directory $scidConfigDir *.dat] {
+      catch {
+        set fd [open $cfgFile r]
+        set content [read $fd]
+        close $fd
+        set fixed [snapFixRevisionPaths $content $snapDir \
+            [file tail $scidUserDir] $scidUserDir $::env(SNAP_USER_DATA)]
+        if {$fixed ne $content} {
+          set fd [open $cfgFile w]
+          puts -nonewline $fd $fixed
+          close $fd
+        }
+      }
+    }
+  }
 
   # Migrate user-specific files from the old layout to the new per-user
   # location so existing users keep their settings after updating:
