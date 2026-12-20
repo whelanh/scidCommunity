@@ -79,22 +79,33 @@ proc record {id msg} {
     if {[lindex $msg 0] eq "InfoConfig" && [::engine::state $id eboard 0]} {
         ::engine::send $id Go [list "position startpos" {}]
     }
-    if {[lindex $msg 0] in {InfoConfig InfoBestMove}} { set ::wake($id) [lindex $msg 0] }
+    if {[lindex $msg 0] in {InfoConfig InfoBestMove}} {
+        lappend ::wakeQueue($id) [lindex $msg 0]
+        set ::wake($id) [lindex $msg 0]
+    }
 }
 proc sent {id line} { lappend ::sent($id) $line }
 
-# Wait for a message, or give up: a hang would be a failure nobody sees.
+# Wait for the next queued message, or give up: a hang would be a failure
+# nobody sees. Queueing avoids losing InfoConfig when InfoBestMove arrives in
+# the same readable burst.
 proc waitFor {id} {
-    set ::wake($id) ""
-    set timer [after 5000 [list set ::wake($id) timeout]]
-    vwait ::wake($id)
-    after cancel $timer
-    return $::wake($id)
+    while {![info exists ::wakeQueue($id)] || [llength $::wakeQueue($id)] == 0} {
+        set ::wake($id) ""
+        set timer [after 5000 [list set ::wake($id) timeout]]
+        vwait ::wake($id)
+        after cancel $timer
+        if {$::wake($id) eq "timeout"} { return timeout }
+    }
+    set next [lindex $::wakeQueue($id) 0]
+    set ::wakeQueue($id) [lrange $::wakeQueue($id) 1 end]
+    return $next
 }
 
 proc run {id mode {protocols uci}} {
     set ::got($id) {}
     set ::sent($id) {}
+    set ::wakeQueue($id) {}
     ::engine::setLogCmd $id "" [list sent $id]
     ::engine::connect $id [list record $id] [info nameofexecutable] \
         [list $::driverFile $mode] $protocols
