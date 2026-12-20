@@ -1398,6 +1398,8 @@ translate S EboardGuideReplay {Tablero electrónico: repetición guiada}
 translate S EboardGuideReplayTip {Una vez que hayas realizado el movimiento, el tablero se ilumina, continúa con el siguiente movimiento del juego.}
 translate S EboardGuidePause {Tablero electrónico: pausa antes del siguiente movimiento (segundos)}
 translate S EboardGuidePauseTip {Es hora de pensar después de hacer un movimiento, antes de que el tablero ilumine el siguiente.}
+translate S EboardGuidePauseAnnotated {Tablero electrónico: parada en movimientos anotados}
+translate S EboardGuidePauseAnnotatedTip {Cuando un movimiento tiene un comentario o una marca de anotación (!!, !, !?, ?!, ?, ??), espere Adelante antes de encender el siguiente movimiento.}
 translate S EngineNetworkd {Aceptar conexiones remotas}
 translate S EngineSelect {Seleccione el motor actual}
 translate S EngineAddLocal {Agregar un motor local}

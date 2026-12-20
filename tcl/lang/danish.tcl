@@ -1272,6 +1272,8 @@ translate d EboardGuideReplay {E-board: guidet replay}
 translate d EboardGuideReplayTip {Når du har foretaget træk, lyser brættet, gå videre til spillets næste træk}
 translate d EboardGuidePause {E-board: pause før næste træk (sekunder)}
 translate d EboardGuidePauseTip {Tid til at tænke efter, efter du har foretaget et træk, før brættet tænder det næste}
+translate d EboardGuidePauseAnnotated {E-board: stop ved kommenterede træk}
+translate d EboardGuidePauseAnnotatedTip {Når et træk har et kommentar- eller anmærkningsmærke (!!, !, !?, ?!, ?, ??), skal du vente på Frem, før du tænder for det næste træk}
 translate d EngineNetworkd {Tillad fjernforbindelser}
 translate d EngineSelect {Vælg den aktuelle motor}
 translate d EngineAddLocal {Tilføj en lokal motor}

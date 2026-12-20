@@ -1380,6 +1380,8 @@ translate U EboardGuideReplay {E-board: ohjattu toisto}
 translate U EboardGuideReplayTip {Kun olet tehnyt liikkeen, laudalla syttyvät valot, siirry pelin seuraavaan siirtoon}
 translate U EboardGuidePause {E-board: tauko ennen seuraavaa siirtoa (sekuntia)}
 translate U EboardGuidePauseTip {Aika ajatella liikkeen jälkeen, ennen kuin taulu sytyttää seuraavan}
+translate U EboardGuidePauseAnnotated {E-board: Pysäytä selostetuilla liikkeillä}
+translate U EboardGuidePauseAnnotatedTip {Kun liikkeessä on kommentti- tai huomautusmerkki (!!, !, !?, ?!, ?, ??), odota eteenpäin ennen seuraavan liikkeen sytyttämistä}
 translate U EngineNetworkd {Hyväksy etäyhteydet}
 translate U EngineSelect {Valitse nykyinen moottori}
 translate U EngineAddLocal {Lisää paikallinen moottori}

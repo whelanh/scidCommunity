@@ -1349,6 +1349,8 @@ translate H EboardGuideReplay {E-board: irányított visszajátszás}
 translate H EboardGuideReplayTip {Miután megtetted a lépést, a tábla világít, folytasd a játék következő lépésével}
 translate H EboardGuidePause {E-tábla: szünet a következő lépés előtt (másodpercek)}
 translate H EboardGuidePauseTip {Ideje gondolkodni egy lépés után, mielőtt a tábla felgyújtja a következőt}
+translate H EboardGuidePauseAnnotated {E-tábla: állj meg a megjegyzésekkel ellátott mozdulatoknál}
+translate H EboardGuidePauseAnnotatedTip {Ha egy lépéshez megjegyzés vagy megjegyzés (!!, !, !?, ?!, ?, ??, ?!, ?, ??) tartozik, várja meg az Előre gombot, mielőtt elindítja a következő lépést}
 translate H EngineNetworkd {Távoli kapcsolatok elfogadása}
 translate H EngineSelect {Válassza ki az aktuális motort}
 translate H EngineAddLocal {Adjon hozzá egy helyi motort}

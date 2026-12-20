@@ -1341,6 +1341,8 @@ translate Z EboardGuideReplay {E-board: mchezo wa marudiano unaoongozwa}
 translate Z EboardGuideReplayTip {Mara tu unaposogeza taa za ubao, nenda kwenye hatua inayofuata ya mchezo}
 translate Z EboardGuidePause {E-board: sitisha kabla ya hatua inayofuata (sekunde)}
 translate Z EboardGuidePauseTip {Wakati wa kufikiria baada ya kuchukua hatua, kabla ya ubao kuwasha inayofuata}
+translate Z EboardGuidePauseAnnotated {Ubao wa kielektroniki: acha kwenye miondoko ya maelezo}
+translate Z EboardGuidePauseAnnotatedTip {Wakati hoja ina maoni au alama ya kidokezo (!!, !, !?, ?!, ?, ??), subiri Mbele kabla ya kuwasha hatua inayofuata.}
 translate Z EngineNetworkd {Kubali miunganisho ya mbali}
 translate Z EngineSelect {Chagua injini ya sasa}
 translate Z EngineAddLocal {Ongeza injini ya ndani}

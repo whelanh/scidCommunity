@@ -1352,6 +1352,8 @@ translate I EboardGuideReplay {Scheda elettronica: riproduzione guidata}
 translate I EboardGuideReplayTip {Una volta eseguita la mossa, il tabellone si illumina e passa alla mossa successiva del gioco}
 translate I EboardGuidePause {Tabellone elettronico: pausa prima della mossa successiva (secondi)}
 translate I EboardGuidePauseTip {È tempo di pensare dopo aver fatto una mossa, prima che il tabellone illumini quella successiva}
+translate I EboardGuidePauseAnnotated {E-board: stop sulle mosse annotate}
+translate I EboardGuidePauseAnnotatedTip {Quando una mossa ha un commento o un segno di annotazione (!!, !, !?, ?!, ?, ??), attendi Avanti prima di accendere la mossa successiva}
 translate I EngineNetworkd {Accetta connessioni remote}
 translate I EngineSelect {Seleziona il motore corrente}
 translate I EngineAddLocal {Aggiunge un motore locale}

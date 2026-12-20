@@ -1319,6 +1319,8 @@ translate M EboardGuideReplay {电子板：引导重播}
 translate M EboardGuideReplayTip {一旦你完成了棋盘上的动作，就可以继续游戏的下一步}
 translate M EboardGuidePause {电子板：下一步之前暂停（秒）}
 translate M EboardGuidePauseTip {在你采取行动之后，在棋盘点亮下一个行动之前，是时候思考一下了}
+translate M EboardGuidePauseAnnotated {电子板：停在带注释的动作上}
+translate M EboardGuidePauseAnnotatedTip {当一个动作有注释或注释标记（!!, !, !?, ?!, ?, ??）时，等待前进，然后点亮下一个动作}
 translate M EngineNetworkd {Accept remote connections}
 translate M EngineSelect {Select the current engine}
 translate M EngineAddLocal {Add a local engine}

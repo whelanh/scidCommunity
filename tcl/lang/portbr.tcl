@@ -1352,6 +1352,10 @@ translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
 translate B EboardGuideReplay {E-board: repetição guiada}
 translate B EboardGuideReplayTip {Depois de fazer o movimento, as luzes do tabuleiro passam para o próximo movimento do jogo}
+translate B EboardGuidePause {E-board: pausa antes do próximo movimento (segundos)}
+translate B EboardGuidePauseTip {Hora de pensar depois de fazer um movimento, antes que o tabuleiro acenda o próximo}
+translate B EboardGuidePauseAnnotated {E-board: pare em movimentos anotados}
+translate B EboardGuidePauseAnnotatedTip {Quando um movimento tiver um comentário ou marca de anotação (!!, !, !?, ?!, ?, ??), aguarde Avançar antes de iluminar o próximo movimento}
 translate B EngineNetworkd {Aceitar conexões remotas}
 translate B EngineSelect {Selecione o motor atual}
 translate B EngineAddLocal {Adicione um motor local}
@@ -2520,12 +2524,9 @@ translate B Ambiguous {Ambíguo}
 translate B OptionsToolbar "Barra de Ferramentas da Janela Principal"
 translate B OptionsBoard "Tabuleiro"
 translate B OptionsAnalysis {Análise}
-# ====== TODO To be translated ======
-translate B OptionsSearch {Search}
-# ====== TODO To be translated ======
-translate B OptionsSearchKeepAbove {Keep search windows above the main window}
-# ====== TODO To be translated ======
-translate B OptionsSearchCloseAfter {Close a search window after a search}
+translate B OptionsSearch {Procurar}
+translate B OptionsSearchKeepAbove {Mantenha as janelas de pesquisa acima da janela principal}
+translate B OptionsSearchCloseAfter {Fechar uma janela de pesquisa após uma pesquisa}
 translate B OptionsEvalBarRange {Faixa de barras de avaliação}
 translate B OptionsBoardSize "Tamanho do Tabuleiro"
 translate B OptionsBoardPieces "Estilo de Peças no Tabuleiro"

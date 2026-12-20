@@ -1345,6 +1345,8 @@ translate T EboardGuideReplay {E-board: rehberli tekrar}
 translate T EboardGuideReplayTip {Hamleyi yaptıktan sonra tahta yanar, oyunun bir sonraki hamlesine geçin}
 translate T EboardGuidePause {E-board: bir sonraki hamleden önce duraklama (saniye)}
 translate T EboardGuidePauseTip {Bir hamle yaptıktan sonra, tahta bir sonraki hamleyi yakmadan önce düşünme zamanı}
+translate T EboardGuidePauseAnnotated {E-board: açıklamalı hareketlerde durma}
+translate T EboardGuidePauseAnnotatedTip {Bir hamlede yorum veya açıklama işareti (!!, !, !?, ?!, ?, ??) varsa, bir sonraki hamleyi yakmadan önce İleri'yi bekleyin.}
 translate T EngineNetworkd {Uzak bağlantıları kabul et}
 translate T EngineSelect {Mevcut motoru seçin}
 translate T EngineAddLocal {Yerel bir motor ekleyin}

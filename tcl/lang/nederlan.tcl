@@ -1371,6 +1371,8 @@ translate N EboardGuideReplay {E-board: begeleide herhaling}
 translate N EboardGuideReplayTip {Zodra u de zet heeft gedaan, licht het bord op en gaat u verder met de volgende zet van het spel}
 translate N EboardGuidePause {E-board: pauzeren voor de volgende zet (seconden)}
 translate N EboardGuidePauseTip {Tijd om na te denken nadat u een zet heeft gedaan, voordat het bord de volgende oplicht}
+translate N EboardGuidePauseAnnotated {E-board: stop bij geannoteerde zetten}
+translate N EboardGuidePauseAnnotatedTip {Wanneer een zet een commentaar- of annotatiemarkering heeft (!!, !, !?, ?!, ?, ??), wacht dan op Vooruit voordat je de volgende zet aansteekt}
 translate N EngineNetworkd {Accepteer externe verbindingen}
 translate N EngineSelect {Selecteer de huidige motor}
 translate N EngineAddLocal {Voeg een lokale engine toe}

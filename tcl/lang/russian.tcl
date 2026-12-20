@@ -1348,6 +1348,8 @@ translate R EboardGuideReplay {Электронная доска: управля
 translate R EboardGuideReplayTip {Как только вы сделаете ход, загорится доска и перейдите к следующему ходу игры.}
 translate R EboardGuidePause {Электронная доска: пауза перед следующим ходом (секунды)}
 translate R EboardGuidePauseTip {Время подумать после того, как вы сделаете ход, прежде чем доска зажжет следующий ход.}
+translate R EboardGuidePauseAnnotated {Электронная доска: останавливайтесь на аннотированных ходах}
+translate R EboardGuidePauseAnnotatedTip {Если ход имеет комментарий или знак аннотации (!!, !, !?, ?!, ?, ??), дождитесь нажатия кнопки «Вперед», прежде чем загораться следующий ход.}
 translate R EngineNetworkd {Принимать удаленные подключения}
 translate R EngineSelect {Выберите настоящий движок}
 translate R EngineAddLocal {Добавить локальный движок}

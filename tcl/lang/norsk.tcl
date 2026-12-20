@@ -1351,6 +1351,8 @@ translate O EboardGuideReplay {E-board: guidet reprise}
 translate O EboardGuideReplayTip {Når du har gjort trekket, lyser brettet, gå videre til spillets neste trekk}
 translate O EboardGuidePause {E-board: pause før neste trekk (sekunder)}
 translate O EboardGuidePauseTip {På tide å tenke etter at du har gjort et trekk, før brettet tenner det neste}
+translate O EboardGuidePauseAnnotated {E-board: stopp på kommenterte trekk}
+translate O EboardGuidePauseAnnotatedTip {Når et trekk har en kommentar eller merknad (!!, !, !?, ?!, ?, ??), vent på Fremover før du tenner på neste trekk}
 translate O EngineNetworkd {Godta eksterne tilkoblinger}
 translate O EngineSelect {Velg gjeldende motor}
 translate O EngineAddLocal {Legg til en lokal motor}

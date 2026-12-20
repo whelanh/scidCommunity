@@ -1382,6 +1382,8 @@ translate J EboardGuideReplay {Е-боард: вођена реприза}
 translate J EboardGuideReplayTip {Када направите потез, табла светли, пређите на следећи потез игре}
 translate J EboardGuidePause {Е-табла: пауза пре следећег потеза (секунде)}
 translate J EboardGuidePauseTip {Време је за размишљање након што направите потез, пре него што табла упали следећи}
+translate J EboardGuidePauseAnnotated {Е-табла: зауставите се на означеним потезима}
+translate J EboardGuidePauseAnnotatedTip {Када потез има ознаку коментара или напомене (!!, !, !?, ?!, ?, ??), сачекајте напред пре него што осветлите следећи потез}
 translate J EngineNetworkd {Прихватите удаљене везе}
 translate J EngineSelect {Изаберите тренутни мотор}
 translate J EngineAddLocal {Додајте локални мотор}

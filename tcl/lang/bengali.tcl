@@ -1341,6 +1341,8 @@ translate b EboardGuideReplay {ই-বোর্ড: নির্দেশিত 
 translate b EboardGuideReplayTip {একবার আপনি বোর্ড লাইটগুলি সরানোর পরে, গেমের পরবর্তী পদক্ষেপে যান}
 translate b EboardGuidePause {ই-বোর্ড: পরবর্তী পদক্ষেপের আগে বিরাম দিন (সেকেন্ড)}
 translate b EboardGuidePauseTip {আপনি একটি পদক্ষেপ করার পরে চিন্তা করার সময়, বোর্ড পরবর্তী একটি আলো আগে}
+translate b EboardGuidePauseAnnotated {ই-বোর্ড: টীকাযুক্ত পদক্ষেপে থামুন}
+translate b EboardGuidePauseAnnotatedTip {যখন একটি পদক্ষেপে একটি মন্তব্য বা টীকা চিহ্ন (!!, !, !?, ?!, ?, ??), পরবর্তী পদক্ষেপটি আলোকিত করার আগে ফরওয়ার্ডের জন্য অপেক্ষা করুন}
 translate b EngineNetworkd {দূরবর্তী সংযোগ গ্রহণ করুন}
 translate b EngineSelect {বর্তমান ইঞ্জিন নির্বাচন করুন}
 translate b EngineAddLocal {একটি স্থানীয় ইঞ্জিন যোগ করুন}

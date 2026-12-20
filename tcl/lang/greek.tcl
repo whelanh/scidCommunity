@@ -1373,6 +1373,8 @@ translate G EboardGuideReplay {E-board: καθοδηγούμενη επανάλ�
 translate G EboardGuideReplayTip {Μόλις κάνετε την κίνηση τα φώτα του πίνακα, προχωρήστε στην επόμενη κίνηση του παιχνιδιού}
 translate G EboardGuidePause {E-board: παύση πριν από την επόμενη κίνηση (δευτερόλεπτα)}
 translate G EboardGuidePauseTip {Ώρα να σκεφτείτε αφού κάνετε μια κίνηση, πριν ανάψει ο πίνακας την επόμενη}
+translate G EboardGuidePauseAnnotated {Ηλεκτρονικός πίνακας: σταματήστε τις σχολιασμένες κινήσεις}
+translate G EboardGuidePauseAnnotatedTip {Όταν μια κίνηση έχει ένα σχόλιο ή ένα σημάδι σχολιασμού (!!, !, !?, ?!, ?, ??), περιμένετε για Εμπρός πριν ανάψετε την επόμενη κίνηση}
 translate G EngineNetworkd {Αποδεχτείτε τις απομακρυσμένες συνδέσεις}
 translate G EngineSelect {Επιλέξτε τον τρέχοντα κινητήρα}
 translate G EngineAddLocal {Προσθέστε έναν τοπικό κινητήρα}

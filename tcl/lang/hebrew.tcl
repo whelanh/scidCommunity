@@ -1342,6 +1342,8 @@ translate V EboardGuideReplay {לוח אלקטרוני: שידור חוזר מו
 translate V EboardGuideReplayTip {לאחר שביצעתם את המהלך האורות של הלוח, המשיכו למהלך הבא של המשחק}
 translate V EboardGuidePause {לוח אלקטרוני: השהה לפני המהלך הבא (שניות)}
 translate V EboardGuidePauseTip {הגיע הזמן לחשוב אחרי שאתה עושה מהלך, לפני שהלוח ידליק את הבא}
+translate V EboardGuidePauseAnnotated {לוח אלקטרוני: עצור על מהלכים מוערים}
+translate V EboardGuidePauseAnnotatedTip {כאשר למהלך יש הערה או סימן הערה (!!, !, !?, ?!, ?, ??), המתן ל-Forward לפני שתדליק את המהלך הבא}
 translate V EngineNetworkd {קבל חיבורים מרחוק}
 translate V EngineSelect {בחר את המנוע הנוכחי}
 translate V EngineAddLocal {הוסף מנוע מקומי}

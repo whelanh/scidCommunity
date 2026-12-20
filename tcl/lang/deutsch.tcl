@@ -1381,6 +1381,8 @@ translate D EboardGuideReplay {E-Board: geführte Wiedergabe}
 translate D EboardGuideReplayTip {Sobald Sie den Zug ausgeführt haben, leuchtet das Spielbrett auf und Sie können mit dem nächsten Zug des Spiels fortfahren}
 translate D EboardGuidePause {E-Board: Pause vor dem nächsten Zug (Sekunden)}
 translate D EboardGuidePauseTip {Zeit zum Nachdenken, nachdem Sie einen Zug gemacht haben, bevor die Tafel den nächsten anzündet}
+translate D EboardGuidePauseAnnotated {E-Board: Stoppen Sie bei kommentierten Zügen}
+translate D EboardGuidePauseAnnotatedTip {Wenn ein Zug ein Kommentar- oder Anmerkungszeichen hat (!!, !, !?, ?!, ?, ??), warten Sie auf „Weiter“, bevor Sie den nächsten Zug starten}
 translate D EngineNetworkd {Akzeptieren Sie Remoteverbindungen}
 translate D EngineSelect {Wählen Sie die aktuelle Engine aus}
 translate D EngineAddLocal {Fügen Sie eine lokale Engine hinzu}

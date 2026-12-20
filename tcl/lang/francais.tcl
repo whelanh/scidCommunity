@@ -1350,6 +1350,8 @@ translate F EboardGuideReplay {E-board : rediffusion guidée}
 translate F EboardGuideReplayTip {Une fois que vous avez effectué le coup, le plateau s'allume, passez au prochain coup de la partie.}
 translate F EboardGuidePause {E-board : pause avant le prochain mouvement (secondes)}
 translate F EboardGuidePauseTip {Il est temps de réfléchir après avoir joué un coup, avant que le tableau n'allume le suivant.}
+translate F EboardGuidePauseAnnotated {E-board : arrêt sur les mouvements annotés}
+translate F EboardGuidePauseAnnotatedTip {Lorsqu'un coup comporte un commentaire ou une annotation (!!, !, !?, ?!, ?, ??), attendez Forward avant d'allumer le coup suivant}
 translate F EngineNetworkd {Accepter les connexions à distance}
 translate F EngineSelect {Sélectionnez le moteur actuel}
 translate F EngineAddLocal {Ajouter un moteur local}

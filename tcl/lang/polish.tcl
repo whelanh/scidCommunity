@@ -1381,6 +1381,8 @@ translate P EboardGuideReplay {Tablica elektroniczna: powtórka z przewodnikiem}
 translate P EboardGuideReplayTip {Po wykonaniu ruchu, zaświeci się plansza, przejdź do następnego ruchu w grze}
 translate P EboardGuidePause {E-board: pauza przed kolejnym ruchem (sekundy)}
 translate P EboardGuidePauseTip {Czas pomyśleć po wykonaniu ruchu, zanim tablica zapali następny}
+translate P EboardGuidePauseAnnotated {E-board: zatrzymaj się na ruchach z adnotacjami}
+translate P EboardGuidePauseAnnotatedTip {Kiedy ruch ma komentarz lub adnotację (!!, !, !?, ?!, ?, ??), poczekaj na Naprzód, zanim zapalisz następny ruch}
 translate P EngineNetworkd {Zezwalaj na połączenia zdalne}
 translate P EngineSelect {Wybierz bieżący silnik}
 translate P EngineAddLocal {Dodaj silnik lokalny}

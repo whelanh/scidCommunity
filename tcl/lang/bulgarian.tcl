@@ -1382,6 +1382,8 @@ translate g EboardGuideReplay {Електронна дъска: насочван
 translate g EboardGuideReplayTip {След като направите хода, дъската светва, преминете към следващия ход на играта}
 translate g EboardGuidePause {E-board: пауза преди следващия ход (секунди)}
 translate g EboardGuidePauseTip {Време е да помислите, след като направите ход, преди дъската да освети следващия}
+translate g EboardGuidePauseAnnotated {Електронна дъска: спиране на анотирани ходове}
+translate g EboardGuidePauseAnnotatedTip {Когато даден ход има знак за коментар или анотация (!!, !, !?, ?!, ?, ??), изчакайте Напред, преди да осветите следващия ход}
 translate g EngineNetworkd {Приемайте отдалечени връзки}
 translate g EngineSelect {Изберете текущия двигател}
 translate g EngineAddLocal {Добавете локален двигател}

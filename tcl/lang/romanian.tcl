@@ -1382,6 +1382,8 @@ translate L EboardGuideReplay {E-board: reluare ghidată}
 translate L EboardGuideReplayTip {Odată ce ați făcut mișcarea, luminile de bord, treceți la următoarea mișcare a jocului}
 translate L EboardGuidePause {E-board: pauză înainte de următoarea mișcare (secunde)}
 translate L EboardGuidePauseTip {E timpul să te gândești după ce faci o mișcare, înainte ca tabla să o aprindă pe următoarea}
+translate L EboardGuidePauseAnnotated {E-board: opriți la mișcările adnotate}
+translate L EboardGuidePauseAnnotatedTip {Când o mutare are un semn de comentariu sau de adnotare (!!, !, !?, ?!, ?, ??), așteptați Înainte înainte de a aprinde următoarea mișcare}
 translate L EngineNetworkd {Acceptați conexiuni la distanță}
 translate L EngineSelect {Selectați motorul curent}
 translate L EngineAddLocal {Adăugați un motor local}
