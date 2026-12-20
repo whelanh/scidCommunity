@@ -1271,6 +1271,52 @@ translate Q ReviewCoach {Текст тренера}
 translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %s}
 translate Q ReviewWriting {Запис огляду...}
 translate Q ReviewCoachSettings {Налаштування тренера...}
+# ====== TODO To be translated ======
+translate Q CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate Q CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate Q CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate Q CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate Q CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate Q CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate Q CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate Q CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate Q CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate Q CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate Q CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate Q CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate Q CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate Q CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate Q CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate Q CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate Q CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate Q CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate Q CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate Q CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate Q CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate Q CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate Q CoachPresetSaveTitle {Save preset}
 translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й натисніть Налаштування тренера..., щоб вибрати постачальника та модель.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
 translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}

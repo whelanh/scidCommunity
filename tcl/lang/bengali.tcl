@@ -1270,6 +1270,52 @@ translate b ReviewCoach {কোচের লেখা}
 translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %s / %s}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
 translate b ReviewCoachSettings {কোচ সেটিংস...}
+# ====== TODO To be translated ======
+translate b CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate b CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate b CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate b CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate b CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate b CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate b CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate b CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate b CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate b CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate b CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate b CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate b CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate b CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate b CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate b CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate b CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate b CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate b CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate b CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate b CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate b CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate b CoachPresetSaveTitle {Save preset}
 translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে কোচ সেটিংস... চাপুন।}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
 translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}

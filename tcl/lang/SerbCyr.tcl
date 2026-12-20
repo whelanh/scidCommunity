@@ -1311,6 +1311,52 @@ translate J ReviewCoach {Текст тренера}
 translate J ReviewCoachProgress {обележавање %s од %s · текст %s од %s}
 translate J ReviewWriting {Упис прегледа...}
 translate J ReviewCoachSettings {Подешавања тренера...}
+# ====== TODO To be translated ======
+translate J CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate J CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate J CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate J CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate J CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate J CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate J CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate J CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate J CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate J CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate J CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate J CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate J CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate J CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate J CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate J CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate J CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate J CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate J CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate J CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate J CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate J CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate J CoachPresetSaveTitle {Save preset}
 translate J ReviewCoachNoModel {Текст тренера је укључен, али модел није подешен. Отворите подешавања прегледа и притисните Подешавања тренера... да изаберете добављача и модел.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
 translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}

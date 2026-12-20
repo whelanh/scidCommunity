@@ -11212,6 +11212,7 @@ struct HttpPostJob {
   std::vector<std::string> headers;
   std::string body;
   long timeoutSeconds;
+  long idleSeconds;
   std::string callback;
 };
 
@@ -11296,7 +11297,8 @@ size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
 // set - including the key - to whatever host the Location named.
 httppost::Hop httpPostOnce(const std::string &url,
                            const std::vector<std::string> &headers,
-                           const std::string &body, long timeoutSeconds) {
+                           const std::string &body, long timeoutSeconds,
+                           long idleSeconds, bool unboundedTotal) {
   httppost::Hop hop;
   CURL *handle = curl_easy_init();
   if (handle == nullptr) {
@@ -11324,7 +11326,14 @@ httppost::Hop httpPostOnce(const std::string &url,
   // delivered to the whole process.
   curl_easy_setopt(handle, CURLOPT_NOSIGNAL, 1L);
   curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
-  curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds);
+  // 0 means no limit: the request never times out on its own.
+  curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds > 0 ? timeoutSeconds : 0L);
+  if (idleSeconds > 0) {
+    // Per-read idle bound: less than one byte per second for idleSeconds aborts
+    // the transfer, resetting on every byte libcurl receives.
+    curl_easy_setopt(handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
+    curl_easy_setopt(handle, CURLOPT_LOW_SPEED_TIME, idleSeconds);
+  }
   curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
   curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
   const CURLcode result = curl_easy_perform(handle);
@@ -11338,7 +11347,12 @@ httppost::Hop httpPostOnce(const std::string &url,
     // reporting the wrong thing, and a transport that knows the reason (a refused
     // connection, a name that does not resolve, a timeout) is the only one that
     // does. The pipe and WinHTTP transports put theirs in the same field.
-    hop.reply.body = curl_easy_strerror(result);
+    if (result == CURLE_OPERATION_TIMEDOUT && idleSeconds > 0 &&
+        (unboundedTotal || idleSeconds < timeoutSeconds)) {
+      hop.reply.body = idleFailureText(idleSeconds);
+    } else {
+      hop.reply.body = curl_easy_strerror(result);
+    }
     hop.location.clear();
   }
   if (list != nullptr) {
@@ -11355,16 +11369,18 @@ httppost::Hop httpPostOnce(const std::string &url,
 // (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
 HttpPostReply httpPostFetch(const HttpPostJob &job) {
   return httppost::httpPostFollow(
-      job.url, job.headers, job.body, job.timeoutSeconds,
-      [](const std::string &url, const std::vector<std::string> &headers,
-         const std::string &body, long remaining) {
-        return httpPostOnce(url, headers, body, remaining);
+      job.url, job.headers, job.body, job.timeoutSeconds, job.idleSeconds,
+      [&](const std::string &url, const std::vector<std::string> &headers,
+          const std::string &body, long remaining, long idle) {
+        return httpPostOnce(url, headers, body, remaining, idle,
+                            job.timeoutSeconds <= 0);
       });
 }
 #else
 // No libcurl in this build: the platform's own client, in httppost_*.cpp.
 HttpPostReply httpPostFetch(const HttpPostJob &job) {
-  return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds);
+  return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds,
+                          job.idleSeconds);
 }
 #endif
 
@@ -11414,21 +11430,37 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
 }  // namespace
 
 int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 5 && argc != 6) {
+  if (argc != 5 && argc != 6 && argc != 7) {
     return errorResult(ti,
                        "Usage: sc_httpPost <url> <headers> <body> <callback> "
-                       "?<timeout-seconds>?");
+                       "?<timeout-seconds>? ?<idle-seconds>?");
   }
   long timeout = 180;  // the coach asks a whole game in one request
-  if (argc == 6) {
+  if (argc >= 6) {
     Tcl_Obj *timeoutArg = Tcl_NewStringObj(argv[5], -1);
     Tcl_IncrRefCount(timeoutArg);
     const int ok =
-        Tcl_GetLongFromObj(ti, timeoutArg, &timeout) == TCL_OK && timeout >= 1 &&
+        Tcl_GetLongFromObj(ti, timeoutArg, &timeout) == TCL_OK && timeout >= 0 &&
         timeout <= 3600;
     Tcl_DecrRefCount(timeoutArg);
     if (!ok) {
-      return errorResult(ti, "sc_httpPost: the timeout is 1..3600 seconds");
+      return errorResult(ti,
+                         "sc_httpPost: the timeout is 0..3600 seconds "
+                         "(0 is no limit)");
+    }
+  }
+  // The idle timeout is seconds with no bytes arriving; 0 turns the timer off.
+  long idle = 0;
+  if (argc == 7) {
+    Tcl_Obj *idleArg = Tcl_NewStringObj(argv[6], -1);
+    Tcl_IncrRefCount(idleArg);
+    const int ok = Tcl_GetLongFromObj(ti, idleArg, &idle) == TCL_OK &&
+                   idle >= 0 && idle <= 86400;
+    Tcl_DecrRefCount(idleArg);
+    if (!ok) {
+      return errorResult(ti,
+                         "sc_httpPost: the idle timeout is 0..86400 seconds "
+                         "(0 turns it off)");
     }
   }
   // The headers arrive as a Tcl list: split it here, on the Tcl thread, so the
@@ -11480,6 +11512,7 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                                         std::move(headers),
                                         std::move(body),
                                         timeout,
+                                        idle,
                                         std::string(argv[4])});
   }
   httpPostWake.notify_one();

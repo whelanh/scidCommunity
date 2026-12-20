@@ -38,11 +38,24 @@ struct HttpPostReply {
 };
 
 /**
+ * idleFailureText() - the failure text for a request that received nothing for
+ * the idle timeout. All three transports use the same words, and the Tcl layer
+ * classifies the phrase as a transient failure worth retrying.
+ */
+inline std::string idleFailureText(long idleSeconds) {
+  if (idleSeconds > 0 && idleSeconds % 60 == 0) {
+    return "nothing arrived for " + std::to_string(idleSeconds / 60) + " minutes";
+  }
+  return "nothing arrived for " + std::to_string(idleSeconds) + " seconds";
+}
+
+/**
  * httpPostPlatform() - POST a body with the platform's own means.
  * @param url: the http:// or https:// URL to post to
  * @param headers: "Name: value" request headers
  * @param body: the request body, sent as-is
- * @param timeoutSeconds: the whole request's ceiling
+ * @param timeoutSeconds: the whole request's ceiling; 0 means no limit
+ * @param idleSeconds: fail when no bytes arrive for this long; 0 turns it off
  *
  * Used when libcurl is not part of the build: WinHTTP on Windows, and a curl
  * process everywhere else. curl is the last resort of the three and the only one
@@ -51,6 +64,7 @@ struct HttpPostReply {
  */
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
-                               const std::string &body, long timeoutSeconds);
+                               const std::string &body, long timeoutSeconds,
+                               long idleSeconds);
 
 #endif

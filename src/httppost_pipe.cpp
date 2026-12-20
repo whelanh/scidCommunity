@@ -109,7 +109,8 @@ bool writeFile(const std::string &path, const std::string &data) {
  */
 httppost::Hop pipeOnce(const std::string &url,
                        const std::vector<std::string> &headers,
-                       const std::string &body, long timeoutSeconds) {
+                       const std::string &body, long timeoutSeconds,
+                       long idleSeconds) {
   httppost::Hop hop;
   std::string requestFile;
   std::string replyFile;
@@ -132,8 +133,17 @@ httppost::Hop pipeOnce(const std::string &url,
   // every header the caller set - the provider's key included - to whatever host
   // the Location names, and following a hop at a time is the only way to take the
   // key off a hop that leaves the request's origin.
-  std::string cmd = "curl -sS --connect-timeout 15 --max-time " +
-                    std::to_string(std::max<long>(1, timeoutSeconds)) + " -X POST";
+  std::string cmd = "curl -sS --connect-timeout 15";
+  // 0 is no limit: the whole-request ceiling is left off the command line.
+  if (timeoutSeconds > 0) {
+    cmd += " --max-time " + std::to_string(timeoutSeconds);
+  }
+  // The idle bound: curl aborts a transfer that receives less than one byte
+  // per second for idleSeconds, resetting on every byte it reads.
+  if (idleSeconds > 0) {
+    cmd += " --speed-limit 1 --speed-time " + std::to_string(idleSeconds);
+  }
+  cmd += " -X POST";
   // A JSON body is the common case, but a caller that names its own
   // Content-Type must not end up sending two: the endpoint reads the first and
   // the second is a lie about the body.
@@ -204,6 +214,12 @@ httppost::Hop pipeOnce(const std::string &url,
       // Nothing answered: the reason is curl's, and it is the only thing the
       // caller can report that is about the failure rather than the server.
       hop.reply.body = readFile(errorFile);
+      // curl exit 28 --speed-time says "Operation too slow": name the idle
+      // bound the way the other two transports do.
+      if (idleSeconds > 0 &&
+          hop.reply.body.find("Operation too slow") != std::string::npos) {
+        hop.reply.body = idleFailureText(idleSeconds);
+      }
       hop.location.clear();
     }
   }
@@ -218,12 +234,13 @@ httppost::Hop pipeOnce(const std::string &url,
 
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
-                               const std::string &body, long timeoutSeconds) {
+                               const std::string &body, long timeoutSeconds,
+                               long idleSeconds) {
   return httppost::httpPostFollow(
-      url, headers, body, timeoutSeconds,
+      url, headers, body, timeoutSeconds, idleSeconds,
       [](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
-         const std::string &hopBody, long remaining) {
-        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining);
+         const std::string &hopBody, long remaining, long hopIdle) {
+        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining, hopIdle);
       });
 }
 

@@ -1311,6 +1311,52 @@ translate g ReviewCoach {Текст на треньора}
 translate g ReviewCoachProgress {отбелязване %s от %s · текст %s от %s}
 translate g ReviewWriting {Записване на прегледа...}
 translate g ReviewCoachSettings {Настройки на треньора...}
+# ====== TODO To be translated ======
+translate g CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate g CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate g CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate g CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate g CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate g CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate g CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate g CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate g CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate g CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate g CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate g CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate g CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate g CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate g CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate g CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate g CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate g CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate g CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate g CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate g CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate g CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate g CoachPresetSaveTitle {Save preset}
 translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и натиснете Настройки на треньора..., за да изберете доставчик и модел.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
 translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}

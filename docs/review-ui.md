@@ -1173,6 +1173,39 @@ Settings carries the switch (`Coach prose`) and a `Coach settings…` button tha
 opens them. Review Settings no longer holds a Tk grab, because that grab
 swallowed every event meant for the dialog it opens.
 
+The `Coach settings…` dialog is the whole model configuration: a **Preset** row
+at the top (a saved set of the fields below; a preset records which key field
+its provider uses, never the key), then **LLM Provider**, then one **Request
+ceiling** (seconds, or *No limit* — the default) and one **Idle timeout**
+(minutes, default 5, 0 turns it off) shared by every provider. Every coach
+request — the whole-game batch, the per-question queue and a single-comment
+annotation — carries the chosen ceiling; the transport drops `--max-time` (and
+sends WinHTTP / libcurl no total timeout) when it is *No limit*. The idle timer
+fails a request that receives no bytes for the chosen number of minutes with
+"nothing arrived for N minutes", which the queue treats as transient and retries.
+Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
+answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
+from newline-delimited `message.content` (thinking ignored), Gemini from
+`streamGenerateContent?alt=sse` (thought parts ignored) and DeepSeek from SSE
+`delta.content`. A stream that ends before its end marker is a failed request;
+the partial text is discarded.
+
+Each provider section carries a **Reasoning effort** control that follows that
+endpoint's own mechanism: Ollama's `think` (values discovered from `/api/show`,
+hidden when the model has no thinking control, free text with true/false when
+`/api/show` cannot be read); `reasoning.effort` for OpenAI-compatible endpoints
+(a capability table keyed by host and model family, free text for an unknown
+pair); Gemini's `thinkingConfig` (`thinkingLevel` for the Gemini 3 family,
+`thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`
+is set so thought parts stream as bytes) and DeepSeek's `reasoning_effort`.
+*model default* is always the first choice and sends nothing.
+
+The model list loads itself when the dialog opens and whenever the provider,
+endpoint or key changes: "Loading models..." shows while it runs, one fetch per
+endpoint is cached for the dialog's lifetime, and a failure (or an empty
+endpoint/key) is one inline line under the model field — no Load Models button
+and no modal box.
+
 ### What a failure looks like
 
 | Failure | What the user sees |
@@ -1180,7 +1213,7 @@ swallowed every event meant for the dialog it opens.
 | no provider configured, coach on | one message when the review ends; the review itself is complete |
 | a request fails (`ERROR: …`) | that move or phase has no prose; the labels, `[%eval]`s and marks are untouched. When every answer has landed, one message says how many questions failed and gives the first reason (`Coach prose: 3 of 12 answers failed…`) — a run that wrote no prose must not read as a coach with nothing to say |
 | nothing answers (`request failed: …`, or the gateway's own 502/503/504) | the question never reached the model, so it is asked again after 2 s and then after 8 s, three attempts in all, and the run spends at most three retries in total. A retry is never forced on a model that was answering: a ceiling that expired while the reply was still arriving (or between redirect hops), a total timeout, any HTTP answer other than the gateway's own 502/503/504, a redirect the chain refuses to follow down to http, and any failure that arrives late are recorded and not repeated — a retry re-pays the whole generation. Both the whole-game request and the per-question queue ask again on that rule — the whole-game one is the coach's usual path, so a gateway that blinks for a second costs a retry rather than the review's prose. A failure that survives its attempts ends the run, with every question the request carried reported as failed. When the attempts are spent the reason is reported with the count (`… (asked 3 times)`) |
-| the endpoint hangs | `curl --max-time` ends it; the same as a failed request |
+| the endpoint hangs | the idle timer (no bytes for N minutes) or the request ceiling ends it; the same as a failed request, and an idle timeout is retried as transient |
 | Cancel while waiting | the queue is dropped, the prose already written stays, and one message says how many notes were kept |
 | another game opened while the model wrote | the prose is discarded and one message says so; the review stays written |
 | a second review, coach on | the previous prose is replaced, not stacked |

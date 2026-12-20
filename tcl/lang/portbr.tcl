@@ -1283,6 +1283,29 @@ translate B ReviewCoach {Texto do treinador}
 translate B ReviewCoachProgress {anotando %s de %s · texto %s de %s}
 translate B ReviewWriting {Escrevendo a análise...}
 translate B ReviewCoachSettings {Configurações do treinador...}
+translate B CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate B CoachCeilingNoLimit {No limit}
+translate B CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate B CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate B CoachEffortLabel {Reasoning effort:}
+translate B CoachEffortOllamaHint {Ollama's think setting for this model.}
+translate B CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+translate B CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+translate B CoachThinkingLevelLabel {Thinking level:}
+translate B CoachThinkingBudgetLabel {Thinking budget:}
+translate B CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+translate B CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+translate B CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+translate B CoachModelsLoading {Loading models...}
+translate B CoachModelsNeedKey {Enter an API key first to load the model list.}
+translate B CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+translate B CoachModelsFailed {Could not load the model list from}
+translate B CoachPresetLabel {Preset:}
+translate B CoachPresetSaveAs {Save as...}
+translate B CoachPresetUpdate {Update}
+translate B CoachPresetDelete {Delete}
+translate B CoachPresetName {Preset name:}
+translate B CoachPresetSaveTitle {Save preset}
 translate B ReviewCoachNoModel {O texto do treinador está ativo, mas nenhum modelo está configurado. Abra as configurações da análise e pressione Configurações do treinador... para escolher um provedor e um modelo.}
 translate B ReviewCoachKept {Análise cancelada: %s de %s notas do treinador foram mantidas.}
 translate B ReviewCoachFailed {Prosa do treinador: %s de %s respostas falharam; %s voltou com prosa. A primeira falha foi: %s}

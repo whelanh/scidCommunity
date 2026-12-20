@@ -1311,6 +1311,52 @@ translate k ReviewCoach {코치 해설}
 translate k ReviewCoachProgress {%s / %s 표시 · 해설 %s / %s}
 translate k ReviewWriting {리뷰를 쓰는 중...}
 translate k ReviewCoachSettings {코치 설정...}
+# ====== TODO To be translated ======
+translate k CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate k CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate k CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate k CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate k CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate k CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate k CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate k CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate k CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate k CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate k CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate k CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate k CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate k CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate k CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate k CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate k CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate k CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate k CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate k CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate k CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate k CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate k CoachPresetSaveTitle {Save preset}
 translate k ReviewCoachNoModel {코치 해설이 켜져 있지만 모델이 설정되지 않았습니다. 리뷰 설정을 열고 코치 설정...을 눌러 공급자와 모델을 선택하십시오.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
 translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}

@@ -1311,6 +1311,52 @@ translate A ReviewCoach {コーチの解説}
 translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
 translate A ReviewWriting {レビューを書き込み中...}
 translate A ReviewCoachSettings {コーチ設定...}
+# ====== TODO To be translated ======
+translate A CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate A CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate A CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate A CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate A CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate A CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate A CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate A CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate A CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate A CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate A CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate A CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate A CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate A CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate A CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate A CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate A CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate A CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate A CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate A CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate A CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate A CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate A CoachPresetSaveTitle {Save preset}
 translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「コーチ設定...」を押してプロバイダーとモデルを選んでください。}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
 translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}

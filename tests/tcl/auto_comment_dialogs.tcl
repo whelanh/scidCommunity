@@ -57,6 +57,23 @@ set ::translatePieces 0
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools auto_comment.tcl]
 
+# The model-list fetchers and /api/show are stubbed for the whole run: the
+# dialog loads lists itself now, and the harness must decide every answer
+# rather than reach a live endpoint or the local Ollama server.
+set ::fetchCount 0
+set ::fetchModels {}
+proc ::auto_comment::fetchUrlModels {args} { incr ::fetchCount ; return $::fetchModels }
+proc ::auto_comment::fetchOllamaModels {} { incr ::fetchCount ; return $::fetchModels }
+proc ::auto_comment::localModelList {} {
+    incr ::fetchCount
+    return [list $::fetchModels {}]
+}
+proc ::auto_comment::fetchGeminiModels {} { incr ::fetchCount ; return $::fetchModels }
+proc ::auto_comment::fetchDeepSeekModels {} { incr ::fetchCount ; return $::fetchModels }
+proc ::auto_comment::ollamaThinking {args} {
+    return [dict create status none values {} default ""]
+}
+
 proc visibleSections {w} {
     set out {}
     foreach n {note local ollama openai opencode gemini deepseek} {
@@ -162,23 +179,77 @@ check "the local section asks for no key" [expr {![winfo exists $w.content.local
 # it, and the Game Comment dialog is transient to it, so the settings dialog the
 # user was typing in dropped behind the dialog it was opened from: "Load Models"
 # looked like it threw the settings away. The box belongs to the dialog now.
-puts "\n== a failed Load Models keeps the settings dialog in front =="
-# The Ollama section asks ::auto_comment::fetchOllamaModels, not the generic
-# fetcher: stubbing only the latter left this test talking to ollama.com, which
-# has a live model list and therefore no warning to check. On a runner with
-# network the assertion failed; the harness must decide the answer itself.
-rename ::auto_comment::fetchUrlModels ::real_fetchUrlModels
-proc ::auto_comment::fetchUrlModels {args} { return {} }
-rename ::auto_comment::fetchOllamaModels ::real_fetchOllamaModels
-proc ::auto_comment::fetchOllamaModels {} { return {} }
+puts "\n== a failed model list is one inline line, not a modal box =="
+# The Load Models button is gone: the list fills itself and a failure is
+# reported on the line under the model field, leaving the typed model alone.
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "typed-by-hand"
+set ::fetchModels {}
 set ::boxes {}
 set ::messages {}
-::auto_comment::loadModels $w.content.ollama.model ollama
+set rc [::auto_comment::loadModels $w.content.ollama.model ollama]
 update
 check "the settings dialog is still open" [winfo exists $w]
-check "the warning was shown" [expr {[llength $::boxes] == 1}] $::boxes
-checkEq "and it belongs to the settings dialog" \
-    [dict get [lindex $::boxes 0] -parent] $w
+checkEq "the failed fetch reports failure" $rc 0
+check "no modal box was opened" [expr {[llength $::boxes] == 0}] $::boxes
+check "the inline line names what it could not load" \
+    [string match "*Could not load the model list from Ollama Cloud*" [$w.content.ollama.models cget -text]] \
+    [$w.content.ollama.models cget -text]
+check "and the URL it tried" \
+    [string match {*https://ollama.com/api/tags*} [$w.content.ollama.models cget -text]] \
+    [$w.content.ollama.models cget -text]
+checkEq "the typed model is kept" $::auto_comment::ollamaModel "typed-by-hand"
+
+puts "\n== the model list loads itself on open and on provider change =="
+# Let any model-list timer scheduled by the dialog-opening provider changes
+# above fire first, then count only the fetches this section asks for.
+after 80 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+update
+set ::auto_comment::modelCache [dict create]
+set ::auto_comment::modelInflight [dict create]
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiKey "k"
+set ::auto_comment::openaiModel ""
+set ::fetchModels {model-x model-y}
+set ::fetchCount 0
+::auto_comment::autoLoadModels $w openai
+update
+checkEq "the fetch is deferred so Loading models... can paint" $::fetchCount 0
+proc waitFetch {want} {
+    for {set i 0} {$i < 100} {incr i} {
+        update
+        if {$::fetchCount >= $want} { break }
+        after 10 {set ::tick 1}
+        vwait ::tick
+        unset -nocomplain ::tick
+    }
+    update
+}
+waitFetch 1
+checkEq "the model list was fetched once" $::fetchCount 1
+checkEq "the combo offers what the endpoint listed" \
+    [$w.content.openai.model cget -values] {model-x model-y}
+checkEq "an empty model field takes the first id" $::auto_comment::openaiModel "model-x"
+checkEq "the inline line is cleared on success" [$w.content.openai.models cget -text] ""
+::auto_comment::autoLoadModels $w openai
+update
+checkEq "the same endpoint is not fetched again in this dialog" $::fetchCount 1
+set ::auto_comment::openaiUrl "https://api.example.com/v2"
+::auto_comment::autoLoadModels $w openai
+waitFetch 2
+checkEq "a changed endpoint is fetched" $::fetchCount 2
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiKey ""
+set ::auto_comment::openaiUrl ""
+::auto_comment::autoLoadModels $w openai
+checkEq "no endpoint means no fetch" $::fetchCount 2
+checkEq "and the line says which is missing" [$w.content.openai.models cget -text] \
+    "Enter an endpoint first to load the model list."
+set ::auto_comment::openaiUrl "https://api.example.com"
 
 # ------------------------------------------------------- staying on the screen --
 # The switch resizes the dialog in place, so the position it already has is the
@@ -251,6 +322,157 @@ check "the dialog closed" [expr {![winfo exists $w]}]
 checkEq "the provider that was saved is the new one" $::auto_comment::provider openai
 checkEq "the Gemini key is still there" $::auto_comment::apiKey {stored-gemini-key}
 checkEq "the new channel kept its own key" $::auto_comment::openaiKey {new-key}
+
+# ------------------------------------------------------ the new dialog layout --
+puts "\n== request ceiling, idle timeout, effort and presets are in the dialog =="
+# The previous section saved and closed the dialog; open a fresh one for the
+# fields that live in it.
+::auto_comment::configureApiKey
+update
+set w .autoCommentConfig
+# Load Models is gone from every section; the model list fills itself.
+foreach p {local ollama openai opencode gemini deepseek} {
+    check "no Load Models button in the $p section" \
+        [expr {![winfo exists $w.content.$p.load]}]
+}
+check "the preset row is built" \
+    [expr {[winfo exists $w.content.presets.combo] \
+        && [winfo exists $w.content.presets.save] \
+        && [winfo exists $w.content.presets.update] \
+        && [winfo exists $w.content.presets.delete]}]
+check "the request ceiling and idle timeout fields are built" \
+    [expr {[winfo exists $w.content.limits.ceiling] \
+        && [winfo exists $w.content.limits.nolimit] \
+        && [winfo exists $w.content.limits.idle]}]
+check "the ceiling is No limit by default" \
+    [expr {$::auto_comment::ceilingNoLimit == 1 && $::auto_comment::requestCeiling == 0}]
+checkEq "the idle timeout shows its default" $::auto_comment::idleTimeout 5
+checkEq "a ceiling above 3600 is refused" \
+    [string match "*1 to 3600*" [::auto_comment::ceilingError 3601]] 1
+checkEq "0 is accepted as no limit" [::auto_comment::ceilingError 0] ""
+checkEq "a negative ceiling is refused" \
+    [string match "*1 to 3600*" [::auto_comment::ceilingError -1]] 1
+checkEq "a bad idle timeout is refused" \
+    [string match "*0 to 1440*" [::auto_comment::idleError 1441]] 1
+# Ticking No limit disables the seconds entry and stores 0.
+set ::auto_comment::ceilingNoLimit 0
+set ::auto_comment::requestCeiling 900
+::auto_comment::toggleCeiling $w
+checkEq "unticking No limit leaves the seconds entry editable" \
+    [$w.content.limits.ceiling cget -state] normal
+set ::auto_comment::ceilingNoLimit 1
+::auto_comment::toggleCeiling $w
+checkEq "ticking No limit disables it and stores 0" $::auto_comment::requestCeiling 0
+checkEq "and the entry is disabled" [$w.content.limits.ceiling cget -state] disabled
+
+# ------------------------------------------------------------ effort control --
+puts "\n== reasoning effort adapts to each provider's mechanism =="
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::reasoningEffort "model default"
+::auto_comment::buildEffortField $w openai
+update
+check "the openai effort control is a combobox" \
+    [expr {[winfo exists $w.content.openai.effortbox.control] \
+        && [winfo class $w.content.openai.effortbox.control] eq "TCombobox"}]
+set vals [$w.content.openai.effortbox.control cget -values]
+checkEq "model default is the first choice" [lindex $vals 0] "model default"
+check "the PGS glm family offers the measured efforts" \
+    [expr {[lsearch -exact $vals medium] >= 0 && [lsearch -exact $vals low] >= 0}] $vals
+# DeepSeek's values are its own; a value from another provider resets.
+set ::auto_comment::reasoningEffort "medium"
+set ::auto_comment::provider deepseek
+set ::auto_comment::deepseekModel "deepseek-v4-pro"
+::auto_comment::buildEffortField $w deepseek
+update
+checkEq "an effort another provider used resets to model default" \
+    $::auto_comment::reasoningEffort "model default"
+checkEq "deepseek offers none/low/high/max" \
+    [$w.content.deepseek.effortbox.control cget -values] \
+    {{model default} none low high max}
+set ::auto_comment::reasoningEffort high
+::auto_comment::buildEffortField $w deepseek
+update
+checkEq "a valid deepseek value is kept" $::auto_comment::reasoningEffort high
+# Gemini 3 takes a level, Gemini 2.5 a budget, an older model shows no control.
+set ::auto_comment::provider gemini
+set ::auto_comment::model "gemini-3.6-flash"
+set ::auto_comment::reasoningEffort "model default"
+::auto_comment::buildEffortField $w gemini
+update
+checkEq "gemini 3 gets a thinking-level combobox" \
+    [winfo class $w.content.gemini.effortbox.control] TCombobox
+checkEq "with the model default first" \
+    [lindex [$w.content.gemini.effortbox.control cget -values] 0] "model default"
+set ::auto_comment::model "gemini-2.5-flash"
+::auto_comment::buildEffortField $w gemini
+update
+checkEq "gemini 2.5 gets a thinking-budget entry" \
+    [winfo class $w.content.gemini.effortbox.control] TEntry
+set ::auto_comment::model "gemini-2.0-flash"
+::auto_comment::buildEffortField $w gemini
+update
+checkEq "a gemini model with no thinking control shows no field" \
+    [llength [winfo children $w.content.gemini.effortbox]] 0
+set ::auto_comment::model "gemini-3.6-flash"
+
+# ------------------------------------------------------------------- presets --
+puts "\n== presets store the settings and never the key =="
+catch { unset ::reviewopt(coach_presets) }
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::openaiKey "do-not-store-this-key"
+set ::auto_comment::reasoningEffort "medium"
+set ::auto_comment::requestCeiling 900
+set ::auto_comment::idleTimeout 7
+checkEq "a preset saves under its name" [::auto_comment::presetSave "deep review"] "deep review"
+set stored [dict get [::auto_comment::presetDict] "deep review"]
+checkEq "the preset keeps provider, endpoint, model, effort and limits" \
+    [list [dict get $stored provider] [dict get $stored endpoint] [dict get $stored model] \
+          [dict get $stored effort] [dict get $stored ceiling] [dict get $stored idle] \
+          [dict get $stored keyField]] \
+    [list openai https://api.pgsgrove.com/v1 glm-5.3 medium 900 7 openaiKey]
+check "the preset value never contains the key" \
+    [expr {[string first "do-not-store-this-key" $::reviewopt(coach_presets)] < 0}] \
+    $::reviewopt(coach_presets)
+# Move every field, change the key by hand, then apply the preset.
+set ::auto_comment::provider gemini
+set ::auto_comment::model "gemini-2.5-flash"
+set ::auto_comment::openaiUrl "https://other.example"
+set ::auto_comment::openaiModel "other-model"
+set ::auto_comment::openaiKey "another-key"
+set ::auto_comment::reasoningEffort "model default"
+set ::auto_comment::requestCeiling 0
+set ::auto_comment::idleTimeout 5
+checkEq "applying the preset succeeds" [::auto_comment::presetApply "deep review"] 1
+checkEq "it restores the provider" $::auto_comment::provider openai
+checkEq "the endpoint" $::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+checkEq "the model" $::auto_comment::openaiModel "glm-5.3"
+checkEq "the reasoning effort" $::auto_comment::reasoningEffort medium
+checkEq "the request ceiling" $::auto_comment::requestCeiling 900
+checkEq "the idle timeout" $::auto_comment::idleTimeout 7
+checkEq "the key in the field is untouched" $::auto_comment::openaiKey "another-key"
+# Update replaces the stored set; Delete removes it.
+set ::auto_comment::openaiModel "glm-5.3-new"
+checkEq "updating a saved preset works" [::auto_comment::presetUpdate "deep review"] 1
+checkEq "and stores the new value" \
+    [dict get [dict get [::auto_comment::presetDict] "deep review"] model] "glm-5.3-new"
+checkEq "updating an unknown name is refused" [::auto_comment::presetUpdate "nope"] 0
+::auto_comment::refreshPresetCombo $w
+check "the dropdown lists the saved preset" \
+    [expr {[lsearch -exact [$w.content.presets.combo cget -values] "deep review"] >= 0}] \
+    [$w.content.presets.combo cget -values]
+set ::auto_comment::provider gemini
+$w.content.presets.combo set "deep review"
+event generate $w.content.presets.combo <<ComboboxSelected>>
+update
+checkEq "choosing a preset in the dropdown applies it" $::auto_comment::provider openai
+checkEq "and the provider combo follows" \
+    [$w.content.provider get] [::auto_comment::providerLabel openai]
+checkEq "deleting a preset works" [::auto_comment::presetDelete "deep review"] 1
+checkEq "and it is gone" [::auto_comment::presetNames] {}
 
 # ---------------------------------------------------------------- saving ------
 puts "\n== OK saves and closes =="

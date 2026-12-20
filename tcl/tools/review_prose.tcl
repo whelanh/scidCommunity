@@ -495,6 +495,12 @@ proc ::reviewprose::retryDelay {reason attempt started} {
     variable retryMaxSpent
     if {![::reviewprose::transient $reason]} { return "" }
     if {$attempt > [llength $retryDelays]} { return "" }
+    # An idle timeout means the connection stopped answering, not that a model
+    # was still generating: it is retried however long the request waited to be
+    # declared idle.
+    if {[string match "*nothing arrived for *" $reason]} {
+        return [lindex $retryDelays [expr {$attempt - 1}]]
+    }
     if {$started > 0
             && [expr {[clock milliseconds] - $started}] > $retryMaxSpent} {
         return ""

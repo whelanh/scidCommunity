@@ -1300,6 +1300,52 @@ translate N ReviewCoach {Coachtekst}
 translate N ReviewCoachProgress {annoteren %s van %s · tekst %s van %s}
 translate N ReviewWriting {Bezig het verslag te schrijven...}
 translate N ReviewCoachSettings {Coachinstellingen...}
+# ====== TODO To be translated ======
+translate N CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate N CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate N CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate N CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate N CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate N CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate N CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate N CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate N CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate N CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate N CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate N CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate N CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate N CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate N CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate N CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate N CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate N CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate N CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate N CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate N CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate N CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate N CoachPresetSaveTitle {Save preset}
 translate N ReviewCoachNoModel {Coachtekst staat aan, maar er is geen model ingesteld. Open de verslaginstellingen en druk op Coachinstellingen... om een provider en model te kiezen.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
 translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}

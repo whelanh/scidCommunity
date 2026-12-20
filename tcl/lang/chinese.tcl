@@ -1248,6 +1248,52 @@ translate M ReviewCoach {教练点评}
 translate M ReviewCoachProgress {标注 %s / %s · 点评 %s / %s}
 translate M ReviewWriting {正在写入分析…}
 translate M ReviewCoachSettings {教练设置…}
+# ====== TODO To be translated ======
+translate M CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate M CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate M CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate M CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate M CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate M CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate M CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate M CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate M CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate M CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate M CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate M CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate M CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate M CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate M CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate M CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate M CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate M CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate M CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate M CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate M CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate M CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate M CoachPresetSaveTitle {Save preset}
 translate M ReviewCoachNoModel {教练点评已开启，但尚未配置模型。请打开分析设置，点击“教练设置…”选择服务商和模型。}
 translate M ReviewCoachKept {分析已取消：保留了 %s / %s 条教练点评。}
 translate M ReviewCoachFailed {教练散文：%s的%s答案失败； %s带着散文回来了。第一次失败是：%s}

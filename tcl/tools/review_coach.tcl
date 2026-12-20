@@ -2283,11 +2283,9 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
-    # Fifteen minutes, not the per-question three: this one request carries the
-    # whole game's facts and asks for every answer. Measured on a 29-ply game
-    # against glm-5.3: a 16 KB batch had not answered after seven minutes, while
-    # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
-    # a long generation rather than a slow connection.
+    # The ceiling is the coach's Request ceiling setting, passed by the
+    # transport itself: a whole-game request carries more than a single answer,
+    # and the setting defaults to no limit so a long generation is not cut off.
     set token ""
     # Reset before the request, not after it: a transport that refuses returns no
     # token, and the scheduled ERROR callback was then swallowed by whatever the
@@ -2298,7 +2296,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set ::reviewcoach::batchTimer ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
     }
     if {$token eq ""} {
         # The transport refused before it sent anything - no provider, no key, a
@@ -2357,7 +2355,7 @@ proc ::reviewcoach::batchRetry {p moves prompts cb} {
     set token ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
     }
     set ::reviewcoach::batchToken $token
     return

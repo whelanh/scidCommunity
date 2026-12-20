@@ -1201,6 +1201,52 @@ translate d ReviewCoach {Trænerkommentarer}
 translate d ReviewCoachProgress {kommenterer %s af %s · trænerkommentar %s af %s}
 translate d ReviewWriting {Gemmer gennemgangen...}
 translate d ReviewCoachSettings {Trænerindstillinger...}
+# ====== TODO To be translated ======
+translate d CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate d CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate d CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate d CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate d CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate d CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate d CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate d CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate d CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate d CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate d CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate d CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate d CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate d CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate d CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate d CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate d CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate d CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate d CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate d CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate d CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate d CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate d CoachPresetSaveTitle {Save preset}
 translate d ReviewCoachNoModel {Trænerkommentarer er slået til. Vælg udbyder og model under Trænerindstillinger i indstillingerne for gennemgang.}
 translate d ReviewCoachKept {Gennemgangen blev afbrudt. %s af %s trænerkommentarer blev bevaret.}
 translate d ReviewCoachFailed {Trænerprosa: %s af %s svar mislykkedes; %s kom tilbage med prosa. Den første fejl var: %s}

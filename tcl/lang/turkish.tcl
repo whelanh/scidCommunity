@@ -1274,6 +1274,52 @@ translate T ReviewCoach {Antrenör metni}
 translate T ReviewCoachProgress {%s / %s işaretlendi · metin %s / %s}
 translate T ReviewWriting {İnceleme yazılıyor...}
 translate T ReviewCoachSettings {Antrenör ayarları...}
+# ====== TODO To be translated ======
+translate T CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate T CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate T CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate T CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate T CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate T CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate T CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate T CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate T CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate T CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate T CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate T CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate T CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate T CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate T CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate T CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate T CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate T CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate T CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate T CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate T CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate T CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate T CoachPresetSaveTitle {Save preset}
 translate T ReviewCoachNoModel {Antrenör metni açık, ancak model yapılandırılmamış. İnceleme ayarlarını açın ve sağlayıcı ile modeli seçmek için Antrenör ayarları... düğmesine basın.}
 translate T ReviewCoachKept {İnceleme iptal edildi: %s / %s antrenör notu korundu.}
 translate T ReviewCoachFailed {Koçun düzyazısı: %s / %s yanıtları başarısız oldu; %s düzyazıyla geri döndü. İlk başarısızlık şuydu: %s}

@@ -1270,6 +1270,52 @@ translate Z ReviewCoach {Maandishi ya kocha}
 translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya %s}
 translate Z ReviewWriting {Inaandika ukaguzi...}
 translate Z ReviewCoachSettings {Mipangilio ya kocha...}
+# ====== TODO To be translated ======
+translate Z CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate Z CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate Z CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate Z CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate Z CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate Z CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate Z CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate Z CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate Z CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate Z CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate Z CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate Z CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate Z CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate Z CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate Z CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate Z CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate Z CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate Z CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate Z CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate Z CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate Z CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate Z CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate Z CoachPresetSaveTitle {Save preset}
 translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na bonyeza Mipangilio ya kocha... kuchagua mtoa huduma na modeli.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
 translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}

@@ -76,6 +76,24 @@ namespace eval ::auto_comment {
 
     variable geminiApiBase "https://generativelanguage.googleapis.com/v1beta/models"
     variable deepseekApiBase "https://api.deepseek.com"
+
+    # Request ceiling in seconds: 0 is no limit, otherwise a whole number in
+    # the transport's 1..3600 range. It replaces every fixed per-request cut in
+    # the coach request path.
+    options.store ::auto_comment::requestCeiling 0
+
+    # Idle timeout in minutes: nothing received for this long fails the
+    # request with "nothing arrived for N minutes". 0 turns the timer off.
+    options.store ::auto_comment::idleTimeout 5
+
+    # Reasoning effort for the active provider's own control. "model default"
+    # sends no effort parameter, which is what every request did before this
+    # setting existed.
+    options.store ::auto_comment::reasoningEffort "model default"
+
+    # Saved coach presets: a dict of name -> settings. It records which key
+    # field a preset uses, never the key itself.
+    options.store {::reviewopt(coach_presets)} {}
     
     # Log file for Windows GUI (fallback when stderr unavailable)
     variable logFile ""
@@ -313,6 +331,91 @@ proc ::auto_comment::cleartextKeyError {url key} {
     return "refusing to send the API key in clear text to \"$url\": use https, or clear the key when the endpoint needs none"
 }
 
+# ::auto_comment::requestCeilingValue
+#   The request ceiling in seconds: 0 for no limit, otherwise the stored whole
+#   number when it is inside the transport's 1..3600 range. A stored value
+#   outside that range (a hand-edited options file) is read as no limit.
+proc ::auto_comment::requestCeilingValue {} {
+    variable requestCeiling
+    if {[string is integer -strict $requestCeiling] \
+            && $requestCeiling >= 1 && $requestCeiling <= 3600} {
+        return $requestCeiling
+    }
+    return 0
+}
+
+# ::auto_comment::ceilingError
+#   Why a Request ceiling value cannot be stored, or "" when it can. 0 is no
+#   limit; a finite ceiling is 1..3600 seconds, the range sc_httpPost checks.
+proc ::auto_comment::ceilingError {value} {
+    set text [string trim $value]
+    if {![string is integer -strict $text] || $text < 0 || $text > 3600} {
+        return "The request ceiling is a whole number of seconds from 1 to 3600, or No limit."
+    }
+    return ""
+}
+
+# ::auto_comment::idleTimeoutValue
+#   The idle timeout in minutes: 0 when off, otherwise the stored whole number
+#   within the range the settings field accepts.
+proc ::auto_comment::idleTimeoutValue {} {
+    variable idleTimeout
+    if {[string is integer -strict $idleTimeout] \
+            && $idleTimeout >= 0 && $idleTimeout <= 1440} {
+        return $idleTimeout
+    }
+    return 5
+}
+
+# ::auto_comment::idleTimeoutSeconds
+#   The idle timeout in seconds, the unit the transports take; 0 turns it off.
+proc ::auto_comment::idleTimeoutSeconds {} {
+    return [expr {[::auto_comment::idleTimeoutValue] * 60}]
+}
+
+# ::auto_comment::idleError
+#   Why an Idle timeout value cannot be stored, or "" when it can.
+proc ::auto_comment::idleError {value} {
+    set text [string trim $value]
+    if {![string is integer -strict $text] || $text < 0 || $text > 1440} {
+        return "The idle timeout is a whole number of minutes from 0 to 1440."
+    }
+    return ""
+}
+
+# ::auto_comment::timeoutArgs
+#   The curl flags that carry a request's ceiling and idle timeout. A ceiling
+#   of 0 leaves --max-time out, so the request has no total bound. An idle
+#   timeout of 0 leaves the speed flags out; --speed-limit and --speed-time
+#   travel together because --speed-time alone is ignored by curl.
+proc ::auto_comment::timeoutArgs {timeout idle} {
+    set args {}
+    if {$timeout > 0} { lappend args --max-time $timeout }
+    if {$idle > 0} { lappend args --speed-limit 1 --speed-time $idle }
+    return $args
+}
+
+# ::auto_comment::idleMessage
+#   The failure text for a request that received nothing for the idle timeout.
+#   The prose queue classifies this phrase as transient and may retry it.
+proc ::auto_comment::idleMessage {idleSeconds} {
+    if {$idleSeconds > 0 && $idleSeconds % 60 == 0} {
+        return "nothing arrived for [expr {$idleSeconds / 60}] minutes"
+    }
+    return "nothing arrived for $idleSeconds seconds"
+}
+
+# ::auto_comment::curlTimeoutReason
+#   Rewrite curl's own slow-transfer text to the idle message when the idle
+#   timer ended the request: curl reports exit 28 --speed-time as "Operation
+#   too slow", which names the mechanism rather than what the user needs.
+proc ::auto_comment::curlTimeoutReason {reason idleSeconds} {
+    if {$idleSeconds > 0 && [string match -nocase {*Operation too slow*} $reason]} {
+        return [::auto_comment::idleMessage $idleSeconds]
+    }
+    return $reason
+}
+
 # ::auto_comment::writeRequestFile
 #   Write a request body to a fresh file and return its path. The name is
 #   unpredictable and the file is created exclusively and owner-only, so neither
@@ -403,10 +506,44 @@ proc ::auto_comment::providerModel {} {
     return ""
 }
 
+# ::auto_comment::effortIsDefault
+#   True when the reasoning effort setting is "the model's own default":
+#   nothing is sent, which is what a request did before the setting existed.
+proc ::auto_comment::effortIsDefault {value} {
+    set v [string trim $value]
+    return [expr {$v eq "" || $v eq "model default"}]
+}
+
+# ::auto_comment::ollamaThinkJson
+#   The JSON value for Ollama's "think" field, or "" for the model default.
+#   The discovery endpoint reports boolean levels as the strings "true" and
+#   "false"; those go out as JSON booleans, a named level as a JSON string.
+proc ::auto_comment::ollamaThinkJson {} {
+    variable reasoningEffort
+    if {[::auto_comment::effortIsDefault $reasoningEffort]} { return "" }
+    set v [string trim $reasoningEffort]
+    if {$v eq "true" || $v eq "false"} { return $v }
+    if {[string is integer -strict $v] || [string is double -strict $v]} { return $v }
+    return "\"[::auto_comment::escapeJson $v]\""
+}
+
+# ::auto_comment::openaiEffortJson
+#   The OpenAI-compatible effort parameter, or "" for the model default. The
+#   endpoints this app talks to take it as reasoning.effort; PGS is the one
+#   measured, and an unknown value there passes upstream and fails at the
+#   upstream instead of being refused at the gateway.
+proc ::auto_comment::openaiEffortJson {} {
+    variable reasoningEffort
+    if {[::auto_comment::effortIsDefault $reasoningEffort]} { return "" }
+    set v [::auto_comment::escapeJson [string trim $reasoningEffort]]
+    return ",\"reasoning\":{\"effort\":\"$v\"}"
+}
+
 # ::auto_comment::chatBody
 #   The request body for the selected provider. Ollama's native API takes
 #   "options num_predict"; OpenAI-compatible ones take "max_tokens". Both take a
-#   single user message.
+#   single user message and both stream, so the idle timer can see a model
+#   that is thinking as bytes arriving rather than silence.
 #
 #   A budget of 0 (or an empty one) sends no cap at all: the key is left out, so
 #   the endpoint answers with whatever it means to answer. A reasoning model
@@ -424,18 +561,21 @@ proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
             # the native shape: Ollama's own /api/chat, which both the local
             # server and the hosted service answer
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
+            set think [::auto_comment::ollamaThinkJson]
+            set extra [expr {$think eq "" ? "" : ",\"think\":$think"}]
             if {!$capped} {
-                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false}"
+                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true$extra}"
             }
-            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false,\"options\":{\"num_predict\":$maxTokens}}"
+            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"options\":{\"num_predict\":$maxTokens}$extra}"
         }
         openai -
         opencode {
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
+            set effort [::auto_comment::openaiEffortJson]
             if {!$capped} {
-                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false}"
+                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true$effort}"
             }
-            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":false,\"max_tokens\":$maxTokens}"
+            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"max_tokens\":$maxTokens$effort}"
         }
     }
     return ""
@@ -470,13 +610,183 @@ proc ::auto_comment::chatAuth {} {
 }
 
 # ::auto_comment::replyText
-#   Pull the assistant text out of a chat response. OpenAI-compatible endpoints
-#   answer in choices[0].message.content; Ollama in message.content. Both are
-#   read here so the caller does not care which provider produced the reply.
+#   Pull the assistant text out of a chat response - a single JSON object or a
+#   streamed body (SSE data: lines, or Ollama's newline-delimited chunks).
+#   OpenAI-compatible endpoints answer in choices[0].message.content (streamed:
+#   choices[0].delta.content); Ollama in message.content. Both are read here so
+#   the caller does not care which provider produced the reply.
 proc ::auto_comment::replyText {raw} {
+    set kind [::auto_comment::streamKind $raw]
+    if {$kind eq "sse"} {
+        set text [::auto_comment::openaiStreamText $raw]
+        if {$text eq ""} { set text [::auto_comment::geminiStreamText $raw] }
+        if {$text ne ""} { return $text }
+    } elseif {$kind eq "ndjson"} {
+        set text [::auto_comment::ollamaStreamText $raw]
+        if {$text ne ""} { return $text }
+    }
     set text [::auto_comment::extractOpenAIChoice $raw]
     if {$text eq ""} { set text [::auto_comment::extractOllamaMessage $raw] }
     return $text
+}
+
+# ::auto_comment::streamKind
+#   Classifies a reply body: "sse" when it carries data: lines (OpenAI,
+#   DeepSeek and Gemini streamed replies), "ndjson" when it is Ollama's one
+#   JSON object per line stream, "" for a single non-streamed object.
+proc ::auto_comment::streamKind {raw} {
+    if {[regexp -line -nocase {^data:} $raw]} { return sse }
+    # Ollama's chat replies always carry a done flag (false on every streamed
+    # chunk, true on the final one), and its message object is not nested in
+    # choices; a single chunk of a cut stream is still a stream.
+    if {[regexp {"message"\s*:} $raw] && [regexp {"done"\s*:\s*(?:true|false)} $raw]} {
+        return ndjson
+    }
+    set lines 0
+    foreach line [split $raw "\n"] {
+        set line [string trim $line]
+        if {$line eq ""} { continue }
+        incr lines
+        if {$lines >= 2 && [string index $line 0] eq "\{" && [string index $line end] eq "\}"} {
+            return ndjson
+        }
+    }
+    return ""
+}
+
+# ::auto_comment::streamComplete
+#   Whether a streamed body reached its own end marker: [DONE] or a finish
+#   reason for SSE, done:true for Ollama's NDJSON. A body that is not a stream
+#   counts as complete.
+proc ::auto_comment::streamComplete {raw} {
+    set kind [::auto_comment::streamKind $raw]
+    if {$kind eq ""} { return 1 }
+    if {$kind eq "ndjson"} {
+        return [regexp {"done"\s*:\s*true} $raw]
+    }
+    if {[regexp {\[DONE\]} $raw]} { return 1 }
+    if {[regexp {"(?:finish_reason|finishReason)"\s*:\s*"[^"]*"} $raw]} { return 1 }
+    if {[regexp {"usageMetadata"\s*:} $raw]} { return 1 }
+    return 0
+}
+
+# ::auto_comment::streamError
+#   The "ERROR:" string for a streamed body that stopped before its end
+#   marker, or "" when the body is complete or was never a stream. A partial
+#   answer is discarded: half a reply is not the model's answer, and the
+#   phrase is one the prose queue classifies as transient.
+proc ::auto_comment::streamError {raw} {
+    if {[::auto_comment::streamComplete $raw]} { return "" }
+    return "ERROR: request failed: the reply stream ended before it finished"
+}
+
+# ::auto_comment::openaiStreamText
+#   The answer text from an OpenAI-compatible SSE stream: the concatenation of
+#   choices[0].delta.content. Reasoning deltas are ignored - only "content"
+#   inside "delta" is read, and a separate reasoning_content key has a
+#   different name.
+proc ::auto_comment::openaiStreamText {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trimright $line "\r"]
+        if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
+        set payload [string trim $payload]
+        if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
+        if {[regexp {"delta"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
+            append text [::auto_comment::unescapeJson $piece]
+        }
+    }
+    return $text
+}
+
+# ::auto_comment::ollamaStreamText
+#   The answer text from Ollama's newline-delimited chat stream:
+#   message.content from each line. message.thinking is a separate field and is
+#   ignored, though its bytes counted for the idle timer on the way in.
+proc ::auto_comment::ollamaStreamText {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trim $line]
+        if {$line eq ""} { continue }
+        if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $line -> piece]} {
+            append text [::auto_comment::unescapeJson $piece]
+        }
+    }
+    return $text
+}
+
+# ::auto_comment::geminiStreamText
+#   The answer text from a Gemini SSE stream (streamGenerateContent?alt=sse):
+#   candidates[].content.parts[].text, with any part marked thought:true left
+#   out. Thought text is not an answer; its bytes still counted for the idle
+#   timer because the transport saw them arrive.
+proc ::auto_comment::geminiStreamText {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trimright $line "\r"]
+        if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
+        set payload [string trim $payload]
+        if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
+        append text [::auto_comment::geminiPartsText $payload]
+    }
+    return $text
+}
+
+# ::auto_comment::jsonValueAt
+#   The balanced JSON value starting at the '[' or '{' at index `at` in `text`,
+#   or "" when it is not closed. Brackets inside strings are skipped, so a
+#   model's text containing "]}" does not end a parts array early.
+proc ::auto_comment::jsonValueAt {text at} {
+    set n [string length $text]
+    if {$at < 0 || $at >= $n} { return "" }
+    set open [string index $text $at]
+    if {$open ne "\{" && $open ne "\["} { return "" }
+    set close [expr {$open eq "\{" ? "\}" : "\]"}]
+    set depth 0
+    set inStr 0
+    set esc 0
+    for {set i $at} {$i < $n} {incr i} {
+        set c [string index $text $i]
+        if {$inStr} {
+            if {$esc} { set esc 0 } elseif {$c eq "\\"} { set esc 1 } elseif {$c eq "\""} { set inStr 0 }
+            continue
+        }
+        if {$c eq "\""} { set inStr 1 ; continue }
+        if {$c eq $open} {
+            incr depth
+        } elseif {$c eq $close} {
+            incr depth -1
+            if {$depth == 0} { return [string range $text $at $i] }
+        }
+    }
+    return ""
+}
+
+# ::auto_comment::geminiPartsText
+#   The answer text of one Gemini response object: every text part not marked
+#   thought:true. Each part is read on its own so the flag is matched inside
+#   that part's braces whatever order the fields arrive in.
+proc ::auto_comment::geminiPartsText {payload} {
+    set out ""
+    set pos 0
+    while {[regexp -indices -start $pos {"parts"\s*:\s*\[} $payload m]} {
+        set at [lindex $m 1]
+        set raw [::auto_comment::jsonValueAt $payload $at]
+        if {$raw eq ""} { break }
+        set inner [string range $raw 1 end-1]
+        set p 0
+        while {[set ob [string first "\{" $inner $p]] >= 0} {
+            set part [::auto_comment::jsonValueAt $inner $ob]
+            if {$part eq ""} { break }
+            set p [expr {$ob + [string length $part]}]
+            if {[regexp {"thought"\s*:\s*true} $part]} { continue }
+            if {[regexp {"text"\s*:\s*"((?:[^"\\]|\\.)*)"} $part -> piece]} {
+                append out [::auto_comment::unescapeJson $piece]
+            }
+        }
+        set pos [expr {$at + [string length $raw]}]
+    }
+    return $out
 }
 
 proc ::auto_comment::extractOpenAIChoice {raw} {
@@ -617,8 +927,8 @@ proc ::auto_comment::emptyReplyError {status body} {
 #
 #   Nothing that runs on the Tk event loop may call this. A review asks up to
 #   fourteen questions per game, and each one here would freeze the board, the
-#   status line and Cancel for the length of the request - up to the curl
-#   --max-time. Under Tk the call is ::auto_comment::queryAsync (same spec, reply
+#   status line and Cancel for the length of the request - up to the request
+#   ceiling and the idle timeout. Under Tk the call is ::auto_comment::queryAsync (same spec, reply
 #   read by fileevent, cancellable), and the review's own seam is the queue,
 #   ::reviewprose, which is the only thing the review path calls:
 #   tests/tcl/review_loop.tcl holds both halves of that rule. The caller left
@@ -660,7 +970,13 @@ proc ::auto_comment::post303Flag {} {
 #   The request one generic chat call needs: the curl argv, the three files and
 #   the auth file. Shared by the blocking and the asynchronous transports so the
 #   two cannot drift in their endpoints, headers or redirect rules.
-proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180} {needCurl -1}} {
+#
+#   timeout is the whole request's ceiling in seconds (0 = no limit); "" takes
+#   the Request ceiling setting. idle is the idle timeout in seconds (0 = off);
+#   "" takes the Idle timeout setting.
+proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""}} {
+    if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
+    if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set reason [::auto_comment::providerReady]
     if {$reason ne ""} { return [dict create error "ERROR: $reason"] }
     # Only the OpenAI-compatible channel sends a user key to a user-typed URL.
@@ -712,7 +1028,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180} {needCurl -1
     # code, and plain -s swallowed it, which is why every transport failure used
     # to read "network error or timeout" and nothing else.
     set args [list curl -sS -L --post301 --post302 {*}[::auto_comment::post303Flag] \
-        --connect-timeout 15 --max-time $timeout \
+        --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} -X POST \
         -o $replyfile -w {%{http_code}} --data-binary @$tmpfile \
         --stderr $errfile]
@@ -745,7 +1061,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout 180} {needCurl -1
     lappend args $url
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile \
         errfile $errfile authfile $authfile \
-        url $url headers $headers body $body timeout $timeout]
+        url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
 # The two files a request leaves behind that are not read afterwards: the request
@@ -763,7 +1079,7 @@ proc ::auto_comment::chatCleanup {spec} {
 #   path so Windows (curl.exe) and Unix behave the same. Blocking: see
 #   ::auto_comment::queryAsync for the same request on the event loop.
 proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
-    set spec [::auto_comment::chatSpec $prompt $maxTokens 180 1]
+    set spec [::auto_comment::chatSpec $prompt $maxTokens [::auto_comment::requestCeilingValue] 1]
     if {[dict exists $spec error]} { return [dict get $spec error] }
     set args [dict get $spec args]
     set replyfile [dict get $spec replyfile]
@@ -776,6 +1092,7 @@ proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
 
     set raw [::auto_comment::readAndDelete $replyfile]
     set reason [string trim [::auto_comment::readAndDelete $errfile]]
+    set reason [::auto_comment::curlTimeoutReason $reason [dict get $spec idle]]
     # stdout is the status code and nothing else; a failed transfer reports 000
     # there and explains itself in $reason.
     set status ""
@@ -791,6 +1108,8 @@ proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
     }
     set failure [::auto_comment::replyFailure $status $raw [expr {[dict get $spec authfile] ne ""}]]
     if {$failure ne ""} { return $failure }
+    set streamErr [::auto_comment::streamError $raw]
+    if {$streamErr ne ""} { return $streamErr }
     set text [::auto_comment::finishReply $raw]
     ::auto_comment::noteCut $raw
     if {$text eq ""} {
@@ -841,8 +1160,9 @@ proc ::auto_comment::finishReply {raw} {
 #
 #   The review is the reason this exists: a coach run asks up to fourteen
 #   questions, and a request that blocks the thread freezes the board, the
-#   status line and Cancel for as long as the model takes. --max-time still
-#   bounds a hung endpoint: curl exits and the callback reports it.
+#   status line and Cancel for as long as the model takes. The request ceiling
+#   and the idle timer still bound a hung endpoint: the transport exits and the
+#   callback reports it.
 proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
     set why ""
     catch { set why [::auto_comment::providerReady] }
@@ -851,23 +1171,24 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
         return ""
     }
     set parser ""
-    set specTimeout [expr {$timeout eq "" ? {} : [list $timeout]}]
+    # The ceiling is the setting unless the caller named one; the idle timeout
+    # is always the setting - it is what makes "no limit" safe.
+    set ceiling [expr {$timeout eq "" ? [::auto_comment::requestCeilingValue] : $timeout}]
+    set idle [::auto_comment::idleTimeoutSeconds]
     switch -- $::auto_comment::provider {
         gemini {
-            set spec [::auto_comment::geminiSpec $prompt {*}$specTimeout]
+            set spec [::auto_comment::geminiSpec $prompt $ceiling $idle]
             set parser ::auto_comment::geminiText
         }
         deepseek {
-            set spec [::auto_comment::deepseekSpec $prompt {*}$specTimeout]
+            set spec [::auto_comment::deepseekSpec $prompt $ceiling $idle]
             set parser ::auto_comment::deepseekText
         }
         default {
             # The transport decides whether a key file is needed, and it is the
             # fourth argument: the timeout cannot be skipped, so it is named.
             set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
-            set spec [::auto_comment::chatSpec $prompt $maxTokens \
-                [expr {[llength $specTimeout] ? [lindex $specTimeout 0] : 180}] \
-                $wantsCurl]
+            set spec [::auto_comment::chatSpec $prompt $maxTokens $ceiling $wantsCurl $idle]
         }
     }
     if {[dict exists $spec error]} {
@@ -921,7 +1242,7 @@ proc ::auto_comment::postNative {spec callback parser} {
     if {[catch {
         sc_httpPost [dict get $spec url] [dict get $spec headers] \
             [dict get $spec body] [list ::auto_comment::nativeReply $token] \
-            [dict get $spec timeout]
+            [dict get $spec timeout] [dict get $spec idle]
     } err]} {
         unset ::auto_comment::async($token)
         ::auto_comment::chatCleanup $spec
@@ -1007,6 +1328,8 @@ proc ::auto_comment::nativeReply {token status body} {
         {*}$cb "ERROR: request failed: $reason"
         return
     }
+    set streamErr [::auto_comment::streamError $body]
+    if {$streamErr ne ""} { {*}$cb $streamErr ; return }
     set text [::auto_comment::finishReply $body]
     ::auto_comment::noteCut $body
     if {$text eq ""} {
@@ -1037,6 +1360,9 @@ proc ::auto_comment::asyncRead {token} {
     set raw [expr {[dict exists $spec replyfile] ? [::auto_comment::readAndDelete [dict get $spec replyfile]] : [dict get $st out]}]
     set reason ""
     catch { set reason [string trim [::auto_comment::readAndDelete [dict get $spec errfile]]] }
+    set idle ""
+    catch { set idle [dict get $spec idle] }
+    set reason [::auto_comment::curlTimeoutReason $reason $idle]
     set status ""
     if {[dict exists $spec replyfile]} {
         regexp {^([0-9]{3})} [string trim [dict get $st out]] -> status
@@ -1067,6 +1393,8 @@ proc ::auto_comment::asyncRead {token} {
         {*}$cb "ERROR: request failed: $reason"
         return
     }
+    set streamErr [::auto_comment::streamError $raw]
+    if {$streamErr ne ""} { {*}$cb $streamErr ; return }
     set text [::auto_comment::finishReply $raw]
     ::auto_comment::noteCut $raw
     if {$text eq ""} {
@@ -1123,8 +1451,8 @@ proc ::auto_comment::cancelAsync {token} {
 
 # ::auto_comment::modelChoices
 #   Returns the fallback list of model ids for the given provider.  These are
-#   only defaults; the "Load Models" button replaces them with the live list
-#   retrieved from the provider.
+#   only defaults; the live list the settings dialog loads from the endpoint
+#   replaces them when there is one.
 #
 proc ::auto_comment::modelChoices {provider} {
     switch -- $provider {
@@ -1203,6 +1531,9 @@ proc ::auto_comment::chooseProvider {w} {
     ::auto_comment::pickProvider [$w.content.provider get]
     ::auto_comment::syncProviderCombo $w.content.provider
     ::auto_comment::syncProviderSections $w
+    if {[winfo exists $w.content]} {
+        ::auto_comment::settingsChanged $w
+    }
 }
 
 # ::auto_comment::chooseProviderForModel
@@ -1220,6 +1551,526 @@ proc ::auto_comment::chooseProviderForModel {combo modelCombo} {
 proc ::auto_comment::refreshAfterSettings {modelCombo providerCombo} {
     ::auto_comment::syncProviderCombo $providerCombo
     ::auto_comment::syncModelCombo $modelCombo
+}
+
+# ::auto_comment::t
+#   The translated text for an interface key, or the English fallback when a
+#   language catalogue is not loaded (a Tcl harness sources this file alone).
+#   New user-visible strings carry a key in tcl/lang/english.tcl so they can be
+#   translated like the rest of the interface.
+proc ::auto_comment::t {key fallback} {
+    if {[llength [info commands ::tr]]} {
+        set text [::tr $key]
+        if {$text ne $key} { return $text }
+    }
+    return $fallback
+}
+
+# ::auto_comment::effortDefault
+#   The value that means "send nothing": the model's own default.
+proc ::auto_comment::effortDefault {} {
+    return "model default"
+}
+
+# ::auto_comment::effortSpec
+#   The reasoning-effort control for a provider: kind combo|entry|hidden, the
+#   field label, the offered values (model default first), closed (1 when only
+#   the offered values are valid), the hint beside it and an optional note.
+#   Recomputed whenever the provider, endpoint or model changes.
+proc ::auto_comment::effortSpec {provider} {
+    set def [::auto_comment::effortDefault]
+    switch -- $provider {
+        local -
+        ollama {
+            set info [::auto_comment::ollamaThinking \
+                [::auto_comment::ollamaThinkingBase $provider] \
+                [::auto_comment::providerModel] \
+                [::auto_comment::ollamaThinkingKey $provider]]
+            switch -- [dict get $info status] {
+                none {
+                    return [dict create kind hidden closed 0 label "" values {} hint "" note ""]
+                }
+                ok {
+                    set values [list $def]
+                    foreach v [dict get $info values] { lappend values $v }
+                    return [dict create kind combo closed 1 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
+                        values $values \
+                        hint [::auto_comment::t CoachEffortOllamaHint \
+                            "Ollama's think setting for this model."] \
+                        note ""]
+                }
+                default {
+                    return [dict create kind combo closed 0 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
+                        values [list $def true false] \
+                        hint [::auto_comment::t CoachEffortOllamaUnreadHint \
+                            "The model's thinking controls could not be read; true or false is sent as Ollama's think setting."] \
+                        note ""]
+                }
+            }
+        }
+        openai -
+        opencode {
+            set url [expr {$provider eq "openai" ? $::auto_comment::openaiUrl : "https://opencode.ai"}]
+            set values [list $def]
+            foreach v [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]] {
+                lappend values $v
+            }
+            return [dict create kind combo closed 0 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
+                values $values \
+                hint [::auto_comment::t CoachEffortOpenAIHint \
+                    "A value this endpoint or model does not accept can fail the request."] \
+                note ""]
+        }
+        gemini {
+            switch -- [::auto_comment::geminiEffortMode $::auto_comment::model] {
+                level {
+                    return [dict create kind combo closed 1 \
+                        label [::auto_comment::t CoachThinkingLevelLabel "Thinking level:"] \
+                        values [list $def MINIMAL LOW MEDIUM HIGH] \
+                        hint [::auto_comment::t CoachEffortGeminiLevelHint \
+                            "How much the model may think before it answers."] \
+                        note ""]
+                }
+                budget {
+                    return [dict create kind entry closed 0 \
+                        label [::auto_comment::t CoachThinkingBudgetLabel "Thinking budget:"] \
+                        values {} \
+                        hint [::auto_comment::t CoachEffortGeminiBudgetHint \
+                            "Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it."] \
+                        note ""]
+                }
+                default {
+                    return [dict create kind hidden closed 0 label "" values {} hint "" note ""]
+                }
+            }
+        }
+        deepseek {
+            return [dict create kind combo closed 1 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
+                values [list $def none low high max] \
+                hint [::auto_comment::t CoachEffortDeepSeekHint \
+                    "DeepSeek's reasoning effort for this request."] \
+                note ""]
+        }
+    }
+    return [dict create kind hidden closed 0 label "" values {} hint "" note ""]
+}
+
+# ::auto_comment::ollamaThinkingBase
+#   The native API root /api/show sits under for an Ollama channel.
+proc ::auto_comment::ollamaThinkingBase {provider} {
+    if {$provider eq "ollama"} { return $::auto_comment::ollamaBase }
+    return "[::auto_comment::baseUrl $::auto_comment::localUrl]/api"
+}
+
+# ::auto_comment::ollamaThinkingKey
+#   The key /api/show carries for an Ollama channel: the hosted service needs
+#   one, a local server is never sent a cloud key.
+proc ::auto_comment::ollamaThinkingKey {provider} {
+    if {$provider eq "ollama"} { return $::auto_comment::ollamaKey }
+    return ""
+}
+
+# ::auto_comment::parseOllamaThinking
+#   Read /api/show's thinking block. Returns {answered values default}:
+#   answered is 0 when the body carries no thinking key (a model without one),
+#   and values is the list of strings the server reported (booleans arrive as
+#   "false"/"true", named levels as their own names).
+proc ::auto_comment::parseOllamaThinking {raw} {
+    set at [string first "\"thinking\"" $raw]
+    if {$at < 0} { return [list 0 {} ""] }
+    if {![regexp -indices -start $at {"thinking"\s*:\s*\{} $raw m]} {
+        return [list 0 {} ""]
+    }
+    set open [lindex $m 1]
+    set obj [::auto_comment::jsonValueAt $raw $open]
+    if {$obj eq ""} { return [list 0 {} ""] }
+    set values {}
+    if {[regexp {"values"\s*:\s*\[(.*?)\]} $obj -> inner]} {
+        foreach item [split $inner ","] {
+            set item [string trim $item]
+            if {$item eq ""} { continue }
+            if {[string index $item 0] eq "\"" && [string index $item end] eq "\""} {
+                set item [string range $item 1 end-1]
+            }
+            lappend values $item
+        }
+    }
+    set default ""
+    if {[regexp {"default"\s*:\s*("(?:[^"\\]|\\.)*"|true|false|[0-9.]+)} $obj -> d]} {
+        if {[string index $d 0] eq "\""} {
+            set default [string range $d 1 end-1]
+        } else {
+            set default $d
+        }
+    }
+    return [list 1 $values $default]
+}
+
+# ::auto_comment::ollamaThinking
+#   Ask an Ollama-style server what thinking controls a model supports:
+#   POST <base>/show {"model": ...} answers with thinking: {values, default}.
+#   Returns a dict status ok|none|error, values, default. "none" means the
+#   endpoint answered and the model has no thinking control; "error" means it
+#   could not be read. Cached per base and model for the session.
+proc ::auto_comment::ollamaThinking {base model key} {
+    variable thinkingCache
+    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
+    set ck [list $base $model]
+    if {[dict exists $thinkingCache $ck]} { return [dict get $thinkingCache $ck] }
+    set result [dict create status error values {} default ""]
+    if {$base eq "" || $model eq ""} {
+        dict set thinkingCache $ck $result
+        return $result
+    }
+    set url "[string trimright $base /]/show"
+    set body "{\"model\":\"[::auto_comment::escapeJson $model]\"}"
+    set cmd [list curl -s -L --fail --max-time 8 --connect-timeout 4 \
+        -H {Content-Type: application/json}]
+    if {[regexp -nocase {^https://} $url]} { lappend cmd --proto-redir =https }
+    set authfile ""
+    if {$key ne "" && [::auto_comment::cleartextKeyError $url $key] eq ""} {
+        if {![catch {set authfile [::auto_comment::writeCurlConfig \
+                "Authorization: Bearer $key"]} err]} {
+            lappend cmd --config $authfile
+        }
+    }
+    lappend cmd -X POST -d $body $url
+    set raw ""
+    set failed [catch {exec {*}$cmd 2>@1} raw]
+    if {$authfile ne ""} { catch { file delete -force $authfile } }
+    if {!$failed} {
+        lassign [::auto_comment::parseOllamaThinking $raw] answered values default
+        if {$answered && [llength $values] > 0 && $values ne "false"} {
+            set result [dict create status ok values $values default $default]
+        } else {
+            set result [dict create status none values {} default ""]
+        }
+    }
+    dict set thinkingCache $ck $result
+    return $result
+}
+
+# ::auto_comment::openaiCommonEfforts
+#   Effort names offered when the endpoint and model pair is not in the
+#   capability table. They are suggestions: the field stays free text.
+proc ::auto_comment::openaiCommonEfforts {} {
+    return {minimal low medium high xhigh max}
+}
+
+# ::auto_comment::openaiEffortChoices
+#   The effort values known to work for an OpenAI-compatible endpoint and model
+#   family. The endpoints advertise no capability (measured: PGS /v1/models has
+#   none; an unknown value there passes upstream and returns 502), so this is a
+#   table keyed by host and model family.
+proc ::auto_comment::openaiEffortChoices {url model} {
+    set host [string tolower [::auto_comment::urlHost $url]]
+    set m [string tolower [string trim $model]]
+    # Measured on https://api.pgsgrove.com: low and medium on a real coach
+    # prompt, and minimal, high, xhigh and max accepted on a trivial one.
+    if {$host eq "api.pgsgrove.com" && [string match "glm-*" $m]} {
+        return {minimal low medium high xhigh max}
+    }
+    return [::auto_comment::openaiCommonEfforts]
+}
+
+# ::auto_comment::buildEffortField
+#   Fill the effort area of the active provider's section from effortSpec. The
+#   frame exists from dialog construction so hiding the control leaves the rest
+#   of the section where it is. A closed choice set resets a value it no longer
+#   offers to the model default, so switching provider cannot leave another
+#   provider's effort name in the field.
+proc ::auto_comment::buildEffortField {w provider} {
+    set box $w.content.$provider.effortbox
+    if {![winfo exists $box]} { return }
+    foreach child [winfo children $box] { catch { destroy $child } }
+    set spec [::auto_comment::effortSpec $provider]
+    set kind [dict get $spec kind]
+    if {$kind eq "hidden"} { return }
+    set values [dict get $spec values]
+    variable reasoningEffort
+    if {[dict get $spec closed] && $reasoningEffort ni $values} {
+        set reasoningEffort [::auto_comment::effortDefault]
+    }
+    ttk::label $box.lbl -text [dict get $spec label]
+    pack $box.lbl -anchor w
+    if {$kind eq "entry"} {
+        ttk::entry $box.control -width 12 -textvariable ::auto_comment::reasoningEffort
+    } else {
+        ttk::combobox $box.control -width 30 -textvariable ::auto_comment::reasoningEffort \
+            -values $values
+    }
+    pack $box.control -anchor w -pady {0 3}
+    set hint [dict get $spec hint]
+    if {$hint ne ""} {
+        ttk::label $box.hint -text $hint -justify left -wraplength 420
+        pack $box.hint -anchor w
+    }
+    return
+}
+
+# ::auto_comment::settingsChanged
+#   The provider, endpoint or model changed: recompute the effort control and
+#   refresh the model list for the newly active provider.
+proc ::auto_comment::settingsChanged {w} {
+    if {![winfo exists $w.content]} { return }
+    ::auto_comment::buildEffortField $w $::auto_comment::provider
+    ::auto_comment::autoLoadModels $w $::auto_comment::provider
+    return
+}
+
+# ::auto_comment::modelChanged
+#   The model field changed: the effort control depends on the model family, so
+#   it is rebuilt without refetching the model list.
+proc ::auto_comment::modelChanged {w} {
+    if {![winfo exists $w.content]} { return }
+    ::auto_comment::buildEffortField $w $::auto_comment::provider
+    return
+}
+
+# ::auto_comment::loadLimitFields
+#   Show the stored request ceiling and idle timeout in the dialog's fields.
+proc ::auto_comment::loadLimitFields {w} {
+    if {![winfo exists $w.content.limits]} { return }
+    set ::auto_comment::ceilingNoLimit \
+        [expr {[::auto_comment::requestCeilingValue] == 0 ? 1 : 0}]
+    ::auto_comment::toggleCeiling $w
+    return
+}
+
+# ::auto_comment::toggleCeiling
+#   The No limit tick owns the seconds entry: checked disables it and means 0.
+proc ::auto_comment::toggleCeiling {w} {
+    if {![winfo exists $w.content.limits.ceiling]} { return }
+    if {$::auto_comment::ceilingNoLimit} {
+        catch { $w.content.limits.ceiling configure -state disabled }
+        set ::auto_comment::requestCeiling 0
+    } else {
+        catch { $w.content.limits.ceiling configure -state normal }
+        if {[string trim $::auto_comment::requestCeiling] eq "0"} {
+            set ::auto_comment::requestCeiling ""
+        }
+    }
+    return
+}
+
+# ::auto_comment::presetDict
+#   The saved coach presets as a dict of name -> settings, empty when none exist.
+proc ::auto_comment::presetDict {} {
+    if {![info exists ::reviewopt(coach_presets)]} { return [dict create] }
+    set raw $::reviewopt(coach_presets)
+    if {[catch {dict size $raw}]} { return [dict create] }
+    return $raw
+}
+
+# ::auto_comment::presetNames
+#   The saved preset names, sorted.
+proc ::auto_comment::presetNames {} {
+    return [lsort [dict keys [::auto_comment::presetDict]]]
+}
+
+# ::auto_comment::presetSettings
+#   The coach settings a preset captures: the active provider, its endpoint and
+#   model, the reasoning effort, the request ceiling and the idle timeout, plus
+#   the NAME of the key field the provider uses - never the key's value.
+proc ::auto_comment::presetSettings {} {
+    set p $::auto_comment::provider
+    set endpoint ""
+    set model ""
+    set keyField ""
+    switch -- $p {
+        local {
+            set endpoint $::auto_comment::localUrl
+            set model $::auto_comment::localModel
+        }
+        ollama {
+            set model $::auto_comment::ollamaModel
+            set keyField ollamaKey
+        }
+        openai {
+            set endpoint $::auto_comment::openaiUrl
+            set model $::auto_comment::openaiModel
+            set keyField openaiKey
+        }
+        opencode {
+            set model $::auto_comment::opencodeModel
+            set keyField opencodeKey
+        }
+        gemini {
+            set model $::auto_comment::model
+            set keyField apiKey
+        }
+        deepseek {
+            set model $::auto_comment::deepseekModel
+            set keyField deepseekApiKey
+        }
+    }
+    return [dict create provider $p endpoint $endpoint model $model \
+        effort $::auto_comment::reasoningEffort \
+        ceiling [::auto_comment::requestCeilingValue] \
+        idle [::auto_comment::idleTimeoutValue] keyField $keyField]
+}
+
+# ::auto_comment::presetSave
+#   Save the live settings under a name. Returns the trimmed name, or "" when
+#   it is empty.
+proc ::auto_comment::presetSave {name} {
+    set name [string trim $name]
+    if {$name eq ""} { return "" }
+    set d [::auto_comment::presetDict]
+    dict set d $name [::auto_comment::presetSettings]
+    set ::reviewopt(coach_presets) $d
+    return $name
+}
+
+# ::auto_comment::presetUpdate
+#   Overwrite an existing preset with the live settings. A name that is not
+#   saved is refused rather than silently created by Update.
+proc ::auto_comment::presetUpdate {name} {
+    if {![dict exists [::auto_comment::presetDict] $name]} { return 0 }
+    ::auto_comment::presetSave $name
+    return 1
+}
+
+# ::auto_comment::presetDelete
+#   Remove a saved preset.
+proc ::auto_comment::presetDelete {name} {
+    set d [::auto_comment::presetDict]
+    if {![dict exists $d $name]} { return 0 }
+    dict unset d $name
+    set ::reviewopt(coach_presets) $d
+    return 1
+}
+
+# ::auto_comment::presetApply
+#   Fill the live coach settings from a saved preset. Keys are never touched:
+#   the preset only names the key field its provider uses.
+proc ::auto_comment::presetApply {name} {
+    set d [::auto_comment::presetDict]
+    if {![dict exists $d $name]} { return 0 }
+    set s [dict get $d $name]
+    set p [dict get $s provider]
+    if {$p ni [::auto_comment::providerList]} { return 0 }
+    set ::auto_comment::provider $p
+    set endpoint ""
+    catch { set endpoint [dict get $s endpoint] }
+    switch -- $p {
+        local {
+            if {$endpoint ne ""} { set ::auto_comment::localUrl $endpoint }
+            set ::auto_comment::localModel [dict get $s model]
+        }
+        ollama { set ::auto_comment::ollamaModel [dict get $s model] }
+        openai {
+            if {$endpoint ne ""} { set ::auto_comment::openaiUrl $endpoint }
+            set ::auto_comment::openaiModel [dict get $s model]
+        }
+        opencode { set ::auto_comment::opencodeModel [dict get $s model] }
+        gemini { set ::auto_comment::model [dict get $s model] }
+        deepseek { set ::auto_comment::deepseekModel [dict get $s model] }
+    }
+    catch { set ::auto_comment::reasoningEffort [dict get $s effort] }
+    catch { set ::auto_comment::requestCeiling [dict get $s ceiling] }
+    catch { set ::auto_comment::idleTimeout [dict get $s idle] }
+    return 1
+}
+
+# ::auto_comment::refreshPresetCombo
+#   Point the dialog's preset dropdown at the saved names.
+proc ::auto_comment::refreshPresetCombo {w} {
+    if {![winfo exists $w.content.presets.combo]} { return }
+    catch { $w.content.presets.combo configure -values [::auto_comment::presetNames] }
+    set current ""
+    catch { set current $::auto_comment::selectedPreset }
+    if {$current ni [::auto_comment::presetNames]} {
+        set ::auto_comment::selectedPreset ""
+        catch { $w.content.presets.combo set "" }
+    }
+    return
+}
+
+# ::auto_comment::presetChosen
+#   The preset dropdown changed: apply the named preset to the live fields and
+#   bring the dialog's controls in step. No preset is marked active.
+proc ::auto_comment::presetChosen {w} {
+    set name ""
+    catch { set name [$w.content.presets.combo get] }
+    if {$name eq "" || ![::auto_comment::presetApply $name]} { return }
+    set ::auto_comment::selectedPreset $name
+    ::auto_comment::syncProviderCombo $w.content.provider
+    ::auto_comment::syncProviderSections $w
+    ::auto_comment::loadLimitFields $w
+    ::auto_comment::settingsChanged $w
+    return
+}
+
+# ::auto_comment::presetAskName
+#   A small modal prompt for a preset name. Returns the trimmed name, or "" when
+#   the user cancelled.
+proc ::auto_comment::presetAskName {w title initial} {
+    set top "$w.presetName"
+    catch { destroy $top }
+    toplevel $top
+    wm title $top $title
+    wm transient $top $w
+    ttk::label $top.lbl -text [::auto_comment::t CoachPresetName "Preset name:"]
+    pack $top.lbl -anchor w -padx 10 -pady {8 2}
+    set ::auto_comment::presetNameEntry $initial
+    ttk::entry $top.entry -width 30 -textvariable ::auto_comment::presetNameEntry
+    pack $top.entry -anchor w -padx 10 -pady {0 8}
+    ttk::frame $top.buttons
+    pack $top.buttons -fill x -padx 10 -pady {0 8}
+    ttk::button $top.buttons.ok -text [::auto_comment::t OK "OK"] \
+        -command [list apply {{top} { set ::auto_comment::presetNameResult $::auto_comment::presetNameEntry ; destroy $top }} $top]
+    pack $top.buttons.ok -side right -padx 3
+    ttk::button $top.buttons.cancel -text [::auto_comment::t Cancel "Cancel"] \
+        -command [list apply {{top} { set ::auto_comment::presetNameResult "" ; destroy $top }} $top]
+    pack $top.buttons.cancel -side right
+    bind $top.entry <Return> [list $top.buttons.ok invoke]
+    bind $top <Escape> [list $top.buttons.cancel invoke]
+    set ::auto_comment::presetNameResult ""
+    catch { grab $top }
+    catch { focus -force $top.entry }
+    tkwait window $top
+    return [string trim $::auto_comment::presetNameResult]
+}
+
+# ::auto_comment::presetSaveAs
+#   The Save as... button: ask for a name, save the live settings under it and
+#   select it in the dropdown.
+proc ::auto_comment::presetSaveAs {w} {
+    set name [::auto_comment::presetAskName $w \
+        [::auto_comment::t CoachPresetSaveTitle "Save preset"] ""]
+    if {$name eq ""} { return }
+    ::auto_comment::presetSave $name
+    set ::auto_comment::selectedPreset $name
+    ::auto_comment::refreshPresetCombo $w
+    catch { $w.content.presets.combo set $name }
+    return
+}
+
+# ::auto_comment::presetUpdateButton
+#   The Update button: overwrite the selected preset with the live settings.
+proc ::auto_comment::presetUpdateButton {w} {
+    set name ""
+    catch { set name [$w.content.presets.combo get] }
+    if {$name eq ""} { return }
+    if {[::auto_comment::presetUpdate $name]} {
+        set ::auto_comment::selectedPreset $name
+    }
+    return
+}
+
+# ::auto_comment::presetDeleteButton
+#   The Delete button: remove the selected preset and clear the selection.
+proc ::auto_comment::presetDeleteButton {w} {
+    set name ""
+    catch { set name [$w.content.presets.combo get] }
+    if {$name eq ""} { return }
+    if {[::auto_comment::presetDelete $name]} {
+        set ::auto_comment::selectedPreset ""
+        catch { $w.content.presets.combo set "" }
+        ::auto_comment::refreshPresetCombo $w
+    }
+    return
 }
 
 # ::auto_comment::openSettings
@@ -1305,6 +2156,10 @@ proc ::auto_comment::configureApiKey {} {
         raise $w
         return
     }
+    # One model-list fetch per endpoint for this dialog session: closing and
+    # reopening starts a fresh session with a fresh cache.
+    set ::auto_comment::modelCache [dict create]
+    set ::auto_comment::modelInflight [dict create]
 
     toplevel $w
     wm title $w "Auto Comment - Settings"
@@ -1319,6 +2174,33 @@ proc ::auto_comment::configureApiKey {} {
         -wraplength 420 -justify left
     pack $w.content.info -anchor w -pady {0 10}
 
+    # Preset row: a saved set of the coach settings (provider, endpoint, model,
+    # reasoning effort, request ceiling, idle timeout). Applying one fills the
+    # fields below; no preset is marked active.
+    ttk::frame $w.content.presets
+    pack $w.content.presets -anchor w -fill x -pady {0 10}
+    ttk::label $w.content.presets.lbl -text [::auto_comment::t CoachPresetLabel "Preset:"]
+    pack $w.content.presets.lbl -side left -padx {0 6}
+    set ::auto_comment::selectedPreset ""
+    ttk::combobox $w.content.presets.combo -width 22 -state readonly \
+        -textvariable ::auto_comment::selectedPreset \
+        -values [::auto_comment::presetNames]
+    pack $w.content.presets.combo -side left -padx {0 6}
+    bind $w.content.presets.combo <<ComboboxSelected>> \
+        [list ::auto_comment::presetChosen $w]
+    ttk::button $w.content.presets.save \
+        -text [::auto_comment::t CoachPresetSaveAs "Save as..."] \
+        -command [list ::auto_comment::presetSaveAs $w]
+    pack $w.content.presets.save -side left -padx 2
+    ttk::button $w.content.presets.update \
+        -text [::auto_comment::t CoachPresetUpdate "Update"] \
+        -command [list ::auto_comment::presetUpdateButton $w]
+    pack $w.content.presets.update -side left -padx 2
+    ttk::button $w.content.presets.delete \
+        -text [::auto_comment::t CoachPresetDelete "Delete"] \
+        -command [list ::auto_comment::presetDeleteButton $w]
+    pack $w.content.presets.delete -side left -padx 2
+
     # Provider selector
     ttk::label $w.content.provlbl -text "LLM Provider:"
     pack $w.content.provlbl -anchor w
@@ -1331,6 +2213,32 @@ proc ::auto_comment::configureApiKey {} {
     bind $w.content.provider <<ComboboxSelected>> \
         [list ::auto_comment::chooseProvider $w]
 
+    # One request ceiling and one idle timeout for every provider. The ceiling
+    # is No limit (0) or 1..3600 seconds; the idle timer fails a silent request
+    # after the chosen number of minutes (0 turns it off).
+    ttk::frame $w.content.limits
+    pack $w.content.limits -anchor w -fill x -pady {0 10}
+    ttk::label $w.content.limits.ceilingLbl \
+        -text [::auto_comment::t CoachRequestCeilingLabel "Request ceiling (seconds):"]
+    pack $w.content.limits.ceilingLbl -side left
+    ttk::entry $w.content.limits.ceiling -width 8 \
+        -textvariable ::auto_comment::requestCeiling
+    pack $w.content.limits.ceiling -side left -padx {4 8}
+    ttk::checkbutton $w.content.limits.nolimit \
+        -text [::auto_comment::t CoachCeilingNoLimit "No limit"] \
+        -variable ::auto_comment::ceilingNoLimit \
+        -command [list ::auto_comment::toggleCeiling $w]
+    pack $w.content.limits.nolimit -side left -padx {0 12}
+    ttk::label $w.content.limits.idleLbl \
+        -text [::auto_comment::t CoachIdleTimeoutLabel "Idle timeout (minutes):"]
+    pack $w.content.limits.idleLbl -side left
+    ttk::entry $w.content.limits.idle -width 6 \
+        -textvariable ::auto_comment::idleTimeout
+    pack $w.content.limits.idle -side left -padx {4 0}
+    ttk::label $w.content.limits.idleHint -justify left -wraplength 420 \
+        -text [::auto_comment::t CoachIdleTimeoutHint "Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time."]
+    pack $w.content.limits.idleHint -anchor w -pady {4 0}
+
     # --- none ---
     ttk::label $w.content.note -justify left -wraplength 420 -text \
         "No model selected.\nGame comments are written without AI prose; the review itself still runs."
@@ -1341,14 +2249,19 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.local.urllbl -anchor w
     ttk::entry $w.content.local.url -width 50 -textvariable ::auto_comment::localUrl
     pack $w.content.local.url -fill x -pady {0 5}
+    bind $w.content.local.url <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.local.url <Return>   [list ::auto_comment::settingsChanged $w]
     ttk::label $w.content.local.modellbl -text "Model:"
     pack $w.content.local.modellbl -anchor w
     ttk::combobox $w.content.local.model -width 30 -textvariable ::auto_comment::localModel \
         -values [::auto_comment::modelChoices local]
     pack $w.content.local.model -anchor w -pady {0 5}
-    ttk::button $w.content.local.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.local.model local]
-    pack $w.content.local.load -anchor w -pady {0 5}
+    bind $w.content.local.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.local.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.local.models -text "" -justify left -wraplength 420
+    pack $w.content.local.models -anchor w
+    ttk::frame $w.content.local.effortbox
+    pack $w.content.local.effortbox -anchor w -fill x -pady {0 5}
     ttk::label $w.content.local.hint -justify left -wraplength 420 -text \
         "Works with Ollama, LM Studio and any server that answers /api/chat. No key and no GPU required: a small model is enough."
     pack $w.content.local.hint -anchor w
@@ -1362,14 +2275,19 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.ollama.keylbl -anchor w
     ttk::entry $w.content.ollama.key -width 50 -textvariable ::auto_comment::ollamaKey -show "*"
     pack $w.content.ollama.key -fill x -pady {0 5}
+    bind $w.content.ollama.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.ollama.key <Return>   [list ::auto_comment::settingsChanged $w]
     ttk::label $w.content.ollama.modellbl -text "Model:"
     pack $w.content.ollama.modellbl -anchor w
     ttk::combobox $w.content.ollama.model -width 30 -textvariable ::auto_comment::ollamaModel \
         -values [::auto_comment::modelChoices ollama]
     pack $w.content.ollama.model -anchor w -pady {0 5}
-    ttk::button $w.content.ollama.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.ollama.model ollama]
-    pack $w.content.ollama.load -anchor w -pady {0 5}
+    bind $w.content.ollama.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.ollama.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.ollama.models -text "" -justify left -wraplength 420
+    pack $w.content.ollama.models -anchor w
+    ttk::frame $w.content.ollama.effortbox
+    pack $w.content.ollama.effortbox -anchor w -fill x -pady {0 5}
     ttk::button $w.content.ollama.open -text "Get an Ollama Key" -command [list openURL $::auto_comment::ollamaKeyUrl]
     pack $w.content.ollama.open -anchor w -pady {0 5}
     ttk::label $w.content.ollama.hint -justify left -wraplength 420 -text \
@@ -1382,18 +2300,25 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.openai.urllbl -anchor w
     ttk::entry $w.content.openai.url -width 50 -textvariable ::auto_comment::openaiUrl
     pack $w.content.openai.url -fill x -pady {0 5}
+    bind $w.content.openai.url <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.openai.url <Return>   [list ::auto_comment::settingsChanged $w]
     ttk::label $w.content.openai.keylbl -text "API key (leave empty if the endpoint needs none):"
     pack $w.content.openai.keylbl -anchor w
     ttk::entry $w.content.openai.key -width 50 -textvariable ::auto_comment::openaiKey -show "*"
     pack $w.content.openai.key -fill x -pady {0 5}
+    bind $w.content.openai.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.openai.key <Return>   [list ::auto_comment::settingsChanged $w]
     ttk::label $w.content.openai.modellbl -text "Model:"
     pack $w.content.openai.modellbl -anchor w
     ttk::combobox $w.content.openai.model -width 30 -textvariable ::auto_comment::openaiModel \
         -values [::auto_comment::modelChoices openai]
     pack $w.content.openai.model -anchor w -pady {0 5}
-    ttk::button $w.content.openai.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.openai.model openai]
-    pack $w.content.openai.load -anchor w -pady {0 5}
+    bind $w.content.openai.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.openai.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.openai.models -text "" -justify left -wraplength 420
+    pack $w.content.openai.models -anchor w
+    ttk::frame $w.content.openai.effortbox
+    pack $w.content.openai.effortbox -anchor w -fill x -pady {0 5}
     ttk::label $w.content.openai.hint -justify left -wraplength 420 -text \
         "DeepSeek, Gemini's compatibility endpoint, vLLM, a gateway: anything that speaks /v1/chat/completions. Either the base URL or the full endpoint can be pasted."
     pack $w.content.openai.hint -anchor w
@@ -1404,14 +2329,19 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.opencode.keylbl -anchor w
     ttk::entry $w.content.opencode.key -width 50 -textvariable ::auto_comment::opencodeKey -show "*"
     pack $w.content.opencode.key -fill x -pady {0 5}
+    bind $w.content.opencode.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.opencode.key <Return>   [list ::auto_comment::settingsChanged $w]
     ttk::label $w.content.opencode.modellbl -text "Model:"
     pack $w.content.opencode.modellbl -anchor w
     ttk::combobox $w.content.opencode.model -width 30 -textvariable ::auto_comment::opencodeModel \
         -values [::auto_comment::modelChoices opencode]
     pack $w.content.opencode.model -anchor w -pady {0 5}
-    ttk::button $w.content.opencode.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.opencode.model opencode]
-    pack $w.content.opencode.load -anchor w -pady {0 5}
+    bind $w.content.opencode.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.opencode.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.opencode.models -text "" -justify left -wraplength 420
+    pack $w.content.opencode.models -anchor w
+    ttk::frame $w.content.opencode.effortbox
+    pack $w.content.opencode.effortbox -anchor w -fill x -pady {0 5}
     ttk::button $w.content.opencode.open -text "Get an API Key" -command {
         openURL "https://opencode.ai/console"
     }
@@ -1428,16 +2358,20 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.gemini.keylbl -anchor w
     ttk::entry $w.content.gemini.key -width 50 -textvariable ::auto_comment::apiKey
     pack $w.content.gemini.key -fill x -pady {0 5}
+    bind $w.content.gemini.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.gemini.key <Return>   [list ::auto_comment::settingsChanged $w]
 
     ttk::label $w.content.gemini.modellbl -text "Model:"
     pack $w.content.gemini.modellbl -anchor w
     ttk::combobox $w.content.gemini.model -width 30 -textvariable ::auto_comment::model \
         -values [::auto_comment::modelChoices gemini]
     pack $w.content.gemini.model -anchor w -pady {0 5}
-
-    ttk::button $w.content.gemini.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.gemini.model gemini]
-    pack $w.content.gemini.load -anchor w -pady {0 5}
+    bind $w.content.gemini.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.gemini.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.gemini.models -text "" -justify left -wraplength 420
+    pack $w.content.gemini.models -anchor w
+    ttk::frame $w.content.gemini.effortbox
+    pack $w.content.gemini.effortbox -anchor w -fill x -pady {0 5}
 
     ttk::button $w.content.gemini.open -text "Get Gemini Key" -command {
         openURL "https://aistudio.google.com/apikey"
@@ -1452,16 +2386,20 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.deepseek.keylbl -anchor w
     ttk::entry $w.content.deepseek.key -width 50 -textvariable ::auto_comment::deepseekApiKey
     pack $w.content.deepseek.key -fill x -pady {0 5}
+    bind $w.content.deepseek.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.deepseek.key <Return>   [list ::auto_comment::settingsChanged $w]
 
     ttk::label $w.content.deepseek.modellbl -text "Model:"
     pack $w.content.deepseek.modellbl -anchor w
     ttk::combobox $w.content.deepseek.model -width 30 -textvariable ::auto_comment::deepseekModel \
         -values [::auto_comment::modelChoices deepseek]
     pack $w.content.deepseek.model -anchor w -pady {0 5}
-
-    ttk::button $w.content.deepseek.load -text "Load Models" \
-        -command [list ::auto_comment::loadModels $w.content.deepseek.model deepseek]
-    pack $w.content.deepseek.load -anchor w -pady {0 5}
+    bind $w.content.deepseek.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.deepseek.model <Return> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.deepseek.models -text "" -justify left -wraplength 420
+    pack $w.content.deepseek.models -anchor w
+    ttk::frame $w.content.deepseek.effortbox
+    pack $w.content.deepseek.effortbox -anchor w -fill x -pady {0 5}
 
     ttk::button $w.content.deepseek.open -text "Get DeepSeek Key" -command {
         openURL "https://platform.deepseek.com/api_keys"
@@ -1480,6 +2418,9 @@ proc ::auto_comment::configureApiKey {} {
 
     ::auto_comment::syncProviderCombo $w.content.provider
     ::auto_comment::syncProviderSections $w
+    ::auto_comment::loadLimitFields $w
+    ::auto_comment::buildEffortField $w $::auto_comment::provider
+    ::auto_comment::autoLoadModels $w $::auto_comment::provider
     ::auto_comment::fitWindow $w
 }
 
@@ -1496,6 +2437,26 @@ proc ::auto_comment::configureApiKey {} {
 #   remember a separate menu action: a key typed and then lost on exit is the
 #   one failure that looks like the feature is broken.
 proc ::auto_comment::saveSettings {w} {
+    # Validate the two bounded fields before anything is written: a ceiling or
+    # idle timeout outside its range would be silently read as the default.
+    if {[info exists ::auto_comment::ceilingNoLimit] && $::auto_comment::ceilingNoLimit} {
+        set ::auto_comment::requestCeiling 0
+    } else {
+        set ceilingErr [::auto_comment::ceilingError $::auto_comment::requestCeiling]
+        if {$ceilingErr ne ""} {
+            tk_messageBox -icon warning -type ok -title "Auto Comment" \
+                -message $ceilingErr -parent $w
+            return
+        }
+        set ::auto_comment::requestCeiling [string trim $::auto_comment::requestCeiling]
+    }
+    set idleErr [::auto_comment::idleError $::auto_comment::idleTimeout]
+    if {$idleErr ne ""} {
+        tk_messageBox -icon warning -type ok -title "Auto Comment" \
+            -message $idleErr -parent $w
+        return
+    }
+    set ::auto_comment::idleTimeout [string trim $::auto_comment::idleTimeout]
     set saved 0
     if {[catch {set saved [options.write]} err]} {
         tk_messageBox -icon warning -type ok -title "Auto Comment" \
@@ -1867,13 +2828,36 @@ proc ::auto_comment::localModelList {} {
                  [::auto_comment::targetUrls $base]]
 }
 
-proc ::auto_comment::loadModels {combo provider} {
-    # The URLs the list was asked for, so a failure can show them: a base the
-    # user typed wrong ("https://ollama.com/api") is invisible in the dialog, and
-    # the model list is the first place the mistake shows up. A generic base has
-    # two targets (see modelListTargets), and both are reported: a local server
-    # that only speaks the native API failed on the /v1 one too.
+# ::auto_comment::modelMissing
+#   Which prerequisite for a live model list is absent: "endpoint", "key", or
+#   "" when the fetch can be attempted. The dialog skips the fetch and says
+#   which one is missing instead of sending a request that cannot work.
+proc ::auto_comment::modelMissing {provider} {
+    switch -- $provider {
+        local  { if {[::auto_comment::baseUrl $::auto_comment::localUrl] eq ""} { return endpoint } }
+        openai { if {[::auto_comment::baseUrl $::auto_comment::openaiUrl] eq ""} { return endpoint } }
+        ollama   { if {$::auto_comment::ollamaKey eq ""} { return key } }
+        opencode { if {$::auto_comment::opencodeKey eq ""} { return key } }
+        gemini   { if {$::auto_comment::apiKey eq ""} { return key } }
+        deepseek { if {$::auto_comment::deepseekApiKey eq ""} { return key } }
+    }
+    return ""
+}
+
+# ::auto_comment::providerModels
+#   Fetch one provider's model list. Returns a dict:
+#     label    the name a failure message calls the source
+#     targets  the URLs the fetch tried (for the message)
+#     models   the ids, or {} when nothing was retrieved
+#     missing  "endpoint" or "key" when the fetch was not attempted
+proc ::auto_comment::providerModels {provider} {
+    set missing [::auto_comment::modelMissing $provider]
+    if {$missing ne ""} {
+        return [dict create label $provider targets {} models {} missing $missing]
+    }
     set targets {}
+    set label ""
+    set models {}
     switch -- $provider {
         deepseek {
             set label "DeepSeek"
@@ -1881,9 +2865,6 @@ proc ::auto_comment::loadModels {combo provider} {
             set models [::auto_comment::fetchDeepSeekModels]
         }
         local {
-            # The local channel speaks Ollama's native API too, so its list is
-            # the native one when the server has it: /v1/models answers with the
-            # embedding models as well, and the chat endpoint cannot use them.
             set label "the local server"
             lassign [::auto_comment::localModelList] models targets
         }
@@ -1895,7 +2876,6 @@ proc ::auto_comment::loadModels {combo provider} {
         ollama {
             set label "Ollama Cloud"
             set targets [list "$::auto_comment::ollamaBase/tags"]
-            # /api/tags is the documented list, and it answers without a key
             set models [::auto_comment::fetchOllamaModels]
         }
         opencode {
@@ -1911,53 +2891,160 @@ proc ::auto_comment::loadModels {combo provider} {
             set models [::auto_comment::fetchGeminiModels]
         }
     }
+    return [dict create label $label targets $targets models $models missing ""]
+}
+
+# ::auto_comment::modelsCacheKey
+#   The key a dialog session caches one endpoint's model list under: one GET
+#   per endpoint and key while the dialog is open, so switching providers back
+#   and forth does not refetch.
+proc ::auto_comment::modelsCacheKey {provider} {
+    switch -- $provider {
+        local    { return [list local $::auto_comment::localUrl] }
+        ollama   { return [list ollama $::auto_comment::ollamaKey] }
+        openai   { return [list openai $::auto_comment::openaiUrl $::auto_comment::openaiKey] }
+        opencode { return [list opencode $::auto_comment::opencodeKey] }
+        gemini   { return [list gemini $::auto_comment::apiKey] }
+        deepseek { return [list deepseek $::auto_comment::deepseekApiKey] }
+    }
+    return [list $provider]
+}
+
+# ::auto_comment::modelStatusWidget
+#   The inline line under a model combobox that says "Loading models...", why a
+#   fetch did not happen, or why it failed. The combo is $dialog.content.<p>.model.
+proc ::auto_comment::modelStatusWidget {combo} {
+    if {[string match "*.model" $combo]} {
+        return "[string range $combo 0 end-6].models"
+    }
+    return "$combo.status"
+}
+
+# ::auto_comment::setModelStatus
+#   Put text on the inline line under a model combobox, when that label exists.
+#   A harness's fake widget paths have no such command, so the configure is
+#   guarded.
+proc ::auto_comment::setModelStatus {combo text} {
+    set status [::auto_comment::modelStatusWidget $combo]
+    catch { $status configure -text $text }
+    return
+}
+
+# ::auto_comment::missingModelText
+#   Why a model-list fetch did not run, in one line, or "" when it did.
+proc ::auto_comment::missingModelText {missing} {
+    if {$missing eq "key"} {
+        return [::auto_comment::t CoachModelsNeedKey "Enter an API key first to load the model list."]
+    }
+    if {$missing eq "endpoint"} {
+        return [::auto_comment::t CoachModelsNeedEndpoint "Enter an endpoint first to load the model list."]
+    }
+    return ""
+}
+
+# ::auto_comment::applyModelList
+#   Fill a model combobox from a providerModels result and set the inline line:
+#   cleared on success, one line saying why on failure. The user's typed model
+#   is never cleared; an empty model field takes the first id offered.
+proc ::auto_comment::applyModelList {combo result} {
+    set models [dict get $result models]
+    set missing [dict get $result missing]
+    if {$missing ne ""} {
+        ::auto_comment::setModelStatus $combo [::auto_comment::missingModelText $missing]
+        return 0
+    }
     if {[llength $models] > 0} {
-        $combo configure -values $models
-        # an empty model field is why a review would say "no model selected":
-        # take the first one the endpoint offers so that cannot happen silently
-        if {[$combo cget -textvariable] ne ""} {
-            set var [$combo cget -textvariable]
+        catch { $combo configure -values $models }
+        if {[catch {set var [$combo cget -textvariable]}] == 0 && $var ne ""} {
             if {![info exists $var] || [set $var] eq ""} {
                 set $var [lindex $models 0]
             }
         }
-    } else {
-        # The box belongs to the dialog the button is in, not to the main
-        # window. Parented to ".", a modal box activates the main window, and
-        # the Game Comment dialog is transient to it, so on Windows the settings
-        # dialog the user was typing in dropped behind the dialog it was opened
-        # from - "Load Models" looked like it threw the settings away and went
-        # back to the previous dialog, with the correction still unsaved.
-        if {[winfo exists $combo]} {
-            set owner [winfo toplevel $combo]
-        } else {
-            set owner .
-        }
-        set message "Could not retrieve a model list from $label.\n\n"
-        if {[llength $targets] > 0} {
-            append message "Tried:\n"
-            foreach t $targets { append message "  $t\n" }
-            append message "\n"
-        }
-        append message "Check the endpoint, the API key and the internet connection."
-        tk_messageBox -icon warning -type ok -title "Auto Comment" \
-            -message $message \
-            -parent $owner
-        # Whatever the window manager did with the z-order while the box was
-        # up, the user's next click belongs in this dialog.
-        raise $owner
-        focus -force $owner
+        ::auto_comment::setModelStatus $combo ""
+        return 1
     }
+    set label [dict get $result label]
+    set msg [::auto_comment::t CoachModelsFailed "Could not load the model list from"]
+    append msg " $label"
+    set targets [dict get $result targets]
+    if {[llength $targets] > 0} { append msg " (tried: [join $targets {, }])" }
+    append msg "."
+    ::auto_comment::setModelStatus $combo $msg
+    return 0
+}
+
+# ::auto_comment::loadModels
+#   Fetch and apply a provider's model list synchronously. The settings dialog
+#   drives this through autoLoadModels, which adds the "Loading models..." line
+#   and the per-session cache. On failure the result is reported on the inline
+#   line under the model field, never in a modal box, and whatever the user
+#   typed stays in the field.
+proc ::auto_comment::loadModels {combo provider} {
+    return [::auto_comment::applyModelList $combo [::auto_comment::providerModels $provider]]
+}
+
+# ::auto_comment::autoLoadModels
+#   The dialog's model-list hook: called on open and whenever the provider or
+#   endpoint changes. It shows "Loading models..." (or which prerequisite is
+#   missing), then fetches once per endpoint per dialog session and caches the
+#   answer so switching providers back and forth does not refetch.
+proc ::auto_comment::autoLoadModels {w provider} {
+    variable modelCache
+    variable modelInflight
+    if {![info exists modelCache]} { set modelCache [dict create] }
+    if {![info exists modelInflight]} { set modelInflight [dict create] }
+    set section $w.content.$provider
+    if {![winfo exists $section]} { return }
+    set combo $section.model
+    set missing [::auto_comment::modelMissing $provider]
+    if {$missing ne ""} {
+        ::auto_comment::setModelStatus $combo [::auto_comment::missingModelText $missing]
+        return
+    }
+    set ck [::auto_comment::modelsCacheKey $provider]
+    if {[dict exists $modelCache $ck]} {
+        ::auto_comment::applyModelList $combo [dict get $modelCache $ck]
+        return
+    }
+    if {[dict exists $modelInflight $ck]} { return }
+    dict set modelInflight $ck 1
+    ::auto_comment::setModelStatus $combo [::auto_comment::t CoachModelsLoading "Loading models..."]
+    # Let the line paint before the blocking fetch runs.
+    after 40 [list ::auto_comment::autoLoadRun $w $provider $ck]
+    return
+}
+
+# ::auto_comment::autoLoadRun
+#   The deferred half of autoLoadModels: fetch, cache and apply, unless the
+#   dialog or its section is gone by the time the timer fires.
+proc ::auto_comment::autoLoadRun {w provider ck} {
+    variable modelCache
+    variable modelInflight
+    if {[info exists modelInflight]} { catch { dict unset modelInflight $ck } }
+    if {![winfo exists $w.content.$provider]} { return }
+    # The provider or endpoint changed after this timer was set: the newer
+    # autoLoadModels call owns the fetch, so this timer does nothing.
+    if {[::auto_comment::modelsCacheKey $provider] ne $ck} { return }
+    if {[dict exists $modelCache $ck]} {
+        ::auto_comment::applyModelList $w.content.$provider.model [dict get $modelCache $ck]
+        return
+    }
+    set result [::auto_comment::providerModels $provider]
+    dict set modelCache $ck $result
+    ::auto_comment::applyModelList $w.content.$provider.model $result
+    return
 }
 
 # Native Gemini and DeepSeek request specs and reply parsers, for the
 # asynchronous entry point. The blocking procs below keep their own transports,
 # debug logging included; these carry only what a second entry point needs, so
 # the async path cannot fall back to exec on the Tk thread for either provider.
-proc ::auto_comment::geminiSpec {prompt {timeout 60}} {
+proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""}} {
+    if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
+    if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set model $::auto_comment::model
-    set url "$::auto_comment::geminiApiBase/$model:generateContent"
-    set body "{\"contents\":\[{\"parts\":\[{\"text\":\"[::auto_comment::escapeJson $prompt]\"}\]}\]}"
+    set url "$::auto_comment::geminiApiBase/$model:streamGenerateContent?alt=sse"
+    set body [::auto_comment::geminiBody $prompt]
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
@@ -1965,20 +3052,22 @@ proc ::auto_comment::geminiSpec {prompt {timeout 60}} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 --max-time $timeout \
+    set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} \
         -H "x-goog-api-key: $::auto_comment::apiKey" \
         -o $replyfile -w {%{http_code}} -X POST -d @$tmpfile $url]
     set headers [list "Content-Type: application/json" \
         "x-goog-api-key: $::auto_comment::apiKey"]
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile "" \
-        url $url headers $headers body $body timeout $timeout]
+        url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
-proc ::auto_comment::deepseekSpec {prompt {timeout 180}} {
+proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""}} {
+    if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
+    if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set model $::auto_comment::deepseekModel
     set url "$::auto_comment::deepseekApiBase/chat/completions"
-    set body "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"[::auto_comment::escapeJson $prompt]\"}\],\"stream\":false,\"temperature\":1.0}"
+    set body [::auto_comment::deepseekBody $prompt]
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
@@ -1996,25 +3085,95 @@ proc ::auto_comment::deepseekSpec {prompt {timeout 180}} {
         catch {file delete -force $authfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 --max-time $timeout \
+    set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} --config $authfile \
         -o $replyfile -w {%{http_code}} -X POST --data-binary @$tmpfile $url]
     set headers [list "Content-Type: application/json" \
         "Authorization: Bearer $::auto_comment::deepseekApiKey"]
     return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile $authfile \
-        url $url headers $headers body $body timeout $timeout]
+        url $url headers $headers body $body timeout $timeout idle $idle]
+}
+
+# ::auto_comment::geminiEffortMode
+#   Which thinking control a Gemini model takes: "level" for the Gemini 3
+#   family (thinkingLevel), "budget" for Gemini 2.5 (thinkingBudget), "" for a
+#   model with no thinking control. The two controls are never sent together.
+proc ::auto_comment::geminiEffortMode {model} {
+    set m [string trim $model]
+    if {[regexp -nocase {^gemini-3([.-]|$)} $m]} { return level }
+    if {[regexp -nocase {^gemini-2\.5([.-]|$)} $m]} { return budget }
+    return ""
+}
+
+# ::auto_comment::geminiBody
+#   The Gemini request body. includeThoughts is set whenever the model takes a
+#   thinking control: the thought parts then stream out as bytes, which is what
+#   lets the idle timer tell a model that is thinking from a stalled
+#   connection. The parser discards the thought text.
+proc ::auto_comment::geminiBody {prompt} {
+    set esc [::auto_comment::escapeJson $prompt]
+    variable reasoningEffort
+    set mode [::auto_comment::geminiEffortMode $::auto_comment::model]
+    set gen ""
+    if {$mode ne ""} {
+        set field "\"includeThoughts\":true"
+        set v [string trim $reasoningEffort]
+        if {![::auto_comment::effortIsDefault $v]} {
+            switch -- $mode {
+                level {
+                    set lvl [string toupper $v]
+                    if {$lvl in {MINIMAL LOW MEDIUM HIGH}} {
+                        append field ",\"thinkingLevel\":\"$lvl\""
+                    }
+                }
+                budget {
+                    if {[string is integer -strict $v] && $v >= 0} {
+                        append field ",\"thinkingBudget\":$v"
+                    }
+                }
+            }
+        }
+        set gen ",\"generationConfig\":{\"thinkingConfig\":{$field}}"
+    }
+    return "{\"contents\":\[{\"parts\":\[{\"text\":\"$esc\"}\]}\]$gen}"
+}
+
+# ::auto_comment::deepseekBody
+#   The DeepSeek request body: streamed, with reasoning_effort only when the
+#   effort is not the model's default.
+proc ::auto_comment::deepseekBody {prompt} {
+    set model [::auto_comment::escapeJson $::auto_comment::deepseekModel]
+    set esc [::auto_comment::escapeJson $prompt]
+    variable reasoningEffort
+    set effort ""
+    if {![::auto_comment::effortIsDefault $reasoningEffort]} {
+        set v [string trim $reasoningEffort]
+        if {$v in {none low high max}} {
+            append effort ",\"reasoning_effort\":\"[::auto_comment::escapeJson $v]\""
+        }
+    }
+    return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"temperature\":1.0$effort}"
 }
 
 proc ::auto_comment::geminiText {raw} {
-    if {[regexp {"error"\s*:\s*\{} $raw]} {
+    if {[regexp {"error"\s*:\s*\{?} $raw]} {
         set errMsg ""
         regexp {"message"\s*:\s*"([^"]*)"} $raw -> errMsg
+        if {$errMsg eq ""} {
+            set errMsg [::auto_comment::replyError $raw]
+        }
         return "ERROR: $errMsg"
     }
-    if {![regexp {"text"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> rawText]} {
+    if {[::auto_comment::streamKind $raw] eq "sse"} {
+        if {![::auto_comment::streamComplete $raw]} {
+            return "ERROR: request failed: the reply stream ended before it finished"
+        }
+        set text [::auto_comment::geminiStreamText $raw]
+    } elseif {[regexp {"text"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> rawText]} {
+        set text [::auto_comment::unescapeJson $rawText]
+    } else {
         return "ERROR: Could not parse the Gemini response (it may have been blocked by safety filters)."
     }
-    set text [string map {"\\n" "\n" "\\r" "" "\\t" " " "\\\"" "\"" "\\\\" "\\"} $rawText]
     set text [::auto_comment::cleanupText $text]
     if {$text eq ""} {
         return "ERROR: Gemini returned an empty response (it may have been blocked by safety filters)."
@@ -2023,15 +3182,24 @@ proc ::auto_comment::geminiText {raw} {
 }
 
 proc ::auto_comment::deepseekText {raw} {
-    if {[regexp {"error"\s*:\s*\{} $raw]} {
+    if {[regexp {"error"\s*:\s*\{?} $raw]} {
         set errMsg ""
         regexp {"message"\s*:\s*"([^"]*)"} $raw -> errMsg
+        if {$errMsg eq ""} {
+            set errMsg [::auto_comment::replyError $raw]
+        }
         return "ERROR: $errMsg"
     }
-    if {![regexp {"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> rawText]} {
+    if {[::auto_comment::streamKind $raw] eq "sse"} {
+        if {![::auto_comment::streamComplete $raw]} {
+            return "ERROR: request failed: the reply stream ended before it finished"
+        }
+        set text [::auto_comment::openaiStreamText $raw]
+    } elseif {[regexp {"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> rawText]} {
+        set text [::auto_comment::unescapeJson $rawText]
+    } else {
         return "ERROR: Could not parse the DeepSeek response."
     }
-    set text [string map {"\\n" "\n" "\\r" "" "\\t" " " "\\\"" "\"" "\\\\" "\\"} $rawText]
     set text [::auto_comment::cleanupText $text]
     if {$text eq ""} {
         return "ERROR: DeepSeek returned an empty response."
@@ -2045,7 +3213,7 @@ proc ::auto_comment::deepseekText {raw} {
 #
 proc ::auto_comment::queryGemini {prompt} {
     set model $::auto_comment::model
-    set url "$::auto_comment::geminiApiBase/$model:generateContent"
+    set url "$::auto_comment::geminiApiBase/$model:streamGenerateContent?alt=sse"
 
     # DEBUG: Log the prompt being sent
     ::auto_comment::logDebug "\n===== GEMINI API REQUEST ====="
@@ -2054,15 +3222,15 @@ proc ::auto_comment::queryGemini {prompt} {
     ::auto_comment::logDebug $prompt
     ::auto_comment::logDebug "===============================\n"
 
-    set escaped [::auto_comment::escapeJson $prompt]
-    set jsonBody "{\"contents\":\[{\"parts\":\[{\"text\":\"$escaped\"}\]}\]}"
+    set jsonBody [::auto_comment::geminiBody $prompt]
 
     set tmpfile [::auto_comment::writeRequestFile $jsonBody req]
 
     set result ""
     set ok 0
 
-    if {![catch {exec curl -s --connect-timeout 15 --max-time 60 \
+    if {![catch {exec curl -s --connect-timeout 15 \
+            {*}[::auto_comment::timeoutArgs [::auto_comment::requestCeilingValue] [::auto_comment::idleTimeoutSeconds]] \
             -H "Content-Type: application/json" \
             -H "x-goog-api-key: $::auto_comment::apiKey" \
             -X POST \
@@ -2076,7 +3244,8 @@ proc ::auto_comment::queryGemini {prompt} {
     catch {file delete -force $tmpfile}
 
     if {!$ok} {
-        return "ERROR: Gemini request failed (network error or timeout): [string range [string trim $result] 0 300]"
+        set result [::auto_comment::curlTimeoutReason [string trim $result] [::auto_comment::idleTimeoutSeconds]]
+        return "ERROR: Gemini request failed (network error or timeout): [string range $result 0 300]"
     }
 
     # DEBUG: Log the raw response
@@ -2084,40 +3253,9 @@ proc ::auto_comment::queryGemini {prompt} {
     ::auto_comment::logDebug $result
     ::auto_comment::logDebug "===============================\n"
 
-    # Check for API error responses
-    if {[regexp {"error"\s*:\s*\{} $result]} {
-        set errMsg ""
-        regexp {"message"\s*:\s*"([^"]*)"} $result -> errMsg
-        ::auto_comment::logDebug "Auto Comment: Gemini API error: $errMsg"
-        ::auto_comment::logDebug "Auto Comment: Full response: $result"
-        return "ERROR: $errMsg"
-    }
-
-    # Extract text from Gemini response
-    set text ""
-    if {[regexp {"text"\s*:\s*"((?:[^"\\]|\\.)*)"} $result -> rawText]} {
-        set text [string map {
-            "\\n" "\n"
-            "\\r" ""
-            "\\t" " "
-            "\\\"" "\""
-            "\\\\" "\\"
-        } $rawText]
-    } else {
-        ::auto_comment::logDebug "Auto Comment: Could not parse Gemini response: $result"
-        return "ERROR: Could not parse the Gemini response (it may have been blocked by safety filters)."
-    }
-
-    # DEBUG: Log the extracted commentary before cleanup
-    ::auto_comment::logDebug "\n===== GEMINI EXTRACTED COMMENTARY (before cleanup) ====="
-    ::auto_comment::logDebug $text
-    ::auto_comment::logDebug "========================================================\n"
-
-    set text [::auto_comment::cleanupText $text]
-    if {$text eq ""} {
-        return "ERROR: Gemini returned an empty response (it may have been blocked by safety filters)."
-    }
-    return $text
+    set text [::auto_comment::geminiText $result]
+    if {[string match "ERROR:*" $text]} { return $text }
+    return [::auto_comment::cleanupText $text]
 }
 
 # ::auto_comment::queryDeepSeek
@@ -2135,8 +3273,7 @@ proc ::auto_comment::queryDeepSeek {prompt} {
     ::auto_comment::logDebug $prompt
     ::auto_comment::logDebug "================================\n"
 
-    set escapedPrompt [::auto_comment::escapeJson $prompt]
-    set jsonBody "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$escapedPrompt\"}\],\"stream\":false,\"temperature\":1.0}"
+    set jsonBody [::auto_comment::deepseekBody $prompt]
 
     set tmpfile [::auto_comment::writeRequestFile $jsonBody req]
     set authfile ""
@@ -2149,7 +3286,8 @@ proc ::auto_comment::queryDeepSeek {prompt} {
     set result ""
     set ok 0
 
-    if {![catch {exec curl -s --connect-timeout 15 --max-time 180 \
+    if {![catch {exec curl -s --connect-timeout 15 \
+            {*}[::auto_comment::timeoutArgs [::auto_comment::requestCeilingValue] [::auto_comment::idleTimeoutSeconds]] \
             -H "Content-Type: application/json" \
             --config $authfile \
             -X POST \
@@ -2164,7 +3302,8 @@ proc ::auto_comment::queryDeepSeek {prompt} {
     catch {file delete -force $authfile}
 
     if {!$ok} {
-        return "ERROR: DeepSeek request failed (network error or timeout): [string range [string trim $result] 0 300]"
+        set result [::auto_comment::curlTimeoutReason [string trim $result] [::auto_comment::idleTimeoutSeconds]]
+        return "ERROR: DeepSeek request failed (network error or timeout): [string range $result 0 300]"
     }
 
     # DEBUG: Log the raw response
@@ -2172,41 +3311,9 @@ proc ::auto_comment::queryDeepSeek {prompt} {
     ::auto_comment::logDebug $result
     ::auto_comment::logDebug "=================================\n"
 
-    # Check for API error responses
-    if {[regexp {"error"\s*:\s*\{} $result]} {
-        set errMsg ""
-        regexp {"message"\s*:\s*"([^"]*)"} $result -> errMsg
-        ::auto_comment::logDebug "Auto Comment: DeepSeek API error: $errMsg"
-        ::auto_comment::logDebug "Auto Comment: Full response: $result"
-        return "ERROR: $errMsg"
-    }
-
-    # Extract text from DeepSeek response (OpenAI format)
-    # {"choices":[{"message":{"content":"..."},...}],...}
-    set text ""
-    if {[regexp {"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $result -> rawText]} {
-        set text [string map {
-            "\\n" "\n"
-            "\\r" ""
-            "\\t" " "
-            "\\\"" "\""
-            "\\\\" "\\"
-        } $rawText]
-    } else {
-        ::auto_comment::logDebug "Auto Comment: Could not parse DeepSeek response: $result"
-        return "ERROR: Could not parse the DeepSeek response."
-    }
-
-    # DEBUG: Log the extracted commentary before cleanup
-    ::auto_comment::logDebug "\n===== DEEPSEEK EXTRACTED COMMENTARY (before cleanup) ====="
-    ::auto_comment::logDebug $text
-    ::auto_comment::logDebug "==========================================================\n"
-
-    set text [::auto_comment::cleanupText $text]
-    if {$text eq ""} {
-        return "ERROR: DeepSeek returned an empty response (the model may have hit its output limit before writing any commentary)."
-    }
-    return $text
+    set text [::auto_comment::deepseekText $result]
+    if {[string match "ERROR:*" $text]} { return $text }
+    return [::auto_comment::cleanupText $text]
 }
 
 # ::auto_comment::getOpeningName

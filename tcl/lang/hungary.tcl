@@ -1278,6 +1278,52 @@ translate H ReviewCoach {Edzőszöveg}
 translate H ReviewCoachProgress {jelölés %s / %s · szöveg %s / %s}
 translate H ReviewWriting {A jelentés írása...}
 translate H ReviewCoachSettings {Edző beállításai...}
+# ====== TODO To be translated ======
+translate H CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate H CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate H CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate H CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate H CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate H CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate H CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate H CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate H CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate H CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate H CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate H CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate H CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate H CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate H CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate H CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate H CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate H CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate H CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate H CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate H CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate H CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate H CoachPresetSaveTitle {Save preset}
 translate H ReviewCoachNoModel {Az edzőszöveg be van kapcsolva, de nincs modell beállítva. Nyissa meg a jelentés beállításait, és nyomja meg az Edző beállításai... gombot a szolgáltató és a modell kiválasztásához.}
 translate H ReviewCoachKept {Jelentés megszakítva: %s / %s edzőmegjegyzés megmaradt.}
 translate H ReviewCoachFailed {Edzőpróza: %s / %s válasz sikertelen; %s prózával tért vissza. Az első hiba a következő volt: %s}

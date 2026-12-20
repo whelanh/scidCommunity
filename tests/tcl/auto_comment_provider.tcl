@@ -802,12 +802,11 @@ set ::fakeExecError ""
 set ::fakeStderr ""
 set ::fakeStatus "200"
 
-# ------------------------------- a failed model list keeps the dialog in front --
-puts "\n== a failed model list keeps the settings dialog in front =="
-# Load Models is the button whose warning used to be parented to ".": on Windows
-# a box parented to the main window activates it, and the Game Comment dialog is
-# transient to it, so the settings dialog the user was typing in dropped behind
-# the dialog it had been opened from.
+# ---------------------------------------- a failed model list is one inline line --
+puts "\n== a failed model list says why on the inline line =="
+# The model list loads itself now: there is no Load Models button and no modal
+# warning. The line under the model field carries the outcome, and whatever the
+# user typed stays in the field.
 proc winfo {args} {
     switch -- [lindex $args 0] {
         toplevel { return .autoCommentConfig }
@@ -815,6 +814,26 @@ proc winfo {args} {
     }
     return 0
 }
+foreach p {local ollama openai opencode gemini deepseek} {
+    set base ".autoCommentConfig.content.$p"
+    interp alias {} $base.models {} ::fakeStatusApply $base.models
+    interp alias {} $base.model {} ::fakeComboApply $base.model
+}
+proc ::fakeStatusApply {path sub args} {
+    if {$sub eq "configure"} { set ::modelStatus($path) [lindex $args 1] }
+    return
+}
+proc ::fakeComboApply {path sub args} {
+    if {$sub eq "configure"} { set ::comboOptions($path) $args }
+    if {$sub eq "cget"} { return "" }
+    return
+}
+proc ::statusText {provider} {
+    set path ".autoCommentConfig.content.$provider.models"
+    if {[info exists ::modelStatus($path)]} { return $::modelStatus($path) }
+    return ""
+}
+
 set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "http://ollama.com/v1"
 set ::auto_comment::openaiKey ""
@@ -822,47 +841,47 @@ set ::auto_comment::openaiModel "deepseek-v4.1-flash:1017"
 set ::fakeBody ""
 set ::fakeStatus "301"
 set ::boxes {}
-set ::raisedWindow ""
-set ::focusedWindow ""
-::auto_comment::loadModels .autoCommentConfig.content.openai.model openai
-check "the warning was shown once" [expr {[llength $::boxes] == 1}] $::boxes
-checkEq "it is parented to the settings dialog, not the main window" \
-    [dict get [lindex $::boxes 0] -parent] .autoCommentConfig
-checkEq "the settings dialog is put back in front" $::raisedWindow .autoCommentConfig
-checkEq "and takes the focus back" [lindex $::focusedWindow 0] -force
-check "the warning names the URL it tried" \
-    [string match {*Tried:*} [dict get [lindex $::boxes 0] -message]] \
-    [dict get [lindex $::boxes 0] -message]
+set ::modelStatus(.autoCommentConfig.content.openai.models) ""
+set rc [::auto_comment::loadModels .autoCommentConfig.content.openai.model openai]
+checkEq "a failed fetch reports failure" $rc 0
+check "the outcome is on the inline line, not in a modal box" \
+    [expr {[llength $::boxes] == 0}] $::boxes
+check "the line says the list could not be loaded" \
+    [string match "*Could not load the model list from the endpoint*" [::statusText openai]] \
+    [::statusText openai]
+check "the inline line names the URL it tried" \
+    [string match {*http://ollama.com/v1/models*} [::statusText openai]] \
+    [::statusText openai]
 # A generic base has two targets, and a local server that only speaks the native
 # API failed on both: report both, or the message hides half the attempt.
 check "both attempted URLs are named" \
-    [expr {([string first {http://ollama.com/v1/models} [dict get [lindex $::boxes 0] -message]] >= 0) \
-        && ([string first {http://ollama.com/api/tags} [dict get [lindex $::boxes 0] -message]] >= 0)}] \
-    [dict get [lindex $::boxes 0] -message]
+    [expr {([string first {http://ollama.com/v1/models} [::statusText openai]] >= 0) \
+        && ([string first {http://ollama.com/api/tags} [::statusText openai]] >= 0)}] \
+    [::statusText openai]
 
 # The other channels have one target each. Their branches set a singular
 # `target`, which the message never read, so the warning named the provider but
 # not the URL - the one line that exposes a wrong base.
 foreach prov {opencode gemini} {
     set ::auto_comment::provider $prov
+    set ::auto_comment::apiKey "k"
     set ::fakeBody ""
     set ::fakeStatus "500"
-    set ::boxes {}
     ::auto_comment::loadModels .autoCommentConfig.content.$prov.model $prov
     set want [expr {$prov eq "opencode" \
         ? $::auto_comment::opencodeModelsUrl \
         : "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200"}]
     check "$prov names the URL it tried" \
-        [expr {[string first $want [dict get [lindex $::boxes 0] -message]] >= 0}] \
-        [dict get [lindex $::boxes 0] -message]
+        [expr {[string first $want [::statusText $prov]] >= 0}] \
+        [::statusText $prov]
 }
 
 # The Gemini warning used to name the API root, not the request: the list is
 # asked with a page size, and anyone reproducing the failure with the bare root
 # would get a different answer.
 check "gemini names the page size it asked for" \
-    [string match {*?pageSize=200*} [dict get [lindex $::boxes 0] -message]] \
-    [dict get [lindex $::boxes 0] -message]
+    [string match {*?pageSize=200*} [::statusText gemini]] \
+    [::statusText gemini]
 
 # Load Models on each Ollama channel names that channel's own endpoint: the
 # local one reports the local server, the hosted one reports ollama.com, and
@@ -873,21 +892,56 @@ set ::auto_comment::localUrl "http://localhost:11434"
 set ::fakeBody ""
 set ::fakeStatus "500"
 set ::auto_comment::provider local
-set ::boxes {}
 ::auto_comment::loadModels .autoCommentConfig.content.local.model local
-set localMsg [dict get [lindex $::boxes 0] -message]
-check "the local warning names the local server" \
+set localMsg [::statusText local]
+check "the local message names the local server" \
     [expr {[string first {http://localhost:11434/api/tags} $localMsg] >= 0}] $localMsg
-check "the local warning never names ollama.com" \
+check "the local message never names ollama.com" \
     [expr {[string first "ollama.com" $localMsg] < 0}] $localMsg
-set ::boxes {}
 set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "glm-5.3"
+set ::fakeBody ""
+set ::fakeStatus "500"
 ::auto_comment::loadModels .autoCommentConfig.content.ollama.model ollama
-set cloudMsg [dict get [lindex $::boxes 0] -message]
-check "the hosted warning names ollama.com" \
+set cloudMsg [::statusText ollama]
+check "the hosted message names ollama.com" \
     [expr {[string first {https://ollama.com/api/tags} $cloudMsg] >= 0}] $cloudMsg
-check "the hosted warning never names the local server" \
+check "the hosted message never names the local server" \
     [expr {[string first "localhost" $cloudMsg] < 0}] $cloudMsg
+
+# With no endpoint or key the fetch is skipped and the line says which is missing.
+puts "\n== no endpoint or key skips the fetch and says which is missing =="
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl ""
+set ::auto_comment::openaiModel "typed-by-hand"
+checkEq "an empty endpoint is not fetched" \
+    [::auto_comment::loadModels .autoCommentConfig.content.openai.model openai] 0
+checkEq "and the line asks for the endpoint" [::statusText openai] \
+    "Enter an endpoint first to load the model list."
+checkEq "the typed model is kept" $::auto_comment::openaiModel "typed-by-hand"
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey ""
+checkEq "a missing key is not fetched" \
+    [::auto_comment::loadModels .autoCommentConfig.content.ollama.model ollama] 0
+checkEq "and the line asks for the key" [::statusText ollama] \
+    "Enter an API key first to load the model list."
+
+# A successful fetch fills the list and clears the line.
+puts "\n== a successful fetch fills the list and clears the line =="
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiKey ""
+set ::auto_comment::openaiModel ""
+set ::fakeStatus "200"
+set ::fakeBody {{"object":"list","data":[{"id":"model-a"},{"id":"model-b"}]}}
+set ::modelStatus(.autoCommentConfig.content.openai.models) "stale"
+checkEq "a good list is applied" \
+    [::auto_comment::loadModels .autoCommentConfig.content.openai.model openai] 1
+checkEq "the inline line is cleared" [::statusText openai] ""
+check "the combo offers the endpoint's models" \
+    [expr {[string first "model-a" [join $::comboOptions(.autoCommentConfig.content.openai.model)]] >= 0}] \
+    $::comboOptions(.autoCommentConfig.content.openai.model)
 
 # ---------------------------------------- the dialog handlers store ids, not labels --
 # The combo holds the label and ::auto_comment::provider holds the id the options
@@ -1011,6 +1065,253 @@ check "the generic model list refuses it too" \
     [expr {[lsearch -exact $::lastArgv --proto-redir] >= 0}] $::lastArgv
 
 
+# ------------------------------------- request ceiling, idle timeout, streaming --
+puts "\n== one request ceiling and one idle timeout reach every transport =="
+proc specCurlArg {spec flag {after 1}} {
+    set args [dict get $spec args]
+    set i [lsearch -exact $args $flag]
+    if {$i < 0} { return "<absent>" }
+    return [lindex $args [expr {$i + $after}]]
+}
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiKey "k"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::requestCeiling 60
+set ::auto_comment::idleTimeout 2
+set spec [::auto_comment::chatSpec "hi" 50]
+checkEq "a 60 s ceiling reaches the curl argv" [specCurlArg $spec --max-time] 60
+checkEq "the idle setting reaches curl in seconds" \
+    [specCurlArg $spec --speed-time] 120
+checkEq "with a one byte per second limit" [specCurlArg $spec --speed-limit] 1
+checkEq "and the native side is handed the same values" \
+    [list [dict get $spec timeout] [dict get $spec idle]] {60 120}
+foreach f {tmpfile replyfile errfile authfile} {
+    catch { file delete -force [dict get $spec $f] }
+}
+set ::auto_comment::requestCeiling 0
+set spec [::auto_comment::chatSpec "hi" 50]
+checkEq "No limit leaves --max-time off the command line" \
+    [specCurlArg $spec --max-time] "<absent>"
+foreach f {tmpfile replyfile errfile authfile} {
+    catch { file delete -force [dict get $spec $f] }
+}
+set ::auto_comment::idleTimeout 0
+set spec [::auto_comment::chatSpec "hi" 50]
+checkEq "idle 0 leaves --speed-time off" [specCurlArg $spec --speed-time] "<absent>"
+checkEq "and --speed-limit too" [specCurlArg $spec --speed-limit] "<absent>"
+foreach f {tmpfile replyfile errfile authfile} {
+    catch { file delete -force [dict get $spec $f] }
+}
+set ::auto_comment::requestCeiling 900
+set spec [::auto_comment::chatSpec "hi" 50]
+checkEq "a 900 s ceiling is carried whole" [dict get $spec timeout] 900
+foreach f {tmpfile replyfile errfile authfile} {
+    catch { file delete -force [dict get $spec $f] }
+}
+check "3601 is refused as a stored ceiling" \
+    [expr {[::auto_comment::ceilingError 3601] ne ""}]
+checkEq "0 is accepted as no limit" [::auto_comment::ceilingError 0] ""
+set ::auto_comment::requestCeiling 0
+set ::auto_comment::idleTimeout 5
+
+# The blocking path reads the same settings.
+set ::auto_comment::requestCeiling 60
+set ::auto_comment::idleTimeout 2
+set ::fakeStatus "200"
+set ::fakeBody {{"choices":[{"message":{"content":"Fine."}}]}}
+set ::lastArgv {}
+::auto_comment::queryChat "hi" 50
+check "queryChat carries the 60 s ceiling" \
+    [expr {[lsearch -exact $::lastArgv --max-time] >= 0 \
+        && [lindex $::lastArgv [expr {[lsearch -exact $::lastArgv --max-time] + 1}]] == 60}] \
+    $::lastArgv
+set ::auto_comment::requestCeiling 0
+set ::lastArgv {}
+::auto_comment::queryChat "hi" 50
+check "queryChat with No limit has no --max-time" \
+    [expr {[lsearch -exact $::lastArgv --max-time] < 0}] $::lastArgv
+set ::auto_comment::requestCeiling 0
+set ::auto_comment::idleTimeout 5
+
+# The async Gemini and DeepSeek specs stream and carry the settings too.
+set ::auto_comment::provider gemini
+set ::auto_comment::apiKey "k"
+set ::auto_comment::model "gemini-3.6-flash"
+set ::auto_comment::requestCeiling 45
+set ::auto_comment::idleTimeout 3
+set ::auto_comment::reasoningEffort "LOW"
+set gspec [::auto_comment::geminiSpec "hi"]
+check "gemini streams through streamGenerateContent?alt=sse" \
+    [string match {*:streamGenerateContent?alt=sse} [dict get $gspec url]] [dict get $gspec url]
+check "gemini's body asks for thought parts to stream" \
+    [string match {*"includeThoughts":true*} [dict get $gspec body]] [dict get $gspec body]
+check "gemini carries thinkingLevel and never thinkingBudget" \
+    [expr {[string match {*"thinkingLevel":"LOW"*} [dict get $gspec body]] \
+        && ![string match {*thinkingBudget*} [dict get $gspec body]]}] [dict get $gspec body]
+checkEq "gemini's ceiling and idle reach the transport" \
+    [list [dict get $gspec timeout] [dict get $gspec idle]] {45 180}
+foreach f {tmpfile replyfile errfile} { catch { file delete -force [dict get $gspec $f] } }
+set ::auto_comment::model "gemini-2.5-flash"
+set ::auto_comment::reasoningEffort "512"
+set gspec [::auto_comment::geminiSpec "hi"]
+check "gemini 2.5 carries thinkingBudget and never thinkingLevel" \
+    [expr {[string match {*"thinkingBudget":512*} [dict get $gspec body]] \
+        && ![string match {*thinkingLevel*} [dict get $gspec body]]}] [dict get $gspec body]
+foreach f {tmpfile replyfile errfile} { catch { file delete -force [dict get $gspec $f] } }
+set ::auto_comment::provider deepseek
+set ::auto_comment::deepseekApiKey "k"
+set ::auto_comment::deepseekModel "deepseek-v4-pro"
+set ::auto_comment::reasoningEffort "high"
+set dspec [::auto_comment::deepseekSpec "hi"]
+check "deepseek streams" [string match {*"stream":true*} [dict get $dspec body]] [dict get $dspec body]
+check "and sends its own reasoning_effort" \
+    [string match {*"reasoning_effort":"high"*} [dict get $dspec body]] [dict get $dspec body]
+foreach f {tmpfile replyfile errfile authfile} { catch { file delete -force [dict get $dspec $f] } }
+set ::auto_comment::requestCeiling 0
+set ::auto_comment::idleTimeout 5
+set ::auto_comment::reasoningEffort "model default"
+
+puts "\n== streamed replies are reassembled into the answer =="
+set openaiSse {data: {"choices":[{"delta":{"role":"assistant","content":""}}]}
+data: {"choices":[{"delta":{"reasoning_content":"hidden thinking","content":""}}]}
+data: {"choices":[{"delta":{"content":"The knight "}}]}
+data: {"choices":[{"delta":{"content":"goes to f3."}}]}
+data: {"choices":[{"delta":{},"finish_reason":"stop"}]}
+data: [DONE]
+}
+checkEq "openai SSE concatenates delta content" \
+    [::auto_comment::replyText $openaiSse] {The knight goes to f3.}
+check "reasoning deltas are not the answer" \
+    [expr {[string first "hidden thinking" [::auto_comment::replyText $openaiSse]] < 0}]
+checkEq "a complete SSE stream has no error" [::auto_comment::streamError $openaiSse] ""
+set dsSse {data: {"choices":[{"delta":{"reasoning_content":"ponder","content":null}}]}
+data: {"choices":[{"delta":{"content":"Rook takes e5."}}]}
+data: {"choices":[{"delta":{},"finish_reason":"stop"}]}
+data: [DONE]
+}
+checkEq "deepseek SSE uses the delta content too" \
+    [::auto_comment::deepseekText $dsSse] {Rook takes e5.}
+set ollamaNd {{"model":"glm-5.3","message":{"role":"assistant","content":"","thinking":"The"},"done":false}
+{"model":"glm-5.3","message":{"role":"assistant","content":"Castle ","thinking":""},"done":false}
+{"model":"glm-5.3","message":{"role":"assistant","content":"early."},"done":true,"done_reason":"stop"}}
+checkEq "ollama NDJSON concatenates message.content" \
+    [::auto_comment::replyText $ollamaNd] {Castle early.}
+check "ollama thinking chunks are not the answer" \
+    [expr {[string first "The" [::auto_comment::replyText $ollamaNd]] < 0}]
+checkEq "a finished ollama stream has no error" [::auto_comment::streamError $ollamaNd] ""
+set geminiSse {data: {"candidates":[{"content":{"parts":[{"text":"secret thoughts","thought":true}]}}]}
+data: {"candidates":[{"content":{"parts":[{"text":"The rook "}]}}]}
+data: {"candidates":[{"content":{"parts":[{"text":"takes e5."}]},"finishReason":"STOP"}],"usageMetadata":{"totalTokenCount":5}}
+}
+checkEq "gemini SSE skips thought parts" \
+    [::auto_comment::geminiText $geminiSse] {The rook takes e5.}
+check "the thought text never reaches the answer" \
+    [expr {[string first "secret thoughts" [::auto_comment::geminiText $geminiSse]] < 0}]
+# A stream cut short is a failed request, and its partial text is discarded.
+set cutSse {data: {"choices":[{"delta":{"content":"half an answer"}}]}
+}
+check "a cut openai stream is reported as failed" \
+    [string match {ERROR: request failed: the reply stream ended before it finished} \
+        [::auto_comment::streamError $cutSse]] [::auto_comment::streamError $cutSse]
+check "a cut deepseek stream is a failed request" \
+    [string match {ERROR: request failed:*} [::auto_comment::deepseekText $cutSse]] \
+    [::auto_comment::deepseekText $cutSse]
+set cutGemini {data: {"candidates":[{"content":{"parts":[{"text":"half"}]}}]}
+}
+check "a cut gemini stream is a failed request" \
+    [string match {ERROR: request failed:*} [::auto_comment::geminiText $cutGemini]] \
+    [::auto_comment::geminiText $cutGemini]
+set cutNd {{"message":{"role":"assistant","content":"half"},"done":false}}
+check "a cut ollama stream is a failed request" \
+    [string match {ERROR: request failed:*} [::auto_comment::streamError $cutNd]] \
+    [::auto_comment::streamError $cutNd]
+# Through the blocking transport: a streamed answer parses, a cut one fails.
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::fakeStatus "200"
+set ::fakeBody $openaiSse
+checkEq "queryChat returns the streamed answer" \
+    [::auto_comment::queryChat "hi" 50] {The knight goes to f3.}
+set ::fakeBody $cutSse
+check "queryChat fails a cut stream instead of keeping half" \
+    [string match {ERROR: request failed: the reply stream ended*} [::auto_comment::queryChat "hi" 50]] \
+    [::auto_comment::queryChat "hi" 50]
+
+puts "\n== reasoning effort uses each provider's own control =="
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "glm-5.3"
+set ::auto_comment::reasoningEffort "high"
+check "ollama sends think as a named level" \
+    [string match {*"think":"high"*} [::auto_comment::chatBody "x" 50]] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "false"
+check "ollama sends a boolean thinking level as a boolean" \
+    [string match {*"think":false*} [::auto_comment::chatBody "x" 50]] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "model default"
+check "model default sends no think field" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::reasoningEffort "medium"
+check "openai-compatible sends reasoning.effort" \
+    [string match {*"reasoning":{"effort":"medium"}*} [::auto_comment::chatBody "x" 50]] \
+    [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "model default"
+check "model default sends no reasoning object" \
+    [expr {![string match {*reasoning*} [::auto_comment::chatBody "x" 50]]}] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::provider deepseek
+set ::auto_comment::deepseekModel "deepseek-v4-pro"
+set ::auto_comment::reasoningEffort "max"
+check "deepseek sends top-level reasoning_effort" \
+    [string match {*"reasoning_effort":"max"*} [::auto_comment::deepseekBody "x"]] \
+    [::auto_comment::deepseekBody "x"]
+set ::auto_comment::reasoningEffort "medium"
+check "a value deepseek does not know is not sent" \
+    [expr {![string match {*reasoning_effort*} [::auto_comment::deepseekBody "x"]]}] \
+    [::auto_comment::deepseekBody "x"]
+set ::auto_comment::reasoningEffort "model default"
+checkEq "/api/show thinking metadata is read" \
+    [::auto_comment::parseOllamaThinking {{"capabilities":["completion","thinking"],"thinking":{"values":["low","high","max"],"default":"max"}}}] \
+    [list 1 {low high max} max]
+checkEq "a model without thinking metadata answers nothing" \
+    [::auto_comment::parseOllamaThinking {{"capabilities":["completion"]}}] [list 0 {} ""]
+checkEq "boolean thinking levels are read as strings" \
+    [::auto_comment::parseOllamaThinking {{"thinking":{"values":[false,true],"default":true}}}] \
+    [list 1 {false true} true]
+set ::auto_comment::thinkingCache [dict create \
+    [list "https://ollama.com/api" "glm-5.3"] [dict create status ok values {low high max} default max] \
+    [list "https://ollama.com/api" "plain"] [dict create status none values {} default ""] \
+    [list "https://ollama.com/api" "unread"] [dict create status error values {} default ""]]
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaModel "glm-5.3"
+set es [::auto_comment::effortSpec ollama]
+checkEq "an ollama model with thinking gets a closed combo" \
+    [list [dict get $es kind] [dict get $es closed] [dict get $es values]] \
+    [list combo 1 {{model default} low high max}]
+set ::auto_comment::ollamaModel "plain"
+set es [::auto_comment::effortSpec ollama]
+checkEq "a model without thinking hides the field" [dict get $es kind] hidden
+set ::auto_comment::ollamaModel "unread"
+set es [::auto_comment::effortSpec ollama]
+checkEq "an unreadable /api/show keeps free text with true/false" \
+    [list [dict get $es kind] [dict get $es closed] [dict get $es values]] \
+    [list combo 0 {{model default} true false}]
+checkEq "PGS glm offers the measured effort names" \
+    [lsearch -exact [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "glm-5.3"] medium] 2
+checkEq "an unknown pair keeps the common names" \
+    [::auto_comment::openaiEffortChoices "https://example.com" "some-model"] \
+    {minimal low medium high xhigh max}
+checkEq "gemini 3.x takes a thinking level" \
+    [::auto_comment::geminiEffortMode "gemini-3.6-flash"] level
+checkEq "gemini 2.5 takes a thinking budget" \
+    [::auto_comment::geminiEffortMode "gemini-2.5-flash"] budget
+checkEq "an older gemini has no thinking control" \
+    [::auto_comment::geminiEffortMode "gemini-2.0-flash"] ""
+set ::auto_comment::reasoningEffort "model default"
+
 puts "\n== the native transport: sc_httpPost when the build has it ==\n"
 
 # The C POST runs on a worker thread and starts no process. When it is there the
@@ -1018,8 +1319,8 @@ puts "\n== the native transport: sc_httpPost when the build has it ==\n"
 # what it is handed - url, headers, body, timeout - so the two transports send
 # one request, not two.
 set ::nativeReq {}
-proc sc_httpPost {url headers body cb {timeout 180}} {
-    set ::nativeReq [list $url $headers $body $cb $timeout]
+proc sc_httpPost {url headers body cb {timeout 180} {idle 0}} {
+    set ::nativeReq [list $url $headers $body $cb $timeout $idle]
     return ""
 }
 set ::savedProvider $::auto_comment::provider
@@ -1035,14 +1336,15 @@ set ::nativeGot ""
 set ::nativeCb {apply {{text} {set ::nativeGot $text}}}
 set token [::auto_comment::queryAsync "hello" 0 $::nativeCb]
 check "the request went to sc_httpPost, not a curl pipe" \
-    [expr {[llength $::nativeReq] == 5 && $token ne ""}] $::nativeReq
+    [expr {[llength $::nativeReq] == 6 && $token ne ""}] $::nativeReq
 checkEq "with the endpoint's url" [lindex $::nativeReq 0] \
     "http://127.0.0.1:11434/v1/chat/completions"
 check "with the model the provider configured" \
     [expr {[string first "glm-5.3" [lindex $::nativeReq 2]] > 0}] [lindex $::nativeReq 2]
 check "with the JSON content type and nothing else unasked" \
     [expr {[join [lindex $::nativeReq 1] {|}] eq {Content-Type: application/json}}] [lindex $::nativeReq 1]
-checkEq "and the per-answer ceiling by default" [lindex $::nativeReq 4] 180
+checkEq "and no ceiling is sent by default (No limit)" [lindex $::nativeReq 4] 0
+checkEq "and the idle timeout setting is the timer" [lindex $::nativeReq 5] 300
 
 # The answer lands the way the curl path's did: the body's text for the caller.
 set reply [format {{"choices":[{"message":{"content":"%s"}}]}} "the prose"]
@@ -1067,6 +1369,7 @@ check "a transport failure reports its reason" \
 # single answer, and the batch path says so.
 ::auto_comment::queryAsync "hello" 0 $::nativeCb 600
 checkEq "a caller's ceiling is the request's" [lindex $::nativeReq 4] 600
+checkEq "the idle timeout still rides along" [lindex $::nativeReq 5] 300
 
 rename sc_httpPost {}
 set ::auto_comment::provider $::savedProvider

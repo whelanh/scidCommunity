@@ -604,6 +604,26 @@ foreach spoken {
         [llength $::asked] 1
 }
 
+# An idle timeout is the one late failure that IS retried: nothing arrived for
+# minutes means the connection stopped answering, and the user's idle setting
+# decided how long to wait - the quick-failure cut-off is about a model that was
+# still generating.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: nothing arrived for 5 minutes"
+check "an idle timeout is asked again however long it waited" [settleFor {[answersQueued] == 1}]
+checkEq "and the request was sent a second time" [llength $::asked] 2
+answer "the answer after the idle timeout"
+settle
+check "and the retried request finishes the question" \
+    [expr {[dict size $::results] == 1}]
+set ::reviewprose::retryMaxSpent 60000
+
 # The two reasons the shared redirect rule writes: a chain that ran out of ceiling
 # between hops (the last hop answered 3xx, so the chain was working) and a refusal
 # to send the key down to http. Neither is worth a second request, and the ceiling

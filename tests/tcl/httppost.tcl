@@ -305,7 +305,45 @@ checkEq "both answers arrive, in the order they were asked" $::order {first seco
 check "the slow request took the time the server was told to take" \
     [expr {$waited >= 300}] $waited
 
-puts "\n== the arguments are checked"
+puts "\n== no ceiling, and the idle timer bounds a silent request =="
+
+# timeout 0 is no limit: the request is answered however long the server takes.
+::srv::start
+set ::srv::status 200
+set ::srv::body "slow but answered"
+set ::srv::delay(/nobound) 700
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/nobound" {} "{}" ::onPosted 0 0
+waitFor 5000
+checkEq "a request with no ceiling is answered" [lindex $::got 0] 200
+checkEq "and its body arrives whole" [lindex $::got 1] "slow but answered"
+
+# The idle timer: no bytes at all for one second fails a request whose total
+# ceiling is no limit, with the phrase the prose queue retries.
+::srv::start
+set ::srv::status 200
+set ::srv::body "too late"
+set ::srv::delay(/stall) 5000
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/stall" {} "{}" ::onPosted 0 1
+waitFor 9000
+checkEq "a silent request fails with no response" [lindex $::got 0] 0
+check "with the idle phrase the queue retries" \
+    [expr {[string first "nothing arrived for 1 seconds" [lindex $::got 1]] >= 0}] \
+    [lindex $::got 1]
+
+# idle 0 turns the timer off: the same slow server answers.
+::srv::start
+set ::srv::status 200
+set ::srv::body "arrived in time"
+set ::srv::delay(/patience) 1200
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/patience" {} "{}" ::onPosted 0 0
+waitFor 6000
+checkEq "idle 0 leaves a slow request alone" [lindex $::got 0] 200
+checkEq "and its answer is read" [lindex $::got 1] "arrived in time"
+
+puts "\n== the arguments are checked =="
 
 check "a URL and a callback are required" \
     [expr {[catch {sc_httpPost "http://127.0.0.1/" {}}]}]
@@ -313,6 +351,12 @@ check "the timeout is a whole number of seconds" \
     [expr {[catch {sc_httpPost "http://127.0.0.1/" {} {} ::x nope}]}]
 check "and it is bounded" \
     [expr {[catch {sc_httpPost "http://127.0.0.1/" {} {} ::x 99999}]}]
+check "0 is accepted as no limit" \
+    [expr {![catch {sc_httpPost "http://127.0.0.1/" {} {} ::x 0}]}]
+check "the idle timeout is bounded" \
+    [expr {[catch {sc_httpPost "http://127.0.0.1/" {} {} ::x 60 86401}]}]
+check "and 0 turns it off" \
+    [expr {![catch {sc_httpPost "http://127.0.0.1/" {} {} ::x 60 0}]}]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

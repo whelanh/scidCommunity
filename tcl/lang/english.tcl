@@ -1310,6 +1310,29 @@ translate E ReviewCoach {Coach prose}
 translate E ReviewCoachProgress {annotating %s of %s · prose %s of %s}
 translate E ReviewWriting {Writing the review...}
 translate E ReviewCoachSettings {Coach settings...}
+translate E CoachRequestCeilingLabel {Request ceiling (seconds):}
+translate E CoachCeilingNoLimit {No limit}
+translate E CoachIdleTimeoutLabel {Idle timeout (minutes):}
+translate E CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+translate E CoachEffortLabel {Reasoning effort:}
+translate E CoachEffortOllamaHint {Ollama's think setting for this model.}
+translate E CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+translate E CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+translate E CoachThinkingLevelLabel {Thinking level:}
+translate E CoachThinkingBudgetLabel {Thinking budget:}
+translate E CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+translate E CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+translate E CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+translate E CoachModelsLoading {Loading models...}
+translate E CoachModelsNeedKey {Enter an API key first to load the model list.}
+translate E CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+translate E CoachModelsFailed {Could not load the model list from}
+translate E CoachPresetLabel {Preset:}
+translate E CoachPresetSaveAs {Save as...}
+translate E CoachPresetUpdate {Update}
+translate E CoachPresetDelete {Delete}
+translate E CoachPresetName {Preset name:}
+translate E CoachPresetSaveTitle {Save preset}
 translate E ReviewCoachNoModel {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
 translate E ReviewCoachKept {Review cancelled: %s of %s coach notes were kept.}
 translate E ReviewCoachFailed {Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s}

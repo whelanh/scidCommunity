@@ -1302,6 +1302,52 @@ translate G ReviewCoach {Κείμενο προπονητή}
 translate G ReviewCoachProgress {σχολιασμός %s από %s · κείμενο %s από %s}
 translate G ReviewWriting {Σύνταξη ανάλυσης...}
 translate G ReviewCoachSettings {Ρυθμίσεις προπονητή...}
+# ====== TODO To be translated ======
+translate G CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate G CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate G CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate G CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate G CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate G CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate G CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate G CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate G CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate G CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate G CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate G CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate G CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate G CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate G CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate G CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate G CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate G CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate G CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate G CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate G CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate G CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate G CoachPresetSaveTitle {Save preset}
 translate G ReviewCoachNoModel {Το κείμενο προπονητή είναι ενεργό, αλλά δεν έχει ρυθμιστεί μοντέλο. Ανοίξτε τις ρυθμίσεις ανάλυσης και πατήστε Ρυθμίσεις προπονητή... για να επιλέξετε πάροχο και μοντέλο.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
 translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}

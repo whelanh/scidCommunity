@@ -2613,9 +2613,10 @@ check "the one prompt carries both ids" \
     [expr {[string first "\[moment 5\]" $batch] >= 0 \
         && [string first "\[phase opening\]" $batch] >= 0}] $batch
 checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
-# The one request carries the whole game, so it gets a longer ceiling than a
-# single short answer: the per-question three minutes timed out mid-answer.
-checkEq "and a ceiling a whole game can be answered in" [lindex $::batchReq 3] 900
+# The whole-game request carries no ceiling of its own: the transport reads the
+# coach's Request ceiling setting (default no limit), so one setting covers both
+# the batch and the per-question queue.
+checkEq "the batch passes no ceiling of its own" [lindex $::batchReq 3] ""
 
 # A transport that cannot send at all schedules its own ERROR callback; the run
 # belongs to the batch either way, and the per-question queue must not also start

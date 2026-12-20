@@ -186,9 +186,12 @@ std::string winErrorReason(const std::string &what, DWORD error) {
 // One request, no redirect following: the caller decides what a 3xx meant, so
 // that a POST can be repeated with its body the way curl's --post30x does.
 //
+// timeoutSeconds is the whole request's ceiling (0 means no limit) and
+// idleSeconds is the per-read idle bound (0 turns it off).
+//
 // Returns false when the request never produced a response.
 bool postOnce(const std::string &url, const std::vector<std::string> &headers,
-              const std::string &body, long timeoutSeconds,
+              const std::string &body, long timeoutSeconds, long idleSeconds,
               HttpPostReply &reply, std::string &location,
               long remainingSeconds = -1) {
   UrlParts parts;
@@ -210,14 +213,34 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
   }
   // The ceiling is the request's, not the hop's: each redirect gets what is left
   // of it, so a chain of five cannot wait five times what the caller asked for.
+  // A ceiling of 0 is no limit: the deadline is skipped and WinHTTP gets 0
+  // (infinite) timeouts, leaving the idle bound as the only thing that can end
+  // a silent request.
+  const bool unbounded = timeoutSeconds <= 0;
   const long allowed =
       remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
-  const DWORD timeoutMs = static_cast<DWORD>(
-      std::max<long>(1, std::min<long>(allowed, timeoutSeconds)) * 1000);
-  // Resolve, connect and send are bounded by the same remainder: a one-second
-  // ceiling must not wait fifteen for a name that does not resolve.
-  const int stepMs = static_cast<int>(std::min<DWORD>(15000, timeoutMs));
-  WinHttpSetTimeouts(session, stepMs, stepMs, stepMs, static_cast<int>(timeoutMs));
+  const DWORD timeoutMs =
+      unbounded ? 0
+                : static_cast<DWORD>(std::max<long>(1, allowed) * 1000);
+  const long idleMs = idleSeconds > 0 ? idleSeconds * 1000 : 0;
+  // Resolve, connect and send are bounded by the same remainder when there is
+  // a ceiling; with none they are infinite unless the idle timer is on, which
+  // bounds a silent connect too.
+  int stepMs = 0;
+  if (!unbounded) {
+    stepMs = static_cast<int>(std::min<DWORD>(15000, timeoutMs));
+  } else if (idleMs > 0) {
+    stepMs = static_cast<int>(std::min<long>(15000, idleMs));
+  }
+  // The receive timeout is per read and resets on each read: the idle bound
+  // when one is set, otherwise the ceiling.
+  int receiveMs = 0;
+  if (idleMs > 0) {
+    receiveMs = static_cast<int>(unbounded ? idleMs : std::min<long>(timeoutMs, idleMs));
+  } else {
+    receiveMs = static_cast<int>(timeoutMs);
+  }
+  WinHttpSetTimeouts(session, stepMs, stepMs, stepMs, receiveMs);
 
   bool answered = false;
   HINTERNET connect = WinHttpConnect(session, parts.host.c_str(), parts.port, 0);
@@ -293,7 +316,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           // headers counts too.
           const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
           for (;;) {
-            if (std::chrono::steady_clock::now() > deadline) {
+            if (!unbounded && std::chrono::steady_clock::now() > deadline) {
               failReason = "the reply was still arriving when the " +
                            std::to_string(timeoutMs / 1000) +
                            " s ceiling ran out";
@@ -301,8 +324,14 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             }
             DWORD available = 0;
             if (!WinHttpQueryDataAvailable(request, &available)) {
-              failReason =
-                  winErrorReason("the reply stopped arriving", GetLastError());
+              const DWORD error = GetLastError();
+              if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
+                  (unbounded || std::chrono::steady_clock::now() <= deadline)) {
+                failReason = idleFailureText(idleSeconds);
+              } else {
+                failReason =
+                    winErrorReason("the reply stopped arriving", error);
+              }
               break;
             }
             if (available == 0) {
@@ -311,8 +340,13 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             std::string chunk(available, '\0');
             DWORD received = 0;
             if (!WinHttpReadData(request, &chunk[0], available, &received)) {
-              failReason = winErrorReason("the reply could not be read",
-                                          GetLastError());
+              const DWORD error = GetLastError();
+              if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
+                  (unbounded || std::chrono::steady_clock::now() <= deadline)) {
+                failReason = idleFailureText(idleSeconds);
+              } else {
+                failReason = winErrorReason("the reply could not be read", error);
+              }
               break;
             }
             if (received == 0) {
@@ -358,18 +392,19 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
  */
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
-                               const std::string &body, long timeoutSeconds) {
+                               const std::string &body, long timeoutSeconds,
+                               long idleSeconds) {
   // The redirect rule - which headers a hop may carry, and that an https request
   // never follows a redirect down to http - is httppost::httpPostFollow, shared
   // with libcurl and the curl process so that all three transports do the same
   // thing with a provider's key.
   return httppost::httpPostFollow(
-      url, headers, body, timeoutSeconds,
+      url, headers, body, timeoutSeconds, idleSeconds,
       [&](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
-          const std::string &hopBody, long remaining) {
+          const std::string &hopBody, long remaining, long hopIdle) {
         httppost::Hop hop;
-        if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hop.reply,
-                      hop.location, remaining)) {
+        if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hopIdle,
+                      hop.reply, hop.location, remaining)) {
           // The reason postOnce left in the reply is the only thing that reaches
           // the reader: a fresh HttpPostReply here threw it away and turned every
           // WinHTTP failure into "no response from the endpoint". The status stays

@@ -1275,6 +1275,52 @@ translate C ReviewCoach {Text trenéra}
 translate C ReviewCoachProgress {anotace %s z %s · text %s z %s}
 translate C ReviewWriting {Zapisuji přehled...}
 translate C ReviewCoachSettings {Nastavení trenéra...}
+# ====== TODO To be translated ======
+translate C CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate C CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate C CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate C CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate C CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate C CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate C CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate C CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate C CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate C CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate C CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate C CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate C CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate C CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate C CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate C CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate C CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate C CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate C CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate C CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate C CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate C CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate C CoachPresetSaveTitle {Save preset}
 translate C ReviewCoachNoModel {Text trenéra je zapnutý, ale není nastaven žádný model. V nastavení přehledu stiskněte Nastavení trenéra... a vyberte poskytovatele a model.}
 translate C ReviewCoachKept {Přehled zrušen: zachováno %s z %s poznámek trenéra.}
 translate C ReviewCoachFailed {Kouč próza: %s z %s odpovědí selhalo; %s se vrátil s prózou. První selhání bylo: %s}

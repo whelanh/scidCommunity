@@ -1277,6 +1277,52 @@ translate R ReviewCoach {Текст тренера}
 translate R ReviewCoachProgress {разметка %s из %s · текст %s из %s}
 translate R ReviewWriting {Запись обзора...}
 translate R ReviewCoachSettings {Настройки тренера...}
+# ====== TODO To be translated ======
+translate R CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate R CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate R CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate R CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate R CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate R CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate R CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate R CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate R CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate R CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate R CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate R CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate R CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate R CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate R CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate R CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate R CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate R CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate R CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate R CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate R CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate R CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate R CoachPresetSaveTitle {Save preset}
 translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и нажмите Настройки тренера..., чтобы выбрать провайдера и модель.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
 translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}

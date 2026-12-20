@@ -1310,6 +1310,52 @@ translate D ReviewCoach {Trainertext}
 translate D ReviewCoachProgress {Annotierung %s von %s · Text %s von %s}
 translate D ReviewWriting {Bericht wird geschrieben...}
 translate D ReviewCoachSettings {Trainer-Einstellungen...}
+# ====== TODO To be translated ======
+translate D CoachRequestCeilingLabel {Request ceiling (seconds):}
+# ====== TODO To be translated ======
+translate D CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate D CoachIdleTimeoutLabel {Idle timeout (minutes):}
+# ====== TODO To be translated ======
+translate D CoachIdleTimeoutHint {Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time.}
+# ====== TODO To be translated ======
+translate D CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate D CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate D CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate D CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate D CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate D CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate D CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate D CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate D CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate D CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate D CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate D CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate D CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate D CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate D CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate D CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate D CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate D CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate D CoachPresetSaveTitle {Save preset}
 translate D ReviewCoachNoModel {Trainertext ist eingeschaltet, aber kein Modell eingerichtet. Öffnen Sie die Bericht-Einstellungen und drücken Sie Trainer-Einstellungen..., um Anbieter und Modell zu wählen.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
 translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}
