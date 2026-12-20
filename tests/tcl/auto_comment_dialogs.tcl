@@ -57,19 +57,49 @@ set ::translatePieces 0
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools auto_comment.tcl]
 
-# The model-list fetchers and /api/show are stubbed for the whole run: the
-# dialog loads lists itself now, and the harness must decide every answer
-# rather than reach a live endpoint or the local Ollama server.
-set ::fetchCount 0
-set ::fetchModels {}
-proc ::auto_comment::fetchUrlModels {args} { incr ::fetchCount ; return $::fetchModels }
-proc ::auto_comment::fetchOllamaModels {} { incr ::fetchCount ; return $::fetchModels }
-proc ::auto_comment::localModelList {} {
-    incr ::fetchCount
-    return [list $::fetchModels {}]
+# The model-list requests go to a curl script on PATH, the way
+# review_transport.tcl stubs its curl: the dialog's real fetch path runs, and
+# the harness decides what the endpoint answers and how long it takes. /api/show
+# (thinking levels) is answered here and never reaches the network.
+set ::sysTmp [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) \
+              : [info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}]
+set ::curlBin [file join $::sysTmp "auto_comment_dialog_curl_[pid]"]
+catch { file delete -force $::curlBin }
+file mkdir $::curlBin
+set ::curlLog [file join $::curlBin curl.log]
+set fh [open [file join $::curlBin curl] w]
+fconfigure $fh -encoding utf-8
+# Braced, so Tcl substitutes nothing: every $ below belongs to the shell.
+puts $fh {
+#!/bin/sh
+printf '%s\n' "$*" >> "$STUB_CURL_LOG"
+if [ -n "$STUB_CURL_FAIL_MATCH" ]; then
+  case "$*" in
+    *"$STUB_CURL_FAIL_MATCH"*) exit 22;;
+  esac
+fi
+sleep "$STUB_CURL_SLEEP"
+printf '%s' "$STUB_CURL_BODY"
 }
-proc ::auto_comment::fetchGeminiModels {} { incr ::fetchCount ; return $::fetchModels }
-proc ::auto_comment::fetchDeepSeekModels {} { incr ::fetchCount ; return $::fetchModels }
+close $fh
+file attributes [file join $::curlBin curl] -permissions 0755
+set ::env(PATH) "$::curlBin:$::env(PATH)"
+set ::env(STUB_CURL_LOG) $::curlLog
+set ::env(STUB_CURL_FAIL_MATCH) ""
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_BODY) ""
+proc curlSent {} {
+    if {![file exists $::env(STUB_CURL_LOG)]} { return "" }
+    set fh [open $::env(STUB_CURL_LOG) r]
+    set data [read $fh]
+    close $fh
+    return $data
+}
+proc curlHits {} {
+    set data [string trim [curlSent]]
+    if {$data eq ""} { return 0 }
+    return [llength [split $data "\n"]]
+}
 proc ::auto_comment::ollamaThinking {args} {
     return [dict create status none values {} default ""]
 }
@@ -185,7 +215,7 @@ puts "\n== a failed model list is one inline line, not a modal box =="
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"
 set ::auto_comment::ollamaModel "typed-by-hand"
-set ::fetchModels {}
+set ::env(STUB_CURL_BODY) ""
 set ::boxes {}
 set ::messages {}
 set rc [::auto_comment::loadModels $w.content.ollama.model ollama]
@@ -214,39 +244,44 @@ set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.example.com"
 set ::auto_comment::openaiKey "k"
 set ::auto_comment::openaiModel ""
-set ::fetchModels {model-x model-y}
-set ::fetchCount 0
+set ::env(STUB_CURL_BODY) \
+    {{"object":"list","data":[{"id":"model-x"},{"id":"model-y"}]}}
+set hits [curlHits]
 ::auto_comment::autoLoadModels $w openai
 update
-checkEq "the fetch is deferred so Loading models... can paint" $::fetchCount 0
-proc waitFetch {want} {
-    for {set i 0} {$i < 100} {incr i} {
+checkEq "the fetch is deferred so Loading models... can paint" \
+    [expr {[curlHits] - $hits}] 0
+proc waitHits {want} {
+    # The stub logs its argv when it starts; the answer is applied only after
+    # the child has printed and closed, so wait for the in-flight fetch to land.
+    for {set i 0} {$i < 300} {incr i} {
         update
-        if {$::fetchCount >= $want} { break }
+        if {[curlHits] >= $want && [dict size $::auto_comment::modelInflight] == 0} { break }
+        unset -nocomplain ::tick
         after 10 {set ::tick 1}
         vwait ::tick
-        unset -nocomplain ::tick
     }
     update
 }
-waitFetch 1
-checkEq "the model list was fetched once" $::fetchCount 1
+waitHits [expr {$hits + 1}]
+checkEq "the model list was fetched once" [expr {[curlHits] - $hits}] 1
 checkEq "the combo offers what the endpoint listed" \
     [$w.content.openai.model cget -values] {model-x model-y}
 checkEq "an empty model field takes the first id" $::auto_comment::openaiModel "model-x"
 checkEq "the inline line is cleared on success" [$w.content.openai.models cget -text] ""
 ::auto_comment::autoLoadModels $w openai
 update
-checkEq "the same endpoint is not fetched again in this dialog" $::fetchCount 1
+checkEq "the same endpoint is not fetched again in this dialog" \
+    [expr {[curlHits] - $hits}] 1
 set ::auto_comment::openaiUrl "https://api.example.com/v2"
 ::auto_comment::autoLoadModels $w openai
-waitFetch 2
-checkEq "a changed endpoint is fetched" $::fetchCount 2
+waitHits [expr {$hits + 2}]
+checkEq "a changed endpoint is fetched" [expr {[curlHits] - $hits}] 2
 set ::auto_comment::openaiUrl "https://api.example.com"
 set ::auto_comment::openaiKey ""
 set ::auto_comment::openaiUrl ""
 ::auto_comment::autoLoadModels $w openai
-checkEq "no endpoint means no fetch" $::fetchCount 2
+checkEq "no endpoint means no fetch" [expr {[curlHits] - $hits}] 2
 checkEq "and the line says which is missing" [$w.content.openai.models cget -text] \
     "Enter an endpoint first to load the model list."
 set ::auto_comment::openaiUrl "https://api.example.com"
@@ -522,6 +557,66 @@ update
 check "the dialog stayed open after an error" [winfo exists $w]
 check "the user was told once" [expr {[llength $::messages] == 1}] $::messages
 destroy $w
+
+# ------------------------------- the dialog stays live while models load ------
+# The dialog loads its model list on open and on a provider or endpoint change.
+# A dialog that fetched on the Tk thread froze for the whole request with
+# "Loading models..." on screen; here the curl on PATH takes its time.
+puts "\n== the dialog stays live while a model list is in flight =="
+set ::env(STUB_CURL_SLEEP) "3"
+set ::env(STUB_CURL_BODY) \
+    {{"object":"list","data":[{"id":"slow-a"},{"id":"slow-b"}]}}
+
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl ""
+set ::auto_comment::openaiKey ""
+set ::auto_comment::openaiModel ""
+::auto_comment::configureApiKey
+update
+set w .autoCommentConfig
+set ::auto_comment::openaiUrl "http://slow.example"
+
+set t0 [clock milliseconds]
+::auto_comment::autoLoadModels $w openai
+set openMs [expr {[clock milliseconds] - $t0}]
+check "starting the fetch returns at once" [expr {$openMs < 500}] \
+    "took ${openMs} ms"
+
+# A timer fires while the 3 s request is still running: the event loop is free.
+after 200 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+set liveMs [expr {[clock milliseconds] - $t0}]
+check "a timer fires while the fetch is in flight" [expr {$liveMs < 1500}] \
+    "the event loop was held for ${liveMs} ms"
+checkEq "the model list is not filled yet" \
+    [$w.content.openai.model cget -values] ""
+checkEq "the line still says Loading models..." \
+    [$w.content.openai.models cget -text] \
+    [::auto_comment::t CoachModelsLoading "Loading models..."]
+
+# ... and the list lands once the stub answers.
+proc waitApplied {combo ms} {
+    set deadline [expr {[clock milliseconds] + $ms}]
+    while {[clock milliseconds] < $deadline} {
+        update
+        if {[llength [$combo cget -values]] > 0} { return 1 }
+        unset -nocomplain ::tick
+        after 20 {set ::tick 1}
+        vwait ::tick
+    }
+    return 0
+}
+check "the list arrives once the fetch finishes" \
+    [waitApplied $w.content.openai.model 8000]
+set totalMs [expr {[clock milliseconds] - $t0}]
+check "the stub was really slow" [expr {$totalMs >= 2500}] "took ${totalMs} ms"
+checkEq "the combo offers the endpoint's models" \
+    [$w.content.openai.model cget -values] {slow-a slow-b}
+check "the request bounded its connect" \
+    [expr {[string first "--connect-timeout 4" [curlSent]] >= 0}] [curlSent]
+destroy $w
+file delete -force $::curlBin
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

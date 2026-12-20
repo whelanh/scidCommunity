@@ -1064,6 +1064,59 @@ catch {::auto_comment::fetchUrlModels "https://api.deepseek.com" "secret-key"}
 check "the generic model list refuses it too" \
     [expr {[lsearch -exact $::lastArgv --proto-redir] >= 0}] $::lastArgv
 
+# A host that drops the SYN holds curl for the whole --max-time, once per
+# target: the Coach settings dialog sat frozen on "Loading models..." for 20 s
+# against a blackholed endpoint. Every model-list request bounds its connect.
+puts "\n== every model-list request bounds its connect =="
+proc curlFlagValue {argv flag} {
+    set i [lsearch -exact $argv $flag]
+    if {$i < 0} { return "<absent>" }
+    return [lindex $argv [expr {$i + 1}]]
+}
+set ::fakeStatus "200"
+set ::auto_comment::deepseekApiKey "k"
+set ::auto_comment::apiKey "k"
+set ::auto_comment::openaiKey ""
+
+# The generic list tries two targets; the first that answers is checked, then
+# the native fallback the loop reaches when the first one fails.
+set ::fakeBody {{\"object\":\"list\",\"data\":[{\"id\":\"model-a\"}]}}
+set ::lastArgv {}
+::auto_comment::fetchUrlModels "https://api.example.com" ""
+checkEq "the generic list bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+checkEq "and keeps its total limit" [curlFlagValue $::lastArgv --max-time] 10
+set ::fakeFailFor(https://api.example.com/v1/models) "curl: (28) timed out"
+set ::fakeBodyFor(https://api.example.com/api/tags) \
+    {{\"models\":[{\"name\":\"qwen3:8b\",\"capabilities\":[\"completion\"]}]}}
+set ::lastArgv {}
+::auto_comment::fetchUrlModels "https://api.example.com" ""
+checkEq "the native fallback target bounds its connect too" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+unset -nocomplain ::fakeFailFor ::fakeBodyFor
+
+# Hosted Ollama, the local server's native list, Gemini and DeepSeek.
+set ::fakeBody {{\"models\":[{\"name\":\"glm-5.3\",\"capabilities\":[\"completion\"]}]}}
+set ::lastArgv {}
+::auto_comment::fetchOllamaModels
+checkEq "the Ollama Cloud list bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+set ::auto_comment::localUrl "http://localhost:11434"
+set ::lastArgv {}
+::auto_comment::localModelList
+checkEq "the local server's tag list bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+set ::fakeBody {{\"models\":[{\"name\":\"models/gemini-3.6-flash\"}]}}
+set ::lastArgv {}
+::auto_comment::fetchGeminiModels
+checkEq "the Gemini list bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+set ::fakeBody {{\"data\":[{\"id\":\"deepseek-v4-pro\"}]}}
+set ::lastArgv {}
+::auto_comment::fetchDeepSeekModels
+checkEq "the DeepSeek list bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+
 
 # ------------------------------------- request ceiling, idle timeout, streaming --
 puts "\n== one request ceiling and one idle timeout reach every transport =="
@@ -1382,6 +1435,160 @@ set ::auto_comment::provider $::savedProvider
 set ::auto_comment::openaiUrl $::savedUrl
 set ::auto_comment::openaiModel $::savedModel
 set ::auto_comment::openaiKey $::savedKey
+
+# ------------------------------------------------- the model list on the event loop --
+# The dialog's model list used to be fetched with a blocking exec on the Tk
+# thread: an endpoint that drops the SYN froze the settings window for the
+# whole --max-time per target. The async fetchers read curl's stdout by
+# fileevent, so the loop keeps running while a request is in flight.
+puts "\n== the model list fetches on the event loop =="
+
+# The process boundary is the real one: a curl script on PATH that takes as
+# long as the test says, like review_transport.tcl.
+set fakeCurlDir [file join $tmproot bin]
+file mkdir $fakeCurlDir
+set fakeCurlLog [file join $tmproot curl.log]
+set fh [open [file join $fakeCurlDir curl] w]
+fconfigure $fh -encoding utf-8
+puts $fh {
+#!/bin/sh
+printf '%s\n' "$*" >> "$STUB_CURL_LOG"
+if [ -n "$STUB_CURL_FAIL_MATCH" ]; then
+  case "$*" in
+    *"$STUB_CURL_FAIL_MATCH"*) exit 22;;
+  esac
+fi
+sleep "$STUB_CURL_SLEEP"
+printf '%s' "$STUB_CURL_BODY"
+}
+close $fh
+file attributes [file join $fakeCurlDir curl] -permissions 0755
+set savedPath $::env(PATH)
+set ::env(PATH) "$fakeCurlDir:$::env(PATH)"
+set ::env(STUB_CURL_LOG) $fakeCurlLog
+set ::env(STUB_CURL_FAIL_MATCH) ""
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_BODY) ""
+
+proc waitAsyncVar {varName ms} {
+    upvar #0 $varName var
+    set deadline [expr {[clock milliseconds] + $ms}]
+    while {![info exists var] && [clock milliseconds] < $deadline} {
+        unset -nocomplain ::tick
+        after 20 {set ::tick 1}
+        vwait ::tick
+    }
+    unset -nocomplain ::tick
+    if {![info exists var]} { return "__timeout__" }
+    return $var
+}
+proc curlLogLines {} {
+    if {![file exists $::env(STUB_CURL_LOG)]} { return {} }
+    set fh [open $::env(STUB_CURL_LOG) r]
+    set data [read $fh]
+    close $fh
+    set out {}
+    foreach line [split $data "\n"] { if {$line ne ""} { lappend out $line } }
+    return $out
+}
+
+# A slow answer: the call returns while the child is still sleeping and the
+# models arrive by callback.
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"model-a"},{"id":"model-b"}]}}
+set t0 [clock milliseconds]
+unset -nocomplain ::asyncModels
+::auto_comment::fetchUrlModelsAsync "https://api.example.com" "" \
+    {apply {{models} {set ::asyncModels $models}}}
+set elapsed [expr {[clock milliseconds] - $t0}]
+check "fetchUrlModelsAsync returns while curl is still running" \
+    [expr {$elapsed < 500}] "took ${elapsed} ms against a 1000 ms stub"
+check "and the callback has not run inside the call" [expr {![info exists ::asyncModels]}]
+checkEq "the models arrive on the event loop" \
+    [waitAsyncVar ::asyncModels 8000] {model-a model-b}
+check "the async request bounds its connect too" \
+    [expr {[string first "--connect-timeout 4" [lindex [curlLogLines] end]] >= 0}] \
+    [lindex [curlLogLines] end]
+
+# The first target fails, the native list answers: the same fallback the
+# blocking loop does.
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_FAIL_MATCH) "/v1/models"
+set ::env(STUB_CURL_BODY) \
+    {{"models":[{"name":"qwen3:8b","capabilities":["completion"]}]}}
+unset -nocomplain ::asyncModels
+::auto_comment::fetchUrlModelsAsync "https://api.example.com" "" \
+    {apply {{models} {set ::asyncModels $models}}}
+checkEq "a failed first target falls back to the native list" \
+    [waitAsyncVar ::asyncModels 8000] {qwen3:8b}
+set ::env(STUB_CURL_FAIL_MATCH) ""
+
+# The local channel: native list first, generic list only when it does not answer.
+set ::auto_comment::localUrl "http://localhost:11434"
+set ::env(STUB_CURL_BODY) \
+    {{"models":[{"name":"glm-5.3","capabilities":["completion"]},{"name":"nomic-embed-text:latest","capabilities":["embedding"]}]}}
+unset -nocomplain ::asyncLocal
+::auto_comment::localModelListAsync {apply {{res} {set ::asyncLocal $res}}}
+checkEq "the local channel's async list filters to chat models" \
+    [waitAsyncVar ::asyncLocal 8000] \
+    {glm-5.3 http://localhost:11434/api/tags}
+set ::env(STUB_CURL_FAIL_MATCH) "api/tags"
+set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"qwen3:8b"}]}}
+unset -nocomplain ::asyncLocal
+::auto_comment::localModelListAsync {apply {{res} {set ::asyncLocal $res}}}
+checkEq "a local server without api/tags falls back to the generic list" \
+    [waitAsyncVar ::asyncLocal 8000] \
+    {qwen3:8b {http://localhost:11434/v1/models http://localhost:11434/api/tags}}
+set ::env(STUB_CURL_FAIL_MATCH) ""
+
+# Hosted Ollama, Gemini and DeepSeek answer by callback as well.
+set ::auto_comment::ollamaKey "k"
+set ::env(STUB_CURL_BODY) \
+    {{"models":[{"name":"glm-5.3","capabilities":["completion"]}]}}
+unset -nocomplain ::asyncModels
+::auto_comment::fetchOllamaModelsAsync {apply {{models} {set ::asyncModels $models}}}
+checkEq "the hosted Ollama list answers by callback" \
+    [waitAsyncVar ::asyncModels 8000] {glm-5.3}
+set ::env(STUB_CURL_BODY) \
+    {{"models":[{"name":"models/gemini-3.6-flash"},{"name":"models/embedding-001"}]}}
+unset -nocomplain ::asyncModels
+::auto_comment::fetchGeminiModelsAsync {apply {{models} {set ::asyncModels $models}}}
+checkEq "the Gemini list is filtered to gemini models" \
+    [waitAsyncVar ::asyncModels 8000] {gemini-3.6-flash}
+set ::env(STUB_CURL_BODY) \
+    {{"data":[{"id":"deepseek-v4-pro"},{"id":"deepseek-chat"}]}}
+unset -nocomplain ::asyncModels
+::auto_comment::fetchDeepSeekModelsAsync {apply {{models} {set ::asyncModels $models}}}
+checkEq "the DeepSeek list answers by callback" \
+    [waitAsyncVar ::asyncModels 8000] {deepseek-chat deepseek-v4-pro}
+
+# The provider result the dialog applies is the same dict the blocking entry
+# point returns: label, targets, models, missing.
+set ::auto_comment::openaiUrl "https://api.example.com"
+set ::auto_comment::openaiKey ""
+set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"model-a"}]}}
+unset -nocomplain ::asyncProvider
+::auto_comment::providerModelsAsync openai {apply {{res} {set ::asyncProvider $res}}}
+set r [waitAsyncVar ::asyncProvider 8000]
+checkEq "providerModelsAsync names the source" [dict get $r label] "the endpoint"
+checkEq "and carries the models" [dict get $r models] {model-a}
+check "and the URLs the failure message would name" \
+    [expr {[llength [dict get $r targets]] == 2}] [dict get $r targets]
+checkEq "and no missing prerequisite" [dict get $r missing] ""
+
+# A dead endpoint: the real curl, no stub. A blackholed address must fail in
+# about the connect timeout, not sit through the whole --max-time.
+set ::env(PATH) $savedPath
+set t0 [clock milliseconds]
+unset -nocomplain ::deadModels
+::auto_comment::fetchUrlModelsAsync "" "" \
+    {apply {{models} {set ::deadModels $models}}} \
+    "http://10.255.255.1:18123/v1/models"
+set deadResult [waitAsyncVar ::deadModels 9500]
+set took [expr {[clock milliseconds] - $t0}]
+checkEq "a dead endpoint returns no models" $deadResult {}
+check "the connect timeout bounds the dead endpoint" [expr {$took < 9000}] \
+    "took ${took} ms; --max-time alone would hold it for 10000"
 
 # ------------------------------------------------------------------- cleanup --
 file delete -force $tmproot

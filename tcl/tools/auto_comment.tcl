@@ -2588,10 +2588,6 @@ proc ::auto_comment::escapeJson {str} {
     } $str]
 }
 
-# ::auto_comment::fetchGeminiModels
-#   Queries the Gemini API for the current list of available models.
-#   Returns a list of model names (without the "models/" prefix), or {} on failure.
-#
 # ::auto_comment::geminiModelsUrl
 #   The model-list request, page size included: the warning shows this URL, and
 #   the base alone would name a request that was never made.
@@ -2599,18 +2595,20 @@ proc ::auto_comment::geminiModelsUrl {} {
     return "$::auto_comment::geminiApiBase?pageSize=200"
 }
 
-proc ::auto_comment::fetchGeminiModels {} {
-    set url [::auto_comment::geminiModelsUrl]
-    set result ""
-    if {[catch {exec curl -s --max-time 15 \
-            -H "x-goog-api-key: $::auto_comment::apiKey" \
-            $url 2>@1} result]} {
-        ::auto_comment::logDebug "Auto Comment: fetchGeminiModels curl error: $result"
-        return {}
-    }
+# ::auto_comment::geminiModelCmd
+#   The curl command that asks Gemini for its model list.
+proc ::auto_comment::geminiModelCmd {} {
+    return [list curl -s --max-time 15 --connect-timeout 4 \
+        -H "x-goog-api-key: $::auto_comment::apiKey" \
+        [::auto_comment::geminiModelsUrl]]
+}
 
+# ::auto_comment::geminiModelsFrom
+#   The model names in a Gemini list response, without the "models/" prefix and
+#   without the models generateContent cannot use, or {} when the body is not one.
+proc ::auto_comment::geminiModelsFrom {raw} {
     set models {}
-    foreach {- name} [regexp -all -inline {"name"\s*:\s*"models/([^"]+)"} $result] {
+    foreach {- name} [regexp -all -inline {"name"\s*:\s*"models/([^"]+)"} $raw] {
         # Only the text-generation models are relevant for generateContent.
         if {[string match "*gemini*" $name]} {
             lappend models $name
@@ -2619,36 +2617,79 @@ proc ::auto_comment::fetchGeminiModels {} {
     return [lsort -dictionary $models]
 }
 
-# ::auto_comment::fetchDeepSeekModels
-#   Queries the DeepSeek API for the current list of available models.
-#   Returns a list of model ids, or {} on failure.
-#
-proc ::auto_comment::fetchDeepSeekModels {} {
-    set url "$::auto_comment::deepseekApiBase/models"
+# ::auto_comment::fetchGeminiModels
+#   Queries the Gemini API for the current list of available models.
+#   Returns a list of model names (without the "models/" prefix), or {} on failure.
+proc ::auto_comment::fetchGeminiModels {} {
     set result ""
+    if {[catch {exec {*}[::auto_comment::geminiModelCmd] 2>@1} result]} {
+        ::auto_comment::logDebug "Auto Comment: fetchGeminiModels curl error: $result"
+        return {}
+    }
+    return [::auto_comment::geminiModelsFrom $result]
+}
+
+# ::auto_comment::fetchGeminiModelsAsync
+#   fetchGeminiModels on the event loop; callback is called with the same list.
+proc ::auto_comment::fetchGeminiModelsAsync {callback} {
+    ::auto_comment::curlAsync [::auto_comment::geminiModelCmd] \
+        [list ::auto_comment::modelsByCallback $callback ::auto_comment::geminiModelsFrom]
+}
+
+# ::auto_comment::modelsByCallback
+#   Answer a model-list fetch: a failed curl is the empty list, an answer is
+#   whatever parse makes of its output.
+proc ::auto_comment::modelsByCallback {callback parse ok raw} {
+    if {!$ok} {
+        {*}$callback {}
+        return
+    }
+    {*}$callback [{*}$parse $raw]
+}
+
+# ::auto_comment::deepseekModelCmd
+#   The curl command that asks DeepSeek for its model list. The key rides in the
+#   header only when the endpoint is not one that would leak it in cleartext.
+proc ::auto_comment::deepseekModelCmd {} {
+    set url "$::auto_comment::deepseekApiBase/models"
     set headers {}
     if {[::auto_comment::cleartextKeyError $url $::auto_comment::deepseekApiKey] eq ""} {
         lappend headers -H "Authorization: Bearer $::auto_comment::deepseekApiKey"
     } else {
         ::auto_comment::logDebug "Auto Comment: not sending the API key to $url: not https"
     }
-    if {[catch {exec curl -s --max-time 15 {*}$headers \
-            $url 2>@1} result]} {
-        ::auto_comment::logDebug "Auto Comment: fetchDeepSeekModels curl error: $result"
-        return {}
-    }
+    return [list curl -s --max-time 15 --connect-timeout 4 {*}$headers $url]
+}
 
+# ::auto_comment::deepseekModelsFrom
+#   The model ids in a DeepSeek list response, or {} when the body is not one.
+proc ::auto_comment::deepseekModelsFrom {raw} {
     set models {}
-    foreach {- id} [regexp -all -inline {"id"\s*:\s*"([^"]+)"} $result] {
+    foreach {- id} [regexp -all -inline {"id"\s*:\s*"([^"]+)"} $raw] {
         lappend models $id
     }
     return [lsort -dictionary $models]
 }
 
-# ::auto_comment::loadModels
-#   Populates a model combobox with the current models from the given provider.
-#   Warns the user if the fetch fails (e.g. missing API key or no network).
-#
+# ::auto_comment::fetchDeepSeekModels
+#   Queries the DeepSeek API for the current list of available models.
+#   Returns a list of model ids, or {} on failure.
+proc ::auto_comment::fetchDeepSeekModels {} {
+    set result ""
+    if {[catch {exec {*}[::auto_comment::deepseekModelCmd] 2>@1} result]} {
+        ::auto_comment::logDebug "Auto Comment: fetchDeepSeekModels curl error: $result"
+        return {}
+    }
+    return [::auto_comment::deepseekModelsFrom $result]
+}
+
+# ::auto_comment::fetchDeepSeekModelsAsync
+#   fetchDeepSeekModels on the event loop; callback is called with the same list.
+proc ::auto_comment::fetchDeepSeekModelsAsync {callback} {
+    ::auto_comment::curlAsync [::auto_comment::deepseekModelCmd] \
+        [list ::auto_comment::modelsByCallback $callback ::auto_comment::deepseekModelsFrom]
+}
+
 # ::auto_comment::modelListTargets
 #   Where to look for a model list, as a flat list of alternating url and regex
 #   pairs. Split out of fetchUrlModels so the shape can be checked without a
@@ -2688,34 +2729,129 @@ proc ::auto_comment::targetUrls {base} {
 proc ::auto_comment::fetchUrlModels {base key {modelsUrl ""}} {
     set ids {}
     foreach {target re} [::auto_comment::modelListTargets $base $modelsUrl] {
-        set cmd [list curl -s -L --max-time 10 -H {Accept: application/json}]
-        # A keyed request must not be redirected down to cleartext; the key is
-        # only attached to https or loopback targets above.
-        if {[regexp -nocase {^https://} $target]} { lappend cmd --proto-redir =https }
-        set authfile ""
-        if {$key ne ""} {
-            # the key only rides an https (or loopback) connection, and never
-            # rides in argv
-            if {[::auto_comment::cleartextKeyError $target $key] eq ""} {
-                if {![catch {set authfile [::auto_comment::writeCurlConfig \
-                        "Authorization: Bearer $key"]} err]} {
-                    lappend cmd --config $authfile
-                } else {
-                    ::auto_comment::logDebug "Auto Comment: cannot write the auth file: $err"
-                }
-            } else {
-                ::auto_comment::logDebug "Auto Comment: not sending the API key to $target: not https"
-            }
-        }
-        lappend cmd $target
+        set req [::auto_comment::urlModelCmd $target $key]
         set raw ""
-        set failed [catch {exec {*}$cmd 2>@1} raw]
+        set failed [catch {exec {*}[dict get $req cmd] 2>@1} raw]
+        set authfile [dict get $req authfile]
         if {$authfile ne ""} { catch {file delete -force $authfile} }
         if {$failed} { continue }
         foreach {all id} [regexp -all -inline $re $raw] { lappend ids $id }
         if {[llength $ids]} { break }
     }
     return [lsort -unique $ids]
+}
+
+# ::auto_comment::urlModelCmd
+#   The curl command for one model-list target, with the auth file it reads the
+#   key from, as a dict {cmd ... authfile ...}. The caller deletes the auth file
+#   when the request is over; the key never rides in argv.
+proc ::auto_comment::urlModelCmd {target key} {
+    set cmd [list curl -s -L --max-time 10 --connect-timeout 4 \
+        -H {Accept: application/json}]
+    # A keyed request must not be redirected down to cleartext; the key is only
+    # attached to https or loopback targets above.
+    if {[regexp -nocase {^https://} $target]} { lappend cmd --proto-redir =https }
+    set authfile ""
+    if {$key ne ""} {
+        # the key only rides an https (or loopback) connection, and never
+        # rides in argv
+        if {[::auto_comment::cleartextKeyError $target $key] eq ""} {
+            if {![catch {set authfile [::auto_comment::writeCurlConfig \
+                    "Authorization: Bearer $key"]} err]} {
+                lappend cmd --config $authfile
+            } else {
+                ::auto_comment::logDebug "Auto Comment: cannot write the auth file: $err"
+            }
+        } else {
+            ::auto_comment::logDebug "Auto Comment: not sending the API key to $target: not https"
+        }
+    }
+    lappend cmd $target
+    return [dict create cmd $cmd authfile $authfile]
+}
+
+# ::auto_comment::curlAsync
+#   Run a curl command as a child process and read its stdout on the event loop,
+#   the pipe pattern queryAsync uses. callback is called once with
+#   `callback ok raw`: ok is 1 when curl exited cleanly and raw is what it
+#   printed. Returns "" when the child could not be started.
+proc ::auto_comment::curlAsync {cmd callback} {
+    if {[catch {set chan [open [list | {*}$cmd] r]} err]} {
+        after 0 [list {*}$callback 0 $err]
+        return ""
+    }
+    # The model list is UTF-8 JSON whatever this system's encoding is.
+    fconfigure $chan -blocking 0 -buffering none -encoding utf-8
+    if {![info exists ::auto_comment::modelAsyncSeq]} {
+        set ::auto_comment::modelAsyncSeq 0
+    }
+    incr ::auto_comment::modelAsyncSeq
+    set token "model$::auto_comment::modelAsyncSeq"
+    set ::auto_comment::modelAsync($token) [dict create chan $chan out "" \
+        callback $callback]
+    fileevent $chan readable [list ::auto_comment::curlAsyncRead $token]
+    return $token
+}
+
+# ::auto_comment::curlAsyncRead
+#   A readable event on a model-list curl pipe: collect stdout until EOF, then
+#   close the child and hand its exit state and output to the callback.
+proc ::auto_comment::curlAsyncRead {token} {
+    if {![info exists ::auto_comment::modelAsync($token)]} { return }
+    set st $::auto_comment::modelAsync($token)
+    set chan [dict get $st chan]
+    dict append st out [read $chan]
+    if {![eof $chan]} {
+        set ::auto_comment::modelAsync($token) $st
+        return
+    }
+    fileevent $chan readable {}
+    set ok [expr {![catch {close $chan}]}]
+    set out [dict get $st out]
+    set callback [dict get $st callback]
+    unset ::auto_comment::modelAsync($token)
+    {*}$callback $ok $out
+    return
+}
+
+# ::auto_comment::fetchUrlModelsAsync
+#   fetchUrlModels without blocking the event loop: the same targets are tried
+#   in order and callback is called once with the models list as soon as one
+#   answers, or with {} when all of them fail.
+proc ::auto_comment::fetchUrlModelsAsync {base key callback {modelsUrl ""}} {
+    ::auto_comment::urlModelsStep \
+        [::auto_comment::modelListTargets $base $modelsUrl] $key $callback
+}
+
+# ::auto_comment::urlModelsStep
+#   Try the first target left in the list; its request is asynchronous.
+proc ::auto_comment::urlModelsStep {targets key callback} {
+    if {[llength $targets] == 0} {
+        {*}$callback {}
+        return
+    }
+    set target [lindex $targets 0]
+    set re [lindex $targets 1]
+    set req [::auto_comment::urlModelCmd $target $key]
+    ::auto_comment::curlAsync [dict get $req cmd] [list \
+        ::auto_comment::urlModelsAnswered [lrange $targets 2 end] $key $callback \
+        $re [dict get $req authfile]]
+}
+
+# ::auto_comment::urlModelsAnswered
+#   One target answered (or failed): its auth file goes, and the models go to
+#   the callback when there are any, otherwise the next target is tried.
+proc ::auto_comment::urlModelsAnswered {rest key callback re authfile ok raw} {
+    if {$authfile ne ""} { catch { file delete -force $authfile } }
+    if {$ok} {
+        set ids {}
+        foreach {all id} [regexp -all -inline $re $raw] { lappend ids $id }
+        if {[llength $ids]} {
+            {*}$callback [lsort -unique $ids]
+            return
+        }
+    }
+    ::auto_comment::urlModelsStep $rest $key $callback
 }
 
 # ::auto_comment::chatCompletionsOnly
@@ -2808,10 +2944,45 @@ proc ::auto_comment::parseOllamaTags {raw} {
 #   can chat. /v1/models lists an embedding model (nomic-embed-text) exactly
 #   like a chat model, and offering it only produces a failed request.
 proc ::auto_comment::fetchTagModels {apiRoot {key ""}} {
+    set req [::auto_comment::tagModelCmd $apiRoot $key]
+    set raw ""
+    set failed [catch {exec {*}[dict get $req cmd] 2>@1} raw]
+    set authfile [dict get $req authfile]
+    if {$authfile ne ""} { catch {file delete -force $authfile} }
+    if {$failed} { return [list 0 {}] }
+    return [::auto_comment::tagAnswer $raw]
+}
+
+# ::auto_comment::fetchTagModelsAsync
+#   fetchTagModels without blocking the event loop; callback is called with the
+#   same {answered models} list.
+proc ::auto_comment::fetchTagModelsAsync {apiRoot key callback} {
+    set req [::auto_comment::tagModelCmd $apiRoot $key]
+    ::auto_comment::curlAsync [dict get $req cmd] [list \
+        ::auto_comment::tagModelsAnswered [dict get $req authfile] $callback]
+}
+
+# ::auto_comment::tagModelsAnswered
+#   The /api/tags request finished: its auth file goes, and the answer goes to
+#   the callback (a failed request is {0 {}}, as in fetchTagModels).
+proc ::auto_comment::tagModelsAnswered {authfile callback ok raw} {
+    if {$authfile ne ""} { catch { file delete -force $authfile } }
+    if {!$ok} {
+        {*}$callback 0 {}
+        return
+    }
+    {*}$callback {*}[::auto_comment::tagAnswer $raw]
+}
+
+# ::auto_comment::tagModelCmd
+#   The curl command for one Ollama-style /api/tags request, with the auth file
+#   it reads the key from, as a dict {cmd ... authfile ...}.
+proc ::auto_comment::tagModelCmd {apiRoot key} {
     # --fail: a server that answers /api/tags with a 404 (LM Studio, vLLM) must
     # count as "no native list", or its empty body would suppress the generic
     # fallback that exists for exactly those servers.
-    set cmd [list curl -s -L --fail --max-time 15 -H {Accept: application/json}]
+    set cmd [list curl -s -L --fail --max-time 15 --connect-timeout 4 \
+        -H {Accept: application/json}]
     # A keyed request must not be redirected down to cleartext; the hosted base
     # is https by construction, a local one usually is not.
     if {[regexp -nocase {^https://} $apiRoot]} { lappend cmd --proto-redir =https }
@@ -2825,15 +2996,16 @@ proc ::auto_comment::fetchTagModels {apiRoot {key ""}} {
         }
     }
     lappend cmd [string trimright $apiRoot /]/tags
-    set raw ""
-    set failed [catch {exec {*}$cmd 2>@1} raw]
-    if {$authfile ne ""} { catch {file delete -force $authfile} }
-    if {$failed} { return [list 0 {}] }
-    # A 200 is not enough: a server that answers unknown paths with its web UI
-    # returns HTML, which parses to no models - and a valid empty models array
-    # must not be treated the same way, or an Ollama with no chat model would
-    # get the unfiltered generic list. Only a body with a models array is the
-    # native list.
+    return [dict create cmd $cmd authfile $authfile]
+}
+
+# ::auto_comment::tagAnswer
+#   Turn a /api/tags body into {answered models}. A 200 is not enough: a server
+#   that answers unknown paths with its web UI returns HTML, which parses to no
+#   models - and a valid empty models array must not be treated the same way, or
+#   an Ollama with no chat model would get the unfiltered generic list. Only a
+#   body with a models array is the native list.
+proc ::auto_comment::tagAnswer {raw} {
     if {![regexp {"models"\s*:} $raw]} { return [list 0 {}] }
     return [list 1 [::auto_comment::parseOllamaTags $raw]]
 }
@@ -2847,6 +3019,21 @@ proc ::auto_comment::fetchOllamaModels {} {
         $::auto_comment::ollamaKey] answered models
     if {!$answered} { return {} }
     return $models
+}
+
+# ::auto_comment::fetchOllamaModelsAsync
+#   fetchOllamaModels on the event loop; callback is called with the same list.
+proc ::auto_comment::fetchOllamaModelsAsync {callback} {
+    ::auto_comment::fetchTagModelsAsync $::auto_comment::ollamaBase \
+        $::auto_comment::ollamaKey [list ::auto_comment::ollamaModelsAnswered $callback]
+}
+
+# ::auto_comment::ollamaModelsAnswered
+#   The hosted /api/tags request finished: a server that did not answer the
+#   native list offers nothing, as in fetchOllamaModels.
+proc ::auto_comment::ollamaModelsAnswered {callback answered models} {
+    if {!$answered} { set models {} }
+    {*}$callback $models
 }
 
 # ::auto_comment::localModelList
@@ -2867,6 +3054,38 @@ proc ::auto_comment::localModelList {} {
     if {$answered} { return [list $models [list $tagUrl]] }
     return [list [::auto_comment::fetchUrlModels $base ""] \
                  [::auto_comment::targetUrls $base]]
+}
+
+# ::auto_comment::localModelListAsync
+#   localModelList without blocking the event loop; callback is called with the
+#   same {models targets} list, and targets is what the failure message names.
+proc ::auto_comment::localModelListAsync {callback} {
+    set base [::auto_comment::baseUrl $::auto_comment::localUrl]
+    if {$base eq ""} {
+        after 0 [list {*}$callback [list {} {}]]
+        return
+    }
+    set tagUrl "$base/api/tags"
+    ::auto_comment::fetchTagModelsAsync "$base/api" "" \
+        [list ::auto_comment::localModelsAnswered $callback $base $tagUrl]
+}
+
+# ::auto_comment::localModelsAnswered
+#   The native list answered or not: a server without /api/tags falls back to
+#   the generic list, as in localModelList.
+proc ::auto_comment::localModelsAnswered {callback base tagUrl answered models} {
+    if {$answered} {
+        {*}$callback [list $models [list $tagUrl]]
+        return
+    }
+    ::auto_comment::fetchUrlModelsAsync $base "" \
+        [list ::auto_comment::localModelsFallback $callback $base]
+}
+
+# ::auto_comment::localModelsFallback
+#   The generic list is in: report it with the URLs targetUrls names.
+proc ::auto_comment::localModelsFallback {callback base models} {
+    {*}$callback [list $models [::auto_comment::targetUrls $base]]
 }
 
 # ::auto_comment::modelMissing
@@ -2937,6 +3156,78 @@ proc ::auto_comment::providerModels {provider} {
         }
     }
     return [dict create label $label targets $targets models $models missing ""]
+}
+
+# ::auto_comment::providerModelsAsync
+#   providerModels without blocking the event loop. callback is called with the
+#   same dict, from the event loop; a provider whose endpoint or key is missing
+#   fetches nothing and reports `missing` the same way.
+proc ::auto_comment::providerModelsAsync {provider callback} {
+    set missing [::auto_comment::modelMissing $provider]
+    if {$missing ne ""} {
+        after 0 [list {*}$callback [dict create label $provider targets {} \
+            models {} missing $missing]]
+        return
+    }
+    switch -- $provider {
+        deepseek {
+            ::auto_comment::fetchDeepSeekModelsAsync [list \
+                ::auto_comment::providerModelsDone $callback DeepSeek \
+                [list "$::auto_comment::deepseekApiBase/models"]]
+        }
+        local {
+            # The local channel speaks Ollama's native API too, so its list is
+            # the native one when the server has it: /v1/models answers with the
+            # embedding models as well, and the chat endpoint cannot use them.
+            ::auto_comment::localModelListAsync [list \
+                ::auto_comment::localProviderDone $callback "the local server"]
+        }
+        openai {
+            ::auto_comment::fetchUrlModelsAsync $::auto_comment::openaiUrl \
+                $::auto_comment::openaiKey [list \
+                    ::auto_comment::providerModelsDone $callback "the endpoint" \
+                    [::auto_comment::targetUrls $::auto_comment::openaiUrl]]
+        }
+        ollama {
+            # /api/tags is the documented list, and it answers without a key
+            ::auto_comment::fetchOllamaModelsAsync [list \
+                ::auto_comment::providerModelsDone $callback "Ollama Cloud" \
+                [list "$::auto_comment::ollamaBase/tags"]]
+        }
+        opencode {
+            ::auto_comment::fetchUrlModelsAsync "" $::auto_comment::opencodeKey \
+                [list ::auto_comment::opencodeModelsDone $callback \
+                    "OpenCode Console" \
+                    [list $::auto_comment::opencodeModelsUrl]] \
+                $::auto_comment::opencodeModelsUrl
+        }
+        default {
+            ::auto_comment::fetchGeminiModelsAsync [list \
+                ::auto_comment::providerModelsDone $callback Gemini \
+                [list [::auto_comment::geminiModelsUrl]]]
+        }
+    }
+    return
+}
+
+# ::auto_comment::providerModelsDone
+#   The async fetchers' answer, assembled into the providerModels dict.
+proc ::auto_comment::providerModelsDone {callback label targets models} {
+    {*}$callback [dict create label $label targets $targets models $models missing ""]
+}
+
+# ::auto_comment::opencodeModelsDone
+#   OpenCode's list keeps only the models its chat completions endpoint serves.
+proc ::auto_comment::opencodeModelsDone {callback label targets models} {
+    ::auto_comment::providerModelsDone $callback $label $targets \
+        [::auto_comment::chatCompletionsOnly $models]
+}
+
+# ::auto_comment::localProviderDone
+#   The local channel's async list arrives as {models targets}.
+proc ::auto_comment::localProviderDone {callback label modelList} {
+    lassign $modelList models targets
+    ::auto_comment::providerModelsDone $callback $label $targets $models
 }
 
 # ::auto_comment::modelsCacheKey
@@ -3019,11 +3310,11 @@ proc ::auto_comment::applyModelList {combo result} {
 }
 
 # ::auto_comment::loadModels
-#   Fetch and apply a provider's model list synchronously. The settings dialog
-#   drives this through autoLoadModels, which adds the "Loading models..." line
-#   and the per-session cache. On failure the result is reported on the inline
-#   line under the model field, never in a modal box, and whatever the user
-#   typed stays in the field.
+#   Fetch and apply a provider's model list synchronously, for a caller that can
+#   wait; the settings dialog uses the asynchronous path (autoLoadModels,
+#   providerModelsAsync) so its Tk loop stays live. On failure the result is
+#   reported on the inline line under the model field, never in a modal box,
+#   and whatever the user typed stays in the field.
 proc ::auto_comment::loadModels {combo provider} {
     return [::auto_comment::applyModelList $combo [::auto_comment::providerModels $provider]]
 }
@@ -3032,12 +3323,16 @@ proc ::auto_comment::loadModels {combo provider} {
 #   The dialog's model-list hook: called on open and whenever the provider or
 #   endpoint changes. It shows "Loading models..." (or which prerequisite is
 #   missing), then fetches once per endpoint per dialog session and caches the
-#   answer so switching providers back and forth does not refetch.
+#   answer so switching providers back and forth does not refetch. The fetch
+#   runs on the event loop, so the dialog stays live while a slow or dead
+#   endpoint is asked.
 proc ::auto_comment::autoLoadModels {w provider} {
     variable modelCache
     variable modelInflight
+    variable modelSeq
     if {![info exists modelCache]} { set modelCache [dict create] }
     if {![info exists modelInflight]} { set modelInflight [dict create] }
+    if {![info exists modelSeq]} { set modelSeq 0 }
     set section $w.content.$provider
     if {![winfo exists $section]} { return }
     set combo $section.model
@@ -3052,30 +3347,52 @@ proc ::auto_comment::autoLoadModels {w provider} {
         return
     }
     if {[dict exists $modelInflight $ck]} { return }
-    dict set modelInflight $ck 1
+    incr modelSeq
+    # The marker carries this fetch's number: a later session or selection
+    # starts its own fetch under a new number, and the older answer must not
+    # clear or fill for it.
+    dict set modelInflight $ck $modelSeq
     ::auto_comment::setModelStatus $combo [::auto_comment::t CoachModelsLoading "Loading models..."]
-    # Let the line paint before the blocking fetch runs.
-    after 40 [list ::auto_comment::autoLoadRun $w $provider $ck]
+    # Let the line paint, and the dialog's own handlers run, before the request
+    # starts.
+    after 40 [list ::auto_comment::autoLoadRun $w $provider $ck $modelSeq]
     return
 }
 
 # ::auto_comment::autoLoadRun
-#   The deferred half of autoLoadModels: fetch, cache and apply, unless the
-#   dialog or its section is gone by the time the timer fires.
-proc ::auto_comment::autoLoadRun {w provider ck} {
-    variable modelCache
+#   The deferred half of autoLoadModels: start the fetch, unless the dialog,
+#   its section or the endpoint it was asked for is gone by the time the timer
+#   fires. The in-flight marker stays until the answer arrives.
+proc ::auto_comment::autoLoadRun {w provider ck seq} {
     variable modelInflight
-    if {[info exists modelInflight]} { catch { dict unset modelInflight $ck } }
-    if {![winfo exists $w.content.$provider]} { return }
-    # The provider or endpoint changed after this timer was set: the newer
-    # autoLoadModels call owns the fetch, so this timer does nothing.
-    if {[::auto_comment::modelsCacheKey $provider] ne $ck} { return }
-    if {[dict exists $modelCache $ck]} {
-        ::auto_comment::applyModelList $w.content.$provider.model [dict get $modelCache $ck]
+    if {![info exists modelInflight] || ![dict exists $modelInflight $ck]} { return }
+    if {[dict get $modelInflight $ck] ne $seq} { return }
+    set live [expr {[winfo exists $w] && [winfo exists $w.content.$provider] \
+        && [::auto_comment::modelsCacheKey $provider] eq $ck}]
+    if {!$live} {
+        dict unset modelInflight $ck
         return
     }
-    set result [::auto_comment::providerModels $provider]
+    ::auto_comment::providerModelsAsync $provider \
+        [list ::auto_comment::autoLoadDone $w $provider $ck $seq]
+    return
+}
+
+# ::auto_comment::autoLoadDone
+#   The fetch finished: cache the answer under the key it was asked for, and
+#   fill the combo only if the dialog, that section and that endpoint are still
+#   the ones on screen. An answer for a fetch that was superseded is dropped.
+proc ::auto_comment::autoLoadDone {w provider ck seq result} {
+    variable modelCache
+    variable modelInflight
+    if {![info exists modelCache]} { set modelCache [dict create] }
+    if {[info exists modelInflight] && [dict exists $modelInflight $ck]} {
+        if {[dict get $modelInflight $ck] ne $seq} { return }
+        dict unset modelInflight $ck
+    }
     dict set modelCache $ck $result
+    if {![winfo exists $w] || ![winfo exists $w.content.$provider]} { return }
+    if {[::auto_comment::modelsCacheKey $provider] ne $ck} { return }
     ::auto_comment::applyModelList $w.content.$provider.model $result
     return
 }
