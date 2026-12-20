@@ -1581,16 +1581,27 @@ proc ::auto_comment::effortDefault {} {
 #   The reasoning-effort control for a provider: kind combo|entry|hidden, the
 #   field label, the offered values (model default first), closed (1 when only
 #   the offered values are valid), the hint beside it and an optional note.
-#   Recomputed whenever the provider, endpoint or model changes.
+#   Recomputed whenever the provider, endpoint or model changes. For the Ollama
+#   channels it reads the /api/show answer from the cache; until that answer
+#   lands the control is hidden (ollamaThinkingEnsure fetches it on the event
+#   loop and effortAnswered rebuilds the field).
 proc ::auto_comment::effortSpec {provider} {
     set def [::auto_comment::effortDefault]
     switch -- $provider {
         local -
         ollama {
-            set info [::auto_comment::ollamaThinking \
-                [::auto_comment::ollamaThinkingBase $provider] \
-                [::auto_comment::providerModel] \
-                [::auto_comment::ollamaThinkingKey $provider]]
+            set base [::auto_comment::ollamaThinkingBase $provider]
+            set model [::auto_comment::providerModel]
+            set info [::auto_comment::ollamaThinkingLookup $base $model]
+            if {$info eq ""} {
+                if {$base eq "" || $model eq ""} {
+                    # No endpoint or model to ask about: the free-text fallback
+                    # below is what the field always showed without an answer.
+                    set info [dict create status error values {} default ""]
+                } else {
+                    return [dict create kind hidden closed 0 label "" values {} hint "" note ""]
+                }
+            }
             switch -- [dict get $info status] {
                 none {
                     return [dict create kind hidden closed 0 label "" values {} hint "" note ""]
@@ -1711,22 +1722,10 @@ proc ::auto_comment::parseOllamaThinking {raw} {
     return [list 1 $values $default]
 }
 
-# ::auto_comment::ollamaThinking
-#   Ask an Ollama-style server what thinking controls a model supports:
-#   POST <base>/show {"model": ...} answers with thinking: {values, default}.
-#   Returns a dict status ok|none|error, values, default. "none" means the
-#   endpoint answered and the model has no thinking control; "error" means it
-#   could not be read. Cached per base and model for the session.
-proc ::auto_comment::ollamaThinking {base model key} {
-    variable thinkingCache
-    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
-    set ck [list $base $model]
-    if {[dict exists $thinkingCache $ck]} { return [dict get $thinkingCache $ck] }
-    set result [dict create status error values {} default ""]
-    if {$base eq "" || $model eq ""} {
-        dict set thinkingCache $ck $result
-        return $result
-    }
+# ::auto_comment::ollamaShowCmd
+#   The curl request that asks <base>/show about one model, with the config file
+#   carrying its key (or ""). Shared by the blocking and the event-loop fetchers.
+proc ::auto_comment::ollamaShowCmd {base model key} {
     set url "[string trimright $base /]/show"
     set body "{\"model\":\"[::auto_comment::escapeJson $model]\"}"
     set cmd [list curl -s -L --fail --max-time 8 --connect-timeout 4 \
@@ -1740,19 +1739,138 @@ proc ::auto_comment::ollamaThinking {base model key} {
         }
     }
     lappend cmd -X POST -d $body $url
-    set raw ""
-    set failed [catch {exec {*}$cmd 2>@1} raw]
-    if {$authfile ne ""} { catch { file delete -force $authfile } }
-    if {!$failed} {
-        lassign [::auto_comment::parseOllamaThinking $raw] answered values default
-        if {$answered && [llength $values] > 0 && $values ne "false"} {
-            set result [dict create status ok values $values default $default]
-        } else {
-            set result [dict create status none values {} default ""]
-        }
+    return [dict create cmd $cmd authfile $authfile]
+}
+
+# ::auto_comment::ollamaThinkingResult
+#   Turn /api/show's exit state and output into the answer dict: status ok with
+#   the thinking values the server reported, status none when the endpoint
+#   answered and the model carries no thinking control, or status error when
+#   the request failed.
+proc ::auto_comment::ollamaThinkingResult {ok raw} {
+    if {!$ok} { return [dict create status error values {} default ""] }
+    lassign [::auto_comment::parseOllamaThinking $raw] answered values default
+    if {$answered && [llength $values] > 0 && $values ne "false"} {
+        return [dict create status ok values $values default $default]
+    }
+    return [dict create status none values {} default ""]
+}
+
+# ::auto_comment::ollamaThinkingLookup
+#   The cached /api/show answer for base and model, or "" when it has not been
+#   read yet (the request may still be in flight). Never blocks: the dialog uses
+#   ollamaThinkingEnsure and shows no control until the answer lands.
+proc ::auto_comment::ollamaThinkingLookup {base model} {
+    variable thinkingCache
+    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
+    set ck [list $base $model]
+    if {[dict exists $thinkingCache $ck]} { return [dict get $thinkingCache $ck] }
+    return ""
+}
+
+# ::auto_comment::ollamaThinking
+#   Ask an Ollama-style server what thinking controls a model supports:
+#   POST <base>/show {"model": ...} answers with thinking: {values, default}.
+#   Returns a dict status ok|none|error, values, default. Blocks for the
+#   request; the settings dialog uses ollamaThinkingAsync instead. Cached per
+#   base and model for the session.
+proc ::auto_comment::ollamaThinking {base model key} {
+    variable thinkingCache
+    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
+    set ck [list $base $model]
+    if {[dict exists $thinkingCache $ck]} { return [dict get $thinkingCache $ck] }
+    set result [dict create status error values {} default ""]
+    if {$base ne "" && $model ne ""} {
+        set req [::auto_comment::ollamaShowCmd $base $model $key]
+        set cmd [dict get $req cmd]
+        set authfile [dict get $req authfile]
+        set raw ""
+        set failed [catch {exec {*}$cmd 2>@1} raw]
+        if {$authfile ne ""} { catch { file delete -force $authfile } }
+        set result [::auto_comment::ollamaThinkingResult [expr {!$failed}] $raw]
     }
     dict set thinkingCache $ck $result
     return $result
+}
+
+# ::auto_comment::ollamaThinkingAsync
+#   The event-loop form of ollamaThinking: the curl child's stdout is read by
+#   fileevent (curlAsync), so the Tk thread stays live while a slow or dead
+#   endpoint is asked. The answer is cached per base and model and handed to
+#   every callback waiting on it; a second caller while the request is in
+#   flight shares it instead of sending another request.
+proc ::auto_comment::ollamaThinkingAsync {base model key callback} {
+    variable thinkingCache
+    variable thinkingInflight
+    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
+    if {![info exists thinkingInflight]} { set thinkingInflight [dict create] }
+    set ck [list $base $model]
+    if {[dict exists $thinkingCache $ck]} {
+        {*}$callback [dict get $thinkingCache $ck]
+        return
+    }
+    if {$base eq "" || $model eq ""} {
+        set result [dict create status error values {} default ""]
+        dict set thinkingCache $ck $result
+        {*}$callback $result
+        return
+    }
+    if {[dict exists $thinkingInflight $ck]} {
+        dict lappend thinkingInflight $ck $callback
+        return
+    }
+    dict set thinkingInflight $ck [list $callback]
+    set req [::auto_comment::ollamaShowCmd $base $model $key]
+    ::auto_comment::curlAsync [dict get $req cmd] [list \
+        ::auto_comment::ollamaThinkingDone $ck [dict get $req authfile]]
+    return
+}
+
+# ::auto_comment::ollamaThinkingDone
+#   The /api/show request finished: drop its key file, cache the answer under
+#   the base and model it was asked for, and hand it to every waiting callback.
+proc ::auto_comment::ollamaThinkingDone {ck authfile ok raw} {
+    variable thinkingCache
+    variable thinkingInflight
+    if {$authfile ne ""} { catch { file delete -force $authfile } }
+    set result [::auto_comment::ollamaThinkingResult $ok $raw]
+    dict set thinkingCache $ck $result
+    set waiting {}
+    if {[info exists thinkingInflight] && [dict exists $thinkingInflight $ck]} {
+        set waiting [dict get $thinkingInflight $ck]
+        dict unset thinkingInflight $ck
+    }
+    foreach callback $waiting { {*}$callback $result }
+    return
+}
+
+# ::auto_comment::ollamaThinkingEnsure
+#   Start the /api/show request behind a dialog's effort control when its answer
+#   is not cached yet and the endpoint and model are both set. The field is
+#   rebuilt when the answer arrives (effortAnswered).
+proc ::auto_comment::ollamaThinkingEnsure {w provider} {
+    set base [::auto_comment::ollamaThinkingBase $provider]
+    set model [::auto_comment::providerModel]
+    if {$base eq "" || $model eq ""} { return }
+    if {[::auto_comment::ollamaThinkingLookup $base $model] ne ""} { return }
+    ::auto_comment::ollamaThinkingAsync $base $model \
+        [::auto_comment::ollamaThinkingKey $provider] \
+        [list ::auto_comment::effortAnswered $w $provider]
+    return
+}
+
+# ::auto_comment::effortAnswered
+#   A /api/show answer for a dialog's provider has landed: rebuild that
+#   provider's effort control and let the window grow to fit it, if the dialog
+#   is still open on that provider. An answer for a closed dialog or another
+#   provider is dropped; the cache keeps it for the next open. The answer itself
+#   is already in thinkingCache, so result is not needed here.
+proc ::auto_comment::effortAnswered {w provider result} {
+    if {![winfo exists $w] || ![winfo exists $w.content.$provider]} { return }
+    if {$::auto_comment::provider ne $provider} { return }
+    ::auto_comment::buildEffortField $w $provider
+    ::auto_comment::refitDialog $w
+    return
 }
 
 # ::auto_comment::openaiCommonEfforts
@@ -1783,12 +1901,17 @@ proc ::auto_comment::openaiEffortChoices {url model} {
 #   frame exists from dialog construction so hiding the control leaves the rest
 #   of the section where it is. A closed choice set resets a value it no longer
 #   offers to the model default, so switching provider cannot leave another
-#   provider's effort name in the field.
+#   provider's effort name in the field. For the Ollama channels the /api/show
+#   request starts here when its answer is not cached and the field is filled
+#   again when the answer lands (effortAnswered).
 proc ::auto_comment::buildEffortField {w provider} {
     set box $w.content.$provider.effortbox
     if {![winfo exists $box]} { return }
     foreach child [winfo children $box] { catch { destroy $child } }
     set spec [::auto_comment::effortSpec $provider]
+    if {$provider eq "local" || $provider eq "ollama"} {
+        ::auto_comment::ollamaThinkingEnsure $w $provider
+    }
     set kind [dict get $spec kind]
     if {$kind eq "hidden"} { return }
     set values [dict get $spec values]
@@ -2119,6 +2242,43 @@ proc ::auto_comment::openSettings {combo {providerCombo ""}} {
     }
 }
 
+# ::auto_comment::refitDialog
+#   Resize a dialog that is already on screen to fit its content without moving
+#   it: a section that grows after fitWindow pinned its size (a provider switch,
+#   or an effort field arriving from /api/show) would otherwise be clipped.
+#   Size only: Tk keeps the window where it is. Passing a position read back
+#   from winfo would hand the window manager its own coordinates and let the
+#   dialog drift on every change.
+proc ::auto_comment::refitDialog {w} {
+    if {![winfo exists $w] || ![winfo ismapped $w]} { return }
+    update idletasks
+    set wd [winfo reqwidth $w]
+    set ht [winfo reqheight $w]
+    # fitWindow caps a new dialog on the screen; this path grows one that is
+    # already up, so it has to cap the same way. Without it a switch made near
+    # the bottom edge grows the window downward and takes the OK row off the
+    # screen - measured at 1633 on a 1440-tall desktop, 193px below the edge -
+    # and the tallest section is already 654px against the 688px a 1366x768
+    # display leaves after fitWindow's margins.
+    set maxW [expr {[winfo screenwidth $w] - 40}]
+    set maxH [expr {[winfo screenheight $w] - 80}]
+    if {$wd > $maxW} { set wd $maxW }
+    if {$ht > $maxH} { set ht $maxH }
+    # Capping the height is not enough on its own: the window keeps its top, so
+    # a capped dialog can still hang past the bottom edge. Lift it by the
+    # overlap it would have, which leaves a dialog that fits exactly where the
+    # user put it and needs no assumption about the window decoration.
+    set limit [expr {[winfo screenheight $w] - 40}]
+    set over [expr {[winfo rooty $w] + $ht - $limit}]
+    if {$over > 0} {
+        set y [expr {max(0, [winfo y $w] - $over)}]
+        wm geometry $w "${wd}x${ht}+[winfo x $w]+${y}"
+    } else {
+        wm geometry $w "${wd}x${ht}"
+    }
+    return
+}
+
 # ::auto_comment::syncProviderSections
 #   Show only the section that belongs to the selected provider. Five sets of
 #   fields packed at once is unreadable, and the dialog is the only place a user
@@ -2145,37 +2305,7 @@ proc ::auto_comment::syncProviderSections {w} {
     }
     # The sections are very different heights, so a switch from "none" to a
     # five-widget section would otherwise leave the dialog sized for two lines.
-    # Size only: re-centring here would make the window jump on every change.
-    if {[winfo exists $w] && [winfo ismapped $w]} {
-        update idletasks
-        # Size only: Tk keeps the window where it is. Passing a position read
-        # back from winfo would hand the window manager its own coordinates and
-        # let the dialog drift on every provider change.
-        set wd [winfo reqwidth $w]
-        set ht [winfo reqheight $w]
-        # fitWindow caps a new dialog on the screen; this path grows one that is
-        # already up, so it has to cap the same way. Without it a switch made
-        # near the bottom edge grows the window downward and takes the OK row
-        # off the screen - measured at 1633 on a 1440-tall desktop, 193px below
-        # the edge - and the tallest section is already 654px against the 688px
-        # a 1366x768 display leaves after fitWindow's margins.
-        set maxW [expr {[winfo screenwidth $w] - 40}]
-        set maxH [expr {[winfo screenheight $w] - 80}]
-        if {$wd > $maxW} { set wd $maxW }
-        if {$ht > $maxH} { set ht $maxH }
-        # Capping the height is not enough on its own: the window keeps its top,
-        # so a capped dialog can still hang past the bottom edge. Lift it by the
-        # overlap it would have, which leaves a dialog that fits exactly where
-        # the user put it and needs no assumption about the window decoration.
-        set limit [expr {[winfo screenheight $w] - 40}]
-        set over [expr {[winfo rooty $w] + $ht - $limit}]
-        if {$over > 0} {
-            set y [expr {max(0, [winfo y $w] - $over)}]
-            wm geometry $w "${wd}x${ht}+[winfo x $w]+${y}"
-        } else {
-            wm geometry $w "${wd}x${ht}"
-        }
-    }
+    ::auto_comment::refitDialog $w
 }
 
 # ::auto_comment::configureApiKey
@@ -2777,15 +2907,16 @@ proc ::auto_comment::urlModelCmd {target key} {
 
 # ::auto_comment::curlAsync
 #   Run a curl command as a child process and read its stdout on the event loop,
-#   the pipe pattern queryAsync uses. callback is called once with
-#   `callback ok raw`: ok is 1 when curl exited cleanly and raw is what it
-#   printed. Returns "" when the child could not be started.
+#   the pipe pattern queryAsync uses. Shared by the model-list fetchers and the
+#   /api/show request, so callback is called once with `callback ok raw`: ok is
+#   1 when curl exited cleanly and raw is what it printed. Returns "" when the
+#   child could not be started.
 proc ::auto_comment::curlAsync {cmd callback} {
     if {[catch {set chan [open [list | {*}$cmd 2>@1] r]} err]} {
         after 0 [list {*}$callback 0 $err]
         return ""
     }
-    # The model list is UTF-8 JSON whatever this system's encoding is.
+    # Both answers are UTF-8 JSON whatever this system's encoding is.
     fconfigure $chan -blocking 0 -buffering none -encoding utf-8
     if {![info exists ::auto_comment::modelAsyncSeq]} {
         set ::auto_comment::modelAsyncSeq 0
@@ -2799,8 +2930,9 @@ proc ::auto_comment::curlAsync {cmd callback} {
 }
 
 # ::auto_comment::curlAsyncRead
-#   A readable event on a model-list curl pipe: collect stdout until EOF, then
-#   close the child and hand its exit state and output to the callback.
+#   A readable event on a model-list or /api/show curl pipe: collect stdout
+#   until EOF, then close the child and hand its exit state and output to the
+#   callback.
 proc ::auto_comment::curlAsyncRead {token} {
     if {![info exists ::auto_comment::modelAsync($token)]} { return }
     set st $::auto_comment::modelAsync($token)
@@ -2811,6 +2943,11 @@ proc ::auto_comment::curlAsyncRead {token} {
         return
     }
     fileevent $chan readable {}
+    # close on a non-blocking pipeline channel discards the child's exit
+    # status, so a curl that failed (no host, --fail, timeout) would read as a
+    # clean empty answer. The child has closed its stdout; switching back to
+    # blocking for the close makes Tcl wait for it and report a non-zero exit.
+    fconfigure $chan -blocking 1
     set ok [expr {![catch {close $chan}]}]
     set out [dict get $st out]
     set callback [dict get $st callback]

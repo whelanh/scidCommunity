@@ -1117,6 +1117,26 @@ set ::lastArgv {}
 checkEq "the DeepSeek list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
 
+# The Ollama thinking lookup (/api/show) carries the same bounded connect; the
+# dialog runs it on the event loop (tested at the end of this file).
+set ::fakeBody {{"thinking":{"values":["low","high"],"default":"high"}}}
+set ::fakeStatus "200"
+set ::lastArgv {}
+set ::auto_comment::thinkingCache [dict create]
+set ti [::auto_comment::ollamaThinking "http://localhost:11434/api" "glm-5.3" ""]
+checkEq "the blocking /api/show parses the thinking values" \
+    [list [dict get $ti status] [dict get $ti values]] [list ok {low high}]
+checkEq "the /api/show request bounds its connect" \
+    [curlFlagValue $::lastArgv --connect-timeout] 4
+checkEq "and keeps its total limit" [curlFlagValue $::lastArgv --max-time] 8
+check "it posts to the server's /show" \
+    [expr {[lsearch -exact $::lastArgv "http://localhost:11434/api/show"] >= 0 \
+        && [lsearch -exact $::lastArgv -X] >= 0}] $::lastArgv
+set ::lastArgv {}
+set ti [::auto_comment::ollamaThinking "http://localhost:11434/api" "glm-5.3" ""]
+checkEq "a cached /api/show answer is reused" [dict get $ti status] ok
+check "and sends no second request" [expr {[llength $::lastArgv] == 0}] $::lastArgv
+
 
 # ------------------------------------- request ceiling, idle timeout, streaming --
 puts "\n== one request ceiling and one idle timeout reach every transport =="
@@ -1576,6 +1596,65 @@ check "and the URLs the failure message would name" \
     [expr {[llength [dict get $r targets]] == 2}] [dict get $r targets]
 checkEq "and no missing prerequisite" [dict get $r missing] ""
 
+# ------------------------------------------------- the Ollama effort lookup --
+# The Ollama channels ask /api/show what thinking levels a model supports to
+# build the effort control. That request runs on the event loop too, and one
+# request per (URL, model) serves every dialog rebuild while it is in flight.
+puts "\n== the Ollama effort lookup fetches on the event loop =="
+proc showLogLines {} {
+    set out {}
+    foreach line [curlLogLines] {
+        if {[string first "/show" $line] >= 0} { lappend out $line }
+    }
+    return $out
+}
+set ::auto_comment::thinkingCache [dict create]
+set ::auto_comment::thinkingInflight [dict create]
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","high"],"default":"high"}}}
+set t0 [clock milliseconds]
+unset -nocomplain ::showAnswer ::showAnswer2
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "slow-model" "" \
+    {apply {{res} {set ::showAnswer $res}}}
+set elapsed [expr {[clock milliseconds] - $t0}]
+check "ollamaThinkingAsync returns while curl is still running" \
+    [expr {$elapsed < 500}] "took ${elapsed} ms against a 1000 ms stub"
+check "and the callback has not run inside the call" [expr {![info exists ::showAnswer]}]
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "slow-model" "" \
+    {apply {{res} {set ::showAnswer2 $res}}}
+checkEq "both callers receive the same answer" \
+    [list [dict get [waitAsyncVar ::showAnswer 8000] status] \
+          [dict get [waitAsyncVar ::showAnswer2 8000] status]] {ok ok}
+checkEq "the thinking values are parsed" [dict get $::showAnswer values] {low high}
+checkEq "one request ran for the shared answer" [llength [showLogLines]] 1
+set line [lindex [showLogLines] end]
+check "the /api/show request bounds its connect" \
+    [expr {[string first "--connect-timeout 4" $line] >= 0}] $line
+check "and keeps its total limit" [expr {[string first "--max-time 8" $line] >= 0}] $line
+check "it posts to the server's /show" \
+    [string match "*http://localhost:11434/api/show*" $line] $line
+unset -nocomplain ::showAnswer
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "slow-model" "" \
+    {apply {{res} {set ::showAnswer $res}}}
+checkEq "a cached answer is handed over at once" [dict get $::showAnswer status] ok
+checkEq "and sends no second request" [llength [showLogLines]] 1
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_BODY) {{"capabilities":["completion"]}}
+unset -nocomplain ::showAnswer
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "plain-model" "" \
+    {apply {{res} {set ::showAnswer $res}}}
+checkEq "a model without thinking metadata answers none" \
+    [dict get [waitAsyncVar ::showAnswer 8000] status] none
+# A failed fetch must answer error, not none: the free-text fallback depends on
+# it, and a non-blocking close alone discarded curl's exit status.
+set ::env(STUB_CURL_FAIL_MATCH) "/show"
+unset -nocomplain ::showAnswer
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "dead-model" "" \
+    {apply {{res} {set ::showAnswer $res}}}
+checkEq "a failed /api/show answers error, not none" \
+    [dict get [waitAsyncVar ::showAnswer 8000] status] error
+set ::env(STUB_CURL_FAIL_MATCH) ""
+
 # A dead endpoint: the real curl, no stub. A blackholed address must fail in
 # about the connect timeout, not sit through the whole --max-time.
 set ::env(PATH) $savedPath
@@ -1589,6 +1668,18 @@ set took [expr {[clock milliseconds] - $t0}]
 checkEq "a dead endpoint returns no models" $deadResult {}
 check "the connect timeout bounds the dead endpoint" [expr {$took < 9000}] \
     "took ${took} ms; --max-time alone would hold it for 10000"
+
+# The same bound applies to the Ollama /api/show lookup: its --max-time is 8 s,
+# so a result well under that shows the connect timeout did the cutting.
+set t0 [clock milliseconds]
+unset -nocomplain ::deadShow
+::auto_comment::ollamaThinkingAsync "http://10.255.255.1:11434/api" "dead-model" "" \
+    {apply {{res} {set ::deadShow $res}}}
+checkEq "a dead Ollama server answers error" \
+    [dict get [waitAsyncVar ::deadShow 9500] status] error
+set took [expr {[clock milliseconds] - $t0}]
+check "the connect timeout bounds the dead /api/show too" [expr {$took < 6500}] \
+    "took ${took} ms; --max-time alone would hold it for 8000"
 
 # ------------------------------------------------------------------- cleanup --
 file delete -force $tmproot

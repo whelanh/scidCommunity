@@ -57,10 +57,9 @@ set ::translatePieces 0
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools auto_comment.tcl]
 
-# The model-list requests go to a curl script on PATH, the way
-# review_transport.tcl stubs its curl: the dialog's real fetch path runs, and
-# the harness decides what the endpoint answers and how long it takes. /api/show
-# (thinking levels) is answered here and never reaches the network.
+# The model-list requests and /api/show go to a curl script on PATH, the way
+# review_transport.tcl stubs its curl: the dialog's real fetch paths run, and
+# the harness decides what the endpoint answers and how long it takes.
 set ::sysTmp [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) \
               : [info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}]
 set ::curlBin [file join $::sysTmp "auto_comment_dialog_curl_[pid]"]
@@ -99,9 +98,6 @@ proc curlHits {} {
     set data [string trim [curlSent]]
     if {$data eq ""} { return 0 }
     return [llength [split $data "\n"]]
-}
-proc ::auto_comment::ollamaThinking {args} {
-    return [dict create status none values {} default ""]
 }
 
 proc visibleSections {w} {
@@ -675,6 +671,150 @@ check "nor its cache" \
         && [dict exists $::auto_comment::modelCache \
             [list openai "https://new.example" "k"]]}]
 destroy $w
+update
+
+# ---------------------- the dialog stays live while /api/show is in flight ---
+# The Ollama channels ask /api/show what thinking levels a model supports to
+# build the effort control. That request ran as a blocking exec on the Tk
+# thread: opening the settings dialog on a dead Ollama server froze it for the
+# whole curl --max-time. It is now a child pipe read by fileevent, cached per
+# URL and model, and the field is built when the answer lands.
+puts "\n== the dialog stays live while /api/show is in flight =="
+proc showLines {} {
+    set out {}
+    foreach line [split [curlSent] "\n"] {
+        if {[string first "/show" $line] >= 0} { lappend out $line }
+    }
+    return $out
+}
+proc waitControl {box ms} {
+    set deadline [expr {[clock milliseconds] + $ms}]
+    while {[clock milliseconds] < $deadline} {
+        update
+        if {[winfo exists $box.control]} { return 1 }
+        unset -nocomplain ::tick
+        after 20 {set ::tick 1}
+        vwait ::tick
+    }
+    update
+    return 0
+}
+set ::auto_comment::thinkingCache [dict create]
+set ::auto_comment::thinkingInflight [dict create]
+set ::env(STUB_CURL_SLEEP) "3"
+set ::env(STUB_CURL_BODY) \
+    {{"thinking":{"values":["low","high"],"default":"high"}}}
+set ::auto_comment::provider local
+set ::auto_comment::localUrl "http://slow-ollama.example:11434"
+set ::auto_comment::localModel "slow-model"
+set showBefore [llength [showLines]]
+set t0 [clock milliseconds]
+::auto_comment::configureApiKey
+update
+set openMs [expr {[clock milliseconds] - $t0}]
+set w .autoCommentConfig
+check "opening the dialog with a slow /api/show returns at once" \
+    [expr {$openMs < 500}] "took ${openMs} ms"
+check "the dialog is up" [winfo exists $w]
+checkEq "the effort field waits for the answer" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+after 200 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+set liveMs [expr {[clock milliseconds] - $t0}]
+check "a timer fires while /api/show is in flight" [expr {$liveMs < 1500}] \
+    "the event loop was held for ${liveMs} ms"
+check "the effort field appears when the answer lands" \
+    [waitControl $w.content.local.effortbox 8000]
+set totalMs [expr {[clock milliseconds] - $t0}]
+check "the stub was really slow" [expr {$totalMs >= 2500}] "took ${totalMs} ms"
+checkEq "the effort combo offers the model's thinking levels" \
+    [$w.content.local.effortbox.control cget -values] \
+    {{model default} low high}
+set show [lindex [showLines] end]
+checkEq "one /api/show request was sent" \
+    [expr {[llength [showLines]] - $showBefore}] 1
+check "the /api/show request bounds its connect" \
+    [expr {[string first "--connect-timeout 4" $show] >= 0}] $show
+check "and posts to the server's /show" \
+    [string match "*http://slow-ollama.example:11434/api/show*" $show] $show
+
+# The answer is cached: a new dialog session builds the field with no request.
+destroy $w
+update
+set ::env(STUB_CURL_SLEEP) "0"
+set showBefore [llength [showLines]]
+::auto_comment::configureApiKey
+update
+set w .autoCommentConfig
+check "a cached answer builds the effort field at once" \
+    [winfo exists $w.content.local.effortbox.control]
+checkEq "without another /api/show request" \
+    [expr {[llength [showLines]] - $showBefore}] 0
+
+# One request per (URL, model): rebuilding the field while the request is in
+# flight shares it instead of asking again, and the choices follow the model.
+set ::auto_comment::localModel "second-model"
+set ::env(STUB_CURL_SLEEP) "2"
+set ::env(STUB_CURL_BODY) \
+    {{"thinking":{"values":["low","medium","high","max"],"default":"medium"}}}
+set showBefore [llength [showLines]]
+::auto_comment::buildEffortField $w local
+::auto_comment::buildEffortField $w local
+::auto_comment::modelChanged $w
+checkEq "the field is hidden while the new model's answer is in flight" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+check "the new model's effort field appears when its answer lands" \
+    [waitControl $w.content.local.effortbox 8000]
+checkEq "one /api/show request served every rebuild" \
+    [expr {[llength [showLines]] - $showBefore}] 1
+checkEq "the choices are the new model's" \
+    [$w.content.local.effortbox.control cget -values] \
+    {{model default} low medium high max}
+
+# A model the server reports without thinking metadata keeps the field hidden,
+# the same as it did when the lookup answered in line.
+set ::auto_comment::localModel "plain-model"
+set ::env(STUB_CURL_SLEEP) "0"
+set ::env(STUB_CURL_BODY) {{"capabilities":["completion"]}}
+::auto_comment::modelChanged $w
+checkEq "the old model's field is cleared while the new answer is pending" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+for {set i 0} {$i < 300} {incr i} {
+    update
+    if {[dict exists $::auto_comment::thinkingCache \
+            [list "http://slow-ollama.example:11434/api" "plain-model"]]} { break }
+    unset -nocomplain ::tick
+    after 10 {set ::tick 1}
+    vwait ::tick
+}
+update
+checkEq "a model without thinking metadata keeps the field hidden" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+
+# Going back to a model whose answer is cached builds its field immediately.
+set showBefore [llength [showLines]]
+set ::auto_comment::localModel "second-model"
+::auto_comment::buildEffortField $w local
+update
+checkEq "a cached model builds its field at once" \
+    [winfo exists $w.content.local.effortbox.control] 1
+checkEq "without another /api/show request" \
+    [expr {[llength [showLines]] - $showBefore}] 0
+
+# A failed /api/show still offers the free-text fallback with true/false.
+set ::auto_comment::localModel "dead-model"
+set ::env(STUB_CURL_FAIL_MATCH) "/show"
+::auto_comment::modelChanged $w
+check "a failed /api/show still shows the effort control" \
+    [waitControl $w.content.local.effortbox 8000]
+checkEq "with the true/false free-text fallback" \
+    [$w.content.local.effortbox.control cget -values] \
+    {{model default} true false}
+set ::env(STUB_CURL_FAIL_MATCH) ""
+destroy $w
+update
+
 file delete -force $::curlBin
 
 puts "\n$checks checks, $fails failures"

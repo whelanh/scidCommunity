@@ -1204,7 +1204,9 @@ The model list loads itself when the dialog opens and whenever the provider,
 endpoint or key changes: "Loading models..." shows while it runs, one fetch per
 endpoint is cached for the dialog's lifetime, and a failure (or an empty
 endpoint/key) is one inline line under the model field — no Load Models button
-and no modal box.
+and no modal box. Both that fetch and Ollama's `/api/show` lookup run off the
+dialog's event loop, so a slow or unreachable endpoint leaves the window
+responsive; the effort control appears when its answer lands.
 
 ### What a failure looks like
 
