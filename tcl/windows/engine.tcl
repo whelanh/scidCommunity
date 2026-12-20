@@ -579,6 +579,7 @@ proc ::enginewin::seedLabel {ply score} {
 
 proc ::enginewin::onNewGame {id} {
     ::enginewin::playStop $id
+    ::enginewin::eboardCancelGuide $id
     set ::enginewin::m_(newgame,$id) true
     ::stored_eval::clear $id
     # A request still waiting out the debounce was scheduled for the old game's
@@ -618,6 +619,7 @@ proc ::enginewin::onPosChanged { {ids ""} {pgn ""} } {
             }
             break
         } else {
+            ::enginewin::eboardCancelGuide $id
             if {$position eq ""} {
                 set position [sc_game UCI_currentPos]
                 set ply [expr {[sc_var level] ? -1 : [sc_pos location]}]
@@ -3444,25 +3446,71 @@ proc ::enginewin::isEboard {id} {
 # the meantime, or a piece is on the wrong square) changes nothing.
 if {![info exists ::enginewin::eboardGuide]} { set ::enginewin::eboardGuide 1 }
 if {![info exists ::enginewin::eboardGuidePause]} { set ::enginewin::eboardGuidePause 0 }
-proc ::enginewin::eboardPlaced {id placement} {
-    if {!$::enginewin::eboardGuide} { return }
-    catch { after cancel $::enginewin::guideTimer($id) }
-    set pause $::enginewin::eboardGuidePause
-    if {[string is double -strict $pause] && $pause > 0} {
-        set ::enginewin::guideTimer($id) [after [expr {int($pause * 1000)}] \
-            [list ::enginewin::eboardGuideStep $id $placement]]
-    } else {
-        ::enginewin::eboardGuideStep $id $placement
+if {![info exists ::enginewin::eboardGuidePauseAnnotated]} { set ::enginewin::eboardGuidePauseAnnotated 1 }
+if {![info exists ::enginewin::eboardSoundPollMs]} { set ::enginewin::eboardSoundPollMs 100 }
+if {![info exists ::enginewin::eboardSoundWaitCapMs]} { set ::enginewin::eboardSoundWaitCapMs 5000 }
+# Cancels any pending guided-replay step for @p id and invalidates callbacks
+# already queued for an earlier game or position.
+proc ::enginewin::eboardCancelGuide {id} {
+    incr ::enginewin::guideGen($id)
+    if {[info exists ::enginewin::guideTimer($id)]} {
+        catch { after cancel $::enginewin::guideTimer($id) }
+        unset -nocomplain ::enginewin::guideTimer($id)
     }
 }
 
-# The step itself. After a pause the window, the switch or the screen may have
-# changed, so all of it is checked again here.
-proc ::enginewin::eboardGuideStep {id placement} {
+proc ::enginewin::eboardPlaced {id placement} {
+    if {!$::enginewin::eboardGuide} { return }
+    ::enginewin::eboardCancelGuide $id
+    set gen $::enginewin::guideGen($id)
+    set pause $::enginewin::eboardGuidePause
+    if {[string is double -strict $pause] && $pause > 0} {
+        set ::enginewin::guideTimer($id) [after [expr {int($pause * 1000)}] \
+            [list ::enginewin::eboardGuideStep $id $placement "" $gen]]
+    } else {
+        ::enginewin::eboardGuideStep $id $placement "" $gen
+    }
+}
+
+# True when the current position carries an annotation mark or a comment that
+# ::utils::sound::CuesFor recognizes (so [%...] metadata alone does not stop
+# guided replay).
+proc ::enginewin::eboardPosAnnotated {} {
+    if {![llength [info commands ::utils::sound::CuesFor]]} { return 0 }
+    set nags {}
+    set comment ""
+    catch { set nags [sc_pos getNags] }
+    catch { set comment [sc_pos getComment] }
+    return [expr {[llength [::utils::sound::CuesFor $nags $comment]] > 0}]
+}
+
+# The step itself. After a pause the window, the switch, the game or the screen
+# may have changed, so all of it is checked again here. Holds on an annotated
+# move when eboardGuidePauseAnnotated is on, and waits up to
+# eboardSoundWaitCapMs for queued annotation cues to finish so ::move::Forward
+# does not cut them off.
+proc ::enginewin::eboardGuideStep {id placement {deadline ""} {gen ""}} {
     unset -nocomplain ::enginewin::guideTimer($id)
+    if {$gen ne "" && [info exists ::enginewin::guideGen($id)]
+        && $gen != $::enginewin::guideGen($id)} { return }
     if {!$::enginewin::eboardGuide || ![::engine::connected $id]
         || ![::enginewin::stateFollow $id] || ![::enginewin::isEboard $id]} { return }
     if {[lindex [split [sc_pos fen]] 0] ne $placement} { return }
+    if {$::enginewin::eboardGuidePauseAnnotated && [::enginewin::eboardPosAnnotated]} {
+        return
+    }
+    if {[llength [info commands ::utils::sound::CuePending]]
+        && [::utils::sound::CuePending]} {
+        set now [clock milliseconds]
+        if {$deadline eq ""} {
+            set deadline [expr {$now + $::enginewin::eboardSoundWaitCapMs}]
+        }
+        if {$now < $deadline} {
+            set ::enginewin::guideTimer($id) [after $::enginewin::eboardSoundPollMs \
+                [list ::enginewin::eboardGuideStep $id $placement $deadline $gen]]
+            return
+        }
+    }
     # As the Forward button: at a move with variations it shows them and waits
     # for a choice (on the screen, or a move made on the board), and against an
     # engine the game's own mode decides.

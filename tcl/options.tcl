@@ -344,6 +344,7 @@ set ::pinfo::dnburl        "http://d-nb.info/gnd"
 namespace eval ::enginewin {}
 set ::enginewin::eboardGuide 1
 set ::enginewin::eboardGuidePause 0
+set ::enginewin::eboardGuidePauseAnnotated 1
 
 # Defaults for Play versus Engine
 set ::sergame::isOpening 0
@@ -795,6 +796,7 @@ proc options.write {{atExit 0}} {
           ::utils::sound::announceForward ::utils::sound::announceBack \
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
           ::utils::sound::annotationCues ::enginewin::eboardGuide ::enginewin::eboardGuidePause \
+          ::enginewin::eboardGuidePauseAnnotated \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
           ::sergame::showDigitalClock ::sergame::clockFromGame \

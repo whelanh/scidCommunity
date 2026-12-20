@@ -5991,7 +5991,12 @@ set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
   (or play it on the board). It is on by default; the switch is
   <b>E-board: guided replay</b> in the engine window's configuration
   pane. Below it, <b>E-board: pause before the next move</b> gives you
-  time to think, in seconds, before the board lights the next move. It needs a driver that reports the finished move, which Graham
+  time to think, in seconds, before the board lights the next move, and
+  <b>E-board: stop on annotated moves</b> holds on moves with a comment
+  or annotation mark until you press Forward (tags such as clock times or
+  evaluations alone do not stop it). When annotation cues are playing,
+  guided replay waits for them to finish before advancing so the next
+  move does not cut them off. It needs a driver that reports the finished move, which Graham
   O'Neill is adding to his drivers (December 2026); with an older driver
   the board simply follows the screen as before.</li>
   <li>The driver can also step back through the game, or go to its

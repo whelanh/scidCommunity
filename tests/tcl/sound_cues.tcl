@@ -49,6 +49,7 @@ rename auto_execok {}
 rename _auto_execok auto_execok
 
 # The recorder: what would be played, in order.
+rename ::utils::sound::CancelSounds ::utils::sound::_realCancelSounds
 proc ::utils::sound::PlaySound {s} { lappend ::played $s }
 proc ::utils::sound::CancelSounds {} { lappend ::played CANCEL }
 proc ::utils::sound::AnnounceMove {m} { lappend ::played "move $m" }
@@ -187,6 +188,96 @@ set ::utils::sound::soundFolder [file join $root sounds]
 
 check "their source and licence are recorded" \
     [file readable [file join $root sounds cues-copyright.txt]]
+
+puts "\nCuePending tracks active and queued annotation cues"
+set ::utils::sound::currentSound ""
+set ::utils::sound::soundQueue {}
+checkEq "idle: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::currentSound sound_King
+set ::utils::sound::soundQueue {sound_e sound_4}
+checkEq "only spoken move playing/queued: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::soundQueue {sound_e sound_cue_good}
+checkEq "cue queued behind a spoken move: pending" [::utils::sound::CuePending] 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+checkEq "cue currently playing: pending" [::utils::sound::CuePending] 1
+set ::utils::sound::hasSound 0
+checkEq "sound disabled: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::hasSound 1
+set ::utils::sound::soundQueue {sound_cue_comment}
+set ::utils::sound::currentSound sound_cue_good
+::utils::sound::SoundFinished
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "gap between chained cues: still pending" [::utils::sound::CuePending] 1
+set ::utils::sound::soundQueue {}
+set ::utils::sound::currentSound sound_cue_comment
+::utils::sound::SoundFinished
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "after last cue finishes: not pending" [::utils::sound::CuePending] 0
+set ::utils::sound::currentSound sound_cue_blunder
+set ::utils::sound::soundQueue {sound_cue_comment}
+::utils::sound::_realCancelSounds
+checkEq "after CancelSounds: not pending" [::utils::sound::CuePending] 0
+
+# Retired playback callbacks must not clear a replacement cue.
+set oldToken $::utils::sound::playToken
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+::utils::sound::SoundFinished $oldToken
+checkEq "stale SoundFinished leaves replacement cue pending" [::utils::sound::CuePending] 1
+::utils::sound::_realCancelSounds $oldToken
+checkEq "stale watchdog CancelSounds leaves replacement cue pending" [::utils::sound::CuePending] 1
+::utils::sound::SoundFinished $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "matching SoundFinished clears replacement cue" [::utils::sound::CuePending] 0
+
+# scidsnd pipe reader drains stale lines when idle and honours playToken.
+set tmpPipe [file tempfile tmpPipePath sound_cues.txt]
+puts $tmpPipe "done1"
+puts $tmpPipe "done2"
+puts $tmpPipe "done3"
+close $tmpPipe
+set ::utils::sound::pipe [open $tmpPipePath r]
+incr ::utils::sound::playToken
+set scidOldToken $::utils::sound::playToken
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+::utils::sound::ScidsndReadable ""
+checkEq "scidsnd drain mode ignores stale line" [::utils::sound::CuePending] 1
+::utils::sound::ScidsndReadable $scidOldToken
+checkEq "scidsnd stale token ignores completion line" [::utils::sound::CuePending] 1
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "scidsnd matching token clears cue" [::utils::sound::CuePending] 0
+close $::utils::sound::pipe
+file delete $tmpPipePath
+
+# A partial line on a non-blocking pipe (gets returns -1, not EOF) must not finish the cue.
+lassign [chan pipe] pipeR pipeW
+fconfigure $pipeR -blocking 0 -buffering line
+fconfigure $pipeW -buffering line
+set ::utils::sound::pipe $pipeR
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+puts -nonewline $pipeW "do"
+flush $pipeW
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+checkEq "scidsnd partial line leaves cue pending" [::utils::sound::CuePending] 1
+puts $pipeW "ne"
+flush $pipeW
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "scidsnd completed line clears cue" [::utils::sound::CuePending] 0
+close $pipeR
+close $pipeW
+set ::utils::sound::pipe ""
+set ::utils::sound::hasSound 1
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
