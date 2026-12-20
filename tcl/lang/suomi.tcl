@@ -1308,10 +1308,13 @@ translate U ReviewFailed {Tarkastus epäonnistui: %s}
 translate U ReviewCoach {Valmentajan teksti}
 translate U ReviewCoachProgress {merkintä %s / %s · teksti %s / %s}
 translate U ReviewWriting {Kirjoitetaan analyysia...}
+# ====== TODO To be translated ======
 translate U ReviewTab {Review}
+# ====== TODO To be translated ======
 translate U ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate U CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate U CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate U CoachCeilingNoLimit {No limit}
@@ -1357,6 +1360,7 @@ translate U CoachPresetDelete {Delete}
 translate U CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate U CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate U ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate U ReviewCoachKept {Analyysi peruutettu: %s / %s valmentajan merkintää säilytettiin.}
 translate U ReviewCoachFailed {Valmentajan proosaa: %s / %s vastaukset epäonnistuivat; %s palasi proosan kanssa. Ensimmäinen epäonnistuminen oli: %s}

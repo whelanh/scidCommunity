@@ -1310,10 +1310,13 @@ translate k ReviewFailed {검토 실패: %s}
 translate k ReviewCoach {코치 해설}
 translate k ReviewCoachProgress {%s / %s 표시 · 해설 %s / %s}
 translate k ReviewWriting {리뷰를 쓰는 중...}
+# ====== TODO To be translated ======
 translate k ReviewTab {Review}
+# ====== TODO To be translated ======
 translate k ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate k CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate k CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate k CoachCeilingNoLimit {No limit}
@@ -1359,6 +1362,7 @@ translate k CoachPresetDelete {Delete}
 translate k CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate k CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate k ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
 translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}

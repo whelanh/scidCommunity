@@ -1299,10 +1299,13 @@ translate N ReviewFailed {Beoordeling mislukt: %s}
 translate N ReviewCoach {Coachtekst}
 translate N ReviewCoachProgress {annoteren %s van %s · tekst %s van %s}
 translate N ReviewWriting {Bezig het verslag te schrijven...}
+# ====== TODO To be translated ======
 translate N ReviewTab {Review}
+# ====== TODO To be translated ======
 translate N ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate N CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate N CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate N CoachCeilingNoLimit {No limit}
@@ -1348,6 +1351,7 @@ translate N CoachPresetDelete {Delete}
 translate N CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate N CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate N ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
 translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}

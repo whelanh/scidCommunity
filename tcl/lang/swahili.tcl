@@ -1269,10 +1269,13 @@ translate Z ReviewFailed {Mapitio yameshindikana: %s}
 translate Z ReviewCoach {Maandishi ya kocha}
 translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya %s}
 translate Z ReviewWriting {Inaandika ukaguzi...}
+# ====== TODO To be translated ======
 translate Z ReviewTab {Review}
+# ====== TODO To be translated ======
 translate Z ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate Z CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate Z CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate Z CoachCeilingNoLimit {No limit}
@@ -1318,6 +1321,7 @@ translate Z CoachPresetDelete {Delete}
 translate Z CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Z CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate Z ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
 translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}

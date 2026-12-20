@@ -1295,10 +1295,13 @@ translate K ReviewFailed {La revisió ha fallat: %s}
 translate K ReviewCoach {Text de l'entrenador}
 translate K ReviewCoachProgress {anotació %s de %s · text %s de %s}
 translate K ReviewWriting {S'està escrivint l'anàlisi...}
+# ====== TODO To be translated ======
 translate K ReviewTab {Review}
+# ====== TODO To be translated ======
 translate K ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate K CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate K CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate K CoachCeilingNoLimit {No limit}
@@ -1344,6 +1347,7 @@ translate K CoachPresetDelete {Delete}
 translate K CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate K CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate K ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
 translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}

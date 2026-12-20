@@ -1282,12 +1282,18 @@ translate B ReviewFailed {A análise falhou: %s}
 translate B ReviewCoach {Texto do treinador}
 translate B ReviewCoachProgress {anotando %s de %s · texto %s de %s}
 translate B ReviewWriting {Escrevendo a análise...}
+# ====== TODO To be translated ======
 translate B ReviewTab {Review}
+# ====== TODO To be translated ======
 translate B ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
 translate B CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate B CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 translate B CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
 translate B CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
 translate B CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
 translate B CoachEffortLabel {Reasoning effort:}
 translate B CoachEffortOllamaHint {Ollama's think setting for this model.}
@@ -1308,6 +1314,7 @@ translate B CoachPresetUpdate {Update}
 translate B CoachPresetDelete {Delete}
 translate B CoachPresetName {Preset name:}
 translate B CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate B ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate B ReviewCoachKept {Análise cancelada: %s de %s notas do treinador foram mantidas.}
 translate B ReviewCoachFailed {Prosa do treinador: %s de %s respostas falharam; %s voltou com prosa. A primeira falha foi: %s}

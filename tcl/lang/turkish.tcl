@@ -1273,10 +1273,13 @@ translate T ReviewFailed {İnceleme başarısız: %s}
 translate T ReviewCoach {Antrenör metni}
 translate T ReviewCoachProgress {%s / %s işaretlendi · metin %s / %s}
 translate T ReviewWriting {İnceleme yazılıyor...}
+# ====== TODO To be translated ======
 translate T ReviewTab {Review}
+# ====== TODO To be translated ======
 translate T ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate T CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate T CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate T CoachCeilingNoLimit {No limit}
@@ -1322,6 +1325,7 @@ translate T CoachPresetDelete {Delete}
 translate T CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate T CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate T ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate T ReviewCoachKept {İnceleme iptal edildi: %s / %s antrenör notu korundu.}
 translate T ReviewCoachFailed {Koçun düzyazısı: %s / %s yanıtları başarısız oldu; %s düzyazıyla geri döndü. İlk başarısızlık şuydu: %s}

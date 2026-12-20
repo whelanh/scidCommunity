@@ -1277,10 +1277,13 @@ translate H ReviewFailed {Az áttekintés nem sikerült: %s}
 translate H ReviewCoach {Edzőszöveg}
 translate H ReviewCoachProgress {jelölés %s / %s · szöveg %s / %s}
 translate H ReviewWriting {A jelentés írása...}
+# ====== TODO To be translated ======
 translate H ReviewTab {Review}
+# ====== TODO To be translated ======
 translate H ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate H CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate H CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate H CoachCeilingNoLimit {No limit}
@@ -1326,6 +1329,7 @@ translate H CoachPresetDelete {Delete}
 translate H CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate H CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate H ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate H ReviewCoachKept {Jelentés megszakítva: %s / %s edzőmegjegyzés megmaradt.}
 translate H ReviewCoachFailed {Edzőpróza: %s / %s válasz sikertelen; %s prózával tért vissza. Az első hiba a következő volt: %s}

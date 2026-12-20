@@ -1309,10 +1309,13 @@ translate D ReviewFailed {Prüfung fehlgeschlagen: %s}
 translate D ReviewCoach {Trainertext}
 translate D ReviewCoachProgress {Annotierung %s von %s · Text %s von %s}
 translate D ReviewWriting {Bericht wird geschrieben...}
+# ====== TODO To be translated ======
 translate D ReviewTab {Review}
+# ====== TODO To be translated ======
 translate D ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate D CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate D CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate D CoachCeilingNoLimit {No limit}
@@ -1358,6 +1361,7 @@ translate D CoachPresetDelete {Delete}
 translate D CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate D CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate D ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
 translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}

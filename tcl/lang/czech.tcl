@@ -1274,10 +1274,13 @@ translate C ReviewFailed {Prohlídka selhala: %s}
 translate C ReviewCoach {Text trenéra}
 translate C ReviewCoachProgress {anotace %s z %s · text %s z %s}
 translate C ReviewWriting {Zapisuji přehled...}
+# ====== TODO To be translated ======
 translate C ReviewTab {Review}
+# ====== TODO To be translated ======
 translate C ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate C CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate C CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate C CoachCeilingNoLimit {No limit}
@@ -1323,6 +1326,7 @@ translate C CoachPresetDelete {Delete}
 translate C CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate C CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate C ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate C ReviewCoachKept {Přehled zrušen: zachováno %s z %s poznámek trenéra.}
 translate C ReviewCoachFailed {Kouč próza: %s z %s odpovědí selhalo; %s se vrátil s prózou. První selhání bylo: %s}

@@ -1269,10 +1269,13 @@ translate h ReviewFailed {समीक्षा विफल: %s}
 translate h ReviewCoach {कोच की टिप्पणी}
 translate h ReviewCoachProgress {%2$s में से %1$s पर टिप्पणी · पाठ %4$s में से %3$s}
 translate h ReviewWriting {समीक्षा लिखी जा रही है...}
+# ====== TODO To be translated ======
 translate h ReviewTab {Review}
+# ====== TODO To be translated ======
 translate h ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate h CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate h CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate h CoachCeilingNoLimit {No limit}
@@ -1318,6 +1321,7 @@ translate h CoachPresetDelete {Delete}
 translate h CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate h CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate h ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
 translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}

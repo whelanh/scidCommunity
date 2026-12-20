@@ -1332,8 +1332,11 @@ translate Y ReviewFailed {Pregled nije uspeo: %s}
 translate Y ReviewCoach {Tekst trenera}
 translate Y ReviewCoachProgress {obeležavanje %s od %s · tekst %s od %s}
 translate Y ReviewWriting {Upis pregleda...}
+# ====== TODO To be translated ======
 translate Y ReviewTab {Review}
+# ====== TODO To be translated ======
 translate Y ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
 translate Y ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}

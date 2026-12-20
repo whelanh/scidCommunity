@@ -1270,10 +1270,13 @@ translate V ReviewFailed {הסקירה נכשלה: %s}
 translate V ReviewCoach {טקסט המאמן}
 translate V ReviewCoachProgress {מסמן %s מתוך %s · טקסט %s מתוך %s}
 translate V ReviewWriting {כותב את הסקירה...}
+# ====== TODO To be translated ======
 translate V ReviewTab {Review}
+# ====== TODO To be translated ======
 translate V ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate V CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate V CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate V CoachCeilingNoLimit {No limit}
@@ -1319,6 +1322,7 @@ translate V CoachPresetDelete {Delete}
 translate V CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate V CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate V ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
 translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}

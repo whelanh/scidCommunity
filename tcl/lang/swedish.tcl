@@ -1280,10 +1280,13 @@ translate W ReviewFailed {Granskningen misslyckades: %s}
 translate W ReviewCoach {Tränartext}
 translate W ReviewCoachProgress {annoterar %s av %s · text %s av %s}
 translate W ReviewWriting {Skriver granskningen...}
+# ====== TODO To be translated ======
 translate W ReviewTab {Review}
+# ====== TODO To be translated ======
 translate W ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate W CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate W CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate W CoachCeilingNoLimit {No limit}
@@ -1329,6 +1332,7 @@ translate W CoachPresetDelete {Delete}
 translate W CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate W CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate W ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate W ReviewCoachKept {Granskning avbruten: %s av %s tränarnoter behölls.}
 translate W ReviewCoachFailed {Coachprosa: %s av %s svar misslyckades; %s kom tillbaka med prosa. Det första felet var: %s}

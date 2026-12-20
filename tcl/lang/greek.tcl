@@ -1301,10 +1301,13 @@ translate G ReviewFailed {Ο έλεγχος απέτυχε: %s}
 translate G ReviewCoach {Κείμενο προπονητή}
 translate G ReviewCoachProgress {σχολιασμός %s από %s · κείμενο %s από %s}
 translate G ReviewWriting {Σύνταξη ανάλυσης...}
+# ====== TODO To be translated ======
 translate G ReviewTab {Review}
+# ====== TODO To be translated ======
 translate G ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate G CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate G CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate G CoachCeilingNoLimit {No limit}
@@ -1350,6 +1353,7 @@ translate G CoachPresetDelete {Delete}
 translate G CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate G CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate G ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
 translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}

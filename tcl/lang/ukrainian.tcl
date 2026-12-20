@@ -1270,10 +1270,13 @@ translate Q ReviewFailed {Огляд не вдався: %s}
 translate Q ReviewCoach {Текст тренера}
 translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %s}
 translate Q ReviewWriting {Запис огляду...}
+# ====== TODO To be translated ======
 translate Q ReviewTab {Review}
+# ====== TODO To be translated ======
 translate Q ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate Q CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate Q CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate Q CoachCeilingNoLimit {No limit}
@@ -1319,6 +1322,7 @@ translate Q CoachPresetDelete {Delete}
 translate Q CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Q CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate Q ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
 translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}

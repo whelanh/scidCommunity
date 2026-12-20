@@ -1310,10 +1310,13 @@ translate J ReviewFailed {Преглед није успео: %s}
 translate J ReviewCoach {Текст тренера}
 translate J ReviewCoachProgress {обележавање %s од %s · текст %s од %s}
 translate J ReviewWriting {Упис прегледа...}
+# ====== TODO To be translated ======
 translate J ReviewTab {Review}
+# ====== TODO To be translated ======
 translate J ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate J CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate J CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate J CoachCeilingNoLimit {No limit}
@@ -1359,6 +1362,7 @@ translate J CoachPresetDelete {Delete}
 translate J CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate J CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate J ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
 translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}

@@ -1309,10 +1309,13 @@ translate P ReviewFailed {Analiza nie powiodła się: %s}
 translate P ReviewCoach {Komentarz trenera}
 translate P ReviewCoachProgress {ocena %s z %s · komentarze %s z %s}
 translate P ReviewWriting {Tworzenie analizy...}
+# ====== TODO To be translated ======
 translate P ReviewTab {Review}
+# ====== TODO To be translated ======
 translate P ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate P CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate P CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate P CoachCeilingNoLimit {No limit}
@@ -1358,6 +1361,7 @@ translate P CoachPresetDelete {Delete}
 translate P CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate P CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate P ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate P ReviewCoachKept {Analiza anulowana. Zachowano %s z %s komentarzy trenera.}
 translate P ReviewCoachFailed {Komentarz trenera: nie udało się uzyskać %s z %s odpowiedzi; %s zawierały komentarz. Pierwszy błąd: %s}

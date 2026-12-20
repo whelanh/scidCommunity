@@ -1280,10 +1280,13 @@ translate I ReviewFailed {Revisione non riuscita: %s}
 translate I ReviewCoach {Testo del coach}
 translate I ReviewCoachProgress {annotazione %s di %s · testo %s di %s}
 translate I ReviewWriting {Scrittura dell'analisi...}
+# ====== TODO To be translated ======
 translate I ReviewTab {Review}
+# ====== TODO To be translated ======
 translate I ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate I CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate I CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate I CoachCeilingNoLimit {No limit}
@@ -1329,6 +1332,7 @@ translate I CoachPresetDelete {Delete}
 translate I CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate I CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate I ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
 translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}

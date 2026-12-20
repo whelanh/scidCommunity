@@ -1326,10 +1326,13 @@ translate S ReviewFailed {La revisión falló: %s}
 translate S ReviewCoach {Texto del entrenador}
 translate S ReviewCoachProgress {anotando %s de %s · texto %s de %s}
 translate S ReviewWriting {Escribiendo el análisis...}
+# ====== TODO To be translated ======
 translate S ReviewTab {Review}
+# ====== TODO To be translated ======
 translate S ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate S CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate S CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate S CoachCeilingNoLimit {No limit}
@@ -1375,6 +1378,7 @@ translate S CoachPresetDelete {Delete}
 translate S CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate S CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate S ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate S ReviewCoachKept {Análisis cancelado: se conservaron %s de %s notas del entrenador.}
 translate S ReviewCoachFailed {Prosa del entrenador: %s de %s respuestas fallidas; %s regresó con prosa. El primer fracaso fue: %s}

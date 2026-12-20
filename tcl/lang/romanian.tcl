@@ -1310,10 +1310,13 @@ translate L ReviewFailed {Analiza a eșuat: %s}
 translate L ReviewCoach {Textul antrenorului}
 translate L ReviewCoachProgress {adnotare %s din %s · text %s din %s}
 translate L ReviewWriting {Se scrie analiza...}
+# ====== TODO To be translated ======
 translate L ReviewTab {Review}
+# ====== TODO To be translated ======
 translate L ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate L CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate L CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate L CoachCeilingNoLimit {No limit}
@@ -1359,6 +1362,7 @@ translate L CoachPresetDelete {Delete}
 translate L CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate L CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate L ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate L ReviewCoachKept {Analiză anulată: s-au păstrat %s din %s note ale antrenorului.}
 translate L ReviewCoachFailed {Proza antrenorului: %s de %s răspunsurile au eșuat; %s a revenit cu proza. Primul eșec a fost: %s}

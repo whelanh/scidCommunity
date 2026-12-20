@@ -365,7 +365,7 @@ check "the window starts out above the bottom edge" \
 
 foreach p {opencode openai gemini none} {
     set ::auto_comment::provider $p
-    ::auto_comment::syncProviderSections $win
+    ::auto_comment::syncProviderSections $w
     update
     set bottom [expr {[winfo rooty $win] + [winfo height $win]}]
     check "the $p switch keeps the window above the bottom edge" \
@@ -379,13 +379,13 @@ foreach p {opencode openai gemini none} {
 }
 # and back to a middle position: the ordinary case must not be moved around
 set ::auto_comment::provider none
-::auto_comment::syncProviderSections $win
+::auto_comment::syncProviderSections $w
 update
 wm geometry $win "[winfo width $win]x[winfo height $win]+40+[expr {int(($scrH - [winfo height $win]) / 2)}]"
 update
 set before [winfo rooty $win]
 set ::auto_comment::provider opencode
-::auto_comment::syncProviderSections $win
+::auto_comment::syncProviderSections $w
 update
 checkEq "a switch that fits does not move the window" [winfo rooty $win] $before
 

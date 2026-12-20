@@ -1269,10 +1269,13 @@ translate b ReviewFailed {পর্যালোচনা ব্যর্থ: %s}
 translate b ReviewCoach {কোচের লেখা}
 translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %s / %s}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
+# ====== TODO To be translated ======
 translate b ReviewTab {Review}
+# ====== TODO To be translated ======
 translate b ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate b CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate b CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate b CoachCeilingNoLimit {No limit}
@@ -1318,6 +1321,7 @@ translate b CoachPresetDelete {Delete}
 translate b CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate b CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate b ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
 translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}

@@ -1247,10 +1247,13 @@ translate M ReviewFailed {复盘失败：%s}
 translate M ReviewCoach {教练点评}
 translate M ReviewCoachProgress {标注 %s / %s · 点评 %s / %s}
 translate M ReviewWriting {正在写入分析…}
+# ====== TODO To be translated ======
 translate M ReviewTab {Review}
+# ====== TODO To be translated ======
 translate M ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate M CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate M CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate M CoachCeilingNoLimit {No limit}
@@ -1296,6 +1299,7 @@ translate M CoachPresetDelete {Delete}
 translate M CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate M CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate M ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate M ReviewCoachKept {分析已取消：保留了 %s / %s 条教练点评。}
 translate M ReviewCoachFailed {教练散文：%s的%s答案失败； %s带着散文回来了。第一次失败是：%s}

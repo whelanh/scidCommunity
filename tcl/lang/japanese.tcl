@@ -1310,10 +1310,13 @@ translate A ReviewFailed {検討に失敗しました: %s}
 translate A ReviewCoach {コーチの解説}
 translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
 translate A ReviewWriting {レビューを書き込み中...}
+# ====== TODO To be translated ======
 translate A ReviewTab {Review}
+# ====== TODO To be translated ======
 translate A ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate A CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate A CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate A CoachCeilingNoLimit {No limit}
@@ -1359,6 +1362,7 @@ translate A CoachPresetDelete {Delete}
 translate A CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate A CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate A ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
 translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}

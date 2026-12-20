@@ -1200,10 +1200,13 @@ translate d ReviewFailed {Gennemgangen mislykkedes: %s}
 translate d ReviewCoach {Trænerkommentarer}
 translate d ReviewCoachProgress {kommenterer %s af %s · trænerkommentar %s af %s}
 translate d ReviewWriting {Gemmer gennemgangen...}
+# ====== TODO To be translated ======
 translate d ReviewTab {Review}
+# ====== TODO To be translated ======
 translate d ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate d CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate d CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate d CoachCeilingNoLimit {No limit}
@@ -1249,6 +1252,7 @@ translate d CoachPresetDelete {Delete}
 translate d CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate d CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate d ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate d ReviewCoachKept {Gennemgangen blev afbrudt. %s af %s trænerkommentarer blev bevaret.}
 translate d ReviewCoachFailed {Trænerprosa: %s af %s svar mislykkedes; %s kom tilbage med prosa. Den første fejl var: %s}

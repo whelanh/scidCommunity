@@ -1279,10 +1279,13 @@ translate O ReviewFailed {Vurderingen mislyktes: %s}
 translate O ReviewCoach {Trenertekst}
 translate O ReviewCoachProgress {merker %s av %s · tekst %s av %s}
 translate O ReviewWriting {Skriver gjennomgangen...}
+# ====== TODO To be translated ======
 translate O ReviewTab {Review}
+# ====== TODO To be translated ======
 translate O ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate O CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate O CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate O CoachCeilingNoLimit {No limit}
@@ -1328,6 +1331,7 @@ translate O CoachPresetDelete {Delete}
 translate O CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate O CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate O ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate O ReviewCoachKept {Gjennomgang avbrutt: %s av %s trenernotater ble beholdt.}
 translate O ReviewCoachFailed {Trenerprosa: %s av %s svar mislyktes; %s kom tilbake med prosa. Den første feilen var: %s}

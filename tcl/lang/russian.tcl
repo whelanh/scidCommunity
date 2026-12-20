@@ -1276,10 +1276,13 @@ translate R ReviewFailed {Разбор не удался: %s}
 translate R ReviewCoach {Текст тренера}
 translate R ReviewCoachProgress {разметка %s из %s · текст %s из %s}
 translate R ReviewWriting {Запись обзора...}
+# ====== TODO To be translated ======
 translate R ReviewTab {Review}
+# ====== TODO To be translated ======
 translate R ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate R CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate R CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate R CoachCeilingNoLimit {No limit}
@@ -1325,6 +1328,7 @@ translate R CoachPresetDelete {Delete}
 translate R CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate R CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate R ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
 translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}

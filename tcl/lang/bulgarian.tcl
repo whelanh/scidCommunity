@@ -1310,10 +1310,13 @@ translate g ReviewFailed {Прегледът е неуспешен: %s}
 translate g ReviewCoach {Текст на треньора}
 translate g ReviewCoachProgress {отбелязване %s от %s · текст %s от %s}
 translate g ReviewWriting {Записване на прегледа...}
+# ====== TODO To be translated ======
 translate g ReviewTab {Review}
+# ====== TODO To be translated ======
 translate g ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
 translate g CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
 translate g CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 # ====== TODO To be translated ======
 translate g CoachCeilingNoLimit {No limit}
@@ -1359,6 +1362,7 @@ translate g CoachPresetDelete {Delete}
 translate g CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate g CoachPresetSaveTitle {Save preset}
+# ====== TODO To be translated ======
 translate g ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
 translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
