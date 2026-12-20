@@ -1768,37 +1768,14 @@ proc ::auto_comment::ollamaThinkingLookup {base model} {
     return ""
 }
 
-# ::auto_comment::ollamaThinking
-#   Ask an Ollama-style server what thinking controls a model supports:
-#   POST <base>/show {"model": ...} answers with thinking: {values, default}.
-#   Returns a dict status ok|none|error, values, default. Blocks for the
-#   request; the settings dialog uses ollamaThinkingAsync instead. Cached per
-#   base and model for the session.
-proc ::auto_comment::ollamaThinking {base model key} {
-    variable thinkingCache
-    if {![info exists thinkingCache]} { set thinkingCache [dict create] }
-    set ck [list $base $model]
-    if {[dict exists $thinkingCache $ck]} { return [dict get $thinkingCache $ck] }
-    set result [dict create status error values {} default ""]
-    if {$base ne "" && $model ne ""} {
-        set req [::auto_comment::ollamaShowCmd $base $model $key]
-        set cmd [dict get $req cmd]
-        set authfile [dict get $req authfile]
-        set raw ""
-        set failed [catch {exec {*}$cmd 2>@1} raw]
-        if {$authfile ne ""} { catch { file delete -force $authfile } }
-        set result [::auto_comment::ollamaThinkingResult [expr {!$failed}] $raw]
-    }
-    dict set thinkingCache $ck $result
-    return $result
-}
-
 # ::auto_comment::ollamaThinkingAsync
-#   The event-loop form of ollamaThinking: the curl child's stdout is read by
-#   fileevent (curlAsync), so the Tk thread stays live while a slow or dead
-#   endpoint is asked. The answer is cached per base and model and handed to
-#   every callback waiting on it; a second caller while the request is in
-#   flight shares it instead of sending another request.
+#   Ask an Ollama-style server what thinking controls a model supports:
+#   POST <base>/show {"model": ...} answers with thinking: {values, default},
+#   returned in a dict status ok|none|error, values, default. The curl child's
+#   stdout is read by fileevent (curlAsync), so the Tk thread stays live while
+#   a slow or dead endpoint is asked. The answer is cached per base and model
+#   and handed to every callback waiting on it; a second caller while the
+#   request is in flight shares it instead of sending another request.
 proc ::auto_comment::ollamaThinkingAsync {base model key callback} {
     variable thinkingCache
     variable thinkingInflight
@@ -1909,13 +1886,22 @@ proc ::auto_comment::buildEffortField {w provider} {
     if {![winfo exists $box]} { return }
     foreach child [winfo children $box] { catch { destroy $child } }
     set spec [::auto_comment::effortSpec $provider]
+    variable reasoningEffort
     if {$provider eq "local" || $provider eq "ollama"} {
+        set oBase [::auto_comment::ollamaThinkingBase $provider]
+        set oModel [::auto_comment::providerModel]
+        if {$oBase ne "" && $oModel ne "" &&
+            [::auto_comment::ollamaThinkingLookup $oBase $oModel] eq ""} {
+            # The answer is still on its way and there is no control to offer
+            # the values yet: reset another channel's effort name now so OK
+            # pressed before the answer lands cannot send it.
+            set reasoningEffort [::auto_comment::effortDefault]
+        }
         ::auto_comment::ollamaThinkingEnsure $w $provider
     }
     set kind [dict get $spec kind]
     if {$kind eq "hidden"} { return }
     set values [dict get $spec values]
-    variable reasoningEffort
     if {[dict get $spec closed] && $reasoningEffort ni $values} {
         set reasoningEffort [::auto_comment::effortDefault]
     }
@@ -2243,25 +2229,26 @@ proc ::auto_comment::openSettings {combo {providerCombo ""}} {
 }
 
 # ::auto_comment::refitDialog
-#   Resize a dialog that is already on screen to fit its content without moving
-#   it: a section that grows after fitWindow pinned its size (a provider switch,
-#   or an effort field arriving from /api/show) would otherwise be clipped.
-#   Size only: Tk keeps the window where it is. Passing a position read back
-#   from winfo would hand the window manager its own coordinates and let the
-#   dialog drift on every change.
+#   Resize a dialog that is already on screen to fit its content: a section that
+#   grows after fitWindow pinned its size (a provider switch, or an effort field
+#   arriving from /api/show) would otherwise be clipped. Size only: the window
+#   keeps its place and is lifted only when the new height would hang past the
+#   bottom edge. Passing a position read back from winfo would hand the window
+#   manager its own coordinates and let the dialog drift on every change.
 proc ::auto_comment::refitDialog {w} {
     if {![winfo exists $w] || ![winfo ismapped $w]} { return }
     update idletasks
     set wd [winfo reqwidth $w]
     set ht [winfo reqheight $w]
     # fitWindow caps a new dialog on the screen; this path grows one that is
-    # already up, so it has to cap the same way. Without it a switch made near
-    # the bottom edge grows the window downward and takes the OK row off the
-    # screen - measured at 1633 on a 1440-tall desktop, 193px below the edge -
-    # and the tallest section is already 654px against the 688px a 1366x768
-    # display leaves after fitWindow's margins.
+    # already up, so it has to cap the same way, floors included. Without the
+    # cap a switch made near the bottom edge grows the window downward and
+    # takes the OK row off the screen, and the tallest section already fills
+    # most of the height a small display leaves after fitWindow's margins.
     set maxW [expr {[winfo screenwidth $w] - 40}]
     set maxH [expr {[winfo screenheight $w] - 80}]
+    if {$maxW < 200} { set maxW 200 }
+    if {$maxH < 100} { set maxH 100 }
     if {$wd > $maxW} { set wd $maxW }
     if {$ht > $maxH} { set ht $maxH }
     # Capping the height is not enough on its own: the window keeps its top, so
@@ -2918,12 +2905,12 @@ proc ::auto_comment::curlAsync {cmd callback} {
     }
     # Both answers are UTF-8 JSON whatever this system's encoding is.
     fconfigure $chan -blocking 0 -buffering none -encoding utf-8
-    if {![info exists ::auto_comment::modelAsyncSeq]} {
-        set ::auto_comment::modelAsyncSeq 0
+    if {![info exists ::auto_comment::curlPipeSeq]} {
+        set ::auto_comment::curlPipeSeq 0
     }
-    incr ::auto_comment::modelAsyncSeq
-    set token "model$::auto_comment::modelAsyncSeq"
-    set ::auto_comment::modelAsync($token) [dict create chan $chan out "" \
+    incr ::auto_comment::curlPipeSeq
+    set token "curl$::auto_comment::curlPipeSeq"
+    set ::auto_comment::curlPipe($token) [dict create chan $chan out "" \
         callback $callback]
     fileevent $chan readable [list ::auto_comment::curlAsyncRead $token]
     return $token
@@ -2934,12 +2921,12 @@ proc ::auto_comment::curlAsync {cmd callback} {
 #   until EOF, then close the child and hand its exit state and output to the
 #   callback.
 proc ::auto_comment::curlAsyncRead {token} {
-    if {![info exists ::auto_comment::modelAsync($token)]} { return }
-    set st $::auto_comment::modelAsync($token)
+    if {![info exists ::auto_comment::curlPipe($token)]} { return }
+    set st $::auto_comment::curlPipe($token)
     set chan [dict get $st chan]
     dict append st out [read $chan]
     if {![eof $chan]} {
-        set ::auto_comment::modelAsync($token) $st
+        set ::auto_comment::curlPipe($token) $st
         return
     }
     fileevent $chan readable {}
@@ -2951,7 +2938,7 @@ proc ::auto_comment::curlAsyncRead {token} {
     set ok [expr {![catch {close $chan}]}]
     set out [dict get $st out]
     set callback [dict get $st callback]
-    unset ::auto_comment::modelAsync($token)
+    unset ::auto_comment::curlPipe($token)
     {*}$callback $ok $out
     return
 }

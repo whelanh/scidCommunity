@@ -707,6 +707,7 @@ set ::env(STUB_CURL_BODY) \
 set ::auto_comment::provider local
 set ::auto_comment::localUrl "http://slow-ollama.example:11434"
 set ::auto_comment::localModel "slow-model"
+set ::auto_comment::reasoningEffort high
 set showBefore [llength [showLines]]
 set t0 [clock milliseconds]
 ::auto_comment::configureApiKey
@@ -715,6 +716,8 @@ set openMs [expr {[clock milliseconds] - $t0}]
 set w .autoCommentConfig
 check "opening the dialog with a slow /api/show returns at once" \
     [expr {$openMs < 500}] "took ${openMs} ms"
+checkEq "a pending /api/show resets another channel's effort name" \
+    $::auto_comment::reasoningEffort "model default"
 check "the dialog is up" [winfo exists $w]
 checkEq "the effort field waits for the answer" \
     [llength [winfo children $w.content.local.effortbox]] 0
@@ -814,6 +817,36 @@ checkEq "with the true/false free-text fallback" \
 set ::env(STUB_CURL_FAIL_MATCH) ""
 destroy $w
 update
+
+# An unreachable endpoint (a blackholed host sleeps until curl's connect
+# timeout): opening the dialog must return to the event loop in tens of
+# milliseconds and let timers fire while the model list and /api/show hang.
+puts "\n== an unreachable Ollama endpoint does not hold the dialog open =="
+set ::auto_comment::thinkingCache [dict create]
+set ::auto_comment::thinkingInflight [dict create]
+set ::env(STUB_CURL_SLEEP) "2"
+set ::env(STUB_CURL_BODY) ""
+set ::auto_comment::provider local
+set ::auto_comment::localUrl "http://10.255.255.1:11434"
+set ::auto_comment::localModel "blackhole-model"
+set t0 [clock milliseconds]
+::auto_comment::configureApiKey
+update
+set openMs [expr {[clock milliseconds] - $t0}]
+set w .autoCommentConfig
+check "opening against an unreachable endpoint returns in tens of ms" \
+    [expr {$openMs < 250}] "took ${openMs} ms"
+after 200 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+set liveMs [expr {[clock milliseconds] - $t0}]
+check "the event loop is live while the requests hang" \
+    [expr {$liveMs < 1500}] "held for ${liveMs} ms"
+checkEq "no effort control is shown while /api/show hangs" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+destroy $w
+update
+set ::env(STUB_CURL_SLEEP) "0"
 
 file delete -force $::curlBin
 

@@ -1117,26 +1117,6 @@ set ::lastArgv {}
 checkEq "the DeepSeek list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
 
-# The Ollama thinking lookup (/api/show) carries the same bounded connect; the
-# dialog runs it on the event loop (tested at the end of this file).
-set ::fakeBody {{"thinking":{"values":["low","high"],"default":"high"}}}
-set ::fakeStatus "200"
-set ::lastArgv {}
-set ::auto_comment::thinkingCache [dict create]
-set ti [::auto_comment::ollamaThinking "http://localhost:11434/api" "glm-5.3" ""]
-checkEq "the blocking /api/show parses the thinking values" \
-    [list [dict get $ti status] [dict get $ti values]] [list ok {low high}]
-checkEq "the /api/show request bounds its connect" \
-    [curlFlagValue $::lastArgv --connect-timeout] 4
-checkEq "and keeps its total limit" [curlFlagValue $::lastArgv --max-time] 8
-check "it posts to the server's /show" \
-    [expr {[lsearch -exact $::lastArgv "http://localhost:11434/api/show"] >= 0 \
-        && [lsearch -exact $::lastArgv -X] >= 0}] $::lastArgv
-set ::lastArgv {}
-set ti [::auto_comment::ollamaThinking "http://localhost:11434/api" "glm-5.3" ""]
-checkEq "a cached /api/show answer is reused" [dict get $ti status] ok
-check "and sends no second request" [expr {[llength $::lastArgv] == 0}] $::lastArgv
-
 
 # ------------------------------------- request ceiling, idle timeout, streaming --
 puts "\n== one request ceiling and one idle timeout reach every transport =="
