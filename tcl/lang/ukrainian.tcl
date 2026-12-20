@@ -2493,6 +2493,12 @@ translate Q Ambiguous {Неоднозначний}
 translate Q OptionsToolbar "Панель інструментів"
 translate Q OptionsBoard "шахівниця"
 translate Q OptionsAnalysis {Аналіз}
+# ====== TODO To be translated ======
+translate Q OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate Q OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate Q OptionsSearchCloseAfter {Close a search window after a search}
 translate Q OptionsEvalBarRange {Діапазон шкали оцінки}
 translate Q OptionsBoardSize "Розмір дошки"
 translate Q OptionsBoardPieces "Стиль твору"

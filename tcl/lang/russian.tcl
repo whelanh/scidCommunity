@@ -2516,6 +2516,12 @@ translate R Ambiguous {Неясный}
 translate R OptionsToolbar "Инструментальная панель"
 translate R OptionsBoard "Шахматная доска"
 translate R OptionsAnalysis {Анализ}
+# ====== TODO To be translated ======
+translate R OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate R OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate R OptionsSearchCloseAfter {Close a search window after a search}
 translate R OptionsEvalBarRange {Диапазон оценочной шкалы}
 translate R OptionsBoardSize "Размер доски"
 translate R OptionsBoardPieces "Стиль фигур"

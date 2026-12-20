@@ -2536,6 +2536,12 @@ translate K Ambiguous {Ambigu}
 translate K OptionsToolbar "Barra d'eines de la finestra principal"
 translate K OptionsBoard "Escaquer"
 translate K OptionsAnalysis {Anàlisi}
+# ====== TODO To be translated ======
+translate K OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate K OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate K OptionsSearchCloseAfter {Close a search window after a search}
 translate K OptionsEvalBarRange {Interval de la barra d'avaluació}
 translate K OptionsBoardSize "Tamany de l'escaquer"
 translate K OptionsBoardPieces "Estil de peces"

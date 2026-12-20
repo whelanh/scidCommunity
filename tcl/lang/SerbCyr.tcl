@@ -2533,6 +2533,12 @@ translate J Ambiguous {Двосмислено}
 translate J OptionsToolbar "Тоолбар"
 translate J OptionsBoard "Шаховска табла"
 translate J OptionsAnalysis {Анализа}
+# ====== TODO To be translated ======
+translate J OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate J OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate J OptionsSearchCloseAfter {Close a search window after a search}
 translate J OptionsEvalBarRange {Распон траке за евалуацију}
 translate J OptionsBoardSize "Величина плоче"
 translate J OptionsBoardPieces "Пиеце Стиле"

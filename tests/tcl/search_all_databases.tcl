@@ -4,10 +4,6 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 # Startup opens these on the first event loop iteration. Use only the test bases.
 set ::autoLoadBases {}
-# A search window closes itself once it has presented a result, which is pinned
-# in search_sets_app and in search_stack_clicks. This harness drives one search
-# after another through the same window, so its windows stay open.
-proc ::search::closeWhenDone_ {w} { return }
 
 
 set ::checks 0
@@ -374,6 +370,7 @@ puts "\n== Material searches every open database ==\n"
 .menu.search invoke [tr SearchResetAll]
 ::search::material
 set w .sm
+check "Material stays above the main window by default" [wm transient $w] "."
 selectAll $w
 foreach piece {wq bq wr br wb bb wn bn wm bm wp bp} {
     set pMin($piece) 0
@@ -583,6 +580,45 @@ set w .sm
 check "a new window starts from the remembered selection" \
     $::search::dbase_($w) $first
 destroy $w
+
+puts "\n== a multi-database search closes its window only when asked =="
+# With the close preference on, a search over several databases closes its
+# window like a one-database search does; a failed run keeps its window.
+::search::moves
+set w .wnd_SearchMoves
+selectAll $w
+set ::search::filterOp_($w) reset
+set ::search::movesOptText_ e4
+set ::search::closeAfterSearch 1
+$w.buttons.search invoke
+update
+check "a successful multi-database search closes its window when asked" \
+    [winfo exists $w] 0
+::search::moves
+set w .wnd_SearchMoves
+selectAll $w
+set ::search::filterOp_($w) reset
+set ::search::movesOptText_ e4
+set dialogs {}
+set searched {}
+trace add execution sc_filter enter failOnSecond
+try {
+    $w.buttons.search invoke
+} finally {
+    trace remove execution sc_filter enter failOnSecond
+}
+update
+check "a failed multi-database search keeps its window" [winfo exists $w] 1
+set dialogs {}
+destroy $w
+set ::search::closeAfterSearch 0
+set ::search::keepAbove 0
+::search::material
+set w .sm
+check "with keep-above off Material is a normal peer window" \
+    [wm transient $w] ""
+destroy $w
+set ::search::keepAbove 1
 
 puts "\n== a window never comes back too small for what it holds =="
 # A window that grew a control must not come back at the size it was last left

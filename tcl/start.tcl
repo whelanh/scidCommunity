@@ -1106,6 +1106,9 @@ proc configure_style {} {
   if {[llength [info commands ::board::configurePlayerBarStyles]]} {
     ::board::configurePlayerBarStyles
   }
+  if {[llength [info commands ::stackedit::Style]]} {
+    ::stackedit::Style
+  }
 
   ttk::style configure Switch.Toolbutton -padding 0
 

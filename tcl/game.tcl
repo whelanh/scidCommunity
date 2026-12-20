@@ -568,8 +568,9 @@ namespace eval ::notify {
     # TODO: Avoid direct access to ::search::dbase_
     foreach wnd [concat [::win::getWindows] [array names ::search::dbase_]] {
       # A closed window is not a place to deliver an event: a search window
-      # closes itself once it has presented its result, and the name it left
-      # behind in the search's own table would raise on the next search.
+      # can close itself after a run (when the preference is on) or be closed
+      # by the reader, and the name it left behind in the search's own table
+      # would raise on the next search.
       if {![winfo exists $wnd]} {
         catch { unset ::search::dbase_($wnd) }
         continue

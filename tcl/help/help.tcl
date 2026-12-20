@@ -1326,6 +1326,27 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   opening another game.
   </p>
 
+  <h3><name SearchWindowBehaviour>Search windows on screen</name></h3>
+  <p>
+  A search window stays above the main window while it is open, so it is not
+  buried behind the board. The <b>Search</b> page of the preferences dialog
+  (<menu>Options: Preferences</menu>) has a <b>Keep search windows above the
+  main window</b> switch for this; it is on by default. Turning it off leaves
+  search windows as normal peer windows, which tiling window managers such as
+  Niri can lay out instead of forcing them to float.
+  </p>
+  <p>
+  A search window stays open after a run by default, so the next search (AND,
+  OR or IGNORE) can be made from the same window and joined to the result it
+  just produced. The <b>Close a search window after a search</b> switch on the
+  same page turns on the opposite behaviour: after a successful search that
+  presented a result, the window closes and leaves the reader with the game
+  list or view of what was found. It closes whichever target the search ran
+  on, one database or several / a view. A failed or cancelled search keeps its
+  window, and a CQL search keeps its window because its per-database statistics
+  are reported there.
+  </p>
+
   <h3><name DatabaseMemory>Memory used by open databases</name></h3>
   <p>
   There is no limit on how many databases can be open, so the
@@ -4859,6 +4880,21 @@ set helpText(Options) {<h1>Options and preferences</h1>
   range, and a score beyond it is drawn at the end of the bar.
   </p>
   
+  <h3><name SearchSettings>Search settings</name></h3>
+  <p>
+  The <b>Search</b> page of the preferences dialog
+  (<menu>Options: Preferences</menu>), between <b>Game list</b> and
+  <b>PGN Export</b>, holds two switches. <b>Keep search windows above the main
+  window</b> is on by default and keeps a search window transient to the main
+  window so it is not buried behind the board; turned off, search windows are
+  normal peer windows for tiling window managers that float transients.
+  <b>Close a search window after a search</b> is off by default, leaving the
+  window open for the next search. When it is on, a successful search that
+  presented a result closes its window whatever it searched (one database,
+  several databases or a view); a failed or cancelled search keeps its window,
+  and a CQL search keeps its window for its per-database statistics.
+  </p>
+
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }
 

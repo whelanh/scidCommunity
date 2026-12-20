@@ -27,6 +27,25 @@ proc check {label cond {detail ""}} {
 proc checkEq {label got want} {
     check $label [expr {$got eq $want}] "got '$got' want '$want'"
 }
+# busyWait ms: burns wall time without entering the event loop, so a timer set
+# just before is due when the loop is entered next.
+proc busyWait {ms} {
+    set until [expr {[clock milliseconds] + $ms}]
+    while {[clock milliseconds] < $until} {}
+}
+
+# waitCounts d want
+#   Waits until the dialog has read `want` counts. The counts come one row to a
+#   timer, so the number of `update` passes it takes is the machine's speed, not
+#   the dialog's doing: wait on the counts themselves.
+proc waitCounts {d want} {
+    set until [expr {[clock milliseconds] + 5000}]
+    while {[llength $::stackedit::counts_($d)] < $want && [clock milliseconds] < $until} {
+        unset -nocomplain ::countTick
+        after 5 { set ::countTick 1 }
+        vwait ::countTick
+    }
+}
 
 # --------------------------------------------------------------- environment --
 set root [file normalize [file join [file dirname [info script]] .. ..]]
@@ -222,11 +241,11 @@ check "the bracket is gone" [expr {[string first "(" $flat] < 0}] 1
 check "the flat chain is back" [expr {[llength [$tree children {}]] == 6}] 1
 checkEq "the expression is the one it started with" $flat $before
 
-puts "\n== the head shows the AND it is joined with, and ¬ follows the row =="
-# The head is joined with the set's content by AND: the cell says so and turns
-# nothing over, because there is nothing to choose while the step is first.
-checkEq "the first row shows the AND the head is joined with" \
-    [$tree item [lindex [$tree children {}] 0] -text] "AND"
+puts "\n== the head's implicit AND is not drawn, and ¬ follows the row =="
+# The head is joined with the set's content by the implicit AND, which the row
+# does not show: a reader who has not set an operator on the head sees none.
+checkEq "the first row shows no operator for the implicit AND" \
+    [$tree item [lindex [$tree children {}] 0] -text] ""
 set rows [$tree children {}]
 $tree selection set [lindex $rows 0]
 update
@@ -302,7 +321,12 @@ checkEq "an untouched chain is settled all the way" \
     [::stackedit::Settled $d] [::stack::Count $applied]
 set moved $::stackedit::stack_($d)
 set ::stackedit::stack_($d) [::stack::Move $moved {0} {} [expr {[llength $moved] - 1}]]
-checkEq "moving the first step settles nothing" [::stackedit::Settled $d] 0
+checkEq "an equal-order swap puts the head step last, so no leading row stays settled" \
+    [::stackedit::Settled $d] 0
+# A change that alters the evaluation stops the counts at the step it changes.
+set ::stackedit::stack_($d) [::stack::Replace $moved {0} \
+    [::stack::WithOp [lindex $moved 0] "or"]]
+checkEq "turning the head's operator over settles nothing" [::stackedit::Settled $d] 0
 # Put it back: the chain is the applied one again.
 set ::stackedit::stack_($d) $applied
 checkEq "and the chain it was replayed with settles again" \
@@ -589,8 +613,8 @@ update
 set rows [$tree children {}]
 set ops {}
 foreach item $rows { lappend ops [$tree item $item -text] }
-checkEq "the reset step is first, and the head shows the AND it is joined with" \
-    [lindex $ops 0] "AND"
+checkEq "the reset step is first, and the head shows no operator" \
+    [lindex $ops 0] ""
 check "and no row says RESET" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
 $tree selection set [lindex $rows 0]
@@ -599,8 +623,8 @@ $d.foot.down invoke
 update
 set ops {}
 foreach item [$tree children {}] { lappend ops [$tree item $item -text] }
-checkEq "after moving it down, the new first row shows the head's AND too" \
-    [lindex $ops 0] "AND"
+checkEq "after moving it down, the new first row shows no operator either" \
+    [lindex $ops 0] ""
 checkEq "and the moved step joins with AND" [lindex $ops 1] "AND"
 check "no row says RESET anywhere" \
     [expr {[lsearch -exact $ops "RESET"] < 0}] 1
@@ -634,6 +658,555 @@ checkEq "and no bracket is left" $groups 0
 set rel [bind $tree <ButtonRelease-1>]
 check "the release binding ends a drag" \
     [expr {[string first "ReleaseCell" $rel] >= 0}] 1
+
+puts "\n== a redraw puts the keyboard back on the selected row =="
+# Draw rebuilds every row, so the item that held the tree's focus is gone. The
+# reader's next arrow key must move from the row the selection is on rather
+# than do nothing until they click a row again.
+set ::stackedit::stack_($d) [::searchsets::Stack $setId]
+::stackedit::Draw $d
+update
+set tree $d.chain.tree
+set rows [$tree children {}]
+set chosen [lindex $rows 2]
+$tree selection set $chosen
+$tree focus $chosen
+focus -force $tree
+update
+set chosenPath [dict get $::stackedit::path_($d) $chosen]
+::stackedit::Redraw $d [list $chosenPath]
+update
+checkEq "the keyboard is still in the tree" [focus] $tree
+set focusedItem [$tree focus]
+checkEq "and the row the selection starts on has the focus" \
+    [expr {$focusedItem eq "" ? "" : [dict get $::stackedit::path_($d) $focusedItem]}] \
+    $chosenPath
+focus -force $d.foot.apply
+update
+::stackedit::Redraw $d [list $chosenPath]
+update
+checkEq "a redraw does not take the focus from a button" [focus] $d.foot.apply
+
+namespace eval ::ERROR { variable UserCancel 2 }
+
+puts "\n== an Apply that leaves the dialog open keeps the dialog modal =="
+# The replay runs under a progress window that takes the grab and releases it on
+# its way out. A Stop or a failure leaves the dialog open, so it has to take its
+# grab back once the progress window is gone; a successful Apply closes it.
+if {![winfo exists $d]} { set d [::stackedit::Open .w]; update }
+set ::applied ""
+set ::applyDialog $d
+set ::applyMode stop
+rename ::stack::ApplyEdits ::stack::ApplyEdits_real
+proc ::stack::ApplyEdits {args} {
+    set ::applied $args
+    catch { grab release $::applyDialog }
+    if {$::applyMode eq "stop"} {
+        return -code error -errorcode $::ERROR::UserCancel "stopped"
+    }
+    error "simulated backend failure"
+}
+checkEq "the dialog held the grab before the replay" [grab current $d] $d
+$d.foot.apply invoke
+update
+check "a Stop leaves the dialog open" [winfo exists $d] 1
+checkEq "and the dialog takes its grab back" [grab current $d] $d
+set ::applyMode fail
+set ::dialogs {}
+$d.foot.apply invoke
+update
+checkEq "a failed Apply reports the error" [llength $::dialogs] 1
+checkEq "and leaves the dialog holding the grab" [grab current $d] $d
+rename ::stack::ApplyEdits {}
+rename ::stack::ApplyEdits_real ::stack::ApplyEdits
+
+puts "\n== a bracket's join is drawn once, before the bracket =="
+# The group row carries the join; its first member leaves the operator column
+# empty so the same operator is not drawn twice.
+if {![winfo exists $d]} { set d [::stackedit::Open .w]; update }
+set tree $d.chain.tree
+set ::stackedit::stack_($d) [list [::stack::Group [list \
+    [::stack::Step or [list or {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set groupRow [lindex $rows 0]
+checkEq "the group row carries the group's join" [$tree item $groupRow -text] "OR"
+set kids [$tree children $groupRow]
+checkEq "the group's first member draws no operator" [$tree item [lindex $kids 0] -text] ""
+checkEq "the next member still shows its own operator" [$tree item [lindex $kids 1] -text] "AND"
+checkEq "and the group's join is still its first member's in the chain" \
+    [::stack::JoinOp [::stack::Get $::stackedit::stack_($d) {0}]] "or"
+# A bracket that starts the chain joined with AND is the implicit join, shown
+# no more than a head step's own AND is.
+set ::stackedit::stack_($d) [list [::stack::Group [list \
+    [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]]]
+::stackedit::Draw $d
+update
+set groupRow [lindex [$tree children {}] 0]
+checkEq "a bracket at the head joined with AND shows no operator" \
+    [$tree item $groupRow -text] ""
+# The chain's own head keeps an operator the reader set that is not the
+# implicit AND: OR there means OR with the whole set.
+set ::stackedit::stack_($d) [list \
+    [::stack::Step or [list or {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]]]
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+checkEq "the chain's own head still shows an operator it was given" \
+    [$tree item [lindex $rows 0] -text] "OR"
+# A bracket that starts another bracket repeats neither join.
+set ::stackedit::stack_($d) [list \
+    [::stack::Step "" [list "" {moves {d4} wb 0} {} 0 0]] \
+    [::stack::Group [list \
+        [::stack::Group [list \
+            [::stack::Step and [list and {moves {e4 e5} wb 0} {} 0 0]] \
+            [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]]]]]]]
+::stackedit::Draw $d
+update
+set outerRow [lindex [$tree children {}] 1]
+set innerRow [lindex [$tree children $outerRow] 0]
+checkEq "the outer bracket shows its join" [$tree item $outerRow -text] "AND"
+checkEq "and the bracket starting inside it shows none" \
+    [$tree item $innerRow -text] ""
+
+puts "\n== an equal-order swap reads as nothing to re-run =="
+set orStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $orStack
+# The applied levels the counts are read from: the swapped chain keeps the
+# first row's level, the final one and nothing in between.
+set levels [list [list db dbfilter] [list own fx1 4] [list own fx2 7] \
+    [list own fx3 9]]
+::searchsets::SetLevels $setId 1 $levels
+dict set ::filters $src 9
+::searchsets::SetSources $setId [list [list 1 $src]]
+set ::stackedit::stack_($d) [::stack::Move $orStack {2} {} 1]
+::stackedit::Draw $d
+update
+checkEq "swapping the last two OR steps needs no replay" \
+    [::stack::ReplayStart $setId $::stackedit::stack_($d)] 0
+check "and the preview says nothing to re-run" \
+    [expr {[string first "Nothing to re-run." [$d.side.prev.text get 1.0 end]] >= 0}] 1
+checkEq "and only the leading row the swap left in place stays settled" \
+    [::stackedit::Settled $d] 1
+# The row the swap left where it was keeps its number, the row the swap made in
+# the middle says nothing (its prefix is not the chain the set ran), and the
+# last row carries the chain's result, which the swap does not change.
+::stackedit::Draw $d
+waitCounts $d 3
+set labels {}
+foreach row [$tree children {}] {
+    lappend labels [lindex [$tree item $row -values] 0]
+}
+checkEq "the swapped chain keeps the untouched row's count, leaves the moved row blank and ends on the result's count" $labels \
+    [list "Moves: e4 e5  (4)" "Moves: Nc6" "Moves: Nf3  (9)"]
+# A mixed swap still says what it re-runs.
+set mixedStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $mixedStack
+set ::stackedit::stack_($d) [::stack::Move $mixedStack {2} {} 1]
+::stackedit::Draw $d
+update
+check "swapping an AND and an OR step still re-runs" \
+    [expr {[string first "Re-runs" [$d.side.prev.text get 1.0 end]] >= 0}] 1
+# A free reorder leaves the levels in between {none}: dropping the tip then
+# reads one of them, so the preview says the chain re-runs, not that it is free.
+::searchsets::SetStack $setId $orStack
+::searchsets::SetLevels $setId 1 [list [list db dbfilter] [list own fx1 4] \
+    [list none] [list own fx3 9]]
+set ::stackedit::stack_($d) [lrange $orStack 0 1]
+::stackedit::Draw $d
+update
+check "dropping the tip over a {none} level says it re-runs every step" \
+    [expr {[string first "Re-runs 2 of 2" [$d.side.prev.text get 1.0 end]] >= 0}] 1
+::searchsets::SetLevels $setId 1 $levels
+
+puts "\n== Apply on an equal-order swap keeps the dragged order =="
+# The replay is suppressed, not the edit: pressing Apply writes the order the
+# reader dragged to the set, and a reopened dialog shows that order.
+set orChain [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step or [list or {moves {Nc6} wb 0} {} 0 0]]]
+set orSwap [::stack::Move $orChain {2} {} 1]
+::searchsets::SetStack $setId $orChain
+set lv1 [sc_filter new 1]
+set lv2 [sc_filter new 1]
+set lv3 [sc_filter new 1]
+dict set ::filters $lv1 4
+dict set ::filters $lv2 7
+dict set ::filters $lv3 9
+::searchsets::SetLevels $setId 1 [list [list db dbfilter] \
+    [list own $lv1 4] [list own $lv2 7] [list own $lv3 9]]
+::searchsets::SetSources $setId [list [list 1 $lv3]]
+set ::stackedit::stack_($d) $orSwap
+::stackedit::Draw $d
+update
+$d.foot.apply invoke
+update
+checkEq "Apply on an equal-order swap stores the dragged order" \
+    [::searchsets::Stack $setId] $orSwap
+check "and the dialog closed" [expr {![winfo exists $d]}] 1
+set d [::stackedit::Open .w]
+update
+set tree $d.chain.tree
+for {set i 0} {$i < 4} {incr i} { update }
+checkEq "a reopened dialog shows the swapped order" \
+    $::stackedit::stack_($d) $orSwap
+set labels {}
+foreach row [$tree children {}] {
+    lappend labels [lindex [$tree item $row -values] 0]
+}
+check "and its rows read in the swapped order" \
+    [expr {[string match "Moves: Nc6*" [lindex $labels 1]] &&
+        [string match "Moves: Nf3*" [lindex $labels 2]]}] 1
+
+puts "\n== a drag shows what it is moving and where it lands, and is never a click =="
+proc leafOps {stack} {
+    set out {}
+    foreach node [::stack::Leaves $stack] { lappend out [::stack::JoinOp $node] }
+    return $out
+}
+set dragStack [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $dragStack
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+check "the motion binding is on the tree" \
+    [expr {[string first "Motion" [bind $tree <B1-Motion>]] >= 0}] 1
+check "and the pointer leaving the tree clears the drag" \
+    [expr {[string first "Leave" [bind $tree <Leave>]] >= 0}] 1
+# A plain click on the operator cell flips it: press and release at one point.
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+check "a plain click still turns the operator over" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A movement under the threshold is still a click.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 5}] -y [expr {$ay + 4}]
+update
+check "a movement under the threshold shows no drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] < 0}] 1
+check "and no drop indicator" [expr {![winfo exists $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 5}] -y [expr {$ay + 4}]
+update
+check "and still counts as a click" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A real drag past the threshold marks the row and shows where it will land.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowC [lindex $rows 2]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowC #0] cx cy cw ch
+set opsBefore [leafOps $::stackedit::stack_($d)]
+set dropY [expr {$cy + $ch - 3}]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$cx + 4}] -y $dropY
+update
+check "the row being dragged carries the drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] >= 0}] 1
+check "and the drop indicator is shown" \
+    [expr {[winfo exists $tree.drop] && [winfo ismapped $tree.drop]}] 1
+set placeY ""
+catch {
+    array set placeOpts [place info $tree.drop]
+    if {[info exists placeOpts(-y)]} { set placeY $placeOpts(-y) }
+}
+check "at the bottom edge of the row it would land on" \
+    [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
+    "y '$placeY' want near [expr {$cy + $ch - 2}]"
+event generate $tree <ButtonRelease-1> -x [expr {$cx + 4}] -y $dropY
+update
+checkEq "the drag moved the row to the bottom" \
+    [lindex [::stack::StepOf [lindex [::stack::Leaves $::stackedit::stack_($d)] 0]] 1] \
+    {moves {Nf3} wb 0}
+check "the drag tag is gone after release" \
+    [expr {[lsearch -exact [$tree item [lindex [$tree children {}] end] -tags] drag] < 0}] 1
+check "and so is the drop indicator" [expr {![winfo exists $tree.drop]}] 1
+# Releasing over another row's operator cell after motion is not a click.
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $dragStack]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+update
+checkEq "a drag released over another row's operator cell flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+checkEq "and a release on the upper half of the next row leaves the order alone" \
+    $::stackedit::stack_($d) $dragStack
+# A drop refused because it would cross a bracket boundary is not a click either.
+set grouped [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Group [list \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set child [lindex [$tree children [lindex $rows 1]] 0]
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $child #0] cx cy cw ch
+set opsBefore [leafOps $grouped]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$cx + 4}] -y [expr {$cy + 4}]
+event generate $tree <ButtonRelease-1> -x [expr {$cx + 4}] -y [expr {$cy + 4}]
+update
+checkEq "a drop refused across a bracket boundary still flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# Releasing back over the pressed cell after motion is not a click either.
+set ::stackedit::stack_($d) $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+set opsBefore [leafOps $dragStack]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y [expr {$ay + 14}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+checkEq "a release back over the pressed cell after motion flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# Leaving the tree removes the cues, and the release that follows is no click.
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$bx + 4}] -y [expr {$by + 4}]
+update
+check "the drag cues are up before the pointer leaves" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] >= 0 && [winfo exists $tree.drop]}] 1
+event generate $tree <Leave>
+update
+check "leaving removes the drag tag" \
+    [expr {[lsearch -exact [$tree item $rowA -tags] drag] < 0}] 1
+check "and the drop indicator" [expr {![winfo exists $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+update
+checkEq "and the release after leaving flips nothing" \
+    [leafOps $::stackedit::stack_($d)] $opsBefore
+# A press and a release on two rows without crossing the threshold is a click
+# on the release cell, not a drop: the row order stays as it was.
+set ::stackedit::stack_($d) $dragStack
+::searchsets::SetStack $setId $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set stepsBefore {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsBefore [::stack::StepOf $node]
+}
+set opsBefore [leafOps $::stackedit::stack_($d)]
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + $ah - 1}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$by}]
+update
+set stepsAfter {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsAfter [::stack::StepOf $node]
+}
+checkEq "a release one row down under the drag threshold keeps the row order" \
+    $stepsAfter $stepsBefore
+check "and acts on the cell under the release point instead" \
+    [expr {[leafOps $::stackedit::stack_($d)] ne $opsBefore}] 1
+# A drag that lands the row back where it was moved nothing: the tree is not
+# redrawn (the item ids stand) and the row order is unchanged.
+set ::stackedit::stack_($d) $dragStack
+::searchsets::SetStack $setId $dragStack
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set rowA [lindex $rows 0]
+set rowB [lindex $rows 1]
+lassign [$tree bbox $rowA #0] ax ay aw ah
+lassign [$tree bbox $rowB #0] bx by bw bh
+set stepsBefore {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsBefore [::stack::StepOf $node]
+}
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y [expr {$by + 2}]
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y [expr {$by + 2}]
+update
+set stepsAfter {}
+foreach node [::stack::Leaves $::stackedit::stack_($d)] {
+    lappend stepsAfter [::stack::StepOf $node]
+}
+checkEq "a drop onto the upper half of the next row leaves the order as it was" \
+    $stepsAfter $stepsBefore
+# A redraw would clear the selection the press made on the pressed row.
+checkEq "and a drop that moved nothing is not redrawn: the selection stays on the pressed row" \
+    [$tree selection] $rowA
+# The indicator for a drop below an expanded bracket stands below its last
+# child, not below the bracket's header.
+set grouped [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Group [list \
+        [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+        [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]]]
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set header [lindex $rows 1]
+set lastChild [lindex [$tree children $header] end]
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $header #0] hx hy hw hh
+lassign [$tree bbox $lastChild #0] cx cy cw ch
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
+update
+set placeY ""
+catch {
+    array set placeOpts [place info $tree.drop]
+    if {[info exists placeOpts(-y)]} { set placeY $placeOpts(-y) }
+}
+check "dropping below an expanded bracket draws the indicator under its last child" \
+    [expr {$placeY ne "" && abs($placeY - ($cy + $ch - 2)) <= 4}] \
+    "y '$placeY' want near [expr {$cy + $ch - 2}] under the last child"
+event generate $tree <ButtonRelease-1> -x [expr {$hx + 4}] -y [expr {$hy + $hh / 2 + 2}]
+update
+# A collapsed bracket hides its children: they are still rows of the chain, but
+# they have no box, and the drop below the visible list must not be measured
+# against a hidden row.
+set ::stackedit::stack_($d) $grouped
+::searchsets::SetStack $setId $grouped
+::stackedit::Draw $d
+update
+set rows [$tree children {}]
+set outer [lindex $rows 0]
+set header [lindex $rows 1]
+$tree item $header -open 0
+update
+lassign [$tree bbox $outer #0] ax ay aw ah
+lassign [$tree bbox $header #0] hx hy hw hh
+set belowY [expr {$hy + $hh + 8}]
+checkEq "the drop target below a collapsed bracket is the end of its list" \
+    [lindex [::stackedit::DropTarget $d [expr {$ax + 4}] $belowY $outer] 0] 1
+event generate $tree <ButtonPress-1> -x [expr {$ax + 4}] -y [expr {$ay + 4}]
+event generate $tree <B1-Motion> -x [expr {$ax + 4}] -y $belowY
+update
+check "and the indicator stands on the collapsed bracket's header" \
+    [expr {[winfo exists $tree.drop] && [winfo ismapped $tree.drop]}] 1
+event generate $tree <ButtonRelease-1> -x [expr {$ax + 4}] -y $belowY
+update
+checkEq "so releasing there moves the row after the bracket" \
+    [lindex [::stack::StepOf [lindex [::stack::Leaves $::stackedit::stack_($d)] 0]] 1] \
+    {moves {Nf3} wb 0}
+
+puts "\n== the row style follows the theme's colours, not only its name =="
+# A theme can be re-made under the same name with other colours; the style is
+# keyed on the colours it derived, so the next call writes the new ones.
+rename ::merged::StripColors ::merged::StripColors_real
+proc ::merged::StripColors {} {
+    return [list "#ffffff" "#000000" $::tstChip "#808080" "#666666" $::tstAccent]
+}
+set ::tstChip "#112233"
+set ::tstAccent "#445566"
+::stackedit::Style
+set firstBg [ttk::style lookup StackRow.Treeview -background]
+set firstSel [ttk::style lookup StackRow.Treeview -selectbackground]
+checkEq "the row style takes the theme's list colour" $firstBg $::tstChip
+checkEq "and its selection colour" $firstSel $::tstAccent
+set ::tstChip "#778899"
+set ::tstAccent "#aabbcc"
+::stackedit::Style
+checkEq "a colour change under the same theme name rewrites the background" \
+    [ttk::style lookup StackRow.Treeview -background] $::tstChip
+checkEq "and the selection colour" \
+    [ttk::style lookup StackRow.Treeview -selectbackground] $::tstAccent
+rename ::merged::StripColors {}
+rename ::merged::StripColors_real ::merged::StripColors
+::stackedit::Style
+
+puts "\n== the dialog opens without draining a pending idle chain =="
+# Opening the dialog used to run update idletasks, which ran the whole idle
+# backlog before a widget was built: the click waited for every chunk. Each
+# chunk here burns 10 ms and re-arms itself the way the app's idle chains do.
+if {[winfo exists $d]} { destroy $d }
+set ::idleChunksLeft 0
+proc idleChunk {} {
+    if {$::idleChunksLeft <= 0} { return }
+    incr ::idleChunksLeft -1
+    set until [expr {[clock milliseconds] + 10}]
+    while {[clock milliseconds] < $until} {}
+    if {$::idleChunksLeft > 0} { after idle idleChunk }
+    set ::idleChainDone [expr {$::idleChunksLeft <= 0}]
+    return
+}
+set fastChain [list \
+    [::stack::Step "" [list "" {moves {e4 e5} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nf3} wb 0} {} 0 0]] \
+    [::stack::Step and [list and {moves {Nc6} wb 0} {} 0 0]]]
+::searchsets::SetStack $setId $fastChain
+set ::idleChunksLeft 25
+set ::idleChainDone 0
+after idle idleChunk
+set openStart [clock milliseconds]
+set d [::stackedit::Open .w]
+set openMs [expr {[clock milliseconds] - $openStart}]
+check "opening the dialog does not drain the idle queue" \
+    [expr {$openMs < 50}] "took ${openMs} ms"
+check "and the pending chain was not touched" \
+    [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
+check "and the dialog is built" [winfo exists .mergedStack] 1
+checkEq "and the dialog holds its grab as soon as it opens" [grab current $d] $d
+set tree $d.chain.tree
+# The rows are built before Open returns, so no timer has to beat the pending
+# idle chain for the dialog to show its contents.
+checkEq "and the dialog opens with its rows already built" \
+    [llength [$tree children {}]] [::stack::Count $fastChain]
+check "while the idle chain is still pending" \
+    [expr {$::idleChunksLeft == 25}] "left $::idleChunksLeft"
+# The counts are asked for one row at a time on a timer, after the rows are up.
+waitCounts $d [::stack::Count $fastChain]
+checkEq "and every row's count arrives" \
+    [llength $::stackedit::counts_($d)] [::stack::Count $fastChain]
+# Let the chain finish; the dialog keeps its rows and its grab.
+while {!$::idleChainDone} { update }
+checkEq "the chain finished without disturbing the dialog" \
+    [llength [$tree children {}]] [::stack::Count $fastChain]
+checkEq "and the dialog kept its grab" [grab current $d] $d
 
 puts "\n$::checks checks, $::fails failures"
 exit [expr {$::fails ? 1 : 0}]

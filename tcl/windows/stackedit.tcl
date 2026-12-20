@@ -17,6 +17,9 @@ namespace eval ::stackedit {
     variable stack_
     variable path_
     variable next_
+    # Pixels the pointer may move before a press becomes a drag rather than a
+    # click.
+    variable dragThreshold 3
 }
 
 # ::stackedit::Open win
@@ -33,12 +36,13 @@ proc ::stackedit::Open {win} {
     if {[winfo exists $d]} { destroy $d }
     ::win::createDialog $d
     wm title $d "scidCommunity: [::tr StackTitle]"
-    # The window is asked for its size and mapped before anything is put in it:
-    # building forty widgets first leaves the reader looking at nothing while
-    # the click is processed, and on a slow widget set that is the whole wait.
+    # The window is asked for its size before anything is put in it, so the
+    # frame is the right size as it maps. An `update idletasks` here would drain
+    # every pending idle handler, including the app's rescheduling ones, and the
+    # click waited for the whole backlog before a widget was built; the map is
+    # requested explicitly at the end instead.
     wm geometry $d 860x560
     wm minsize $d 640 380
-    update idletasks
     set ::stackedit::set_($d) $id
     set ::stackedit::stack_($d) [::searchsets::Stack $id]
     set ::stackedit::next_($d) 0
@@ -49,24 +53,12 @@ proc ::stackedit::Open {win} {
     ttk::labelframe $d.chain -text [::tr StackChain]
     # A dedicated style, because the selection has to be visible in the theme
     # the reader is in: a row that does not show as selected makes every
-    # control below look dead.
-    # Configured per open, because the colours belong to the theme in use. A
-    # theme whose selection colour is its own list background would hide the
-    # selection, and a row that does not show as selected reads as a row that
-    # cannot be edited: the selection is moved until it can be seen.
-    catch {
-        lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
-        set selbg $raccent
-        if {[::merged::ColorDistance $selbg $rchip] < 90} {
-            set selbg [::merged::Shade $rchip \
-                [expr {[::merged::IsDark $rchip] ? 70 : -70}]]
-        }
-        ttk::style configure StackRow.Treeview \
-            -background $rchip -foreground $rfg \
-            -selectbackground $selbg -selectforeground $rfg \
-            -fieldbackground $rchip
-    }
-    # The row style belongs to the theme in use, and is written once per theme.
+    # control below look dead. Its colours are written when the file is loaded
+    # and again on a theme change (::configure_style), not here: configuring a
+    # style makes ttk repaint every widget in the app, and on Windows that
+    # repaint ran ahead of this dialog and held it off screen for seconds. The
+    # call below still catches a theme switched without ::configure_style, and
+    # returns at once when the style already matches the theme.
     catch { ::stackedit::Style }
     # The operator comes first: a row reads as its step does - the operator that
     # joins it, then the search it joins, then whether that search is inverted.
@@ -154,38 +146,76 @@ proc ::stackedit::Open {win} {
     # have replaced the first and left dragging dead. The cell acts on release so
     # the row is already selected, and never after a drag changed the order.
     bind $d.chain.tree <ButtonRelease-1> [list ::stackedit::ReleaseCell $d %x %y]
+    bind $d.chain.tree <B1-Motion> [list ::stackedit::Motion $d %x %y]
+    bind $d.chain.tree <Leave> [list ::stackedit::Leave $d]
     bind $d.chain.tree <Delete> [list ::stackedit::RemoveStep $d]
     bind $d.chain.tree <BackSpace> [list ::stackedit::RemoveStep $d]
     $d.chain.tree tag configure group -foreground #2f9e9e
+    $d.chain.tree tag configure drag -background $saccent -foreground $sfg
+    set ::stackedit::accent_($d) $saccent
 
-    # The window appears with its frame, and its contents are drawn as soon as
-    # the event loop is idle: filling it first makes a large view's dialog
-    # arrive late for no reason the reader can see.
-    grab $d
-    after idle [list ::stackedit::Draw $d]
+    # The window maps with its frame and its rows: `deiconify` and `raise` map
+    # the dialog without draining the app's idle backlog the way Tk's idle-pass
+    # map would, and the rows are built before Open returns because no
+    # scheduling order between a timer and a rescheduling idle chain can be
+    # relied on - on one Tk a timer runs first, on another the chain does. The
+    # grab is taken as soon as the window is viewable; the Map binding remains
+    # the fallback where the window maps later.
+    bind $d <Map> [list ::stackedit::Mapped $d %W]
+    catch { wm deiconify $d }
+    catch { raise $d }
+    ::stackedit::TakeGrab $d
+    ::stackedit::Draw $d
     return $d
+}
+
+# ::stackedit::Mapped d w
+#   A `<Map>` binding on the dialog: only the dialog itself mapping counts, not
+#   a child widget, and the grab is taken once it is on screen.
+proc ::stackedit::Mapped {d w} {
+    if {$w ne $d} { return }
+    ::stackedit::TakeGrab $d
+    return
+}
+
+# ::stackedit::TakeGrab d
+#   Gives the dialog the modal grab once it is viewable, unless it already holds
+#   it. A window that is not viewable yet is left for its Map event; one that is
+#   already viewable when the dialog is built takes the grab at once.
+proc ::stackedit::TakeGrab {d} {
+    if {![winfo exists $d] || ![winfo viewable $d]} { return }
+    set cur ""
+    catch { set cur [grab current $d] }
+    if {$cur eq $d} { return }
+    catch { grab $d }
+    return
 }
 
 # ::stackedit::Style
 #   The colours of the row style, worked out from the theme in use and written
-#   to the style once per theme. Called from every open, which returns at once
-#   unless the theme changed.
+#   to the style once per theme and colour set: called when the file is loaded,
+#   from ::configure_style on a theme change (a style configured while the app is
+#   on screen makes every widget repaint), and from every open, where it returns
+#   at once unless the theme or its colours changed. The colours are part of the
+#   key because a theme can be re-made under the same name (a desktop theme
+#   regenerated, a colour option changed) without the theme name moving.
 proc ::stackedit::Style {} {
     set theme ""
     catch { set theme [ttk::style theme use] }
-    if {[info exists ::stackedit::styled_] && $::stackedit::styled_ eq $theme} {
-        return
-    }
     lassign [::merged::StripColors] rbg rfg rchip redge rmute raccent
     set selbg $raccent
     if {[::merged::ColorDistance $selbg $rchip] < 90} {
         set selbg [::merged::Shade $rchip \
             [expr {[::merged::IsDark $rchip] ? 70 : -70}]]}
+    set wanted [list $theme $rchip $rfg $selbg]
+    if {[info exists ::stackedit::styled_] && $::stackedit::styled_ eq $wanted} {
+        return
+    }
     ttk::style configure StackRow.Treeview \
         -background $rchip -foreground $rfg \
         -selectbackground $selbg -selectforeground $rfg \
         -fieldbackground $rchip
-    set ::stackedit::styled_ $theme
+    set ::stackedit::styled_ $wanted
     return
 }
 
@@ -195,6 +225,7 @@ proc ::stackedit::Style {} {
 proc ::stackedit::Draw {d} {
     set tree $d.chain.tree
     if {![winfo exists $tree]} { return }
+    ::stackedit::ClearDrag $d
     $tree delete [$tree children {}]
     set ::stackedit::path_($d) [dict create]
     set ::stackedit::next_($d) 0
@@ -212,23 +243,30 @@ proc ::stackedit::Draw {d} {
     ::stackedit::DrawPreview $d
     ::stackedit::DrawFoot $d
     set gen $::stackedit::gen_($d)
-    after idle [list ::stackedit::CountNext $d 1 $gen]
+    after 1 [list ::stackedit::CountNext $d 1 $gen]
     return
 }
 
 # ::stackedit::Settled d
-#   How many steps of the working chain are the ones the set was replayed with.
-#   A count is read from the applied chain, so it belongs to a row only while the
-#   rows and the chain agree up to it.
+#   How many leading rows of the working chain still stand exactly where the
+#   set's own chain has them: same step, same bracket and same position. A
+#   number on a row is a count of the chain up to that step, so it belongs to
+#   the row only while the chain up to it is the one the set ran.
 proc ::stackedit::Settled {d} {
     set applied ""
     catch { set applied [::searchsets::Chain $::stackedit::set_($d)] }
     set working $::stackedit::stack_($d)
-    set total [llength $working]
-    if {[llength $applied] < $total} { set total [llength $applied] }
-    set n 0
-    while {$n < $total && [lindex $working $n] eq [lindex $applied $n]} { incr n }
-    return [::stack::Count [lrange $working 0 [expr {$n - 1}]]]
+    set total [::stack::Count $working]
+    # An applied chain that cannot be read settles nothing: no row has a chain
+    # its count could have been read from.
+    if {$applied eq ""} { return 0 }
+    if {$applied eq $working} { return $total }
+    set first 1
+    catch { set first [::stack::FirstDifferingLeaf $applied $working] }
+    set same [expr {$first - 1}]
+    if {$same < 0} { set same 0 }
+    if {$same > $total} { set same $total }
+    return $same
 }
 
 # ::stackedit::CountNext d leaf gen
@@ -240,12 +278,26 @@ proc ::stackedit::CountNext {d leaf gen} {
     if {![info exists ::stackedit::gen_($d)] || $::stackedit::gen_($d) != $gen} { return }
     set items $::stackedit::leafItems_($d)
     if {$leaf > [llength $items]} { return }
-    # Steps past the first edit are not the steps the set ran: no number is the
-    # honest answer for them.
-    if {$leaf > [::stackedit::Settled $d]} { return }
     set id $::stackedit::set_($d)
+    set working $::stackedit::stack_($d)
+    set total [::stack::Count $working]
+    # A number is the count of the chain up to this row, so it is known where the
+    # row stands where the set's chain has it, and - on the last row - for a
+    # chain that evaluates to the same result, which is the result the set
+    # holds. A row a free reorder created in between means something else now;
+    # the number from its old step would be a stranger's count.
+    set known [expr {$leaf <= [::stackedit::Settled $d]}]
+    if {!$known && $leaf == $total} {
+        set applied ""
+        catch { set applied [::searchsets::Chain $id] }
+        if {$applied ne "" && [::stack::SameResult $applied $working]} {
+            set known 1
+        }
+    }
     set n ""
-    catch { set n [::merged::StepCount $id $leaf] }
+    if {$known} {
+        catch { set n [::merged::StepCount $id $leaf] }
+    }
     if {$n ne ""} {
         lappend ::stackedit::counts_($d) $n
         set item [lindex $items [expr {$leaf - 1}]]
@@ -264,7 +316,7 @@ proc ::stackedit::CountNext {d leaf gen} {
     } else {
         lappend ::stackedit::counts_($d) ""
     }
-    after idle [list ::stackedit::CountNext $d [expr {$leaf + 1}] $gen]
+    after 1 [list ::stackedit::CountNext $d [expr {$leaf + 1}] $gen]
     return
 }
 
@@ -275,10 +327,16 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
         set path [concat $pathPrefix [list $i]]
         set item "n[incr ::stackedit::next_($d)]"
         set op [string toupper [::stack::JoinOp $node]]
+        # The operator column is empty where the operator is not the reader's
+        # to see on this row: a group's first member repeats the bracket's join
+        # drawn above it, and the chain's head is joined with the set by the
+        # implicit AND, which is not shown. A head joined with OR is shown: that
+        # operator is the reader's own and means OR with the whole set.
+        set opText $op
+        if {$i == 0 && ([llength $pathPrefix] || [::stack::JoinOp $node] eq "and")} {
+            set opText ""
+        }
         if {[::stack::IsGroup $node]} {
-            # A bracket shows its join wherever it sits, the head included: the
-            # join is its first member's operator, and the chain applies it.
-            set opText $op
             $tree insert $parent end -id $item -open 1 -tags group \
                 -text $opText -values [list [::tr StackGroup] ""]
             ::stackedit::DrawNodes $d $tree $item [::stack::Members $node] $path
@@ -302,9 +360,6 @@ proc ::stackedit::DrawNodes {d tree parent nodes pathPrefix} {
             set count [lindex $::stackedit::counts_($d) \
                 [expr {$::stackedit::leaves_($d) - 1}]]
             if {$count ne ""} { append label "  ($count)" }
-            # Every row shows the operator it is joined with, the first included:
-            # that is the operator the chain applies there.
-            set opText $op
             $tree insert $parent end -id $item -text $opText \
                 -values [list $label $mark]
         }
@@ -337,7 +392,32 @@ proc ::stackedit::Cost {d} {
     }
     set total [::stack::Count $::stackedit::stack_($d)]
     set bases [llength [::searchsets::Bases $id]]
-    if {$start == 0} { return [::tr StackNothing] }
+    if {$start == 0} {
+        # A chain that evaluates to the same result runs nothing - unless a
+        # database's saved result is gone, which sends that database back to
+        # step 1: say so rather than promise nothing.
+        set working $::stackedit::stack_($d)
+        set applied ""
+        catch { set applied [::searchsets::Chain $id] }
+        if {$applied ne "" && $applied ne $working} {
+            set stuck {}
+            catch { set stuck [::stack::ReorderReplayBases $id $working] }
+            if {[llength $stuck]} {
+                return [format [::tr StackRerun] $total $total [llength $stuck]]
+            }
+        }
+        return [::tr StackNothing]
+    }
+    # A database whose level under the edit cannot be read (a replay-free
+    # reorder marked it {none}, or its set closed) replays from step 1.
+    set seed [expr {$start > $total ? $total : $start - 1}]
+    set stuck {}
+    if {$seed > 0} {
+        catch { set stuck [::stack::UnreadableBases $id $seed] }
+    }
+    if {[llength $stuck]} {
+        return [format [::tr StackRerun] $total $total [llength $stuck]]
+    }
     if {$start > $total} {
         return [format [::tr StackFreeTip] $bases]
     }
@@ -445,13 +525,32 @@ proc ::stackedit::SelectedPaths {d} {
 #   reads what it just did (the ¬ box stays ticked) and a second press acts on
 #   the same steps.
 proc ::stackedit::Redraw {d paths} {
+    set tree $d.chain.tree
+    set hadFocus [expr {[focus] eq $tree}]
     ::stackedit::Draw $d
     set items {}
     dict for {item p} $::stackedit::path_($d) {
         if {[lsearch -exact $paths $p] >= 0} { lappend items $item }
     }
     if {[llength $items]} {
-        catch { $d.chain.tree selection set $items }
+        catch { $tree selection set $items }
+        if {$hadFocus} {
+            # Draw deleted the row that had the focus, so the tree has no
+            # focused row for the arrow keys to move from. Put it back on the
+            # row the selection starts on, with the keyboard still in the tree.
+            set first [lindex $items 0]
+            set firstPath [dict get $::stackedit::path_($d) $first]
+            foreach item [lrange $items 1 end] {
+                set p [dict get $::stackedit::path_($d) $item]
+                if {[::stackedit::ComparePaths $p $firstPath] < 0} {
+                    set first $item
+                    set firstPath $p
+                }
+            }
+            catch { focus $tree }
+            catch { $tree focus $first }
+            catch { $tree see $first }
+        }
     }
 }
 
@@ -466,10 +565,213 @@ proc ::stackedit::ComparePaths {a b} {
     return [expr {[llength $a] - [llength $b]}]
 }
 
-# ::stackedit::Press d y
-#   Records the row a drag starts on. The selection itself is the treeview's.
+# ::stackedit::Press d x y
+#   Records the row a drag starts on and where the press landed. The selection
+#   itself is the treeview's.
 proc ::stackedit::Press {d x y} {
+    ::stackedit::ClearDrag $d
+    unset -nocomplain ::stackedit::moving_($d)
+    set ::stackedit::press_($d) [list $x $y]
     set ::stackedit::drag_($d) [::stackedit::RowAt $d.chain.tree $x $y]
+    return
+}
+
+# ::stackedit::DragMoved d x y
+#   Whether the pointer is far enough from the press point to make the press a
+#   drag. A movement shorter than ::stackedit::dragThreshold is still a click.
+proc ::stackedit::DragMoved {d x y} {
+    if {![info exists ::stackedit::press_($d)]} { return 0 }
+    lassign $::stackedit::press_($d) px py
+    return [expr {abs($x - $px) >= $::stackedit::dragThreshold ||
+        abs($y - $py) >= $::stackedit::dragThreshold}]
+}
+
+# ::stackedit::Motion d x y
+#   The pointer moved with the button down. Past the threshold the dragged row
+#   carries the drag tag and the drop indicator stands where the row would land:
+#   once a press is a drag it stays one, so a release back over the pressed cell
+#   is never a click.
+proc ::stackedit::Motion {d x y} {
+    if {![info exists ::stackedit::drag_($d)]} { return }
+    set from $::stackedit::drag_($d)
+    if {$from eq "" || ![dict exists $::stackedit::path_($d) $from]} { return }
+    if {![::stackedit::DragMoved $d $x $y]} { return }
+    set ::stackedit::moving_($d) 1
+    ::stackedit::MarkDrag $d $from 1
+    ::stackedit::ShowDrop $d $x $y $from
+    return
+}
+
+# ::stackedit::Leave d
+#   The pointer left the tree: the cues go, but the press is still a drag to be
+#   ended by the release (or the next press).
+proc ::stackedit::Leave {d} {
+    ::stackedit::ClearDrag $d
+    return
+}
+
+# ::stackedit::MarkDrag d item on
+#   Adds or removes the drag tag on a row, keeping the tags it already carries.
+proc ::stackedit::MarkDrag {d item on} {
+    set tree $d.chain.tree
+    if {![winfo exists $tree] || ![$tree exists $item]} { return }
+    set tags [lsearch -all -inline -not -exact [$tree item $item -tags] drag]
+    if {$on} { lappend tags drag }
+    $tree item $item -tags $tags
+    return
+}
+
+# ::stackedit::SubtreeLast tree item
+#   The last row drawn under a row, itself when it has no children or its
+#   children are folded away: a hidden child has no row on screen.
+proc ::stackedit::SubtreeLast {tree item} {
+    if {![$tree item $item -open]} { return $item }
+    set kids [$tree children $item]
+    if {![llength $kids]} { return $item }
+    return [::stackedit::SubtreeLast $tree [lindex $kids end]]
+}
+
+# ::stackedit::DropTarget d x y from
+#   Where a release at x y puts the row `from`: {ok item parent index edge
+#   marker}. `index` is the position handed to ::stack::Move, counted after the
+#   row is taken out, and `edge` (top or bottom) is the boundary the indicator
+#   marks on `marker`. The pointer's half of the target row chooses the edge; a
+#   pointer below every row names the place after the last row of the row's list.
+proc ::stackedit::DropTarget {d x y from} {
+    set tree $d.chain.tree
+    set fail {0 "" "" 0 "" ""}
+    if {![dict exists $::stackedit::path_($d) $from]} {
+        return $fail
+    }
+    set fromPath [dict get $::stackedit::path_($d) $from]
+    set parent [::stack::ParentPath $fromPath]
+    set fromIndex [lindex $fromPath end]
+    set item [::stackedit::RowAt $tree $x $y]
+    if {$item eq ""} {
+        # Below every visible row: the geometry comes from the last VISIBLE row,
+        # because RowsUnder also lists the children of a collapsed bracket and a
+        # hidden row has no box. A chain whose last row sits in a collapsed
+        # bracket would otherwise read as "above the last row" and refuse the drop.
+        set rows [::stackedit::RowsUnder $tree]
+        if {![llength $rows]} { return $fail }
+        set lastRow ""
+        foreach row [lreverse $rows] {
+            if {[llength [$tree bbox $row #0]] == 4} { set lastRow $row; break }
+        }
+        if {$lastRow eq ""} { return $fail }
+        set box [$tree bbox $lastRow #0]
+        lassign $box lx ly lw lh
+        if {$y < $ly + $lh} { return $fail }
+        # Below every row: the boundary after the last sibling of the list the
+        # dragged row is in.
+        set best -1
+        set lastItem ""
+        foreach row $rows {
+            if {![dict exists $::stackedit::path_($d) $row]} { continue }
+            set p [dict get $::stackedit::path_($d) $row]
+            if {[::stack::ParentPath $p] ne $parent} { continue }
+            set i [lindex $p end]
+            if {$i > $best} { set best $i; set lastItem $row }
+        }
+        if {$lastItem eq ""} { return $fail }
+        set boundary [expr {$best + 1}]
+        if {$fromIndex < $boundary} {
+            set index [expr {$boundary - 1}]
+        } else {
+            set index $boundary
+        }
+        return [list 1 $lastItem $parent $index bottom \
+            [::stackedit::SubtreeLast $tree $lastItem]]
+    }
+    if {$item eq $from} { return $fail }
+    if {![dict exists $::stackedit::path_($d) $item]} {
+        return $fail
+    }
+    set toPath [dict get $::stackedit::path_($d) $item]
+    if {[::stack::ParentPath $toPath] ne $parent} {
+        return $fail
+    }
+    set box [$tree bbox $item #0]
+    if {[llength $box] != 4} { return $fail }
+    lassign $box bx by bw bh
+    if {$y >= $by + $bh / 2} {
+        set edge bottom
+        set boundary [expr {[lindex $toPath end] + 1}]
+        # Below an expanded bracket is below its last child, not below its
+        # header: the indicator stands on the row the row would land under.
+        set marker [::stackedit::SubtreeLast $tree $item]
+    } else {
+        set edge top
+        set boundary [lindex $toPath end]
+        set marker $item
+    }
+    if {$fromIndex < $boundary} {
+        set index [expr {$boundary - 1}]
+    } else {
+        set index $boundary
+    }
+    return [list 1 $item $parent $index $edge $marker]
+}
+
+# ::stackedit::ShowDrop d x y from
+#   Draws the drop indicator as a thin marker at the edge the release would use.
+proc ::stackedit::ShowDrop {d x y from} {
+    set tree $d.chain.tree
+    lassign [::stackedit::DropTarget $d $x $y $from] ok item parent index edge marker
+    if {!$ok} {
+        ::stackedit::HideIndicator $d
+        return
+    }
+    set box [$tree bbox $marker #0]
+    if {[llength $box] != 4} {
+        ::stackedit::HideIndicator $d
+        return
+    }
+    lassign $box bx by bw bh
+    set x0 $bx
+    set x1 [expr {$bx + $bw}]
+    set lbox [$tree bbox $marker label]
+    if {[llength $lbox] == 4} {
+        set x1 [expr {[lindex $lbox 0] + [lindex $lbox 2]}]
+    }
+    if {$edge eq "top"} {
+        set iy $by
+    } else {
+        set iy [expr {$by + $bh - 2}]
+    }
+    set ind $tree.drop
+    if {![winfo exists $ind]} {
+        lassign [::merged::StripColors] tbg tfg tchip tedge tmute taccent
+        set colour $taccent
+        if {[info exists ::stackedit::accent_($d)]} {
+            set colour $::stackedit::accent_($d)
+        }
+        frame $ind -height 2 -bd 0 -highlightthickness 0 -background $colour
+    }
+    place $ind -x $x0 -y $iy -width [expr {$x1 - $x0}] -height 2
+    return
+}
+
+# ::stackedit::HideIndicator d
+proc ::stackedit::HideIndicator {d} {
+    set ind $d.chain.tree.drop
+    if {[winfo exists $ind]} { destroy $ind }
+    return
+}
+
+# ::stackedit::ClearDrag d
+#   Removes the drag tag and the drop indicator.
+proc ::stackedit::ClearDrag {d} {
+    set tree $d.chain.tree
+    if {[winfo exists $tree]} {
+        foreach item [::stackedit::RowsUnder $tree] {
+            if {[lsearch -exact [$tree item $item -tags] drag] >= 0} {
+                ::stackedit::MarkDrag $d $item 0
+            }
+        }
+    }
+    ::stackedit::HideIndicator $d
+    return
 }
 
 # ::stackedit::ReleaseCell d x y
@@ -478,7 +780,8 @@ proc ::stackedit::Press {d x y} {
 #   whatever cell the pointer ended over.
 proc ::stackedit::ReleaseCell {d x y} {
     # Release answers 0 for a plain click, 1 for a drop that moved a row and 2
-    # for a drop that was refused: only the first is a click.
+    # for any other drag (refused, or released without placing the row): only
+    # the first is a click.
     if {[::stackedit::Release $d $x $y]} { return }
     ::stackedit::ClickCell $d $x $y
 }
@@ -486,27 +789,34 @@ proc ::stackedit::ReleaseCell {d x y} {
 # ::stackedit::Release d x y
 #   Ends a drag, moving the row that was pressed to where it was released; the
 #   row carries its operator and its ¬. 0 when there was no drag (a plain click),
-#   1 when a row moved, 2 when the drop was refused (another list, or the row
-#   itself) - which is still a drag, not a click.
+#   1 when a row moved, 2 when the drop was refused or was a drag that moved
+#   nothing (released back on its own row, or outside a list) - never a click.
 proc ::stackedit::Release {d x y} {
-    set from [expr {[info exists ::stackedit::drag_($d)] ? $::stackedit::drag_($d) : ""}]
-    unset -nocomplain ::stackedit::drag_($d)
-    if {$from eq ""} { return 0 }
-    set item [::stackedit::RowAt $d.chain.tree $x $y]
-    if {$item eq "" || $item eq $from} { return 0 }
+    set from ""
+    if {[info exists ::stackedit::drag_($d)]} { set from $::stackedit::drag_($d) }
+    set moved 0
+    if {[info exists ::stackedit::moving_($d)] && $::stackedit::moving_($d)} {
+        set moved 1
+    } elseif {[::stackedit::DragMoved $d $x $y]} {
+        set moved 1
+    }
+    unset -nocomplain ::stackedit::drag_($d) ::stackedit::press_($d) \
+        ::stackedit::moving_($d)
+    ::stackedit::ClearDrag $d
+    # Under the threshold the press is a click on the cell under the release
+    # point, whatever row that is: only a press that became a drag can drop.
+    if {!$moved} { return 0 }
+    if {$from eq "" || ![dict exists $::stackedit::path_($d) $from]} {
+        return 2
+    }
+    lassign [::stackedit::DropTarget $d $x $y $from] ok item parent index edge marker
+    if {!$ok} { return 2 }
     set fromPath [dict get $::stackedit::path_($d) $from]
-    set toPath [dict get $::stackedit::path_($d) $item]
-    set parent [::stack::ParentPath $toPath]
-    # A drop refused because the row cannot go there is still a drag: the release
-    # must not fall through to the cell under it and turn an operator over.
-    if {[::stack::ParentPath $fromPath] ne $parent} { return 2 }
-    set siblings [expr {[llength $parent] ? [::stack::Members \
-        [::stack::Get $::stackedit::stack_($d) $parent]] : $::stackedit::stack_($d)}]
-    # The place the row was dropped on, by position: two steps of a chain can be
-    # the same search, and a search by value would name the first of them.
-    set index [lindex $toPath end]
     set out [::stack::Move $::stackedit::stack_($d) $fromPath $parent $index]
-    if {$out eq ""} { return 0 }
+    if {$out eq ""} { return 2 }
+    # A drop that puts the row back where it was moved nothing: the tree is not
+    # redrawn and the selection stays where the press left it.
+    if {$out eq $::stackedit::stack_($d)} { return 2 }
     set ::stackedit::stack_($d) $out
     ::stackedit::Draw $d
     return 1
@@ -883,14 +1193,24 @@ proc ::stackedit::Apply {d} {
         ::stack::ApplyEdits $id $::stackedit::stack_($d)
     } msg opts]
     if {$code != 0} {
-        if {[dict exists $opts -errorcode] &&
-            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
-            return
+        set stopped [expr {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel}]
+        if {!$stopped} {
+            tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
+                -message $msg
         }
-        tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
-            -message $msg
+        # The replay's progress window took the dialog's grab and released it on
+        # its way out. A completed Apply destroys the dialog above; one that was
+        # stopped or failed leaves it open, so it takes its grab back.
+        if {[winfo exists $d]} { catch { grab $d } }
         return
     }
     destroy $d
     return
 }
+
+# The row style is written when the file is loaded, while the main window does
+# not exist yet. Configured later, with the app on screen, the style change
+# makes ttk repaint every widget before the dialog can paint, which on Windows
+# held the dialog off screen for seconds.
+catch { ::stackedit::Style }

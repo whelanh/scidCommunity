@@ -89,6 +89,7 @@ tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog on a
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog		
 tk-dialogs	wish	tests/tcl/pgn_export_prefs_tk.tcl	PGN export preferences		
 tk-dialogs	wish	tests/tcl/analysis_prefs_tk.tcl	Analysis preferences		
+tk-dialogs	wish	tests/tcl/search_prefs_tk.tcl	Search preferences		
 tk-dialogs	wish	tests/tcl/engine_review_options_tk.tcl	Engine review pre-pass options		
 tk-dialogs	wish	tests/tcl/engine_limits_editor_tk.tcl	Engine preset limits editor		
 tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory		

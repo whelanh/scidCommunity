@@ -2493,6 +2493,12 @@ translate V Ambiguous {דוּ מַשְׁמָעִי}
 translate V OptionsToolbar "סרגל כלים"
 translate V OptionsBoard "לוח שחמט"
 translate V OptionsAnalysis {אָנָלִיזָה}
+# ====== TODO To be translated ======
+translate V OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate V OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate V OptionsSearchCloseAfter {Close a search window after a search}
 translate V OptionsEvalBarRange {טווח סרגל הערכה}
 translate V OptionsBoardSize "גודל לוח"
 translate V OptionsBoardPieces "סגנון חתיכה"

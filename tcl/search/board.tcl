@@ -32,11 +32,10 @@ proc ::search::Open {ref_base ref_filter title create_subwnd {allDatabases 0}} {
 	if {[winfo exists $w]} { destroy $w }
 	# A search window is where the reader left it: same size, same place.
 	::win::createDialog $w 10 -remember 1
-	# Remove the transient/dialog hints so that tiling window managers (e.g. Niri)
-	# treat this as a normal peer window: no forced float above the main window,
-	# and a full title bar with close button is shown.
-	catch { wm transient $w {} }
-	catch { wm attributes $w -type normal }
+	# Stay above the main window unless the reader turned that preference off
+	# (Preferences > Search), in which case the tiling window manager escape
+	# hatch applies.
+	::search::keepAboveWindow $w
 	::setTitle $w [::tr $title]
 
 	# A window opened over a filter of its own - a game list's board search - keeps

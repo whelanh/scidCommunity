@@ -2496,6 +2496,12 @@ translate T Ambiguous {belirsiz}
 translate T OptionsToolbar "Araç Çubuğu"
 translate T OptionsBoard "Satranç tahtası"
 translate T OptionsAnalysis {Analiz}
+# ====== TODO To be translated ======
+translate T OptionsSearch {Search}
+# ====== TODO To be translated ======
+translate T OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
+translate T OptionsSearchCloseAfter {Close a search window after a search}
 translate T OptionsEvalBarRange {Değerlendirme Çubuğu Aralığı}
 translate T OptionsBoardSize "Tahta boyutu"
 translate T OptionsBoardPieces "Parça Stili"

@@ -241,6 +241,309 @@ check "and the replay matches a replay of the whole chain" \
     [countOf $as] [countOf $afull]
 ::searchsets::Close $afull
 
+puts "\n== an equal-order swap of steps joined the same way is free =="
+# Evaluation is left-associative; steps of a list joined with the same
+# commutative operator can be reordered without changing the result, so the
+# replay starts nowhere.
+set orPair [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orBefore [countOf $orPair]
+set orLevelsBefore [::searchsets::Levels $orPair $db]
+set orSwapped [::stack::Move [stackOf $orPair] {2} {} 1]
+check "reordering two OR steps is no change" [::stack::ReplayStart $orPair $orSwapped] 0
+check "and ChangedLeaf agrees" [::stack::ChangedLeaf [stackOf $orPair] $orSwapped] 0
+resetSearches
+set orStart [::stack::ApplyEdits $orPair $orSwapped]
+check "an Apply of it starts no replay" $orStart 0
+check "and runs no search" [llength [searchedSteps]] 0
+# The replay is suppressed, not the edit: the chain the reader dragged is what
+# the set holds afterwards.
+check "the applied chain is the swapped order" [stackOf $orPair] $orSwapped
+check "and the result did not move" [countOf $orPair] $orBefore
+# e4 is in the same place in both orders, so level 0 (the ground) and level 1
+# stay; e4 OR d4 is not the level the old order had at position 2, and the final
+# result is the same in both orders.
+set orLevels [::searchsets::Levels $orPair $db]
+check "the levels list keeps its length" [llength $orLevels] [llength $orLevelsBefore]
+check "the ground and the level before the change stay" \
+    [lrange $orLevels 0 1] [lrange $orLevelsBefore 0 1]
+check "the swapped intermediate level is an unusable marker" \
+    [::stack::LevelFilter $db [lindex $orLevels 2]] ""
+check "and the final level is the one that was there" \
+    [lindex $orLevels 3] [lindex $orLevelsBefore 3]
+check "the swapped row has no readable count" [::merged::StepCount $orPair 2] ""
+check "and the final row keeps the set's count" [::merged::StepCount $orPair 3] $orBefore
+# A step appended after the swapped block resumes from the final level.
+set orAppended [concat $orSwapped [list [stepNode or $SD]]]
+resetSearches
+::stack::ApplyEdits $orPair $orAppended
+check "an appended step runs only itself" [llength [searchedSteps]] 1
+check "and it is the step that was added" [lindex [searchedSteps] 0] \
+    "moves Nf6 wb 0"
+set orFresh [makeSet $db $orAppended]
+check "the result reads as a chain built that way" [countOf $orPair] [countOf $orFresh]
+::searchsets::Close $orFresh
+::searchsets::Close $orPair
+# An edit that would seed from the neutralised level cannot trust it: the chain
+# is replayed from its first step instead.
+set orResume [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orResumeSwapped [::stack::Move [stackOf $orResume] {2} {} 1]
+::stack::ApplyEdits $orResume $orResumeSwapped
+set orEdited [lreplace $orResumeSwapped 2 2 \
+    [::stack::WithOp [lindex $orResumeSwapped 2] "and"]]
+resetSearches
+::stack::ApplyEdits $orResume $orEdited
+# The chain replayed from its first step: the marker named no filter to seed from.
+check "an edit that seeds from the marker replays whole" \
+    [llength [searchedSteps]] 3
+set orResumeFresh [makeSet $db $orEdited]
+check "and computes what a chain built that way does" \
+    [countOf $orResume] [countOf $orResumeFresh]
+::searchsets::Close $orResumeFresh
+::searchsets::Close $orResume
+# A final level that cannot be read is not stored as the result: that database
+# is replayed from its first step instead.
+set orGone [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set orGoneSwapped [::stack::Move [stackOf $orGone] {2} {} 1]
+set goneBefore [::searchsets::Levels $orGone $db]
+::searchsets::SetLevels $orGone $db [lreplace $goneBefore 3 3 [list none]]
+resetSearches
+::stack::ApplyEdits $orGone $orGoneSwapped
+check "a final level that cannot be read replays the chain" \
+    [llength [searchedSteps]] 3
+check "and the swapped order is stored" [stackOf $orGone] $orGoneSwapped
+set orGoneFresh [makeSet $db $orGoneSwapped]
+check "with the result a fresh chain gives" [countOf $orGone] [countOf $orGoneFresh]
+set goneLevels [::searchsets::Levels $orGone $db]
+set goneReadable 1
+foreach entry [lrange $goneLevels 1 end] {
+    if {[::stack::LevelFilter $db $entry] eq ""} { set goneReadable 0 }
+}
+check "and every level of the replay is readable" $goneReadable 1
+::searchsets::Close $orGoneFresh
+::searchsets::Close $orGone
+# The same holds inside a bracket: its members are one list.
+set orGroup [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode and $SB] [stepNode or $SC] [stepNode or $SD]]]]]
+set orGroupSwapped [::stack::Move [stackOf $orGroup] {1 2} {1} 1]
+check "a swap of two equal OR steps inside a group is no change" \
+    [::stack::ReplayStart $orGroup $orGroupSwapped] 0
+::searchsets::Close $orGroup
+# AND members of one list are interchangeable the same way.
+set andPair [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SD]]]
+set andSwapped [::stack::Move [stackOf $andPair] {2} {} 1]
+check "reordering two AND steps is no change" [::stack::ReplayStart $andPair $andSwapped] 0
+::searchsets::Close $andPair
+
+puts "\n== a reorder that changes the evaluation is replayed =="
+# Mixed joins: (A AND B) OR C is not (A AND C) OR B.
+set mixed [makeSet $db [list [stepNode "" $SA] [stepNode and $SB] [stepNode or $SC]]]
+set mixedSwapped [::stack::Move [stackOf $mixed] {2} {} 1]
+check "swapping an AND step with an OR step replays from the first that differs" \
+    [::stack::ReplayStart $mixed $mixedSwapped] 2
+::searchsets::Close $mixed
+# An inverted step is not interchangeable with an upright one, and moving it
+# across a join that is not its own changes the result.
+set invChain [makeSet $db [list [stepNode "" $SA] [stepNode and $SB 1] [stepNode or $SC]]]
+set invSwapped [::stack::Move [stackOf $invChain] {2} {} 1]
+check "a swap that moves an inverted step across a different join replays" \
+    [expr {[::stack::ReplayStart $invChain $invSwapped] > 0}] 1
+::searchsets::Close $invChain
+# A removal is a subtraction in place: it never trades places for free.
+set rmChain [makeSet $db [list [stepNode "" $SA] [::stack::RemoveStep [list [list $db 2]]] [stepNode or $SC]]]
+set rmSwapped [::stack::Move [stackOf $rmChain] {2} {} 1]
+check "a swap that moves a removal replays" \
+    [expr {[::stack::ReplayStart $rmChain $rmSwapped] > 0}] 1
+::searchsets::Close $rmChain
+# Moving a step across a bracket changes the list it belongs to.
+set across [makeSet $db [list [::stack::Group [list [stepNode "" $SA] [stepNode or $SB]]] [stepNode or $SC]]]
+set acrossNew [list [stepNode or $SC] [::stack::Group [list [stepNode "" $SA] [stepNode or $SB]]]]
+check "a swap across a bracket boundary replays" \
+    [expr {[::stack::ReplayStart $across $acrossNew] > 0}] 1
+::searchsets::Close $across
+# The first member of a group is the group's join: swapping it for a step that
+# joins differently changes the bracket's operator.
+set joinGroup [makeSet $db [list [::stack::Group [list [stepNode or $SA] [stepNode and $SB]]]]]
+set joinSwapped [::stack::Move [stackOf $joinGroup] {0 1} {0} 0]
+check "a swap that turns a list head's join over replays" \
+    [expr {[::stack::ReplayStart $joinGroup $joinSwapped] > 0}] 1
+::searchsets::Close $joinGroup
+
+puts "\n== re-run suppression compares what the final chains compute =="
+# The question is whether the two chains mean the same thing, not whether they
+# look like an adjacent swap: any reorder, regrouping or operator spelling that
+# keeps the result stores the edit and runs nothing.
+set eq [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set eqSwap [::stack::Move [stackOf $eq] {2} {} 1]
+check "swapping two OR steps is the same result" \
+    [::stack::SameResult [stackOf $eq] $eqSwap] 1
+resetSearches
+check "so applying the swap starts no replay" [::stack::ApplyEdits $eq $eqSwap] 0
+check "it stores the order the edit made" [stackOf $eq] $eqSwap
+check "and runs no search" [llength [searchedSteps]] 0
+::searchsets::Close $eq
+# A AND B and B AND A: the operator rides with the step and the result does not
+# move.
+set eqAnd [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+set eqAndSwap [::stack::Move [stackOf $eqAnd] {1} {} 0]
+check "swapping A AND B is the same result" \
+    [::stack::SameResult [stackOf $eqAnd] $eqAndSwap] 1
+resetSearches
+check "so applying that swap starts no replay" [::stack::ApplyEdits $eqAnd $eqAndSwap] 0
+check "and stores the swapped order" [stackOf $eqAnd] $eqAndSwap
+check "with no search run" [llength [searchedSteps]] 0
+check "and the one game they share still shows" [countOf $eqAnd] 1
+::searchsets::Close $eqAnd
+# An inverted step moved among joins of the same operator is the same result
+# too: OR is commutative with a complement among its members.
+set eqInv [makeSet $db [list [stepNode "" $SA] [stepNode or $SB 1] [stepNode or $SC]]]
+set eqInvSwap [::stack::Move [stackOf $eqInv] {2} {} 1]
+check "moving an inverted OR step is the same result" \
+    [::stack::SameResult [stackOf $eqInv] $eqInvSwap] 1
+check "and needs no replay" [::stack::ReplayStart $eqInv $eqInvSwap] 0
+::searchsets::Close $eqInv
+# Spelling out the implicit AND on the head's own operator changes nothing.
+check "spelling out the head's implicit AND is the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [::stack::WithOp [stepNode "" $SA] "and"] [stepNode and $SB]]] 1
+# Regrouping equal-associative joins: A AND (B AND D) and A AND B AND D.
+set assocGrp [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode and $SB] [stepNode and $SD]]]]
+set assocFlat [list [stepNode "" $SA] [stepNode and $SB] [stepNode and $SD]]
+check "A AND (B AND D) and A AND B AND D are the same result" \
+    [::stack::SameResult $assocGrp $assocFlat] 1
+set eqAssoc [makeSet $db $assocGrp]
+resetSearches
+check "so flattening the AND bracket starts no replay" \
+    [::stack::ApplyEdits $eqAssoc $assocFlat] 0
+check "it keeps the flattened chain" [stackOf $eqAssoc] $assocFlat
+check "runs no search" [llength [searchedSteps]] 0
+check "and the result is unchanged" [countOf $eqAssoc] 1
+::searchsets::Close $eqAssoc
+set assocOrGrp [list [stepNode "" $SA] \
+    [::stack::Group [list [stepNode or $SC] [stepNode or $SD]]]]
+set assocOrFlat [list [stepNode "" $SA] [stepNode or $SC] [stepNode or $SD]]
+check "A OR (C OR D) and A OR C OR D are the same result" \
+    [::stack::SameResult $assocOrGrp $assocOrFlat] 1
+# A swap of two equal OR steps inside a bracket is the same result too, and
+# storing it runs nothing.
+set eqGrp [makeSet $db [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode or $SB] [stepNode or $SC]]]]]
+set eqGrpSwap [::stack::Move [stackOf $eqGrp] {1 1} {1} 0]
+check "swapping two equal OR steps inside a bracket is the same result" \
+    [::stack::SameResult [stackOf $eqGrp] $eqGrpSwap] 1
+resetSearches
+check "so applying that bracket swap starts no replay" \
+    [::stack::ApplyEdits $eqGrp $eqGrpSwap] 0
+check "it keeps the swapped bracket" [stackOf $eqGrp] $eqGrpSwap
+check "and runs no search" [llength [searchedSteps]] 0
+::searchsets::Close $eqGrp
+# Moving the last member of a trailing bracket out is the same result too, and
+# the level the bracket's new last member left inside the old bracket was the
+# bracket alone: it no longer is what the chain has up to that step.
+set tailA [stepNode "" {moves {Bc4} wb 0}]
+set tailB [stepNode and {moves {e4} wb 0}]
+set tailC [stepNode and {moves {e5} wb 0}]
+set tailD [stepNode and {moves {Nf6} wb 0}]
+set tailGrp [makeSet $db [list $tailA \
+    [::stack::Group [list $tailB $tailC $tailD]]]]
+set tailOut [list $tailA \
+    [::stack::Group [list $tailB $tailC]] $tailD]
+set lvBefore [::searchsets::Levels $tailGrp $db]
+check "inside the old bracket the third leaf's level counted the bracket alone" \
+    [lindex $lvBefore 3 2] 3
+check "moving the last member out of the bracket is the same result" \
+    [::stack::SameResult [stackOf $tailGrp] $tailOut] 1
+resetSearches
+check "so applying it starts no replay" \
+    [::stack::ApplyEdits $tailGrp $tailOut] 0
+check "it runs no search" [llength [searchedSteps]] 0
+set lvAfter [::searchsets::Levels $tailGrp $db]
+check "the level the bracket's new last member left is neutralised" \
+    [lindex $lvAfter 3] "none"
+check "the result the set keeps is the one the chain computes" \
+    [countOf $tailGrp] 1
+::searchsets::Close $tailGrp
+# A reorder whose final level is gone has nothing to keep: the database is
+# replayed from step 1, and both the Edit path's return and the preview's
+# helper say so.
+set goneSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set goneSwap [::stack::Move [stackOf $goneSet] {2} {} 1]
+check "a reorder with its levels readable has no database to replay" \
+    [::stack::ReorderReplayBases $goneSet $goneSwap] ""
+set goneLv [::searchsets::Levels $goneSet $db]
+lset goneLv 3 [list none]
+::searchsets::SetLevels $goneSet $db $goneLv
+check "a database whose final level is gone is named by the preview helper" \
+    [llength [::stack::ReorderReplayBases $goneSet $goneSwap]] 1
+resetSearches
+check "so applying the swap replays from step 1 and returns that position" \
+    [::stack::ApplyEdits $goneSet $goneSwap] 1
+check "and the searches ran again" [expr {[llength [searchedSteps]] > 0}] 1
+::searchsets::Close $goneSet
+# Dropping the tip runs nothing when the level under it is readable, and the
+# return says nothing ran. After a free reorder that level is {none}: the
+# preview helper names the database for it, and the drop replays from step 1.
+set tipSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+set tipCut [lrange [stackOf $tipSet] 0 1]
+resetSearches
+check "with every level readable no database is named" \
+    [::stack::UnreadableBases $tipSet 2] ""
+check "dropping a readable tip returns 0: nothing ran" \
+    [::stack::ApplyEdits $tipSet $tipCut] 0
+check "and no search ran for it" [llength [searchedSteps]] 0
+::searchsets::Close $tipSet
+set tipSet [makeSet $db [list [stepNode "" $SA] [stepNode or $SB] [stepNode or $SC]]]
+::stack::ApplyEdits $tipSet [::stack::Move [stackOf $tipSet] {2} {} 1]
+set tipCut [lrange [stackOf $tipSet] 0 1]
+check "after a free reorder the level under the tip is gone" \
+    [lindex [::searchsets::Levels $tipSet $db] 2] "none"
+check "so the preview helper names the database for that level" \
+    [llength [::stack::UnreadableBases $tipSet 2]] 1
+resetSearches
+check "and dropping the tip replays from step 1" \
+    [::stack::ApplyEdits $tipSet $tipCut] 1
+::searchsets::Close $tipSet
+# A bracket at the head joined with AND is the same as the flat chain.
+check "a head bracket joined with AND is the flat chain's result" \
+    [::stack::SameResult [list [::stack::Group [list [stepNode "" $SA] \
+        [stepNode and $SB]]]] [list [stepNode "" $SA] [stepNode and $SB]]] 1
+# What is not the same result still replays: a different search, the head's join
+# turned over, and the mixed bracket the owner tried.
+check "a chain over different searches is not the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [stepNode "" $SA] [stepNode and $SC]]] 0
+check "turning the head's join over is not the same result" \
+    [::stack::SameResult [list [stepNode "" $SA] [stepNode and $SB]] \
+        [list [stepNode or $SA] [stepNode and $SB]]] 0
+set mixedGrp [list [stepNode "" $SA] [::stack::Group [list \
+    [stepNode and $SB] [stepNode or $SC]]]]
+set mixedGrpSwap [::stack::Move $mixedGrp {1 1} {1} 0]
+check "swapping the members of a mixed bracket changes the result" \
+    [::stack::SameResult $mixedGrp $mixedGrpSwap] 0
+# Past the atom cap the test does not guess: it falls back to replay.
+set nearChain {}
+for {set i 1} {$i <= 13} {incr i} {
+    lappend nearChain [stepNode [expr {$i == 1 ? "" : "or"}] \
+        [list moves [list "n$i"] wb 0]]
+}
+set nearSwap [::stack::Move $nearChain {12} {} 11]
+check "a chain at the atom cap is still compared exactly" \
+    [::stack::SameResult $nearChain $nearSwap] 1
+set capChain {}
+for {set i 1} {$i <= 15} {incr i} {
+    lappend capChain [stepNode [expr {$i == 1 ? "" : "or"}] \
+        [list moves [list "m$i"] wb 0]]
+}
+set capSwap [::stack::Move $capChain {14} {} 13]
+check "a chain past the atom cap is not declared equivalent" \
+    [::stack::SameResult $capChain $capSwap] 0
+set capF [sc_filter new $db]
+set capSet [::searchsets::Create [list [list $db $capF]]]
+::searchsets::SetStack $capSet $capChain
+check "so it falls back to replaying from the first differing leaf" \
+    [::stack::ReplayStart $capSet $capSwap] 14
+::searchsets::Close $capSet
+
 puts "\n== RESET is a directive, and the chain never stores it =="
 # RESET says the chain starts here. The first member carries AND whether or not
 # one was written, and the first member's operator is not shown, so the row that

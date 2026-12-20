@@ -38,6 +38,45 @@ array set ::search::errorCode_ {}
 # Comments window) registers here the command that rewrites it.
 array set ::search::describe_ {}
 
+# Whether search windows stay above the main window: transient to it and a
+# dialog. Turning it off leaves them normal peer windows for tiling window
+# managers that float transients.
+if {[llength [info commands ::options.store]]} {
+  ::options.store ::search::keepAbove 1
+  # Whether a search window closes itself after a successful search that
+  # presented a result: off by default, so the window stays open for the next
+  # search. When on it closes whatever the target: one database or a set.
+  ::options.store ::search::closeAfterSearch 0
+}
+
+# ::search::keepAboveWindow w
+#   Applies the keep-above preference to a search window: transient to the main
+#   window and -type dialog so it stays above the board, or stripped to a
+#   normal peer window when the reader turned the preference off.
+proc ::search::keepAboveWindow {w} {
+  if {$::search::keepAbove} {
+    catch { wm transient $w . }
+    catch { wm attributes $w -type dialog }
+  } else {
+    catch { wm transient $w {} }
+    catch { wm attributes $w -type normal }
+  }
+  return
+}
+
+# ::search::keepAboveApply
+#   Applies the keep-above preference to the search windows already open, so
+#   the switch on the Search preferences page acts on the windows the reader
+#   has in front of it rather than only on the next one opened. Every search
+#   window registers in ::search::dbase_ (the target frame's own bookkeeping),
+#   and forget_ drops the entry when its window is destroyed.
+proc ::search::keepAboveApply {} {
+  foreach w [array names ::search::dbase_] {
+    if {[winfo exists $w]} { ::search::keepAboveWindow $w }
+  }
+  return
+}
+
 
 # search::filter::reset
 # TODO: remove this function
@@ -85,10 +124,9 @@ proc ::search::addTargetFrame {w args} {
 
   if {![info exists ::search::target_($w)]} {
     # A window opened over one database still searches inside the view the
-    # reader is working in when that database is one of the view's: a search
-    # window closes itself once it has presented a set, so the next one is
-    # opened fresh, and starting it from the database alone turns every search
-    # into a new view beside the one on screen.
+    # reader is working in when that database is one of the view's: starting it
+    # from the database alone would turn every search into a new view beside the
+    # one on screen.
     set sticky ""
     catch { set sticky [::dbselect::LastOrDefault] }
     set fromView 0
@@ -488,8 +526,9 @@ proc ::search::runAll_ {w optionsCmd args} {
   set databases [::search::withinSet_ $w $databases]
   if {![llength $databases]} { return $report }
   # A run over several databases, or inside a view, presents a set and hands the
-  # reader to it; a one-database run publishes into the database's own filter
-  # and leaves its window open, so the next search can join that result.
+  # reader to it; a one-database run publishes into the database's own filter.
+  # Either window stays open unless the "Close a search window after a search"
+  # preference is on.
   set presentsSet [expr {[llength $databases] > 1 || $setId ne ""}]
 
   ::search::progress_ $w show
@@ -751,19 +790,17 @@ proc ::search::runAll_ {w optionsCmd args} {
     if {[winfo exists $w]} {
       # The dialog that ran the search is left where the user put it: the result
       # opens behind it, and a window that dropped to the back of the pile after
-      # every run is one the user has to dig out again. A window that has
-      # presented a set closes instead - see below.
-      ::search::progress_ $w hide
-      # A search that presented a set has done its job: the window closes and
-      # the reader is left with the view of what was found, docked or floating,
-      # instead of with a dialog to move off the list it is sitting on. A
-      # one-database search stays open: its result is already in the game list,
-      # and the next search (AND, OR) is usually made from the same window. A
-      # search that failed keeps its window, because what has to change is in it.
-      # A quiet run reports its own result: CQL writes its per-database statistics
-      # and the games it could not read into this window after the run returns, and
+      # every run is one the user has to dig out again. A window closes only
+      # when the "Close a search window after a search" preference is on: a
+      # search that presented a result has then done its job and hands the
+      # reader to the view or game list of what was found, whichever target it
+      # ran on (one database or several / a view). A failed or cancelled run
+      # keeps its window, because what has to change is in it. A quiet run
+      # reports its own result: CQL writes its per-database statistics and the
+      # games it could not read into this window after the run returns, and
       # closing it here would destroy the only report of them.
-      if {$presented && $presentsSet && !$cancelled && !$o(-quiet)} {
+      ::search::progress_ $w hide
+      if {$presented && !$cancelled && !$o(-quiet) && $::search::closeAfterSearch} {
         after idle [list ::search::closeWhenDone_ $w]
       }
       # A single-database result is announced with ::notify::filter, which the
@@ -837,9 +874,10 @@ proc ::search::targetSet_ {w} {
 }
 
 # ::search::closeWhenDone_ w
-#   A search window that has just presented a result closes itself, and its
-#   result is what the reader is left looking at. Run from an idle callback:
-#   the dialog is executing its own search when the decision is made.
+#   The "Close a search window after a search" preference has a search window
+#   close itself once it has presented a result, leaving the reader with the
+#   result. Run from an idle callback: the dialog is executing its own search
+#   when the decision is made.
 proc ::search::closeWhenDone_ {w} {
   if {![winfo exists $w]} { return }
   catch { ::win::closeWindow $w }

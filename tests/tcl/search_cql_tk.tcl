@@ -32,6 +32,7 @@ proc checkEq {label got want} {
 proc tr {tag args} { return $tag }
 namespace eval ::win {}
 proc ::win::createDialog {w args} { toplevel $w }
+proc ::win::closeWindow {w} { destroy $w }
 proc ::setTitle {w title} { wm title $w $title }
 # The search window builds its target with the shared selector.
 # options.store sets a default ONLY when the variable is not there: startup has
@@ -130,6 +131,7 @@ puts "\n== the window builds ==\n"
 ::search::cql
 set w .wnd_SearchCQL
 check "the window exists" [winfo exists $w]
+checkEq "the window stays above the main window" [wm transient $w] "."
 check "the query box is there" [winfo exists $w.options.query.text]
 check "the hint line is there" [winfo exists $w.options.query.hint]
 check "the status line is there" [winfo exists $w.options.query.status]
@@ -444,7 +446,26 @@ $w.options.query.text insert 1.0 "  Qh4  "
 checkEq "one cql option holding the trimmed query" \
     [::search::cqlOptions] {{cql Qh4}}
 
-puts "\n== every catalogue carries the window's strings ==\n"
+puts "\n== CQL keeps its window even when search windows are set to close =="
+# CQL reports its per-database statistics in the window after the run, so -quiet
+# protects the window from the close-after-search preference.
+set ::search::closeAfterSearch 1
+set ::sc_searchError ""
+$w.options.query.text delete 1.0 end
+$w.options.query.text insert 1.0 "mate"
+$w.buttons.search invoke
+update
+checkEq "a successful CQL search keeps its window open for its report" \
+    [winfo exists $w] 1
+# A failed query keeps its window too.
+set ::sc_searchError "error (line 1) Unrecognized filter"
+$w.buttons.search invoke
+update
+checkEq "a failed CQL query keeps its window" [winfo exists $w] 1
+set ::sc_searchError ""
+set ::search::closeAfterSearch 0
+
+puts "\n== every catalogue carries the window's strings =="
 set missing {}
 foreach f [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tcl]] {
     set name [file tail $f]
