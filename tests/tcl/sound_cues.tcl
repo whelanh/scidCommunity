@@ -254,8 +254,29 @@ checkEq "scidsnd stale token ignores completion line" [::utils::sound::CuePendin
 after cancel ::utils::sound::CheckSoundQueue
 checkEq "scidsnd matching token clears cue" [::utils::sound::CuePending] 0
 close $::utils::sound::pipe
-set ::utils::sound::pipe ""
 file delete $tmpPipePath
+
+# A partial line on a non-blocking pipe (gets returns -1, not EOF) must not finish the cue.
+lassign [chan pipe] pipeR pipeW
+fconfigure $pipeR -blocking 0 -buffering line
+fconfigure $pipeW -buffering line
+set ::utils::sound::pipe $pipeR
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+puts -nonewline $pipeW "do"
+flush $pipeW
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+checkEq "scidsnd partial line leaves cue pending" [::utils::sound::CuePending] 1
+puts $pipeW "ne"
+flush $pipeW
+::utils::sound::ScidsndReadable $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "scidsnd completed line clears cue" [::utils::sound::CuePending] 0
+close $pipeR
+close $pipeW
+set ::utils::sound::pipe ""
 set ::utils::sound::hasSound 1
 
 puts "\n$checks checks, $fails failures"

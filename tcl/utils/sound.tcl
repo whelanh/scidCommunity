@@ -409,10 +409,19 @@ proc ::utils::sound::CuePending {} {
 proc ::utils::sound::ScidsndReadable {token} {
   variable pipe
   if {$pipe eq ""} { return }
-  if {[catch {gets $pipe}] || [eof $pipe]} {
+  if {[catch {gets $pipe line} len]} {
     catch {fileevent $pipe readable {}}
     if {$token ne ""} {
       ::utils::sound::SoundFinished $token
+    }
+    return
+  }
+  if {$len < 0} {
+    if {[eof $pipe]} {
+      catch {fileevent $pipe readable {}}
+      if {$token ne ""} {
+        ::utils::sound::SoundFinished $token
+      }
     }
     return
   }
