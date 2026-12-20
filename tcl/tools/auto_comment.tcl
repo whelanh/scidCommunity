@@ -516,12 +516,34 @@ proc ::auto_comment::effortIsDefault {value} {
     return [expr {$v eq "" || $v eq "model default"}]
 }
 
+# ::auto_comment::effortLookupPending
+#   True while the active channel is an Ollama one and the /api/show request
+#   for its endpoint and model is still in flight (thinkingInflight). The
+#   saved effort has not been checked against that model's levels yet, so a
+#   request built in this window sends no think value (ollamaThinkJson). The
+#   saved effort itself is left alone: the answer keeps it when the model
+#   offers it and buildEffortField resets it when it does not.
+proc ::auto_comment::effortLookupPending {} {
+    variable thinkingInflight
+    if {![info exists thinkingInflight]} { return 0 }
+    set p $::auto_comment::provider
+    if {$p ne "local" && $p ne "ollama"} { return 0 }
+    set base [::auto_comment::ollamaThinkingBase $p]
+    set model [::auto_comment::providerModel]
+    if {$base eq "" || $model eq ""} { return 0 }
+    return [dict exists $thinkingInflight [list $base $model]]
+}
+
 # ::auto_comment::ollamaThinkJson
 #   The JSON value for Ollama's "think" field, or "" for the model default.
-#   The discovery endpoint reports boolean levels as the strings "true" and
-#   "false"; those go out as JSON booleans, a named level as a JSON string.
+#   Nothing is sent while the /api/show answer for the active channel is in
+#   flight (effortLookupPending): the saved effort has not been checked against
+#   the model's levels yet. The discovery endpoint reports boolean levels as
+#   the strings "true" and "false"; those go out as JSON booleans, a named
+#   level as a JSON string.
 proc ::auto_comment::ollamaThinkJson {} {
     variable reasoningEffort
+    if {[::auto_comment::effortLookupPending]} { return "" }
     if {[::auto_comment::effortIsDefault $reasoningEffort]} { return "" }
     set v [string trim $reasoningEffort]
     if {$v eq "true" || $v eq "false"} { return $v }
@@ -1837,29 +1859,17 @@ proc ::auto_comment::ollamaThinkingEnsure {w provider} {
 }
 
 # ::auto_comment::effortAnswered
-#   A /api/show answer for base and model has landed: put back the effort value
-#   buildEffortField set aside while the request was in flight, but only when
-#   the channel that asked is still the active provider and the value is still
-#   the reset default. An answer for another active provider leaves the reset
-#   in place: the reset exists so that provider cannot send an effort name its
-#   own choices have not checked. Then rebuild the active provider's effort
-#   control and let the window grow to fit it, if the dialog is still open on
-#   that provider. The closed-choice check in buildEffortField still drops a
-#   restored value the model does not offer. An answer for a closed dialog or
-#   another provider rebuilds nothing; the cache keeps it for the next open.
+#   A /api/show answer for base and model has landed: rebuild the effort
+#   control when the channel that asked is still the active provider, and let
+#   the window grow to fit it. The closed-choice check in buildEffortField then
+#   keeps the saved effort when the model offers it and resets it to the model
+#   default when it does not. An answer for a closed dialog or another active
+#   provider rebuilds nothing; the cache keeps it for the next time that
+#   channel is shown. The saved effort is never reset for the pending window
+#   itself, so it survives whatever order the user visits the channels in; the
+#   window is guarded at the request instead (effortLookupPending).
 #   The answer itself is already in thinkingCache, so result is not needed here.
 proc ::auto_comment::effortAnswered {w provider base model result} {
-    variable effortPending
-    variable reasoningEffort
-    set ck [list $base $model]
-    if {[info exists effortPending] && [dict exists $effortPending $ck]} {
-        set saved [dict get $effortPending $ck]
-        dict unset effortPending $ck
-        if {$::auto_comment::provider eq $provider &&
-            $reasoningEffort eq [::auto_comment::effortDefault]} {
-            set reasoningEffort $saved
-        }
-    }
     if {![winfo exists $w] || ![winfo exists $w.content.$provider]} { return }
     if {$::auto_comment::provider ne $provider} { return }
     ::auto_comment::buildEffortField $w $provider
@@ -1896,38 +1906,21 @@ proc ::auto_comment::openaiEffortChoices {url model} {
 #   of the section where it is. A closed choice set resets a value it no longer
 #   offers to the model default, so switching provider cannot leave another
 #   provider's effort name in the field. For the Ollama channels the /api/show
-#   request starts here when its answer is not cached: the value is reset to
-#   the model default while the request is in flight and set aside for
-#   effortAnswered to restore on the asking channel, and the field is filled
-#   again when the answer lands.
+#   request starts here when its answer is not cached; the field stays hidden
+#   until the answer lands (effortAnswered rebuilds it) and the saved effort is
+#   left as it is meanwhile (a request built in that window sends none:
+#   effortLookupPending).
 proc ::auto_comment::buildEffortField {w provider} {
     set box $w.content.$provider.effortbox
     if {![winfo exists $box]} { return }
     foreach child [winfo children $box] { catch { destroy $child } }
     set spec [::auto_comment::effortSpec $provider]
-    variable reasoningEffort
     if {$provider eq "local" || $provider eq "ollama"} {
-        set oBase [::auto_comment::ollamaThinkingBase $provider]
-        set oModel [::auto_comment::providerModel]
-        if {$oBase ne "" && $oModel ne "" &&
-            [::auto_comment::ollamaThinkingLookup $oBase $oModel] eq ""} {
-            # The answer is still on its way and there is no control to offer
-            # the values yet: reset another channel's effort name now so OK
-            # pressed before the answer lands cannot send it. Keep the user's
-            # value for this request so effortAnswered can put it back once the
-            # server says whether this model offers it.
-            variable effortPending
-            set ck [list $oBase $oModel]
-            if {![info exists effortPending]} { set effortPending [dict create] }
-            if {$reasoningEffort ne [::auto_comment::effortDefault]} {
-                dict set effortPending $ck $reasoningEffort
-            }
-            set reasoningEffort [::auto_comment::effortDefault]
-        }
         ::auto_comment::ollamaThinkingEnsure $w $provider
     }
     set kind [dict get $spec kind]
     if {$kind eq "hidden"} { return }
+    variable reasoningEffort
     set values [dict get $spec values]
     if {[dict get $spec closed] && $reasoningEffort ni $values} {
         set reasoningEffort [::auto_comment::effortDefault]

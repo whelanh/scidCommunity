@@ -699,6 +699,18 @@ proc waitControl {box ms} {
     update
     return 0
 }
+proc waitShowCache {base model ms} {
+    set deadline [expr {[clock milliseconds] + $ms}]
+    while {[clock milliseconds] < $deadline} {
+        update
+        if {[dict exists $::auto_comment::thinkingCache [list $base $model]]} { return 1 }
+        unset -nocomplain ::tick
+        after 20 {set ::tick 1}
+        vwait ::tick
+    }
+    update
+    return [expr {[dict exists $::auto_comment::thinkingCache [list $base $model]]}]
+}
 set ::auto_comment::thinkingCache [dict create]
 set ::auto_comment::thinkingInflight [dict create]
 set ::env(STUB_CURL_SLEEP) "3"
@@ -716,8 +728,11 @@ set openMs [expr {[clock milliseconds] - $t0}]
 set w .autoCommentConfig
 check "opening the dialog with a slow /api/show returns at once" \
     [expr {$openMs < 500}] "took ${openMs} ms"
-checkEq "a pending /api/show resets another channel's effort name" \
-    $::auto_comment::reasoningEffort "model default"
+checkEq "the saved effort is kept while the answer is pending" \
+    $::auto_comment::reasoningEffort high
+check "a request built while the answer is pending sends no think value" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] \
+    [::auto_comment::chatBody "x" 50]
 check "the dialog is up" [winfo exists $w]
 checkEq "the effort field waits for the answer" \
     [llength [winfo children $w.content.local.effortbox]] 0
@@ -734,10 +749,13 @@ check "the stub was really slow" [expr {$totalMs >= 2500}] "took ${totalMs} ms"
 checkEq "the effort combo offers the model's thinking levels" \
     [$w.content.local.effortbox.control cget -values] \
     {{model default} low high}
-checkEq "the saved effort is restored when the answer lands" \
+checkEq "the saved effort is kept when the answer lands" \
     $::auto_comment::reasoningEffort high
-checkEq "and the restored effort shows in the field" \
+checkEq "and shows in the effort field" \
     [$w.content.local.effortbox.control get] high
+check "a request after the answer sends the validated think value" \
+    [string match {*"think":"high"*} [::auto_comment::chatBody "x" 50]] \
+    [::auto_comment::chatBody "x" 50]
 set show [lindex [showLines] end]
 checkEq "one /api/show request was sent" \
     [expr {[llength [showLines]] - $showBefore}] 1
@@ -773,15 +791,18 @@ check "a cached answer builds the effort field at once" \
 checkEq "without another /api/show request" \
     [expr {[llength [showLines]] - $showBefore}] 0
 
-# A saved effort the model does not offer is still dropped once the answer
-# lands: only the pending window resets it unconditionally.
+# A saved effort the model does not offer is dropped once the answer lands;
+# while the answer is on its way the value is kept but no request sends it.
 set ::auto_comment::localModel "narrow-model"
 set ::auto_comment::reasoningEffort "max"
 set ::env(STUB_CURL_SLEEP) "1"
 set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","medium"],"default":"low"}}}
 ::auto_comment::modelChanged $w
-checkEq "the saved effort is reset while the answer is pending" \
-    $::auto_comment::reasoningEffort "model default"
+checkEq "the saved effort is kept while the narrow model's answer is pending" \
+    $::auto_comment::reasoningEffort "max"
+check "and a request made then sends no think value" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] \
+    [::auto_comment::chatBody "x" 50]
 check "the narrow model's effort field appears when its answer lands" \
     [waitControl $w.content.local.effortbox 8000]
 checkEq "an effort the model does not offer is dropped once the answer lands" \
@@ -790,37 +811,109 @@ checkEq "and the field offers only the model's levels" \
     [$w.content.local.effortbox.control cget -values] \
     {{model default} low medium}
 
-# An answer for an Ollama channel that is no longer the active provider must
-# not put its effort name back: the reset exists so another channel cannot
-# send it, and the active provider's choices have not checked it.
-set ::auto_comment::localModel "channel-model"
-set ::auto_comment::reasoningEffort "true"
+# F1: open on the Ollama channel with 'high', switch through the provider
+# combobox to openai before the answer lands, let it land, switch back.
+puts "\n== the saved effort survives a pending /api/show in either order =="
+set ::auto_comment::localUrl "http://slow-ollama.example:11434"
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::provider local
+::auto_comment::syncProviderCombo $w.content.provider
+::auto_comment::syncProviderSections $w
+set ::auto_comment::localModel "f1-model"
+set ::auto_comment::reasoningEffort high
 set ::env(STUB_CURL_SLEEP) "2"
 set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","high"],"default":"high"}}}
 ::auto_comment::buildEffortField $w local
-checkEq "the waiting channel's effort is reset while the answer is pending" \
-    $::auto_comment::reasoningEffort "model default"
+update
+checkEq "the saved effort is kept while the answer is pending" \
+    $::auto_comment::reasoningEffort high
+$w.content.provider set [::auto_comment::providerLabel openai]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "switching to another provider keeps the pending channel's effort" \
+    $::auto_comment::reasoningEffort high
+check "the answer lands while openai is active" \
+    [waitShowCache "http://slow-ollama.example:11434/api" "f1-model" 8000]
+update
+$w.content.provider set [::auto_comment::providerLabel local]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "returning to the Ollama channel after the answer keeps the effort" \
+    $::auto_comment::reasoningEffort high
+checkEq "and its field shows it" \
+    [$w.content.local.effortbox.control get] high
+checkEq "among the model's levels" \
+    [$w.content.local.effortbox.control cget -values] {{model default} low high}
+
+# F2: the value belongs to openai; a visit to a pending Ollama channel and back
+# before the answer lands must leave it intact.
 set ::auto_comment::provider openai
-set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
-set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::reasoningEffort high
+::auto_comment::syncProviderCombo $w.content.provider
+::auto_comment::syncProviderSections $w
 ::auto_comment::buildEffortField $w openai
-for {set i 0} {$i < 300} {incr i} {
-    update
-    if {[dict exists $::auto_comment::thinkingCache \
-            [list "http://slow-ollama.example:11434/api" "channel-model"]]} { break }
-    unset -nocomplain ::tick
-    after 20 {set ::tick 1}
-    vwait ::tick
-}
 update
-checkEq "an answer for another channel does not restore its effort name" \
+set ::auto_comment::localModel "f2-model"
+$w.content.provider set [::auto_comment::providerLabel local]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "visiting a pending Ollama channel keeps the saved effort" \
+    $::auto_comment::reasoningEffort high
+checkEq "and shows no effort control yet" \
+    [llength [winfo children $w.content.local.effortbox]] 0
+$w.content.provider set [::auto_comment::providerLabel openai]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "returning before the answer keeps the value on its provider" \
+    $::auto_comment::reasoningEffort high
+checkEq "with the openai field still showing it" \
+    [$w.content.openai.effortbox.control get] high
+check "the answer still lands while openai is active" \
+    [waitShowCache "http://slow-ollama.example:11434/api" "f2-model" 8000]
+update
+checkEq "the late answer leaves the active provider's effort alone" \
+    $::auto_comment::reasoningEffort high
+checkEq "and its field unchanged" \
+    [$w.content.openai.effortbox.control get] high
+$w.content.provider set [::auto_comment::providerLabel local]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "the cached answer offers the model's levels" \
+    [$w.content.local.effortbox.control cget -values] {{model default} low high}
+checkEq "and keeps the saved effort" \
+    [$w.content.local.effortbox.control get] high
+
+# F3: an answer that landed while another provider was active still drops a
+# value the model does not offer once the Ollama channel is visited again.
+set ::env(STUB_CURL_SLEEP) "1"
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","medium"],"default":"low"}}}
+set ::auto_comment::provider openai
+set ::auto_comment::reasoningEffort high
+::auto_comment::syncProviderCombo $w.content.provider
+::auto_comment::syncProviderSections $w
+::auto_comment::buildEffortField $w openai
+update
+set ::auto_comment::localModel "f3-model"
+$w.content.provider set [::auto_comment::providerLabel local]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+$w.content.provider set [::auto_comment::providerLabel openai]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+check "the narrow answer lands while openai is active" \
+    [waitShowCache "http://slow-ollama.example:11434/api" "f3-model" 8000]
+update
+checkEq "openai keeps its valid effort after the narrow answer" \
+    $::auto_comment::reasoningEffort high
+$w.content.provider set [::auto_comment::providerLabel local]
+event generate $w.content.provider <<ComboboxSelected>>
+update
+checkEq "an effort the narrow model does not offer is dropped on return" \
     $::auto_comment::reasoningEffort "model default"
-set ::auto_comment::provider local
-::auto_comment::buildEffortField $w local
-update
-checkEq "the late answer still fills the field when that channel is active again" \
+checkEq "and the field offers only the model's levels" \
     [$w.content.local.effortbox.control cget -values] \
-    {{model default} low high}
+    {{model default} low medium}
 
 # One request per (URL, model): rebuilding the field while the request is in
 # flight shares it instead of asking again, and the choices follow the model.

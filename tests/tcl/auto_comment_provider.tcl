@@ -1298,6 +1298,11 @@ check "queryChat fails a cut stream instead of keeping half" \
     [string match {ERROR: request failed: the reply stream ended*} [::auto_comment::queryChat "hi" 50]] \
     [::auto_comment::queryChat "hi" 50]
 
+# The combobox tests above opened the settings dialog before the stub curl was
+# on PATH, which started real /api/show lookups that are still in flight. The
+# effort checks below assume no pending lookup, so drop the in-flight markers:
+# a request built while one is marked sends no think value.
+set ::auto_comment::thinkingInflight [dict create]
 puts "\n== reasoning effort uses each provider's own control =="
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"

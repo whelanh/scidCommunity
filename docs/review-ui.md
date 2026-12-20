@@ -1198,7 +1198,10 @@ hidden when the model has no thinking control, free text with true/false when
 pair); Gemini's `thinkingConfig` (`thinkingLevel` for the Gemini 3 family,
 `thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`
 is set so thought parts stream as bytes) and DeepSeek's `reasoning_effort`.
-*model default* is always the first choice and sends nothing.
+*model default* is always the first choice and sends nothing. While an Ollama
+model's thinking controls are still being read, the saved effort is left as the
+user set it and a request sent in that window carries no `think`; once the
+answer lands, a value the model does not offer is reset to *model default*.
 
 The model list loads itself when the dialog opens and whenever the provider,
 endpoint or key changes: "Loading models..." shows while it runs, one fetch per
