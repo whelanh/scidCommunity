@@ -126,6 +126,12 @@ proc ::srv::answer {chan head} {
     if {[info exists ::srv::extraByPath] && [dict exists $::srv::extraByPath $path]} {
         set extra [dict get $::srv::extraByPath $path]
     }
+    # A streaming answer: no Content-Length, the body ends when the server
+    # closes, and a chunk goes out every `step` ms so the idle timer stays quiet.
+    if {[info exists ::srv::streams] && [dict exists $::srv::streams $path]} {
+        ::srv::stream $chan {*}[dict get $::srv::streams $path]
+        return
+    }
     set extraHead ""
     foreach line $extra {
         append extraHead "$line\r\n"
@@ -146,6 +152,29 @@ proc ::srv::send {chan reply} {
         flush $chan
     }
     catch { close $chan }
+}
+
+# A streamed answer: `lines` SSE lines, one every `step` ms, then the connection
+# stays open for `pause` ms before it closes. A zero pause closes right after the
+# last line; a long one lets the idle timer fire while the ceiling is still far.
+proc ::srv::stream {chan lines step pause} {
+    catch {
+        puts -nonewline $chan "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n"
+        flush $chan
+    }
+    ::srv::streamTick $chan $lines $step $pause
+}
+
+proc ::srv::streamTick {chan lines step pause} {
+    if {$lines <= 0} {
+        after $pause [list catch [list close $chan]]
+        return
+    }
+    if {[catch { puts -nonewline $chan "data: {\"t\":1}\n\n"; flush $chan }]} {
+        catch { close $chan }
+        return
+    }
+    after $step [list ::srv::streamTick $chan [expr {$lines - 1}] $step $pause]
 }
 
 puts "\n== a POST arrives whole, and the answer comes back to the caller"
@@ -328,6 +357,39 @@ set ::got ""
 sc_httpPost "http://127.0.0.1:$::srv::port/stall" {} "{}" ::onPosted 0 1
 waitFor 9000
 checkEq "a silent request fails with no response" [lindex $::got 0] 0
+check "with the idle phrase the queue retries" \
+    [expr {[string first "nothing arrived for 1 second" [lindex $::got 1]] >= 0}] \
+    [lindex $::got 1]
+
+# A stream that keeps sending keeps the idle timer quiet, so a request cut
+# at its ceiling was being answered: the transport must name the ceiling and
+# not "nothing arrived", because the prose queue retries the idle phrase and
+# a retry re-pays the whole generation. idle < ceiling is the case that
+# cannot be told apart by comparing the settings.
+::srv::start
+set ::srv::streams [dict create /trickle {1000 200 0}]
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/trickle" {} "{}" ::onPosted 3 1
+waitFor 9000
+checkEq "a stream cut by its ceiling fails with no response" [lindex $::got 0] 0
+check "and the reason names the ceiling" \
+    [expr {[string first "ceiling ran out" [lindex $::got 1]] >= 0}] \
+    [lindex $::got 1]
+check "not the idle phrase the queue retries" \
+    [expr {[string first "nothing arrived" [lindex $::got 1]] < 0}] \
+    [lindex $::got 1]
+
+# With idle below the ceiling, a server that says nothing at all is still the
+# idle timer: the ceiling has ten seconds left to run.
+::srv::start
+set ::srv::status 200
+set ::srv::body "too late again"
+set ::srv::delay(/stall2) 5000
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/stall2" {} "{}" ::onPosted 10 1
+waitFor 9000
+checkEq "a silent request under a longer ceiling fails with no response" \
+    [lindex $::got 0] 0
 check "with the idle phrase the queue retries" \
     [expr {[string first "nothing arrived for 1 second" [lindex $::got 1]] >= 0}] \
     [lindex $::got 1]

@@ -11304,7 +11304,7 @@ size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
 httppost::Hop httpPostOnce(const std::string &url,
                            const std::vector<std::string> &headers,
                            const std::string &body, long timeoutSeconds,
-                           long idleSeconds, bool unboundedTotal) {
+                           long idleSeconds) {
   httppost::Hop hop;
   CURL *handle = curl_easy_init();
   if (handle == nullptr) {
@@ -11353,9 +11353,27 @@ httppost::Hop httpPostOnce(const std::string &url,
     // reporting the wrong thing, and a transport that knows the reason (a refused
     // connection, a name that does not resolve, a timeout) is the only one that
     // does. The pipe and WinHTTP transports put theirs in the same field.
-    if (result == CURLE_OPERATION_TIMEDOUT && idleSeconds > 0 &&
-        (unboundedTotal || idleSeconds < timeoutSeconds)) {
-      hop.reply.body = idleFailureText(idleSeconds);
+    if (result == CURLE_OPERATION_TIMEDOUT && idleSeconds > 0) {
+      // libcurl answers CURLE_OPERATION_TIMEDOUT for both CURLOPT_TIMEOUT (the
+      // hop's ceiling) and CURLOPT_LOW_SPEED_TIME (the idle bound), and which
+      // one fired cannot be read off the settings: with idle below the ceiling
+      // both timers are armed and the shorter one need not be the one that
+      // expired. How long the transfer actually ran says which: a transfer
+      // that reached its ceiling was being answered (or was cut at the
+      // user's bound) and must not be reported as silence, because the prose
+      // queue retries the idle phrase and a retry re-pays the whole
+      // generation. timeoutSeconds is the hop's remaining ceiling, 0 when
+      // there is none.
+      double elapsed = 0.0;
+      curl_easy_getinfo(handle, CURLINFO_TOTAL_TIME, &elapsed);
+      if (timeoutSeconds > 0 &&
+          elapsed + 0.05 >= static_cast<double>(timeoutSeconds)) {
+        hop.reply.body = "the reply was still arriving when the " +
+                         std::to_string(timeoutSeconds) +
+                         " s ceiling ran out";
+      } else {
+        hop.reply.body = idleFailureText(idleSeconds);
+      }
     } else {
       hop.reply.body = curl_easy_strerror(result);
     }
@@ -11378,8 +11396,7 @@ HttpPostReply httpPostFetch(const HttpPostJob &job) {
       job.url, job.headers, job.body, job.timeoutSeconds, job.idleSeconds,
       [&](const std::string &url, const std::vector<std::string> &headers,
           const std::string &body, long remaining, long idle) {
-        return httpPostOnce(url, headers, body, remaining, idle,
-                            job.timeoutSeconds <= 0);
+        return httpPostOnce(url, headers, body, remaining, idle);
       });
 }
 #else
