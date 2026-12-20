@@ -1838,8 +1838,11 @@ proc ::auto_comment::ollamaThinkingEnsure {w provider} {
 
 # ::auto_comment::effortAnswered
 #   A /api/show answer for base and model has landed: put back the effort value
-#   buildEffortField set aside while the request was in flight (unless the user
-#   has chosen another value since), rebuild the active provider's effort
+#   buildEffortField set aside while the request was in flight, but only when
+#   the channel that asked is still the active provider and the value is still
+#   the reset default. An answer for another active provider leaves the reset
+#   in place: the reset exists so that provider cannot send an effort name its
+#   own choices have not checked. Then rebuild the active provider's effort
 #   control and let the window grow to fit it, if the dialog is still open on
 #   that provider. The closed-choice check in buildEffortField still drops a
 #   restored value the model does not offer. An answer for a closed dialog or
@@ -1852,7 +1855,8 @@ proc ::auto_comment::effortAnswered {w provider base model result} {
     if {[info exists effortPending] && [dict exists $effortPending $ck]} {
         set saved [dict get $effortPending $ck]
         dict unset effortPending $ck
-        if {$reasoningEffort eq [::auto_comment::effortDefault]} {
+        if {$::auto_comment::provider eq $provider &&
+            $reasoningEffort eq [::auto_comment::effortDefault]} {
             set reasoningEffort $saved
         }
     }
@@ -1894,8 +1898,8 @@ proc ::auto_comment::openaiEffortChoices {url model} {
 #   provider's effort name in the field. For the Ollama channels the /api/show
 #   request starts here when its answer is not cached: the value is reset to
 #   the model default while the request is in flight and set aside for
-#   effortAnswered to restore, and the field is filled again when the answer
-#   lands.
+#   effortAnswered to restore on the asking channel, and the field is filled
+#   again when the answer lands.
 proc ::auto_comment::buildEffortField {w provider} {
     set box $w.content.$provider.effortbox
     if {![winfo exists $box]} { return }
@@ -1915,8 +1919,7 @@ proc ::auto_comment::buildEffortField {w provider} {
             variable effortPending
             set ck [list $oBase $oModel]
             if {![info exists effortPending]} { set effortPending [dict create] }
-            if {![dict exists $effortPending $ck] &&
-                $reasoningEffort ne [::auto_comment::effortDefault]} {
+            if {$reasoningEffort ne [::auto_comment::effortDefault]} {
                 dict set effortPending $ck $reasoningEffort
             }
             set reasoningEffort [::auto_comment::effortDefault]

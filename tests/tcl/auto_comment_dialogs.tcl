@@ -790,6 +790,38 @@ checkEq "and the field offers only the model's levels" \
     [$w.content.local.effortbox.control cget -values] \
     {{model default} low medium}
 
+# An answer for an Ollama channel that is no longer the active provider must
+# not put its effort name back: the reset exists so another channel cannot
+# send it, and the active provider's choices have not checked it.
+set ::auto_comment::localModel "channel-model"
+set ::auto_comment::reasoningEffort "true"
+set ::env(STUB_CURL_SLEEP) "2"
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low","high"],"default":"high"}}}
+::auto_comment::buildEffortField $w local
+checkEq "the waiting channel's effort is reset while the answer is pending" \
+    $::auto_comment::reasoningEffort "model default"
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+::auto_comment::buildEffortField $w openai
+for {set i 0} {$i < 300} {incr i} {
+    update
+    if {[dict exists $::auto_comment::thinkingCache \
+            [list "http://slow-ollama.example:11434/api" "channel-model"]]} { break }
+    unset -nocomplain ::tick
+    after 20 {set ::tick 1}
+    vwait ::tick
+}
+update
+checkEq "an answer for another channel does not restore its effort name" \
+    $::auto_comment::reasoningEffort "model default"
+set ::auto_comment::provider local
+::auto_comment::buildEffortField $w local
+update
+checkEq "the late answer still fills the field when that channel is active again" \
+    [$w.content.local.effortbox.control cget -values] \
+    {{model default} low high}
+
 # One request per (URL, model): rebuilding the field while the request is in
 # flight shares it instead of asking again, and the choices follow the model.
 set ::auto_comment::localModel "second-model"
