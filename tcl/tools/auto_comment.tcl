@@ -78,7 +78,7 @@ namespace eval ::auto_comment {
     variable deepseekApiBase "https://api.deepseek.com"
 
     # Request ceiling in seconds: 0 is no limit, otherwise a whole number in
-    # the transport's 1..3600 range. It replaces every fixed per-request cut in
+    # the range sc_httpPost accepts. It replaces every fixed per-request cut in
     # the coach request path.
     options.store ::auto_comment::requestCeiling 0
 
@@ -333,8 +333,9 @@ proc ::auto_comment::cleartextKeyError {url key} {
 
 # ::auto_comment::requestCeilingValue
 #   The request ceiling in seconds: 0 for no limit, otherwise the stored whole
-#   number when it is inside the transport's 1..3600 range. A stored value
-#   outside that range (a hand-edited options file) is read as no limit.
+#   number when it is inside the range the transport accepts (sc_httpPost is
+#   the authority). A stored value outside that range (a hand-edited options
+#   file) is read as no limit.
 proc ::auto_comment::requestCeilingValue {} {
     variable requestCeiling
     if {[string is integer -strict $requestCeiling] \
@@ -346,7 +347,7 @@ proc ::auto_comment::requestCeilingValue {} {
 
 # ::auto_comment::ceilingError
 #   Why a Request ceiling value cannot be stored, or "" when it can. 0 is no
-#   limit; a finite ceiling is 1..3600 seconds, the range sc_httpPost checks.
+#   limit; a finite ceiling is the range sc_httpPost accepts.
 proc ::auto_comment::ceilingError {value} {
     set text [string trim $value]
     if {![string is integer -strict $text] || $text < 0 || $text > 3600} {
@@ -400,9 +401,10 @@ proc ::auto_comment::timeoutArgs {timeout idle} {
 #   The prose queue classifies this phrase as transient and may retry it.
 proc ::auto_comment::idleMessage {idleSeconds} {
     if {$idleSeconds > 0 && $idleSeconds % 60 == 0} {
-        return "nothing arrived for [expr {$idleSeconds / 60}] minutes"
+        set minutes [expr {$idleSeconds / 60}]
+        return "nothing arrived for $minutes minute[expr {$minutes == 1 ? "" : "s"}]"
     }
-    return "nothing arrived for $idleSeconds seconds"
+    return "nothing arrived for $idleSeconds second[expr {$idleSeconds == 1 ? "" : "s"}]"
 }
 
 # ::auto_comment::curlTimeoutReason
@@ -523,7 +525,7 @@ proc ::auto_comment::ollamaThinkJson {} {
     if {[::auto_comment::effortIsDefault $reasoningEffort]} { return "" }
     set v [string trim $reasoningEffort]
     if {$v eq "true" || $v eq "false"} { return $v }
-    if {[string is integer -strict $v] || [string is double -strict $v]} { return $v }
+    if {[string is integer -strict $v]} { return $v }
     return "\"[::auto_comment::escapeJson $v]\""
 }
 
@@ -664,9 +666,11 @@ proc ::auto_comment::streamComplete {raw} {
     if {$kind eq "ndjson"} {
         return [regexp {"done"\s*:\s*true} $raw]
     }
-    if {[regexp {\[DONE\]} $raw]} { return 1 }
-    if {[regexp {"(?:finish_reason|finishReason)"\s*:\s*"[^"]*"} $raw]} { return 1 }
+    # Gemini's SSE has no [DONE]: its final chunk carries finishReason and/or
+    # usageMetadata. OpenAI-compatible and DeepSeek streams end at [DONE].
+    if {[regexp {"finishReason"\s*:} $raw]} { return 1 }
     if {[regexp {"usageMetadata"\s*:} $raw]} { return 1 }
+    if {[regexp {\[DONE\]} $raw]} { return 1 }
     return 0
 }
 
@@ -1408,9 +1412,10 @@ proc ::auto_comment::asyncRead {token} {
 #   Terminate the curl child of an in-flight request on any platform.
 #
 #   POSIX has kill(1); native Windows does not, and `catch {exec kill}` there
-#   silently leaves the child running until --max-time reaps it — a cancelled
-#   request that keeps going, whose reply could still land after the user
-#   cancelled. taskkill /T takes the process tree instead.
+#   silently leaves the child running until a --max-time reaps it — and with
+#   no request ceiling there is no --max-time at all — a cancelled request
+#   that keeps going, whose reply could still land after the user cancelled.
+#   taskkill /T takes the process tree instead.
 #
 #   Best-effort by nature: a child that has already exited is not an error,
 #   and cancellation must never raise.
@@ -1800,6 +1805,8 @@ proc ::auto_comment::buildEffortField {w provider} {
             -values $values
     }
     pack $box.control -anchor w -pady {0 3}
+    bind $box.control <<ComboboxSelected>> [list ::auto_comment::presetSelectionClear $w]
+    bind $box.control <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
     set hint [dict get $spec hint]
     if {$hint ne ""} {
         ttk::label $box.hint -text $hint -justify left -wraplength 420
@@ -1813,6 +1820,7 @@ proc ::auto_comment::buildEffortField {w provider} {
 #   refresh the model list for the newly active provider.
 proc ::auto_comment::settingsChanged {w} {
     if {![winfo exists $w.content]} { return }
+    ::auto_comment::presetSelectionClear $w
     ::auto_comment::buildEffortField $w $::auto_comment::provider
     ::auto_comment::autoLoadModels $w $::auto_comment::provider
     return
@@ -1823,7 +1831,18 @@ proc ::auto_comment::settingsChanged {w} {
 #   it is rebuilt without refetching the model list.
 proc ::auto_comment::modelChanged {w} {
     if {![winfo exists $w.content]} { return }
+    ::auto_comment::presetSelectionClear $w
     ::auto_comment::buildEffortField $w $::auto_comment::provider
+    return
+}
+
+# ::auto_comment::presetSelectionClear
+#   A field changed by hand: the dropdown stops showing a preset name as though
+#   that preset were still the live set. Applying a preset leaves no marker.
+proc ::auto_comment::presetSelectionClear {w} {
+    if {![info exists ::auto_comment::selectedPreset] || $::auto_comment::selectedPreset eq ""} { return }
+    set ::auto_comment::selectedPreset ""
+    catch { $w.content.presets.combo set "" }
     return
 }
 
@@ -1850,6 +1869,15 @@ proc ::auto_comment::toggleCeiling {w} {
             set ::auto_comment::requestCeiling ""
         }
     }
+    return
+}
+
+# ::auto_comment::toggleCeilingAndClear
+#   The No limit tick was clicked by the user: toggle as usual and drop any
+#   preset shown in the dropdown.
+proc ::auto_comment::toggleCeilingAndClear {w} {
+    ::auto_comment::toggleCeiling $w
+    ::auto_comment::presetSelectionClear $w
     return
 }
 
@@ -1994,11 +2022,14 @@ proc ::auto_comment::presetChosen {w} {
     set name ""
     catch { set name [$w.content.presets.combo get] }
     if {$name eq "" || ![::auto_comment::presetApply $name]} { return }
-    set ::auto_comment::selectedPreset $name
     ::auto_comment::syncProviderCombo $w.content.provider
     ::auto_comment::syncProviderSections $w
     ::auto_comment::loadLimitFields $w
     ::auto_comment::settingsChanged $w
+    # settingsChanged clears the selection as a hand edit would; the preset is
+    # the live set right now, so name it in the dropdown (no other marker).
+    set ::auto_comment::selectedPreset $name
+    catch { $w.content.presets.combo set $name }
     return
 }
 
@@ -2224,10 +2255,12 @@ proc ::auto_comment::configureApiKey {} {
     ttk::entry $w.content.limits.ceiling -width 8 \
         -textvariable ::auto_comment::requestCeiling
     pack $w.content.limits.ceiling -side left -padx {4 8}
+    bind $w.content.limits.ceiling <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
+    bind $w.content.limits.ceiling <FocusOut> [list ::auto_comment::presetSelectionClear $w]
     ttk::checkbutton $w.content.limits.nolimit \
         -text [::auto_comment::t CoachCeilingNoLimit "No limit"] \
         -variable ::auto_comment::ceilingNoLimit \
-        -command [list ::auto_comment::toggleCeiling $w]
+        -command [list ::auto_comment::toggleCeilingAndClear $w]
     pack $w.content.limits.nolimit -side left -padx {0 12}
     ttk::label $w.content.limits.idleLbl \
         -text [::auto_comment::t CoachIdleTimeoutLabel "Idle timeout (minutes):"]
@@ -2235,6 +2268,8 @@ proc ::auto_comment::configureApiKey {} {
     ttk::entry $w.content.limits.idle -width 6 \
         -textvariable ::auto_comment::idleTimeout
     pack $w.content.limits.idle -side left -padx {4 0}
+    bind $w.content.limits.idle <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
+    bind $w.content.limits.idle <FocusOut> [list ::auto_comment::presetSelectionClear $w]
     ttk::label $w.content.limits.idleHint -justify left -wraplength 420 \
         -text [::auto_comment::t CoachIdleTimeoutHint "Nothing received for this many minutes fails the request (0 turns the timer off). On an endpoint that does not send anything while the model thinks, the timer also bounds its thinking time."]
     pack $w.content.limits.idleHint -anchor w -pady {4 0}
@@ -2258,6 +2293,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.local.model -anchor w -pady {0 5}
     bind $w.content.local.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.local.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.local.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.local.models -text "" -justify left -wraplength 420
     pack $w.content.local.models -anchor w
     ttk::frame $w.content.local.effortbox
@@ -2284,6 +2320,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.ollama.model -anchor w -pady {0 5}
     bind $w.content.ollama.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.ollama.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.ollama.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.ollama.models -text "" -justify left -wraplength 420
     pack $w.content.ollama.models -anchor w
     ttk::frame $w.content.ollama.effortbox
@@ -2315,6 +2352,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.openai.model -anchor w -pady {0 5}
     bind $w.content.openai.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.openai.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.openai.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.openai.models -text "" -justify left -wraplength 420
     pack $w.content.openai.models -anchor w
     ttk::frame $w.content.openai.effortbox
@@ -2338,6 +2376,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.opencode.model -anchor w -pady {0 5}
     bind $w.content.opencode.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.opencode.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.opencode.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.opencode.models -text "" -justify left -wraplength 420
     pack $w.content.opencode.models -anchor w
     ttk::frame $w.content.opencode.effortbox
@@ -2368,6 +2407,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.gemini.model -anchor w -pady {0 5}
     bind $w.content.gemini.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.gemini.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.gemini.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.gemini.models -text "" -justify left -wraplength 420
     pack $w.content.gemini.models -anchor w
     ttk::frame $w.content.gemini.effortbox
@@ -2396,6 +2436,7 @@ proc ::auto_comment::configureApiKey {} {
     pack $w.content.deepseek.model -anchor w -pady {0 5}
     bind $w.content.deepseek.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
     bind $w.content.deepseek.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.deepseek.model <FocusOut> [list ::auto_comment::modelChanged $w]
     ttk::label $w.content.deepseek.models -text "" -justify left -wraplength 420
     pack $w.content.deepseek.models -anchor w
     ttk::frame $w.content.deepseek.effortbox
@@ -2865,6 +2906,9 @@ proc ::auto_comment::providerModels {provider} {
             set models [::auto_comment::fetchDeepSeekModels]
         }
         local {
+            # The local channel speaks Ollama's native API too, so its list is
+            # the native one when the server has it: /v1/models answers with the
+            # embedding models as well, and the chat endpoint cannot use them.
             set label "the local server"
             lassign [::auto_comment::localModelList] models targets
         }
@@ -2876,6 +2920,7 @@ proc ::auto_comment::providerModels {provider} {
         ollama {
             set label "Ollama Cloud"
             set targets [list "$::auto_comment::ollamaBase/tags"]
+            # /api/tags is the documented list, and it answers without a key
             set models [::auto_comment::fetchOllamaModels]
         }
         opencode {

@@ -329,7 +329,7 @@ sc_httpPost "http://127.0.0.1:$::srv::port/stall" {} "{}" ::onPosted 0 1
 waitFor 9000
 checkEq "a silent request fails with no response" [lindex $::got 0] 0
 check "with the idle phrase the queue retries" \
-    [expr {[string first "nothing arrived for 1 seconds" [lindex $::got 1]] >= 0}] \
+    [expr {[string first "nothing arrived for 1 second" [lindex $::got 1]] >= 0}] \
     [lindex $::got 1]
 
 # idle 0 turns the timer off: the same slow server answers.

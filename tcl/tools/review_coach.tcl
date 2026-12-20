@@ -2285,7 +2285,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     if {$batch eq ""} { return 0 }
     # The ceiling is the coach's Request ceiling setting, passed by the
     # transport itself: a whole-game request carries more than a single answer,
-    # and the setting defaults to no limit so a long generation is not cut off.
+    # and the setting's default lets a long generation run to its end.
     set token ""
     # Reset before the request, not after it: a transport that refuses returns no
     # token, and the scheduled ERROR callback was then swallowed by whatever the

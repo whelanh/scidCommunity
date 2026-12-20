@@ -11180,7 +11180,13 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_httpPost:
 //    POSTs a body to a URL away from the Tcl thread.
 //
-//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>?
+//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>? ?<idle-seconds>?
+//
+//    timeout-seconds 0 means no limit; otherwise it is bounded by the
+//    transport's ceiling range. idle-seconds is the per-read idle bound in
+//    seconds: no bytes for that long fails the request with the idle phrase;
+//    0 turns the timer off. Both default to a bounded request with no idle
+//    timer for a direct caller.
 //
 //    Returns at once. One worker thread runs the request and queues a Tcl
 //    event; on the Tcl thread that event evaluates <callback> with the HTTP
@@ -11435,7 +11441,7 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                        "Usage: sc_httpPost <url> <headers> <body> <callback> "
                        "?<timeout-seconds>? ?<idle-seconds>?");
   }
-  long timeout = 180;  // the coach asks a whole game in one request
+  long timeout = 180;  // default for a direct caller; the coach passes its own ceiling
   if (argc >= 6) {
     Tcl_Obj *timeoutArg = Tcl_NewStringObj(argv[5], -1);
     Tcl_IncrRefCount(timeoutArg);

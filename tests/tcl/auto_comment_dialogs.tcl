@@ -473,6 +473,15 @@ checkEq "and the provider combo follows" \
     [$w.content.provider get] [::auto_comment::providerLabel openai]
 checkEq "deleting a preset works" [::auto_comment::presetDelete "deep review"] 1
 checkEq "and it is gone" [::auto_comment::presetNames] {}
+# A preset survives the options.dat round trip: the file writes one `set
+# var [list value]` line, so the value's list form must read back identically.
+::auto_comment::presetSave "round trip"
+set savedLine "set ::reviewopt(coach_presets) [list $::reviewopt(coach_presets)]"
+unset ::reviewopt(coach_presets)
+eval $savedLine
+checkEq "the preset round-trips through an options.dat line" \
+    [dict get [dict get [::auto_comment::presetDict] "round trip"] model] "glm-5.3-new"
+::auto_comment::presetDelete "round trip"
 
 # ---------------------------------------------------------------- saving ------
 puts "\n== OK saves and closes =="

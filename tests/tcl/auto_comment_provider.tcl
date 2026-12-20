@@ -1185,6 +1185,12 @@ checkEq "openai SSE concatenates delta content" \
 check "reasoning deltas are not the answer" \
     [expr {[string first "hidden thinking" [::auto_comment::replyText $openaiSse]] < 0}]
 checkEq "a complete SSE stream has no error" [::auto_comment::streamError $openaiSse] ""
+# OpenAI-compatible streams end at [DONE]; a finish_reason chunk followed by a
+# cut is still a cut stream, and its partial text is discarded.
+set noDone [string map [list "data: \[DONE\]\n" ""] $openaiSse]
+check "finish_reason without the end marker is still an unfinished stream" \
+    [string match {ERROR: request failed: the reply stream ended*} \
+        [::auto_comment::streamError $noDone]] [::auto_comment::streamError $noDone]
 set dsSse {data: {"choices":[{"delta":{"reasoning_content":"ponder","content":null}}]}
 data: {"choices":[{"delta":{"content":"Rook takes e5."}}]}
 data: {"choices":[{"delta":{},"finish_reason":"stop"}]}

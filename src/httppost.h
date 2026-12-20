@@ -44,9 +44,12 @@ struct HttpPostReply {
  */
 inline std::string idleFailureText(long idleSeconds) {
   if (idleSeconds > 0 && idleSeconds % 60 == 0) {
-    return "nothing arrived for " + std::to_string(idleSeconds / 60) + " minutes";
+    const long minutes = idleSeconds / 60;
+    return "nothing arrived for " + std::to_string(minutes) +
+           (minutes == 1 ? " minute" : " minutes");
   }
-  return "nothing arrived for " + std::to_string(idleSeconds) + " seconds";
+  return "nothing arrived for " + std::to_string(idleSeconds) +
+         (idleSeconds == 1 ? " second" : " seconds");
 }
 
 /**

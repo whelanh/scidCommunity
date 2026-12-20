@@ -214,8 +214,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
   // The ceiling is the request's, not the hop's: each redirect gets what is left
   // of it, so a chain of five cannot wait five times what the caller asked for.
   // A ceiling of 0 is no limit: the deadline is skipped and WinHTTP gets 0
-  // (infinite) timeouts, leaving the idle bound as the only thing that can end
-  // a silent request.
+  // (infinite) timeouts on every phase, leaving the idle bound as the only
+  // thing that can end a silent request.
   const bool unbounded = timeoutSeconds <= 0;
   const long allowed =
       remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
@@ -223,15 +223,11 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       unbounded ? 0
                 : static_cast<DWORD>(std::max<long>(1, allowed) * 1000);
   const long idleMs = idleSeconds > 0 ? idleSeconds * 1000 : 0;
-  // Resolve, connect and send are bounded by the same remainder when there is
-  // a ceiling; with none they are infinite unless the idle timer is on, which
-  // bounds a silent connect too.
-  int stepMs = 0;
-  if (!unbounded) {
-    stepMs = static_cast<int>(std::min<DWORD>(15000, timeoutMs));
-  } else if (idleMs > 0) {
-    stepMs = static_cast<int>(std::min<long>(15000, idleMs));
-  }
+  // Resolve, connect and send are bounded by the same remainder: a one-second
+  // ceiling must not wait fifteen for a name that does not resolve. With no
+  // ceiling they are infinite (0); the receive timeout below is the idle bound.
+  const int stepMs =
+      unbounded ? 0 : static_cast<int>(std::min<DWORD>(15000, timeoutMs));
   // The receive timeout is per read and resets on each read: the idle bound
   // when one is set, otherwise the ceiling.
   int receiveMs = 0;
