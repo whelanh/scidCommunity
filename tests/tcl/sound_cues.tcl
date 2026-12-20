@@ -218,6 +218,20 @@ set ::utils::sound::currentSound sound_cue_blunder
 set ::utils::sound::soundQueue {sound_cue_comment}
 ::utils::sound::_realCancelSounds
 checkEq "after CancelSounds: not pending" [::utils::sound::CuePending] 0
+
+# Retired playback callbacks must not clear a replacement cue.
+set oldToken $::utils::sound::playToken
+incr ::utils::sound::playToken
+set ::utils::sound::isPlayingSound 1
+set ::utils::sound::currentSound sound_cue_good
+set ::utils::sound::soundQueue {}
+::utils::sound::SoundFinished $oldToken
+checkEq "stale SoundFinished leaves replacement cue pending" [::utils::sound::CuePending] 1
+::utils::sound::_realCancelSounds $oldToken
+checkEq "stale watchdog CancelSounds leaves replacement cue pending" [::utils::sound::CuePending] 1
+::utils::sound::SoundFinished $::utils::sound::playToken
+after cancel ::utils::sound::CheckSoundQueue
+checkEq "matching SoundFinished clears replacement cue" [::utils::sound::CuePending] 0
 set ::utils::sound::hasSound 1
 
 puts "\n$checks checks, $fails failures"

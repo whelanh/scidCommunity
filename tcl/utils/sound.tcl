@@ -13,6 +13,9 @@ set ::utils::sound::pipe ""
 set ::utils::sound::hasSound 0
 set ::utils::sound::isPlayingSound 0
 set ::utils::sound::currentSound ""
+set ::utils::sound::playToken 0
+set ::utils::sound::finishTimer ""
+set ::utils::sound::watchdogTimer ""
 if {![info exists ::utils::sound::moveSoundOnly]} { set ::utils::sound::moveSoundOnly 0 }
 set ::utils::sound::soundQueue {}
 set ::utils::sound::soundFiles [list \
@@ -365,8 +368,20 @@ proc ::utils::sound::AnnounceBack {} {
   if {$::utils::sound::announceBack || $::utils::sound::moveSoundOnly} { AnnounceMove U }
 }
 
-proc ::utils::sound::SoundFinished {} {
-  after cancel ::utils::sound::CancelSounds
+# ::utils::sound::SoundFinished
+#   Marks the active sound complete and schedules the next queued sound.
+#   @p token, when given, guards against a retired callback clearing a newer
+#   sound started after CancelSounds.
+proc ::utils::sound::SoundFinished {{token ""}} {
+  if {$token ne "" && $token != $::utils::sound::playToken} { return }
+  if {$::utils::sound::watchdogTimer ne ""} {
+    after cancel $::utils::sound::watchdogTimer
+    set ::utils::sound::watchdogTimer ""
+  }
+  if {$::utils::sound::finishTimer ne ""} {
+    after cancel $::utils::sound::finishTimer
+    set ::utils::sound::finishTimer ""
+  }
   set ::utils::sound::isPlayingSound 0
   set ::utils::sound::currentSound ""
   # Add a small delay (150ms) between concatenated sounds
@@ -388,12 +403,25 @@ proc ::utils::sound::CuePending {} {
   return 0
 }
 
-proc ::utils::sound::CancelSounds {} {
+# ::utils::sound::CancelSounds
+#   Stops playback and clears the queue. @p token, when given (the Snack
+#   watchdog), cancels only the playback instance that armed it.
+proc ::utils::sound::CancelSounds {{token ""}} {
   variable backend
   variable pipe
   variable hasSound
   
   if {! $hasSound} { return }
+  if {$token ne "" && $token != $::utils::sound::playToken} { return }
+  incr ::utils::sound::playToken
+  if {$::utils::sound::watchdogTimer ne ""} {
+    after cancel $::utils::sound::watchdogTimer
+    set ::utils::sound::watchdogTimer ""
+  }
+  if {$::utils::sound::finishTimer ne ""} {
+    after cancel $::utils::sound::finishTimer
+    set ::utils::sound::finishTimer ""
+  }
 
   if {$backend == "snack"} {
     snack::audio stop
@@ -475,6 +503,15 @@ proc ::utils::sound::CheckSoundQueue {} {
   set soundQueue [lrange $soundQueue 1 end]
   set isPlayingSound 1
   set ::utils::sound::currentSound $next
+  set token [incr ::utils::sound::playToken]
+  if {$::utils::sound::watchdogTimer ne ""} {
+    after cancel $::utils::sound::watchdogTimer
+    set ::utils::sound::watchdogTimer ""
+  }
+  if {$::utils::sound::finishTimer ne ""} {
+    after cancel $::utils::sound::finishTimer
+    set ::utils::sound::finishTimer ""
+  }
   
   set name [string range $next 6 end]
   set f [SoundFile $name]
@@ -486,8 +523,8 @@ proc ::utils::sound::CheckSoundQueue {} {
   }
 
   if {$backend == "snack"} {
-    catch { $next play -blocking 0 -command ::utils::sound::SoundFinished }
-    after 5000 ::utils::sound::CancelSounds
+    catch { $next play -blocking 0 -command [list ::utils::sound::SoundFinished $token] }
+    set ::utils::sound::watchdogTimer [after 5000 [list ::utils::sound::CancelSounds $token]]
   } elseif {$backend == "scidsnd"} {
     puts $pipe "[file nativename $f]"
   } elseif {$backend == "powershell"} {
@@ -505,26 +542,30 @@ proc ::utils::sound::CheckSoundQueue {} {
     }
     # PowerShell cold-start is slow (~400-600ms); the delay covers that startup
     # plus the sound's actual length, so the next sound isn't started too early.
-    after [expr {[::utils::sound::WavDurationMs $f] + 450}] ::utils::sound::SoundFinished
+    set ::utils::sound::finishTimer [after [expr {[::utils::sound::WavDurationMs $f] + 450}] \
+      [list ::utils::sound::SoundFinished $token]]
   } elseif {$backend == "afplay"} {
     catch { exec afplay $f & }
-    after [::utils::sound::WavDurationMs $f] ::utils::sound::SoundFinished
+    set ::utils::sound::finishTimer [after [::utils::sound::WavDurationMs $f] \
+      [list ::utils::sound::SoundFinished $token]]
   } else {
     # Linux players: aplay, paplay, etc.
     # In Snap, run synchronously so we can capture errors from the live app (interfaces active).
     # For normal native builds, still background it for UI responsiveness.
     if {[info exists ::env(SNAP)]} {
-      after idle [list apply {{backend f} {
+      after idle [list apply {{backend f token} {
+        if {$token != $::utils::sound::playToken} { return }
         if {[catch { exec $backend $f } err]} {
           puts stderr "scidCommunity sound error ($backend): $err"
         }
-        ::utils::sound::SoundFinished
-      }} $backend $f]
+        ::utils::sound::SoundFinished $token
+      }} $backend $f $token]
     } else {
       if {[catch { exec $backend $f & } err]} {
         puts stderr "scidCommunity sound error ($backend): $err"
       }
-      after [::utils::sound::WavDurationMs $f] ::utils::sound::SoundFinished
+      set ::utils::sound::finishTimer [after [::utils::sound::WavDurationMs $f] \
+        [list ::utils::sound::SoundFinished $token]]
     }
   }
 }

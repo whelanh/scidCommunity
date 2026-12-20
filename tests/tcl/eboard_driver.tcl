@@ -164,9 +164,10 @@ check "eboardNav is lifted" [lift "proc ::enginewin::eboardNav \{id cmd count\} 
 check "playSearchLimits is lifted" [lift "proc ::enginewin::playSearchLimits \{id\} \{"]
 check "analyzeMainLine is lifted" [lift "proc ::enginewin::analyzeMainLine \{id\} \{"]
 check "protocolFor is lifted" [lift "proc ::enginewin::protocolFor \{uci\} \{"]
+check "eboardCancelGuide is lifted" [lift "proc ::enginewin::eboardCancelGuide \{id\} \{"]
 check "eboardPlaced is lifted" [lift "proc ::enginewin::eboardPlaced \{id placement\} \{"]
 check "eboardPosAnnotated is lifted" [lift "proc ::enginewin::eboardPosAnnotated \{\} \{"]
-check "eboardGuideStep is lifted" [lift "proc ::enginewin::eboardGuideStep \{id placement \{deadline \"\"\}\} \{"]
+check "eboardGuideStep is lifted" [lift "proc ::enginewin::eboardGuideStep \{id placement \{deadline \"\"\} \{gen \"\"\}\} \{"]
 check "eboardIdentified is lifted" [lift "proc ::enginewin::eboardIdentified \{id\} \{"]
 
 puts "\nwhen the engine says who it is"
@@ -380,17 +381,22 @@ proc sc_pos {sub} {
     }
     return ""
 }
-# Lift ::utils::sound::CuesFor and nagCue from sound.tcl via minimal source stub.
-namespace eval ::utils::sound {
-    array set nagCue {
-        3 cue_brilliant 1 cue_good 5 cue_interesting
-        6 cue_dubious 2 cue_mistake 4 cue_blunder
-    }
-}
+# Lift ::utils::sound::nagCue and ::utils::sound::CuesFor from sound.tcl.
+namespace eval ::utils::sound {}
 set ::scidShareDir $root
 set sndFh [open [file join $root tcl utils sound.tcl] r]
 set ::sndLines [split [read $sndFh] "\n"]
 close $sndFh
+set nagStart [lsearch -exact $::sndLines "array set ::utils::sound::nagCue \{"]
+check "nagCue is lifted from sound.tcl" [expr {$nagStart >= 0}]
+if {$nagStart >= 0} {
+    set nagText ""
+    for {set i $nagStart} {$i < [llength $::sndLines]} {incr i} {
+        append nagText [lindex $::sndLines $i] "\n"
+        if {[info complete $nagText]} break
+    }
+    eval $nagText
+}
 set cueStart [lsearch -exact $::sndLines "proc ::utils::sound::CuesFor \{nags comment\} \{"]
 check "CuesFor is lifted from sound.tcl" [expr {$cueStart >= 0}]
 if {$cueStart >= 0} {
@@ -455,6 +461,17 @@ after 40 { set ::cuePending 0 }
 settle 120
 checkEq "screen moved on while waiting for cue: nothing" $::log {}
 set ::fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
+
+fresh
+set ::cuePending 1
+::enginewin::eboardNav 1 placed $e4
+set oldGen $::enginewin::guideGen(1)
+::enginewin::eboardCancelGuide 1
+after 40 { set ::cuePending 0 }
+settle 120
+checkEq "game switched at same placement while waiting for cue: cancelled" $::log {}
+::enginewin::eboardGuideStep 1 $e4 "" $oldGen
+checkEq "stale queued callback with old generation: ignored" $::log {}
 set ::cuePending 0
 set ::enginewin::eboardGuidePauseAnnotated 1
 set ::nags {}
