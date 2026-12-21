@@ -88,30 +88,6 @@ inline bool posHasOpenFyle(Position *pos, fyleT f) {
   return (pos->FyleCount(WP, f) == 0 && pos->FyleCount(BP, f) == 0);
 }
 
-void OpLine::Init() {
-  GameNumber = 0;
-  White = strDuplicate("");
-  Black = strDuplicate("");
-  Site = strDuplicate("");
-  WhiteID = BlackID = 0;
-  WhiteElo = BlackElo = 0;
-  AvgElo = 0;
-  Date = ZERO_DATE;
-  Result = RESULT_None;
-  Length = 0;
-  StartPly = 0;
-  NumMoves = 0;
-  ShortGame = false;
-  NoteNumber = NoteMoveNum = 0;
-  for (uint i = 0; i < OPLINE_MOVES; i++) {
-    Move[i][0] = 0;
-  }
-  for (uint t = 0; t < NUM_POSTHEMES; t++) {
-    Theme[t] = 0;
-  }
-  EgTheme = NUM_EGTHEMES;
-}
-
 void OpLine::Init(Game *g, const IndexEntry *ie, gamenumT gameNum,
                   uint maxExtraMoves, uint maxThemeMoveNumber) {
   White = strDuplicate(g->GetWhiteStr());
@@ -662,32 +638,6 @@ void OpTable::GuessNumRows() {
   SetNumRows(int_sqrt((NumTableLines * 3) / 4) + 3);
 }
 
-void OpTable::DumpLines(FILE *fp) {
-  MakeRows();
-  DString *dstr = new DString;
-  for (uint i = 0; i < NumRows; i++) {
-    bool first = true;
-    OpLine *line = Row[i];
-    OpLine *prevLine = nullptr;
-    while (line != nullptr) {
-      dstr->Clear();
-      if (first) {
-        first = false;
-        line->PrintNote(dstr, (StartLength + 2) / 2, 0, OPTABLE_Text);
-        fprintf(fp, "ROW %u[%u]: ", i + 1, NLines[i]);
-      } else {
-        fprintf(fp, "   %u-NOTE: ", i + 1);
-        line->PrintNote(dstr, (StartLength + 2) / 2,
-                        line->CommonLength(prevLine), OPTABLE_Text);
-      }
-      fprintf(fp, "%s\n", dstr->Data());
-      prevLine = line;
-      line = line->Next;
-    }
-  }
-  delete dstr;
-}
-
 bool OpTable::IsRowMergable(uint rownum) {
   ASSERT(rownum > 0 && rownum < NumRows - 1);
   uint prevLength = Row[rownum]->CommonLength(Row[rownum - 1]);
@@ -1185,31 +1135,6 @@ bool OpTable::HasNotes(OpLine *line, uint movenum) {
     subline = subline->Next;
   }
   return noteSeen;
-}
-
-uint OpTable::NoteCount(uint note) {
-  uint count = 0;
-  for (uint n = 0; n < NumTableLines; n++) {
-    if (Line[n]->NoteNumber == note) {
-      count++;
-    }
-  }
-  return count;
-}
-
-uint OpTable::NoteScore(uint note) {
-  uint count = 0;
-  uint score = 0;
-  for (uint n = 0; n < NumTableLines; n++) {
-    if (Line[n]->NoteNumber == note) {
-      count++;
-      score += RESULT_SCORE[Line[n]->Result];
-    }
-  }
-  if (count > 0) {
-    score = (score * 50 + (count / 2)) / count;
-  }
-  return score;
 }
 
 void OpTable::PrintNotes(DString *dstr, uint format) {

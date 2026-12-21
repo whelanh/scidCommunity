@@ -100,13 +100,11 @@ private:
   uint Theme[NUM_POSTHEMES];
   uint EgTheme;
 
-  void Init(void);
   void Init(Game *g, const IndexEntry *ie, gamenumT gameNum, uint maxExtraMoves,
             uint maxThemeMoveNumber);
   void Destroy(void);
 
 public:
-  OpLine() { Init(); }
   OpLine(Game *g, const IndexEntry *ie, gamenumT gnum, uint max, uint tm) {
     Init(g, ie, gnum, max, tm);
   }
@@ -166,8 +164,6 @@ private:
   bool IsRowMergable(uint rownum);
   void MergeRow(uint rownum);
   bool HasNotes(OpLine *line, uint movenum);
-  uint NoteCount(uint note);
-  uint NoteScore(uint note);
   void PrintNotes(DString *dstr, uint format);
 
 public:
@@ -219,7 +215,6 @@ public:
   void PrintStemLine(DString *dstr, uint format, bool exclude);
   void PrintStemLine(DString *dstr) { PrintStemLine(dstr, Format, false); }
   void MakeRows(void);
-  void DumpLines(FILE *fp);
   void PrintTable(DString *dstr, const char *title, const char *comment);
   void PrintHTML(DString *str, const char *title, const char *comment);
   void PrintText(DString *str, const char *title, const char *comment,

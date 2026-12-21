@@ -112,31 +112,6 @@ proc collapseMenubuttons {container overflowName collapsible} {
     }
 }
 
-# dialogbuttonframe:
-#   Creates a frame that will be shown at the bottom of a
-#   dialog window. It takes two parameters: the frame widget
-#   name to create, and a list of button args. Each element
-#   should contain a widget name, and button arguments.
-#
-proc dialogbuttonframe {frame buttonlist} {
-  ttk::frame $frame
-  set bnames {}
-  set maxlength 0
-  foreach buttonargs $buttonlist {
-    set bname $frame.[lindex $buttonargs 0]
-    set bargs [lrange $buttonargs 1 end]
-    eval ttk::button $bname $bargs
-    set bnames [linsert $bnames 0 $bname]
-    set length [string length [$bname cget -text]]
-    if {$length > $maxlength} { set length $maxlength}
-  }
-  if {$maxlength < 7} { set maxlength 7 }
-  foreach b $bnames {
-    $b configure -width $maxlength -padx 4
-    pack $b -side right -padx 4 -pady 4
-  }
-}
-
 # packbuttons
 #   Packs a row of dialog buttons to the left/right of their frame
 #   with a standard amount of padding.
@@ -414,10 +389,6 @@ proc _autoscroll {bar args} {
   eval $bar set $args
 }
 
-proc _autoscrollMap {frame} {
-  # wm geometry [winfo toplevel $frame] [wm geometry [winfo toplevel $frame]]
-}
-
 
 # busyCursor, unbusyCursor:
 #   Sets all cursors to watch (indicating busy) or back to their normal
@@ -452,13 +423,12 @@ proc busyCursor {w {flag 1}} {
 proc unbusyCursor {w} {busyCursor $w 0}
 
 
-# addHorizontalRule, addVerticalRule
-#   Add a horizontal/vertical rule frame to a window.
-#   The optional parameters [x/y]padding and sunken allow the spacing and
+# addHorizontalRule
+#   Add a horizontal rule frame to a window.
+#   The optional parameters ypadding and sunken allow the spacing and
 #   appearance of the rule to be specified.
 #
 set horizRuleCounter 0
-set vertRuleCounter 0
 
 proc addHorizontalRule {w {ypadding 5} {relief sunken} {height 2} } {
   global horizRuleCounter
@@ -469,17 +439,6 @@ proc addHorizontalRule {w {ypadding 5} {relief sunken} {height 2} } {
   # set f [ ttk::frame $w.line$horizRuleCounter -height $height -borderwidth 2 -relief $relief ]
   # pack $f -fill x -pady $ypadding
   incr horizRuleCounter
-}
-
-proc addVerticalRule {w {xpadding 5} {relief sunken}} {
-  global vertRuleCounter
-
-  ttk::separator $w.line$vertRuleCounter -orient vertical
-  pack $w.line$vertRuleCounter -fill y -side left ;# -padx $xpadding
-
-  # set f [ ttk::frame $w.line$vertRuleCounter -width 2 -borderwidth 2 -relief $relief ]
-  # pack $f -fill y -padx $xpadding -side left
-  incr vertRuleCounter
 }
 
 # progressWindow:

@@ -88,18 +88,6 @@ proc ::perfrating::table {} {
     return $TABLE
 }
 
-# The line's wording. The report block is English today; the label still goes
-# through the translation table so the one user-visible string this feature adds
-# is translatable like every other, and falls back to the English text in a
-# tclsh harness where language.tcl is not loaded.
-proc ::perfrating::label {} {
-    if {[llength [info commands tr]]} {
-        set t [tr ReviewEstimatedRating]
-        if {$t ne "ReviewEstimatedRating"} { return $t }
-    }
-    return "performance rating (from this game)"
-}
-
 proc ::perfrating::tableMonotone {} {
     variable TABLE
     set last 1.0e9

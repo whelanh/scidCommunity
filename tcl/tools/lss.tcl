@@ -271,16 +271,6 @@ proc ::lss::parseGetMyGamesResponse {xml} {
 }
 
 #
-# ::lss::getTagValue - Extract a single tag value from XML text
-#
-proc ::lss::getTagValue {xml tag} {
-  if {[regexp "<${tag}>(.*?)</${tag}>" $xml -> val]} {
-    return [::lss::unescapeXml $val]
-  }
-  return ""
-}
-
-#
 # ::lss::connect - Create the main "Play on LSS" window
 #
 proc ::lss::connect {} {

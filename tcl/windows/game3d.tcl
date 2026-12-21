@@ -29,16 +29,6 @@ proc ::windows::game3d::toggle {} {
   }
 }
 
-# ::windows::game3d::Close --
-#   Closes the 3D board window explicitly.
-#
-proc ::windows::game3d::Close {} {
-  set w .game3dWin
-  if {[winfo exists $w]} {
-    destroy $w
-  }
-}
-
 # ::windows::game3d::_create --
 #   Internal: builds the window contents.
 #

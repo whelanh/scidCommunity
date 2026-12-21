@@ -119,40 +119,6 @@ proc ::utils::validate::Date {name el op} {
   set $old [set $name]
 }
 
-# ::utils::validate::Result
-#
-#    Used to check the validity of a result entrybox value.
-#    Result can be empty, "1", "0", "=", or "*".
-#
-proc ::utils::validate::Result {name el op} {
-  global $name ${name}_old
-  set old ${name}_old
-  if {![regexp {^[1|0|=|\*]?$} [set $name]]} {
-    if {![info exist $old]} { set $old "" }
-    set $name [set $old]
-    bell
-    return
-  }
-  set $old [set $name]
-}
-
-# ::utils::validate::Alpha
-#
-#    Used to check that an entrybox contains only letters.
-#
-proc ::utils::validate::Alpha {name el op} {
-  global $name ${name}_old
-  set old ${name}_old
-  if {![regexp {^[A-Za-z]*$} [set $name]]} {
-    if {![info exist $old]} { set $old "" }
-    set $name [set $old]
-    bell
-    return
-  }
-  set $old [set $name]
-
-}
-
 # ::utils::validate::Regexp
 #
 #    Used to check the validity of an entrybox given a regular expression.

@@ -198,15 +198,6 @@ proc ::reviewcoach::evalSide {moves} {
     return [expr {$final > 0 ? "black" : "white"}]
 }
 
-# The loser the record's result names: "black" for 1-0, "white" for 0-1, and ""
-# for a draw or an unspecified result - which names no loser, not "both".
-proc ::reviewcoach::resultLoser {result} {
-    set res [string trim $result]
-    if {$res eq "1-0"} { return "black" }
-    if {$res eq "0-1"} { return "white" }
-    return ""
-}
-
 # The side the turn line may name, or "" when there is none to name: a level
 # final eval with no seal, or no eval at all. It reads the EVALUATION only - the
 # side behind at the seal (`turnEvents`), else the sign of the final eval.
@@ -1242,11 +1233,6 @@ proc ::reviewcoach::phrase {key english} {
 proc ::reviewcoach::escape {text} {
     regsub -all {([][(){}*+?.^$|\\])} $text {\\\1} text
     return $text
-}
-
-# The phase word the scoresheet uses, from the report's own names.
-proc ::reviewcoach::phaseWord {name} {
-    return [phrase "ReviewReport[string totitle $name]" $name]
 }
 
 # The label a phase block opens with: the words a reader needs, in the order

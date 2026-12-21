@@ -479,22 +479,6 @@ proc ::utils::graph::round {n} {
 }
 
 
-# point_visible
-#
-#    Returns true if a point (in graph coordinates) is visible given
-#    the current display boundaries.
-#
-proc ::utils::graph::point_visible {graph x y} {
-  variable data
-  set xmin $_data($graph,xtop)
-  set ymin $_data($graph,ytop)
-  set xmax [expr {$xmin + $_data($graph,width)}]
-  set ymax [expr {$ymin + $_data($graph,height)}]
-
-  if {$x >= $xmin && $x <= $xmax && $y >= $ymin && $y <= $ymax} { return 1 }
-  return 0
-}
-
 
 # rescale:
 #    Sets the scaling factors used for mapping graph to canvas coordinates.
@@ -541,16 +525,6 @@ proc ::utils::graph::xunmap {graph cx} {
   return [expr {$_data($graph,axmin) + \
             double($cx - $_data($graph,xtop)) / \
             double($_data($graph,xfac))}]
-}
-
-# Yunmap:
-#    Transform a canvas unit to its graph Y coordinate equivalent.
-#
-proc ::utils::graph::yunmap {graph cy} {
-  variable _data
-  return [expr {$_data($graph,aymax) - \
-            double($cy - $_data($graph,ytop)) / \
-            double($_data($graph,yfac))}]
 }
 
 # scale_data:

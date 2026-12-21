@@ -2250,35 +2250,6 @@ errorT Position::ParseMove(simpleMoveT *sm, const char *str,
   };
 }
 
-errorT Position::ReadFromLongStr(const char *str) {
-  Clear();
-  for (squareT sq = A1; sq <= H8; sq++) {
-    if (str[sq] == '.') {
-      continue;
-    }
-    pieceT p = pieceFromByte[(byte)str[sq]];
-    if (p == EMPTY) {
-      return ERROR_Corrupt;
-    }
-    if (AddPiece(p, sq) != OK) {
-      return ERROR_Corrupt;
-    }
-  }
-  switch (str[65]) {
-  case 'w':
-    SetToMove(WHITE);
-    break;
-  case 'b':
-    SetToMove(BLACK);
-    break;
-  default:
-    return ERROR_Corrupt;
-  }
-  ASSERT(valid_sqlist(List[WHITE], Count[WHITE], Board));
-  ASSERT(valid_sqlist(List[BLACK], Count[BLACK], Board));
-  return OK;
-}
-
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Position::MakeLongStr():
 //      Make a string representing the board. It will be 66 characters

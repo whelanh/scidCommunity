@@ -57,11 +57,6 @@ proc ::utils::pane::Create {win pane1 pane2 width height {ratio 0.5} {orient ver
     place $win.pane_grip -relx 0.5 -rely 0.95 -anchor c
   }
 
-  #bind $win.pane_grip <Enter>           "::utils::pane::Enter $win"
-  #bind $win.pane_grip <Leave>           "::utils::pane::Leave $win"
-  #bind $win.pane_sash <Enter>           "::utils::pane::Enter $win"
-  #bind $win.pane_sash <Leave>           "::utils::pane::Leave $win"
-
   if {$vertical} { set c "%Y" } else { set c "%X" }
   bind $win.pane_grip <ButtonPress-1>   "::utils::pane::Grab $win"
   bind $win.pane_grip <B1-Motion>       "::utils::pane::Drag $win $c"
@@ -81,16 +76,6 @@ proc ::utils::pane::SetDrag {win bool} {
 proc ::utils::pane::SetRange {win min max} {
   set ::utils::pane::_data($win,min) $min
   set ::utils::pane::_data($win,max) $max
-}
-
-proc ::utils::pane::Enter {win} {
-#  $win.pane_sash configure -background yellow
-#  $win.pane_grip configure -background yellow
-}
-
-proc ::utils::pane::Leave {win} {
-#  $win.pane_sash configure -background black
-#  $win.pane_grip configure -background black
 }
 
 proc ::utils::pane::Grab {win} {

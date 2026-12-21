@@ -56,41 +56,6 @@ namespace eval ::pgnviewer {
             }
         }
     }
-    proc ::pgnviewer::getSide { n e } {
-        if { $::pgnviewer::_evalEngine($n) == $e} {
-            set move [lindex $::pgnviewer::_game($n) $::pgnviewer::_evalAktMove($n)]
-        } else {
-            set move [lindex $::pgnviewer::_game($n) $::pgnviewer::_move($n)]
-        }
-        lassign $move rav depth board
-        if { [lindex $board 1] eq "w" } {set ret "white" } else { set ret "black" }
-        return $ret
-    }
-    proc ::pgnviewer::GotoScoreMove {w xc} {
-        regexp {^\.pv(\d+)} $w -> n
-        set x [expr round([::utils::graph::xunmap score$n $xc] * 2 + 0.5) ]
-        ::pgnviewer::update .pv$n $n [lindex $::pgnviewer::_evalMove($n) $x]
-    }
-    proc ::pgnviewer::ScorePopupEval {w mc xc yc} {
-        regexp {^\.pv(\d+)} $w -> n
-        set x [expr round([::utils::graph::xunmap score$n $mc] * 2 + 0.5) ]
-        if { $x <= 0 || $x >= [llength $::pgnviewer::_evalMove($n)] } return
-        set move [lindex $::pgnviewer::_game($n) [lindex $::pgnviewer::_evalMove($n) $x]]
-        set bd [FENtoBoard [lindex $move 2]]
-        set movenr [expr $x / 2.0 - 0.5]
-        set label "[expr int(($x+1) / 2)]. "
-        if { ! [expr $x % 2] } { append label "... " }
-        append label [lindex $move 5]
-        set i [lsearch $::pgnviewer::_scores($n) $movenr]
-        set score ""
-        if { $i >= 0 && !($i % 2) } {
-            incr i
-            set score "Eval.: [lindex $::pgnviewer::_scores($n) $i]"
-        }
-        ::tools::graphs::score::Popup .pgnviewerPopup $bd $label $score $xc $yc
-        ::board::flip .pgnviewerPopup.bd [::board::isFlipped [string range $w 0 end-2].bd]
-        ::board::lastMoveHighlight .pgnviewerPopup.bd [lindex $move 6]
-    }
     proc ::pgnviewer::ScoreUpdate { n } {
         if { ! [winfo exists .pv$n.t.text] } { return }
         set canvas .pv$n.c
@@ -259,14 +224,6 @@ namespace eval ::pgnviewer {
         sc_game new ; #unload game
         sc_base switch $::curr_db
         sc_game pop
-    }
-
-    proc ::pgnviewer::ScaleScoreGraph {n amount {factor 1}} {
-        incr ::pgnviewer::_MaxY($n) [expr {$amount / $factor < 0 ? 1 : -1}]
-        if { $::pgnviewer::_MaxY($n) < 1 } {
-            set ::pgnviewer::_MaxY($n) 1
-        } elseif { $::pgnviewer::_MaxY($n) > 7 } { set ::pgnviewer::_MaxY($n) 7 }
-        ::pgnviewer::ScoreUpdate $n
     }
 
     proc ::pgnviewer::SetupScoreGraphPopup { w n } {

@@ -67,28 +67,6 @@ proc ::ucifmt::formatPv { moves { fen "" } } {
     return $tmp
 }
 
-# Format a line starting at the current position where <moves> were played
-# first (in SAN notation).
-proc ::ucifmt::formatPvAfterMoves { played_moves moves } {
-    sc_game push copyfast
-    sc_move addSan $played_moves
-
-    set tmp ""
-    foreach m $moves {
-        if { [::ucifmt::sc_move_add $m] == 1 } {
-            break
-        }
-        set prev [sc_game info previousMoveNT]
-        append tmp " $prev"
-    }
-    set tmp [string trim $tmp]
-
-    # Pop the temporary game:
-    sc_game pop
-
-    return $tmp
-}
-
 ###
 ### End of file: uci_format.tcl
 ###

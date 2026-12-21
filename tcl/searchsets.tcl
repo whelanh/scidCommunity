@@ -882,10 +882,3 @@ proc ::searchsets::BaseClosed {base} {
     }
     return
 }
-
-# ::searchsets::Changed
-#   Tell the windows that list sets; they redraw from ::searchsets::List.
-proc ::searchsets::Changed {} {
-    ::notify::SearchSetsChanged
-    return
-}
