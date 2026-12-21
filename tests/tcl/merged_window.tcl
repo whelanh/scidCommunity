@@ -135,6 +135,13 @@ check "the first page is page 1 of 2" [$win.foot.pos cget -text] "Page 1 of 2"
 ::merged::Step $win 1
 update idletasks
 check "the second page says so" [$win.foot.pos cget -text] "Page 2 of 2"
+# Issue #743: Next page on the last page used to show an empty page, and
+# Previous then had to be pressed twice.
+set lastPage [lmap id [$list children {}] {lindex [split $id ":"] 1}]
+::merged::Step $win 1
+update idletasks
+check "Next page on the last page keeps its rows" \
+    [lmap id [$list children {}] {lindex [split $id ":"] 1}] $lastPage
 ::merged::Step $win -1
 update idletasks
 check "and going back says so too" [$win.foot.pos cget -text] "Page 1 of 2"

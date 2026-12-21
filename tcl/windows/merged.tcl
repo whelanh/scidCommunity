@@ -1393,14 +1393,23 @@ proc ::merged::Step {win dir} {
 
 # ::merged::Show win op
 #   Runs a cursor operation and draws what it returned. "previous" is a cursor
-#   rather than a page, so the page is produced from it.
+#   rather than a page, so the page is produced from it. A "page" past the
+#   last one, or a "previous" from the first, draws nothing and leaves the page
+#   on screen as it was.
 proc ::merged::Show {win op} {
     if {![::merged::Alive $win]} { return }
     set state $::merged::state($win)
     set size [::merged::PageSize $win]
     set ::merged::page($win) $size
     if {$op eq "page"} {
-        lassign [::mergedlist::Page $state $size] rows state
+        # Next page past the last one finds no rows. Taking that empty page
+        # would push a cursor on the back stack, so Previous would need an
+        # extra press to return (issue #743). An empty page is kept only as
+        # the first page of a search that matched nothing.
+        set had [llength [dict get $state back]]
+        lassign [::mergedlist::Page $state $size] rows next
+        if {![llength $rows] && $had} { return }
+        set state $next
     } elseif {$op eq "redraw"} {
         # The page on screen again, from where it started: what an action that
         # changed the data under the list needs, so it does not jump a page on.
