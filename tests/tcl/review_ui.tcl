@@ -85,9 +85,9 @@ proc tr {tag} {
     if {[info exists ::EN($tag)]} { return $::EN($tag) }
     return $tag
 }
-# The keys that must be in every language file: the ones above that Scid already
-# carried, and the review's own, which the assertion at the end of this file
-# checks in every catalogue.
+# The keys that must be in every maintained language file: the ones above that
+# Scid already carried, and the review's own, which the assertion at the end of
+# this file checks in every catalogue except the legacy ones.
 set ::NEWKEYS {
     ReviewGameButton ReviewGameButtonTooltip ReviewMoveButton
     ReviewMoveButtonTooltip ReviewSettings ReviewSettingsTooltip
@@ -495,7 +495,7 @@ foreach key {var_lines var_cp move_comment_wait diagram coach verifier} {
 }
 checkEq "an unknown row has no label" [::reviewui::settingLabel colour] ""
 
-puts "the keys every language file must carry"
+puts "the keys every maintained language file must carry"
 
 # Scid ships one file per language, and a string that reaches only English
 # leaves every other user with an English button in a translated window. The
@@ -511,9 +511,9 @@ foreach pair [languageCatalogues $root] {
 }
 # Not language files: the tools that maintain them.
 set langTools {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl}
-# serbian.tcl is legacy and is not maintained with new keys (docs/TESTING.md),
-# the same exclusion the search-preference harness makes.
-set langLegacy {serbian.tcl}
+# The legacy catalogues take no new keys (docs/TESTING.md), so they are not
+# required to carry the review's.
+set langLegacy [legacyCatalogues]
 set langOnDisk {}
 foreach f [glob -nocomplain [file join $langDir *.tcl]] {
     if {[lsearch -exact $langTools [file tail $f]] >= 0} { continue }

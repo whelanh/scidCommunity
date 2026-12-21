@@ -2298,9 +2298,13 @@ proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
     set ::reviewcoach::batchAttempt 1
     set ::reviewcoach::batchStarted [clock milliseconds]
     set ::reviewcoach::batchTimer ""
+    # The transport appends the reply to its callback; the live view rides beside
+    # it so batchReply can carry the view to a retry.
+    set done [list apply {{p moves prompts cb onText text} {
+        ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
+    }} $p $moves $prompts $cb $onText]
     catch {
-        set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchSink $p $moves $prompts $cb $onText] "" $onText]
+        set token [::auto_comment::queryAsync $batch 0 $done "" $onText]
     }
     if {$token eq ""} {
         # The transport refused before it sent anything - no provider, no key, a
@@ -2359,21 +2363,18 @@ proc ::reviewcoach::batchRetry {p moves prompts cb {onText ""}} {
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return }
     set token ""
+    set done [list apply {{p moves prompts cb onText text} {
+        ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
+    }} $p $moves $prompts $cb $onText]
     catch {
-        set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchSink $p $moves $prompts $cb $onText] "" $onText]
+        set token [::auto_comment::queryAsync $batch 0 $done "" $onText]
     }
     set ::reviewcoach::batchToken $token
     return
 }
 
-# The transport's reply lands here rather than directly in batchReply: the live
-# view the request was sent with rides beside the text, so a retry of that
-# request is asked with the same view the first attempt had.
-proc ::reviewcoach::batchSink {p moves prompts cb onText text} {
-    ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
-}
-
+# The whole-game answer arrives here. onText, when given, is the live view the
+# request carried, so a retry of that request is asked with it too.
 proc ::reviewcoach::batchReply {p moves prompts cb text {onText ""}} {
     # The reader cancelled while this request was out: the answer is dropped,
     # and the run was closed by ::reviewdriver::cancel when it happened. Placing
