@@ -1309,6 +1309,8 @@ translate J ReviewWaitForDepth {Чекање на дубину %s}
 translate J ReviewFailed {Преглед није успео: %s}
 translate J ReviewCoach {Текст тренера}
 translate J ReviewCoachProgress {обележавање %s од %s · текст %s од %s}
+# ====== TODO To be translated ======
+translate J ReviewCoachStreamWaiting {Waiting for the reply...}
 translate J ReviewWriting {Упис прегледа...}
 # ====== TODO To be translated ======
 translate J ReviewTab {Review}

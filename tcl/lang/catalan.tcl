@@ -1294,6 +1294,8 @@ translate K ReviewWaitForDepth {S'està esperant la profunditat %s}
 translate K ReviewFailed {La revisió ha fallat: %s}
 translate K ReviewCoach {Text de l'entrenador}
 translate K ReviewCoachProgress {anotació %s de %s · text %s de %s}
+# ====== TODO To be translated ======
+translate K ReviewCoachStreamWaiting {Waiting for the reply...}
 translate K ReviewWriting {S'està escrivint l'anàlisi...}
 # ====== TODO To be translated ======
 translate K ReviewTab {Review}

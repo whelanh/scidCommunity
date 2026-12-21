@@ -1331,6 +1331,8 @@ translate Y ReviewWaitForDepth {Čekanje na dubinu %s}
 translate Y ReviewFailed {Pregled nije uspeo: %s}
 translate Y ReviewCoach {Tekst trenera}
 translate Y ReviewCoachProgress {obeležavanje %s od %s · tekst %s od %s}
+# ====== TODO To be translated ======
+translate Y ReviewCoachStreamWaiting {Waiting for the reply...}
 translate Y ReviewWriting {Upis pregleda...}
 # ====== TODO To be translated ======
 translate Y ReviewTab {Review}

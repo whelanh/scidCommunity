@@ -1298,6 +1298,8 @@ translate N ReviewWaitForDepth {Wachten op diepte %s}
 translate N ReviewFailed {Beoordeling mislukt: %s}
 translate N ReviewCoach {Coachtekst}
 translate N ReviewCoachProgress {annoteren %s van %s · tekst %s van %s}
+# ====== TODO To be translated ======
+translate N ReviewCoachStreamWaiting {Waiting for the reply...}
 translate N ReviewWriting {Bezig het verslag te schrijven...}
 # ====== TODO To be translated ======
 translate N ReviewTab {Review}

@@ -1308,6 +1308,8 @@ translate P ReviewWaitForDepth {Oczekiwanie na głębokość %s}
 translate P ReviewFailed {Analiza nie powiodła się: %s}
 translate P ReviewCoach {Komentarz trenera}
 translate P ReviewCoachProgress {ocena %s z %s · komentarze %s z %s}
+# ====== TODO To be translated ======
+translate P ReviewCoachStreamWaiting {Waiting for the reply...}
 translate P ReviewWriting {Tworzenie analizy...}
 # ====== TODO To be translated ======
 translate P ReviewTab {Review}

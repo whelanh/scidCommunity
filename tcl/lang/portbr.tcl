@@ -1281,6 +1281,8 @@ translate B ReviewWaitForDepth {Aguardando profundidade %s}
 translate B ReviewFailed {A análise falhou: %s}
 translate B ReviewCoach {Texto do treinador}
 translate B ReviewCoachProgress {anotando %s de %s · texto %s de %s}
+# ====== TODO To be translated ======
+translate B ReviewCoachStreamWaiting {Waiting for the reply...}
 translate B ReviewWriting {Escrevendo a análise...}
 # ====== TODO To be translated ======
 translate B ReviewTab {Review}

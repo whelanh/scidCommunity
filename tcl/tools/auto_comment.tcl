@@ -975,7 +975,12 @@ proc ::auto_comment::post303Flag {} {
 #   timeout is the whole request's ceiling in seconds (0 = no limit); "" takes
 #   the Total time limit setting. idle is the reply timeout in seconds (0 = off);
 #   "" takes the Give up after no reply for setting.
-proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""}} {
+#
+#   stream asks for the reply on stdout, its header block in a dump file: the
+#   asynchronous transport reads the answer while curl is still writing it, and
+#   without -w there the status code would be mixed into the body. The blocking
+#   path keeps -o and the status on stdout, which is the shape it reads.
+proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""} {stream 0}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set reason [::auto_comment::providerReady]
@@ -1003,8 +1008,17 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
     # The reply goes to its own file, so curl's stdout carries nothing but the
     # status code. Without it a 301 from "http://host/v1" arrived as an empty
     # body and was reported as "the endpoint returned no text (check the model
-    # name)" - the model name had nothing to do with it.
-    if {[catch {set replyfile [::auto_comment::writeRequestFile "" reply]} err]} {
+    # name)" - the model name had nothing to do with it. A streamed request puts
+    # the reply on stdout instead and dumps the header block here, so the status
+    # is still known and the answer can be read as it arrives.
+    set replyfile ""
+    set headfile ""
+    if {$stream} {
+        if {[catch {set headfile [::auto_comment::writeRequestFile "" head]} err]} {
+            catch {file delete -force $tmpfile}
+            return [dict create error "ERROR: cannot write the request: $err"]
+        }
+    } elseif {[catch {set replyfile [::auto_comment::writeRequestFile "" reply]} err]} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
@@ -1017,6 +1031,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
     if {[catch {set errfile [::auto_comment::writeRequestFile "" err]} err]} {
         catch {file delete -force $tmpfile}
         catch {file delete -force $replyfile}
+        catch {file delete -force $headfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
 
@@ -1028,11 +1043,12 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
     # a file of its own: merging it into stdout (2>@1) mixed it into the status
     # code, and plain -s swallowed it, which is why every transport failure used
     # to read "network error or timeout" and nothing else.
+    set outArgs [expr {$stream \
+        ? [list -D $headfile --data-binary @$tmpfile --stderr $errfile] \
+        : [list -o $replyfile -w {%{http_code}} --data-binary @$tmpfile --stderr $errfile]}]
     set args [list curl -sS -L --post301 --post302 {*}[::auto_comment::post303Flag] \
         --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
-        -H {Content-Type: application/json} -X POST \
-        -o $replyfile -w {%{http_code}} --data-binary @$tmpfile \
-        --stderr $errfile]
+        -H {Content-Type: application/json} -X POST {*}$outArgs]
     # A redirect must not downgrade an encrypted request: -L resends the prompt
     # body, and curl follows https -> http by default. An http base is already in
     # clear text, so it keeps the default and a LAN server that redirects within
@@ -1053,6 +1069,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
             if {[catch {set authfile [::auto_comment::writeCurlConfig $auth]} err]} {
                 catch {file delete -force $tmpfile}
                 catch {file delete -force $replyfile}
+                catch {file delete -force $headfile}
                 catch {file delete -force $errfile}
                 return [dict create error "ERROR: cannot write the request: $err"]
             }
@@ -1060,17 +1077,29 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
         }
     }
     lappend args $url
-    return [dict create args $args tmpfile $tmpfile replyfile $replyfile \
-        errfile $errfile authfile $authfile \
+    set spec [dict create args $args tmpfile $tmpfile errfile $errfile authfile $authfile \
         url $url headers $headers body $body timeout $timeout idle $idle]
+    if {$stream} {
+        dict set spec headfile $headfile
+    } else {
+        dict set spec replyfile $replyfile
+    }
+    return $spec
 }
 
 # The two files a request leaves behind that are not read afterwards: the request
-# body and the auth header. The reply and error files are read (and deleted) by
-# the caller, so they must survive this.
+# body and the auth header. The reply, error and header files are read (and
+# deleted) by the caller, so they must survive this; the header dump is the one
+# of those the caller reads before cleaning up, and is removed here only when a
+# request is abandoned.
 proc ::auto_comment::chatCleanup {spec} {
     catch { file delete -force [dict get $spec tmpfile] }
     catch { file delete -force [dict get $spec authfile] }
+    catch {
+        if {[dict exists $spec headfile]} {
+            file delete -force [dict get $spec headfile]
+        }
+    }
     return
 }
 
@@ -1143,6 +1172,89 @@ proc ::auto_comment::noteCut {raw} {
     return $cutOff
 }
 
+namespace eval ::auto_comment {
+    # How often a streamed reply may reach a progress command: at most once per
+    # tick, or sooner when the answer has grown by STREAM_CHARS since the last
+    # call. The completion call is never skipped. These pace the view only; they
+    # bound nothing the model may write.
+    variable STREAM_TICK 150
+    variable STREAM_CHARS 200
+}
+
+# ::auto_comment::streamAnswerText
+#   The answer text in a streamed body read so far: what a reader is shown while
+#   the reply is still arriving. Only the answer is returned - reasoning and
+#   thinking chunks are skipped by the parsers - and a body that is not a stream
+#   yet (a half line, a plain JSON object) answers "" rather than a guess. The
+#   finished body is parsed again by ::auto_comment::finishReply on completion.
+proc ::auto_comment::streamAnswerText {raw} {
+    if {$raw eq ""} { return "" }
+    switch -- [::auto_comment::streamKind $raw] {
+        sse {
+            set text [::auto_comment::openaiStreamText $raw]
+            if {$text eq ""} { set text [::auto_comment::geminiStreamText $raw] }
+            return $text
+        }
+        ndjson { return [::auto_comment::ollamaStreamText $raw] }
+    }
+    # Ollama's first chunk can arrive before its done flag, so the body is not
+    # classifiable yet: its message.content is still the answer.
+    if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:} $raw]} {
+        return [::auto_comment::ollamaStreamText $raw]
+    }
+    return ""
+}
+
+# ::auto_comment::statusFromHead
+#   The HTTP status of the last response in a curl header dump (-D), or 000 when
+#   the dump has none - a request that never got an answer. A followed redirect
+#   leaves a block per hop in that file, and it is the final block that answered.
+proc ::auto_comment::statusFromHead {text} {
+    set status ""
+    foreach line [split $text "\n"] {
+        set line [string trimright $line "\r"]
+        if {[regexp {^HTTP/[0-9.]+[ \t]+([0-9]{3})} $line -> code]} { set status $code }
+    }
+    if {$status eq ""} { set status 000 }
+    return $status
+}
+
+# ::auto_comment::tellProgress
+#   Hand `text` to a request's progress command, if it has one. A progress
+#   command is a reader's view of a reply, so one that raises must not take the
+#   request down with it.
+proc ::auto_comment::tellProgress {progress text} {
+    if {$progress eq ""} { return }
+    catch { {*}$progress $text }
+    return
+}
+
+# ::auto_comment::streamProgress
+#   Report the answer read so far to the request's progress command, when enough
+#   has arrived since the last call. The whole answer so far is passed rather
+#   than a delta, so a view that missed a call still shows the right text. The
+#   completion path calls the progress command itself with the finished reply.
+proc ::auto_comment::streamProgress {token} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    set progress [dict get $st progress]
+    if {$progress eq ""} { return }
+    set text [::auto_comment::streamAnswerText [dict get $st out]]
+    set last [dict get $st shown]
+    if {$text eq $last || $text eq ""} { return }
+    set now [clock milliseconds]
+    set grown [expr {[string length $text] - [string length $last]}]
+    if {$grown < $::auto_comment::STREAM_CHARS \
+            && $now - [dict get $st shownAt] < $::auto_comment::STREAM_TICK} {
+        return
+    }
+    dict set st shown $text
+    dict set st shownAt $now
+    set ::auto_comment::async($token) $st
+    ::auto_comment::tellProgress $progress $text
+    return
+}
+
 # ::auto_comment::finishReply
 #   Turn a raw response into the text a caller writes: extract it, then apply the
 #   same normalisation the native providers use. The prompt asks for plain text;
@@ -1159,12 +1271,20 @@ proc ::auto_comment::finishReply {raw} {
 #   this call, so a caller can set its state up after asking. Returns the token
 #   ::auto_comment::cancelAsync takes, or "" when nothing was started.
 #
+#   progress is an optional command prefix the answer reaches while it is still
+#   arriving: {*}$progress <answer so far>. It is called once with "" when the
+#   request starts, then with the partial answer at most every STREAM_TICK (or
+#   sooner past STREAM_CHARS), and once more when the request ends - with the
+#   finished reply, or with "" when it failed, so a half answer is not left on
+#   screen as though it were the model's. Reasoning and thinking chunks are not
+#   part of it, though the bytes still count for the idle timer.
+#
 #   The review is the reason this exists: a coach run asks up to fourteen
 #   questions, and a request that blocks the thread freezes the board, the
 #   status line and Cancel for as long as the model takes. The total time limit
 #   and the reply timeout still bound a hung endpoint: the transport exits and the
 #   callback reports it.
-proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
+proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {progress ""}} {
     set why ""
     catch { set why [::auto_comment::providerReady] }
     if {$why ne ""} {
@@ -1189,7 +1309,7 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
             # The transport decides whether a key file is needed, and it is the
             # fourth argument: the timeout cannot be skipped, so it is named.
             set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
-            set spec [::auto_comment::chatSpec $prompt $maxTokens $ceiling $wantsCurl $idle]
+            set spec [::auto_comment::chatSpec $prompt $maxTokens $ceiling $wantsCurl $idle 1]
         }
     }
     if {[dict exists $spec error]} {
@@ -1200,7 +1320,7 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
     # (libcurl, or WinHTTP on Windows) and starts no process at all. curl is the
     # fallback for a build without that command, and the pipe below is it.
     if {[dict exists $spec url] && [llength [info commands sc_httpPost]] > 0} {
-        return [::auto_comment::postNative $spec $callback $parser]
+        return [::auto_comment::postNative $spec $callback $parser $progress]
     }
     set args [dict get $spec args]
     if {[catch {set chan [open [list | {*}$args] r]} err]} {
@@ -1221,7 +1341,10 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
     # the review asks the next question only after an answer, but nothing in the
     # transport enforces that.
     set ::auto_comment::async($token) [dict create chan $chan spec $spec out "" \
-        callback $callback parser $parser]
+        callback $callback parser $parser progress $progress shown "" shownAt 0]
+    # The view opens before the first word can arrive, and on the loop like every
+    # other call, so a caller can still set its state up after asking.
+    if {$progress ne ""} { after 0 [list {*}$progress ""] }
     fileevent $chan readable [list ::auto_comment::asyncRead $token]
     return $token
 }
@@ -1233,17 +1356,22 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""}} {
 #
 #   The spec is the one the curl path builds - url, headers, body, timeout - and
 #   its temp files are cleaned up on the answer, because this path never used
-#   them.
-proc ::auto_comment::postNative {spec callback parser} {
+#   them. progress is the request's optional progress command; sc_httpPost
+#   reports each body read to ::auto_comment::nativeChunk under this token.
+proc ::auto_comment::postNative {spec callback parser {progress ""}} {
     if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
     incr ::auto_comment::asyncSeq
     set token "async$::auto_comment::asyncSeq"
     set ::auto_comment::async($token) [dict create spec $spec callback $callback \
-        parser $parser native 1]
+        parser $parser native 1 out "" progress $progress shown "" shownAt 0]
+    # The worker reports each piece of the body it reads only when somebody is
+    # watching: a request with no view has nothing to do with the pieces.
+    set onChunk ""
+    if {$progress ne ""} { set onChunk [list ::auto_comment::nativeChunk $token] }
     if {[catch {
         sc_httpPost [dict get $spec url] [dict get $spec headers] \
             [dict get $spec body] [list ::auto_comment::nativeReply $token] \
-            [dict get $spec timeout] [dict get $spec idle]
+            [dict get $spec timeout] [dict get $spec idle] $onChunk
     } err]} {
         unset ::auto_comment::async($token)
         ::auto_comment::chatCleanup $spec
@@ -1252,7 +1380,36 @@ proc ::auto_comment::postNative {spec callback parser} {
         after 0 [list {*}$callback "ERROR: $err"]
         return ""
     }
+    if {$progress ne ""} { after 0 [list {*}$progress ""] }
     return $token
+}
+
+# ::auto_comment::nativeChunk
+#   A piece of the body sc_httpPost's worker has read. It is fed to the same
+#   reader the curl pipe uses, so the live view is the same on both transports;
+#   the finished body still arrives whole through ::auto_comment::nativeReply
+#   and is what the reply is parsed from.
+proc ::auto_comment::nativeChunk {token chunk} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    dict append st out $chunk
+    set ::auto_comment::async($token) $st
+    ::auto_comment::streamProgress $token
+    return
+}
+
+# ::auto_comment::handBack
+#   Hand a finished request's answer to its callback, after the progress command
+#   has been told what to show: the finished reply, or "" when the request failed
+#   - a half answer must not be left on screen as though it were the model's.
+proc ::auto_comment::handBack {progress callback text} {
+    if {[string match "ERROR:*" $text]} {
+        ::auto_comment::tellProgress $progress ""
+    } else {
+        ::auto_comment::tellProgress $progress $text
+    }
+    {*}$callback $text
+    return
 }
 
 # The worker answered: the status and the body, and nothing else. It is the same
@@ -1265,6 +1422,7 @@ proc ::auto_comment::nativeReply {token status body} {
     set spec [dict get $st spec]
     set cb [dict get $st callback]
     set parser [dict get $st parser]
+    set progress [dict get $st progress]
     ::auto_comment::chatCleanup $spec
     # The reply and error files belong to the curl path: this one is handed its
     # answer, and nothing will ever read them.
@@ -1295,7 +1453,7 @@ proc ::auto_comment::nativeReply {token status body} {
         # "could not parse the reply (it may have been blocked by safety
         # filters)" is not what a timeout is.
         ::auto_comment::noteCut ""
-        {*}$cb "ERROR: request failed: $reason"
+        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
         return
     }
     if {$parser ne ""} {
@@ -1305,7 +1463,8 @@ proc ::auto_comment::nativeReply {token status body} {
         # when the gateway was at fault. It also hid the class: a 5xx is what the
         # review's queue retries, and it cannot recognise a parse failure.
         if {[regexp {^[345][0-9][0-9]$} $status]} {
-            {*}$cb [::auto_comment::replyFailure $status $body $auth]
+            ::auto_comment::handBack $progress $cb \
+                [::auto_comment::replyFailure $status $body $auth]
             return
         }
         # The parsers read a finish reason the way the chat path does: a reply that
@@ -1317,26 +1476,26 @@ proc ::auto_comment::nativeReply {token status body} {
         # reply that stopped at its limit is a cut here as well, and the review asks
         # again instead of writing half a sentence.
         catch { ::auto_comment::noteCut $body }
-        {*}$cb [{*}$parser $body]
+        ::auto_comment::handBack $progress $cb [{*}$parser $body]
         return
     }
     set failure [::auto_comment::replyFailure $status $body $auth]
     if {$failure ne ""} {
-        {*}$cb $failure
+        ::auto_comment::handBack $progress $cb $failure
         return
     }
     if {$reason ne ""} {
-        {*}$cb "ERROR: request failed: $reason"
+        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
         return
     }
     set streamErr [::auto_comment::streamError $body]
-    if {$streamErr ne ""} { {*}$cb $streamErr ; return }
+    if {$streamErr ne ""} { ::auto_comment::handBack $progress $cb $streamErr ; return }
     set text [::auto_comment::finishReply $body]
     ::auto_comment::noteCut $body
     if {$text eq ""} {
         set text "ERROR: [::auto_comment::emptyReplyError $status $body]"
     }
-    {*}$cb $text
+    ::auto_comment::handBack $progress $cb $text
     return
 }
 
@@ -1349,22 +1508,33 @@ proc ::auto_comment::asyncRead {token} {
     if {![eof $chan]} {
         dict append st out [read $chan]
         set ::auto_comment::async($token) $st
+        # The answer reaches the progress command as it arrives; the idle timer
+        # lives in curl, so a reasoning chunk nobody is shown still counts.
+        ::auto_comment::streamProgress $token
         return
     }
     dict append st out [read $chan]
     fileevent $chan readable {}
     catch { close $chan }
     set spec [dict get $st spec]
-    ::auto_comment::chatCleanup $spec
     set cb [dict get $st callback]
     set parser [dict get $st parser]
+    set progress [dict get $st progress]
+    # The status is read before the cleanup removes the dump file. A streamed
+    # request has no reply file: its body is the pipe's own stdout, already
+    # collected in `out`.
+    set status ""
+    if {[dict exists $spec headfile]} {
+        set status [::auto_comment::statusFromHead \
+            [::auto_comment::readAndDelete [dict get $spec headfile]]]
+    }
+    ::auto_comment::chatCleanup $spec
     set raw [expr {[dict exists $spec replyfile] ? [::auto_comment::readAndDelete [dict get $spec replyfile]] : [dict get $st out]}]
     set reason ""
     catch { set reason [string trim [::auto_comment::readAndDelete [dict get $spec errfile]]] }
     set idle ""
     catch { set idle [dict get $spec idle] }
     set reason [::auto_comment::curlTimeoutReason $reason $idle]
-    set status ""
     if {[dict exists $spec replyfile]} {
         regexp {^([0-9]{3})} [string trim [dict get $st out]] -> status
     }
@@ -1377,12 +1547,12 @@ proc ::auto_comment::asyncRead {token} {
         # is a cut here too.
         ::auto_comment::noteCut ""
         catch { ::auto_comment::noteCut $raw }
-        {*}$cb [{*}$parser $raw]
+        ::auto_comment::handBack $progress $cb [{*}$parser $raw]
         return
     }
     set failure [::auto_comment::replyFailure $status $raw $auth]
     if {$failure ne ""} {
-        {*}$cb $failure
+        ::auto_comment::handBack $progress $cb $failure
         return
     }
     # A transfer that never completed reports 000 (or nothing) on stdout and
@@ -1391,17 +1561,17 @@ proc ::auto_comment::asyncRead {token} {
     # status test keeps a warning printed beside a good answer from being read as
     # a failed request.
     if {$reason ne "" && ($status eq "" || $status eq "000")} {
-        {*}$cb "ERROR: request failed: $reason"
+        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
         return
     }
     set streamErr [::auto_comment::streamError $raw]
-    if {$streamErr ne ""} { {*}$cb $streamErr ; return }
+    if {$streamErr ne ""} { ::auto_comment::handBack $progress $cb $streamErr ; return }
     set text [::auto_comment::finishReply $raw]
     ::auto_comment::noteCut $raw
     if {$text eq ""} {
         set text "ERROR: [::auto_comment::emptyReplyError $status $raw]"
     }
-    {*}$cb $text
+    ::auto_comment::handBack $progress $cb $text
     return
 }
 
@@ -3577,6 +3747,10 @@ proc ::auto_comment::autoLoadDone {w provider ck seq session result} {
 # asynchronous entry point. The blocking procs below keep their own transports,
 # debug logging included; these carry only what a second entry point needs, so
 # the async path cannot fall back to exec on the Tk thread for either provider.
+#
+# Both stream: the reply is the curl child's stdout and the header block (the
+# status) is dumped to a file, so the answer is read while it arrives - the
+# shape the generic chat spec takes with `stream` set.
 proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
@@ -3586,17 +3760,17 @@ proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""}} {
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    if {[catch {set replyfile [::auto_comment::writeRequestFile "" reply]} err]} {
+    if {[catch {set headfile [::auto_comment::writeRequestFile "" head]} err]} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
     set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} \
         -H "x-goog-api-key: $::auto_comment::apiKey" \
-        -o $replyfile -w {%{http_code}} -X POST -d @$tmpfile $url]
+        -D $headfile -X POST -d @$tmpfile $url]
     set headers [list "Content-Type: application/json" \
         "x-goog-api-key: $::auto_comment::apiKey"]
-    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile "" \
+    return [dict create args $args tmpfile $tmpfile headfile $headfile authfile "" \
         url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
@@ -3618,17 +3792,17 @@ proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""}} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    if {[catch {set replyfile [::auto_comment::writeRequestFile "" reply]} err]} {
+    if {[catch {set headfile [::auto_comment::writeRequestFile "" head]} err]} {
         catch {file delete -force $tmpfile}
         catch {file delete -force $authfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
     set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} --config $authfile \
-        -o $replyfile -w {%{http_code}} -X POST --data-binary @$tmpfile $url]
+        -D $headfile -X POST --data-binary @$tmpfile $url]
     set headers [list "Content-Type: application/json" \
         "Authorization: Bearer $::auto_comment::deepseekApiKey"]
-    return [dict create args $args tmpfile $tmpfile replyfile $replyfile authfile $authfile \
+    return [dict create args $args tmpfile $tmpfile headfile $headfile authfile $authfile \
         url $url headers $headers body $body timeout $timeout idle $idle]
 }
 

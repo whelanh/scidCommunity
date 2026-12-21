@@ -1308,6 +1308,7 @@ translate E ReviewWaitForDepth {Waiting for depth %s}
 translate E ReviewFailed {Review failed: %s}
 translate E ReviewCoach {Coach prose}
 translate E ReviewCoachProgress {annotating %s of %s · prose %s of %s}
+translate E ReviewCoachStreamWaiting {Waiting for the reply...}
 translate E ReviewWriting {Writing the review...}
 translate E ReviewTab {Review}
 translate E ReviewCoachTab {Coach}

@@ -1325,6 +1325,8 @@ translate S ReviewWaitForDepth {Esperando la profundidad %s}
 translate S ReviewFailed {La revisión falló: %s}
 translate S ReviewCoach {Texto del entrenador}
 translate S ReviewCoachProgress {anotando %s de %s · texto %s de %s}
+# ====== TODO To be translated ======
+translate S ReviewCoachStreamWaiting {Waiting for the reply...}
 translate S ReviewWriting {Escribiendo el análisis...}
 # ====== TODO To be translated ======
 translate S ReviewTab {Review}

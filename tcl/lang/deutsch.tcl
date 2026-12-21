@@ -1308,6 +1308,8 @@ translate D ReviewWaitForDepth {Warte auf Tiefe %s}
 translate D ReviewFailed {Prüfung fehlgeschlagen: %s}
 translate D ReviewCoach {Trainertext}
 translate D ReviewCoachProgress {Annotierung %s von %s · Text %s von %s}
+# ====== TODO To be translated ======
+translate D ReviewCoachStreamWaiting {Waiting for the reply...}
 translate D ReviewWriting {Bericht wird geschrieben...}
 # ====== TODO To be translated ======
 translate D ReviewTab {Review}

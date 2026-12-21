@@ -1269,6 +1269,8 @@ translate V ReviewWaitForDepth {ממתין לעומק %s}
 translate V ReviewFailed {הסקירה נכשלה: %s}
 translate V ReviewCoach {טקסט המאמן}
 translate V ReviewCoachProgress {מסמן %s מתוך %s · טקסט %s מתוך %s}
+# ====== TODO To be translated ======
+translate V ReviewCoachStreamWaiting {Waiting for the reply...}
 translate V ReviewWriting {כותב את הסקירה...}
 # ====== TODO To be translated ======
 translate V ReviewTab {Review}

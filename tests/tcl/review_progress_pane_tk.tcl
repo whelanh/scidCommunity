@@ -59,6 +59,7 @@ array set ::EN {
     ReviewProgressEngineWindow {Engine window %s}
     ReviewProgressRapid        {Rapid annotate}
     ReviewCoachProgress        {annotating %s of %s · prose %s of %s}
+    ReviewCoachStreamWaiting   {Waiting for the reply...}
     ReviewGameButton           {Game Review}
     ReviewMoveButton           {Move Comment}
     Annotate                   {Annotate}
@@ -292,6 +293,53 @@ checkEq "it names both measures" [$win.coach cget -text] \
 check "and its own bar has its own fraction" \
     [expr {abs([$win.coachbar cget -value] - (3.0 / 9.0)) < 0.001}]
 
+puts "== the reply shows while it streams =="
+
+# The live view sits under the coach's line and shows the answer as the model
+# writes it. It is there only while a request is open: a run with no prose
+# behind it leaves no empty box on the pane.
+check "no live view while no reply is arriving" \
+    [expr {[grid info $win.coachview] eq ""}]
+check "the view was built with the pane" [winfo exists $win.coachview.text]
+check "its text is never edited by the reader" \
+    [expr {[$win.coachview.text cget -state] eq "disabled"}]
+check "it is bounded, not as tall as the answer" \
+    [expr {[$win.coachview.text cget -height] > 0 \
+        && [$win.coachview.text cget -height] <= 10}] "[$win.coachview.text cget -height] lines"
+check "it wraps the prose" \
+    [expr {[$win.coachview.text cget -wrap] in {word char}}]
+check "and it has a scrollbar that drives its own yview" \
+    [expr {[winfo exists $win.coachview.scroll] \
+        && [string first yview [$win.coachview.scroll cget -command]] >= 0 \
+        && [$win.coachview.text cget -yscrollcommand] ne ""}]
+
+# A request opens: the pane shows the placeholder before the first word.
+::reviewprogress::setProseText $token ""
+settle
+check "a request opening shows the view" \
+    [expr {[grid info $win.coachview] ne ""}]
+checkEq "with a placeholder before the first word" \
+    [string trim [$win.coachview.text get 1.0 end]] {Waiting for the reply...}
+
+# The partial answer replaces it; a widget rewritten with the same text is a
+# repaint nobody asked for.
+::reviewprogress::setProseText $token "The knight "
+settle
+checkEq "the first piece replaces the placeholder" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight}
+set before [$win.coachview.text cget -state]
+::reviewprogress::setProseText $token "The knight goes to f3."
+settle
+checkEq "the answer grows in place" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
+checkEq "and the view stays read-only" [$win.coachview.text cget -state] $before
+
+# Moving on to the next question: the finished answer leaves the view.
+::reviewprogress::setProse $token 4 9
+settle
+check "the next question closes the finished answer" \
+    [expr {[grid info $win.coachview] eq ""}]
+
 puts "== a hidden tab does not mean a paused run =="
 
 # A docked pane is hidden by not being the selected tab, not by wm withdraw.
@@ -364,11 +412,19 @@ checkEq "the rebuilt header is the run's own field" \
 checkEq "the rebuilt board shows the run as it stands" \
     $::board::drawn($win.stage.board.bd) [::reviewprogress::positionToBoard $fen2]
 
+# A pane that was closed while a reply was streaming opens again showing what the
+# answer had written: the job is the only state the pane has.
+::reviewprogress::setProseText $token "The knight goes to f3."
+settle
+checkEq "a reopened pane shows the reply as it stands" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
+
 ::reviewprogress::finish $token
 settle
 checkEq "a finished run leaves the pane idle" \
     [$win.progress cget -text] {No review is running}
 check "and hides the coach's measure" [expr {[grid info $win.coach] eq ""}]
+check "and the live reply view" [expr {[grid info $win.coachview] eq ""}]
 check "and disables Cancel" [expr {[$win.cancel cget -state] eq "disabled"}]
 
 puts "== Cancel asks the run to stop =="

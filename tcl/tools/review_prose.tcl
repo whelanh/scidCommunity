@@ -328,15 +328,19 @@ proc ::reviewprose::parseBatch {text items} {
 #   onProgress is called as {*}$cmd <done> <total> <kind> <key> <text> <error>
 #   - "0 of N" before the first request, so a caller that is counting has
 #   something to say while the model thinks.
+#   onText, when given, is called as {*}$cmd <answer so far> for the question in
+#   flight: once with "" when its request opens, then with the partial answer
+#   the transport reports, and stopped with the run. Nothing is called for it
+#   when it is empty.
 #   onDone is called as {*}$cmd <results> <errors> <cancelled>.
-proc ::reviewprose::run {prompts onProgress onDone} {
+proc ::reviewprose::run {prompts onProgress onDone {onText ""}} {
     variable job
     variable seq
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
         active 1 cancelled 0 token "" retried 0 attempt 0 started 0 max 0 timer "" \
-        retries 0 onProgress $onProgress onDone $onDone]
+        retries 0 onProgress $onProgress onDone $onDone onText $onText]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -389,7 +393,17 @@ proc ::reviewprose::ask {id item {max ""} {counts 1}} {
     set cb [list apply {{id item args} {
         ::reviewprose::reply $id $item {*}$args
     }} $id $item]
-    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
+    # The live view, when the caller gave one, is bound the same way: a piece of
+    # an answer the queue has moved on from is not shown for another question.
+    set onText ""
+    catch { set onText [dict get $job onText] }
+    set progress ""
+    if {$onText ne ""} {
+        set progress [list apply {{id onText text} {
+            ::reviewprose::partial $id $onText $text
+        }} $id $onText]
+    }
+    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb "" $progress]
     dict set job token $token
     # What this attempt was asked with, so a retry of it is asked the same way: a
     # question that was deliberately capped is not re-sent uncapped, and one whose
@@ -524,6 +538,20 @@ proc ::reviewprose::again {id item reason} {
     dict set job timer [after $delay \
         [list ::reviewprose::ask $id $item [dict get $job max]]]
     return 1
+}
+
+# ::reviewprose::partial
+#   A piece of the answer the model is writing for the question in flight. Only
+#   the run that asked for it hears it: a cancelled run, or one the queue has
+#   moved on from, drops it - the same rule the finished answer obeys.
+proc ::reviewprose::partial {id onText text} {
+    variable job
+    if {![dict size $job] || ![dict get $job active]} { return }
+    if {[dict get $job id] ne $id} { return }
+    if {[dict get $job cancelled]} { return }
+    if {$onText eq ""} { return }
+    catch { {*}$onText $text }
+    return
 }
 
 proc ::reviewprose::reply {id item args} {

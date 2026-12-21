@@ -1268,6 +1268,8 @@ translate b ReviewWaitForDepth {গভীরতা %s-এর জন্য অপ
 translate b ReviewFailed {পর্যালোচনা ব্যর্থ: %s}
 translate b ReviewCoach {কোচের লেখা}
 translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %s / %s}
+# ====== TODO To be translated ======
+translate b ReviewCoachStreamWaiting {Waiting for the reply...}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
 # ====== TODO To be translated ======
 translate b ReviewTab {Review}

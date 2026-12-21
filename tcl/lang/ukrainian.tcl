@@ -1269,6 +1269,8 @@ translate Q ReviewWaitForDepth {Очікування глибини %s}
 translate Q ReviewFailed {Огляд не вдався: %s}
 translate Q ReviewCoach {Текст тренера}
 translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %s}
+# ====== TODO To be translated ======
+translate Q ReviewCoachStreamWaiting {Waiting for the reply...}
 translate Q ReviewWriting {Запис огляду...}
 # ====== TODO To be translated ======
 translate Q ReviewTab {Review}

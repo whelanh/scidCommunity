@@ -59,6 +59,7 @@ array set ::EN {
     ReviewFailed            {Review failed: %s}
     ReviewCoach             {Coach prose}
     ReviewCoachProgress     {annotating %s of %s · prose %s of %s}
+    ReviewCoachStreamWaiting {Waiting for the reply...}
     ReviewWriting           {Writing the review...}
     ReviewTab               {Review}
     ReviewCoachTab          {Coach}
@@ -93,7 +94,7 @@ set ::NEWKEYS {
     ReviewVarLines ReviewVarCp
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
-    ReviewCoach ReviewCoachProgress ReviewWriting ReviewTab ReviewCoachTab
+    ReviewCoach ReviewCoachProgress ReviewCoachStreamWaiting ReviewWriting ReviewTab ReviewCoachTab
     ReviewCoachNoModel ReviewCoachKept ReviewCoachDiscarded
     ReviewCloudAdopted
     ToolsWhatThreat ToolsWhatThreatTooltip

@@ -1272,6 +1272,8 @@ translate T ReviewWaitForDepth {%s derinliği bekleniyor}
 translate T ReviewFailed {İnceleme başarısız: %s}
 translate T ReviewCoach {Antrenör metni}
 translate T ReviewCoachProgress {%s / %s işaretlendi · metin %s / %s}
+# ====== TODO To be translated ======
+translate T ReviewCoachStreamWaiting {Waiting for the reply...}
 translate T ReviewWriting {İnceleme yazılıyor...}
 # ====== TODO To be translated ======
 translate T ReviewTab {Review}

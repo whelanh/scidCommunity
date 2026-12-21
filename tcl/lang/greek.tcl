@@ -1300,6 +1300,8 @@ translate G ReviewWaitForDepth {Αναμονή για βάθος %s}
 translate G ReviewFailed {Ο έλεγχος απέτυχε: %s}
 translate G ReviewCoach {Κείμενο προπονητή}
 translate G ReviewCoachProgress {σχολιασμός %s από %s · κείμενο %s από %s}
+# ====== TODO To be translated ======
+translate G ReviewCoachStreamWaiting {Waiting for the reply...}
 translate G ReviewWriting {Σύνταξη ανάλυσης...}
 # ====== TODO To be translated ======
 translate G ReviewTab {Review}

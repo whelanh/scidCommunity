@@ -193,7 +193,7 @@ std::string winErrorReason(const std::string &what, DWORD error) {
 bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               const std::string &body, long timeoutSeconds, long idleSeconds,
               HttpPostReply &reply, std::string &location,
-              long remainingSeconds = -1) {
+              const HttpPostChunk &onChunk, long remainingSeconds = -1) {
   UrlParts parts;
   if (!parseUrl(url, parts)) {
     reply.body = "the endpoint URL is not http or https: \"" + url + "\"";
@@ -349,6 +349,9 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               break;
             }
             reply.body.append(chunk.data(), received);
+            if (onChunk) {
+              onChunk(std::string(chunk.data(), received));
+            }
           }
           if (!failReason.empty()) {
             // A truncated body is not the server's answer, and a 200 with the
@@ -389,7 +392,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds,
-                               long idleSeconds) {
+                               long idleSeconds,
+                               const HttpPostChunk &onChunk) {
   // The redirect rule - which headers a hop may carry, and that an https request
   // never follows a redirect down to http - is httppost::httpPostFollow, shared
   // with libcurl and the curl process so that all three transports do the same
@@ -400,7 +404,7 @@ HttpPostReply httpPostPlatform(const std::string &url,
           const std::string &hopBody, long remaining, long hopIdle) {
         httppost::Hop hop;
         if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hopIdle,
-                      hop.reply, hop.location, remaining)) {
+                      hop.reply, hop.location, onChunk, remaining)) {
           // The reason postOnce left in the reply is the only thing that reaches
           // the reader: a fresh HttpPostReply here threw it away and turned every
           // WinHTTP failure into "no response from the endpoint". The status stays

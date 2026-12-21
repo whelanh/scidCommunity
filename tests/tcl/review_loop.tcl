@@ -94,19 +94,25 @@ for a in "$@"; do
 done
 sleep "$STUB_CURL_SLEEP"
 out=""
+head=""
 err=""
 prev=""
 for a in "$@"; do
   if [ "$prev" = "-o" ]; then out="$a"; fi
+  if [ "$prev" = "-D" ]; then head="$a"; fi
   if [ "$prev" = "--stderr" ]; then err="$a"; fi
   prev="$a"
 done
 if [ -n "$out" ]; then printf '%s' "$STUB_CURL_BODY" > "$out"; fi
+if [ -n "$head" ]; then
+  printf 'HTTP/1.1 %s OK\r\nContent-Type: application/json\r\n\r\n' "$STUB_CURL_STATUS" > "$head"
+  printf '%s' "$STUB_CURL_BODY"
+fi
 if [ -n "$STUB_CURL_FAIL" ]; then
   if [ -n "$err" ]; then printf '%s\n' "$STUB_CURL_FAIL" > "$err"; else echo "$STUB_CURL_FAIL" >&2; fi
   exit 7
 fi
-printf '%s' "$STUB_CURL_STATUS"
+if [ -z "$head" ]; then printf '%s' "$STUB_CURL_STATUS"; fi
 }
 close $fh
 file attributes $stub -permissions 0755
@@ -382,9 +388,9 @@ set savedAsync [info commands ::auto_comment::queryAsync]
 rename ::auto_comment::query ::auto_comment::querySaved
 rename ::auto_comment::queryAsync ::auto_comment::queryAsyncSaved
 proc ::auto_comment::query {args} { incr ::blockingCalls ; return "blocking" }
-proc ::auto_comment::queryAsync {prompt {max 300} cb} {
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""} {progress ""}} {
     incr ::asyncCalls
-    return [::auto_comment::queryAsyncSaved $prompt $max $cb]
+    return [::auto_comment::queryAsyncSaved $prompt $max $cb $timeout $progress]
 }
 ::reviewprose::clearCache
 set ::done 0

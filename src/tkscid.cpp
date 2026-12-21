@@ -11180,7 +11180,7 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 // sc_httpPost:
 //    POSTs a body to a URL away from the Tcl thread.
 //
-//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>? ?<idle-seconds>?
+//      sc_httpPost <url> <headers> <body> <callback> ?<timeout-seconds>? ?<idle-seconds>? ?<progress>?
 //
 //    timeout-seconds 0 means no limit; otherwise it is bounded by the
 //    transport's ceiling range. idle-seconds is the per-read idle bound in
@@ -11193,6 +11193,13 @@ int sc_cloudEval(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //    status and the response body appended as its last two words. <callback>
 //    is a proper Tcl list. <headers> is a list of "Name: value" strings, and
 //    may be empty.
+//
+//    <progress>, when given and not empty, is a Tcl list evaluated on the Tcl
+//    thread as it is with each piece of the response body appended: the reply
+//    while it is still arriving. The pieces are coalesced on the worker to a
+//    few a second, and the last bytes of a short request need not arrive in a
+//    piece at all - the completion callback still carries the whole body. The
+//    thread evaluating it is the one that called here, never the worker.
 //
 //    The status is the server's own, so a 401 or a 404 reaches the caller with
 //    the endpoint's message in the body: that message is what the user has to
@@ -11220,6 +11227,7 @@ struct HttpPostJob {
   long timeoutSeconds;
   long idleSeconds;
   std::string callback;
+  std::string progress;  // a Tcl list called with each piece of the body read
 };
 
 // Tcl frees the event itself when its proc returns 1, so the struct is plain
@@ -11230,6 +11238,14 @@ struct HttpPostEvent {
   char *callback;
   char *body;
   long status;
+};
+
+// One piece of the body, on its way to the progress command. Same rules as
+// HttpPostEvent: plain old data, Tcl frees the struct.
+struct HttpPostChunkEvent {
+  Tcl_Event ev;  // must stay first
+  char *progress;
+  char *chunk;
 };
 
 std::mutex httpPostMutex;
@@ -11272,10 +11288,64 @@ int httpPostEventProc(Tcl_Event *evPtr, int) {
   return 1;  // Tcl frees the event struct
 }
 
+int httpPostChunkEventProc(Tcl_Event *evPtr, int) {
+  HttpPostChunkEvent *ev = reinterpret_cast<HttpPostChunkEvent *>(evPtr);
+  if (!httpPostStopping && httpPostInterp != nullptr) {
+    Tcl_Obj *cmd = Tcl_NewStringObj(ev->progress, -1);
+    Tcl_IncrRefCount(cmd);
+    // The piece is one word appended to the caller's command list: a reply can
+    // hold braces, quotes and newlines, and only a list element survives all of
+    // them as the string the caller wrote.
+    Tcl_ListObjAppendElement(nullptr, cmd, Tcl_NewStringObj(ev->chunk, -1));
+    Tcl_EvalObjEx(httpPostInterp, cmd, TCL_EVAL_GLOBAL);
+    Tcl_DecrRefCount(cmd);
+    Tcl_ResetResult(httpPostInterp);
+  }
+  Tcl_Free(ev->progress);
+  Tcl_Free(ev->chunk);
+  return 1;  // Tcl frees the event struct
+}
+
+// Queue one piece of a response body for the Tcl thread. Called from the worker,
+// so the stopping check and the queueing take the same mutex the exit handler
+// does: a piece queued while the interpreter is going away is never delivered.
+void httpPostPostChunk(const std::string &progress, const std::string &chunk) {
+  void *raw = Tcl_Alloc(sizeof(HttpPostChunkEvent));
+  HttpPostChunkEvent *ev = static_cast<HttpPostChunkEvent *>(raw);
+  ev->ev.proc = httpPostChunkEventProc;
+  ev->ev.nextPtr = nullptr;
+  ev->chunk = static_cast<char *>(Tcl_Alloc(chunk.size() + 1));
+  std::memcpy(ev->chunk, chunk.c_str(), chunk.size() + 1);
+  ev->progress = static_cast<char *>(Tcl_Alloc(progress.size() + 1));
+  std::memcpy(ev->progress, progress.c_str(), progress.size() + 1);
+  {
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    if (httpPostStopping) {
+      Tcl_Free(ev->chunk);
+      Tcl_Free(ev->progress);
+      Tcl_Free(reinterpret_cast<char *>(ev));
+      return;
+    }
+    Tcl_ThreadQueueEvent(httpPostThread, &ev->ev, TCL_QUEUE_TAIL);
+    Tcl_ThreadAlert(httpPostThread);
+  }
+}
+
 #if defined(SCID_HAVE_CURL)
 namespace {
+// Where libcurl's write callback puts each piece of the body, and who to tell
+// about it while the request is still running.
+struct HttpPostSink {
+  std::string *body;
+  const HttpPostChunk *onChunk;
+};
+
 size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
-  static_cast<std::string *>(userdata)->append(data, size * count);
+  auto *sink = static_cast<HttpPostSink *>(userdata);
+  sink->body->append(data, size * count);
+  if (sink->onChunk != nullptr && *sink->onChunk) {
+    (*sink->onChunk)(std::string(data, size * count));
+  }
   return size * count;
 }
 
@@ -11304,7 +11374,7 @@ size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
 httppost::Hop httpPostOnce(const std::string &url,
                            const std::vector<std::string> &headers,
                            const std::string &body, long timeoutSeconds,
-                           long idleSeconds) {
+                           long idleSeconds, const HttpPostChunk &onChunk) {
   httppost::Hop hop;
   CURL *handle = curl_easy_init();
   if (handle == nullptr) {
@@ -11323,8 +11393,9 @@ httppost::Hop httpPostOnce(const std::string &url,
   if (list != nullptr) {
     curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
   }
+  HttpPostSink sink{&hop.reply.body, &onChunk};
   curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
-  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &hop.reply.body);
+  curl_easy_setopt(handle, CURLOPT_WRITEDATA, &sink);
   curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, httpPostHeader);
   curl_easy_setopt(handle, CURLOPT_HEADERDATA, &hop.location);
   // This runs on a worker thread: without NOSIGNAL a build whose libcurl uses
@@ -11391,19 +11462,19 @@ httppost::Hop httpPostOnce(const std::string &url,
 // app is built for, and it is the fastest of the options: one library call, no
 // process, connection setup in C, and the TLS backend is the platform's own
 // (schannel / OpenSSL / Secure Transport) by virtue of how libcurl was built.
-HttpPostReply httpPostFetch(const HttpPostJob &job) {
+HttpPostReply httpPostFetch(const HttpPostJob &job, const HttpPostChunk &onChunk) {
   return httppost::httpPostFollow(
       job.url, job.headers, job.body, job.timeoutSeconds, job.idleSeconds,
       [&](const std::string &url, const std::vector<std::string> &headers,
           const std::string &body, long remaining, long idle) {
-        return httpPostOnce(url, headers, body, remaining, idle);
+        return httpPostOnce(url, headers, body, remaining, idle, onChunk);
       });
 }
 #else
 // No libcurl in this build: the platform's own client, in httppost_*.cpp.
-HttpPostReply httpPostFetch(const HttpPostJob &job) {
+HttpPostReply httpPostFetch(const HttpPostJob &job, const HttpPostChunk &onChunk) {
   return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds,
-                          job.idleSeconds);
+                          job.idleSeconds, onChunk);
 }
 #endif
 
@@ -11424,7 +11495,30 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
       httpPostQueue.pop_front();
     }
 
-    const HttpPostReply reply = httpPostFetch(job);
+    // The body reaches the progress command in pieces, coalesced here: a fast
+    // endpoint answers in many reads a millisecond, and every piece as an event
+    // of its own would be a Tk loop serving the transport instead of the board.
+    // Whatever is still pending when the request ends is in the completion
+    // event's body, so nothing is lost by holding it back.
+    std::string pending;
+    auto lastPost = std::chrono::steady_clock::now() - std::chrono::seconds(1);
+    HttpPostChunk onChunk;
+    if (!job.progress.empty()) {
+      onChunk = [&pending, &lastPost, progress = job.progress](
+                    const std::string &chunk) {
+        pending += chunk;
+        const auto now = std::chrono::steady_clock::now();
+        if (pending.size() < 512 &&
+            now - lastPost < std::chrono::milliseconds(120)) {
+          return;
+        }
+        httpPostPostChunk(progress, pending);
+        pending.clear();
+        lastPost = now;
+      };
+    }
+
+    const HttpPostReply reply = httpPostFetch(job, onChunk);
     // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
     void *raw = Tcl_Alloc(sizeof(HttpPostEvent));
     HttpPostEvent *ev = static_cast<HttpPostEvent *>(raw);
@@ -11453,10 +11547,10 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
 }  // namespace
 
 int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc != 5 && argc != 6 && argc != 7) {
+  if (argc != 5 && argc != 6 && argc != 7 && argc != 8) {
     return errorResult(ti,
                        "Usage: sc_httpPost <url> <headers> <body> <callback> "
-                       "?<timeout-seconds>? ?<idle-seconds>?");
+                       "?<timeout-seconds>? ?<idle-seconds>? ?<progress>?");
   }
   long timeout = 180;  // default for a direct caller; the coach passes its own ceiling
   if (argc >= 6) {
@@ -11536,7 +11630,9 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                                         std::move(body),
                                         timeout,
                                         idle,
-                                        std::string(argv[4])});
+                                        std::string(argv[4]),
+                                        argc == 8 ? std::string(argv[7])
+                                                  : std::string()});
   }
   httpPostWake.notify_one();
   Tcl_ResetResult(ti);

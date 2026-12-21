@@ -1307,6 +1307,8 @@ translate U ReviewWaitForDepth {Odotetaan syvyyttä %s}
 translate U ReviewFailed {Tarkastus epäonnistui: %s}
 translate U ReviewCoach {Valmentajan teksti}
 translate U ReviewCoachProgress {merkintä %s / %s · teksti %s / %s}
+# ====== TODO To be translated ======
+translate U ReviewCoachStreamWaiting {Waiting for the reply...}
 translate U ReviewWriting {Kirjoitetaan analyysia...}
 # ====== TODO To be translated ======
 translate U ReviewTab {Review}

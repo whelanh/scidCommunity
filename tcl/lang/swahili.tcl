@@ -1268,6 +1268,8 @@ translate Z ReviewWaitForDepth {Inasubiri kina %s}
 translate Z ReviewFailed {Mapitio yameshindikana: %s}
 translate Z ReviewCoach {Maandishi ya kocha}
 translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya %s}
+# ====== TODO To be translated ======
+translate Z ReviewCoachStreamWaiting {Waiting for the reply...}
 translate Z ReviewWriting {Inaandika ukaguzi...}
 # ====== TODO To be translated ======
 translate Z ReviewTab {Review}

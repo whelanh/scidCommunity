@@ -1279,6 +1279,8 @@ translate W ReviewWaitForDepth {Väntar på djup %s}
 translate W ReviewFailed {Granskningen misslyckades: %s}
 translate W ReviewCoach {Tränartext}
 translate W ReviewCoachProgress {annoterar %s av %s · text %s av %s}
+# ====== TODO To be translated ======
+translate W ReviewCoachStreamWaiting {Waiting for the reply...}
 translate W ReviewWriting {Skriver granskningen...}
 # ====== TODO To be translated ======
 translate W ReviewTab {Review}

@@ -132,6 +132,10 @@ proc ::srv::answer {chan head} {
         ::srv::stream $chan {*}[dict get $::srv::streams $path]
         return
     }
+    if {[info exists ::srv::sseStreams] && [dict exists $::srv::sseStreams $path]} {
+        ::srv::streamSse $chan {*}[dict get $::srv::sseStreams $path]
+        return
+    }
     set extraHead ""
     foreach line $extra {
         append extraHead "$line\r\n"
@@ -404,6 +408,147 @@ sc_httpPost "http://127.0.0.1:$::srv::port/patience" {} "{}" ::onPosted 0 0
 waitFor 6000
 checkEq "idle 0 leaves a slow request alone" [lindex $::got 0] 200
 checkEq "and its answer is read" [lindex $::got 1] "arrived in time"
+
+puts "\n== the worker reports each piece of the body to the progress command =="
+
+# A server that answers in pieces: the 200 and the headers that announce a stream,
+# then one SSE line every `step` ms with a pause between - the shape a reasoning
+# model answers in. The progress command hears the body as the worker reads it;
+# the completion callback still gets the whole body and the status.
+proc ::srv::streamSse {chan lines step} {
+    catch {
+        puts -nonewline $chan "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n"
+        flush $chan
+    }
+    ::srv::sseTick $chan $lines $step
+}
+proc ::srv::sseTick {chan lines step} {
+    if {![llength $lines]} {
+        after 40 [list catch [list close $chan]]
+        return
+    }
+    set line [lindex $lines 0]
+    if {[catch {
+        puts -nonewline $chan "$line\n"
+        flush $chan
+    }]} {
+        catch { close $chan }
+        return
+    }
+    after $step [list ::srv::sseTick $chan [lrange $lines 1 end] $step]
+}
+
+::srv::start
+set ::srv::sseLines [list \
+    {data: {"choices":[{"delta":{"role":"assistant","content":""}}]}} \
+    {data: {"choices":[{"delta":{"reasoning_content":"pondering the position","content":""}}]}} \
+    {data: {"choices":[{"delta":{"content":"The knight "}}]}} \
+    {data: {"choices":[{"delta":{"content":"goes to f3."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set ::srv::sseStreams [dict create /piece [list $::srv::sseLines 120] \
+    /v1/chat/completions [list $::srv::sseLines 120]]
+set ::pieces {}
+set ::finished ""
+set ::ticks 0
+proc onPieces {status body} { set ::finished [list $status $body] }
+proc onPieceProgress {piece} { lappend ::pieces [list [clock milliseconds] $piece] }
+set t0 [clock milliseconds]
+sc_httpPost "http://127.0.0.1:$::srv::port/piece" \
+    [list "Content-Type: application/json"] {{"m":1}} ::onPieces 0 0 ::onPieceProgress
+# The loop turns while the worker reads: a POST that blocked the Tcl thread would
+# run this after the answer had landed.
+after 40 {set ::ticks 1}
+vwait ::ticks
+check "the call returns before the answer" [expr {$::finished eq ""}]
+set waited 0
+while {$::finished eq "" && $waited < 6000} {
+    update
+    after 10
+    incr waited 10
+}
+checkEq "the completion callback still gets the status and the whole body" \
+    [lindex $::finished 0] 200
+set whole ""
+foreach line $::srv::sseLines { append whole "$line\n" }
+checkEq "byte for byte" [lindex $::finished 1] $whole
+# The pieces: they arrive before the answer, they grow, and the reasoning chunk
+# (whose bytes still arrived) is reported like any other piece of the body -
+# reading the answer out of the stream is the Tcl layer's business.
+check "the worker reported pieces while the body was still arriving" \
+    [expr {[llength $::pieces] >= 1}] $::pieces
+set firstAt [lindex $::pieces 0 0]
+check "and reported them before the request finished" \
+    [expr {$firstAt - $t0 < 600}] "first piece at [expr {$firstAt - $t0}] ms"
+check "the pieces joined are the body" \
+    [expr {[join [lmap p $::pieces {lindex $p 1}] ""] eq [lindex $::finished 1]}] $::pieces
+check "the last piece arrived after the first, not with it" \
+    [expr {[lindex $::pieces end 0] - $firstAt >= 100}] \
+    "first $firstAt, last [lindex $::pieces end 0]"
+
+puts "\n== on the app's event loop, a streamed reply reaches the live view =="
+
+# The whole path as the coach uses it: ::auto_comment::queryAsync on the native
+# transport against a loopback endpoint streaming SSE. The view is opened with ""
+# before the first word, grows with the answer, never carries the reasoning, and
+# its last call is the reply the completion callback is given.
+set savedProvider $::auto_comment::provider
+set savedUrl $::auto_comment::openaiUrl
+set savedModel $::auto_comment::openaiModel
+set savedKey $::auto_comment::openaiKey
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "http://127.0.0.1:$::srv::port/v1/chat/completions"
+set ::auto_comment::openaiModel "m"
+set ::auto_comment::openaiKey ""
+proc ::auto_comment::providerReady {} { return "" }
+set ::live {}
+unset -nocomplain ::got
+set token [::auto_comment::queryAsync "hi" 0 \
+    {apply {{text} {set ::got $text}}} "" \
+    {apply {{text} {lappend ::live [list [clock milliseconds] $text]}}}]
+check "queryAsync opens a native request" [expr {$token ne ""}] $token
+set waited 0
+while {![info exists ::got] && $waited < 6000} {
+    update
+    after 10
+    incr waited 10
+}
+checkEq "the reply reaches the callback" $::got "The knight goes to f3."
+set texts {}
+foreach call $::live { lappend texts [lindex $call 1] }
+check "the view opens empty before the first word" \
+    [expr {[lindex $texts 0] eq ""}] $texts
+check "then shows the first piece while the rest is still arriving" \
+    [expr {[lsearch -exact $texts "The knight "] >= 0 \
+        && [lindex $texts end] ne "The knight "}] $texts
+check "and never carries the reasoning" \
+    [expr {[llength [lsearch -all -inline -glob $texts *pondering*]] == 0}] $texts
+checkEq "the last call is the reply" [lindex $texts end] "The knight goes to f3."
+# Cancel mid-stream: the view hears nothing more and the reply never lands.
+set ::live {}
+unset -nocomplain ::got
+set token [::auto_comment::queryAsync "hi" 0 \
+    {apply {{text} {set ::got $text}}} "" \
+    {apply {{text} {lappend ::live $text}}}]
+set waited 0
+while {[llength $::live] < 2 && $waited < 4000} {
+    update
+    after 10
+    incr waited 10
+}
+check "the stream is under way before Cancel" [expr {[llength $::live] >= 2}] $::live
+::auto_comment::cancelAsync $token
+set seen [llength $::live]
+update
+after 400
+update
+checkEq "no piece arrives after Cancel" [llength $::live] $seen
+check "and the reply never lands" [expr {![info exists ::got]}]
+set ::auto_comment::provider $savedProvider
+set ::auto_comment::openaiUrl $savedUrl
+set ::auto_comment::openaiModel $savedModel
+set ::auto_comment::openaiKey $savedKey
+rename ::auto_comment::providerReady ""
 
 puts "\n== the arguments are checked =="
 

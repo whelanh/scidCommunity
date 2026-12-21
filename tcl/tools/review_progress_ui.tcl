@@ -38,6 +38,10 @@ namespace eval ::reviewprogress::ui {
     # A search that repeats a line is not a repaint, and a widget rewritten every
     # tick is a widget that flickers.
     variable shownLines {}
+    # What the live reply view last showed, as {live text}: the same test for the
+    # prose the coach is writing, so a chunk that changed nothing does not rewrite
+    # the widget.
+    variable shownStream ""
     # The pending layout, so a burst of <Configure> events runs one layout.
     variable layoutTimer ""
 }
@@ -72,9 +76,11 @@ proc ::reviewprogress::ui::build {} {
     variable plan
     variable lineRows
     variable shownLines
+    variable shownStream
     set plan ""
     set lineRows -1
     set shownLines {}
+    set shownStream ""
 
     # The ttk widgets inside follow the theme, but the frame the dock creates is
     # a classic Tk widget and keeps Tk's grey. The pane's padding and the strip
@@ -129,6 +135,20 @@ proc ::reviewprogress::ui::build {} {
     ttk::label $win.coach -text "" -anchor w -font font_Small
     ttk::progressbar $win.coachbar -mode determinate -maximum 1 -value 0
 
+    # The reply the coach is writing, as it arrives: a bounded, wrapped, read-only
+    # view under the coach's line, with a scrollbar because a long answer is
+    # taller than the box. Shown only while a request is open - a run with no
+    # prose behind it leaves no empty box on the pane.
+    ttk::frame $win.coachview
+    ttk_text $win.coachview.text -height 7 -width 1 -wrap word -takefocus 0 \
+        -state disabled -yscrollcommand [list $win.coachview.scroll set]
+    ttk::scrollbar $win.coachview.scroll -orient vertical \
+        -command [list $win.coachview.text yview]
+    grid $win.coachview.text -row 0 -column 0 -sticky news
+    grid $win.coachview.scroll -row 0 -column 1 -sticky ns
+    grid rowconfigure $win.coachview 0 -weight 1
+    grid columnconfigure $win.coachview 0 -weight 1
+
     ttk::button $win.cancel -text [tr Cancel] -state disabled \
         -command ::reviewprogress::ui::cancel
 
@@ -137,8 +157,9 @@ proc ::reviewprogress::ui::build {} {
     grid $win.bar -row 3 -column 0 -sticky we -padx 8 -pady {2 8}
     grid $win.coach -row 4 -column 0 -sticky we -padx 8 -pady {6 0}
     grid $win.coachbar -row 5 -column 0 -sticky we -padx 8 -pady {2 8}
-    grid $win.cancel -row 6 -column 0 -sticky e -padx 8 -pady {0 8}
-    grid remove $win.coach $win.coachbar
+    grid $win.coachview -row 6 -column 0 -sticky news -padx 8 -pady {6 0}
+    grid $win.cancel -row 7 -column 0 -sticky e -padx 8 -pady {0 8}
+    grid remove $win.coach $win.coachbar $win.coachview
     # The stage takes the space: a pane that does not grow with the dock is a
     # board the reader cannot see.
     grid rowconfigure $win 1 -weight 1
@@ -324,14 +345,23 @@ proc ::reviewprogress::ui::idle {} {
     variable board
     variable lineRows
     variable shownLines
+    variable shownStream
     if {![::reviewprogress::ui::exists]} { return }
     catch { $win.header configure -text [tr ReviewProgressTitle] }
     catch { $win.progress configure -text [tr ReviewProgressIdle] }
     catch { $win.bar configure -value 0 }
     catch { $win.coach configure -text "" }
     catch { $win.coachbar configure -value 0 }
-    catch { grid remove $win.coach $win.coachbar }
+    catch { grid remove $win.coach $win.coachbar $win.coachview }
     catch { $win.cancel configure -state disabled }
+    # No run, no live reply: the text is taken off the widget too, so a run that
+    # ended leaves nothing of its answer behind for the next one to inherit.
+    set shownStream ""
+    catch {
+        $win.coachview.text configure -state normal
+        $win.coachview.text delete 1.0 end
+        $win.coachview.text configure -state disabled
+    }
     # No run, no lines: the pane shows the position it is on and nothing about a
     # search that is not happening.
     set shownLines {}
@@ -423,6 +453,46 @@ proc ::reviewprogress::ui::draw {job} {
         catch { grid $win.coachbar -row 5 -column 0 -sticky we -padx 8 -pady {2 8} }
     } else {
         catch { grid remove $win.coach $win.coachbar }
+    }
+
+    # The reply the coach is writing, as it arrives. A request opens the view
+    # with no text in it, and the placeholder is what the reader sees while a
+    # model is still thinking; the answer then grows in place until the next
+    # question's counts clear it or the run ends. The widget is rewritten only
+    # when the text changed, and the view follows the end of the answer - the
+    # reader is watching prose arrive, not scrolling for it.
+    variable shownStream
+    set live 0
+    catch { set live [dict get $job coachLive] }
+    if {$live} {
+        set streamText ""
+        catch { set streamText [dict get $job coachText] }
+        if {[list $live $streamText] ne $shownStream} {
+            set shownStream [list $live $streamText]
+            catch {
+                set wv $win.coachview.text
+                $wv configure -state normal
+                $wv delete 1.0 end
+                if {$streamText eq ""} {
+                    $wv insert end [tr ReviewCoachStreamWaiting] placeholder
+                } else {
+                    $wv insert end $streamText
+                }
+                $wv configure -state disabled
+                $wv see end
+            }
+        }
+        catch { grid $win.coachview -row 6 -column 0 -sticky news -padx 8 -pady {6 0} }
+    } else {
+        catch { grid remove $win.coachview }
+        if {$shownStream ne ""} {
+            set shownStream ""
+            catch {
+                $win.coachview.text configure -state normal
+                $win.coachview.text delete 1.0 end
+                $win.coachview.text configure -state disabled
+            }
+        }
     }
 
     # The pane serves every run, so Cancel belongs to the run that owns the

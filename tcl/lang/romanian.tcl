@@ -1309,6 +1309,8 @@ translate L ReviewWaitForDepth {Se așteaptă adâncimea %s}
 translate L ReviewFailed {Analiza a eșuat: %s}
 translate L ReviewCoach {Textul antrenorului}
 translate L ReviewCoachProgress {adnotare %s din %s · text %s din %s}
+# ====== TODO To be translated ======
+translate L ReviewCoachStreamWaiting {Waiting for the reply...}
 translate L ReviewWriting {Se scrie analiza...}
 # ====== TODO To be translated ======
 translate L ReviewTab {Review}

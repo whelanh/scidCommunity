@@ -2418,11 +2418,14 @@ puts "\nthe coach runs after the write, and holds the run open"
 
 namespace eval ::reviewcoach {}
 namespace eval ::reviewprose {}
+# The progress job the pane draws from, so the live view a pass hands the coach
+# can be followed all the way onto it.
+source [file join $root tcl tools review_progress.tcl]
 set ::coachStarts {}
 set ::coachClears {}
 set ::proseCancels 0
-proc ::reviewcoach::start {p results cb {onProgress ""}} {
-    lappend ::coachStarts [dict create p $p cb $cb onProgress $onProgress]
+proc ::reviewcoach::start {p results cb {onProgress ""} {onText ""}} {
+    lappend ::coachStarts [dict create p $p cb $cb onProgress $onProgress onText $onText]
     return 1
 }
 proc ::reviewcoach::clear {p results} { lappend ::coachClears [dict get $p token] }
@@ -2465,7 +2468,8 @@ set ::fakeVars {}
 set ::fakeLoc 0
 set ::hookCalls {}
 checkEq "a full review with the coach on starts" \
-    [::reviewdriver::run $::runcfg -done ::onRunDone] ""
+    [::reviewdriver::run $::runcfg -done ::onRunDone \
+        -header [dict create source review engine {Stockfish Deep} origin {enginewin 1}]] ""
 feedFullReview
 checkEq "the labels were written before the model was asked" \
     [dict get [::reviewdriver::status] written] 4
@@ -2482,6 +2486,27 @@ checkEq "the coach is told how far it has got, in the caller's vocabulary" \
 checkEq "the status line counts the answers" \
     [list [dict get [::reviewdriver::status] coachDone] \
           [dict get [::reviewdriver::status] coachTotal]] {3 7}
+
+# The live reply: the driver hands the coach a view command bound to this pass,
+# and what the transport reports through it lands on the progress job the pane
+# draws from - only while this pass is the one open.
+set passToken [dict get $entry p token]
+set liveCmd [dict get $entry onText]
+check "the coach is handed a live view bound to this pass" \
+    [expr {[lindex $liveCmd 0] eq "::reviewdriver::proseLive" \
+        && [lindex $liveCmd 1] eq $passToken}]
+{*}$liveCmd ""
+checkEq "an opening request marks the pane's view live" \
+    [dict get [::reviewprogress::job] coachLive] 1
+{*}$liveCmd "The knight "
+checkEq "a partial answer reaches the pane's job" \
+    [dict get [::reviewprogress::job] coachText] "The knight "
+::reviewdriver::proseLive anotherPass "a chunk for a pass that is over"
+checkEq "a chunk for another pass is ignored" \
+    [dict get [::reviewprogress::job] coachText] "The knight "
+::reviewdriver::proseProgress 3 7
+checkEq "a question advancing clears the finished text" \
+    [dict get [::reviewprogress::job] coachText] ""
 # The answers have landed: now, and only now, does the run end.
 {*}[dict get $entry cb]
 pump
@@ -2555,7 +2580,7 @@ checkEq "the pass finished" [dict get [::reviewdriver::status] state] done
 puts "\na coach that cannot start does not hold the run open"
 ::review::setValue coach 1
 set ::fakeLoc 0
-proc ::reviewcoach::start {p results cb {onProgress ""}} { return 0 }
+proc ::reviewcoach::start {p results cb {onProgress ""} {onText ""}} { return 0 }
 checkEq "the review starts" [::reviewdriver::run $::runcfg -done ::onRunDone] ""
 set ::hookCalls {}
 feedFullReview
@@ -2566,8 +2591,8 @@ checkEq "and the review still completed" [dict get [::reviewdriver::status] writ
 puts "\nCancel while the model is writing ends the run and keeps the prose"
 set ::proseCancels 0
 set ::hookCalls {}
-proc ::reviewcoach::start {p results cb {onProgress ""}} {
-    lappend ::coachStarts [dict create p $p cb $cb onProgress $onProgress]
+proc ::reviewcoach::start {p results cb {onProgress ""} {onText ""}} {
+    lappend ::coachStarts [dict create p $p cb $cb onProgress $onProgress onText $onText]
     return 1
 }
 # What the real chain does on a cancel: ::reviewprose::cancel finishes the job and

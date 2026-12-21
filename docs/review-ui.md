@@ -609,6 +609,23 @@ it.
   model, not the search, is what is still running. The coach row is hidden for a
   run with no model behind it. Autoscan's rapid job ends with its last answer or
   its commit, not at the next game.
+- **The reply shows while it is still arriving.** Under the coach's line the
+  pane has a bounded, wrapped, read-only text area with a scrollbar, fed by
+  `::reviewprogress::setProseText`: the transport hands the answer over as the
+  model writes it (`::auto_comment::queryAsync`'s progress command), throttled
+  to `::auto_comment::STREAM_TICK` or `STREAM_CHARS` of new text, and the view
+  follows the end of the answer. A request opens the view with no text in it and
+  the placeholder (`Waiting for the reply...`) while a model is still thinking;
+  reasoning and thinking chunks are never part of the text, though their bytes
+  still keep the idle timer quiet. The finished reply is the view's last call,
+  a failed request clears it rather than leaving half an answer up, and
+  `::reviewprogress::setProse` (the next question) or the end of the run takes
+  it off the pane. The view is a field in the job like the counts, so a tab
+  reopened mid-answer draws what has arrived. Both transports report into it:
+  the curl pipe parses the stream as its lines arrive, and `sc_httpPost`'s
+  worker reports each piece of the body read to a Tcl command on the loop (never
+  the worker thread), which the app uses whenever the native command is built.
+  Cancel drops the request and so stops the text with it.
 - **The board is as big as the pane allows, and the lines are beside or under
   it.** A canvas in an unselected tab has no measured width to ask for, so the
   board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
@@ -1200,7 +1217,10 @@ answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from
 `streamGenerateContent?alt=sse` (thought parts ignored) and DeepSeek from SSE
 `delta.content`. A stream that ends before its end marker is a failed request;
-the partial text is discarded.
+the partial text is discarded. The same answer is what the review progress pane
+shows as it arrives - the pane's live reply view takes the partial text from the
+request's progress command and ends on the finished reply, so a model that is
+slow or thinking is visibly alive without the board waiting for it.
 
 Each provider section carries a **Reasoning effort** control that follows what
 that endpoint and model actually support: Ollama's `think` (values discovered

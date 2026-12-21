@@ -1199,6 +1199,8 @@ translate d ReviewWaitForDepth {Venter på dybde %s}
 translate d ReviewFailed {Gennemgangen mislykkedes: %s}
 translate d ReviewCoach {Trænerkommentarer}
 translate d ReviewCoachProgress {kommenterer %s af %s · trænerkommentar %s af %s}
+# ====== TODO To be translated ======
+translate d ReviewCoachStreamWaiting {Waiting for the reply...}
 translate d ReviewWriting {Gemmer gennemgangen...}
 # ====== TODO To be translated ======
 translate d ReviewTab {Review}

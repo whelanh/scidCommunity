@@ -1276,6 +1276,8 @@ translate H ReviewWaitForDepth {Várakozás %s mélységre}
 translate H ReviewFailed {Az áttekintés nem sikerült: %s}
 translate H ReviewCoach {Edzőszöveg}
 translate H ReviewCoachProgress {jelölés %s / %s · szöveg %s / %s}
+# ====== TODO To be translated ======
+translate H ReviewCoachStreamWaiting {Waiting for the reply...}
 translate H ReviewWriting {A jelentés írása...}
 # ====== TODO To be translated ======
 translate H ReviewTab {Review}

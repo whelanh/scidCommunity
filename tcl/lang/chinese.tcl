@@ -1246,6 +1246,8 @@ translate M ReviewWaitForDepth {正在等待深度 %s}
 translate M ReviewFailed {复盘失败：%s}
 translate M ReviewCoach {教练点评}
 translate M ReviewCoachProgress {标注 %s / %s · 点评 %s / %s}
+# ====== TODO To be translated ======
+translate M ReviewCoachStreamWaiting {Waiting for the reply...}
 translate M ReviewWriting {正在写入分析…}
 # ====== TODO To be translated ======
 translate M ReviewTab {Review}

@@ -1275,6 +1275,8 @@ translate R ReviewWaitForDepth {Ожидание глубины %s}
 translate R ReviewFailed {Разбор не удался: %s}
 translate R ReviewCoach {Текст тренера}
 translate R ReviewCoachProgress {разметка %s из %s · текст %s из %s}
+# ====== TODO To be translated ======
+translate R ReviewCoachStreamWaiting {Waiting for the reply...}
 translate R ReviewWriting {Запись обзора...}
 # ====== TODO To be translated ======
 translate R ReviewTab {Review}

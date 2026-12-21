@@ -2210,7 +2210,11 @@ proc ::reviewcoach::clear {p results} {
 
 # Collect the facts, run the prompts and place the prose. Returns 1 when the
 # queue started, 0 when there is nothing to ask (no provider, no moves).
-proc ::reviewcoach::start {p results cb {onProgress ""}} {
+#   onText, when given, is the caller's live view of the answer being written:
+#   the coach carries it, unchanged, to whichever request asks the model (the
+#   whole-game batch or the per-question queue). It knows nothing of what the
+#   view shows.
+proc ::reviewcoach::start {p results cb {onProgress ""} {onText ""}} {
     if {[llength [info commands ::reviewprose::run]] == 0} { return 0 }
     if {[llength [info commands ::auto_comment::providerReady]] == 0} { return 0 }
     set why ""
@@ -2238,11 +2242,11 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
     # round trips buy nothing but latency and five chances to fail. The per-item
     # queue is still there, and stays the path for a single question.
     if {[llength $prompts] > 1 && [llength [info commands ::auto_comment::queryAsync]] > 0} {
-        if {[::reviewcoach::startBatch $p $moves $prompts $cb]} { return 1 }
+        if {[::reviewcoach::startBatch $p $moves $prompts $cb $onText]} { return 1 }
     }
 
     set started [::reviewprose::run $prompts $onProgress \
-        [list ::reviewcoach::finish $p $moves $prompts $cb]]
+        [list ::reviewcoach::finish $p $moves $prompts $cb] $onText]
     if {!$started} { set ::reviewcoach::game "" }
     return $started
 }
@@ -2279,7 +2283,7 @@ proc ::reviewcoach::batchStop {} {
 #
 # A reply that failed is reported by ::reviewcoach::finish as a run whose answers
 # all failed, which is what it is - the message names the reason once.
-proc ::reviewcoach::startBatch {p moves prompts cb} {
+proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
@@ -2296,7 +2300,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set ::reviewcoach::batchTimer ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] "" $onText]
     }
     if {$token eq ""} {
         # The transport refused before it sent anything - no provider, no key, a
@@ -2344,7 +2348,7 @@ proc ::reviewcoach::answerFits {kind text} {
 
 # Ask the same whole-game question again after its backoff. The attempt is counted
 # here, not in startBatch, so a retry cannot restart the count.
-proc ::reviewcoach::batchRetry {p moves prompts cb} {
+proc ::reviewcoach::batchRetry {p moves prompts cb {onText ""}} {
     set ::reviewcoach::batchTimer ""
     if {$::reviewcoach::batchCancelled} { return }
     incr ::reviewcoach::batchAttempt
@@ -2355,7 +2359,7 @@ proc ::reviewcoach::batchRetry {p moves prompts cb} {
     set token ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb]]
+            [list ::reviewcoach::batchReply $p $moves $prompts $cb] "" $onText]
     }
     set ::reviewcoach::batchToken $token
     return

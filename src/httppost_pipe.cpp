@@ -46,8 +46,9 @@ std::string shellQuote(const std::string &word) {
   return out;
 }
 
-// A file only this process knows the name of, for the request body and for the
-// reply. Returns false when the file cannot be created.
+// A file only this process knows the name of, for the request body, the response
+// header block and anything else the transport needs on disk. Returns false when
+// the file cannot be created.
 bool tempFile(std::string &path) {
   std::string tmpl = "/tmp/scid-post-XXXXXX";
   std::vector<char> name(tmpl.begin(), tmpl.end());
@@ -110,21 +111,21 @@ bool writeFile(const std::string &path, const std::string &data) {
 httppost::Hop pipeOnce(const std::string &url,
                        const std::vector<std::string> &headers,
                        const std::string &body, long timeoutSeconds,
-                       long idleSeconds) {
+                       long idleSeconds, const HttpPostChunk &onChunk) {
   httppost::Hop hop;
   std::string requestFile;
-  std::string replyFile;
+  std::string headerFile;
   std::string errorFile;
   std::string configFile;
-  if (!tempFile(requestFile) || !tempFile(replyFile) || !tempFile(errorFile) ||
+  if (!tempFile(requestFile) || !tempFile(headerFile) || !tempFile(errorFile) ||
       !tempFile(configFile)) {
-    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
       if (!f.empty()) { std::remove(f.c_str()); }
     }
     return hop;
   }
   if (!writeFile(requestFile, body)) {
-    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
       std::remove(f.c_str());
     }
     return hop;
@@ -168,42 +169,65 @@ httppost::Hop pipeOnce(const std::string &url,
     config += "header = " + configQuote(header) + "\n";
   }
   if (!writeFile(configFile, config)) {
-    for (const std::string &f : {requestFile, replyFile, errorFile, configFile}) {
+    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
       std::remove(f.c_str());
     }
     return hop;
   }
   cmd += " --config " + shellQuote(configFile);
-  // The status, and where the answer said to go next: %{redirect_url} is curl's
-  // own resolution of the Location, and empty when there was none.
-  cmd += " -o " + shellQuote(replyFile) + " -w '%{http_code} %{redirect_url}'";
+  // The body goes to stdout so it can be read while it arrives, and the response
+  // header block - the status and the redirect target - to its own file. curl's
+  // -w would have mixed the status into the body, and -o would have held the
+  // whole answer back until the process ended.
+  cmd += " -D " + shellQuote(headerFile);
   cmd += " --data-binary @" + shellQuote(requestFile);
   cmd += " " + shellQuote(url) + " 2>" + shellQuote(errorFile);
 
   FILE *pipe = popen(cmd.c_str(), "r");
   if (pipe != nullptr) {
-    std::string said;
-    char buf[64];
+    char buf[4096];
     size_t got;
     while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
-      said.append(buf, got);
-    }
-    const int exited = pclose(pipe);
-    // curl writes the code it asked for, a space and the redirect target, and
-    // nothing else on stdout; 000 is "no response", which is what a transport
-    // failure leaves.
-    const auto space = said.find(' ');
-    hop.reply.status =
-        static_cast<long>(std::strtol(said.substr(0, space).c_str(), nullptr, 10));
-    if (space != std::string::npos) {
-      hop.location = said.substr(space + 1);
-      while (!hop.location.empty() &&
-             (hop.location.back() == '\n' || hop.location.back() == '\r')) {
-        hop.location.pop_back();
+      hop.reply.body.append(buf, got);
+      if (onChunk) {
+        onChunk(std::string(buf, got));
       }
     }
-    hop.reply.body = readFile(replyFile);
-    // curl prints %{http_code} even for a transfer it abandoned: a 200 whose body
+    const int exited = pclose(pipe);
+    // The status and the hop's Location are the header block's: the last block
+    // is the answer, and 000 (no block, or none that named a status) is "no
+    // response", which is what a transport failure leaves.
+    const std::string head = readFile(headerFile);
+    long status = 0;
+    std::string where;
+    for (size_t pos = 0; pos < head.size();) {
+      const auto end = head.find('\n', pos);
+      std::string line =
+          head.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
+      if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+      }
+      if (line.rfind("HTTP/", 0) == 0) {
+        std::istringstream in(line);
+        std::string proto;
+        in >> proto >> status;
+      } else {
+        const auto colon = line.find(':');
+        if (colon != std::string::npos &&
+            httppost::lowerAscii(line.substr(0, colon)) == "location") {
+          std::string value = line.substr(colon + 1);
+          const auto first = value.find_first_not_of(" \t");
+          const auto last = value.find_last_not_of(" \t\r");
+          where = first == std::string::npos
+                      ? std::string()
+                      : value.substr(first, last - first + 1);
+        }
+      }
+      pos = end == std::string::npos ? head.size() : end + 1;
+    }
+    hop.reply.status = status;
+    hop.location = where;
+    // curl prints a status even for a transfer it abandoned: a 200 whose body
     // was cut off by --max-time or a reset exits non-zero, and the half-read
     // document is not the server's answer. Without --fail a 4xx or 5xx exits 0,
     // so the endpoint's own error page still arrives as an answer.
@@ -224,7 +248,7 @@ httppost::Hop pipeOnce(const std::string &url,
     }
   }
   std::remove(requestFile.c_str());
-  std::remove(replyFile.c_str());
+  std::remove(headerFile.c_str());
   std::remove(errorFile.c_str());
   std::remove(configFile.c_str());
   return hop;
@@ -235,12 +259,14 @@ httppost::Hop pipeOnce(const std::string &url,
 HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds,
-                               long idleSeconds) {
+                               long idleSeconds,
+                               const HttpPostChunk &onChunk) {
   return httppost::httpPostFollow(
       url, headers, body, timeoutSeconds, idleSeconds,
-      [](const std::string &hopUrl, const std::vector<std::string> &hopHeaders,
-         const std::string &hopBody, long remaining, long hopIdle) {
-        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining, hopIdle);
+      [&onChunk](const std::string &hopUrl,
+                 const std::vector<std::string> &hopHeaders,
+                 const std::string &hopBody, long remaining, long hopIdle) {
+        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining, hopIdle, onChunk);
       });
 }
 

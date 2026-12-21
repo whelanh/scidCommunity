@@ -2534,8 +2534,8 @@ puts "\nstarting the queue"
 namespace eval ::reviewprose {}
 namespace eval ::auto_comment {}
 set ::proseRun {}
-proc ::reviewprose::run {prompts onProgress onDone} {
-    lappend ::proseRun [list $prompts $onProgress $onDone]
+proc ::reviewprose::run {prompts onProgress onDone {onText ""}} {
+    lappend ::proseRun [list $prompts $onProgress $onDone $onText]
     return 1
 }
 proc ::auto_comment::providerReady {} { return $::providerWhy }
@@ -2557,10 +2557,16 @@ check "the queue was given prompts" \
     [expr {[llength [lindex [lindex $::proseRun 0] 0]] > 0}]
 check "and a callback for when it finishes" \
     [expr {[lindex [lindex $::proseRun 0] 2] ne ""}]
+checkEq "and no live view when the caller gave none" \
+    [lindex [lindex $::proseRun 0] 3] ""
+set liveCmd [list ::reviewdriver::proseLive ptok]
+checkEq "a live view is handed to the queue with the prompts" \
+    [::reviewcoach::start {} {} "" "" $liveCmd] 1
+checkEq "as the caller built it" [lindex [lindex $::proseRun end] 3] $liveCmd
 checkEq "the game the review belongs to is remembered" $::reviewcoach::game 7
 # A queue that refuses to start (one is already running) must not leave this run
 # waiting for a callback that will never come: the run ends instead.
-proc ::reviewprose::run {prompts onProgress onDone} { return 0 }
+proc ::reviewprose::run {prompts onProgress onDone {onText ""}} { return 0 }
 checkEq "a refused queue makes the coach say it did not start" \
     [::reviewcoach::start {} {} ""] 0
 checkEq "and the game it was writing for is forgotten" $::reviewcoach::game ""
@@ -2588,7 +2594,7 @@ check "then the first phase" [expr {$atPhase > $atMove}] "move=$atMove phase=$at
 check "and the summary is the last question it asks" [expr {$atSum > $atPhase}] \
     "phase=$atPhase summary=$atSum"
 set ::proseRun {}
-proc ::reviewprose::run {prompts onProgress onDone} {
+proc ::reviewprose::run {prompts onProgress onDone {onText ""}} {
     lappend ::proseRun [list $prompts $onProgress $onDone]
     return 1
 }
@@ -2598,8 +2604,8 @@ proc ::reviewcoach::buildPrompts {moves game} {
         [dict create kind phase key opening prompt "question opening" max 0]]
 }
 set ::batchReq ""
-proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
-    set ::batchReq [list $prompt $max $cb $timeout]
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""} {progress ""}} {
+    set ::batchReq [list $prompt $max $cb $timeout $progress]
     return "batchtoken"
 }
 set ::providerWhy ""
@@ -2617,16 +2623,21 @@ checkEq "and asks for no token cap" [lindex $::batchReq 1] 0
 # coach's Request ceiling setting (default no limit), so one setting covers both
 # the batch and the per-question queue.
 checkEq "the batch passes no ceiling of its own" [lindex $::batchReq 3] ""
+# The live view is the caller's command, passed on unchanged: the coach does not
+# know what a reader is shown, it only carries the view to the request.
+set liveCmd [list ::reviewdriver::proseLive ptok]
+::reviewcoach::start {} {} "" "" $liveCmd
+checkEq "the live view reaches the whole-game request" [lindex $::batchReq 4] $liveCmd
 
 # A transport that cannot send at all schedules its own ERROR callback; the run
 # belongs to the batch either way, and the per-question queue must not also start
 # - two paths would finish the same run.
 set ::proseRun {}
 set ::batchReq {}
-proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { return "" }
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""} {progress ""}} { return "" }
 checkEq "a batch the transport refused still owns the run" [::reviewcoach::start {} {} ""] 1
 checkEq "and the queue is not started beside it" $::proseRun {}
-proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} {
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""} {progress ""}} {
     set ::batchReq [list $prompt $max $cb $timeout]
     return "batchtoken"
 }
@@ -2663,7 +2674,7 @@ checkEq "and reports nothing" [llength $::boxes] 0
 # the request goes out, so the ERROR the transport schedules is not mistaken for a
 # late answer to the batch the user stopped, and the run still closes.
 set ::batchReq ""
-proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
+proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""} {progress ""}} {
     set ::batchReq [list $prompt $maxTokens $cb $timeout]
     return ""
 }
@@ -2688,7 +2699,7 @@ check "the bracket of the model's own does not reach the game" \
 # own. One request is a gamble; the retry is what makes it a recoverable one.
 set ::placed {}
 set ::proseRun {}
-proc ::auto_comment::queryAsync {prompt max cb {timeout ""}} { set ::batchReq [list $prompt $max $cb $timeout] ; return "batchtoken" }
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""} {progress ""}} { set ::batchReq [list $prompt $max $cb $timeout] ; return "batchtoken" }
 ::reviewcoach::start {} {} ""
 set cb [lindex $::batchReq 2]
 set ::boxes {}
@@ -2736,7 +2747,7 @@ check "a failed request counts every question it carried" \
 # answering is still never asked twice.
 set ::reviewprose::retryDelays {1 1}
 set ::batchAsks {}
-proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""}} {
+proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""} {progress ""}} {
     lappend ::batchAsks [list $prompt $timeout $cb]
     return "btok[llength $::batchAsks]"
 }
@@ -2961,7 +2972,7 @@ check "and a one-clause note is not one either" \
 source [file join $root tcl tools review_prose.tcl]
 namespace eval ::auto_comment {}
 set ::retryAsks {}
-proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""}} {
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""} {progress ""}} {
     lappend ::retryAsks [list $prompt $cb]
     return "tok[llength $::retryAsks]"
 }

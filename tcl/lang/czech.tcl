@@ -1273,6 +1273,8 @@ translate C ReviewWaitForDepth {Čeká se na hloubku %s}
 translate C ReviewFailed {Prohlídka selhala: %s}
 translate C ReviewCoach {Text trenéra}
 translate C ReviewCoachProgress {anotace %s z %s · text %s z %s}
+# ====== TODO To be translated ======
+translate C ReviewCoachStreamWaiting {Waiting for the reply...}
 translate C ReviewWriting {Zapisuji přehled...}
 # ====== TODO To be translated ======
 translate C ReviewTab {Review}

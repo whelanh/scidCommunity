@@ -70,6 +70,8 @@ set ::env(TMPDIR) $tmproot
 
 # The stub: curl that takes its time. It answers --version immediately, because
 # post303Flag probes curl once and a slow probe is not the request under test.
+# The async transport streams: the reply is stdout, its HTTP head is written to
+# the file named after -D, the way curl writes it.
 set stub [file join $tmproot bin curl]
 set fh [open $stub w]
 fconfigure $fh -encoding utf-8
@@ -81,14 +83,20 @@ for a in "$@"; do
 done
 sleep "$STUB_CURL_SLEEP"
 out=""
+head=""
 prev=""
 for a in "$@"; do
   if [ "$prev" = "-o" ]; then out="$a"; fi
+  if [ "$prev" = "-D" ]; then head="$a"; fi
   prev="$a"
 done
 if [ -n "$out" ]; then printf '%s' "$STUB_CURL_BODY" > "$out"; fi
+if [ -n "$head" ]; then
+  printf 'HTTP/1.1 %s OK\r\nContent-Type: application/json\r\n\r\n' "$STUB_CURL_STATUS" > "$head"
+  printf '%s' "$STUB_CURL_BODY"
+fi
 if [ -n "$STUB_CURL_FAIL" ]; then echo "$STUB_CURL_FAIL" >&2; exit 7; fi
-printf '%s' "$STUB_CURL_STATUS"
+if [ -z "$head" ]; then printf '%s' "$STUB_CURL_STATUS"; fi
 }
 close $fh
 file attributes $stub -permissions 0755

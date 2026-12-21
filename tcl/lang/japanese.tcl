@@ -1309,6 +1309,8 @@ translate A ReviewWaitForDepth {深さ %s を待機中}
 translate A ReviewFailed {検討に失敗しました: %s}
 translate A ReviewCoach {コーチの解説}
 translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
+# ====== TODO To be translated ======
+translate A ReviewCoachStreamWaiting {Waiting for the reply...}
 translate A ReviewWriting {レビューを書き込み中...}
 # ====== TODO To be translated ======
 translate A ReviewTab {Review}

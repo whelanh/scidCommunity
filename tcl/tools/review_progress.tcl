@@ -210,7 +210,7 @@ proc ::reviewprogress::begin {fields} {
         source [expr {[dict exists $fields source] ? [dict get $fields source] : ""}] \
         fields $fields cancel $cancel \
         board "" fen "" ply "" done "" total "" game $game totalGames $total \
-        coachDone "" coachTotal "" lines {} lineFen ""]
+        coachDone "" coachTotal "" coachText "" coachLive 0 lines {} lineFen ""]
     ::reviewprogress::paint
     return $token
 }
@@ -218,7 +218,8 @@ proc ::reviewprogress::begin {fields} {
 # The coach's queue, after the search. Its counts are a second measure rather
 # than a replacement: the search bar is full by then, and the prose bar says how
 # much of the model work is left. A late reply for a run the pane has moved on
-# from is ignored, like every other feed.
+# from is ignored, like every other feed. The counts also close the view of the
+# answer that just landed: what arrives next is another question's.
 proc ::reviewprogress::setProse {token done total} {
     variable job
     if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
@@ -228,6 +229,23 @@ proc ::reviewprogress::setProse {token done total} {
     if {$total < 1} { return 0 }
     dict set job coachDone $done
     dict set job coachTotal $total
+    dict set job coachText ""
+    dict set job coachLive 0
+    ::reviewprogress::paint
+    return 1
+}
+
+# ::reviewprogress::setProseText
+#   The answer a coach request has written so far, or "" when it has only just
+#   opened. A request opening marks the view live so the pane can show its
+#   placeholder before the first word; an empty string on a request already
+#   showing text is the transport taking a failed reply off the view. The token
+#   is checked like the counts: a chunk from a run the pane has left is dropped.
+proc ::reviewprogress::setProseText {token text} {
+    variable job
+    if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
+    dict set job coachText $text
+    dict set job coachLive 1
     ::reviewprogress::paint
     return 1
 }

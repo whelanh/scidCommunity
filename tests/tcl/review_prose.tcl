@@ -37,9 +37,9 @@ set ::asked {}
 set ::asks {}
 set ::cancelled {}
 set ::seq 0
-proc ::auto_comment::queryAsync {prompt {max 300} cb} {
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""} {progress ""}} {
     lappend ::asked [list $prompt $max]
-    lappend ::asks [list $prompt $max $cb]
+    lappend ::asks [list $prompt $max $cb $progress]
     incr ::seq
     return "tok$::seq"
 }
@@ -53,6 +53,13 @@ proc answer {text} {
     {*}[lindex $ask 2] $text
 }
 proc answersQueued {} { return [llength $::asks] }
+# What the model has written so far on the oldest outstanding request, the way the
+# transport reports it: through the request's progress command.
+proc chunk {text} {
+    set ask [lindex $::asks 0]
+    set progress [lindex $ask 3]
+    if {$progress ne ""} { {*}$progress $text }
+}
 
 proc item {kind key prompt {max ""}} {
     set d [dict create kind $kind key $key prompt $prompt]
@@ -752,6 +759,66 @@ unset -nocomplain ::tick
 checkEq "a cancel during the backoff stops the retry that had not been sent" [llength $::asked] 1
 checkEq "and the run closes as cancelled" $::wasCancelled 1
 set ::reviewprose::retryDelays {2000 8000}
+
+puts "\nwhat the model is writing reaches the live view, and stops with the run"
+
+# The queue is the one seam the review gives a model question: the live view hangs
+# off the same request, so the text a reader sees while a question is being
+# answered is the queue's, bound to the run and the question it was asked for.
+set ::live {}
+set ::done 0
+set ::results {}
+set ::asks {}
+::reviewprose::clearCache
+::reviewprose::run [list [item move 1 "move prompt"] [item phase opening "phase prompt"]] \
+    "" [list apply {{r e c} {set ::results $r ; set ::done 1}}] \
+    [list apply {{text} {lappend ::live $text}}]
+set prog [lindex [lindex $::asks 0] 3]
+check "a request carries a progress command when a view is watching" [expr {$prog ne ""}]
+{*}$prog ""
+{*}$prog "The knight "
+{*}$prog "The knight goes to f3."
+checkEq "each piece reaches the view, in order" $::live \
+    [list "" "The knight " "The knight goes to f3."]
+answer "The knight goes to f3."
+settle
+check "the next question has a progress command of its own" \
+    [expr {[llength $::asks] == 1 && [lindex [lindex $::asks 0] 3] ne ""}]
+# The second question is open: a chunk for the first one's request is dropped by
+# the transport, and one that does arrive is the second question's.
+set ::live {}
+{*}[lindex [lindex $::asks 0] 3] "The opening "
+checkEq "the second question's partial answer is shown" $::live [list "The opening "]
+answer "The opening was level."
+settle
+checkEq "and the run finishes as before" $::done 1
+
+# Nobody watching: the request is asked with no progress command at all, so a
+# caller that does not want a live view pays nothing for the option.
+set ::asks {}
+::reviewprose::clearCache
+set ::done 0
+::reviewprose::run [list [item move 2 "quiet prompt"]] "" \
+    [list apply {{r e c} {set ::done 1}}]
+checkEq "a run with no view asks with no progress command" \
+    [lindex [lindex $::asks 0] 3] ""
+::reviewprose::cancel
+
+# Cancel: a chunk the transport still delivers for a cancelled run reaches no
+# view, exactly as its answer would not become prose.
+set ::live {}
+set ::done 0
+set ::asks {}
+::reviewprose::clearCache
+::reviewprose::run [list [item move 3 "cancelled prompt"]] "" \
+    [list apply {{r e c} {set ::done 1}}] \
+    [list apply {{text} {lappend ::live $text}}]
+set staleProg [lindex [lindex $::asks 0] 3]
+{*}$staleProg "half a sen"
+::reviewprose::cancel
+set ::live {}
+{*}$staleProg "half a sentence that arrived after the cancel"
+checkEq "a cancelled run shows nothing more" $::live {}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

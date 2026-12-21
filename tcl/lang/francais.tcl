@@ -1277,6 +1277,8 @@ translate F ReviewWaitForDepth {En attente de la profondeur %s}
 translate F ReviewFailed {Échec de l'analyse : %s}
 translate F ReviewCoach {Texte du coach}
 translate F ReviewCoachProgress {annotation %s sur %s · texte %s sur %s}
+# ====== TODO To be translated ======
+translate F ReviewCoachStreamWaiting {Waiting for the reply...}
 translate F ReviewWriting {Rédaction de l'analyse...}
 # ====== TODO To be translated ======
 translate F ReviewTab {Review}

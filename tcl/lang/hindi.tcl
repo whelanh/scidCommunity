@@ -1268,6 +1268,8 @@ translate h ReviewWaitForDepth {गहराई %s की प्रतीक्�
 translate h ReviewFailed {समीक्षा विफल: %s}
 translate h ReviewCoach {कोच की टिप्पणी}
 translate h ReviewCoachProgress {%2$s में से %1$s पर टिप्पणी · पाठ %4$s में से %3$s}
+# ====== TODO To be translated ======
+translate h ReviewCoachStreamWaiting {Waiting for the reply...}
 translate h ReviewWriting {समीक्षा लिखी जा रही है...}
 # ====== TODO To be translated ======
 translate h ReviewTab {Review}

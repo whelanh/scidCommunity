@@ -1309,6 +1309,8 @@ translate g ReviewWaitForDepth {Изчакване на дълбочина %s}
 translate g ReviewFailed {Прегледът е неуспешен: %s}
 translate g ReviewCoach {Текст на треньора}
 translate g ReviewCoachProgress {отбелязване %s от %s · текст %s от %s}
+# ====== TODO To be translated ======
+translate g ReviewCoachStreamWaiting {Waiting for the reply...}
 translate g ReviewWriting {Записване на прегледа...}
 # ====== TODO To be translated ======
 translate g ReviewTab {Review}

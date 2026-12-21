@@ -38,6 +38,7 @@ tcl-harnesses	tclsh	tests/tcl/review_coach.tcl	Review coach facts
 tcl-harnesses	tclsh	tests/tcl/review_prose.tcl	Review prose queue	
 tcl-harnesses	tclsh	tests/tcl/review_threat.tcl	Review threat probe	
 tcl-harnesses	tclsh	tests/tcl/review_transport.tcl	Review transport	
+tcl-harnesses	tclsh	tests/tcl/review_stream.tcl	Review stream	
 tcl-harnesses	tclsh	tests/tcl/review_loop.tcl	Review loop	
 tcl-harnesses	tclsh	tests/tcl/epd_analysis.tcl	EPD result record	
 tcl-harnesses	tclsh	tests/tcl/epd_analysis_window.tcl	EPD analysis window	

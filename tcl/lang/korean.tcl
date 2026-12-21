@@ -1309,6 +1309,8 @@ translate k ReviewWaitForDepth {깊이 %s 대기 중}
 translate k ReviewFailed {검토 실패: %s}
 translate k ReviewCoach {코치 해설}
 translate k ReviewCoachProgress {%s / %s 표시 · 해설 %s / %s}
+# ====== TODO To be translated ======
+translate k ReviewCoachStreamWaiting {Waiting for the reply...}
 translate k ReviewWriting {리뷰를 쓰는 중...}
 # ====== TODO To be translated ======
 translate k ReviewTab {Review}

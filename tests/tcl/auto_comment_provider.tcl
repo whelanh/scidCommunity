@@ -190,7 +190,8 @@ foreach spec [list $curlSpec $nativeSpec] {
 set ::nativeAnswer ""
 set ::auto_comment::async(probe0) [dict create spec [dict create headers {} \
     replyfile "" errfile "" tmpfile "" authfile ""] \
-    callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1]
+    callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1 \
+    progress "" shown "" shownAt 0 out ""]
 ::auto_comment::nativeReply probe0 0 ""
 check "a status-0 answer with no reason is reported as a failed request" \
     [string match "ERROR: request failed:*" $::nativeAnswer] $::nativeAnswer
@@ -1432,8 +1433,8 @@ puts "\n== the native transport: sc_httpPost when the build has it ==\n"
 # what it is handed - url, headers, body, timeout - so the two transports send
 # one request, not two.
 set ::nativeReq {}
-proc sc_httpPost {url headers body cb {timeout 180} {idle 0}} {
-    set ::nativeReq [list $url $headers $body $cb $timeout $idle]
+proc sc_httpPost {url headers body cb {timeout 180} {idle 0} {progress ""}} {
+    set ::nativeReq [list $url $headers $body $cb $timeout $idle $progress]
     return ""
 }
 set ::savedProvider $::auto_comment::provider
@@ -1449,7 +1450,7 @@ set ::nativeGot ""
 set ::nativeCb {apply {{text} {set ::nativeGot $text}}}
 set token [::auto_comment::queryAsync "hello" 0 $::nativeCb]
 check "the request went to sc_httpPost, not a curl pipe" \
-    [expr {[llength $::nativeReq] == 6 && $token ne ""}] $::nativeReq
+    [expr {[llength $::nativeReq] == 7 && $token ne ""}] $::nativeReq
 checkEq "with the endpoint's url" [lindex $::nativeReq 0] \
     "http://127.0.0.1:11434/v1/chat/completions"
 check "with the model the provider configured" \
@@ -1483,6 +1484,48 @@ check "a transport failure reports its reason" \
 ::auto_comment::queryAsync "hello" 0 $::nativeCb 600
 checkEq "a caller's ceiling is the request's" [lindex $::nativeReq 4] 600
 checkEq "the idle timeout still rides along" [lindex $::nativeReq 5] 300
+
+# The live view on the native path: sc_httpPost takes a command for each piece
+# of the body its worker reads, and the transport turns those pieces into the
+# same growing answer the curl pipe reports. Without a view the worker has
+# nobody to send them to, so it is handed nothing.
+checkEq "a request with no view hands the worker no chunk command" \
+    [lindex $::nativeReq 6] ""
+set ::nativeLive {}
+unset -nocomplain ::nativeGot
+set token [::auto_comment::queryAsync "hello" 0 $::nativeCb "" \
+    {apply {{text} {lappend ::nativeLive $text}}}]
+set onChunk [lindex $::nativeReq 6]
+check "a request with a view hands the worker a chunk command" \
+    [expr {$onChunk ne ""}] $onChunk
+# The transport opens the view on the loop before any piece can arrive.
+after 5 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+# The worker reports what it read so far, in pieces: here the SSE a reasoning
+# model sends, with the thinking first and the answer in two pieces.
+proc sse {payload} { return "data: $payload\n" }
+{*}$onChunk [sse {{"choices":[{"delta":{"reasoning_content":"mull","content":""}}]}}]
+{*}$onChunk [sse {{"choices":[{"delta":{"content":"The knight "}}]}}]
+checkEq "the answer read so far reaches the view" $::nativeLive [list "" "The knight "]
+{*}$onChunk [sse {{"choices":[{"delta":{"content":"goes to f3."}}]}}]
+# The worker's own completion carries the whole body; the view's last call is
+# the reply the completion callback is handed, not the raw stream.
+set reply [format {{"choices":[{"message":{"content":"%s"}}]}} "the prose"]
+{*}[lindex $::nativeReq 3] 200 $reply
+checkEq "the completion callback gets the reply as before" $::nativeGot "the prose"
+checkEq "and the view's last call is that reply" [lindex $::nativeLive end] "the prose"
+# A piece for a request that is over is dropped, not shown.
+set before [llength $::nativeLive]
+{*}$onChunk [sse {{"choices":[{"delta":{"content":"too late"}}]}}]
+checkEq "a chunk after the reply is dropped" [llength $::nativeLive] $before
+# A failed request takes the half answer off the view.
+set ::nativeLive {}
+::auto_comment::queryAsync "hello" 0 $::nativeCb "" \
+    {apply {{text} {lappend ::nativeLive $text}}}
+{*}[lindex $::nativeReq 6] [sse {{"choices":[{"delta":{"content":"Half an answer"}}]}}]
+{*}[lindex $::nativeReq 3] 0 "nothing arrived for 5 minutes"
+checkEq "a failed request clears the view" [lindex $::nativeLive end] ""
 
 rename sc_httpPost {}
 set ::auto_comment::provider $::savedProvider

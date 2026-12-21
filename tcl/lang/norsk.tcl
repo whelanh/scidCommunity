@@ -1278,6 +1278,8 @@ translate O ReviewWaitForDepth {Venter på dybde %s}
 translate O ReviewFailed {Vurderingen mislyktes: %s}
 translate O ReviewCoach {Trenertekst}
 translate O ReviewCoachProgress {merker %s av %s · tekst %s av %s}
+# ====== TODO To be translated ======
+translate O ReviewCoachStreamWaiting {Waiting for the reply...}
 translate O ReviewWriting {Skriver gjennomgangen...}
 # ====== TODO To be translated ======
 translate O ReviewTab {Review}
