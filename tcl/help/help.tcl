@@ -370,7 +370,7 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   </ul>
   will load the scidCommunity database <b>mybase</b> and also load the
   Gzip-compressed <a PGN>PGN</a> file <b>games.pgn.gz</b>. Alternatively, you can tick the
-<menu>Database: Load at Startup</menu> option to automatically load the currently open database
+  <menu>Database: Load at Startup</menu> option to automatically load the currently open database
 when scidCommunity starts. You can also right-click the database icon in the <a Switcher>database switcher window</a>
 and select the same option. To disable automatic loading at startup, simply untick this option.
   </p>
@@ -4038,7 +4038,7 @@ set helpText(Engine) {<h1>The Engine windows</h1>
     seconds and depth. The same button stops the pass. The moves are played
     without annotation; use Game Review for that.</li>
   <li><b>Play from here</b> <button tb_training>: Play against the engine from the current position.
-  You can choose the time per move or the engine's maximum search depth. You play as the side whose turn it is to move.</li>
+  You can choose the time per move or the engine's maximum search depth. The engine plays as the side whose turn it is to move.</li>
   <li><b>Config</b> <button tb_eng_config>: Shows or hides the engine configuration
     panel.</li>
   <li><a ReviewGameButton><b>Game Review</b></a>: Reviews the line the cursor is
