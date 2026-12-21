@@ -212,7 +212,7 @@ Adding or running a test harness, and what CI needs for a new one, is described 
 - **[Szustan](https://github.com/Szustan)** - Has faithfully maintained the Polish language translation file throughout the many changes in scidCommunity.
 - **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation, and searching all open databases from the Header, Board and Moves searches.
 - **[daSilva65](https://github.com/daSilva65)** - Portuguese translations.
-- **[IttacusFc](https://github.com/IttacusFc)** - French translations.
+- **[IttacusFc](https://github.com/IttacusFc)** - French translations and a much needed review and updating of scidCommunity's help content.
 
 ### Translations
 
