@@ -1088,10 +1088,11 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
 }
 
 # The two files a request leaves behind that are not read afterwards: the request
-# body and the auth header. The reply, error and header files are read (and
-# deleted) by the caller, so they must survive this; the header dump is the one
-# of those the caller reads before cleaning up, and is removed here only when a
-# request is abandoned.
+# body and the auth header. The reply and error files are read (and deleted) by
+# the caller, so they must survive this. The header dump goes here too: a caller
+# that reads the status from it does so before calling this (::auto_comment::asyncRead
+# reads it first), so removing it here only matters for a request that is
+# abandoned.
 proc ::auto_comment::chatCleanup {spec} {
     catch { file delete -force [dict get $spec tmpfile] }
     catch { file delete -force [dict get $spec authfile] }
@@ -1239,13 +1240,24 @@ proc ::auto_comment::streamProgress {token} {
     set st $::auto_comment::async($token)
     set progress [dict get $st progress]
     if {$progress eq ""} { return }
-    set text [::auto_comment::streamAnswerText [dict get $st out]]
-    set last [dict get $st shown]
-    if {$text eq $last || $text eq ""} { return }
+    set raw [dict get $st out]
     set now [clock milliseconds]
-    set grown [expr {[string length $text] - [string length $last]}]
-    if {$grown < $::auto_comment::STREAM_CHARS \
+    # The gate comes before the parse: a fast stream would otherwise read the
+    # whole body again for every chunk it delivered and show nothing new.
+    if {$now - [dict get $st shownAt] < $::auto_comment::STREAM_TICK \
+            && [string length $raw] - [dict get $st scanned] < $::auto_comment::STREAM_CHARS} {
+        return
+    }
+    set text [::auto_comment::streamAnswerText $raw]
+    dict set st scanned [string length $raw]
+    set last [dict get $st shown]
+    if {$text eq $last || $text eq ""} {
+        set ::auto_comment::async($token) $st
+        return
+    }
+    if {[string length $text] - [string length $last] < $::auto_comment::STREAM_CHARS \
             && $now - [dict get $st shownAt] < $::auto_comment::STREAM_TICK} {
+        set ::auto_comment::async($token) $st
         return
     }
     dict set st shown $text
@@ -1341,7 +1353,8 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
     # the review asks the next question only after an answer, but nothing in the
     # transport enforces that.
     set ::auto_comment::async($token) [dict create chan $chan spec $spec out "" \
-        callback $callback parser $parser progress $progress shown "" shownAt 0]
+        callback $callback parser $parser progress $progress shown "" shownAt 0 \
+        scanned 0]
     # The view opens before the first word can arrive, and on the loop like every
     # other call, so a caller can still set its state up after asking.
     if {$progress ne ""} { after 0 [list {*}$progress ""] }
@@ -1363,7 +1376,8 @@ proc ::auto_comment::postNative {spec callback parser {progress ""}} {
     incr ::auto_comment::asyncSeq
     set token "async$::auto_comment::asyncSeq"
     set ::auto_comment::async($token) [dict create spec $spec callback $callback \
-        parser $parser native 1 out "" progress $progress shown "" shownAt 0]
+        parser $parser native 1 out "" progress $progress shown "" shownAt 0 \
+        scanned 0]
     # The worker reports each piece of the body it reads only when somebody is
     # watching: a request with no view has nothing to do with the pieces.
     set onChunk ""

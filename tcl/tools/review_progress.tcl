@@ -236,11 +236,12 @@ proc ::reviewprogress::setProse {token done total} {
 }
 
 # ::reviewprogress::setProseText
-#   The answer a coach request has written so far, or "" when it has only just
-#   opened. A request opening marks the view live so the pane can show its
-#   placeholder before the first word; an empty string on a request already
-#   showing text is the transport taking a failed reply off the view. The token
-#   is checked like the counts: a chunk from a run the pane has left is dropped.
+#   The answer a coach request has written so far, or "" when there is nothing to
+#   show: a request that has just opened, or one that failed (the transport's
+#   failure call, which takes a half answer off the view). Either way the view is
+#   live and the pane shows its placeholder until text arrives; the next
+#   question's counts, or the end of the run, take the view away. The token is
+#   checked like the counts: a chunk from a run the pane has left is dropped.
 proc ::reviewprogress::setProseText {token text} {
     variable job
     if {![dict size $job] || [dict get $job token] ne $token} { return 0 }

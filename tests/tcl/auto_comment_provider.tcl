@@ -191,7 +191,7 @@ set ::nativeAnswer ""
 set ::auto_comment::async(probe0) [dict create spec [dict create headers {} \
     replyfile "" errfile "" tmpfile "" authfile ""] \
     callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1 \
-    progress "" shown "" shownAt 0 out ""]
+    progress "" shown "" shownAt 0 scanned 0 out ""]
 ::auto_comment::nativeReply probe0 0 ""
 check "a status-0 answer with no reason is reported as a failed request" \
     [string match "ERROR: request failed:*" $::nativeAnswer] $::nativeAnswer

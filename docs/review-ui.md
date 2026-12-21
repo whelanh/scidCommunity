@@ -617,15 +617,16 @@ it.
   follows the end of the answer. A request opens the view with no text in it and
   the placeholder (`Waiting for the reply...`) while a model is still thinking;
   reasoning and thinking chunks are never part of the text, though their bytes
-  still keep the idle timer quiet. The finished reply is the view's last call,
-  a failed request clears it rather than leaving half an answer up, and
-  `::reviewprogress::setProse` (the next question) or the end of the run takes
-  it off the pane. The view is a field in the job like the counts, so a tab
-  reopened mid-answer draws what has arrived. Both transports report into it:
-  the curl pipe parses the stream as its lines arrive, and `sc_httpPost`'s
-  worker reports each piece of the body read to a Tcl command on the loop (never
-  the worker thread), which the app uses whenever the native command is built.
-  Cancel drops the request and so stops the text with it.
+  still keep the idle timer quiet. The finished reply is the view's last call; a
+  failed request takes the half answer off the view, and the next question's
+  counts (`::reviewprogress::setProse`) or the end of the run take the view away
+  altogether. The view is a field in the job like the counts, so a tab reopened
+  mid-answer draws what has arrived. Both transports feed it: the curl pipe
+  reads the body from the child's stdout as it arrives, and `sc_httpPost`'s
+  worker reports each piece of the body it has read to a Tcl command on the
+  interpreter's thread (never the worker thread) - the native route, used
+  whenever that command is built. The answer is read out of the body received
+  so far, at most once per tick and never on a chunk that has not moved it.
 - **The board is as big as the pane allows, and the lines are beside or under
   it.** A canvas in an unselected tab has no measured width to ask for, so the
   board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
