@@ -369,14 +369,10 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   <li> <b>scid  mybase  games.pgn.gz</b> </li>
   </ul>
   will load the scidCommunity database <b>mybase</b> and also load the
-  Gzip-compressed <a PGN>PGN</a> file <b>games.pgn.gz</b>.
-  </p>
-  
-  <h4>Is there an easier way to change the board size than using the
-  options menu?</h4>
-  <p>
-  Yes, you can use the shortcut keys <b>Control+Shift+LeftArrow</b> and
-  <b>Control+Shift+RightArrow</b> to decrease or increase the board size.
+  Gzip-compressed <a PGN>PGN</a> file <b>games.pgn.gz</b>. Alternatively, you can tick the
+  <menu>Database: Load at Startup</menu> option to automatically load the currently open database
+when scidCommunity starts. You can also right-click the database icon in the <a Switcher>database switcher window</a>
+and select the same option. To disable automatic loading at startup, simply untick this option.
   </p>
   
   <h4>I am training by playing through a game, so I do not want scidCommunity to
@@ -687,7 +683,7 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>End</menu>: Strips moves from current position to the end.</li>
   </ul>
   <br>
-  <li><menu>Reset Clipbase</menu>: Empties the <a Clipbase>clipbase</a>
+  <li><menu>Empty Clipbase</menu>: Empties the <a Clipbase>clipbase</a>
   so it contains no games.</li>
   <li><menu>Copy to Clipbase</menu>: Copies the current game
   to the <a Clipbase>clipbase</a> database.</li>
@@ -1566,7 +1562,7 @@ set helpText(Clipbase) {<h1>The Clipbase database</h1>
   <p>
   Note that the clipbase <i>cannot</i> be closed; selecting the
   <menu>File: Close</menu> command while in the clipbase is equivalent
-  to <menu>Edit: Reset Clipbase</menu> which empties the clipbase.
+  to <menu>Edit: Empty Clipbase</menu> which empties the clipbase.
   </p>
   <p>
   The clipbase has a limit of 100,000 games at any time, since it exists in
@@ -4041,6 +4037,8 @@ set helpText(Engine) {<h1>The Engine windows</h1>
     with the engine chosen for each side in its dialog, each side with its own
     seconds and depth. The same button stops the pass. The moves are played
     without annotation; use Game Review for that.</li>
+  <li><b>Play from here</b> <button tb_training>: Play against the engine from the current position.
+  You can choose the time per move or the engine's maximum search depth. The engine plays as the side whose turn it is to move.</li>
   <li><b>Config</b> <button tb_eng_config>: Shows or hides the engine configuration
     panel.</li>
   <li><a ReviewGameButton><b>Game Review</b></a>: Reviews the line the cursor is
