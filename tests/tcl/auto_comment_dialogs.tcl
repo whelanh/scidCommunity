@@ -426,6 +426,22 @@ puts "\n== request ceiling, idle timeout, effort and presets are in the dialog =
 # fields that live in it.
 set win [openCoach]
 set w $win.nb.coach
+# The endpoint hint explains the endpoint entry above it, so it sits directly
+# under that entry rather than at the bottom of the section.
+set openaiPack [pack slaves $w.content.openai]
+checkEq "the openai endpoint hint sits directly under the endpoint field" \
+    [lindex $openaiPack [expr {[lsearch -exact $openaiPack $w.content.openai.url] + 1}]] \
+    $w.content.openai.hint
+set localPack [pack slaves $w.content.local]
+checkEq "the local endpoint hint sits directly under the local URL field" \
+    [lindex $localPack [expr {[lsearch -exact $localPack $w.content.local.url] + 1}]] \
+    $w.content.local.hint
+set ollamaPack [pack slaves $w.content.ollama]
+checkEq "the ollama hint stays at the bottom of its section" \
+    [lindex $ollamaPack end] $w.content.ollama.hint
+set opencodePack [pack slaves $w.content.opencode]
+checkEq "the opencode hint stays at the bottom of its section" \
+    [lindex $opencodePack end] $w.content.opencode.hint
 # Load Models is gone from every section; the model list fills itself.
 foreach p {local ollama openai opencode gemini deepseek} {
     check "no Load Models button in the $p section" \
@@ -511,6 +527,41 @@ set ::auto_comment::model "gemini-2.0-flash"
 update
 checkEq "a gemini model with no thinking control shows no field" \
     [llength [winfo children $w.content.gemini.effortbox]] 0
+set ::auto_comment::model "gemini-3.6-flash"
+::auto_comment::buildEffortField $w gemini
+update
+checkEq "gemini 3 flash gets all four levels" \
+    [$w.content.gemini.effortbox.control cget -values] \
+    {{model default} MINIMAL LOW MEDIUM HIGH}
+set ::auto_comment::model "gemini-3-pro-preview"
+::auto_comment::modelChanged $w
+update
+checkEq "the effort choices follow the model to gemini 3 pro" \
+    [$w.content.gemini.effortbox.control cget -values] {{model default} LOW HIGH}
+set ::auto_comment::model "gemini-3.6-flash"
+::auto_comment::modelChanged $w
+update
+checkEq "and back to gemini 3 flash" \
+    [$w.content.gemini.effortbox.control cget -values] {{model default} MINIMAL LOW MEDIUM HIGH}
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://example.com"
+set ::auto_comment::openaiModel "some-model"
+::auto_comment::buildEffortField $w openai
+update
+checkEq "an unknown openai pair offers the three common names" \
+    [$w.content.openai.effortbox.control cget -values] {{model default} low medium high}
+checkEq "and its hint says the list is not a guarantee" \
+    [$w.content.openai.effortbox.hint cget -text] \
+    "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+::auto_comment::modelChanged $w
+update
+checkEq "a capability-table pair offers its own list and says what it is" \
+    [list [$w.content.openai.effortbox.control cget -values] \
+          [$w.content.openai.effortbox.hint cget -text]] \
+    [list {{model default} minimal low medium high xhigh max} \
+          "Values this endpoint accepts for this model."]
 set ::auto_comment::model "gemini-3.6-flash"
 
 # ------------------------------------------------------------------- presets --

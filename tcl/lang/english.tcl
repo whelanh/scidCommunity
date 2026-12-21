@@ -1319,7 +1319,8 @@ translate E CoachIdleTimeoutHint {If no data arrives for this many minutes the r
 translate E CoachEffortLabel {Reasoning effort:}
 translate E CoachEffortOllamaHint {Ollama's think setting for this model.}
 translate E CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-translate E CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+translate E CoachEffortOpenAIHint {Values this endpoint accepts for this model.}
+translate E CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
 translate E CoachThinkingLevelLabel {Thinking level:}
 translate E CoachThinkingBudgetLabel {Thinking budget:}
 translate E CoachEffortGeminiLevelHint {How much the model may think before it answers.}

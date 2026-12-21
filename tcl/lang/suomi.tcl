@@ -1329,7 +1329,9 @@ translate U CoachEffortOllamaHint {Ollama's think setting for this model.}
 # ====== TODO To be translated ======
 translate U CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
 # ====== TODO To be translated ======
-translate U CoachEffortOpenAIHint {A value this endpoint or model does not accept can fail the request.}
+translate U CoachEffortOpenAIHint {Values this endpoint accepts for this model.}
+# ====== TODO To be translated ======
+translate U CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
 # ====== TODO To be translated ======
 translate U CoachThinkingLevelLabel {Thinking level:}
 # ====== TODO To be translated ======

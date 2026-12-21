@@ -1202,19 +1202,25 @@ from newline-delimited `message.content` (thinking ignored), Gemini from
 `delta.content`. A stream that ends before its end marker is a failed request;
 the partial text is discarded.
 
-Each provider section carries a **Reasoning effort** control that follows that
-endpoint's own mechanism: Ollama's `think` (values discovered from `/api/show`,
-hidden when the model has no thinking control, free text with true/false when
-`/api/show` cannot be read); `reasoning.effort` for OpenAI-compatible endpoints
-(a capability table keyed by host and model family, free text for an unknown
-pair); Gemini's `thinkingConfig` (`thinkingLevel` for the Gemini 3 family,
+Each provider section carries a **Reasoning effort** control that follows what
+that endpoint and model actually support: Ollama's `think` (values discovered
+from `/api/show`, hidden when the model has no thinking control, free text with
+true/false when `/api/show` cannot be read); `reasoning.effort` for
+OpenAI-compatible endpoints (a capability table keyed by host and model family,
+whose entry is offered with a hint saying it is the values that endpoint accepts
+for that model; an unknown pair stays free text with a short datalist of common
+names (`openaiCommonEfforts`) and a hint saying the endpoint does not advertise
+its levels and the names are no guarantee); Gemini's `thinkingConfig` (per-model
+`thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
+MINIMAL, LOW, MEDIUM and HIGH, an unnamed 3.x model the conservative pair —
 `thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`
 is set so thought parts stream as bytes) and DeepSeek's `reasoning_effort`.
 *model default* is always the first choice and sends nothing. While an Ollama
 model's thinking controls are still being read, the saved effort is left as the
 user set it and a request sent in that window carries no `think`; once the
 answer is known, a value the model does not offer is neither sent nor kept in
-that model's effort field.
+that model's effort field, and a Gemini level the model does not accept is
+never sent.
 
 The model list loads itself when the window opens and whenever the provider,
 endpoint or key changes: "Loading models..." shows while it runs, one fetch per

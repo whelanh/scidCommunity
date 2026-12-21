@@ -1224,6 +1224,12 @@ check "gemini 2.5 carries thinkingBudget and never thinkingLevel" \
     [expr {[string match {*"thinkingBudget":512*} [dict get $gspec body]] \
         && ![string match {*thinkingLevel*} [dict get $gspec body]]}] [dict get $gspec body]
 foreach f {tmpfile replyfile errfile} { catch { file delete -force [dict get $gspec $f] } }
+set ::auto_comment::model "gemini-3-pro-preview"
+set ::auto_comment::reasoningEffort "MEDIUM"
+set gspec [::auto_comment::geminiSpec "hi"]
+check "a gemini 3 pro request never carries a level it does not accept" \
+    [expr {![string match {*thinkingLevel*} [dict get $gspec body]]}] [dict get $gspec body]
+foreach f {tmpfile replyfile errfile} { catch { file delete -force [dict get $gspec $f] } }
 set ::auto_comment::provider deepseek
 set ::auto_comment::deepseekApiKey "k"
 set ::auto_comment::deepseekModel "deepseek-v4-pro"
@@ -1372,9 +1378,45 @@ checkEq "an unreadable /api/show keeps free text with true/false" \
     [list combo 0 {{model default} true false}]
 checkEq "PGS glm offers the measured effort names" \
     [lsearch -exact [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "glm-5.3"] medium] 2
-checkEq "an unknown pair keeps the common names" \
-    [::auto_comment::openaiEffortChoices "https://example.com" "some-model"] \
-    {minimal low medium high xhigh max}
+checkEq "an unknown pair has no table entry" \
+    [::auto_comment::openaiEffortChoices "https://example.com" "some-model"] ""
+checkEq "the common-name datalist is three names" \
+    [::auto_comment::openaiCommonEfforts] {low medium high}
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
+set ::auto_comment::openaiModel "glm-5.3"
+set es [::auto_comment::effortSpec openai]
+checkEq "a table entry offers its own values and says what the list is" \
+    [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
+    [list 0 {{model default} minimal low medium high xhigh max} \
+        "Values this endpoint accepts for this model."]
+set ::auto_comment::openaiUrl "https://example.com"
+set ::auto_comment::openaiModel "some-model"
+set es [::auto_comment::effortSpec openai]
+checkEq "an unknown pair offers three common names with the honest hint" \
+    [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
+    [list 0 {{model default} low medium high} \
+        "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."]
+set ::auto_comment::provider opencode
+set ::auto_comment::opencodeModel "some-model"
+set es [::auto_comment::effortSpec opencode]
+checkEq "opencode offers the common names, not a support list" \
+    [dict get $es values] {{model default} low medium high}
+set ::auto_comment::provider gemini
+set ::auto_comment::model "gemini-3-pro-preview"
+set es [::auto_comment::effortSpec gemini]
+checkEq "gemini 3 pro is offered LOW and HIGH only" \
+    [list [dict get $es closed] [dict get $es values]] \
+    [list 1 {{model default} LOW HIGH}]
+set ::auto_comment::model "gemini-3.6-flash"
+set es [::auto_comment::effortSpec gemini]
+checkEq "gemini 3 flash is offered all four levels" \
+    [list [dict get $es closed] [dict get $es values]] \
+    [list 1 {{model default} MINIMAL LOW MEDIUM HIGH}]
+set ::auto_comment::model "gemini-3-unknown"
+set es [::auto_comment::effortSpec gemini]
+checkEq "an unnamed gemini 3 family gets the conservative pair" \
+    [dict get $es values] {{model default} LOW HIGH}
 checkEq "gemini 3.x takes a thinking level" \
     [::auto_comment::geminiEffortMode "gemini-3.6-flash"] level
 checkEq "gemini 2.5 takes a thinking budget" \

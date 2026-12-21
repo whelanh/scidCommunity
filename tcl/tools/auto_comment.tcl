@@ -1623,22 +1623,28 @@ proc ::auto_comment::effortSpec {provider} {
         openai -
         opencode {
             set url [expr {$provider eq "openai" ? $::auto_comment::openaiUrl : "https://opencode.ai"}]
+            set known [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]]
             set values [list $def]
-            foreach v [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]] {
-                lappend values $v
+            # The hint says what the list is: a table entry is the values this
+            # endpoint accepts, anything else is a datalist of common names.
+            if {$known ne ""} {
+                foreach v $known { lappend values $v }
+                set hint [::auto_comment::t CoachEffortOpenAIHint \
+                    "Values this endpoint accepts for this model."]
+            } else {
+                foreach v [::auto_comment::openaiCommonEfforts] { lappend values $v }
+                set hint [::auto_comment::t CoachEffortOpenAIUnknownHint \
+                    "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."]
             }
             return [dict create kind combo closed 0 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
-                values $values \
-                hint [::auto_comment::t CoachEffortOpenAIHint \
-                    "A value this endpoint or model does not accept can fail the request."] \
-                note ""]
+                values $values hint $hint note ""]
         }
         gemini {
             switch -- [::auto_comment::geminiEffortMode $::auto_comment::model] {
                 level {
                     return [dict create kind combo closed 1 \
                         label [::auto_comment::t CoachThinkingLevelLabel "Thinking level:"] \
-                        values [list $def MINIMAL LOW MEDIUM HIGH] \
+                        values [concat [list $def] [::auto_comment::geminiEffortLevels $::auto_comment::model]] \
                         hint [::auto_comment::t CoachEffortGeminiLevelHint \
                             "How much the model may think before it answers."] \
                         note ""]
@@ -1861,17 +1867,18 @@ proc ::auto_comment::effortAnswered {w provider result} {
 }
 
 # ::auto_comment::openaiCommonEfforts
-#   Effort names offered when the endpoint and model pair is not in the
-#   capability table. They are suggestions: the field stays free text.
+#   Common effort names offered as a datalist when the endpoint and model pair is
+#   not in the capability table. They are suggestions, not a guarantee: the field
+#   stays free text.
 proc ::auto_comment::openaiCommonEfforts {} {
-    return {minimal low medium high xhigh max}
+    return {low medium high}
 }
 
 # ::auto_comment::openaiEffortChoices
 #   The effort values known to work for an OpenAI-compatible endpoint and model
-#   family. The endpoints advertise no capability (measured: PGS /v1/models has
-#   none; an unknown value there passes upstream and returns 502), so this is a
-#   table keyed by host and model family.
+#   family, or "" when the pair is not in the table. The endpoints advertise no
+#   capability (measured: PGS /v1/models has none; an unknown value there passes
+#   upstream and returns 502), so this is a table keyed by host and model family.
 proc ::auto_comment::openaiEffortChoices {url model} {
     set host [string tolower [::auto_comment::urlHost $url]]
     set m [string tolower [string trim $model]]
@@ -1880,7 +1887,7 @@ proc ::auto_comment::openaiEffortChoices {url model} {
     if {$host eq "api.pgsgrove.com" && [string match "glm-*" $m]} {
         return {minimal low medium high xhigh max}
     }
-    return [::auto_comment::openaiCommonEfforts]
+    return ""
 }
 
 # ::auto_comment::buildEffortField
@@ -2489,6 +2496,9 @@ proc ::auto_comment::buildSettings {root} {
     pack $w.content.local.url -fill x -pady {0 5}
     bind $w.content.local.url <FocusOut> [list ::auto_comment::settingsChanged $w]
     bind $w.content.local.url <Return>   [list ::auto_comment::settingsChanged $w]
+    ttk::label $w.content.local.hint -justify left -wraplength 420 -text \
+        "Works with Ollama, LM Studio and any server that answers /api/chat. No key and no GPU required: a small model is enough."
+    pack $w.content.local.hint -anchor w
     ttk::label $w.content.local.modellbl -text "Model:"
     pack $w.content.local.modellbl -anchor w
     ttk::combobox $w.content.local.model -width 30 -textvariable ::auto_comment::localModel \
@@ -2501,9 +2511,6 @@ proc ::auto_comment::buildSettings {root} {
     pack $w.content.local.models -anchor w
     ttk::frame $w.content.local.effortbox
     pack $w.content.local.effortbox -anchor w -fill x -pady {0 5}
-    ttk::label $w.content.local.hint -justify left -wraplength 420 -text \
-        "Works with Ollama, LM Studio and any server that answers /api/chat. No key and no GPU required: a small model is enough."
-    pack $w.content.local.hint -anchor w
 
     # --- Ollama Cloud ---
     # Its own section, not a preset of the OpenAI-compatible one: the base URL is
@@ -2542,6 +2549,9 @@ proc ::auto_comment::buildSettings {root} {
     pack $w.content.openai.url -fill x -pady {0 5}
     bind $w.content.openai.url <FocusOut> [list ::auto_comment::settingsChanged $w]
     bind $w.content.openai.url <Return>   [list ::auto_comment::settingsChanged $w]
+    ttk::label $w.content.openai.hint -justify left -wraplength 420 -text \
+        "DeepSeek, Gemini's compatibility endpoint, vLLM, a gateway: anything that speaks /v1/chat/completions. Either the base URL or the full endpoint can be pasted."
+    pack $w.content.openai.hint -anchor w
     ttk::label $w.content.openai.keylbl -text "API key (leave empty if the endpoint needs none):"
     pack $w.content.openai.keylbl -anchor w
     ttk::entry $w.content.openai.key -width 50 -textvariable ::auto_comment::openaiKey -show "*"
@@ -2560,9 +2570,6 @@ proc ::auto_comment::buildSettings {root} {
     pack $w.content.openai.models -anchor w
     ttk::frame $w.content.openai.effortbox
     pack $w.content.openai.effortbox -anchor w -fill x -pady {0 5}
-    ttk::label $w.content.openai.hint -justify left -wraplength 420 -text \
-        "DeepSeek, Gemini's compatibility endpoint, vLLM, a gateway: anything that speaks /v1/chat/completions. Either the base URL or the full endpoint can be pasted."
-    pack $w.content.openai.hint -anchor w
 
     # --- OpenCode Console ---
     ttk::labelframe $w.content.opencode -text "OpenCode Console" -padding 10
@@ -3625,6 +3632,17 @@ proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""}} {
         url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
+# ::auto_comment::geminiEffortLevels
+#   The thinking levels a Gemini 3 model accepts: Pro takes LOW and HIGH, Flash
+#   takes MINIMAL, LOW, MEDIUM and HIGH. A 3.x name that names neither family
+#   gets the conservative pair.
+proc ::auto_comment::geminiEffortLevels {model} {
+    set m [string trim $model]
+    if {[regexp -nocase {^gemini-3.*pro} $m]} { return {LOW HIGH} }
+    if {[regexp -nocase {^gemini-3.*flash} $m]} { return {MINIMAL LOW MEDIUM HIGH} }
+    return {LOW HIGH}
+}
+
 # ::auto_comment::geminiEffortMode
 #   Which thinking control a Gemini model takes: "level" for the Gemini 3
 #   family (thinkingLevel), "budget" for Gemini 2.5 (thinkingBudget), "" for a
@@ -3653,7 +3671,7 @@ proc ::auto_comment::geminiBody {prompt} {
             switch -- $mode {
                 level {
                     set lvl [string toupper $v]
-                    if {$lvl in {MINIMAL LOW MEDIUM HIGH}} {
+                    if {$lvl in [::auto_comment::geminiEffortLevels $::auto_comment::model]} {
                         append field ",\"thinkingLevel\":\"$lvl\""
                     }
                 }
