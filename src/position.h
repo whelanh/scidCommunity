@@ -266,7 +266,6 @@ public:
 
   // Board I/O
   void MakeLongStr(char *str) const;
-  errorT ReadFromLongStr(const char *str);
   errorT ReadFromFEN(const char *s);
   errorT ReadFromFENorUCI(std::string_view str);
   void PrintCompactStr(char *cboard);

@@ -484,9 +484,3 @@ proc ::reviewui::settingRange {key {mpv ""}} {
     }
     return $range
 }
-
-# The thread and hash values the dialog shows read-only, for a caller that wants
-# them as a pair rather than as the one line presetNote builds.
-proc ::reviewui::presetValues {enginecfg} {
-    return [::review::engineDefaults $enginecfg]
-}

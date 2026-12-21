@@ -378,7 +378,6 @@ proc ::optable::makeReportWin {args} {
   $w.text.bd configure -relief solid -borderwidth 1
   for {set i 0} {$i < 63} {incr i} {
     ::board::bind $w.text.bd $i <ButtonPress-1> ::optable::flipBoard
-    #::board::bind $w.text.bd $i <ButtonPress-$::MB3> ::optable::resizeBoard
   }
   ::board::update $w.text.bd [sc_pos board]
   $w.b.exclude.m delete 0 end
@@ -499,13 +498,6 @@ proc ::optable::mergeGames { {game_count 50} } {
 proc ::optable::flipBoard {} {
   ::board::flip .oprepWin.text.bd
   set ::optable::_flip [::board::isFlipped .oprepWin.text.bd]
-}
-
-proc ::optable::resizeBoard {} {
-  set bd .oprepWin.text.bd
-  set size [::board::size $bd]
-  if {$size >= 40} { set size 25 } else { incr size 5 }
-  ::board::resize $bd $size
 }
 
 proc ::optable::setOptions {} {

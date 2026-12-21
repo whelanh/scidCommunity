@@ -591,12 +591,6 @@ proc ::enginelist::duplicate {index} {
 #   Opens a dialog for editing an existing engine list entry (if
 #   index >= 0), or adding a new entry (if index is -1).
 #
-proc ::enginelist::showHideOptionsFrame {id w enginevar callback col} {
-    if { [winfo ismapped $w] } { grid forget $w ; return }
-    grid $w -row 0 -column $col -rowspan 5 -sticky ne -padx 10
-    set engine [set $enginevar]
-    ::enginelist::initEngine $id $engine [list $callback $id $w]
-}
 proc ::enginelist::edit {index} {
     global engines
     if {$index == ""} { return }

@@ -300,17 +300,6 @@ proc ::stack::IndexOf {path} {
     return [lindex $path end]
 }
 
-# ::stack::LeafOrdinal stack path
-#   Where a step sits in evaluation order (1-based), or 0 when it is not a step.
-proc ::stack::LeafOrdinal {stack path} {
-    set n 0
-    foreach p [::stack::LeafPaths $stack] {
-        incr n
-        if {$p eq $path} { return $n }
-    }
-    return 0
-}
-
 # ::stack::Move stack fromPath toParentPath toIndex
 #   Moves a node, operator and invert riding with it. The target index is a
 #   position in the parent's children after the node is taken out. Returns ""

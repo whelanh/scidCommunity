@@ -301,14 +301,6 @@ proc ::engine::setState {id field value} {
     return $value
 }
 
-# Forget one field. A field the connection did not hold is not an error.
-proc ::engine::unsetState {id field} {
-    if {![info exists ::engconn(state_$id)]} { return }
-    if {![dict exists $::engconn(state_$id) $field]} { return }
-    dict unset ::engconn(state_$id) $field
-    return
-}
-
 # True while @p id still names a live connection: the one a reply would be
 # delivered on, and the one a message can still be sent to.
 proc ::engine::connected {id} {

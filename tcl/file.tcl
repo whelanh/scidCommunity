@@ -406,18 +406,6 @@ proc ::file::BaseName {baseIdx} {
   return [file rootname [file tail $fname]]
 }
 
-# Databases that will be automatically loaded ad startup
-proc ::file::autoLoadBases.load {} {
-  if {![info exists ::autoLoadBases]} { return }
-  foreach base $::autoLoadBases {
-    set err [::file::Open $base]
-    if {$err != 0 && $err != 2} {
-      set idx [lsearch -exact $::autoLoadBases $base]
-      if {$idx != -1} { set ::autoLoadBases [lreplace $::autoLoadBases $idx $idx] }
-    }
-  }
-}
-
 proc ::file::autoLoadBases.save { {channelId} } {
   if {![info exists ::autoLoadBases]} { return }
   puts $channelId "set ::autoLoadBases [list $::autoLoadBases]"

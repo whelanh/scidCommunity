@@ -270,16 +270,6 @@ proc ::iccf::parseGetMyGamesResponse {xml} {
 }
 
 #
-# ::iccf::getTagValue - Extract a single tag value from XML text
-#
-proc ::iccf::getTagValue {xml tag} {
-  if {[regexp "<${tag}>(.*?)</${tag}>" $xml -> val]} {
-    return [::iccf::unescapeXml $val]
-  }
-  return ""
-}
-
-#
 # ::iccf::connect - Create the main "Play on ICCF" window
 #
 proc ::iccf::connect {} {

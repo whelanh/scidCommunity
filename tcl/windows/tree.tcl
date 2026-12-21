@@ -1188,30 +1188,6 @@ proc ::tree::getColorScore { line } {
 }
 
 ################################################################################
-# returns the color to use for Win margin (red, green) or ""
-################################################################################
-proc ::tree::getColorWin { line } {
-  set data [::tree::getLineValues $line]
-  if { $data == {} } { return "" }
-  set ngames [lindex $data 0]
-  if { $ngames < $::tree::scoreHighlight_MinGames } {
-    return ""
-  }
-  set winAdv [lindex $data 6]
-
-  # winAdv is White advantage (positive = good for White, negative = good for Black)
-  # When it's White to move: positive winAdv is good (green), negative is bad (red)
-  # When it's Black to move: positive winAdv is bad (red), negative is good (green)
-  if { [sc_pos side] == "white" } {
-      if { $winAdv > 0 } { return greenfg }
-      if { $winAdv < 0 } { return redfg }
-  } else {
-      if { $winAdv > 0 } { return redfg }
-      if { $winAdv < 0 } { return greenfg }
-  }
-  return ""
-}
-################################################################################
 proc ::tree::status { msg baseNumber } {
   global tree
 

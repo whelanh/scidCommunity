@@ -276,16 +276,6 @@ isOutpost (const pieceT * board, squareT sq, colorT color)
     return true;
 }
 
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Engine::Score
-//   Returns a score in centipawns for the current engine position,
-//   from the perspective of the side to move.
-int
-Engine::Score ()
-{
-    return Score (-Infinity, Infinity);
-}
-
 static uint nScoreCalls = 0;
 static uint nScoreFull  = 0;
 
@@ -2256,25 +2246,6 @@ Engine::OutOfTime ()
     }
 
     return IsOutOfTime;
-}
-//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// Engine::PerfTest
-//   Returns the number of leaf node moves when generating, making and
-//   unmaking every move to the specified depth from the current position.
-uint
-Engine::PerfTest (uint depth)
-{
-    if (depth <= 0) { return 1; }
-    MoveList mlist;
-    Pos.GenerateMoves (&mlist);
-    uint nmoves = 0;
-    for (uint i = 0; i < mlist.Size(); i++) {
-        auto sm = mlist.Get(i);
-        Pos.DoSimpleMove (*sm);
-        nmoves += PerfTest (depth-1);
-        Pos.UndoSimpleMove (*sm);
-    }
-    return nmoves;
 }
 
 //////////////////////////////////////////////////////////////////////

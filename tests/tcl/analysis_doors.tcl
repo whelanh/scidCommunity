@@ -129,7 +129,7 @@ checkEq "no ::uci:: name but the protocol handler and the saved-clock reader" \
 # The formatters moved, and they moved somewhere that is loaded: a caller with
 # the module missing from start.tcl is the same runtime error, one file away.
 set fmtText [readText [file join $root tcl tools uci_format.tcl]]
-foreach proc {sc_move_add formatPv formatPvAfterMoves} {
+foreach proc {sc_move_add formatPv} {
     check "::ucifmt::$proc is defined in tcl/tools/uci_format.tcl" \
         [expr {[string first "proc ::ucifmt::$proc " $fmtText] >= 0}]
 }

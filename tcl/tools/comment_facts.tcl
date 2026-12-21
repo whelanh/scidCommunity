@@ -892,32 +892,6 @@ proc ::facts::sliderMap {fen color} {
     array get cnt
 }
 
-# Pieces of the mover's that the move genuinely frees: boxed in before, with
-# real scope after. The piece that moved is not counted - it freed itself.
-proc ::facts::freedPieces {fen uci mover} {
-    set d [::facts::describeMove $fen $uci]
-    set fromSq [::chessboard::sqIndex [dict get $d from]]
-    set before [::facts::sliderMap $fen $mover]
-    if {![llength $before]} { return {} }
-    if {[catch { set after [::chessboard::makeMove [::chessboard::fromFen $fen] $uci] }]} { return {} }
-    set fa [::facts::passTurn [::chessboard::toFen $after]]
-    set amap [::facts::sliderMap $fa $mover]
-    if {![llength $amap]} { return {} }
-    array set a $amap
-    array set b $before
-    set out {}
-    foreach {sq n} $before {
-        if {$sq == $fromSq} continue
-        if {![info exists a($sq)]} continue
-        set gain [expr {$a($sq) - $n}]
-        if {($n == 0 && $a($sq) >= 3) || ($gain >= 5 && $a($sq) >= 5)} {
-            set name [::facts::pieceOn $fen $sq]
-            if {$name ne ""} { lappend out "the $name" }
-        }
-    }
-    return $out
-}
-
 # `sq` is a board index, as produced by sliderMap.
 proc ::facts::pieceOn {fen sq} {
     if {[catch { set pos [::chessboard::fromFen $fen] }]} { return "" }

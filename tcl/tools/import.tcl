@@ -105,15 +105,6 @@ proc importClipboardGame {} {
   }
 }
 
-proc importPgnLine {line} {
-  importPgnGame
-  set w .importWin.pane.edit.text
-  $w delete 1.0 end
-  $w insert end $line
-  $w tag add sel 1.0 end
-  focus $w
-}
-
 ################################################################################
 #
 ################################################################################

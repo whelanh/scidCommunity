@@ -2109,26 +2109,6 @@ proc ::board::drawPiece {w sq piece {tag_name ""}} {
     -image $::board::letterToPiece($piece)$::board::_size($w)
 }
 
-# ::board::clearText
-#   Remove all text annotations from the board.
-#
-proc ::board::clearText {w} {
-  $w.bd delete texts
-}
-
-# ::board::drawText
-#   Draws the specified text on the specified square.
-#   Additional arguments are treated as canvas text parameters.
-#
-proc ::board::drawText {w sq text color args {shadow ""} } {
-  mark::DrawText ${w}.bd $sq $text $color \
-      [expr {[catch {font actual font_Bold -size} size] ? 11 : $size}] \
-      $shadow
-  #if {[llength $args] > 0} {
-  #  catch {eval $w.bd itemconfigure text$sq $args}
-  #}
-}
-
 # ::board::_nagDisplay
 #   The display symbol for one token of the NAG list.  sc_pos getNags returns
 #   the suffix annotations (?, !?, ...) as symbols and every other NAG as

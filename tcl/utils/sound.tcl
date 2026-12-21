@@ -725,23 +725,4 @@ proc ::utils::sound::OptionsDialogChooseFolder { newFolder } {
     return $numSoundFiles
 }
 
-proc ::utils::sound::OptionsDialogOK {} {
-  variable soundFolder
-  set w .soundOptions
-  catch {grab release $w}
-  destroy $w
-  set isNewSoundFolder 0
-  if {$soundFolder != $::utils::sound::soundFolder_temp} {
-    set isNewSoundFolder 1
-  }
-  foreach v {soundFolder announceNew announceForward announceBack} {
-    set ::utils::sound::$v [set ::utils::sound::${v}_temp]
-  }
-  if {$isNewSoundFolder  &&  $soundFolder != ""} {
-    set numSoundFiles [::utils::sound::ReadFolder]
-    tk_messageBox -title "scidCommunity: Sound Files" -type ok -icon info \
-        -message "Found $numSoundFiles of [llength $::utils::sound::soundFiles] sound files in $::utils::sound::soundFolder"
-  }
-}
-
 ::utils::sound::Setup

@@ -257,10 +257,8 @@ public:
 
     void SetPosition (Position * pos);
     Position * GetPosition (void) { return &RootPos; }
-    int Score (void);
     int ScoreMaterial (void);
     principalVarT * GetPV (void) { return &(PV[0]); }
-    uint PerfTest (uint depth);
     uint ElapsedTime (void) { return Elapsed.MilliSecs(); }
     int Think (MoveList * mlist);
 };

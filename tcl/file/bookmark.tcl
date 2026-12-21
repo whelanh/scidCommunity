@@ -10,18 +10,6 @@ catch {safeLoadConfig [scidConfigFile bookmarks]}
 
 namespace eval ::bookmarks {}
 
-# ::bookmarks::PostMenu:
-#   Posts the bookmarks toolbar menu.
-#
-proc ::bookmarks::PostMenu {} {
-  .main.tb.bkm.menu post [winfo pointerx .] [winfo pointery .]
-  if {[::bookmarks::CanAdd]} {
-    .main.tb.bkm.menu activate 0
-  } else {
-    .main.tb.bkm.menu activate 2
-  }
-}
-
 # ::bookmarks::Refresh:
 #   Updates all bookmarks submenus.
 #
