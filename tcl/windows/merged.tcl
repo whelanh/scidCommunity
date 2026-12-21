@@ -1393,7 +1393,9 @@ proc ::merged::Step {win dir} {
 
 # ::merged::Show win op
 #   Runs a cursor operation and draws what it returned. "previous" is a cursor
-#   rather than a page, so the page is produced from it.
+#   rather than a page, so the page is produced from it. A "page" past the
+#   last one, or a "previous" from the first, draws nothing and leaves the page
+#   on screen as it was.
 proc ::merged::Show {win op} {
     if {![::merged::Alive $win]} { return }
     set state $::merged::state($win)
