@@ -1091,6 +1091,12 @@ proc helpAbout {} {
   append str "Copyright (C) 2026 Venkat Krishnamurthy\n"
   append str "Copyright (C) 2026 Tommaso Bergamasco\n"
   append str "Copyright (C) 2026 David Crandall\n"
+  append str "Copyright (C) 2026 Tony Acero\n"
+  append str "Copyright (C) 2026 Giuseppe Cino\n"
+  append str "Copyright (C) 2026 Szustan\n"
+  append str "Copyright (C) 2026 Ejner Borgbjerg\n"
+  append str "Copyright (C) 2026 daSilva65\n"
+  append str "Copyright (C) 2026 IttacusFc\n"
   append str "Copyright (C) 2025-2026 Hugh Whelan\n"
   append str "\nhttps://github.com/whelanh/scidCommunity\n"
   append str "\nscidCommunity is licenced under the\n"
@@ -1146,7 +1152,7 @@ proc helpAbout {} {
   # update idletasks) must still get a dialog that fits.
   update idletasks
   set lines [$w.text count -displaylines -update 0.0 end]
-  if {$lines > 40} { set lines 40 }
+  if {$lines > 50} { set lines 50 }
   if {$lines < 1} { set lines 1 }
   $w.text configure -height $lines
 

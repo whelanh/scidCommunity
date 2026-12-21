@@ -155,8 +155,8 @@ check "the dialog fits on the screen" \
     [expr {$winH > 0 && $winH <= $screenH}] "$winH px window on a $screenH px screen"
 
 set settledLines [$t count -displaylines -update 0.0 end]
-set wantLines [expr {$settledLines > 40 ? 40 : ($settledLines < 1 ? 1 : $settledLines)}]
-checkEq "the text height is the settled display-line count, capped at 40" \
+set wantLines [expr {$settledLines > 50 ? 50 : ($settledLines < 1 ? 1 : $settledLines)}]
+checkEq "the text height is the settled display-line count, capped at 50" \
     [$t cget -height] $wantLines
 
 set closeShown 0
