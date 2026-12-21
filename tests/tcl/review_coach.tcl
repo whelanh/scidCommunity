@@ -2748,7 +2748,7 @@ check "a failed request counts every question it carried" \
 set ::reviewprose::retryDelays {1 1}
 set ::batchAsks {}
 proc ::auto_comment::queryAsync {prompt maxTokens cb {timeout ""} {progress ""}} {
-    lappend ::batchAsks [list $prompt $timeout $cb]
+    lappend ::batchAsks [list $prompt $timeout $cb $progress]
     return "btok[llength $::batchAsks]"
 }
 proc batchSettle {cond} {
@@ -2762,12 +2762,17 @@ proc batchSettle {cond} {
 }
 set ::placed {}
 set ::boxes {}
-::reviewcoach::start {} {} ""
+set liveCmd [list ::reviewdriver::proseLive ptok]
+::reviewcoach::start {} {} "" "" $liveCmd
 checkEq "the whole-game request goes out once" [llength $::batchAsks] 1
+checkEq "the first attempt is asked with the caller's live view" \
+    [lindex [lindex $::batchAsks 0] 3] $liveCmd
 {*}[lindex [lindex $::batchAsks 0] 2] \
     "ERROR: the endpoint answered HTTP 502: The request could not be completed. Please try again."
 check "a gateway 502 on the whole-game request is asked again" \
     [batchSettle {[llength $::batchAsks] == 2}]
+checkEq "and the retry is asked with the same live view" \
+    [lindex [lindex $::batchAsks 1] 3] $liveCmd
 checkEq "and nothing is reported as failed while it waits" [llength $::boxes] 0
 # The second attempt answers: every question is placed and the run closes clean.
 {*}[lindex [lindex $::batchAsks 1] 2] \

@@ -2300,7 +2300,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
     set ::reviewcoach::batchTimer ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] "" $onText]
+            [list ::reviewcoach::batchSink $p $moves $prompts $cb $onText] "" $onText]
     }
     if {$token eq ""} {
         # The transport refused before it sent anything - no provider, no key, a
@@ -2347,7 +2347,9 @@ proc ::reviewcoach::answerFits {kind text} {
 }
 
 # Ask the same whole-game question again after its backoff. The attempt is counted
-# here, not in startBatch, so a retry cannot restart the count.
+# here, not in startBatch, so a retry cannot restart the count. onText is the same
+# live view the failed attempt carried, so the retry's answer shows where the
+# first one was shown.
 proc ::reviewcoach::batchRetry {p moves prompts cb {onText ""}} {
     set ::reviewcoach::batchTimer ""
     if {$::reviewcoach::batchCancelled} { return }
@@ -2359,13 +2361,20 @@ proc ::reviewcoach::batchRetry {p moves prompts cb {onText ""}} {
     set token ""
     catch {
         set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] "" $onText]
+            [list ::reviewcoach::batchSink $p $moves $prompts $cb $onText] "" $onText]
     }
     set ::reviewcoach::batchToken $token
     return
 }
 
-proc ::reviewcoach::batchReply {p moves prompts cb text} {
+# The transport's reply lands here rather than directly in batchReply: the live
+# view the request was sent with rides beside the text, so a retry of that
+# request is asked with the same view the first attempt had.
+proc ::reviewcoach::batchSink {p moves prompts cb onText text} {
+    ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
+}
+
+proc ::reviewcoach::batchReply {p moves prompts cb text {onText ""}} {
     # The reader cancelled while this request was out: the answer is dropped,
     # and the run was closed by ::reviewdriver::cancel when it happened. Placing
     # it would write prose into a game the reader had already stopped the review
@@ -2385,7 +2394,7 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
             $::reviewcoach::batchAttempt $::reviewcoach::batchStarted]
         if {$delay ne "" && !$::reviewcoach::batchCancelled} {
             set ::reviewcoach::batchTimer [after $delay \
-                [list ::reviewcoach::batchRetry $p $moves $prompts $cb]]
+                [list ::reviewcoach::batchRetry $p $moves $prompts $cb $onText]]
             return
         }
         # One request failed, so every question in it went unanswered: the run

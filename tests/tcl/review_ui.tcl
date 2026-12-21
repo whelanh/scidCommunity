@@ -511,6 +511,9 @@ foreach pair [languageCatalogues $root] {
 }
 # Not language files: the tools that maintain them.
 set langTools {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl}
+# serbian.tcl is legacy and is not maintained with new keys (docs/TESTING.md),
+# the same exclusion the search-preference harness makes.
+set langLegacy {serbian.tcl}
 set langOnDisk {}
 foreach f [glob -nocomplain [file join $langDir *.tcl]] {
     if {[lsearch -exact $langTools [file tail $f]] >= 0} { continue }
@@ -529,6 +532,7 @@ proc langText {file} {
 
 set missingAll {}
 foreach file [lsort [dict keys $langCodes]] {
+    if {$file in $langLegacy} { continue }
     set code [dict get $langCodes $file]
     set text [langText [file join $langDir $file]]
     set missing {}
