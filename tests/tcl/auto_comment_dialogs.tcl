@@ -561,7 +561,7 @@ checkEq "a capability-table pair offers its own list and says what it is" \
     [list [$w.content.openai.effortbox.control cget -values] \
           [$w.content.openai.effortbox.hint cget -text]] \
     [list {{model default} minimal low medium high xhigh max} \
-          "Values this endpoint accepts for this model."]
+          "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
 set ::auto_comment::model "gemini-3.6-flash"
 
 # ------------------------------------------------------------------- presets --

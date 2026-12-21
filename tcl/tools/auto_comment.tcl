@@ -1623,16 +1623,16 @@ proc ::auto_comment::effortSpec {provider} {
         openai -
         opencode {
             set url [expr {$provider eq "openai" ? $::auto_comment::openaiUrl : "https://opencode.ai"}]
-            set known [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]]
-            set values [list $def]
+            set table [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]]
             # The hint says what the list is: a table entry is the values this
-            # endpoint accepts, anything else is a datalist of common names.
-            if {$known ne ""} {
-                foreach v $known { lappend values $v }
+            # endpoint accepts for the model; anything else is a list of common
+            # names offered as suggestions.
+            if {$table ne ""} {
+                set values [concat [list $def] $table]
                 set hint [::auto_comment::t CoachEffortOpenAIHint \
-                    "Values this endpoint accepts for this model."]
+                    "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
             } else {
-                foreach v [::auto_comment::openaiCommonEfforts] { lappend values $v }
+                set values [concat [list $def] [::auto_comment::openaiCommonEfforts]]
                 set hint [::auto_comment::t CoachEffortOpenAIUnknownHint \
                     "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."]
             }
@@ -3633,9 +3633,8 @@ proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""}} {
 }
 
 # ::auto_comment::geminiEffortLevels
-#   The thinking levels a Gemini 3 model accepts: Pro takes LOW and HIGH, Flash
-#   takes MINIMAL, LOW, MEDIUM and HIGH. A 3.x name that names neither family
-#   gets the conservative pair.
+#   The thinking levels a Gemini 3 model accepts. The Pro and Flash families
+#   differ; a 3.x name that names neither gets the conservative pair.
 proc ::auto_comment::geminiEffortLevels {model} {
     set m [string trim $model]
     if {[regexp -nocase {^gemini-3.*pro} $m]} { return {LOW HIGH} }

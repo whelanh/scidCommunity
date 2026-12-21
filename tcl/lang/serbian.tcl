@@ -1337,6 +1337,10 @@ translate Y ReviewTab {Review}
 # ====== TODO To be translated ======
 translate Y ReviewCoachTab {Coach}
 # ====== TODO To be translated ======
+# ====== TODO To be translated ======
+translate Y CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate Y CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
 translate Y ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}

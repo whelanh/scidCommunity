@@ -1389,7 +1389,7 @@ set es [::auto_comment::effortSpec openai]
 checkEq "a table entry offers its own values and says what the list is" \
     [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
     [list 0 {{model default} minimal low medium high xhigh max} \
-        "Values this endpoint accepts for this model."]
+        "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
 set ::auto_comment::openaiUrl "https://example.com"
 set ::auto_comment::openaiModel "some-model"
 set es [::auto_comment::effortSpec openai]

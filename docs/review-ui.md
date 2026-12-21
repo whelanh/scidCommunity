@@ -1208,10 +1208,11 @@ from `/api/show`, hidden when the model has no thinking control, free text with
 true/false when `/api/show` cannot be read); `reasoning.effort` for
 OpenAI-compatible endpoints (a capability table keyed by host and model family,
 whose entry is offered with a hint saying it is the values that endpoint accepts
-for that model; an unknown pair stays free text with a short datalist of common
-names (`openaiCommonEfforts`) and a hint saying the endpoint does not advertise
-its levels and the names are no guarantee); Gemini's `thinkingConfig` (per-model
-`thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
+for that model; OpenCode's gateway has no table entry, so it takes the unknown
+pair path; an unknown pair stays free text with a short list of common names
+(`openaiCommonEfforts`) as suggestions and a hint saying the endpoint does not
+advertise its levels and the names are no guarantee); Gemini's `thinkingConfig`
+(per-model `thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
 MINIMAL, LOW, MEDIUM and HIGH, an unnamed 3.x model the conservative pair —
 `thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`
 is set so thought parts stream as bytes) and DeepSeek's `reasoning_effort`.
