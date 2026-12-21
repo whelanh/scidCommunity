@@ -1400,7 +1400,14 @@ proc ::merged::Show {win op} {
     set size [::merged::PageSize $win]
     set ::merged::page($win) $size
     if {$op eq "page"} {
-        lassign [::mergedlist::Page $state $size] rows state
+        # Next page past the last one finds no rows. Taking that empty page
+        # would push a cursor on the back stack, so Previous would need an
+        # extra press to return (issue #743). An empty page is kept only as
+        # the first page of a search that matched nothing.
+        set had [llength [dict get $state back]]
+        lassign [::mergedlist::Page $state $size] rows next
+        if {![llength $rows] && $had} { return }
+        set state $next
     } elseif {$op eq "redraw"} {
         # The page on screen again, from where it started: what an action that
         # changed the data under the list needs, so it does not jump a page on.
