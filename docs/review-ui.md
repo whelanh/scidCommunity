@@ -1218,8 +1218,8 @@ holds the pass's rows above, **Coach** holds the model configuration. It keeps
 no Tk grab, because there is no second dialog any more.
 
 The **Coach** tab is the whole model configuration: a **Preset** row at the top
-(a saved set of the fields below; a preset records which key field its provider
-uses, never the key), then **LLM Provider**, then two time limits shared by
+(a set of the fields below; a preset records which key field its provider uses,
+never the key), then **LLM Provider**, then two time limits shared by
 every provider and named for the two different questions they answer: **Total
 time limit (seconds)** (1..3600, or *No limit* — the default) stops the whole
 request however long it has been running, even while the model is still
@@ -1231,6 +1231,14 @@ annotation — carries the chosen total limit; the transport drops `--max-time`
 timeout fails a request that receives no bytes for the chosen number of minutes
 with "nothing arrived for N minutes", which the queue treats as transient and
 retries.
+The dropdown lists the user's saved presets and the built-in **Phoenix Grove**
+preset beside them: the OpenAI-compatible channel pointed at
+`https://api.pgsgrove.com/v1`, model `glm-5.3`, effort *model default*, *No
+limit* total and the 5-minute idle timeout (effort, model and limits follow the
+fields below; the key field it names is `openaiKey` and no key is ever stored or
+cleared by a preset). Built-ins live in code, not in `options.dat`; saving under
+the built-in's name (or pressing Update while it is chosen) writes a saved
+override that shadows it, and deleting the saved copy brings the built-in back.
 Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
 answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from

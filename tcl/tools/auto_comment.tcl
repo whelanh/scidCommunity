@@ -2366,7 +2366,9 @@ proc ::auto_comment::toggleCeilingAndClear {w} {
 }
 
 # ::auto_comment::presetDict
-#   The saved coach presets as a dict of name -> settings, empty when none exist.
+#   The presets the user saved, as a dict of name -> settings, empty when none
+#   exist. The built-in presets (builtinPresets) are not stored here and never
+#   write to options.dat.
 proc ::auto_comment::presetDict {} {
     if {![info exists ::reviewopt(coach_presets)]} { return [dict create] }
     set raw $::reviewopt(coach_presets)
@@ -2374,10 +2376,45 @@ proc ::auto_comment::presetDict {} {
     return $raw
 }
 
+# ::auto_comment::builtinPresets
+#   The presets that ship with the app, by name: a first-party provider's
+#   endpoint and the settings a coach run wants on it, offered in the same
+#   dropdown as the saved ones. They are never written to options.dat. A saved
+#   preset of the same name shadows the built-in one - Save as... under the name,
+#   or Update while it is chosen, writes that override - and deleting the saved
+#   copy brings the built-in back. The effort is the model default: the Phoenix
+#   Grove docs recommend sending nothing unless the user wants to choose.
+proc ::auto_comment::builtinPresets {} {
+    return [dict create "Phoenix Grove" [dict create \
+        provider openai \
+        endpoint "https://api.pgsgrove.com/v1" \
+        model "glm-5.3" \
+        effort "model default" \
+        ceiling 0 \
+        idle 5 \
+        keyField openaiKey]]
+}
+
+# ::auto_comment::presetLookup
+#   The settings for a preset name: the saved preset when the user has one of
+#   that name, else the built-in one, else "".
+proc ::auto_comment::presetLookup {name} {
+    set d [::auto_comment::presetDict]
+    if {[dict exists $d $name]} { return [dict get $d $name] }
+    set b [::auto_comment::builtinPresets]
+    if {[dict exists $b $name]} { return [dict get $b $name] }
+    return ""
+}
+
 # ::auto_comment::presetNames
-#   The saved preset names, sorted.
+#   The preset names the dropdown offers: the built-in ones and the saved ones,
+#   sorted, each name once.
 proc ::auto_comment::presetNames {} {
-    return [lsort [dict keys [::auto_comment::presetDict]]]
+    set names [dict keys [::auto_comment::builtinPresets]]
+    foreach name [dict keys [::auto_comment::presetDict]] {
+        if {$name ni $names} { lappend names $name }
+    }
+    return [lsort $names]
 }
 
 # ::auto_comment::presetSettings
@@ -2424,7 +2461,7 @@ proc ::auto_comment::presetSettings {} {
 
 # ::auto_comment::presetSave
 #   Save the live settings under a name. Returns the trimmed name, or "" when
-#   it is empty.
+#   it is empty. A built-in preset's name saves an override that shadows it.
 proc ::auto_comment::presetSave {name} {
     set name [string trim $name]
     if {$name eq ""} { return "" }
@@ -2435,16 +2472,21 @@ proc ::auto_comment::presetSave {name} {
 }
 
 # ::auto_comment::presetUpdate
-#   Overwrite an existing preset with the live settings. A name that is not
-#   saved is refused rather than silently created by Update.
+#   Overwrite an existing preset with the live settings. A built-in name gets a
+#   saved override (the built-in itself cannot change); a name that is neither
+#   saved nor built in is refused rather than silently created by Update.
 proc ::auto_comment::presetUpdate {name} {
-    if {![dict exists [::auto_comment::presetDict] $name]} { return 0 }
+    if {![dict exists [::auto_comment::presetDict] $name] \
+            && ![dict exists [::auto_comment::builtinPresets] $name]} {
+        return 0
+    }
     ::auto_comment::presetSave $name
     return 1
 }
 
 # ::auto_comment::presetDelete
-#   Remove a saved preset.
+#   Remove a saved preset. A built-in preset is not deleted: removing a saved
+#   override brings the built-in back.
 proc ::auto_comment::presetDelete {name} {
     set d [::auto_comment::presetDict]
     if {![dict exists $d $name]} { return 0 }
@@ -2457,9 +2499,8 @@ proc ::auto_comment::presetDelete {name} {
 #   Fill the live coach settings from a saved preset. Keys are never touched:
 #   the preset only names the key field its provider uses.
 proc ::auto_comment::presetApply {name} {
-    set d [::auto_comment::presetDict]
-    if {![dict exists $d $name]} { return 0 }
-    set s [dict get $d $name]
+    set s [::auto_comment::presetLookup $name]
+    if {$s eq ""} { return 0 }
     set p [dict get $s provider]
     if {$p ni [::auto_comment::providerList]} { return 0 }
     set ::auto_comment::provider $p
