@@ -329,6 +329,8 @@ set ::auto_comment::apiKey "k"
 set ::auto_comment::reasoningEffort "high"
 set wSnap [::enginewin::reviewSettings 1]
 update
+checkEq "opening normalized the saved effort to the model default" \
+    [$wSnap.nb.coach.content.gemini.effortbox.control get] "model default"
 $wSnap.b.cancel invoke
 update
 checkEq "Cancel keeps the original Gemini effort spelling" \
@@ -354,32 +356,29 @@ destroy $w3a
 update
 set ::auto_comment::requestCeiling 120
 
-# An older dialog's Cancel must not restore its snapshot over values another
-# dialog accepted while it was open. Two engine windows give two real dialogs:
-# the newer one accepts while the older one is still open, then the older one's
-# Cancel button is pressed.
-puts "\nan older dialog's cancel leaves a newer acceptance alone"
+# Review Settings is one window for the whole application: opening it from a
+# second engine window raises the existing dialog instead of creating a second
+# editor over the shared Review and Coach globals.
+puts "\nReview Settings is single-instance across engine windows"
 toplevel .engineWin2
 set ::enginewin::engState(2) {}
 ::review::setValue var_cp 40
+set ::auto_comment::ceilingNoLimit 0
 set ::auto_comment::requestCeiling 120
 set wOld [::enginewin::reviewSettings 1]
 update
-set wNew [::enginewin::reviewSettings 2]
+set wAgain [::enginewin::reviewSettings 2]
 update
-set ::auto_comment::ceilingNoLimit 0
+checkEq "the second engine window gets the one dialog" $wAgain $wOld
+check "and no second Review Settings window was built" \
+    [expr {![winfo exists .engineWin2.reviewSettings]}]
 set ::auto_comment::requestCeiling 700
-set ::enginewin::reviewsetting(2,var_cp) 55
-$wNew.b.ok invoke
+set ::enginewin::reviewsetting(1,var_cp) 55
+$wOld.b.ok invoke
 update
-checkEq "the newer dialog accepted its edit" [winfo exists $wNew] 0
-checkEq "its coach value is live" $::auto_comment::requestCeiling 700
-$wOld.b.cancel invoke
-update
-check "the older dialog closed on Cancel" [expr {![winfo exists $wOld]}]
-checkEq "the newer accepted coach value survives the stale cancel" \
-    $::auto_comment::requestCeiling 700
-checkEq "the newer accepted review value survives too" [::review::get var_cp] 55
+check "OK closes the one dialog" [expr {![winfo exists $wOld]}]
+checkEq "and accepts the shared coach value" $::auto_comment::requestCeiling 700
+checkEq "and the shared review value" [::review::get var_cp] 55
 destroy .engineWin2
 set ::auto_comment::requestCeiling 120
 ::review::setValue var_cp 40

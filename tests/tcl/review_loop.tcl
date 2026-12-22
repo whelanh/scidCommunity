@@ -283,12 +283,22 @@ check "the run finished" $::done 1
 checkEq "every question was answered" [dict size $::results] 20
 check "the loop kept turning during the run" [expr {$asyncBeats >= 40}] \
     "$asyncBeats heartbeats in ${asyncMs} ms"
-# One request is 250 ms; a loaded CI runner can miss a beat or two, and a gap of
-# a whole request is what a blocking implementation would produce for every
-# question (~5000 ms over the twenty). A bound of 500 ms absorbs the scheduler
-# hiccup and still fails a blocking implementation.
-check "and never stalled for a whole request" [expr {$asyncGap < 500}] \
+# One request is 250 ms. The bound stays below one request so a blocking call
+# that stalls the loop once per question is caught, while a loaded CI runner
+# still has room for a beat or two above the 25 ms heartbeat.
+check "and never stalled for a whole request" [expr {$asyncGap < 200}] \
     "the loop went ${asyncGap} ms without running, against a 25 ms heartbeat and a 250 ms request"
+
+# Control: a blocking sleep in one turn is the stall a synchronous transport
+# produces; the same heartbeat measurement must see it.
+beatsStart 25
+set controlFrom [clock milliseconds]
+after 250
+set controlTo [clock milliseconds]
+beatsStop
+set controlGap [maxGap $controlFrom $controlTo]
+check "the heartbeat measures a blocking turn" [expr {$controlGap >= 200}] \
+    "control gap ${controlGap} ms over [expr {$controlTo - $controlFrom}] ms"
 
 # ------------------------------- 3. Cancel mid-flight, before the answer ----
 puts "\nCancel pressed mid-flight closes the run without waiting for the reply"

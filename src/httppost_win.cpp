@@ -300,6 +300,9 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         WINHTTP_DEFAULT_ACCEPT_TYPES, parts.secure ? WINHTTP_FLAG_SECURE : 0);
     if (request != nullptr) {
       WinHttpWait state;
+      // WinHttpReadData may still be writing into this buffer when a wait
+      // aborts, so it must outlive closeRequest() below.
+      std::string readBuffer;
       DWORD_PTR context = reinterpret_cast<DWORD_PTR>(&state);
       const bool contextSet =
           WinHttpSetOption(request, WINHTTP_OPTION_CONTEXT_VALUE, &context,
@@ -485,9 +488,10 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                   if (available == 0) {
                     break;
                   }
-                  std::string chunk(available, '\0');
+                  readBuffer.assign(available, '\0');
                   beginWait();
-                  noteCall(WinHttpReadData(request, &chunk[0], available, nullptr));
+                  noteCall(
+                      WinHttpReadData(request, &readBuffer[0], available, nullptr));
                   abortReason.clear();
                   opError = 0;
                   if (!waitStep(true, lastActivity, abortReason, opError)) {

@@ -297,6 +297,23 @@ httppost::Hop pipeOnce(const std::string &url,
     if (!abortReason.empty()) {
       int pid = readPidFile(pidFile);
       if (pid <= 0) { pid = childPid; }
+      // A loaded machine can delay the shell's PID write past the opening wait.
+      // Keep polling for it before deciding there is nothing to signal; if the
+      // child already exited, the pipe reaches EOF and pclose will return.
+      while (pid <= 0) {
+        struct pollfd pfd;
+        pfd.fd = fd;
+        pfd.events = POLLIN;
+        pfd.revents = 0;
+        const int ready = poll(&pfd, 1, 50);
+        pid = readPidFile(pidFile);
+        if (pid > 0) { break; }
+        if (ready > 0) {
+          char drain[64];
+          const ssize_t got = read(fd, drain, sizeof drain);
+          if (got <= 0) { break; }
+        }
+      }
       if (pid > 0) { kill(pid, SIGTERM); }
       pclose(pipe);
       hop.reply.status = 0;

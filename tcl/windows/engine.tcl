@@ -1711,6 +1711,13 @@ proc ::enginewin::reviewRefreshAll {} {
 # dialog the reader places once comes back there, clamped to the screen. The
 # Coach tab is not a dialog of its own, so the window holds no grab.
 proc ::enginewin::reviewSettings {id} {
+    # Review Settings edits global Review and Coach values; keep one window
+    # across every engine window so two dialogs cannot carry one shared edit.
+    if {[info exists ::enginewin::reviewDialog] && $::enginewin::reviewDialog ne "" \
+            && [winfo exists $::enginewin::reviewDialog]} {
+        raise $::enginewin::reviewDialog
+        return $::enginewin::reviewDialog
+    }
     set w [::enginewin::reviewWindow $id].reviewSettings
     if {[winfo exists $w]} {
         raise $w
@@ -1802,16 +1809,10 @@ proc ::enginewin::reviewSettings {id} {
         # live coach variables, and a cancelled edit must not ride the next
         # options write. Captured before buildSettings, which can normalize a
         # saved effort to the model's own default. The review rows are read live
-        # only on OK, and OK restores them if persistence fails. The epoch records
-        # whether another dialog accepted coach values while this one was open:
-        # an older dialog's Cancel must not restore stale values over it.
-        if {![info exists ::enginewin::reviewcoachEpoch]} {
-            set ::enginewin::reviewcoachEpoch 0
-        }
+        # only on OK, and OK restores them if persistence fails.
         set ::enginewin::reviewcoachsnap($id) [dict create \
             coach [::auto_comment::settingsSnapshot] \
-            review [::enginewin::reviewValuesSnapshot] \
-            epoch $::enginewin::reviewcoachEpoch]
+            review [::enginewin::reviewValuesSnapshot]]
         ::auto_comment::buildSettings $coachTab
     }
     # A refusal is shown here rather than in a message box: the dialog stays open
@@ -1828,6 +1829,7 @@ proc ::enginewin::reviewSettings {id} {
     ttk::button $w.b.cancel -text [tr Cancel] -command [list destroy $w]
     grid $w.b.ok $w.b.cancel -padx 4
     bind $w <Destroy> [list ::enginewin::reviewSettingsClosed $id %W]
+    set ::enginewin::reviewDialog $w
     return $w
 }
 
@@ -1856,21 +1858,19 @@ proc ::enginewin::reviewValuesRestore {vals} {
 # ::enginewin::reviewSettingsClosed id target
 #   The Review Settings window is being destroyed. Cancel and the close button
 #   both leave without an accepted edit, so the coach and review values go back to
-#   what they were when the window opened - unless another Review Settings dialog
-#   accepted its edit in the meantime, in which case that acceptance stays and
-#   this stale snapshot is dropped. OK clears the snapshot first, and a child
-#   widget's own destroy event names another window.
+#   what they were when the window opened; the one-window rule means no other
+#   dialog can have accepted an edit meanwhile. OK clears the snapshot first, and
+#   a child widget's own destroy event names another window.
 proc ::enginewin::reviewSettingsClosed {id target} {
+    if {[info exists ::enginewin::reviewDialog] \
+            && $::enginewin::reviewDialog eq $target} {
+        set ::enginewin::reviewDialog ""
+    }
     set w [::enginewin::reviewWindow $id].reviewSettings
     if {$target ne $w} { return }
     if {![info exists ::enginewin::reviewcoachsnap($id)]} { return }
     set snap $::enginewin::reviewcoachsnap($id)
     unset ::enginewin::reviewcoachsnap($id)
-    set epoch 0
-    if {[dict exists $snap epoch]} { set epoch [dict get $snap epoch] }
-    set current 0
-    if {[info exists ::enginewin::reviewcoachEpoch]} { set current $::enginewin::reviewcoachEpoch }
-    if {$epoch ne $current} { return }
     if {[llength [info commands ::auto_comment::settingsRestore]]} {
         catch { ::auto_comment::settingsRestore [dict get $snap coach] }
     }
@@ -1925,12 +1925,7 @@ proc ::enginewin::reviewSettingsApply {id w} {
             "Could not save the settings to the options file."
         return
     }
-    # Accepted: keep both tabs' values when the window goes, and make any older
-    # open dialog's snapshot stale so its Cancel cannot restore over this one.
-    if {![info exists ::enginewin::reviewcoachEpoch]} {
-        set ::enginewin::reviewcoachEpoch 0
-    }
-    incr ::enginewin::reviewcoachEpoch
+    # Accepted: keep both tabs' values when the window goes.
     unset -nocomplain ::enginewin::reviewcoachsnap($id)
     destroy $w
     ::enginewin::reviewRefresh $id

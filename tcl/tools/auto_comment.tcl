@@ -3605,16 +3605,15 @@ proc ::auto_comment::cleanupText {text} {
 }
 
 # ::auto_comment::escapeJson
-#   Escapes a string for embedding inside a JSON string value.
-#
+#   Escapes a string for embedding inside a JSON string value. JSON forbids
+#   every code point below 0x20 raw, not only the common whitespace escapes.
 proc ::auto_comment::escapeJson {str} {
-    return [string map {
-        "\\" "\\\\"
-        "\"" "\\\""
-        "\n" "\\n"
-        "\r" "\\r"
-        "\t" "\\t"
-    } $str]
+    set map [list "\\" "\\\\" "\"" "\\\"" "\n" "\\n" "\r" "\\r" "\t" "\\t"]
+    for {set i 0} {$i < 32} {incr i} {
+        if {$i == 9 || $i == 10 || $i == 13} { continue }
+        lappend map [format %c $i] [format "\\u%04x" $i]
+    }
+    return [string map $map $str]
 }
 
 # ::auto_comment::geminiModelsUrl

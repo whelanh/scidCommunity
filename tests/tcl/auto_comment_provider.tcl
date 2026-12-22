@@ -180,7 +180,9 @@ check "a curl request does write one" \
     [expr {[dict get $curlSpec authfile] ne ""}] [dict get $curlSpec authfile]
 # A curl request writes the key file even in a build that has the native command,
 # when the caller asks for the curl shape explicitly.
+proc sc_httpPost {args} { return "" }
 set requestCurlSpec [::auto_comment::chatSpec "hi" 50 180 1]
+rename sc_httpPost ""
 check "a curl request writes a key file even in a build with the native command" \
     [expr {[dict get $requestCurlSpec authfile] ne ""}] [dict get $requestCurlSpec authfile]
 foreach f {authfile tmpfile replyfile errfile} {
@@ -489,6 +491,9 @@ checkEq "escaped backslash before n stays literal" \
 checkEq "two escaped backslashes stay two" \
     [::auto_comment::replyText {{"choices":[{"message":{"content":"two \\\\ slashes"}}]}}] \
     {two \\ slashes}
+set controls [format "a%cb%cc%cd%cef" 8 12 27 0]
+checkEq "every control character below 0x20 is escaped" \
+    [::auto_comment::escapeJson $controls] {a\u0008b\u000cc\u001bd\u0000ef}
 
 checkEq "no error in a good reply" [::auto_comment::replyError $openaiReply] {}
 checkEq "opencode auth error" \
