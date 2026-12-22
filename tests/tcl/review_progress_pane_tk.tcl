@@ -502,6 +502,17 @@ checkEq "and both sit in the same row" \
 # slack on the far side of the lines, not around the pair.
 checkEq "the board is flush with the stage's left edge" \
     [winfo x $win.stage.board] 0
+# The side column takes all the width the board leaves: it is the weighted
+# column, not one sized from the engine lines or capped at half the pane, so
+# the live reply wraps in the whole remaining space beside the board.
+check "the side column fills the space beside the board" \
+    [expr {[winfo width $win.stage.side] \
+        >= [winfo width $win.stage] - [winfo width $win.stage.board] - 10}] \
+    "stage [winfo width $win.stage] board [winfo width $win.stage.board] side [winfo width $win.stage.side]"
+check "and does not push past the stage's right edge" \
+    [expr {[winfo x $win.stage.side] + [winfo width $win.stage.side] \
+        <= [winfo width $win.stage]}] \
+    "side x [winfo x $win.stage.side] w [winfo width $win.stage.side] stage w [winfo width $win.stage]"
 
 # A tall, narrow pane has the other trade to make: the lines go under the board,
 # because a column of them would leave no board at all.

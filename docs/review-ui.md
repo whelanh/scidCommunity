@@ -661,6 +661,10 @@ it.
   - the lines' own placement, inside the stage, never a row of the pane - so
   opening it never takes height from the stage and the board keeps its size; in
   the under-the-board arrangement the plan reserves its room with the lines'.
+  Beside the board the column is the weighted one and takes all the width the
+  board leaves (not a column sized from the engine lines or capped at half the
+  pane), so the reply wraps in the whole remaining space; a line wider than the
+  column is clipped by it rather than pushing the stage past the pane's edge.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score
@@ -1231,14 +1235,6 @@ annotation — carries the chosen total limit; the transport drops `--max-time`
 timeout fails a request that receives no bytes for the chosen number of minutes
 with "nothing arrived for N minutes", which the queue treats as transient and
 retries.
-The dropdown lists the user's saved presets and the built-in **Phoenix Grove**
-preset beside them: the OpenAI-compatible channel pointed at
-`https://api.pgsgrove.com/v1`, model `glm-5.3`, effort *model default*, *No
-limit* total and the 5-minute idle timeout (effort, model and limits follow the
-fields below; the key field it names is `openaiKey` and no key is ever stored or
-cleared by a preset). Built-ins live in code, not in `options.dat`; saving under
-the built-in's name (or pressing Update while it is chosen) writes a saved
-override that shadows it, and deleting the saved copy brings the built-in back.
 Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
 answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from

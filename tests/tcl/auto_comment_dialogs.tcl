@@ -619,7 +619,7 @@ checkEq "choosing a preset in the dropdown applies it" $::auto_comment::provider
 checkEq "and the provider combo follows" \
     [$w.content.provider get] [::auto_comment::providerLabel openai]
 checkEq "deleting a preset works" [::auto_comment::presetDelete "deep review"] 1
-checkEq "and it is gone, leaving the built-in preset" [::auto_comment::presetNames] [list "Phoenix Grove"]
+checkEq "and it is gone" [::auto_comment::presetNames] {}
 # A preset survives the options.dat round trip: the file writes one `set
 # var [list value]` line, so the value's list form must read back identically.
 ::auto_comment::presetSave "round trip"
@@ -630,54 +630,6 @@ checkEq "the preset round-trips through an options.dat line" \
     [dict get [dict get [::auto_comment::presetDict] "round trip"] model] "glm-5.3-new"
 ::auto_comment::presetDelete "round trip"
 
-# The built-in Phoenix Grove preset: listed with the saved ones, fills the
-# OpenAI-compatible channel for PGS, never touches a key, and leaves nothing in
-# the saved store until the user saves an override under its name.
-check "the built-in preset is offered" \
-    [expr {[lsearch -exact [::auto_comment::presetNames] "Phoenix Grove"] >= 0}] \
-    [::auto_comment::presetNames]
-check "and nothing is written to the saved store for it" \
-    [expr {![dict exists [::auto_comment::presetDict] "Phoenix Grove"]}]
-set ::auto_comment::provider gemini
-set ::auto_comment::model "gemini-2.5-flash"
-set ::auto_comment::openaiUrl "https://other.example"
-set ::auto_comment::openaiModel "other-model"
-set ::auto_comment::openaiKey "keep-this-key"
-set ::auto_comment::reasoningEffort high
-set ::auto_comment::requestCeiling 900
-set ::auto_comment::idleTimeout 9
-checkEq "applying Phoenix Grove succeeds" [::auto_comment::presetApply "Phoenix Grove"] 1
-checkEq "it selects the OpenAI-compatible channel" $::auto_comment::provider openai
-checkEq "pointed at the Phoenix Grove API" $::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
-checkEq "with its recommended model" $::auto_comment::openaiModel "glm-5.3"
-checkEq "the model default effort" $::auto_comment::reasoningEffort "model default"
-checkEq "no total ceiling" $::auto_comment::requestCeiling 0
-checkEq "the 5 minute idle default" $::auto_comment::idleTimeout 5
-checkEq "and the key already in the field is untouched" $::auto_comment::openaiKey "keep-this-key"
-checkEq "the preset names the key field it uses" \
-    [dict get [::auto_comment::presetLookup "Phoenix Grove"] keyField] openaiKey
-::auto_comment::refreshPresetCombo $w
-check "the dropdown lists it" \
-    [expr {[lsearch -exact [$w.content.presets.combo cget -values] "Phoenix Grove"] >= 0}] \
-    [$w.content.presets.combo cget -values]
-# Saving under the built-in name overrides it; deleting the saved copy restores it.
-set ::auto_comment::openaiModel "deepseek-v4.1-flash-1214"
-checkEq "saving under the built-in name is allowed" [::auto_comment::presetSave "Phoenix Grove"] "Phoenix Grove"
-checkEq "and shadows the built-in" \
-    [dict get [::auto_comment::presetLookup "Phoenix Grove"] model] "deepseek-v4.1-flash-1214"
-checkEq "which is still one entry" \
-    [llength [lsearch -all -exact [::auto_comment::presetNames] "Phoenix Grove"]] 1
-checkEq "deleting the saved override works" [::auto_comment::presetDelete "Phoenix Grove"] 1
-checkEq "and the built-in is back" \
-    [dict get [::auto_comment::presetLookup "Phoenix Grove"] model] "glm-5.3"
-# Reset the fields the following sections reuse.
-set ::auto_comment::provider openai
-set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
-set ::auto_comment::openaiModel "glm-5.3"
-set ::auto_comment::openaiKey "do-not-store-this-key"
-set ::auto_comment::reasoningEffort "medium"
-set ::auto_comment::requestCeiling 900
-set ::auto_comment::idleTimeout 7
 
 # ---------------------------------------------------------------- saving ------
 puts "\n== OK saves and closes =="

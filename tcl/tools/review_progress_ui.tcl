@@ -267,12 +267,13 @@ proc ::reviewprogress::ui::layout {} {
     catch { set linesW [winfo reqwidth $win.stage.lines] }
     if {$linesW < 1} { set linesW 240 }
     # A column is a share of the pane, not a second pane: half the width is the
-    # most the lines may take before the board is the thing that suffers.
+    # most the board plan assumes the lines take before the board is the thing
+    # that suffers. It is only the plan's assumption - the column itself takes
+    # every pixel the board leaves beside it (place), so the live reply wraps in
+    # the whole remaining space and not in the lines' own measure.
     set cap [expr {int($w / 2)}]
     if {$linesW > $cap} { set linesW $cap }
     if {$linesW < 140} { set linesW 140 }
-    variable sideW
-    set sideW $linesW
 
     # What the board's frame adds around its canvas - the rank and file labels,
     # the headroom a tall piece needs - measured from the board itself rather
@@ -325,7 +326,6 @@ proc ::reviewprogress::ui::layout {} {
 proc ::reviewprogress::ui::place {orientation} {
     variable win
     variable board
-    variable sideW
     if {![winfo exists $win.stage] || ![winfo exists $win.stage.side]} { return }
     set s $win.stage
     # Every weight is reset first: the arrangement that was applied last must not
@@ -341,16 +341,14 @@ proc ::reviewprogress::ui::place {orientation} {
         grid $board -row 0 -column 0
         grid $s.side -row 1 -column 0 -sticky ew -pady {6 0}
     } else {
-        # The side column is beside the board: the board clings to the left, the
-        # slack is the column after them, and the row is weighted so the pair
-        # stays centred down the pane. The column is given the width the lines
-        # asked for, so the live reply wraps at the lines' own measure instead of
-        # squeezing itself to a text widget's requested one-character width.
+        # The side column is beside the board and takes every pixel the board
+        # leaves: the board clings to the left and the column is the weighted
+        # one, so the live reply wraps in the whole remaining width instead of a
+        # column sized from the engine lines or capped at half the pane. A line
+        # wider than the column is clipped by it, never allowed to push the
+        # stage past the pane's edge.
         grid rowconfigure $s 0 -weight 1
-        grid columnconfigure $s 2 -weight 1
-        if {[info exists sideW] && $sideW > 0} {
-            grid columnconfigure $s 1 -minsize $sideW
-        }
+        grid columnconfigure $s 1 -weight 1
         grid $board -row 0 -column 0
         grid $s.side -row 0 -column 1 -sticky new -padx {8 0}
     }
