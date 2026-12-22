@@ -785,7 +785,7 @@ proc showVars {} {
     update idletasks
     if {! [winfo exists $w]} { return }
 
-    ::tk::PlaceWindow $w widget .main.board
+    placeVarsWindow $w
     focus $w.lbVar
     raise $w
     $w.lbVar focus 0
@@ -847,6 +847,36 @@ proc showVars {} {
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }
+}
+
+# Place the variation window $w where the user last moved it, or over the board
+# if it was never moved or that place is now off the screen. The place is kept
+# in ::winX and ::winY, which the options file saves.
+proc placeVarsWindow {w} {
+    if {[info exists ::winX($w)] && [info exists ::winY($w)] \
+        && $::winX($w) >= 0 && $::winY($w) >= 0 \
+        && $::winX($w) + [winfo reqwidth $w] <= [winfo vrootwidth $w] \
+        && $::winY($w) + [winfo reqheight $w] <= [winfo vrootheight $w]} {
+        # Placed while hidden, as ::tk::PlaceWindow does: Hyprland ignores a
+        # place given to a window already on the screen.
+        wm withdraw $w
+        setWinLocation $w
+        wm deiconify $w
+    } else {
+        ::tk::PlaceWindow $w widget .main.board
+    }
+    # The window manager may adjust the place it is given: only a later change
+    # is a move by the user.
+    after cancel [list trackVarsWindow $w]
+    after 300 [list trackVarsWindow $w]
+}
+
+# From now on, remember where the variation window $w is moved to.
+proc trackVarsWindow {w} {
+    if {![winfo exists $w]} { return }
+    bind $w <Configure> [list apply {{w placed widget} {
+        if {$widget eq $w && "[winfo x $w] [winfo y $w]" ne $placed} { recordWinSize $w }
+    }} $w "[winfo x $w] [winfo y $w]" %W]
 }
 
 # X11: close the variation window when $clicked, a widget in another window of

@@ -57,6 +57,9 @@ proc extractProc {src name} {
 }
 namespace eval ::move {}
 foreach {file name} {main.tcl showVars main.tcl main_mousewheelHandler
+                     main.tcl placeVarsWindow main.tcl trackVarsWindow
+                     windows.tcl setWinLocation windows.tcl recordWinSize
+                     windows.tcl isHyprlandSession
                      main.tcl closeVarsOnClick main.tcl closeVarsOnMove
                      move.tcl ::move::Forward move.tcl ::move::EnterVar} {
     eval [extractProc [file join $root tcl $file] $name]
@@ -221,6 +224,30 @@ if {[tk windowingsystem] eq "x11"} {
     set body [extractProc [file join $root tcl game.tcl] PosChanged]
     check "  because PosChanged calls closeVarsOnMove" [string match "*closeVarsOnMove*" $body]
 }
+
+puts "\n== the window opens where it was moved =="
+set ::windowsOS 0
+# Open the window and wait until its moves are remembered (placeVarsWindow).
+proc openTracked {} {
+    reset
+    ::move::Forward
+    after 400 {set ::tracked 1}
+    vwait ::tracked
+    update
+}
+proc place {} { return "[winfo x .variations] [winfo y .variations]" }
+openTracked
+set overBoard [place]
+check "a window that was not moved is not remembered" [expr {![info exists ::winX(.variations)]}]
+wm geometry .variations +40+350
+settle
+check "the test moved the window" [expr {[place] ne $overBoard}]
+set moved [place]
+openTracked
+checkEq "it opens again where it was moved" [place] $moved
+set ::winX(.variations) [winfo screenwidth .]
+openTracked
+checkEq "a place off the screen is not used" [place] $overBoard
 
 puts "\n== Windows: steps queued before the window is built =="
 set ::windowsOS 1
