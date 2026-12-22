@@ -358,13 +358,6 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   fichier <a PGN>PGN</a> compressé <b>games.pgn.gz</b>.
   </p>
   
-  <h4>Existe-t-il un moyen plus simple de modifier la taille de l’échiquier que
-  d'utiliser le menu options ?</h4>
-  <p>
-  Oui, vous pouvez utiliser les touches de raccourci <b>Ctrl+Maj+Flèche Gauche</b> et
-  <b>Ctrl+Maj+Flèche Droite</b> pour diminuer ou augmenter la taille de l’échiquier.
-  </p>
-  
   <h4>Je m'entraîne en regardant une partie, donc je ne veux pas que scidCommunity
   montre le coup suivant dans la zone d’informations de la partie sous l’échiquier. Puis-je le
   cacher ?</h4>
@@ -806,7 +799,7 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
   Dans scidCommunity, vous pouvez saisir les coups d'une partie en utilisant
   la souris ou le clavier. Lorsque vous déplacez la souris sur une case,
-  celle-ci et une autre case changeront de couleur s'il y a une possibilitél légale
+  celle-ci et une autre case changeront de couleur s'il y a une possibilité légale de
   se déplacer vers ou depuis cette case. C'est le <term>coup suggéré</term>.
   Pour effectuer ce coup, cliquez simplement sur le bouton <term>gauche</term> de la souris.
   Vous pouvez désactiver la suggestion de coup à l'aide du menu Options.
@@ -817,13 +810,12 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   puis de le relâcher sur l'autre case.
   </p>
   <p>
-  Si vous souhaitez saisir une variante sans qu'on vous demande confirmation, utilisez le bouton central de la souris pour saisir le
-  coup.
+  Si vous souhaitez saisir une variante sans qu'on vous demande confirmation,
+  utilisez le bouton central de la souris pour saisir le coup.
   </p>
   <p>
-  Selon <menu>Options / Déplacements / Mettre en surbrillance les derniers coups</menu> et
-  les paramètres qui y sont choisis, scidCommunity marquera le dernier coup par un symbole coloré
-  cadre autour des champs concernés.
+  Selon les choix faits dans <menu>Options : Préférence : Coups : Surbrillance derniers coups</menu>,
+  scidCommunity marquera le dernier coup par un cadre coloré autour des cases concernées.
   </p>
   
   <h4>Annuler un coup</h4>
@@ -944,16 +936,22 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
 set helpTitle(F,Searches) "Recherches"
 set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   <p>
-  scidCommunity peut effectuer de nombreux types de recherche différents sur une base de données.
-  Les trois principaux types de recherche sont :
+  scidCommunity peut effectuer de nombreux types de recherche différents sur une base de
+  données. Les cinq principaux types de recherche sont :
   <ul>
-  <li><b>1)</b> pour le conseil actuel, </li>
-  <li><b>2)</b> pour des modèles de matériaux et de pièces spécifiés, et </li>
-  <li><b>3)</b> par informations d'en-tête telles que les joueurs, le résultat, la date. </li>
+  <li><b>1)</b> pour la position actuelle, </li>
+  <li><b>2)</b> pour des motifs de matériel et de pièces spécifiques, </li>
+  <li><b>3)</b> par informations d'en-tête telles que les joueurs, le résultat, la date, et </li>
+  <li><b>4)</b> par texte dans les commentaires de position, et</li>
+  <li><b>5)</b> par des suites spécifiques de coups.</li>
+  <p>Une sixième manière, pour les motifs que les quatre choix précédents ne peuvent pas
+  trouver est le <a CQL><b>Chess Query Language (CQL)</b></a> : on peut construire une
+  requête depuis des blocs pré-construits ou entrer la position ou le coup que l’on
+  recherche dans la fenêtre CQL (<b>Search, CQL...</b>)</p>
   </ul>
   <p>
   En plus de cela, il existe également un mode de recherche automatique appelé
-  <a Tree>Fenêtre arborescente</a> qui est expliqué séparément.
+  <a Tree>Fenêtre arbre</a> qui est expliqué séparément.
   </p>
   
   <h3><name Filter>Le filtre de recherche</name></h3>
@@ -963,90 +961,291 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   chaque partie est soit incluse, soit exclue du filtre.
   </p>
   <p>
-  Avec chaque type de recherche, vous pouvez choisir de restreindre les recherches existantes
-  filtrez-le, ajoutez-y ou ignorez-le et effectuez une recherche dans toute la base de données.
-  Ce choix permet de construire des recherches complexes de manière incrémentale.
+  Avec chaque type de recherche, vous pouvez choisir de restreindre au filtre existant,
+  l’y ajoutez, ou l’ignorez et effectuez une recherche dans toute la base de données. Ce
+  choix permet de construire des recherches complexes de manière incrémentale.
   </p>
+  <p>Chaque fenêtre de recherche a aussi une option <b>¬ Inverser</b> en plus de ces trois
+  choix: cela transforme la recherche paramétrée pour ne trouver que les parties
+  auxquelles elle ne correspond pas. Cette boîte se décoche lorsque la recherche
+  commence afin que la recherche suivante ne soit pas inversée. Dans une
+  <a Searches StackStrip>vue</a>, les recherches que vous gardez et les parties que vous
+  mettez de côté sont montrée ensembles au-dessus des parties.</p>
   <p>
   Vous pouvez également copier toutes les parties du filtre d'une base de données vers une autre,
   en utilisant la fenêtre <a Switcher>Changer de base</a>.
   </p>
   <p>
-  Avec position exacte, <a Tree>arbre</a> ou des recherches de matériaux/modèles, le
-  le numéro de coup de la première position correspondante de chaque partie correspondante est
-  mémorisé, donc lorsque vous chargez chaque partie, il affichera la position correspondante
-  automatiquement.
+  Avec position exacte, l’<a Tree>arbre</a> ou des recherches de matériel/modèles, le
+  numéro de coup de la première position correspondante de chaque partie correspondante
+  est mémorisé, donc lorsque vous chargez chaque partie, il affichera la position
+  correspondante automatiquement.
   </p>
-  <p>
-  <b>Note</b> que les recherches ne s'appliquent qu'aux coups de la ligne principale d'une partie,
-  pas à des coups de variations.
-  </p>
-  
-  <h3><name Board>Rechercher : Tableau actuel</name></h3>
+  <p><b>Notez</b> que la plupart des recherches s’appliquent uniquement sur la ligne
+  principale des parties, pas sur les variantes. La recherche de
+  <a Searches CommentsSearch>commentaires</a> est une exception, elle trouve aussi les
+  commentaires dans les variantes.</p>
+  <h3><name SearchSets>Vues : une recherche sur plusieurs bases.</name></h3>
+  <p>Une recherche sur une base de données laisse les résultats dans le filtre de cette
+  base et il y a un filtre par base. Une recherche sur plusieurs bases n’a pas de
+  contenant similaire donc les résultats sont conservés comme des <term>vues</term>: un
+  filtre par base d’origine, contenu par la vue avec la sélection sur laquelle la
+  recherche a eu lieu et la pile des recherches sur laquelle cette dernière a été
+  construite. L’onglet <b>Vues</b> du dialogue <b>Databases...</b> liste les vues
+  ouvertes, chacune avec la sélection dont elle provient et le nombre de parties qu’elle
+  contient.</p>
+  <p>Choisir une vue et appuyer sur <b>Rechercher dans cette vue</b> fait que la prochaine
+  recherche dans cette fenêtre s’exécute dans cette vue : la recherche commence depuis
+  les filtres de la vue, donc elle raffine ce que la vue contient plutôt que ce que la
+  base contient le résultat est une nouvelle vue qui enregistre la vue d'origine.
+  Appuyer sur <b>Fermer vue</b> redonne le filtre de vue; les parties restent dans le
+  filtre de la base, que la recherche a aussi rempli.</p>
+  <p>Les vues ne sont jamais sauvegardées. Elles durent aussi longtemps que la session et
+  pèsent un byte par partie par base d’origine tant qu’elles sont ouvertes. Les fermer
+  permet de récupérer la mémoire. La sélection depuis laquelle une vue a été
+  faite peut être conservée comme un pré-réglage de base et choisi plus tard dans un
+  autre session. Les recherches dans la vue ne sont pas sauvegardées, donc une vue
+  ouverte plus tard démarre avec une chaîne vide.</p>
+  <h3><name MergedGameList>Une liste par vue</name></h3>
+  <p><b>Fenêtres, Liste des parties fusionnées</b> ouvre une liste des bases de données
+  utilisées par votre dernière recherche. Chaque base a son propre filtre et la liste
+  est une vue ordonnées de ces derniers : les colonnes contiennent leur base d’origine
+  et ouvrir une partie l’ouvre depuis cette base (et non depuis la base actuelle).
+  Cliquer sur un titre de colonne triable (Base, Blancs, Noirs, les classement,
+  résultat, coups, date, événement) trie tout la liste selon ce critère, à travers
+  toutes les bases. Les numéros ne sont pas triés, un numéro ne signifie rien en-dehors
+  de sa propre base.</p>
+  <p>Une vue correspond à une fenêtre dédiée à un résultat : une pile de recherche
+  appliquée aux bases de données dans lesquelles la recherche a été effectuée, avec une
+  fenêtre par résultat. Une deuxième recherche ouvre donc une deuxième fenêtre, et deux
+  résultats peuvent être comparés côte à côte ; une recherche qui affine une vue dont la
+  fenêtre est déjà ouverte affiche cette fenêtre au lieu d’en ouvrir une autre. Le
+  fenêtre est nommé par son propre numéro, <i>Vue 7</i> — un raffinement déplace une vue
+  vers un nouveau résultat sans la renomment — et s’il y a la place le label précise la
+  base de données dont elle est issu <i>Vue 7 · megabase +3</i>. Chaque recherche
+  présente ses résultats de cette manière, quelle que soit la fenêtre qui l’a effectuée,
+  une recherche CQL modifie donc la liste exactement comme une recherche par matériel le
+  fait</p>
+  <p><b>Bases de données</b> ouvre la liste des bases de données associées à cette vue : il
+  s'agit de la même boîte de dialogue que celle utilisée par la fonction de recherche
+  pour ses bases de données, mais sans l'onglet Vues, et avec les bases de données de
+  cette vue déjà cochées. Cochez-en une pour l'ajouter et décochez-en une pour la
+  supprimer ; une base de données ajoutée à la vue est soumise aux recherches de
+  celle-ci, de sorte qu'elle est jointe au même résultat plutôt que de fournir
+  l'ensemble de ses parties. Appuyer sur <b>OK</b> permet d'appliquer les coches ; cette
+  option reste grisée tant que celles-ci ne diffèrent pas de ce qui figure déjà dans la
+  vue. La fermeture d'une base de données la supprime de toutes les vues qui la
+  contenaient, et les vues continuent d'afficher le reste ; la fermeture du dernier
+  élément entraîne la fermeture de la vue et de sa fenêtre.</p>
+  <p>La liste est constituée page par page à partir de la liste triée propre à chaque base
+  de données ; ainsi, une page coûte le même mémoire vers la fin d'une grande base de
+  données qu'au début, et aucune donnée n'est copiée. Le sélecteur situé à côté des
+  boutons Précédent et Suivant permet de choisir le nombre de parties par page :
+  <b>Auto</b> adapte la liste à sa taille actuelle et suit le redimensionnement de la
+  fenêtre, <b>Toutes les parties</b> affiche l'intégralité des résultats sur une seule
+  page, et <b>Personnalisé</b> permet de saisir un nombre. Ce mode est mémorisé pour
+  chaque fenêtre et à chaque démarrage. La largeur des colonnes correspond à la valeur
+  la plus large qu'elles contiennent sur la page ; elle n'est jamais inférieure à celle
+  de leur en-tête. Lorsque vous faites glisser une colonne, celle-ci conserve cette
+  largeur jusqu'à la prochaine recherche.</p>
+  <p>Une recherche portant sur plusieurs bases de données affiche son résultat ici, au lieu
+  d'ouvrir une liste de parties pour chacune d'entre elles. Il s'agit du comportement
+  par défaut ; en désactivant <b>Fenêtres, Une seule liste par défaut</b>, vous
+  obtiendrez à nouveau une liste de parties par base de données. Un clic-droit sur une
+  ligne propose de la charger, de copier les parties sélectionnées au format PGN dans le
+  presse-papiers, de les exporter vers un fichier, ainsi que de les supprimer ou de les
+  restaurer — toujours dans la base de données d’origine de cette ligne, et jamais dans
+  la base de données actuellement active.</p>
+  <h3><name StackStrip>La pile au-dessus des parties d’une vue</name></h3>
+  <p>La ligne au-dessus des parties, contient : le bouton <b>Bases de données</b> de la
+  vue, la chaîne qui a généré le résultat et un bouton <b>Modifier la pile...</b> à
+  droite.</p>
+  <p>La chaîne est constituée des recherches qui l'ont générée. Une recherche combine
+  celles qui la précèdent avec <b>ET</b> — le résultat inclut les jeux trouvés par les
+  deux — ou avec <b>OU</b> — le résultat inclut les jeux trouvés par l'une ou l'autre.
+  La troisième option dans une fenêtre de recherche, <b>IGNORER</b>, ignore le filtre à
+  partir duquel la recherche a commencé : elle en lance une nouvelle, de sorte que
+  l'étape qu'elle effectue donne naissance à une nouvelle chaîne. Les parenthèses
+  entourant un groupe sont représentés par des parenthèses.</p>
+  <p>Chaque recherche comporte un <b>¬</b> à sa gauche : il est en grisé tant que la
+  recherche trouve ce qu’elle cherche, et en gras quand elle est inversée et prend en
+  compte les parties qu’elle ne trouve pas. Un clic sur le marqueur inverse cette étape
+  sans modifier les autres : la chaîne repart de là, et la vue affiche à nouveau la
+  chaîne dans son intégralité. Un compteur situé à côté du champ de recherche indique le
+  nombre de parties trouvées. Le reste de la puce constitue le panneau de contrôle
+  propre à la chaîne : un clic permet de faire défiler l'affichage jusqu'à cette étape,
+  la combinaison <b>×</b> supprime l'étape, et un clic sur un opérateur fait basculer la
+  recherche entre ET et OU, et inversement.</p>
+  <p>Chaque étape est reliée à ce que la chaîne a trouvé jusqu’à présent par l’opérateur
+  qui la précède, et la première étape est reliée aux bases de données elles-mêmes.
+  C’est à vous de définir cet opérateur dans la ligne de commande ou dans la boîte de
+  dialogue, comme n’importe quel autre. Un <b>OU</b> placé devant la première recherche
+  ajoute l'ensemble complet à cette recherche ; la vue affiche donc tous les jeux
+  contenus dans les bases de données : la recherche n'a rien restreint. C'est ce que
+  signifie « OU » dans ce contexte, et la vue l'indique clairement. Si vous souhaitiez
+  restreindre la recherche, l'opérateur qu'il vous faut est <b>ET</b>.</p>
+  <p>Les parties retirées manuellement du résultat constituent également un maillon de la
+  chaîne, représenté par <b>⊖ n parties</b>. Son signe est une marque, et non un
+  contrôle — un retrait n’a rien à inverser — et les parties qu’il désigne restent
+  exclues.</p>
+  <p>Une chaîne plus longue que la ligne indique les recherches qui correspondent,
+  précédées d'un nombre <b>… n plus tôt </b> placé devant; ce nombre ouvre la chaîne, car
+  une recherche que la ligne a dû omettre n’a plus de contrôle sur la chaîne.</p>
+  <p>La boîte de dialogue affiche la chaîne, et les deux colonnes situées à côté des lignes
+  comportent chacune leurs propres commandes : un clic sur <b>AND/OR</b> inverse cet
+  opérateur, et un clic sur <b>¬</b> inverse la recherche. Une recherche est
+  sélectionnée d'un simple clic, puis <b>Opérateur</b> attribue à la sélection un
+  opérateur ET ou OU, <b>¬ Correspondance inversée</b> inverse la correspondance,
+  <b>Supprimer</b> ou la touche Suppr la supprime, et les flèches la déplacent d'une
+  place vers le haut ou vers le bas parmi les recherches qui l'entourent – ce qui
+  correspond à l'action du glisser-déposer. Sélectionnez deux recherches côte à côte,
+  puis appuyez sur <b>Grouper</b> pour les mettre entre parenthèses, ou sur
+  <b>Dissocier</b> pour supprimer les parenthèses. L'option <b>Évaluer comme</b> affiche
+  la chaîne sous la forme d'une seule expression, puis indique ce que donnerait une
+  nouvelle recherche après avoir appuyé sur <b>Appliquer et réexécuter</b> : la
+  suppression de la dernière recherche n'entraîne aucun coût, tandis que toute autre
+  modification relance la recherche à partir du point modifié.</p>
+  <p><b>Inverser la pile</b>, sous l'expression, inverse toute la chaîne : chaque étape de
+  recherche est inversée et les jointures sont permutées ; ainsi, une chaîne qui
+  conservait les jeux correspondant à toutes ses recherches conserve désormais ceux qui
+  échouent à l'une d'entre elles – c'est-à-dire ceux que la pile a écartés. Cette
+  opération s'applique aussi bien à l'intérieur qu'à l'extérieur des parenthèses, et
+  l'expression affiche le résultat avant toute application. <b>Les parties que vous avez
+  supprimées restent supprimées</b> : vous les avez retirés une par une, et non par une
+  recherche. Appuyer sur <b>Inverser la pile</b> de nouveau remet la pile comme elle
+  était.</p>
+  <p>Une fenêtre de recherche définit la même inversion pour la recherche sur le point
+  d'être lancée : le bouton <b>¬ Inverser</b> situé à côté de <b>ET</b>, <b>OU</b> et
+  <b>IGNORER</b> inverse cette recherche, quel que soit le bouton de recherche utilisé
+  pour la lancer, et elle se désactive automatiquement dès le début de la recherche afin
+  que la recherche suivante ne soit pas inversée. Les opérateurs et ce bouton sont
+  décrits dans la section <a Searches Filter>filtre de recherche</a>.</p>
+  <h3><name AllDatabases>Choisir la base dans laquelle effectuer la recherche</name></h3>
+  <p>Chaque fenêtre de recherche comporte, en haut, un bouton <b>Bases de données...</b>,
+  accompagné d’une ligne indiquant ce que la fenêtre va rechercher. Ce bouton ouvre le
+  sélecteur, qui répertorie toutes les bases de données de votre dossier de bases —
+  fichiers Scid 4, Scid 5 et PGN — qu’elles soient ouvertes ou non, ainsi que les bases
+  de données déjà ouvertes et la Clipbase. La colonne <b>Statut</b> affiche <b>Ouverte
+  n° 3</b> pour une base de données occupant l'emplacement 3 (numéro utilisé par le menu
+  <b>Base de données</b> et la combinaison <b>Ctrl+3</b>), et <b>Non ouverte</b> pour
+  celle qui ne l'est pas ; une base de données qui n'est pas ouverte s'ouvre lorsque
+  vous cliquez sur <b>Rechercher</b>, et non lorsque vous consultez la liste. La colonne
+  <b>Fichier</b> indique le format : ainsi, une copie Scid 4 et une copie Scid 5 d'une
+  même base de données constituent deux lignes distinctes, et un fichier PGN est
+  considéré comme une base comme les autres — il ne comporte pas d'index à lire avant
+  son ouverture, de sorte que le nombre de parties reste vide jusqu'à ce qu'une
+  recherche l'ouvre. La colonne <b>Dossier</b> indique l'emplacement du fichier dans
+  votre dossier de bases. Le sélecteur s'ouvre au-dessus de la fenêtre qui l'a demandé
+  et on retourne à cette fenêtre quand on le ferme.</p>
+  <p>Cochez autant de bases de données que vous le souhaitez. La recherche s'effectue alors
+  sur chacune d'entre elles, selon le filtre propre à chacune, et les options
+  <b>AND</b>, <b>OR</b> ou <b>IGNORE</b> s'appliquent séparément à chacune d'elles ;
+  ainsi, aucune recherche ne mélange jamais les jeux d'une base de données avec ceux
+  d'une autre. L’option <b>Toutes les bases de données ouvertes</b> sélectionne toutes
+  les bases de données déjà ouvertes ; <b>Effacer</b> décoche tout, et le bouton OK
+  n'est pas disponible tant qu'aucune case n'est cochée. Une recherche dans plusieurs
+  bases de données ne génère pas de liste unique de parties ; le résultat est donc une
+  vue comportant sa propre liste : <b>Recherche (nouveau filtre)</b> en crée une tout en
+  laissant les filtres propres à chaque base de données exactement tels quels, tandis
+  que le bouton Recherche copie le résultat dans le filtre de chaque base de données
+  afin que sa liste de parties l'affiche.</p>
+  <p>La ligne <b>Préréglage</b> située au-dessus de la liste permet d'enregistrer une
+  sélection sous un nom — ce nom est initialement constitué des noms des bases de
+  données reliés par « + » — et de la réutiliser ultérieurement. L'enregistrement sous
+  un nom existant remplace ce préréglage, tandis que <b>Supprimer</b> permet d'en
+  supprimer un. La dernière sélection que vous avez utilisée s'affiche à nouveau à
+  l'ouverture de la fenêtre de recherche, qu'elle concerne une ou plusieurs bases de
+  données.</p>
+  <p>Le résultat d'une base de données n'est affiché qu'une fois la recherche dans cette
+  base terminée. Si une recherche échoue ou si vous cliquez sur <b>Arrêter</b>, les
+  bases de données déjà consultées conservent leur nouveau filtre et les autres
+  conservent celui qu'elles avaient auparavant. La ligne située au-dessus des boutons
+  indique quelle base de données est en cours de recherche, et un message précise le
+  nombre de bases de données qui n'ont pas été consultées lorsqu'une recherche échoue
+  (et non lorsque vous cliquez sur <b>Arrêter</b>) ou qui n'ont pas pu être ouvertes.</p>
+  <p>Le sélecteur et la fonction de filtrage fonctionnent de la même manière dans les
+  fenêtres Position, En-tête, Coups, <a CQL>CQL</a> et Matériel. La fenêtre
+  <a Searches CommentsSearch>commentaires</a> dispose d’un sélecteur mais pas de
+  fonction de filtrage, car une recherche de commentaires affiche les parties trouvées
+  au lieu de modifier un filtre. Ses résultats conservent la base de données dans
+  laquelle ils ont été trouvés, et si l’on accède à une partie dont le numéro a été
+  modifié depuis dans une base de données, un message l’indique au lieu d’ouvrir une
+  autre partie.</p>
+  <h3><name SearchWindowBehaviour>La fenêtre de recherche sur l’écran</name></h3>
+  <p>Une fenêtre de recherche reste au-dessus de la fenêtre principale tant qu'elle est
+  ouverte, afin de ne pas être masquée par l’échiquier. La page <b>Recherche</b> de la
+  boîte de dialogue des préférences (<menu>Options : Préférences</menu>) comporte un
+  bouton <b>Garder les fenêtres de recherche au-dessus de la fenêtre principale</b>, il
+  est activé par défaut. Si vous le désactivez, les fenêtres de recherche s'affichent
+  comme des fenêtres normales, que les gestionnaires de fenêtres en mosaïque tels que
+  Niri peuvent organiser au lieu de les forcer à rester flottantes.</p>
+  <p>Par défaut, une fenêtre de recherche reste ouverte après une recherche, ce qui permet
+  d'effectuer la recherche suivante (ET, OU ou IGNORER) depuis la même fenêtre et de la
+  combiner avec le résultat qu'elle vient de produire. L'option <b>Fermer une fenêtre de
+  recherche après une recherche</b> sur cette même page active le comportement inverse :
+  après une recherche réussie ayant affiché un résultat, la fenêtre se ferme et laisse
+  le lecteur sur la liste des parties ou la vue des résultats trouvés. Elle ferme la
+  cible sur laquelle la recherche a été effectuée, qu'il s'agisse d'une ou de plusieurs
+  bases de données ou d'une vue. Une recherche ayant échoué ou ayant été annulée
+  conserve sa fenêtre, tout comme une recherche CQL, car c'est là que sont rapportées
+  ses statistiques par base de données.</p>
+  <h3><name DatabaseMemory>Mémoire utilisée par les bases de données ouvertes</name></h3>
+  <p>Il n'y a pas de limite au nombre de bases de données pouvant être ouvertes ; ainsi, la
+  fenêtre <a Switcher>Changer de base</a> (<b>Ctrl+D</b>) affiche le coût de chacune
+  d'entre elles, et le sélecteur indique ce même chiffre à côté de chaque base de
+  données ouverte. Une base de données ouverte conserve l’intégralité de son index en
+  mémoire – environ 56 octets par partie, ce qui signifie que trois millions de parties
+  représentent environ 170 Mo avant d’ajouter les noms et les filtres – et chaque filtre
+  ajoute un octet supplémentaire par partie. Fermez les bases de données sur lesquelles
+  vous ne travaillez pas si la mémoire vient à manquer ; le sélecteur en rouvre une
+  lorsqu’une recherche le nécessite.</p>
+  <h3><name Board>Recherche: Position actuelle</name></h3>
   <p>
   Cette recherche trouve les parties qui contiennent la position actuellement affichée,
-  ignorant le roque et <i>en passant</i> droits.
+  ignorant les droits de roque et <i>d’en passant</i>.
   </p>
   <p>
-  Il existe quatre types de recherche de tableau disponibles. Tous les quatre ont besoin d'un poste
-  avoir exactement le même matériau et le même côté pour se déplacer pour un match.
-  Les types sont :
+  Il existe quatre types de recherche de positions. Pour chacun d'entre eux, la position
+  doit comporter exactement le même matériel et le même camp doit jouer pour que la
+  correspondance soit établie. Ces types sont les suivants :
   <ul>
   <li> [1] exact (les deux positions doivent correspondre sur chaque case), </li>
-  <li> [2] pions (la structure des pions doit correspondre exactement, mais les autres pièces
-  peut être n'importe où), </li>
-  <li> [3] fichiers (le nombre de pions blancs et noirs sur chaque fichier doit correspondre
-  exactement, mais d'autres pièces peuvent être n'importe où), et </li>
+  <li> [2] pions (la structure des pions doit correspondre exactement, mais les autres
+  pièces peuvent être n'importe où), </li>
+  <li> [3] colonnes (le nombre de pions blancs et noirs sur chaque colonne doit
+  correspondre exactement, mais d'autres pièces peuvent être n'importe où), et </li>
   <li> [4] matériel (les pions et les pièces peuvent être n'importe où). </li>
   </ul>
   <p>
   La recherche de pions est utile pour étudier les ouvertures par structure de pion, et
-  les recherches de dossiers et de matériel sont utiles pour trouver des postes similaires
-  dans une phase finale.
+  les recherches par colonne et matériel sont utiles pour trouver des positions
+  similaires en finale.
   </p>
   <p>
   Pour rechercher une position arbitraire, vous pouvez d'abord définir la position
-  (depuis le <menu>Edit : Configuration du tableau de démarrage</menu> menu) puis
-  lancez la recherche.
+  (depuis le menu <menu>Édition : Définir la position de départ</menu>) puis lancer la
+  recherche.
   </p>
   <p>
-  Vous pouvez demander que la recherche s'effectue par variantes (au lieu de seulement
-  examinant les coups de partie réels) en sélectionnant le <b>Regardez dans les variantes</b>
-  case à cocher, mais cela peut rendre la recherche beaucoup plus lente si votre base de données
-  est grand et propose de nombreux parties avec des variantes.
-  </p>
-  
-  <h3><name Material>Rechercher : Matériau/Motif</name></h3>
-  <p>
-  Cette recherche est utile pour trouver des thèmes de fin de partie ou de milieu de partie.
-  Vous pouvez spécifier des quantités minimales et maximales de chaque type de matériau,
-  et trouvez des modèles tels qu'un Fou sur f7 ou un pion sur le fichier f.
-  </p>
-  <p>
-  Un certain nombre de paramètres courants de matériaux et de motifs sont fournis, tels que
-  comme des fins de Tour contre Pion, ou des pions de Reines isolés.
-  </p>
-  <p>
-  <b>Conseils :</b><br>
-  La vitesse des recherches de modèles peut varier considérablement. Vous pouvez réduire le temps
-  nécessaire pour une recherche en définissant intelligemment les restrictions. Par exemple,
-  si vous fixez le nombre minimum de coups à 20 pour une fin, toutes les parties qui
-  se terminer en moins de 20 coups peut être ignoré.
+  Vous pouvez demander que la recherche s'effectue aussi sur les variantes (au lieu de
+  seulement examinant les coups des lignes principales) en sélectionnant la case
+  <b>Regarder dans les variantes</b>, mais cela peut rendre la recherche beaucoup plus
+  lente si votre base de données est grande et contient de nombreuses parties avec des
+  variantes.
   </p>
   
   <h3><name Moves>Rechercher : Coups</name></h3>
   <p>
   Cette recherche trouve les parties dont la ligne principale contient une séquence de
   coups, dans l'ordre. Saisissez les coups en notation SAN, séparés par des espaces :
-  <b>e4 e5 Nf3</b> trouve toutes les parties qui commencent par ces trois coups. Une ligne
-  de notation collée fonctionne aussi : les numéros de coups sont ignorés, donc
-  <b>1. e4 e5 2. Nf3</b> donne la même recherche.
+  <b>e4 e5 Nf3</b> trouve toutes les parties qui contiennent ces trois coups à la suite.
+  Une ligne de notation collée fonctionne aussi : les numéros de coups sont ignorés,
+  donc <b>1. e4 e5 2. Nf3</b> effectue la même recherche.
   </p>
   <p>
   La séquence peut commencer n'importe où dans la partie, pas seulement au premier coup.
   Utilisez <b>?</b> pour un coup qui vous est indifférent : <b>d4 ? c4</b> trouve toute
-  partie dont les trois premiers coups sont un coup de pion dame, une réponse quelconque,
-  puis c4.
+  partie qui contiennent dans l’ordre les coups d4, une réponse quelconque, puis c4.
   </p>
   <p>
   Les marques d'échec et de mat sont facultatives, et la casse n'a pas d'importance :
@@ -1056,9 +1255,20 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   </p>
   <p>
   <b>Côté qui a le trait</b> sélectionne qui joue le premier coup de la séquence : les
-  blancs, les noirs, ou l'un ou l'autre. Les parties trouvées sont affichées dans la liste
-  des parties ouverte à la position d'où est joué le premier coup trouvé.
+  blancs, les noirs, ou l'un ou l'autre. Les parties trouvées sont affichées dans la
+  liste des parties ouvertes à la position d'où est joué le premier coup trouvé.
   </p>
+  <h3><name Material>Recherche: Matériel/Motif</name></h3>
+  <p>Cette recherche est utile pour trouver des thèmes de fin de partie ou de milieu de
+  jeu. Vous pouvez définir des valeurs minimales et maximales pour chaque type de pièce,
+  et trouver des configurations telles qu'un fou en f7 ou un pion sur la colonne f.</p>
+  <p>Plusieurs configurations courantes en termes de pièces et de position sont proposées,
+  telles que les fins de partie « tour contre pion » ou les pions dame isolés.</p>
+  <p><b>Conseils :</b><br> La vitesse de recherche des motifs peut varier considérablement.
+  Vous pouvez réduire le temps nécessaire à une recherche en définissant des
+  restrictions de manière judicieuse. Par exemple, si vous fixez à 20 le nombre minimum
+  de coups pour une fin de partie, toutes les parties qui se terminent en moins de 20
+  coups peuvent être ignorées.</p>
   
   <h3><name CommentsSearch>Rechercher : Commentaires</name></h3>
   <p>
@@ -1100,72 +1310,72 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   à l'intérieur du nom, insensible à la casse et ignorant les espaces.
   </p>
   <p>
-  Vous pouvez effectuer des recherches par caractères génériques sensibles à la casse pour les éléments Blanc, Noir, Événement,
-  Champs Site et Round (avec <b>?</b> représentant un personnage et
-  <b>*</b> représentant zéro ou plusieurs caractères) en mettant le
-  rechercher du texte entre guillemets doubles. Par exemple une recherche du site <b>USA</b>
-  retrouverons des villes américaines et aussi <b>Lausanne SUI</b>, ce qui est probablement
-  pas ce que tu voulais ! Une recherche sur le site <b>"*USA"</b> (n'oubliez pas de
-  utilisez les guillemets doubles) ne correspondra qu'aux villes des États-Unis.
+  Vous pouvez effectuer des recherches par caractères génériques sensibles à la casse
+  pour les champs Blanc, Noir, Événement, Site et Roude (avec <b>?</b> représentant un
+  caractère et <b>*</b> représentant zéro ou plusieurs caractères) en mettant le texte
+  recherché entre guillemets doubles. Par exemple une recherche du site <b>USA</b>
+  trouvera des villes américaines et aussi <b>Lausanne SUI</b>, ce qui est probablement
+  pas ce que vous voulez ! Une recherche sur le site <b>"*USA"</b> (n'oubliez pas
+  d’utilisez les guillemets doubles) ne correspondra qu'aux villes des États-Unis.
   </p>
   <p>
-  Si vous recherchez un joueur particulier (ou une paire d'adversaires) comme Blanc
-  ou Noir et peu importe la couleur jouée, sélectionnez le
-  <b>Ignorer les couleurs</b> option.
+  Si vous recherchez un joueur particulier (ou une paire d'adversaires) et que la
+  couleur jouée ne vous importe pas, sélectionnez l’option <b>Ignorer les couleurs</b>.
   </p>
   <p>
-  De plus, un annotateur peut être recherché sans tenir compte de la casse. Remarque
-  que cette fonction nécessite le <b>Annotateur</b> champ d'en-tête à être
-  réglé correctement. La case à cocher <menu>parties annotés uniquement</menu> agit comme
-  un filtre OU logique pour les drapeaux <b>Commentaires, variantes,
-  Annotations</b>, qui peut être utilisé pour sélectionner uniquement les parties qui
-  J'ai n'importe quel type d'annotations.
+  De plus, un annotateur peut être recherché sans tenir compte de la casse. Remarquez
+  que cette fonction nécessite que le champ d'en-tête <b>Annotateur</b> soit réglé
+  correctement. La case à cocher <menu>parties annotées uniquement</menu> agit comme un
+  filtre OU logique pour les drapeaux <b>Commentaires, variantes, Annotations</b>, qui
+  peut être utilisé pour sélectionner uniquement les parties qui ont n'importe quel type
+  d'annotations.
   </p>
   <p>
   Enfin, la recherche d'en-tête peut être utilisée pour trouver n'importe quel texte
-  (sensible à la casse et sans caractères génériques) dans le <a PGN>PGN</a> représentation de
-  chaque match.  Vous pouvez saisir jusqu'à trois phrases de texte, et elles doivent
-  tous apparaissent dans une partie pour que ce soit un match.  Cette recherche est très
-  utile pour effectuer une recherche dans les commentaires ou les tags supplémentaires d'une partie (comme
-  comme <b>perdu à temps</b> ou <b>Annotateur</b>), ou pour une séquence de coups
-  comme <b>Fxh7+</b> et <b>Rxh7</b> pour un sacrifice de fou sur h7
-  a été accepté.  Toutefois, ce type de recherche peut être <i>très</i> lent
-  puisque toutes les parties qui correspondent à d'autres critères doivent être décodés et
-  scanné pour les phrases de texte.  C'est donc une bonne idée de les limiter
-  recherche autant que possible.  Voici quelques exemples.  Pour trouver
-  parties avec des sous-promotions à une tour, recherchez <b>=R</b> et aussi
-  régler le <b>Promotions</b> drapeau sur Oui.  Lors de la recherche d'un texte qui
-  apparaîtrait dans les commentaires, définissez le <b>Commentaires</b> drapeau sur Oui.  Si
-  tu cherches les coups <b>Fxh7+</b> et <b>Rxh7</b>, tu
-  vous souhaiterez peut-être limiter la recherche aux parties avec un résultat de 1-0 et à
-  faire au moins 40 demi-coups par exemple ou faire une recherche de matière/motif
-  premier à trouver des parties où un fou blanc se déplace en h7.
+  (sensible à la casse et sans caractères génériques) dans la représentation
+  <a PGN>PGN</a> de chaque partie. Vous pouvez saisir jusqu'à trois phrases de texte, et
+  elles doivent toutes apparaître dans une partie pour que ce soit une correspondance.
+  Cette recherche est très utile pour effectuer une recherche dans les commentaires ou
+  les tags supplémentaires d'une partie (comme <b>perdu au temps</b> ou
+  <b>Annotateur</b>), ou pour une séquence de coups comme <b>Bxh7+</b> et <b>Kxh7</b>
+  pour un sacrifice de fou sur h7 accepté. Toutefois, ce type de recherche peut être
+  <i>très</i> lent puisque toutes les parties qui correspondent à d'autres critères
+  doivent être décodées et scannées pour les phrases de texte. C'est donc une bonne idée
+  de les limiter la recherche autant que possible. Voici quelques exemples. Pour trouver
+  des parties avec des sous-promotions à une tour, recherchez <b>=R</b> et réglez le
+  drapeau <b>Promotions</b> sur Oui. Lors de la recherche d'un texte qui apparaîtrait
+  dans les commentaires, définissez le drapeau <b>Commentaires</b> sur Oui. Si vous
+  cherchez les coups <b>Bxh7+</b> et <b>Kxh7</b>, vous souhaiterez peut-être limiter la
+  recherche aux parties avec un résultat de 1-0 et qui font au moins 40 demi-coups par
+  exemple ou faire d’abord une recherche de matériel/motif pour trouver des parties où
+  un fou blanc se déplace en h7.
   </p>
   <p>
-  <b>Note</b> Si une recherche par <a ECO>ÉCO</a> le code est exécuté, les parties
-  qui n’ont pas de code ECO attaché sont ignorés.
+  <b>Note</b> Si une recherche par code <a ECO>ECO</a> est exécutée, les parties qui
+  n’ont pas de code ECO attaché sont ignorées.
   </p>
   
   <h3><name Settings>Enregistrement des paramètres de recherche</name></h3>
   <p>
-  La fenêtre de recherche d'en-tête fournit un <term>Mise en page</term> bouton qui
-  vous permet d'enregistrer et de rappeler les configurations de recherche nommées. Cliquez
-  <b>Mise en page</b> et choisissez <b>Enregistrer la mise en page</b> pour stocker le courant
-  paramètres de recherche sous un nom de votre choix. Mises en page précédemment enregistrées
-  peut être chargé ou supprimé du même <b>Mise en page</b> menu. Mises en page
-  sont stockés dans les préférences de scidCommunity et persistent entre les sessions.
+  La fenêtre de recherche d'en-tête fournit un bouton <term>Préréglages</term> qui vous
+  permet d'enregistrer et de réutiliser des configurations de recherche. Cliquez
+  <b>Préréglages</b> et choisissez <b>Enregistrer</b> pour stocker les
+  paramètres de recherche actuels sous un nom de votre choix. Des préréglages
+  précédemment enregistrés peuvent être chargés ou supprimés depuis le même menu
+  <b>Préréglages</b>. Les Préréglages sont stockés dans les préférences de scidCommunity
+  et persistent entre les sessions.
   </p>
   
   <h3>Temps de recherche et parties ignorés</h3>
   <p>
   La plupart des recherches produisent un message indiquant le temps pris et le nombre
-  de parties qui étaient <term>ignoré</term>. Une partie sautée est une partie qui peut
-  être exclu de la recherche sans décoder aucun de ses coups, en fonction de
-  informations stockées dans l'index. Voir la page d'aide sur
-  <a Formats>formats de fichiers</a> pour plus d'informations.
+  de parties qui ont été <term>ignorées</term>. Une partie ignorée est une partie qui
+  peut être exclu de la recherche sans décoder aucun de ses coups, en fonction de
+  informations stockées dans l'index. Voir la page d'aide sur les <a Formats>formats de
+  fichiers</a> pour plus d'informations.
   </p>
   
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
+  <p><footer>(Mise à jour : scidCommunity, décembre 2026)</footer></p>
 
 }
 
@@ -1529,7 +1739,7 @@ set helpText(F,Switcher) {<h1>La fenêtre du sélecteur de base de données</h1>
   avec un fond jaune.
   </p>
   <p>
-  Vous pouvez ouvrir la fenêtre du sélecteur de base de données à partir du <menu>Fenêtres</menu> menus,
+  Vous pouvez ouvrir la fenêtre du sélecteur de base de données à partir du menu <menu>Fenêtres</menu>,
   ou par sa touche de raccourci : <b>Contrôle+D</b>.
   </p>
   <p>
@@ -2349,7 +2559,7 @@ set helpText(F,PGNChessDB) {<h1>Fenêtre PGN : bouton de l'arborescence du mote
   <p>
   Le bouton <b>chessdb Engine Tree</b> dans la fenêtre <a PGN>PGN</a> ouvre le
   position actuelle dans ChessDB.cn, une énorme base de données d'échecs basée sur le cloud avec
-  des milliards de postes analysés et d’évaluations informatiques.
+  des milliards de positions analysées et d’évaluations informatiques.
   </p>
   
   <h3>Qu'est-ce que ChessDB.cn ?</h3>
@@ -2471,7 +2681,7 @@ set helpText(F,PTracker) {<h1> La fenêtre du suivi des pièces </h1>
   <p>
   Pour la préparation de l'ouverture, utilisez le tracker de pièces avec le <a Tree>Tree</a>
   ouvert. En suivant les pièces, vous pouvez voir les tendances de l'ouverture actuelle
-  comme les poussées de pions communes, les avant-postes de chevaliers et l'endroit où se trouvent les fous
+  comme les poussées de pions communes, les avant-postes de cavaliers et l'endroit où se trouvent les fous
   le plus souvent placé. Vous trouverez peut-être utile de définir la plage de numéros de déplacement
   pour commencer après le coup en cours dans la partie, donc les coups effectués pour atteindre
   la position actuelle ne sont pas incluses dans les statistiques.
@@ -2553,7 +2763,7 @@ set helpText(F,Tree) {<h1>La fenêtre Arborescence</h1>
   <p>
   Les déplacements dans la fenêtre arborescente peuvent être triés par déplacement (par ordre alphabétique),
   Code ECO, fréquence ou score. Vous pouvez modifier la méthode de tri en utilisant
-  le <menu>Trier</menu> menu.
+  le menu <menu>Trier</menu>.
   </p>
 
   <h3><name Best>Fenêtre des meilleurs parties</name></h3>
@@ -2768,7 +2978,7 @@ set helpText(F,TreeMasks) {<h1>Masques pour arbres</h1>
   Pour rechercher des commentaires, des symboles, etc., utilisez <menu>Masques /
   Rechercher</menu>. Ici, on peut sélectionner diverses cases à cocher qui utilisent le
   option de recherche sélectionnée comme critère. Après avoir sélectionné
-  <button>Recherche</button> une liste de tous les postes trouvés s'affiche
+  <button>Recherche</button> une liste de tous les positions trouvées s'affiche
   dans <term>MARAIS</term> notation suivie du coup en question et
   le commentaire s'il y en a.
   </p>
@@ -2881,8 +3091,8 @@ set helpText(F,Maintenance) {<h1>Maintenance de la base de données</h1>
   <h3>Fenêtre de maintenance</h3>
   <p>
   La plupart des maintenances des bases de données scidCommunity peuvent être effectuées à partir du menu Maintenance
-  fenêtre qui peut être ouverte depuis le <menu>Base de données : Maintenance</menu>
-  ou <menu>Fenêtres</menu> menus ou la touche de raccourci <b>Ctrl+M</b>.
+  fenêtre qui peut être ouverte depuis le menu <menu>Base de données : Maintenance</menu>
+  ou le menu <menu>Fenêtres</menu> ou la touche de raccourci <b>Ctrl+M</b>.
   </p>
   <p>
   Vous pouvez utiliser cette fenêtre pour maintenir <a Flags>drapeaux de partie</a>,
@@ -2935,7 +3145,7 @@ set helpText(F,Maintenance) {<h1>Maintenance de la base de données</h1>
   scidCommunity est livré avec un <term>vérification orthographique</term> fichier nommé <b>orthographe.ssp</b>,
   pour la correction des noms des joueurs, des événements, des sites et des rondes.
   scidCommunity essaiera de charger le fichier de vérification orthographique à chaque démarrage ; si c'est
-  ne se charge pas, vous pouvez le charger depuis le <menu>Possibilités</menu> menu.
+  ne se charge pas, vous pouvez le charger depuis le menu <menu>Possibilités</menu>.
   </p>
   <p>
   Une fois le fichier de vérification orthographique chargé, vous pouvez l'utiliser sur un
@@ -3229,7 +3439,7 @@ set helpText(F,Engine) {<h1> Les fenêtres du moteur </h1>
 set helpTitle(F,EPD) "Fichiers EPD"
 set helpText(F,EPD) {<h1>Fichiers EPD</h1>
   <p>
-  Un fichier EPD (extended position description) est un ensemble de postes,
+  Un fichier EPD (extended position description) est un ensemble de positions,
   où chaque position est associée à un texte. Comme <a PGN>PGN</a>, il
   est une norme commune pour les informations sur les échecs.
   </p>
@@ -3268,9 +3478,9 @@ set helpText(F,EPD) {<h1>Fichiers EPD</h1>
   ajouter des commentaires pour les positions que vous atteignez régulièrement dans les parties.
   </p>
   <p>
-  Vous pouvez créer un nouveau fichier EPD ou en ouvrir un existant, à partir du
-  <menu>Nouveau</menu> et <menu>Ouvrir</menu> commandes du
-  <menu>Déposer</menu> menu. Au maximum quatre fichiers EPD peuvent être ouverts à tout moment.
+  Vous pouvez créer un nouveau fichier EPD ou en ouvrir un existant, à partir des commandes
+  <menu>Nouveau</menu> et <menu>Ouvrir</menu> du menu
+  <menu>Déposer</menu>. Au maximum quatre fichiers EPD peuvent être ouverts à tout moment.
   </p>
   
   <h3>Fenêtres EPD</h3>
@@ -3283,10 +3493,10 @@ set helpText(F,EPD) {<h1>Fichiers EPD</h1>
   
   <h3>Navigation dans les fichiers EPD</h3>
   <p>
-  Pour parcourir les postes dans un fichier EPD, utilisez le
-  <menu>Poste suivant</menu> et <menu>Poste précédent</menu> commandes
+  Pour parcourir les positions dans un fichier EPD, utilisez les commandes
+  <menu>Position suivante</menu> et <menu>Position précédente</menu>
   depuis la fenêtre EPD <menu>Outils</menu> menu, ou utilisez le raccourci
-  clés <b>Ctrl+Flèche Bas</b> et <b>Ctrl+Flèche Haut</b>.
+  <b>Ctrl+Flèche Bas</b> et <b>Ctrl+Flèche Haut</b>.
   Ces commandes se déplacent vers la position suivante/précédente dans le fichier, effaçant
   la partie en cours et définir sa position de départ.
   </p>
@@ -3396,8 +3606,8 @@ set helpText(F,Reports) {<h1>Rapports</h1>
   <h4>Favoris</h4>
   <p>
   Le <menu>Favoris</menu> Le menu dans la fenêtre du rapport vous permet de maintenir un
-  collection de positions de rapport d'ouverture préférées et générer l'ouverture
-  rapports pour tous ces postes facilement. En sélectionnant "Ajouter un rapport..." dans
+  collection de positions de rapport d'ouverture préférées et générer le rapport d'ouverture
+  pour toutes ces positions facilement. En sélectionnant "Ajouter un rapport..." dans
   le menu Favoris ajoutera la position actuelle comme rapport favori
   poste; vous serez invité à entrer un nom qui sera utilisé comme
   le nom du fichier lorsque les rapports favoris sont générés.
@@ -3583,7 +3793,7 @@ set helpText(F,Graphs) {<h1>Fenêtres graphiques</h1>
   Vous pouvez produire le graphique pour un seul joueur en appuyant sur la touche
   <b>Graphique de notation</b> bouton dans le <a PInfo>informations sur le joueur</a>
   fenêtre, ou le produire pour les deux joueurs de la partie en cours en
-  sélection <b>Graphique de notation</b> de la <menu>Outils</menu> menu.
+  sélection <b>Graphique de notation</b> du menu <menu>Outils</menu>.
   </p>
   
   <h3><name Score>Fenêtre Graphique de score</name></h3>
@@ -3800,7 +4010,7 @@ set helpText(F,Formats) {<h1>Formats de fichiers scidCommunity</h1>
   </p>
   <p>
   Les 13 octets restants contiennent des informations redondantes mais utiles sur le
-  partie utilisé pour accélérer les recherches de position, de matériaux et de motifs.
+  partie utilisé pour accélérer les recherches de position, de matériel et de motifs.
   Voir la rubrique <a Formats Fast>Recherches rapides</a> ci-dessous pour plus d’informations.
   </p>
   
@@ -3850,11 +4060,11 @@ set helpText(F,Formats) {<h1>Formats de fichiers scidCommunity</h1>
   </p>
   <p>
   Une autre information utile stockée est l'ordre dans lequel les pions
-  quitter leur case d'origine (en se déplaçant ou en étant capturé). Ceci est utilisé
-  pour accélérer les recherches d'arborescence ou de position exacte, notamment pour l'ouverture
-  postes. Par exemple, lors de la recherche de la position de départ du
-  Défense française (1.e4 e6), chaque partie commence par 1.e4 c5, ou 1.d4, etc.
-  être ignoré, mais les parties commençant par 1.e4 e5 devront toujours être recherchés.
+  quittent leur case d'origine (en se déplaçant ou en étant capturé). Ceci est utilisé
+  pour accélérer les recherches d'arborescence ou de position exacte, notamment pour les positions d'ouverture.
+  Par exemple, lors de la recherche de la position de départ de la
+  Défense française (1.e4 e6), chaque partie commençant par 1.e4 c5, ou 1.d4, etc.
+  peuvent être ignorées, mais les parties commençant par 1.e4 e5 devront toujours être recherchées.
   </p>
   
   <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
@@ -4419,8 +4629,8 @@ set helpText(F,OpeningTrainer) {<h1>Formateur d'ouverture</h1>
   au répertoire</li>
   <li><term>Rouge</term> le nombre de coups joués qui ne sont pas dans le
   répertoire</li>
-  <li><term>Blanc</term> le nombre de fois où le poste a été
-  rencontré</li>
+  <li><term>Blanc</term> le nombre de fois où la position a été
+  rencontrée</li>
   </ul>
   </p>
   
@@ -4431,12 +4641,12 @@ set helpText(F,OpeningTrainer) {<h1>Formateur d'ouverture</h1>
   <ul>
   <li><term>Positions dans le répertoire</term> le nombre total de
   positions dans le répertoire (toutes les lignes de la base de données)</li>
-  <li><term>Postes non joués</term> les postes qui n'ont jamais été
+  <li><term>Positions non jouées</term> les positions qui n'ont jamais été
   rencontré</li>
   <li><term>Positions jouées</term> les positions qui ont été jouées et
   la somme du nombre de fois où ils ont été rencontrés. Notez que ceci
   La figure représente la somme des occurrences d'une position dans tous
-  lignes d'ouverture : ce nombre peut vite devenir important pour les postes
+  lignes d'ouverture : ce nombre peut vite devenir important pour les positions
   qui sont proches de la position de départ</li>
   <li><term>Succès</term> le nombre de bons coups effectués par le joueur</li>
   <li><term>Des coups douteux</term> le nombre de coups faibles effectués par le
@@ -4460,7 +4670,7 @@ set helpText(F,TacticsTrainer) {<h1>Formation : Tactiques</h1>
   bases ces bases ne contiennent généralement pas de parties complets mais juste un
   position de départ comme cela est bien connu dans le puzzle tactique habituel
   livres. En fait, chaque livre de puzzles peut facilement être converti en un tel livre.
-  base de formation en définissant simplement les postes et en les stockant dans
+  base de formation en définissant simplement les positions et en les stockant dans
   le <term>Socles</term> annuaire. De plus, il faut définir le
   type de base à <term>Tactique</term> au moyen du <a
   Maintenance>Entretien</a> fenêtre.
