@@ -362,7 +362,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         };
         auto waitStep = [&](bool checkIdle,
                             std::chrono::steady_clock::time_point idleSince,
-                            std::string &reason, DWORD &error) -> bool {
+                            std::string &reason, DWORD &error,
+                            bool sending) -> bool {
           std::unique_lock<std::mutex> lock(state.mutex);
           for (;;) {
             if (state.opDone) {
@@ -375,7 +376,10 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             }
             const auto now = std::chrono::steady_clock::now();
             if (!unbounded && now >= deadline) {
-              reason = "the reply was still arriving when the " +
+              const char *phase = sending
+                  ? "the request was still being sent when the "
+                  : "the reply was still arriving when the ";
+              reason = std::string(phase) +
                        std::to_string(timeoutMs / 1000) + " s ceiling ran out";
               return false;
             }
@@ -403,7 +407,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                                       static_cast<DWORD>(body.size()), context));
           std::string abortReason;
           DWORD opError = 0;
-          if (!waitStep(true, sent, abortReason, opError)) {
+          if (!waitStep(true, sent, abortReason, opError, true)) {
             if (abortReason.empty()) {
               abortReason = cancelledError(opError)
                                 ? std::string("request cancelled")
@@ -422,7 +426,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             noteCall(WinHttpReceiveResponse(request, nullptr));
             abortReason.clear();
             opError = 0;
-            if (!waitStep(true, lastActivity, abortReason, opError)) {
+            if (!waitStep(true, lastActivity, abortReason, opError, false)) {
               if (abortReason.empty()) {
                 abortReason = cancelledError(opError)
                                   ? std::string("request cancelled")
@@ -469,7 +473,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                   noteCall(WinHttpQueryDataAvailable(request, nullptr));
                   abortReason.clear();
                   opError = 0;
-                  if (!waitStep(true, lastActivity, abortReason, opError)) {
+                  if (!waitStep(true, lastActivity, abortReason, opError, false)) {
                     if (!abortReason.empty()) {
                       failReason = abortReason;
                     } else if (cancelledError(opError)) {
@@ -494,7 +498,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                       WinHttpReadData(request, &readBuffer[0], available, nullptr));
                   abortReason.clear();
                   opError = 0;
-                  if (!waitStep(true, lastActivity, abortReason, opError)) {
+                  if (!waitStep(true, lastActivity, abortReason, opError, false)) {
                     if (!abortReason.empty()) {
                       failReason = abortReason;
                     } else if (cancelledError(opError)) {

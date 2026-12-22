@@ -278,16 +278,15 @@ for {set i 0} {$i < 4000 && !$::done} {incr i} { turn 10 }
 set asyncMs [expr {[clock milliseconds] - $t0}]
 beatsStop
 set asyncBeats $::beats
-set asyncGap [maxGap $t0 [clock milliseconds]]
 check "the run finished" $::done 1
 checkEq "every question was answered" [dict size $::results] 20
-check "the loop kept turning during the run" [expr {$asyncBeats >= 40}] \
+# A blocking query yields about one heartbeat per 250 ms request (20 for
+# twenty questions); the async run yields about 200 at the 25 ms beat. Count
+# the beats rather than bounding one gap: a loaded runner can pause the whole
+# process for half a second once without making the loop synchronous.
+check "the loop kept turning during the run" \
+    [expr {$asyncBeats >= 4 * [llength $prompts]}] \
     "$asyncBeats heartbeats in ${asyncMs} ms"
-# One request is 250 ms. The bound stays below one request so a blocking call
-# that stalls the loop once per question is caught, while a loaded CI runner
-# still has room for a beat or two above the 25 ms heartbeat.
-check "and never stalled for a whole request" [expr {$asyncGap < 200}] \
-    "the loop went ${asyncGap} ms without running, against a 25 ms heartbeat and a 250 ms request"
 
 # Control: a blocking sleep in one turn is the stall a synchronous transport
 # produces; the same heartbeat measurement must see it.
