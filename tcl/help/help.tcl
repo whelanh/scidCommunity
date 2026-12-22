@@ -1046,15 +1046,16 @@ set helpTitle(Searches) "Searches"
 set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   scidCommunity can perform many different types of search on a database.
-  The four main types of search are:
+  The five main types of search are:
   <ul>
   <li><b>1)</b> for the current board, </li>
-  <li><b>2)</b> for specified material and piece patterns, and </li>
-  <li><b>3)</b> by header information such as players, result, date, and </li>
-  <li><b>4)</b> for text in position comments. </li>
+  <li><b>2)</b> for specified material and piece patterns, </li>
+  <li><b>3)</b> by header information such as players, result, date, </li>
+  <li><b>4)</b> for text in position comments, and </li>
+  <li><b>5)</b> for specific sequences of moves. </li>
   </ul>
   <p>
-  A fifth way, for patterns the four above cannot express, is the
+  A sixth way, for patterns the five above cannot express, is the
   <a CQL><b>Chess Query Language (CQL)</b></a>: build a query from its
   ready-made blocks, or type the position or move to look for, in the CQL
   window (<b>Search, CQL...</b>).
@@ -1379,14 +1380,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   This search finds games whose main line contains a sequence of moves, in
   order. Type the moves in SAN, separated by spaces: <b>e4 e5 Nf3</b> finds
-  every game that starts with those three moves. A pasted line of notation
+  every game that contains those three moves in this order. A pasted line of notation
   works too -- the move numbers are ignored, so <b>1. e4 e5 2. Nf3</b> is the
   same search.
   </p>
   <p>
   The sequence may start anywhere in the game, not only at the first move.
   Use <b>?</b> for a move you do not care about: <b>d4 ? c4</b> matches any
-  game whose first three moves are a queen's pawn move, any reply, and c4.
+  game that contains successively: a queen's pawn move, any reply, and c4.
   </p>
   <p>
   The check and mate marks are optional, and case does not matter: <b>Qh4</b>,
