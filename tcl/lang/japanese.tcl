@@ -889,6 +889,7 @@ translate A moves {手}
 translate A all {全て}
 translate A Yes {はい}
 translate A No {いいえ}
+translate A AreYouSure {本気ですか？}
 translate A Both {両方}
 translate A King {キング}
 translate A Queen {クイーン}

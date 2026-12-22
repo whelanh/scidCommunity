@@ -858,6 +858,7 @@ translate O moves {trekk}
 translate O all {alle}
 translate O Yes {Ja}
 translate O No {Nei}
+translate O AreYouSure {Er du sikker?}
 translate O Both {Begge}
 translate O King {Konge}
 translate O Queen {Dronning}

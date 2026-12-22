@@ -852,6 +852,7 @@ translate T moves {hamle}
 translate T all {Tümü}
 translate T Yes {Evet}
 translate T No {HAYIR}
+translate T AreYouSure {Emin misin?}
 translate T Both {İkisi birden}
 translate T King {Kral}
 translate T Queen {Kraliçe}

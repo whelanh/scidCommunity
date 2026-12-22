@@ -859,6 +859,7 @@ translate W moves {drag}
 translate W all {alla}
 translate W Yes {Ja}
 translate W No {Nej}
+translate W AreYouSure {Är du säker?}
 translate W Both {Båda}
 translate W King {Kung}
 translate W Queen {Dam}

@@ -849,6 +849,7 @@ translate V moves {מהלכים}
 translate V all {כֹּל}
 translate V Yes {כֵּן}
 translate V No {לֹא}
+translate V AreYouSure {אתה בטוח?}
 translate V Both {שְׁנֵיהֶם}
 translate V King {מֶלֶך}
 translate V Queen {מַלכָּה}

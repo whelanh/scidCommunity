@@ -848,6 +848,7 @@ translate h moves {चाल}
 translate h all {सभी}
 translate h Yes {हाँ}
 translate h No {नहीं}
+translate h AreYouSure {क्या आपको यकीन है?}
 translate h Both {दोनों}
 translate h King {राजा}
 translate h Queen {रानी}

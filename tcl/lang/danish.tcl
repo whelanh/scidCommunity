@@ -784,6 +784,7 @@ translate d moves {træk}
 translate d all {alle}
 translate d Yes {Ja}
 translate d No {Nej}
+translate d AreYouSure {Er du sikker?}
 translate d Both {Begge}
 translate d King {Konge}
 translate d Queen {Dronning}

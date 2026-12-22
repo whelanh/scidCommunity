@@ -855,6 +855,7 @@ translate R moves {ходы}
 translate R all {всё}
 translate R Yes {Да}
 translate R No {Нет}
+translate R AreYouSure {Вы уверены?}
 translate R Both {Оба}
 translate R King {Король}
 translate R Queen {Ферзь}

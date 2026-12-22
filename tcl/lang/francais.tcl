@@ -860,6 +860,7 @@ translate F moves {coups}
 translate F all {tout}
 translate F Yes {Oui}
 translate F No {Non}
+translate F AreYouSure {Es-tu sûr?}
 translate F Both {Les deux}
 translate F King {Roi}
 translate F Queen {Dame}

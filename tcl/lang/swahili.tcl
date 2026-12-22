@@ -848,6 +848,7 @@ translate Z moves {hatua}
 translate Z all {zote}
 translate Z Yes {Ndiyo}
 translate Z No {Hapana}
+translate Z AreYouSure {Je, una uhakika?}
 translate Z Both {Zote mbili}
 translate Z King {Mfalme}
 translate Z Queen {Malkia}

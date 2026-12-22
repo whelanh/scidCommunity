@@ -889,6 +889,7 @@ translate k moves {운동}
 translate k all {모두}
 translate k Yes {예}
 translate k No {아니요}
+translate k AreYouSure {확실합니까?}
 translate k Both {둘 다}
 translate k King {킹}
 translate k Queen {퀸}

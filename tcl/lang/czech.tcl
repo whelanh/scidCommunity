@@ -852,6 +852,7 @@ translate C moves {tahy}
 translate C all {ve}
 translate C Yes {Ano}
 translate C No {Ne}
+translate C AreYouSure {jsi si jistý?}
 translate C Both {Oba}
 translate C King {Krl}
 translate C Queen {Dma}

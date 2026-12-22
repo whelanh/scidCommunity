@@ -856,6 +856,7 @@ translate H moves {lépés}
 translate H all {mind}
 translate H Yes {Igen}
 translate H No {Nem}
+translate H AreYouSure {Biztos vagy benne?}
 translate H Both {Mindkettõ}
 translate H King {Király}
 translate H Queen {Vezér}

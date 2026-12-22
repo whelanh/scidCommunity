@@ -856,6 +856,7 @@ translate I moves {mosse}
 translate I all {tutto}
 translate I Yes {Sì}
 translate I No {No}
+translate I AreYouSure {Sei sicuro?}
 translate I Both {Entrambi}
 translate I King {Re}
 translate I Queen {Donna}

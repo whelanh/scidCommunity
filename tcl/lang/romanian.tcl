@@ -889,6 +889,7 @@ translate L moves {miscari}
 translate L all {toate}
 translate L Yes {Da}
 translate L No {Nu}
+translate L AreYouSure {esti sigur?}
 translate L Both {ambele}
 translate L King {Rege}
 translate L Queen {Regină}

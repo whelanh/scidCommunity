@@ -848,6 +848,7 @@ translate b moves {চলে}
 translate b all {সব}
 translate b Yes {হ্যাঁ}
 translate b No {না}
+translate b AreYouSure {আপনি কি নিশ্চিত?}
 translate b Both {উভয়}
 translate b King {রাজা}
 translate b Queen {রানী}

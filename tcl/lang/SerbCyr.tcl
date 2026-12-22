@@ -889,6 +889,7 @@ translate J moves {потези}
 translate J all {све}
 translate J Yes {Да}
 translate J No {бр}
+translate J AreYouSure {Јесте ли сигурни?}
 translate J Both {И једно и друго}
 translate J King {Краљ}
 translate J Queen {Краљица}

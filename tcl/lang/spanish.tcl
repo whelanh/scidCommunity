@@ -889,6 +889,7 @@ translate S moves {movimientos}
 translate S all {todo}
 translate S Yes {Sí}
 translate S No {No}
+translate S AreYouSure {¿Está seguro?}
 translate S Both {Ambos}
 translate S King {Rey}
 translate S Queen {Dama}

@@ -882,6 +882,7 @@ translate D moves {Züge}
 translate D all {Alle}
 translate D Yes {Ja}
 translate D No {Nein}
+translate D AreYouSure {Bist du sicher?}
 translate D Both {Beide}
 translate D King {König}
 translate D Queen {Dame}

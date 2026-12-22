@@ -877,6 +877,7 @@ translate N moves {Zetten}
 translate N all {Alle}
 translate N Yes {Ja}
 translate N No {Nee}
+translate N AreYouSure {Weet je het zeker?}
 translate N Both {Beide}
 translate N King {Koning}
 translate N Queen {Dame}

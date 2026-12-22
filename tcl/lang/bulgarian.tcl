@@ -889,6 +889,7 @@ translate g moves {се движи}
 translate g all {всички}
 translate g Yes {да}
 translate g No {не}
+translate g AreYouSure {сигурен ли си}
 translate g Both {И двете}
 translate g King {Крал}
 translate g Queen {Кралица}

@@ -887,6 +887,7 @@ translate U moves {siirrot}
 translate U all {kaikki}
 translate U Yes {Kyllä}
 translate U No {Ei}
+translate U AreYouSure {Oletko varma?}
 translate U Both {Molemmat}
 translate U King {Kuningas}
 translate U Queen {Kuningatar}

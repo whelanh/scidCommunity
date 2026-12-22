@@ -871,6 +871,7 @@ translate K moves {jugades}
 translate K all {tod}
 translate K Yes {Sí}
 translate K No {No}
+translate K AreYouSure {N'estàs segur?}
 translate K Both {Ambdos}
 translate K King {Rei}
 translate K Queen {Dama}

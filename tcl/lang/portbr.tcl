@@ -857,6 +857,7 @@ translate B moves {movimentos}
 translate B all {tudo}
 translate B Yes {Sim}
 translate B No {Não}
+translate B AreYouSure {Tem certeza?}
 translate B Both {Ambos}
 translate B King {Rei}
 translate B Queen {Dama}

@@ -888,6 +888,7 @@ translate P moves {posunięcia}
 translate P all {wszystkie}
 translate P Yes {Tak}
 translate P No {Nie}
+translate P AreYouSure {Czy jesteś pewien?}
 translate P Both {Obie}
 translate P King {Król}
 translate P Queen {Hetman}

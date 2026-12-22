@@ -849,6 +849,7 @@ translate Q moves {ходи}
 translate Q all {все}
 translate Q Yes {Так}
 translate Q No {Ні}
+translate Q AreYouSure {Ви впевнені?}
 translate Q Both {Обидва}
 translate Q King {Король}
 translate Q Queen {Ферзь}

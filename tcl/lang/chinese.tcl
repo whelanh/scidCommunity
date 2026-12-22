@@ -826,6 +826,7 @@ translate M moves {着法}
 translate M all {全部}
 translate M Yes {是}
 translate M No {否}
+translate M AreYouSure {你确定吗？}
 translate M Both {双方}
 translate M King {王}
 translate M Queen {后}

@@ -880,6 +880,7 @@ translate G moves {κινήσεις}
 translate G all {όλες}
 translate G Yes {Ναι}
 translate G No {Όχι}
+translate G AreYouSure {Είσαι σίγουρος;}
 translate G Both {Αμφότεροι}
 translate G King {Βασιλιάς}
 translate G Queen {Βασίλισσα}
