@@ -766,20 +766,23 @@ puts "\nwhat the model is writing reaches the live view, and stops with the run"
 # off the same request, so the text a reader sees while a question is being
 # answered is the queue's, bound to the run and the question it was asked for.
 set ::live {}
+set ::liveThink {}
 set ::done 0
 set ::results {}
 set ::asks {}
 ::reviewprose::clearCache
 ::reviewprose::run [list [item move 1 "move prompt"] [item phase opening "phase prompt"]] \
     "" [list apply {{r e c} {set ::results $r ; set ::done 1}}] \
-    [list apply {{text} {lappend ::live $text}}]
+    [list apply {{text {thinking ""}} {lappend ::live $text ; lappend ::liveThink $thinking}}]
 set prog [lindex [lindex $::asks 0] 3]
 check "a request carries a progress command when a view is watching" [expr {$prog ne ""}]
-{*}$prog ""
-{*}$prog "The knight "
-{*}$prog "The knight goes to f3."
+{*}$prog "" ""
+{*}$prog "The knight " "checking the square"
+{*}$prog "The knight goes to f3." "checking the square done"
 checkEq "each piece reaches the view, in order" $::live \
     [list "" "The knight " "The knight goes to f3."]
+checkEq "and the model's thinking reaches it in its own field" $::liveThink \
+    [list "" "checking the square" "checking the square done"]
 answer "The knight goes to f3."
 settle
 check "the next question has a progress command of its own" \
@@ -787,8 +790,10 @@ check "the next question has a progress command of its own" \
 # The second question is open: a chunk for the first one's request is dropped by
 # the transport, and one that does arrive is the second question's.
 set ::live {}
-{*}[lindex [lindex $::asks 0] 3] "The opening "
+set ::liveThink {}
+{*}[lindex [lindex $::asks 0] 3] "The opening " "thinking twice"
 checkEq "the second question's partial answer is shown" $::live [list "The opening "]
+checkEq "with the thinking that came with it" $::liveThink [list "thinking twice"]
 answer "The opening was level."
 settle
 checkEq "and the run finishes as before" $::done 1

@@ -399,8 +399,12 @@ proc ::reviewprose::ask {id item {max ""} {counts 1}} {
     catch { set onText [dict get $job onText] }
     set progress ""
     if {$onText ne ""} {
-        set progress [list apply {{id onText text} {
-            ::reviewprose::partial $id $onText $text
+        # The transport hands both fields over: the answer and the model's
+        # thinking. The driver's view takes both, so a one-argument lambda here
+        # made every progress call raise wrong # args, which tellProgress caught
+        # and dropped - the view heard nothing at all until the final reply.
+        set progress [list apply {{id onText text {thinking ""}} {
+            ::reviewprose::partial $id $onText $text $thinking
         }} $id $onText]
     }
     set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb "" $progress]
@@ -541,16 +545,16 @@ proc ::reviewprose::again {id item reason} {
 }
 
 # ::reviewprose::partial
-#   A piece of the answer the model is writing for the question in flight. Only
-#   the run that asked for it hears it: a cancelled run, or one the queue has
-#   moved on from, drops it - the same rule the finished answer obeys.
-proc ::reviewprose::partial {id onText text} {
+#   A piece of the answer and thinking the model is writing for the question in
+#   flight. Only the run that asked for it hears it: a cancelled run, or one the
+#   queue has moved on from, drops it - the same rule the finished answer obeys.
+proc ::reviewprose::partial {id onText text {thinking ""}} {
     variable job
     if {![dict size $job] || ![dict get $job active]} { return }
     if {[dict get $job id] ne $id} { return }
     if {[dict get $job cancelled]} { return }
     if {$onText eq ""} { return }
-    catch { {*}$onText $text }
+    catch { {*}$onText $text $thinking }
     return
 }
 
