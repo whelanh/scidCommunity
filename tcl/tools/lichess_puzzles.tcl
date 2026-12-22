@@ -190,6 +190,7 @@ namespace eval ::lichess_puzzles {
         if {[winfo exists $w]} { destroy $w }
 
         toplevel $w
+        applyThemeColor_background $w
         wm title $w [tr LichessPuzzlesTitle]
         wm resizable $w 1 1
         if {[winfo exists .]} { wm transient $w . }

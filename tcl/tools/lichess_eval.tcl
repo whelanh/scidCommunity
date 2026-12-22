@@ -384,6 +384,7 @@ proc ::lichess_eval::lookupPosition {} {
     }
 
     toplevel $w
+    applyThemeColor_background $w
     wm title $w "Lichess Cloud Eval"
     wm resizable $w 1 1
     wm minsize $w 600 400
