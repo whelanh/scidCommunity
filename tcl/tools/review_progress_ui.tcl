@@ -408,6 +408,7 @@ proc ::reviewprogress::ui::idle {} {
     catch { $win.cancel configure -state disabled }
     # No run, no live reply: the text is taken off the widget too, so a run that
     # ended leaves nothing of its answer behind for the next one to inherit.
+    set hadLive $shownLive
     set shownStream ""
     set shownLive 0
     catch { grid remove $win.coachview }
@@ -424,7 +425,7 @@ proc ::reviewprogress::ui::idle {} {
         $win.stage.lines delete 1.0 end
         $win.stage.lines configure -height 1 -state disabled
     }
-    if {$lineRows != 0} {
+    if {$hadLive || $lineRows != 0} {
         set lineRows 0
         ::reviewprogress::ui::layout
     }

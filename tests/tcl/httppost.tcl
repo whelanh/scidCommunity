@@ -608,6 +608,7 @@ checkEq "a request queued behind a cancelled one runs promptly" \
 check "without waiting for the cancelled six-second stream" \
     [expr {[clock milliseconds] - $tCancel < 1500}] \
     "waited [expr {[clock milliseconds] - $tCancel}] ms"
+checkEq "a cancelled request fires no completion callback" $::slowGot ""
 
 puts "\n== on the app's event loop, a streamed reply reaches the live view =="
 

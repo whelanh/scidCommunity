@@ -440,7 +440,7 @@ set ::contLive {}
 waitFor ::got 8000
 checkEq "a cut answer with text is continued and stitched" $::got "The knight goes to f3."
 checkEq "the finished continuation is not a cut" $::auto_comment::cutOff 0
-checkEq "two requests were sent" [expr {[read [set fh [open [file join $dir count]]]]}] 2
+checkEq "two requests were sent" [string trim [read [set fh [open [file join $dir count]]]]] 2
 close $fh
 set body2 ""
 catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
@@ -498,7 +498,7 @@ unset -nocomplain ::got
 waitFor ::got 8000
 checkEq "two continuations are stitched in order" $::got "A B C."
 checkEq "three requests were sent" \
-    [expr {[read [set fh [open [file join $dir count]]]]}] 3
+    [string trim [read [set fh [open [file join $dir count]]]]] 3
 close $fh
 set body3 ""
 catch { set body3 [::auto_comment::readAndDelete [file join $dir body.3]] }
@@ -517,7 +517,7 @@ waitFor ::got 8000
 check "an empty cut reports the output-budget error" \
     [string match {ERROR: the model used its whole output budget*} $::got] $::got
 checkEq "and is not retried" \
-    [expr {[read [set fh [open [file join $dir count]]]]}] 1
+    [string trim [read [set fh [open [file join $dir count]]]]] 1
 close $fh
 
 # E) a turn carrying thinking and text hands its thinking along, but an empty
@@ -537,7 +537,7 @@ waitFor ::got 8000
 checkEq "an empty limit-cut after thinking stops with the text already written" \
     $::got "Hello"
 checkEq "and asks only twice, not a third reasoning handback" \
-    [expr {[read [set fh [open [file join $dir count]]]]}] 2
+    [string trim [read [set fh [open [file join $dir count]]]]] 2
 close $fh
 
 # F) Gemini thinking-only cut: the empty-answer parser message is not fatal

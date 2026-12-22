@@ -124,7 +124,7 @@ checkEq "ollama cloud ready" [::auto_comment::providerReady] {}
 
 set ::auto_comment::ollamaKey ""
 checkEq "a keyless ollama request is refused before anything is sent" \
-    [::auto_comment::query "hi" 50] "ERROR: no Ollama Cloud key set"
+    [::auto_comment::providerReady] "no Ollama Cloud key set"
 set ::auto_comment::ollamaKey "k"
 
 set ::auto_comment::provider opencode
@@ -178,16 +178,13 @@ rename sc_httpPost ""
 set curlSpec [::auto_comment::chatSpec "hi" 50]
 check "a curl request does write one" \
     [expr {[dict get $curlSpec authfile] ne ""}] [dict get $curlSpec authfile]
-# The blocking path always runs curl, whatever the build has, so it asks for the
-# file explicitly: gating on the build left it without a key and the endpoint
-# answered 401.
-proc sc_httpPost {args} { return "" }
-set blockingSpec [::auto_comment::chatSpec "hi" 50 180 1]
-rename sc_httpPost ""
-check "a blocking curl request writes one in a build with the native command" \
-    [expr {[dict get $blockingSpec authfile] ne ""}] [dict get $blockingSpec authfile]
+# A curl request writes the key file even in a build that has the native command,
+# when the caller asks for the curl shape explicitly.
+set requestCurlSpec [::auto_comment::chatSpec "hi" 50 180 1]
+check "a curl request writes a key file even in a build with the native command" \
+    [expr {[dict get $requestCurlSpec authfile] ne ""}] [dict get $requestCurlSpec authfile]
 foreach f {authfile tmpfile replyfile errfile} {
-    catch { file delete -force [dict get $blockingSpec $f] }
+    catch { file delete -force [dict get $requestCurlSpec $f] }
 }
 foreach spec [list $curlSpec $nativeSpec] {
     foreach f {authfile tmpfile replyfile errfile} {
@@ -454,7 +451,7 @@ set ::auto_comment::localUrl "http://localhost:11434"
 set ::auto_comment::localModel "m"
 checkEq "local is never sent the cloud key" [::auto_comment::chatAuth] {}
 
-# the guard that queryChat applies only to the openai provider, exercised here
+# the guard that chatSpec applies only to the openai provider, exercised here
 # in isolation so the test never shells out to curl
 set ::auto_comment::openaiUrl "http://10.0.0.5:8000"
 set ::auto_comment::openaiKey "sk-key"
@@ -595,42 +592,49 @@ set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.example.com"
 set ::auto_comment::openaiKey "sk-secret-value"
 set ::auto_comment::openaiModel "m"
-set ::fakeBody {{"choices":[{"message":{"content":"Fine."}}]}}
-set ::fakeStatus "200"
-set ::lastArgv {}
-set ::lastCfg ""
-set ::reply [::auto_comment::queryChat "hi" 50]
-checkEq "the request still returns its text" $reply {Fine.}
-check "a config file carried the header" [expr {[lsearch -exact $::lastArgv --config] >= 0}] $::lastArgv
+set spec [::auto_comment::chatSpec "hi" 50]
+set args [dict get $spec args]
+check "a config file carried the header" \
+    [expr {[lsearch -exact $args --config] >= 0}] $args
 check "the key is not in argv" \
-    [expr {[string first "sk-secret-value" [join $::lastArgv " "]] < 0}] $::lastArgv
-checkEq "the config holds the bearer header" $::lastCfgText \
+    [expr {[string first "sk-secret-value" [join $args " "]] < 0}] $args
+set cfg [dict get $spec authfile]
+set fh [open $cfg r]
+set cfgText [read $fh]
+close $fh
+file stat $cfg st
+checkEq "the config holds the bearer header" $cfgText \
     "header = \"Authorization: Bearer sk-secret-value\"\n"
 if {$::tcl_platform(platform) eq "windows"} {
     puts "  skip auth-file permissions are not a POSIX mode on this platform"
 } else {
-    checkEq "the auth file is owner-only" [format %04o $::lastCfgMode] 0600
+    checkEq "the auth file is owner-only" [format %04o [expr {$st(mode) & 0o777}]] 0600
 }
+::auto_comment::chatCleanup $spec
 check "the auth file is deleted after the request" \
-    [expr {$::lastCfg ne "" && ![file exists $::lastCfg]}] $::lastCfg
+    [expr {![file exists $cfg]}] $cfg
+catch { file delete -force [dict get $spec replyfile] }
 
-# the OpenCode channel uses the same transport and must behave the same way
+# the OpenCode channel uses the same request builder and must behave the same way
 set ::auto_comment::provider opencode
 set ::auto_comment::opencodeKey "oc-secret-value"
 set ::auto_comment::opencodeModel "glm-5.3-flash"
-set ::lastArgv {}
-::auto_comment::queryChat "hi" 50
+set spec [::auto_comment::chatSpec "hi" 50]
+set args [dict get $spec args]
 check "opencode key is not in argv" \
-    [expr {[string first "oc-secret-value" [join $::lastArgv " "]] < 0}] $::lastArgv
+    [expr {[string first "oc-secret-value" [join $args " "]] < 0}] $args
+::auto_comment::chatCleanup $spec
+catch { file delete -force [dict get $spec replyfile] }
 
-# and so does the native DeepSeek path
+# and so does the native DeepSeek spec
 set ::auto_comment::provider deepseek
 set ::auto_comment::deepseekApiKey "ds-secret-value"
 set ::auto_comment::deepseekModel "deepseek-v4-pro"
-set ::lastArgv {}
-::auto_comment::queryDeepSeek "hi"
+set spec [::auto_comment::deepseekSpec "hi"]
+set args [dict get $spec args]
 check "deepseek key is not in argv" \
-    [expr {[string first "ds-secret-value" [join $::lastArgv " "]] < 0}] $::lastArgv
+    [expr {[string first "ds-secret-value" [join $args " "]] < 0}] $args
+::auto_comment::chatCleanup $spec
 
 # loading a model list sends the key too
 set ::fakeBody {{"object":"list","data":[{"id":"model-a"},{"id":"model-b"}]}}
@@ -807,77 +811,58 @@ checkEq "and an empty 502 body still names the status" \
 checkEq "a good reply is not a failure" \
     [::auto_comment::replyFailure 200 $openaiReply 1] {}
 
-# end to end through the transport: the status decides, not the body
+# The request builder carries redirect policy and POST-preserving flags.
 set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.example.com"
 set ::auto_comment::openaiModel "m"
-set ::fakeBody ""
-set ::fakeStatus "301"
-checkEq "the transport reports the redirect" [::auto_comment::queryChat "hi" 50] \
-    "ERROR: the endpoint redirected (HTTP 301) instead of answering: use the URL it points at, usually the https form"
-check "a redirect is followed" [expr {[lsearch -exact $::lastArgv -L] >= 0}] $::lastArgv
+set spec [::auto_comment::chatSpec "hi" 50 180 -1 5 1]
+set args [dict get $spec args]
+check "a redirect is followed" [expr {[lsearch -exact $args -L] >= 0}] $args
 check "the POST and its body survive the redirect" \
-    [expr {[lsearch -exact $::lastArgv --post301] >= 0 \
-        && [lsearch -exact $::lastArgv --post302] >= 0 \
-        && [lsearch -exact $::lastArgv --post303] >= 0}] $::lastArgv
-check "the body is written to a file, the status read from stdout" \
-    [expr {[lsearch -exact $::lastArgv -o] >= 0 && [lsearch -exact $::lastArgv -w] >= 0}] $::lastArgv
+    [expr {[lsearch -exact $args --post301] >= 0 \
+        && [lsearch -exact $args --post302] >= 0 \
+        && [lsearch -exact $args --post303] >= 0}] $args
+check "the request reads the status from the header dump" \
+    [expr {[lsearch -exact $args -D] >= 0}] $args
 # -L resends the prompt body, so an encrypted request must not be allowed to
 # redirect into clear text.
 check "an https request refuses a cleartext redirect" \
-    [expr {[lsearch -exact $::lastArgv --proto-redir] >= 0}] $::lastArgv
+    [expr {[lsearch -exact $args --proto-redir] >= 0}] $args
+::auto_comment::chatCleanup $spec
 set ::auto_comment::openaiUrl "http://127.0.0.1:8000"
-::auto_comment::queryChat "hi" 50
+set spec [::auto_comment::chatSpec "hi" 50]
+set args [dict get $spec args]
 check "an http base keeps the default redirect policy" \
-    [expr {[lsearch -exact $::lastArgv --proto-redir] < 0}] $::lastArgv
+    [expr {[lsearch -exact $args --proto-redir] < 0}] $args
+::auto_comment::chatCleanup $spec
+catch { file delete -force [dict get $spec replyfile] }
 # curl before 7.70 does not know --post303 and refuses the whole command line
 # for it, so the flag is offered only when the probe finds a version that has it.
 set ::fakeCurlVersion "curl 7.55.1 (Windows) libcurl/7.55.1"
 unset -nocomplain ::auto_comment::post303
-set ::lastArgv {}
-::auto_comment::queryChat "hi" 50
+set spec [::auto_comment::chatSpec "hi" 50]
+set args [dict get $spec args]
 check "an old curl is not offered --post303" \
-    [expr {[lsearch -exact $::lastArgv --post303] < 0}] $::lastArgv
+    [expr {[lsearch -exact $args --post303] < 0}] $args
 check "but still keeps the POST across 301 and 302" \
-    [expr {[lsearch -exact $::lastArgv --post301] >= 0 \
-        && [lsearch -exact $::lastArgv --post302] >= 0}] $::lastArgv
+    [expr {[lsearch -exact $args --post301] >= 0 \
+        && [lsearch -exact $args --post302] >= 0}] $args
+::auto_comment::chatCleanup $spec
+catch { file delete -force [dict get $spec replyfile] }
 set ::fakeCurlVersion "curl 8.23.0 (x86_64-pc-linux-gnu)"
 unset -nocomplain ::auto_comment::post303
 
 set ::auto_comment::openaiUrl "https://api.example.com"
-check "the reply file is deleted after the request" \
-    [expr {$::lastOutFile ne "" && ![file exists $::lastOutFile]}] $::lastOutFile
-
-set ::fakeStatus "200"
-set ::fakeBody {{"choices":[{"message":{"content":""}}]}}
-checkEq "an empty message keeps its own wording" [::auto_comment::queryChat "hi" 50] \
-    "ERROR: the endpoint returned no text (check the model name)"
-
-set ::auto_comment::openaiKey ""
-set ::fakeStatus "401"
-set ::fakeBody {{"error":{"message":"Unauthorized"}}}
-checkEq "a keyless 401 says the key was never sent" [::auto_comment::queryChat "hi" 50] \
+checkEq "an empty message keeps its own wording" \
+    [::auto_comment::emptyReplyError 200 {{"choices":[{"message":{"content":""}}]}}] \
+    "the endpoint returned no text (check the model name)"
+checkEq "a keyless 401 says the key was never sent" \
+    [::auto_comment::replyFailure 401 {{"error":{"message":"Unauthorized"}}} 0] \
     "ERROR: Unauthorized (no API key was sent)"
-
-# curl's own reason is kept: -s used to swallow it, so every transport failure
-# read "network error or timeout" and nothing else.
-set ::fakeStatus "000"
-set ::fakeBody ""
-set ::fakeStderr "curl: (7) Failed to connect to 127.0.0.1 port 1: Connection refused"
-set ::fakeExecError "000child process exited abnormally"
-checkEq "a transport failure quotes curl" [::auto_comment::queryChat "hi" 50] \
-    "ERROR: request failed: curl: (7) Failed to connect to 127.0.0.1 port 1: Connection refused"
-
-# a redirect that never resolves is a redirect, not a network error
-set ::fakeStatus "301"
-set ::fakeStderr "curl: (47) Maximum (50) redirects followed"
-set ::fakeExecError "301child process exited abnormally"
 check "a redirect loop is named as a redirect" \
-    [string match {ERROR: the endpoint redirected (HTTP 301)*} [::auto_comment::queryChat "hi" 50]] \
-    [::auto_comment::queryChat "hi" 50]
-set ::fakeExecError ""
-set ::fakeStderr ""
-set ::fakeStatus "200"
+    [string match {ERROR: the endpoint redirected (HTTP 301)*} \
+        [::auto_comment::replyFailure 301 "" 1]] \
+    [::auto_comment::replyFailure 301 "" 1]
 
 # ---------------------------------------- a failed model list is one inline line --
 puts "\n== a failed model list says why on the inline line =="
@@ -1270,25 +1255,6 @@ checkEq "0 is accepted as no limit" [::auto_comment::ceilingError 0] ""
 set ::auto_comment::requestCeiling 0
 set ::auto_comment::idleTimeout 5
 
-# The blocking path reads the same settings.
-set ::auto_comment::requestCeiling 60
-set ::auto_comment::idleTimeout 2
-set ::fakeStatus "200"
-set ::fakeBody {{"choices":[{"message":{"content":"Fine."}}]}}
-set ::lastArgv {}
-::auto_comment::queryChat "hi" 50
-check "queryChat carries the 60 s ceiling" \
-    [expr {[lsearch -exact $::lastArgv --max-time] >= 0 \
-        && [lindex $::lastArgv [expr {[lsearch -exact $::lastArgv --max-time] + 1}]] == 60}] \
-    $::lastArgv
-set ::auto_comment::requestCeiling 0
-set ::lastArgv {}
-::auto_comment::queryChat "hi" 50
-check "queryChat with No limit has no --max-time" \
-    [expr {[lsearch -exact $::lastArgv --max-time] < 0}] $::lastArgv
-set ::auto_comment::requestCeiling 0
-set ::auto_comment::idleTimeout 5
-
 # The async Gemini and DeepSeek specs stream and carry the settings too.
 set ::auto_comment::provider gemini
 set ::auto_comment::apiKey "k"
@@ -1375,6 +1341,15 @@ checkEq "gemini SSE skips thought parts" \
     [::auto_comment::geminiText $geminiSse] {The rook takes e5.}
 check "the thought text never reaches the answer" \
     [expr {[string first "secret thoughts" [::auto_comment::geminiText $geminiSse]] < 0}]
+set liveGemini [::auto_comment::streamLiveText $geminiSse]
+checkEq "the live view carries Gemini's answer and its thinking together" \
+    [list [dict get $liveGemini answer] [dict get $liveGemini thinking]] \
+    [list "The rook takes e5." "secret thoughts"]
+set usageGemini {data: {"candidates":[],"usageMetadata":{"totalTokenCount":5}}}
+check "usage metadata alone does not finish a Gemini stream" \
+    [expr {![::auto_comment::streamComplete $usageGemini]}]
+check "finishReason still finishes a Gemini stream" \
+    [::auto_comment::streamComplete $geminiSse]
 # A stream cut short is a failed request, and its partial text is discarded.
 set cutSse {data: {"choices":[{"delta":{"content":"half an answer"}}]}
 }
@@ -1393,20 +1368,10 @@ set cutNd {{"message":{"role":"assistant","content":"half"},"done":false}}
 check "a cut ollama stream is a failed request" \
     [string match {ERROR: request failed:*} [::auto_comment::streamError $cutNd]] \
     [::auto_comment::streamError $cutNd]
-# Through the blocking transport: a streamed answer parses, a cut one fails.
-set ::auto_comment::provider openai
-set ::auto_comment::openaiUrl "https://api.example.com"
-set ::auto_comment::openaiModel "glm-5.3"
-set ::fakeStatus "200"
-set ::fakeBody $openaiSse
-checkEq "queryChat returns the streamed answer" \
-    [::auto_comment::queryChat "hi" 50] {The knight goes to f3.}
-set ::fakeBody $cutSse
-check "queryChat fails a cut stream instead of keeping half" \
-    [string match {ERROR: request failed: the reply stream ended*} [::auto_comment::queryChat "hi" 50]] \
-    [::auto_comment::queryChat "hi" 50]
-
 puts "\n== reasoning effort uses each provider's own control =="
+set ::auto_comment::thinkingCache [dict create \
+    [list "https://ollama.com/api" "glm-5.3"] \
+    [dict create status ok values {false true low high max} default max]]
 set ::auto_comment::provider ollama
 set ::auto_comment::ollamaKey "k"
 set ::auto_comment::ollamaModel "glm-5.3"
@@ -1419,6 +1384,15 @@ check "ollama sends a boolean thinking level as a boolean" \
 set ::auto_comment::reasoningEffort "model default"
 check "model default sends no think field" \
     [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::thinkingCache [dict create \
+    [list "https://ollama.com/api" "plain"] [dict create status none values {} default ""]]
+set ::auto_comment::provider ollama
+set ::auto_comment::ollamaKey "k"
+set ::auto_comment::ollamaModel "plain"
+set ::auto_comment::reasoningEffort "high"
+check "a model with no thinking control never receives a saved think value" \
+    [expr {![string match {*think*} [::auto_comment::chatBody "x" 50]]}] [::auto_comment::chatBody "x" 50]
+set ::auto_comment::reasoningEffort "model default"
 set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
 set ::auto_comment::openaiModel "glm-5.3"
@@ -1800,8 +1774,7 @@ unset -nocomplain ::asyncModels
 checkEq "the DeepSeek list answers by callback" \
     [waitAsyncVar ::asyncModels 8000] {deepseek-chat deepseek-v4-pro}
 
-# The provider result the dialog applies is the same dict the blocking entry
-# point returns: label, targets, models, missing.
+# The provider result the dialog applies carries label, targets, models, missing.
 set ::auto_comment::openaiUrl "https://api.example.com"
 set ::auto_comment::openaiKey ""
 set ::env(STUB_CURL_BODY) {{"object":"list","data":[{"id":"model-a"}]}}
@@ -1871,7 +1844,14 @@ unset -nocomplain ::showAnswer
     {apply {{res} {set ::showAnswer $res}}}
 checkEq "a failed /api/show answers error, not none" \
     [dict get [waitAsyncVar ::showAnswer 8000] status] error
+# A failed lookup is not cached: a later attempt asks again and can recover.
 set ::env(STUB_CURL_FAIL_MATCH) ""
+set ::env(STUB_CURL_BODY) {{"thinking":{"values":["low"],"default":"low"}}}
+unset -nocomplain ::showAnswer
+::auto_comment::ollamaThinkingAsync "http://localhost:11434/api" "dead-model" "" \
+    {apply {{res} {set ::showAnswer $res}}}
+checkEq "a failed /api/show is retried on the next attempt" \
+    [dict get [waitAsyncVar ::showAnswer 8000] status] ok
 
 # A request built while the lookup is in flight, or after an answer whose
 # levels do not offer the saved effort, carries no think value.

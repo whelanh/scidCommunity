@@ -1798,13 +1798,13 @@ proc ::enginewin::reviewSettings {id} {
     # Coach tab: the model configuration, built by the module that owns it.
     set ::enginewin::reviewcoachsnap($id) {}
     if {[llength [info commands ::auto_comment::buildSettings]]} {
-        ::auto_comment::buildSettings $coachTab
         # What Cancel and the window's close button put back: the tab edits the
         # live coach variables, and a cancelled edit must not ride the next
-        # options write. The review rows are read live only on OK, and OK
-        # restores them if persistence fails. The epoch records whether another
-        # dialog accepted coach values while this one was open: an older
-        # dialog's Cancel must not restore stale values over that acceptance.
+        # options write. Captured before buildSettings, which can normalize a
+        # saved effort to the model's own default. The review rows are read live
+        # only on OK, and OK restores them if persistence fails. The epoch records
+        # whether another dialog accepted coach values while this one was open:
+        # an older dialog's Cancel must not restore stale values over it.
         if {![info exists ::enginewin::reviewcoachEpoch]} {
             set ::enginewin::reviewcoachEpoch 0
         }
@@ -1812,6 +1812,7 @@ proc ::enginewin::reviewSettings {id} {
             coach [::auto_comment::settingsSnapshot] \
             review [::enginewin::reviewValuesSnapshot] \
             epoch $::enginewin::reviewcoachEpoch]
+        ::auto_comment::buildSettings $coachTab
     }
     # A refusal is shown here rather than in a message box: the dialog stays open
     # on the value that was refused, so it can be corrected without losing the
@@ -1902,7 +1903,9 @@ proc ::enginewin::reviewSettingsApply {id w} {
     set reviewBefore [::enginewin::reviewValuesSnapshot]
     set why [::reviewui::applySettings $values]
     if {[llength $why]} {
-        catch { ::enginewin::reviewValuesRestore $reviewBefore }
+        # applySettings keeps the fields it accepted; the window stays open so
+        # the user can correct the refused ones, and Cancel restores the
+        # snapshot taken at open if they leave instead.
         set ::enginewin::reviewwhy($id) [join $why "; "]
         # The refusal is on the Review tab: bring it forward.
         catch { $w.nb select $w.nb.review }

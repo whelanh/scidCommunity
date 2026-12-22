@@ -11601,6 +11601,11 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
         httpPostJobs.erase(it);
       }
     }
+    // A cancelled request reports nothing: the Tcl caller dropped its token
+    // when it cancelled, and sc_httpPostCancel promises no callback fires.
+    if (job.cancel != nullptr && job.cancel->load()) {
+      continue;
+    }
     // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
     void *raw = Tcl_Alloc(sizeof(HttpPostEvent));
     HttpPostEvent *ev = static_cast<HttpPostEvent *>(raw);

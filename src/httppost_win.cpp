@@ -32,6 +32,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cctype>
+#include <condition_variable>
+#include <mutex>
 #include <cstdlib>
 #include <string>
 
@@ -190,6 +192,66 @@ std::string winErrorReason(const std::string &what, DWORD error) {
 // idleSeconds is the per-read idle bound (0 turns it off).
 //
 // Returns false when the request never produced a response.
+// Async WinHTTP state: one asynchronous call is in flight at a time and the
+// callback only records its result for the waiting worker. WinHTTP receive
+// timeouts cancel the whole request, so the worker owns the ceiling and idle
+// limits and aborts by closing the request handle.
+struct WinHttpWait {
+  std::mutex mutex;
+  std::condition_variable cv;
+  bool opDone = false;
+  DWORD bytes = 0;
+  DWORD error = 0;
+  std::string readData;
+  bool handleClosed = false;
+};
+
+void CALLBACK winHttpCallback(HINTERNET, DWORD_PTR context, DWORD status,
+                              LPVOID information, DWORD length) {
+  auto *state = reinterpret_cast<WinHttpWait *>(context);
+  if (state == nullptr) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(state->mutex);
+  switch (status) {
+    case WINHTTP_CALLBACK_STATUS_SENDREQUEST_COMPLETE:
+    case WINHTTP_CALLBACK_STATUS_HEADERS_AVAILABLE:
+      state->opDone = true;
+      break;
+    case WINHTTP_CALLBACK_STATUS_DATA_AVAILABLE: {
+      DWORD available = 0;
+      if (information != nullptr) {
+        available = *static_cast<const DWORD *>(information);
+      }
+      state->bytes = available;
+      state->opDone = true;
+      break;
+    }
+    case WINHTTP_CALLBACK_STATUS_READ_COMPLETE:
+      state->readData.clear();
+      if (information != nullptr && length > 0) {
+        state->readData.assign(static_cast<const char *>(information), length);
+      }
+      state->opDone = true;
+      break;
+    case WINHTTP_CALLBACK_STATUS_REQUEST_ERROR: {
+      DWORD error = ERROR_GEN_FAILURE;
+      if (information != nullptr) {
+        error = static_cast<const WINHTTP_ASYNC_RESULT *>(information)->dwError;
+      }
+      state->error = error;
+      state->opDone = true;
+      break;
+    }
+    case WINHTTP_CALLBACK_STATUS_HANDLE_CLOSING:
+      state->handleClosed = true;
+      break;
+    default:
+      return;
+  }
+  state->cv.notify_all();
+}
+
 bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               const std::string &body, long timeoutSeconds, long idleSeconds,
               HttpPostReply &reply, std::string &location,
@@ -201,22 +263,26 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
     return false;
   }
   location.clear();
-  // Each hop reads its own body into the same reply: a 3xx page's body left
-  // behind would be handed back in front of the page that was actually asked
-  // for, and the caller parses JSON.
   reply.body.clear();
   HINTERNET session = WinHttpOpen(
       L"scidCommunity", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
-      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC);
   if (session == nullptr) {
     reply.body = winErrorReason("WinHTTP could not start a session", GetLastError());
     return false;
   }
-  // The ceiling is the request's, not the hop's: each redirect gets what is left
-  // of it, so a chain of five cannot wait five times what the caller asked for.
-  // A ceiling of 0 is no limit: the deadline is skipped and WinHTTP gets 0
-  // (infinite) timeouts on every phase, leaving the idle bound as the only
-  // thing that can end a silent request.
+  // Connect/resolve share curl's 15 s bound; send/receive are unbounded in
+  // WinHTTP because our wait loop enforces the ceiling, idle gap and cancel.
+  WinHttpSetTimeouts(session, 15000, 15000, 0, 0);
+  const WINHTTP_STATUS_CALLBACK previous =
+      WinHttpSetStatusCallback(session, winHttpCallback,
+                               WINHTTP_CALLBACK_FLAG_ALL_NOTIFICATIONS, 0);
+  if (previous == WINHTTP_INVALID_STATUS_CALLBACK) {
+    reply.body = winErrorReason("WinHTTP could not set a status callback",
+                                GetLastError());
+    WinHttpCloseHandle(session);
+    return false;
+  }
   const bool unbounded = timeoutSeconds <= 0;
   const long allowed =
       remainingSeconds >= 0 ? remainingSeconds : timeoutSeconds;
@@ -224,24 +290,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       unbounded ? 0
                 : static_cast<DWORD>(std::max<long>(1, allowed) * 1000);
   const long idleMs = idleSeconds > 0 ? idleSeconds * 1000 : 0;
-  // Resolve and connect take curl's 15 s connect bound, also when the total
-  // ceiling is No limit: a route that blackholes the connection must fail as a
-  // named timeout and leave the request retryable, instead of waiting on the OS
-  // TCP timeout. Sending the body after the connection is up is bounded by the
-  // ceiling when one is set and left open otherwise; the receive timeout below
-  // is the idle bound.
-  const int stepMs =
-      unbounded ? 15000 : static_cast<int>(std::min<DWORD>(15000, timeoutMs));
-  const int sendMs = unbounded ? 0 : static_cast<int>(timeoutMs);
-  // The receive timeout is per read and resets on each read: the idle bound
-  // when one is set, otherwise the ceiling.
-  int receiveMs = 0;
-  if (idleMs > 0) {
-    receiveMs = static_cast<int>(unbounded ? idleMs : std::min<long>(timeoutMs, idleMs));
-  } else {
-    receiveMs = static_cast<int>(timeoutMs);
-  }
-  WinHttpSetTimeouts(session, stepMs, stepMs, sendMs, receiveMs);
+  const auto idleLimit = std::chrono::milliseconds(idleMs);
 
   bool answered = false;
   HINTERNET connect = WinHttpConnect(session, parts.host.c_str(), parts.port, 0);
@@ -250,155 +299,233 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         connect, L"POST", parts.path.c_str(), nullptr, WINHTTP_NO_REFERER,
         WINHTTP_DEFAULT_ACCEPT_TYPES, parts.secure ? WINHTTP_FLAG_SECURE : 0);
     if (request != nullptr) {
-      // WinHTTP follows a 3xx on its own by default, resending every header -
-      // the key included - to the Location's host and turning a 301/302 POST
-      // into a bodyless GET. The hop is handed back instead, so that
-      // httppost::httpPostFollow applies the one redirect rule all three
-      // transports share.
-      // A WinHTTP that refuses the option would follow on its own with the key:
-      // then nothing is sent at all.
-      DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
-      const bool policySet =
-          WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY,
-                           &redirectPolicy, sizeof redirectPolicy) != FALSE;
-      // Widening one byte at a time turns every UTF-8 character above ASCII into
-      // two of the wrong ones: a header carries a key, a model name and, in a
-      // non-English window, the prompt's own encoding.
-      std::wstring wideHeaders;
-      for (const std::string &header : headers) {
-        wideHeaders.append(utf8ToWide(header));
-        wideHeaders.append(L"\r\n");
-      }
-      LPCWSTR headerBlock =
-          wideHeaders.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : wideHeaders.c_str();
-      const DWORD headerLength =
-          wideHeaders.empty() ? 0 : static_cast<DWORD>(-1L);
-      LPVOID payload =
-          body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
-      const auto sent = std::chrono::steady_clock::now();
-      // Each step reports itself: a chained condition cannot say which of the
-      // three refused, and on this transport the refusal is the only diagnostic
-      // a reader ever gets.
-      if (!policySet) {
-        // A WinHTTP that refuses this would follow the redirect itself with the
-        // key: nothing is sent at all.
-        reply.body = winErrorReason(
-            "WinHTTP would not stop following redirects on its own, so the "
-            "request was not sent",
-            GetLastError());
-      } else if (!WinHttpSendRequest(request, headerBlock, headerLength, payload,
-                                     static_cast<DWORD>(body.size()),
-                                     static_cast<DWORD>(body.size()), 0)) {
-        reply.body = winErrorReason("the request could not be sent", GetLastError());
-      } else if (!WinHttpReceiveResponse(request, nullptr)) {
-        const DWORD error = GetLastError();
-        // No headers within the idle bound is the same silence as no bytes of
-        // a body: name it with the idle words so the retry rule recognises it.
-        // A timeout before the connect bound (15 s) elapsed is the connection
-        // failing, not the endpoint going silent after answering.
-        const bool beforeDeadline =
-            unbounded ||
-            std::chrono::steady_clock::now() <=
-                sent + std::chrono::milliseconds(timeoutMs);
-        const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now() - sent);
-        const auto idleLimit = std::chrono::milliseconds(idleMs);
-        if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
-            beforeDeadline && waited + std::chrono::milliseconds(500) >= idleLimit) {
-          reply.body = idleFailureText(idleSeconds);
-        } else if (error == ERROR_WINHTTP_TIMEOUT && beforeDeadline) {
-          reply.body =
-              "the request could not be sent (the connection timed out)";
-        } else {
-          reply.body = winErrorReason("no answer was received", error);
+      WinHttpWait state;
+      DWORD_PTR context = reinterpret_cast<DWORD_PTR>(&state);
+      const bool contextSet =
+          WinHttpSetOption(request, WINHTTP_OPTION_CONTEXT_VALUE, &context,
+                           sizeof context) != FALSE;
+      auto closeRequest = [&]() {
+        if (request == nullptr) { return; }
+        WinHttpCloseHandle(request);
+        request = nullptr;
+        if (contextSet) {
+          std::unique_lock<std::mutex> lock(state.mutex);
+          state.cv.wait(lock, [&] { return state.handleClosed; });
         }
+      };
+      if (!contextSet) {
+        reply.body = winErrorReason("the request could not be built", GetLastError());
+        closeRequest();
       } else {
-        DWORD status = 0;
-        DWORD size = sizeof status;
-        if (!WinHttpQueryHeaders(request,
-                                 WINHTTP_QUERY_STATUS_CODE |
-                                     WINHTTP_QUERY_FLAG_NUMBER,
-                                 WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
-                                 WINHTTP_NO_HEADER_INDEX)) {
-          reply.body = winErrorReason("the answer carried no HTTP status",
-                                      GetLastError());
-        } else {
-          answered = true;
-          reply.status = static_cast<long>(status);
-          const bool redirect = status >= 300 && status < 400;
-          if (redirect) {
-            location = headerValue(request, WINHTTP_QUERY_LOCATION);
-          }
-          // Why the body stopped arriving, when it did: the loop below has one
-          // place to report each ending, and the reason travels with it.
-          std::string failReason;
-          // The receive timeout is per read, not for the body: a server that
-          // trickles bytes would hold the worker past the caller's ceiling. The
-          // clock started before the request was sent, so the wait for the
-          // headers counts too. The body loop waits in one-second slices so a
-          // cancel or a deadline is noticed without the idle timeout elapsing.
-          const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
-          WinHttpSetTimeouts(request, 15000, 15000, 0, 1000);
-          auto lastActivity = std::chrono::steady_clock::now();
+        // WinHTTP follows a 3xx on its own by default, resending every header -
+        // the key included - to the Location's host and turning a 301/302 POST
+        // into a bodyless GET. The hop is handed back instead, so that
+        // httppost::httpPostFollow applies the one redirect rule all three
+        // transports share.
+        DWORD redirectPolicy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+        const bool policySet =
+            WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY,
+                             &redirectPolicy, sizeof redirectPolicy) != FALSE;
+        std::wstring wideHeaders;
+        for (const std::string &header : headers) {
+          wideHeaders.append(utf8ToWide(header));
+          wideHeaders.append(L"\r\n");
+        }
+        LPCWSTR headerBlock =
+            wideHeaders.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : wideHeaders.c_str();
+        const DWORD headerLength =
+            wideHeaders.empty() ? 0 : static_cast<DWORD>(-1L);
+        LPVOID payload =
+            body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char *>(body.data());
+        const auto sent = std::chrono::steady_clock::now();
+        const auto deadline =
+            sent + std::chrono::milliseconds(timeoutMs);
+
+        auto beginWait = [&]() {
+          std::lock_guard<std::mutex> lock(state.mutex);
+          state.opDone = false;
+          state.error = 0;
+          state.bytes = 0;
+          state.readData.clear();
+        };
+        auto noteCall = [&](BOOL ok) {
+          if (ok) { return; }
+          const DWORD error = GetLastError();
+          if (error == ERROR_IO_PENDING) { return; }
+          std::lock_guard<std::mutex> lock(state.mutex);
+          state.error = error;
+          state.opDone = true;
+          state.cv.notify_all();
+        };
+        auto waitStep = [&](bool checkIdle,
+                            std::chrono::steady_clock::time_point idleSince,
+                            std::string &reason, DWORD &error) -> bool {
+          std::unique_lock<std::mutex> lock(state.mutex);
           for (;;) {
+            if (state.opDone) {
+              error = state.error;
+              return error == 0;
+            }
             if (cancel != nullptr && cancel->load()) {
-              failReason = "request cancelled";
-              break;
+              reason = "request cancelled";
+              return false;
             }
             const auto now = std::chrono::steady_clock::now();
-            if (!unbounded && now > deadline) {
-              failReason = "the reply was still arriving when the " +
-                           std::to_string(timeoutMs / 1000) +
-                           " s ceiling ran out";
-              break;
+            if (!unbounded && now >= deadline) {
+              reason = "the reply was still arriving when the " +
+                       std::to_string(timeoutMs / 1000) + " s ceiling ran out";
+              return false;
             }
-            if (idleSeconds > 0 && now - lastActivity > idleLimit) {
-              failReason = idleFailureText(idleSeconds);
-              break;
+            if (checkIdle && idleSeconds > 0 && now - idleSince >= idleLimit) {
+              reason = idleFailureText(idleSeconds);
+              return false;
             }
-            DWORD available = 0;
-            if (!WinHttpQueryDataAvailable(request, &available)) {
-              const DWORD error = GetLastError();
-              if (error == ERROR_WINHTTP_TIMEOUT) {
-                continue;  // one-second slice: check cancel/deadlines again
-              }
-              failReason =
-                  winErrorReason("the reply stopped arriving", error);
-              break;
-            }
-            if (available == 0) {
-              break;  // end of the body
-            }
-            std::string chunk(available, '\0');
-            DWORD received = 0;
-            if (!WinHttpReadData(request, &chunk[0], available, &received)) {
-              const DWORD error = GetLastError();
-              if (error == ERROR_WINHTTP_TIMEOUT) {
-                continue;
-              }
-              failReason = winErrorReason("the reply could not be read", error);
-              break;
-            }
-            if (received == 0) {
-              break;
-            }
-            lastActivity = std::chrono::steady_clock::now();
-            reply.body.append(chunk.data(), received);
-            if (onChunk && !redirect) {
-              onChunk(std::string(chunk.data(), received));
-            }
+            state.cv.wait_for(lock, std::chrono::milliseconds(50));
           }
-          if (!failReason.empty()) {
-            // A truncated body is not the server's answer, and a 200 with the
-            // first half of a JSON document is worse than a failure: report it as
-            // one, the way the libcurl path does - and say what ended the read.
-            reply.body = failReason;
-            reply.status = 0;
-            answered = false;
+        };
+        auto cancelledError = [&](DWORD error) {
+          return error == ERROR_WINHTTP_OPERATION_CANCELLED && cancel != nullptr &&
+                 cancel->load();
+        };
+
+        if (!policySet) {
+          reply.body = winErrorReason(
+              "WinHTTP would not stop following redirects on its own, so the "
+              "request was not sent",
+              GetLastError());
+        } else {
+          beginWait();
+          noteCall(WinHttpSendRequest(request, headerBlock, headerLength, payload,
+                                      static_cast<DWORD>(body.size()),
+                                      static_cast<DWORD>(body.size()), context));
+          std::string abortReason;
+          DWORD opError = 0;
+          if (!waitStep(false, sent, abortReason, opError)) {
+            if (abortReason.empty()) {
+              abortReason = cancelledError(opError)
+                                ? std::string("request cancelled")
+                                : (opError == ERROR_WINHTTP_TIMEOUT
+                                       ? std::string("the request could not be "
+                                                     "sent (the connection timed "
+                                                     "out)")
+                                       : winErrorReason(
+                                             "the request could not be sent",
+                                             opError));
+            }
+            reply.body = abortReason;
+          } else {
+            auto lastActivity = std::chrono::steady_clock::now();
+            beginWait();
+            noteCall(WinHttpReceiveResponse(request, nullptr));
+            abortReason.clear();
+            opError = 0;
+            if (!waitStep(true, lastActivity, abortReason, opError)) {
+              if (abortReason.empty()) {
+                abortReason = cancelledError(opError)
+                                  ? std::string("request cancelled")
+                                  : winErrorReason("no answer was received",
+                                                   opError);
+              }
+              reply.body = abortReason;
+            } else {
+              DWORD status = 0;
+              DWORD size = sizeof status;
+              if (!WinHttpQueryHeaders(request,
+                                       WINHTTP_QUERY_STATUS_CODE |
+                                           WINHTTP_QUERY_FLAG_NUMBER,
+                                       WINHTTP_HEADER_NAME_BY_INDEX, &status,
+                                       &size, WINHTTP_NO_HEADER_INDEX)) {
+                reply.body = winErrorReason("the answer carried no HTTP status",
+                                            GetLastError());
+              } else {
+                answered = true;
+                reply.status = static_cast<long>(status);
+                const bool redirect = status >= 300 && status < 400;
+                if (redirect) {
+                  location = headerValue(request, WINHTTP_QUERY_LOCATION);
+                }
+                lastActivity = std::chrono::steady_clock::now();
+                std::string failReason;
+                for (;;) {
+                  if (cancel != nullptr && cancel->load()) {
+                    failReason = "request cancelled";
+                    break;
+                  }
+                  const auto now = std::chrono::steady_clock::now();
+                  if (!unbounded && now > deadline) {
+                    failReason = "the reply was still arriving when the " +
+                                 std::to_string(timeoutMs / 1000) +
+                                 " s ceiling ran out";
+                    break;
+                  }
+                  if (idleSeconds > 0 && now - lastActivity > idleLimit) {
+                    failReason = idleFailureText(idleSeconds);
+                    break;
+                  }
+                  beginWait();
+                  noteCall(WinHttpQueryDataAvailable(request, nullptr));
+                  abortReason.clear();
+                  opError = 0;
+                  if (!waitStep(true, lastActivity, abortReason, opError)) {
+                    if (!abortReason.empty()) {
+                      failReason = abortReason;
+                    } else if (cancelledError(opError)) {
+                      failReason = "request cancelled";
+                    } else {
+                      failReason =
+                          winErrorReason("the reply stopped arriving", opError);
+                    }
+                    break;
+                  }
+                  DWORD available = 0;
+                  {
+                    std::lock_guard<std::mutex> lock(state.mutex);
+                    available = state.bytes;
+                  }
+                  if (available == 0) {
+                    break;
+                  }
+                  std::string chunk(available, '\0');
+                  beginWait();
+                  noteCall(WinHttpReadData(request, &chunk[0], available, nullptr));
+                  abortReason.clear();
+                  opError = 0;
+                  if (!waitStep(true, lastActivity, abortReason, opError)) {
+                    if (!abortReason.empty()) {
+                      failReason = abortReason;
+                    } else if (cancelledError(opError)) {
+                      failReason = "request cancelled";
+                    } else {
+                      failReason =
+                          winErrorReason("the reply could not be read", opError);
+                    }
+                    break;
+                  }
+                  std::string data;
+                  {
+                    std::lock_guard<std::mutex> lock(state.mutex);
+                    data.swap(state.readData);
+                  }
+                  if (data.empty()) {
+                    break;
+                  }
+                  lastActivity = std::chrono::steady_clock::now();
+                  reply.body.append(data);
+                  if (onChunk && !redirect) {
+                    onChunk(data);
+                  }
+                }
+                if (!failReason.empty()) {
+                  reply.body = failReason;
+                  reply.status = 0;
+                  answered = false;
+                }
+              }
+            }
           }
         }
       }
-      WinHttpCloseHandle(request);
+      closeRequest();
     } else {
       reply.body = winErrorReason("the request could not be built", GetLastError());
     }

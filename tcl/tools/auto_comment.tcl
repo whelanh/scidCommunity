@@ -531,9 +531,10 @@ proc ::auto_comment::effortLookupPending {} {
 #   Nothing is sent while the /api/show answer for the active channel is in
 #   flight (effortLookupPending), nor for a saved value a cached answer's
 #   levels do not offer: the dialog may have closed before the answer landed,
-#   so buildEffortField has not dropped it from the field yet. The discovery
-#   endpoint reports boolean levels as the strings "true" and "false"; those
-#   go out as JSON booleans, a named level as a JSON string.
+#   so buildEffortField has not dropped it from the field yet, nor when the
+#   cached answer says the model has no thinking control. The discovery endpoint
+#   reports boolean levels as the strings "true" and "false"; those go out as
+#   JSON booleans, a named level as a JSON string.
 proc ::auto_comment::ollamaThinkJson {} {
     variable reasoningEffort
     if {[::auto_comment::effortLookupPending]} { return "" }
@@ -542,9 +543,12 @@ proc ::auto_comment::ollamaThinkJson {} {
     lassign [::auto_comment::ollamaChannelTarget $::auto_comment::provider] base model
     if {$base ne "" && $model ne ""} {
         set info [::auto_comment::ollamaThinkingLookup $base $model]
-        if {$info ne "" && [dict get $info status] eq "ok" &&
-            $v ni [dict get $info values]} {
-            return ""
+        if {$info ne ""} {
+            set status [dict get $info status]
+            # A model with no thinking control rejects a think field outright;
+            # an unreadable /api/show keeps the free-text fallback.
+            if {$status eq "none"} { return "" }
+            if {$status eq "ok" && $v ni [dict get $info values]} { return "" }
         }
     }
     if {$v eq "true" || $v eq "false"} { return $v }
@@ -689,8 +693,8 @@ proc ::auto_comment::chatAuth {} {
         }
         openai {
             if {$::auto_comment::openaiKey eq ""} { return "" }
-            # queryChat refuses this case before it gets here; keeping the check
-            # means a future caller cannot send the key over cleartext either.
+            # The request builder refuses this case before it gets here; keeping
+            # the check means a future caller cannot send the key over cleartext.
             if {[::auto_comment::cleartextKeyError $::auto_comment::openaiUrl $::auto_comment::openaiKey] ne ""} {
                 return ""
             }
@@ -755,10 +759,10 @@ proc ::auto_comment::streamComplete {raw} {
     if {$kind eq "ndjson"} {
         return [regexp {"done"\s*:\s*true} $raw]
     }
-    # Gemini's SSE has no [DONE]: its final chunk carries finishReason and/or
-    # usageMetadata. OpenAI-compatible and DeepSeek streams end at [DONE].
+    # Gemini's SSE has no [DONE]: its final chunk carries finishReason. Usage
+    # metadata can appear on intermediate chunks too, so it cannot mark the end.
+    # OpenAI-compatible and DeepSeek streams end at [DONE].
     if {[regexp {"finishReason"\s*:} $raw]} { return 1 }
-    if {[regexp {"usageMetadata"\s*:} $raw]} { return 1 }
     if {[regexp {\[DONE\]} $raw]} { return 1 }
     return 0
 }
@@ -1108,37 +1112,6 @@ proc ::auto_comment::emptyReplyError {status body} {
     return "the endpoint returned no text (check the model name)"
 }
 
-# ::auto_comment::query
-#   The BLOCKING transport: it runs curl with exec, so the caller waits for the
-#   model. Every provider's request shape is built here or beside it, and the
-#   reply comes back as the assistant text, or as a string starting with
-#   "ERROR:" that the caller shows to the user. "none" is a refusal, not a
-#   failure: nothing is sent, and the caller is expected to have offered the
-#   user a way to turn the coach on.
-#
-#   Nothing that runs on the Tk event loop may call this. A review asks up to
-#   fourteen questions per game, and each one here would freeze the board, the
-#   status line and Cancel for the length of the request - up to the request
-#   ceiling and the idle timeout. Under Tk the call is ::auto_comment::queryAsync (same spec, reply
-#   read by fileevent, cancellable), and the review's own seam is the queue,
-#   ::reviewprose, which is the only thing the review path calls:
-#   tests/tcl/review_loop.tcl holds both halves of that rule. The caller left
-#   here is the one with no loop to block: a tclsh harness,
-#   tests/tcl/auto_comment_provider.tcl, which pins the refusal path.
-proc ::auto_comment::query {prompt {maxTokens 300}} {
-    switch -- $::auto_comment::provider {
-        none     { return "ERROR: no model selected (open Game Comment and press Settings...)" }
-        gemini   { return [::auto_comment::queryGemini $prompt] }
-        deepseek { return [::auto_comment::queryDeepSeek $prompt] }
-        local -
-        ollama -
-        openai -
-        opencode -
-        pgs { return [::auto_comment::queryChat $prompt $maxTokens] }
-    }
-    return "ERROR: unknown provider: $::auto_comment::provider"
-}
-
 # ::auto_comment::post303Flag
 #   --post303 exists only since curl 7.70, and an unknown option makes curl
 #   refuse the whole command line before it sends anything: a 7.55 system curl
@@ -1159,9 +1132,9 @@ proc ::auto_comment::post303Flag {} {
 }
 
 # ::auto_comment::chatSpec
-#   The request one generic chat call needs: the curl argv, the three files and
-#   the auth file. Shared by the blocking and the asynchronous transports so the
-#   two cannot drift in their endpoints, headers or redirect rules.
+#   The request one generic chat call needs: the curl argv, the files and the
+#   auth file, for the asynchronous transports so they cannot drift in their
+#   endpoints, headers or redirect rules.
 #
 #   timeout is the whole request's ceiling in seconds (0 = no limit); "" takes
 #   the Total time limit setting. idle is the reply timeout in seconds (0 = off);
@@ -1169,8 +1142,8 @@ proc ::auto_comment::post303Flag {} {
 #
 #   stream asks for the reply on stdout, its header block in a dump file: the
 #   asynchronous transport reads the answer while curl is still writing it, and
-#   without -w there the status code would be mixed into the body. The blocking
-#   path keeps -o and the status on stdout, which is the shape it reads.
+#   without -w there the status code would be mixed into the body. The default
+#   shape keeps -o and the status on stdout, for callers that only inspect it.
 proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""} {stream 0} {messages ""} {effortOverride ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
@@ -1251,7 +1224,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
         # Only the curl run needs this file. The native transport sends the header
         # from memory, so writing the key to disk for it would be a secret on the
         # disk for nothing. `needCurl` says which will send it: -1 asks the build,
-        # and the blocking path answers 1 because it always runs curl.
+        # and a caller that only inspects the curl shape passes 1.
         set wantsCurl $needCurl
         if {$wantsCurl < 0} {
             set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
@@ -1293,51 +1266,6 @@ proc ::auto_comment::chatCleanup {spec} {
         }
     }
     return
-}
-
-# ::auto_comment::queryChat
-#   The transport for both generic providers: one request shape per provider,
-#   written to a temp file and handed to curl, exactly like the native DeepSeek
-#   path so Windows (curl.exe) and Unix behave the same. Blocking: see
-#   ::auto_comment::queryAsync for the same request on the event loop.
-proc ::auto_comment::queryChat {prompt {maxTokens 300}} {
-    set spec [::auto_comment::chatSpec $prompt $maxTokens [::auto_comment::requestCeilingValue] 1]
-    if {[dict exists $spec error]} { return [dict get $spec error] }
-    set args [dict get $spec args]
-    set replyfile [dict get $spec replyfile]
-    set errfile [dict get $spec errfile]
-
-    set result ""
-    set ok 0
-    if {![catch {exec {*}$args 2> $errfile} result]} { set ok 1 }
-    ::auto_comment::chatCleanup $spec
-
-    set raw [::auto_comment::readAndDelete $replyfile]
-    set reason [string trim [::auto_comment::readAndDelete $errfile]]
-    set reason [::auto_comment::curlTimeoutReason $reason [dict get $spec idle]]
-    # stdout is the status code and nothing else; a failed transfer reports 000
-    # there and explains itself in $reason.
-    set status ""
-    regexp {^([0-9]{3})} [string trim $result] -> status
-
-    if {!$ok} {
-        # A redirect loop is an exit code, not an empty body: name it as the
-        # redirect it is before falling back to curl's own words.
-        set failure [::auto_comment::replyFailure $status $raw [expr {[dict get $spec authfile] ne ""}]]
-        if {$failure ne ""} { return $failure }
-        if {$reason eq ""} { set reason "curl exited without a message" }
-        return "ERROR: request failed: $reason"
-    }
-    set failure [::auto_comment::replyFailure $status $raw [expr {[dict get $spec authfile] ne ""}]]
-    if {$failure ne ""} { return $failure }
-    set streamErr [::auto_comment::streamError $raw]
-    if {$streamErr ne ""} { return $streamErr }
-    set text [::auto_comment::finishReply $raw]
-    ::auto_comment::noteCut $raw
-    if {$text eq ""} {
-        return "ERROR: [::auto_comment::emptyReplyError $status $raw]"
-    }
-    return $text
 }
 
 # Whether the last reply this transport delivered was cut off at its token
@@ -1386,8 +1314,8 @@ proc ::auto_comment::streamLiveText {raw} {
         sse {
             set answer [::auto_comment::openaiStreamText $raw]
             set thinking [::auto_comment::openaiStreamReasoning $raw]
-            if {$answer eq "" && $thinking eq ""} {
-                set answer [::auto_comment::geminiStreamText $raw]
+            if {$answer eq ""} { set answer [::auto_comment::geminiStreamText $raw] }
+            if {$thinking eq ""} {
                 set thinking [::auto_comment::geminiStreamReasoning $raw]
             }
             return [dict create answer $answer thinking $thinking]
@@ -2661,8 +2589,14 @@ proc ::auto_comment::ollamaThinkingAsync {base model key callback} {
     if {![info exists thinkingInflight]} { set thinkingInflight [dict create] }
     set ck [list $base $model]
     if {[dict exists $thinkingCache $ck]} {
-        {*}$callback [dict get $thinkingCache $ck]
-        return
+        set cached [dict get $thinkingCache $ck]
+        if {[dict get $cached status] ne "error"} {
+            {*}$callback $cached
+            return
+        }
+        # A failed lookup is worth another try; the cached error only serves
+        # the field rebuild that immediately follows the failure.
+        dict unset thinkingCache $ck
     }
     if {$base eq "" || $model eq ""} {
         set result [dict create status error values {} default ""]
@@ -2689,6 +2623,8 @@ proc ::auto_comment::ollamaThinkingDone {ck authfile ok raw} {
     variable thinkingInflight
     if {$authfile ne ""} { catch { file delete -force $authfile } }
     set result [::auto_comment::ollamaThinkingResult $ok $raw]
+    # The error is kept for the current field rebuild so the free-text fallback
+    # can be shown; the next ensure or explicit lookup drops it and retries.
     dict set thinkingCache $ck $result
     set waiting {}
     if {[info exists thinkingInflight] && [dict exists $thinkingInflight $ck]} {
@@ -2706,7 +2642,16 @@ proc ::auto_comment::ollamaThinkingDone {ck authfile ok raw} {
 proc ::auto_comment::ollamaThinkingEnsure {w provider} {
     lassign [::auto_comment::ollamaChannelTarget $provider] base model
     if {$base eq "" || $model eq ""} { return }
-    if {[::auto_comment::ollamaThinkingLookup $base $model] ne ""} { return }
+    set cached [::auto_comment::ollamaThinkingLookup $base $model]
+    if {$cached ne ""} {
+        if {[dict get $cached status] ne "error"} { return }
+        # A failure shown in the field is retried when the field is rebuilt by
+        # a new dialog or model change; effortAnswered builds without ensure.
+        variable thinkingCache
+        if {[info exists thinkingCache]} {
+            catch { dict unset thinkingCache [list $base $model] }
+        }
+    }
     ::auto_comment::ollamaThinkingAsync $base $model \
         [::auto_comment::ollamaThinkingKey $provider] \
         [list ::auto_comment::effortAnswered $w $provider]
@@ -2729,7 +2674,7 @@ proc ::auto_comment::ollamaThinkingEnsure {w provider} {
 proc ::auto_comment::effortAnswered {w provider result} {
     if {![winfo exists $w] || ![winfo exists $w.content.$provider]} { return }
     if {$::auto_comment::provider ne $provider} { return }
-    ::auto_comment::buildEffortField $w $provider
+    ::auto_comment::buildEffortField $w $provider 0
     ::auto_comment::refitDialog $w
     return
 }
@@ -2779,13 +2724,14 @@ proc ::auto_comment::pgsEffortNote {model} {
 #   (effortAnswered rebuilds it) and the saved effort is left as it is
 #   meanwhile: a request built in that window sends none (effortLookupPending)
 #   and one built after a cached answer drops a value the model does not offer
-#   (ollamaThinkJson).
-proc ::auto_comment::buildEffortField {w provider} {
+#   (ollamaThinkJson). ensure 0 is the callback's rebuild: the failure it is
+#   showing must not immediately start another /api/show request.
+proc ::auto_comment::buildEffortField {w provider {ensure 1}} {
     set box $w.content.$provider.effortbox
     if {![winfo exists $box]} { return }
     foreach child [winfo children $box] { catch { destroy $child } }
     set spec [::auto_comment::effortSpec $provider]
-    if {$provider eq "local" || $provider eq "ollama"} {
+    if {$ensure && ($provider eq "local" || $provider eq "ollama")} {
         ::auto_comment::ollamaThinkingEnsure $w $provider
     }
     set kind [dict get $spec kind]
@@ -4608,10 +4554,9 @@ proc ::auto_comment::fillModels {w provider result} {
     return $ok
 }
 
-# Native Gemini and DeepSeek request specs and reply parsers, for the
-# asynchronous entry point. The blocking procs below keep their own transports,
-# debug logging included; these carry only what a second entry point needs, so
-# the async path cannot fall back to exec on the Tk thread for either provider.
+# Native Gemini and DeepSeek request specs and reply parsers for the
+# asynchronous entry point: they carry only what the transport needs, so the
+# async path cannot fall back to exec on the Tk thread for either provider.
 #
 # Both stream: the reply is the curl child's stdout and the header block (the
 # status) is dumped to a file, so the answer is read while it arrives - the
@@ -4819,115 +4764,6 @@ proc ::auto_comment::deepseekText {raw} {
         return "ERROR: DeepSeek returned an empty response."
     }
     return $text
-}
-
-# ::auto_comment::queryGemini
-#   Sends the prompt to the Gemini API.
-#   Returns the generated commentary text, or "" on failure.
-#
-proc ::auto_comment::queryGemini {prompt} {
-    set model $::auto_comment::model
-    set url "$::auto_comment::geminiApiBase/$model:streamGenerateContent?alt=sse"
-
-    # DEBUG: Log the prompt being sent
-    ::auto_comment::logDebug "\n===== GEMINI API REQUEST ====="
-    ::auto_comment::logDebug "Model: $model"
-    ::auto_comment::logDebug "Prompt:"
-    ::auto_comment::logDebug $prompt
-    ::auto_comment::logDebug "===============================\n"
-
-    set jsonBody [::auto_comment::geminiBody $prompt]
-
-    set tmpfile [::auto_comment::writeRequestFile $jsonBody req]
-
-    set result ""
-    set ok 0
-
-    if {![catch {exec curl -s --connect-timeout 15 \
-            {*}[::auto_comment::timeoutArgs [::auto_comment::requestCeilingValue] [::auto_comment::idleTimeoutSeconds]] \
-            -H "Content-Type: application/json" \
-            -H "x-goog-api-key: $::auto_comment::apiKey" \
-            -X POST \
-            -d @$tmpfile \
-            $url 2>@1} result]} {
-        set ok 1
-    } else {
-        ::auto_comment::logDebug "Auto Comment: curl error: $result"
-    }
-
-    catch {file delete -force $tmpfile}
-
-    if {!$ok} {
-        set result [::auto_comment::curlTimeoutReason [string trim $result] [::auto_comment::idleTimeoutSeconds]]
-        return "ERROR: Gemini request failed (network error or timeout): [string range $result 0 300]"
-    }
-
-    # DEBUG: Log the raw response
-    ::auto_comment::logDebug "\n===== GEMINI API RESPONSE ====="
-    ::auto_comment::logDebug $result
-    ::auto_comment::logDebug "===============================\n"
-
-    set text [::auto_comment::geminiText $result]
-    if {[string match "ERROR:*" $text]} { return $text }
-    return [::auto_comment::cleanupText $text]
-}
-
-# ::auto_comment::queryDeepSeek
-#   Sends the prompt to the DeepSeek API (OpenAI-compatible).
-#   Returns the generated commentary text, or "" on failure.
-#
-proc ::auto_comment::queryDeepSeek {prompt} {
-    set model $::auto_comment::deepseekModel
-    set url "$::auto_comment::deepseekApiBase/chat/completions"
-
-    # DEBUG: Log the prompt being sent
-    ::auto_comment::logDebug "\n===== DEEPSEEK API REQUEST ====="
-    ::auto_comment::logDebug "Model: $model"
-    ::auto_comment::logDebug "Prompt:"
-    ::auto_comment::logDebug $prompt
-    ::auto_comment::logDebug "================================\n"
-
-    set jsonBody [::auto_comment::deepseekBody $prompt]
-
-    set tmpfile [::auto_comment::writeRequestFile $jsonBody req]
-    set authfile ""
-    if {[catch {set authfile [::auto_comment::writeCurlConfig \
-            "Authorization: Bearer $::auto_comment::deepseekApiKey"]} err]} {
-        catch {file delete -force $tmpfile}
-        return "ERROR: cannot write the request: $err"
-    }
-
-    set result ""
-    set ok 0
-
-    if {![catch {exec curl -s --connect-timeout 15 \
-            {*}[::auto_comment::timeoutArgs [::auto_comment::requestCeilingValue] [::auto_comment::idleTimeoutSeconds]] \
-            -H "Content-Type: application/json" \
-            --config $authfile \
-            -X POST \
-            --data-binary @$tmpfile \
-            $url 2>@1} result]} {
-        set ok 1
-    } else {
-        ::auto_comment::logDebug "Auto Comment: curl error: $result"
-    }
-
-    catch {file delete -force $tmpfile}
-    catch {file delete -force $authfile}
-
-    if {!$ok} {
-        set result [::auto_comment::curlTimeoutReason [string trim $result] [::auto_comment::idleTimeoutSeconds]]
-        return "ERROR: DeepSeek request failed (network error or timeout): [string range $result 0 300]"
-    }
-
-    # DEBUG: Log the raw response
-    ::auto_comment::logDebug "\n===== DEEPSEEK API RESPONSE ====="
-    ::auto_comment::logDebug $result
-    ::auto_comment::logDebug "=================================\n"
-
-    set text [::auto_comment::deepseekText $result]
-    if {[string match "ERROR:*" $text]} { return $text }
-    return [::auto_comment::cleanupText $text]
 }
 
 # ::auto_comment::getOpeningName

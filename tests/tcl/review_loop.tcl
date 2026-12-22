@@ -18,13 +18,11 @@
 #
 #   1. an `after` scheduled before the request fires while it is in flight, and
 #      the reply has NOT landed when it does;
-#   2. forty questions through the queue keep the loop turning, and the same
-#      forty through the blocking entry point turn it zero times - the control
-#      that proves the measurement is sensitive, and the before/after figure the
-#      PR body quotes;
+#   2. twenty questions through the queue keep the loop turning;
 #   3. Cancel pressed mid-flight closes the run at once, without waiting for the
 #      answer it will never use;
-#   4. no file on the review path reaches for the blocking entry point.
+#   4. no file on the review path reaches for a blocking query entry point, and
+#      the old blocking command is gone.
 
 set fails 0
 set checks 0
@@ -286,35 +284,11 @@ checkEq "every question was answered" [dict size $::results] 20
 check "the loop kept turning during the run" [expr {$asyncBeats >= 40}] \
     "$asyncBeats heartbeats in ${asyncMs} ms"
 # One request is 250 ms; a loaded CI runner can miss a beat or two, and a gap of
-# a whole request is what the blocking control below produces for every question
-# (~5000 ms over the twenty). A bound of 500 ms absorbs the scheduler hiccup and
-# still fails a blocking implementation.
+# a whole request is what a blocking implementation would produce for every
+# question (~5000 ms over the twenty). A bound of 500 ms absorbs the scheduler
+# hiccup and still fails a blocking implementation.
 check "and never stalled for a whole request" [expr {$asyncGap < 500}] \
     "the loop went ${asyncGap} ms without running, against a 25 ms heartbeat and a 250 ms request"
-
-# The control: the same twenty questions through the blocking entry point. Its
-# gap is what makes the number above evidence rather than a coincidence.
-set ::auto_beats $asyncBeats
-set ::auto_ms $asyncMs
-set ::auto_gap $asyncGap
-beatsStart 25
-set t0 [clock milliseconds]
-for {set i 1} {$i <= 20} {incr i} {
-    catch { ::auto_comment::queryChat "control $i" 60 }
-}
-set blockingMs [expr {[clock milliseconds] - $t0}]
-beatsStop
-set blockingBeats $::beats
-set blockingGap [maxGap $t0 [clock milliseconds]]
-check "the blocking entry point answers the same twenty questions" \
-    [expr {$blockingMs >= 2500}] "took ${blockingMs} ms for 20 x 250 ms"
-check "and the loop went the length of a request without running" \
-    [expr {$blockingGap >= 200}] \
-    "the longest gap was ${blockingGap} ms in ${blockingMs} ms"
-check "the two costs are comparable, so the gap is the difference" \
-    [expr {abs($blockingMs - $::auto_ms) < 4000}] \
-    "queue ${::auto_ms} ms / ${::auto_gap} ms gap, blocking ${blockingMs} ms / ${blockingGap} ms gap"
-puts "  ..  20 questions: queue ${::auto_ms} ms with a longest stall of ${::auto_gap} ms; blocking ${blockingMs} ms with a longest stall of ${blockingGap} ms"
 
 # ------------------------------- 3. Cancel mid-flight, before the answer ----
 puts "\nCancel pressed mid-flight closes the run without waiting for the reply"
@@ -373,21 +347,17 @@ foreach path $reviewFiles {
     fconfigure $fh -encoding utf-8
     set text [read $fh]
     close $fh
-    # `query` followed by whitespace is the blocking entry point; queryAsync and
-    # queryChat are the two names that must not match.
+    # `query` followed by whitespace would be a blocking call; queryAsync must
+    # not match.
     if {[regexp {auto_comment::query\s} $text]} { lappend blocked [file tail $path] }
 }
 checkEq "no review-path file calls the blocking entry point" $blocked ""
 
-# At run time: the queue's request reaches the async transport and not the
-# blocking one, with both instrumented.
-set ::blockingCalls 0
+# At run time: the queue's request reaches the async transport, and the blocking
+# entry point no longer exists.
 set ::asyncCalls 0
-set savedQuery [info commands ::auto_comment::query]
 set savedAsync [info commands ::auto_comment::queryAsync]
-rename ::auto_comment::query ::auto_comment::querySaved
 rename ::auto_comment::queryAsync ::auto_comment::queryAsyncSaved
-proc ::auto_comment::query {args} { incr ::blockingCalls ; return "blocking" }
 proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""} {progress ""}} {
     incr ::asyncCalls
     return [::auto_comment::queryAsyncSaved $prompt $max $cb $timeout $progress]
@@ -400,11 +370,10 @@ set ::env(STUB_CURL_SLEEP) 0.05
     "" [list apply {{r e c} {set ::results $r ; set ::done 1}}]
 for {set i 0} {$i < 800 && !$::done} {incr i} { turn 10 }
 checkEq "the queue asked the async transport" $::asyncCalls 1
-checkEq "and never the blocking one" $::blockingCalls 0
+check "and the blocking entry point is gone" \
+    [expr {[llength [info commands ::auto_comment::query]] == 0}]
 checkEq "with the answer it got" [dict size $::results] 1
-rename ::auto_comment::query {}
 rename ::auto_comment::queryAsync {}
-rename ::auto_comment::querySaved ::auto_comment::query
 rename ::auto_comment::queryAsyncSaved ::auto_comment::queryAsync
 
 # ------------------------------------- what a failed request actually says --

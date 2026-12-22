@@ -32,6 +32,7 @@
 #include <signal.h>
 #include <unistd.h>
 #include <vector>
+#include <sys/wait.h>
 
 namespace {
 
@@ -199,8 +200,17 @@ httppost::Hop pipeOnce(const std::string &url,
     const auto deadline =
         started + std::chrono::milliseconds(std::max<long>(1, timeoutSeconds) * 1000);
     const auto idleLimit = std::chrono::milliseconds(std::max<long>(0, idleSeconds) * 1000);
+    // The shell writes its PID before exec'ing curl, so an abort can kill the
+    // process even if cancellation arrives immediately after popen. Wait briefly
+    // for that write rather than entering cleanup with no PID to signal.
+    int childPid = 0;
+    for (int i = 0; i < 200 && childPid == 0; ++i) {
+      childPid = readPidFile(pidFile);
+      if (childPid == 0) { usleep(1000); }
+    }
     std::string abortReason;
     bool headersDone = false;
+    bool proxyBlock = false;
     std::string raw;       // bytes not yet parsed as header lines
     long liveStatus = 0;
     std::string liveWhere;
@@ -247,8 +257,20 @@ httppost::Hop pipeOnce(const std::string &url,
             std::string proto;
             in >> proto >> liveStatus;
             liveWhere.clear();
+            // A proxy CONNECT block answers 200 Connection established before
+            // curl prints the endpoint's own status block.
+            const std::string lower = httppost::lowerAscii(line);
+            proxyBlock = lower.find("connection established") != std::string::npos;
           } else if (line == "\r\n" || line == "\n") {
-            headersDone = true;
+            if ((liveStatus >= 100 && liveStatus < 200) || proxyBlock) {
+              // An interim block is not the response: discard it and wait for
+              // the next status line (redirect hops' bodies stay withheld).
+              liveStatus = 0;
+              liveWhere.clear();
+              proxyBlock = false;
+            } else {
+              headersDone = true;
+            }
           } else {
             const auto colon = line.find(':');
             if (colon != std::string::npos &&
@@ -273,7 +295,8 @@ httppost::Hop pipeOnce(const std::string &url,
       }
     }
     if (!abortReason.empty()) {
-      const int pid = readPidFile(pidFile);
+      int pid = readPidFile(pidFile);
+      if (pid <= 0) { pid = childPid; }
       if (pid > 0) { kill(pid, SIGTERM); }
       pclose(pipe);
       hop.reply.status = 0;
@@ -287,13 +310,22 @@ httppost::Hop pipeOnce(const std::string &url,
       // was cut off by --max-time or a reset exits non-zero, and the half-read
       // document is not the server's answer. Without --fail a 4xx or 5xx exits 0,
       // so the endpoint's own error page still arrives as an answer.
+      bool connectTimedOut = false;
       if (exited != 0) {
+        if (WIFEXITED(exited) && WEXITSTATUS(exited) == 28 && liveStatus == 0) {
+          connectTimedOut = true;
+        }
         hop.reply.status = 0;
       }
       if (hop.reply.status == 0) {
         // Nothing answered: the reason is curl's, and it is the only thing the
         // caller can report that is about the failure rather than the server.
-        hop.reply.body = readFile(errorFile);
+        // `--connect-timeout` exits 28 before any header; name it as a failed
+        // connection so the retry rule sees a request that never reached the model.
+        hop.reply.body = connectTimedOut
+                             ? std::string("the request could not be sent (the "
+                                           "connection timed out)")
+                             : readFile(errorFile);
         hop.location.clear();
       }
     }

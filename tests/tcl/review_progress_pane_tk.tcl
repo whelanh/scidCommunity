@@ -425,6 +425,11 @@ checkEq "coming back redraws from the current position" \
 check "and that redraw is not animated" \
     [expr {[llength $::board::updates] && [lindex $::board::updates end 2] == 0}]
 
+# Text that arrives before the pane closes must survive the reopen: the job is
+# the state the rebuilt view restores from.
+::reviewprogress::setProseText $token "The knight goes to f3."
+settle
+
 puts "== closing cancels nothing; Cancel is the run's own =="
 
 set ::cancelled 0
@@ -467,9 +472,8 @@ checkEq "the rebuilt board shows the run as it stands" \
     $::board::drawn($win.stage.board.bd) [::reviewprogress::positionToBoard $fen2]
 
 # A pane that was closed while a reply was streaming opens again showing what the
-# answer had written: the job is the only state the pane has.
-::reviewprogress::setProseText $token "The knight goes to f3."
-settle
+# answer had written: the job is the only state the pane has, and no new text was
+# set after reopening.
 checkEq "a reopened pane shows the reply as it stands" \
     [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
 

@@ -320,6 +320,21 @@ checkEq "the coach key is put back" $::auto_comment::openaiKey "original-key"
 checkEq "the coach model is put back" $::auto_comment::openaiModel "original-model"
 checkEq "the coach total time limit is put back" $::auto_comment::requestCeiling 120
 
+# Opening the dialog normalizes controls for display; Cancel must still restore
+# the exact saved effort, including a spelling the control would normalize.
+puts "\nopening and cancelling keeps the saved effort exactly"
+set ::auto_comment::provider gemini
+set ::auto_comment::model "gemini-3.6-flash"
+set ::auto_comment::apiKey "k"
+set ::auto_comment::reasoningEffort "high"
+set wSnap [::enginewin::reviewSettings 1]
+update
+$wSnap.b.cancel invoke
+update
+checkEq "Cancel keeps the original Gemini effort spelling" \
+    $::auto_comment::reasoningEffort high
+set ::auto_comment::reasoningEffort "model default"
+
 # A write failure rolls the Review values back to what they were before OK and
 # keeps the dialog open so the edit can be retried.
 puts "\na failed options write rolls the review values back"
@@ -340,38 +355,54 @@ update
 set ::auto_comment::requestCeiling 120
 
 # An older dialog's Cancel must not restore its snapshot over values another
-# dialog accepted while it was open.
+# dialog accepted while it was open. Two engine windows give two real dialogs:
+# the newer one accepts while the older one is still open, then the older one's
+# Cancel button is pressed.
 puts "\nan older dialog's cancel leaves a newer acceptance alone"
-::enginewin::reviewSettings 1
+toplevel .engineWin2
+set ::enginewin::engState(2) {}
+::review::setValue var_cp 40
 set ::auto_comment::requestCeiling 120
-set w3b [::enginewin::reviewSettings 1]
+set wOld [::enginewin::reviewSettings 1]
 update
-destroy $w3b
+set wNew [::enginewin::reviewSettings 2]
 update
-set w3c [::enginewin::reviewSettings 1]
-update
-set ::auto_comment::requestCeiling 500
-incr ::enginewin::reviewcoachEpoch
+set ::auto_comment::ceilingNoLimit 0
 set ::auto_comment::requestCeiling 700
-destroy $w3c
+set ::enginewin::reviewsetting(2,var_cp) 55
+$wNew.b.ok invoke
 update
-checkEq "the newer accepted value survives the stale cancel" \
+checkEq "the newer dialog accepted its edit" [winfo exists $wNew] 0
+checkEq "its coach value is live" $::auto_comment::requestCeiling 700
+$wOld.b.cancel invoke
+update
+check "the older dialog closed on Cancel" [expr {![winfo exists $wOld]}]
+checkEq "the newer accepted coach value survives the stale cancel" \
     $::auto_comment::requestCeiling 700
+checkEq "the newer accepted review value survives too" [::review::get var_cp] 55
+destroy .engineWin2
 set ::auto_comment::requestCeiling 120
+::review::setValue var_cp 40
 
 # A refusal keeps the dialog and the values the user can still correct.
 puts "\na refused value keeps the dialog open"
 ::review::setValue mpv 3
+::review::setValue var_cp 40
+::review::setValue var_lines 2
 set w3 [::enginewin::reviewSettings 1]
 update
 set ::enginewin::reviewsetting(1,var_lines) 9
+set ::enginewin::reviewsetting(1,var_cp) 55
 $w3.nb select $w3.nb.coach
 $w3.b.ok invoke
 checkEq "the dialog stays open" [winfo exists $w3] 1
 check "the reason is shown" [expr {$::enginewin::reviewwhy(1) ne ""}]
-checkEq "and the setting is not changed" [::review::get var_lines] 2
+checkEq "and the refused setting is not changed" [::review::get var_lines] 2
+checkEq "the valid field is still applied after the refusal" [::review::get var_cp] 55
 checkEq "the Review tab is the one on screen" [$w3.nb select] $w3.nb.review
 destroy $w3
+update
+checkEq "Cancel after a refusal restores the pre-open values" [::review::get var_cp] 40
 
 # A refused coach value (the total time limit outside 1..3600) keeps the window
 # open on the Coach tab and shows why; nothing is applied or written.
