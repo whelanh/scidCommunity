@@ -261,6 +261,25 @@ if {[tk windowingsystem] eq "x11"} {
     check "  and closes the window" [expr {![winfo exists .variations]}]
 }
 
+puts "\n== Windows: Escape after the window it was opened from is closed =="
+set ::windowsOS 1
+reset
+toplevel .opener
+entry .opener.e
+pack .opener.e
+update
+focus -force .opener.e
+settle
+::move::Forward
+settle
+destroy .opener
+settle
+focus -force .variations.lbVar
+event generate .variations.lbVar <Escape>
+settle
+check "Escape closes the window" [expr {![winfo exists .variations]}]
+checkEq "  without a move" $::entered {}
+
 puts "\n== the window opens where it was moved =="
 set ::windowsOS 0
 # Open the window and wait until its moves are remembered (placeVarsWindow).

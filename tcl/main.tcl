@@ -721,14 +721,10 @@ proc showVars {} {
     # only the move to choose between is listed while it is on.
     set training $::gameInfo(hideNextMove)
 
-    set prev_focus [focus]
     set w .variations
     # Shown again while it is open: the focus to give back is still the one
     # it was first opened from, not its own list.
-    if {[winfo exists $w] && [info exists ::varPopupPrevFocus]} {
-        set prev_focus $::varPopupPrevFocus
-    }
-    set ::varPopupPrevFocus $prev_focus
+    if {![winfo exists $w]} { set ::varPopupPrevFocus [focus] }
     destroy $w
 
     # Present a non-blocking popup of the possible variations
@@ -799,7 +795,9 @@ proc showVars {} {
             }
         }} $w]]
         bind $w <Escape>          giveBackVarsFocus
+        bind $w <Escape>          [list +destroy $w]
         bind $w <Left>            giveBackVarsFocus
+        bind $w <Left>            [list +destroy $w]
         bind $w <Return>          giveBackVarsFocus
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
