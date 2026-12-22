@@ -334,6 +334,19 @@ checkEq "the answer grows in place" \
     [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
 checkEq "and the view stays read-only" [$win.coachview.text cget -state] $before
 
+# The view takes the height the side column has: it stretches with the stage
+# rather than stopping at its requested seven lines.
+::reviewprogress::ui::layout
+settle
+set cvBottom [expr {[winfo rooty $win.coachview] + [winfo height $win.coachview]}]
+set stageBottom [expr {[winfo rooty $win.stage] + [winfo height $win.stage]}]
+check "the live view stretches down to the stage's bottom" \
+    [expr {$cvBottom >= $stageBottom - 2}] \
+    "coachview bottom $cvBottom stage bottom $stageBottom"
+check "and the side column spans the stage's height" \
+    [expr {[winfo height $win.stage.side] >= [winfo height $win.stage] - 2}] \
+    "side [winfo height $win.stage.side] stage [winfo height $win.stage]"
+
 # A reasoning model's thinking can run to hundreds of thousands of characters.
 # The view keeps the newest characters of it (thinking, then the answer): the
 # head is dropped and the newest text - what the reader is watching - is shown,

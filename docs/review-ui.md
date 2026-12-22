@@ -663,9 +663,12 @@ it.
   the under-the-board arrangement the plan reserves its room with the lines'.
   Beside the board the column is the weighted one and takes all the width the
   board leaves (not a column sized from the engine lines or capped at half the
-  pane), so the reply wraps in the whole remaining space. The engine lines do
-  not wrap: a PV wider than the column is clipped visually by it, and the line
-  text itself is never shortened.
+  pane), so the reply wraps in the whole remaining space; the column also spans
+  the stage's full height, and the live reply view is its weighted row under the
+  lines, so the view stretches down to the stage's bottom instead of stopping at
+  its seven-line requested height (that height is only the minimum). The engine
+  lines do not wrap: a PV wider than the column is clipped visually by it, and
+  the line text itself is never shortened.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score

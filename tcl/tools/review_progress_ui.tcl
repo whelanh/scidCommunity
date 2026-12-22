@@ -134,7 +134,10 @@ proc ::reviewprogress::ui::build {} {
     # from the stage and the board keeps the size it was given.
     ttk::frame $win.stage.side
     grid columnconfigure $win.stage.side 0 -weight 1
-    grid $win.stage.side -row 0 -column 1 -sticky new -padx {8 0}
+    # Row 1 is the live reply view: weighted so it takes the rest of the side
+    # column's height when the column is stretched beside the board.
+    grid rowconfigure $win.stage.side 1 -weight 1
+    grid $win.stage.side -row 0 -column 1 -sticky news -padx {8 0}
 
     # The engine's lines, drawn with the engine window's own recipe: a themed
     # text widget with the score in its `header` tag and the line in `moves`.
@@ -350,7 +353,11 @@ proc ::reviewprogress::ui::place {orientation} {
         grid rowconfigure $s 0 -weight 1
         grid columnconfigure $s 1 -weight 1
         grid $board -row 0 -column 0
-        grid $s.side -row 0 -column 1 -sticky new -padx {8 0}
+        # Stretched in both directions: the side column takes the width the
+        # board leaves and the stage's full height, so the live reply view
+        # under the lines grows into whatever space is left rather than
+        # stopping at its requested seven lines.
+        grid $s.side -row 0 -column 1 -sticky news -padx {8 0}
     }
     return
 }
