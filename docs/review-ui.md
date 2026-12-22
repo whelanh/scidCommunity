@@ -635,6 +635,13 @@ it.
   interpreter's thread (never the worker thread) - the native route, used
   whenever that command is built. Both fields are read out of the body received
   so far, at most once per tick and never on a chunk that has not moved either.
+  The parsing is incremental - each complete line is read once, when its newline
+  arrives (`::auto_comment::streamLineText`), never the whole body again per
+  tick - and the view shows only the newest `VIEW_CHARS` characters (6000) of
+  the thinking and answer: a reasoning model can write hundreds of thousands of
+  characters of thinking, and a wrapped `text` widget rewritten at that length
+  costs seconds per repaint on the Tk thread (measured: 24k chars ~1 s, 720k
+  ~27 s), which froze the app mid-request.
 - **The board is as big as the pane allows, and the lines (and the live reply)
   are beside or under it.** A canvas in an unselected tab has no measured width to ask for, so the
   board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
