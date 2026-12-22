@@ -384,6 +384,10 @@ set lineOllama {{"message":{"role":"assistant","content":"Rook","thinking":"hmm"
 set ollPieces [::auto_comment::streamLineText $lineOllama]
 checkEq "an Ollama line carries both fields" \
     [list [dict get $ollPieces answer] [dict get $ollPieces thinking]] [list "Rook" "hmm"]
+set bracePieces [::auto_comment::streamLineText {data: {"choices":[{"delta":{"reasoning_content":"check {analysis} braces","content":"The move is sound."}}]}}]
+checkEq "braces inside a JSON string do not hide the fields beside it" \
+    [list [dict get $bracePieces answer] [dict get $bracePieces thinking]] \
+    [list "The move is sound." "check {analysis} braces"]
 checkEq "the last HTTP status wins over a redirect hop" \
     [::auto_comment::statusFromHead "HTTP/1.1 301 Moved\r\nLocation: https://a/b\r\n\r\nHTTP/2 200\r\nContent-Type: text/event-stream\r\n\r\n"] 200
 checkEq "no status line is the transport's no-response code" \
@@ -481,11 +485,11 @@ set part1 [list \
     {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
     {data: [DONE]}]
 set part2 [list \
-    {data: {"choices":[{"delta":{"content":"B"}}]}} \
+    {data: {"choices":[{"delta":{"content":" B"}}]}} \
     {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
     {data: [DONE]}]
 set part3 [list \
-    {data: {"choices":[{"delta":{"content":"C."}}]}} \
+    {data: {"choices":[{"delta":{"content":" C."}}]}} \
     {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
     {data: [DONE]}]
 set dir [contRun chain [list $part1 $part2 $part3]]
@@ -515,6 +519,141 @@ check "an empty cut reports the output-budget error" \
 checkEq "and is not retried" \
     [expr {[read [set fh [open [file join $dir count]]]]}] 1
 close $fh
+
+# E) a turn carrying thinking and text hands its thinking along, but an empty
+# cut on the next turn must stop instead of re-sending the same thinking.
+set thinkText [list \
+    {data: {"choices":[{"delta":{"reasoning_content":"plan"}}]}} \
+    {data: {"choices":[{"delta":{"content":"Hello"}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set emptySecond [list \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set dir [contRun noRepeat [list $thinkText $emptySecond]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+checkEq "an empty limit-cut after thinking stops with the text already written" \
+    $::got "Hello"
+checkEq "and asks only twice, not a third reasoning handback" \
+    [expr {[read [set fh [open [file join $dir count]]]]}] 2
+close $fh
+
+# F) Gemini thinking-only cut: the empty-answer parser message is not fatal
+# while the endpoint reported the limit; the thinking is handed back and the
+# answer is requested on a second turn.
+set ::auto_comment::provider gemini
+set ::auto_comment::apiKey "k"
+set ::auto_comment::model "gemini-3.6-flash"
+set gemThink [list \
+    {data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"Thinking only."}]}}]}} \
+    {data: {"candidates":[{"finishReason":"MAX_TOKENS"}]}}]
+set gemAnswer [list \
+    {data: {"candidates":[{"content":{"parts":[{"text":"Answer now."}]}}]}} \
+    {data: {"candidates":[{"finishReason":"STOP"}]}}]
+set dir [contRun gemThink [list $gemThink $gemAnswer]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+checkEq "a Gemini thinking-only MAX_TOKENS reply recovers" $::got "Answer now."
+set body2 ""
+catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
+check "the Gemini thinking is handed back" \
+    [string match {*Thinking only.*} $body2] $body2
+check "and the Gemini continuation asks for the answer only" \
+    [string match {*You ran out of output budget while reasoning*} $body2] $body2
+
+# G) DeepSeek thinking-only cut follows the same handback.
+set ::auto_comment::provider deepseek
+set ::auto_comment::deepseekApiKey "k"
+set ::auto_comment::deepseekModel "deepseek-v4-pro"
+set dsThink [list \
+    {data: {"choices":[{"delta":{"reasoning_content":"Deep thinking."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set dsAnswer [list \
+    {data: {"choices":[{"delta":{"content":"Final answer."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set dir [contRun dsThink [list $dsThink $dsAnswer]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+checkEq "a DeepSeek thinking-only length reply recovers" $::got "Final answer."
+set body2 ""
+catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
+check "the DeepSeek thinking is handed back" \
+    [string match {*Deep thinking.*} $body2] $body2
+
+# H) a continuation keeps the provider, endpoint and model captured when the
+# request started, even if Review Settings is edited while it is in flight.
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsKey "k"
+set ::auto_comment::pgsModel "hy4"
+set ::auto_comment::reasoningEffort "medium"
+set cutAnswer [list \
+    {data: {"choices":[{"delta":{"content":"The knight"}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set moreAnswer [list \
+    {data: {"choices":[{"delta":{"content":" goes to f3."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set dir [contRun snap [list $cutAnswer $moreAnswer]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+set ::auto_comment::provider openai
+set ::auto_comment::openaiUrl "https://changed.example.com"
+set ::auto_comment::openaiKey "k"
+set ::auto_comment::openaiModel "some-model"
+waitFor ::got 8000
+checkEq "the continuation reply still lands" $::got "The knight goes to f3."
+set body2 ""
+catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
+check "the continuation kept the captured Phoenix Grove model" \
+    [string match {*"model":"hy4"*} $body2] $body2
+check "and its documented max_tokens" \
+    [string match {*"max_tokens":32768*} $body2] $body2
+check "not the provider edited in while it ran" \
+    [expr {![string match {*some-model*} $body2]}] $body2
+
+# I) the curl fallback checks HTTP status and transport failure before a
+# provider parser sees the body.
+set ::auto_comment::provider gemini
+set ::auto_comment::apiKey "k"
+set ::auto_comment::model "gemini-3.6-flash"
+set ::env(STUB_CURL_STATUS) 500
+set errLines [streamLines sse500.txt {data: {"error":{"message":"gateway exploded"}}}]
+set ::env(STUB_CURL_STREAM) $errLines
+set ::env(STUB_CURL_DIR) ""
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+check "a Gemini fallback 5xx is reported as HTTP 500" \
+    [string match {*HTTP 500*} $::got] $::got
+check "not as a Gemini parse or empty-response error" \
+    [expr {![string match {*Gemini returned an empty response*} $::got] \
+        && ![string match {*Could not parse the Gemini response*} $::got]}] $::got
+set ::env(STUB_CURL_STATUS) 200
+
+# J) the Tcl curl fallback enforces the reply timeout as a silence gap: a line
+# arrives, then the child sleeps past the bound, and the request fails with the
+# idle phrase even though the child is still alive.
+rename ::auto_comment::idleTimeoutSeconds ::_idleSecondsOrig
+proc ::auto_comment::idleTimeoutSeconds {} { return 1 }
+set ::env(STUB_CURL_DIR) ""
+set ::env(STUB_CURL_STEP) 2
+set ::env(STUB_CURL_STREAM) [streamLines slow.txt \
+    [list {data: {"choices":[{"delta":{"content":"A"}}]}}]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 5000
+check "a silent Tcl curl child fails with the idle phrase" \
+    [string match {*nothing arrived for 1 second*} $::got] $::got
+rename ::auto_comment::idleTimeoutSeconds ""
+rename ::_idleSecondsOrig ::auto_comment::idleTimeoutSeconds
+set ::env(STUB_CURL_STEP) 0.2
 
 unset -nocomplain ::env(STUB_CURL_DIR)
 

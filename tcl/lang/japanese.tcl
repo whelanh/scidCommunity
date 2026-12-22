@@ -1312,6 +1312,7 @@ translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
 # ====== TODO To be translated ======
 translate A ReviewCoachStreamWaiting {Waiting for the reply...}
 translate A ReviewWriting {レビューを書き込み中...}
+translate A ReviewCoachSettings {コーチ設定...}
 # ====== TODO To be translated ======
 translate A ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1325,7 +1326,7 @@ translate A CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate A CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate A CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate A CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate A CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1372,8 +1373,7 @@ translate A CoachPresetDelete {Delete}
 translate A CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate A CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate A ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「Coach」タブを選択してプロバイダーとモデルを選んでください。}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
 translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}
 translate A ReviewCoachDiscarded {レビューは完了しましたが、コーチの解説は破棄されました: モデルが書いている間に別の対局が開かれました。}

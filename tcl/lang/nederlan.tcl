@@ -1301,6 +1301,7 @@ translate N ReviewCoachProgress {annoteren %s van %s · tekst %s van %s}
 # ====== TODO To be translated ======
 translate N ReviewCoachStreamWaiting {Waiting for the reply...}
 translate N ReviewWriting {Bezig het verslag te schrijven...}
+translate N ReviewCoachSettings {Coachinstellingen...}
 # ====== TODO To be translated ======
 translate N ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1314,7 +1315,7 @@ translate N CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate N CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate N CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate N CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate N CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1361,8 +1362,7 @@ translate N CoachPresetDelete {Delete}
 translate N CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate N CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate N ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate N ReviewCoachNoModel {Coachtekst staat aan, maar er is geen model ingesteld. Open de verslaginstellingen en kies het tabblad Coach om een provider en model te kiezen.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
 translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}
 translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is weggegooid: er is een andere partij geopend terwijl het model schreef.}

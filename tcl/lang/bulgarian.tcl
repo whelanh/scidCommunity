@@ -1312,6 +1312,7 @@ translate g ReviewCoachProgress {отбелязване %s от %s · текст
 # ====== TODO To be translated ======
 translate g ReviewCoachStreamWaiting {Waiting for the reply...}
 translate g ReviewWriting {Записване на прегледа...}
+translate g ReviewCoachSettings {Настройки на треньора...}
 # ====== TODO To be translated ======
 translate g ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1325,7 +1326,7 @@ translate g CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate g CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate g CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate g CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate g CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1372,8 +1373,7 @@ translate g CoachPresetDelete {Delete}
 translate g CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate g CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate g ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и отворете раздела Coach, за да изберете доставчик и модел.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
 translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
 translate g ReviewCoachDiscarded {Прегледът е готов, но текстът на треньора бе изхвърлен: друга партия бе отворена, докато моделът пишеше.}

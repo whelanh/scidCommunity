@@ -42,6 +42,7 @@ proc options.store {varname {default ""}} {
 set ::savedCount 0
 proc options.write {} {
     incr ::savedCount
+    if {[info exists ::writeFails] && $::writeFails} { return 0 }
     return 1
 }
 proc openURL {url} {}
@@ -248,10 +249,12 @@ check "the total time limit hint says the whole request stops" \
     [$coach.content.limits.ceilingHint cget -text]
 checkEq "the reply timeout label is named for a silent connection" \
     [$coach.content.limits.idleLbl cget -text] {Give up after no reply for (minutes):}
-check "the reply timeout hint says a model still sending is never cut off" \
-    [string match "*still sending is never cut off*" \
+check "the reply timeout hint names the silence gap and the total limit beside it" \
+    [string match "*no data arrives*The total time limit*still arriving*" \
         [$coach.content.limits.idleHint cget -text]] \
     [$coach.content.limits.idleHint cget -text]
+check "and does not claim a model that keeps sending is never cut off" \
+    [expr {![string match "*never cut off*" [$coach.content.limits.idleHint cget -text]]}]
 
 # The two limits keep their stored defaults: No limit (0) and five minutes.
 check "the total time limit opens on No limit" \
@@ -282,17 +285,12 @@ checkEq "the reply timeout is stored in minutes" $::auto_comment::idleTimeout 7
 # A fresh start reads the saved option, which is what the next session sees.
 set ::review::S [dict create]
 checkEq "and a fresh start reads the review value back" [::review::get var_lines] 2
-# options.dat writes each value as `set <var> [list <value>]`; the coach fields
-# round-trip through that line the same way.
-set coachLine "set ::auto_comment::requestCeiling [list $::auto_comment::requestCeiling]"
-set modelLine "set ::auto_comment::provider [list $::auto_comment::provider]"
-set ::auto_comment::requestCeiling 0
-set ::auto_comment::provider none
-eval $coachLine
-eval $modelLine
-checkEq "the coach total time limit round-trips through options.dat" \
-    $::auto_comment::requestCeiling 120
-checkEq "and the provider too" $::auto_comment::provider openai
+# The options writer emits every variable options.store registered: the coach
+# fields are present in that registry, not only in the dialog's live variables.
+check "the coach total time limit is registered with the options writer" \
+    [expr {[lsearch -exact $::autosave_opt ::auto_comment::requestCeiling] >= 0}]
+check "and the provider selection too" \
+    [expr {[lsearch -exact $::autosave_opt ::auto_comment::provider] >= 0}]
 
 # Cancel leaves both halves as they were: the review rows were only display
 # copies, and the Coach tab's live values go back to the snapshot.
@@ -321,6 +319,45 @@ check "the coach provider is put back" \
 checkEq "the coach key is put back" $::auto_comment::openaiKey "original-key"
 checkEq "the coach model is put back" $::auto_comment::openaiModel "original-model"
 checkEq "the coach total time limit is put back" $::auto_comment::requestCeiling 120
+
+# A write failure rolls the Review values back to what they were before OK and
+# keeps the dialog open so the edit can be retried.
+puts "\na failed options write rolls the review values back"
+::review::setValue var_cp 40
+set ::auto_comment::requestCeiling 120
+set w3a [::enginewin::reviewSettings 1]
+update
+set ::enginewin::reviewsetting(1,var_cp) 55
+set ::auto_comment::requestCeiling 300
+set ::writeFails 1
+$w3a.b.ok invoke
+checkEq "a failed write keeps the dialog open" [winfo exists $w3a] 1
+checkEq "the review value is rolled back" [::review::get var_cp] 40
+checkEq "and the stored option is unchanged" $::reviewopt(var_cp) 40
+set ::writeFails 0
+destroy $w3a
+update
+set ::auto_comment::requestCeiling 120
+
+# An older dialog's Cancel must not restore its snapshot over values another
+# dialog accepted while it was open.
+puts "\nan older dialog's cancel leaves a newer acceptance alone"
+::enginewin::reviewSettings 1
+set ::auto_comment::requestCeiling 120
+set w3b [::enginewin::reviewSettings 1]
+update
+destroy $w3b
+update
+set w3c [::enginewin::reviewSettings 1]
+update
+set ::auto_comment::requestCeiling 500
+incr ::enginewin::reviewcoachEpoch
+set ::auto_comment::requestCeiling 700
+destroy $w3c
+update
+checkEq "the newer accepted value survives the stale cancel" \
+    $::auto_comment::requestCeiling 700
+set ::auto_comment::requestCeiling 120
 
 # A refusal keeps the dialog and the values the user can still correct.
 puts "\na refused value keeps the dialog open"

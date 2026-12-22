@@ -2468,7 +2468,7 @@ proc ::reviewcoach::batchReply {p moves prompts cb text {onText ""}} {
         ::reviewcoach::finish $p $moves $prompts $cb $all $errs $cancelled
     }} $p $moves $prompts $cb $results]
     set started 0
-    catch { set started [::reviewprose::run $missing "" $merge] }
+    catch { set started [::reviewprose::run $missing "" $merge $onText] }
     if {!$started} {
         # No queue to ask with, or one already running: say what arrived rather
         # than wait for a callback that will never come.

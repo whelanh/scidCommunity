@@ -1272,6 +1272,7 @@ translate V ReviewCoachProgress {מסמן %s מתוך %s · טקסט %s מתוך
 # ====== TODO To be translated ======
 translate V ReviewCoachStreamWaiting {Waiting for the reply...}
 translate V ReviewWriting {כותב את הסקירה...}
+translate V ReviewCoachSettings {הגדרות המאמן...}
 # ====== TODO To be translated ======
 translate V ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1285,7 +1286,7 @@ translate V CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate V CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate V CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate V CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate V CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1332,8 +1333,7 @@ translate V CoachPresetDelete {Delete}
 translate V CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate V CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate V ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate V ReviewCoachNoModel {טקסט המאמן מופעל, אך לא הוגדר מודל. פתח את הגדרות הסקירה ובחר את הכרטיסייה Coach כדי לבחור ספק ומודל.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
 translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}
 translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המאמן נמחק: משחק אחר נפתח בזמן שהמודל כתב.}

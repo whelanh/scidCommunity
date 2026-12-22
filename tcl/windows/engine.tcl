@@ -1801,8 +1801,17 @@ proc ::enginewin::reviewSettings {id} {
         ::auto_comment::buildSettings $coachTab
         # What Cancel and the window's close button put back: the tab edits the
         # live coach variables, and a cancelled edit must not ride the next
-        # options write.
-        set ::enginewin::reviewcoachsnap($id) [::auto_comment::settingsSnapshot]
+        # options write. The review rows are read live only on OK, and OK
+        # restores them if persistence fails. The epoch records whether another
+        # dialog accepted coach values while this one was open: an older
+        # dialog's Cancel must not restore stale values over that acceptance.
+        if {![info exists ::enginewin::reviewcoachEpoch]} {
+            set ::enginewin::reviewcoachEpoch 0
+        }
+        set ::enginewin::reviewcoachsnap($id) [dict create \
+            coach [::auto_comment::settingsSnapshot] \
+            review [::enginewin::reviewValuesSnapshot] \
+            epoch $::enginewin::reviewcoachEpoch]
     }
     # A refusal is shown here rather than in a message box: the dialog stays open
     # on the value that was refused, so it can be corrected without losing the
@@ -1821,10 +1830,34 @@ proc ::enginewin::reviewSettings {id} {
     return $w
 }
 
+# ::enginewin::reviewValuesSnapshot
+#   The current Review tab values as a dict keyed by setting name, for restoring
+#   them when options persistence fails after an OK.
+proc ::enginewin::reviewValuesSnapshot {} {
+    set vals [dict create]
+    if {[llength [info commands ::reviewui::settingKeys]] == 0} { return $vals }
+    foreach key [::reviewui::settingKeys] {
+        catch { dict set vals $key [::review::get $key] }
+    }
+    return $vals
+}
+
+# ::enginewin::reviewValuesRestore vals
+#   Put previously applied Review tab values back, without converting labels:
+#   the snapshot holds the stored values already.
+proc ::enginewin::reviewValuesRestore {vals} {
+    dict for {key value} $vals {
+        catch { ::review::setValue $key $value }
+    }
+    return
+}
+
 # ::enginewin::reviewSettingsClosed id target
 #   The Review Settings window is being destroyed. Cancel and the close button
-#   both leave without an accepted edit, so the coach values go back to what
-#   they were when the window opened. OK clears the snapshot first, and a child
+#   both leave without an accepted edit, so the coach and review values go back to
+#   what they were when the window opened - unless another Review Settings dialog
+#   accepted its edit in the meantime, in which case that acceptance stays and
+#   this stale snapshot is dropped. OK clears the snapshot first, and a child
 #   widget's own destroy event names another window.
 proc ::enginewin::reviewSettingsClosed {id target} {
     set w [::enginewin::reviewWindow $id].reviewSettings
@@ -1832,9 +1865,15 @@ proc ::enginewin::reviewSettingsClosed {id target} {
     if {![info exists ::enginewin::reviewcoachsnap($id)]} { return }
     set snap $::enginewin::reviewcoachsnap($id)
     unset ::enginewin::reviewcoachsnap($id)
+    set epoch 0
+    if {[dict exists $snap epoch]} { set epoch [dict get $snap epoch] }
+    set current 0
+    if {[info exists ::enginewin::reviewcoachEpoch]} { set current $::enginewin::reviewcoachEpoch }
+    if {$epoch ne $current} { return }
     if {[llength [info commands ::auto_comment::settingsRestore]]} {
-        ::auto_comment::settingsRestore $snap
+        catch { ::auto_comment::settingsRestore [dict get $snap coach] }
     }
+    catch { ::enginewin::reviewValuesRestore [dict get $snap review] }
 }
 
 # ::enginewin::reviewSettingsApply id w
@@ -1860,20 +1899,35 @@ proc ::enginewin::reviewSettingsApply {id w} {
             dict set values $key $::enginewin::reviewsetting($id,$key)
         }
     }
+    set reviewBefore [::enginewin::reviewValuesSnapshot]
     set why [::reviewui::applySettings $values]
     if {[llength $why]} {
+        catch { ::enginewin::reviewValuesRestore $reviewBefore }
         set ::enginewin::reviewwhy($id) [join $why "; "]
         # The refusal is on the Review tab: bring it forward.
         catch { $w.nb select $w.nb.review }
         return
     }
     if {[catch {set saved [options.write]} err]} {
+        catch { ::enginewin::reviewValuesRestore $reviewBefore }
         set ::enginewin::reviewwhy($id) \
             "Could not save the settings to the options file: $err"
         return
     }
-    if {!$saved} { return }
-    # Accepted: keep the coach values when the window goes.
+    if {!$saved} {
+        # A failed write leaves the live Review values as they were before OK;
+        # the fields stay open so the edit can be retried.
+        catch { ::enginewin::reviewValuesRestore $reviewBefore }
+        set ::enginewin::reviewwhy($id) \
+            "Could not save the settings to the options file."
+        return
+    }
+    # Accepted: keep both tabs' values when the window goes, and make any older
+    # open dialog's snapshot stale so its Cancel cannot restore over this one.
+    if {![info exists ::enginewin::reviewcoachEpoch]} {
+        set ::enginewin::reviewcoachEpoch 0
+    }
+    incr ::enginewin::reviewcoachEpoch
     unset -nocomplain ::enginewin::reviewcoachsnap($id)
     destroy $w
     ::enginewin::reviewRefresh $id

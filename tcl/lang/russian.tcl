@@ -1278,6 +1278,7 @@ translate R ReviewCoachProgress {разметка %s из %s · текст %s и
 # ====== TODO To be translated ======
 translate R ReviewCoachStreamWaiting {Waiting for the reply...}
 translate R ReviewWriting {Запись обзора...}
+translate R ReviewCoachSettings {Настройки тренера...}
 # ====== TODO To be translated ======
 translate R ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1291,7 +1292,7 @@ translate R CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate R CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate R CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate R CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate R CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1338,8 +1339,7 @@ translate R CoachPresetDelete {Delete}
 translate R CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate R CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate R ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и выберите вкладку Coach, чтобы выбрать провайдера и модель.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
 translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}
 translate R ReviewCoachDiscarded {Обзор завершён, но текст тренера отброшен: во время работы модели была открыта другая партия.}

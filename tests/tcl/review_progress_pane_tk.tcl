@@ -368,6 +368,26 @@ check "and the view holds at most the bounded tail" \
         <= $::reviewprogress::ui::VIEW_CHARS + 8}] \
     "length [string length [$win.coachview.text get 1.0 end]] vs cap $::reviewprogress::ui::VIEW_CHARS"
 
+# Each stream is bounded separately: a long answer must not push the thinking
+# out of the view, and vice versa.
+set bigAnswer "HEAD-OF-ANSWER "
+for {set i 0} {$i < 4000} {incr i} { append bigAnswer "answer line $i\n" }
+append bigAnswer "TAIL-OF-ANSWER"
+::reviewprogress::setProseText $token $bigAnswer $bigThink
+settle
+set shownBoth [string trim [$win.coachview.text get 1.0 end]]
+check "a long answer leaves the thinking's newest text in view" \
+    [expr {[string first "TAIL-OF-THINKING" $shownBoth] >= 0}] [string length $shownBoth]
+check "and the answer's newest text in view" \
+    [expr {[string first "TAIL-OF-ANSWER" $shownBoth] >= 0}] [string length $shownBoth]
+check "with the oldest of both streams dropped" \
+    [expr {[string first "HEAD-OF-THINKING" $shownBoth] < 0 \
+        && [string first "HEAD-OF-ANSWER" $shownBoth] < 0}] [string length $shownBoth]
+check "the combined view holds at most the two bounded tails" \
+    [expr {[string length [$win.coachview.text get 1.0 end]] \
+        <= 2 * $::reviewprogress::ui::VIEW_CHARS + 12}] \
+    "length [string length [$win.coachview.text get 1.0 end]]"
+
 # Moving on to the next question: the finished answer leaves the view.
 ::reviewprogress::setProse $token 4 9
 settle

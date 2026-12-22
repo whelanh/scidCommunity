@@ -1272,6 +1272,7 @@ translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %
 # ====== TODO To be translated ======
 translate Q ReviewCoachStreamWaiting {Waiting for the reply...}
 translate Q ReviewWriting {Запис огляду...}
+translate Q ReviewCoachSettings {Налаштування тренера...}
 # ====== TODO To be translated ======
 translate Q ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1285,7 +1286,7 @@ translate Q CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate Q CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate Q CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate Q CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate Q CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1332,8 +1333,7 @@ translate Q CoachPresetDelete {Delete}
 translate Q CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Q CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate Q ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й виберіть вкладку Coach, щоб вибрати постачальника та модель.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
 translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}
 translate Q ReviewCoachDiscarded {Огляд завершено, але текст тренера відкинуто: під час роботи моделі відкрито іншу партію.}

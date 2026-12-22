@@ -17,6 +17,7 @@
 #ifndef SCID_HTTPPOST_H
 #define SCID_HTTPPOST_H
 
+#include <atomic>
 #include <functional>
 #include <string>
 #include <vector>
@@ -81,6 +82,7 @@ HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds,
                                long idleSeconds,
-                               const HttpPostChunk &onChunk = HttpPostChunk());
+                               const HttpPostChunk &onChunk = HttpPostChunk(),
+                               const std::atomic<bool> *cancel = nullptr);
 
 #endif

@@ -1297,6 +1297,7 @@ translate K ReviewCoachProgress {anotació %s de %s · text %s de %s}
 # ====== TODO To be translated ======
 translate K ReviewCoachStreamWaiting {Waiting for the reply...}
 translate K ReviewWriting {S'està escrivint l'anàlisi...}
+translate K ReviewCoachSettings {Configuració de l'entrenador...}
 # ====== TODO To be translated ======
 translate K ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1310,7 +1311,7 @@ translate K CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate K CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate K CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate K CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate K CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1357,8 +1358,7 @@ translate K CoachPresetDelete {Delete}
 translate K CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate K CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate K ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i trieu la pestanya Coach per triar un proveïdor i un model.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
 translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}
 translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'entrenador s'ha descartat: s'ha obert una altra partida mentre el model escrivia.}

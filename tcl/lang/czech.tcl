@@ -1276,6 +1276,7 @@ translate C ReviewCoachProgress {anotace %s z %s · text %s z %s}
 # ====== TODO To be translated ======
 translate C ReviewCoachStreamWaiting {Waiting for the reply...}
 translate C ReviewWriting {Zapisuji přehled...}
+translate C ReviewCoachSettings {Nastavení trenéra...}
 # ====== TODO To be translated ======
 translate C ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1289,7 +1290,7 @@ translate C CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate C CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate C CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate C CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate C CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1336,8 +1337,7 @@ translate C CoachPresetDelete {Delete}
 translate C CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate C CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate C ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate C ReviewCoachNoModel {Text trenéra je zapnutý, ale není nastaven žádný model. V nastavení přehledu otevřete kartu Coach a vyberte poskytovatele a model.}
 translate C ReviewCoachKept {Přehled zrušen: zachováno %s z %s poznámek trenéra.}
 translate C ReviewCoachFailed {Kouč próza: %s z %s odpovědí selhalo; %s se vrátil s prózou. První selhání bylo: %s}
 translate C ReviewCoachDiscarded {Přehled je hotový, ale text trenéra byl zahozen: během psaní modelu byla otevřena jiná partie.}

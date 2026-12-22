@@ -1312,6 +1312,7 @@ translate J ReviewCoachProgress {обележавање %s од %s · текст
 # ====== TODO To be translated ======
 translate J ReviewCoachStreamWaiting {Waiting for the reply...}
 translate J ReviewWriting {Упис прегледа...}
+translate J ReviewCoachSettings {Подешавања тренера...}
 # ====== TODO To be translated ======
 translate J ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1325,7 +1326,7 @@ translate J CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate J CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate J CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate J CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate J CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1372,8 +1373,7 @@ translate J CoachPresetDelete {Delete}
 translate J CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate J CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate J ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate J ReviewCoachNoModel {Текст тренера је укључен, али модел није подешен. Отворите подешавања прегледа и изаберите картицу Coach да изаберете добављача и модел.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
 translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}
 translate J ReviewCoachDiscarded {Преглед је завршен, али је текст тренера одбачен: друга партија је отворена док је модел писао.}

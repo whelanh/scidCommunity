@@ -545,7 +545,8 @@ proc ::reviewprogress::ui::draw {job} {
         catch { set streamThink [dict get $job coachThink] }
         # The whole fields grow without bound while a reasoning model thinks:
         # key the repaint on their lengths (cheap) and show only the tail of
-        # their joined text (bounded), so no single repaint can freeze the loop.
+        # each field separately (bounded), so a long answer never pushes the
+        # thinking out of the view and no single repaint can freeze the loop.
         set viewKey [list $live [string length $streamText] [string length $streamThink]]
         if {$viewKey ne $shownStream} {
             set shownStream $viewKey
@@ -556,12 +557,15 @@ proc ::reviewprogress::ui::draw {job} {
                 if {$streamText eq "" && $streamThink eq ""} {
                     $wv insert end [tr ReviewCoachStreamWaiting] placeholder
                 } else {
-                    set display $streamThink
+                    set display ""
+                    if {$streamThink ne ""} {
+                        append display [::reviewprogress::ui::liveTail $streamThink]
+                    }
                     if {$streamText ne ""} {
                         if {$display ne ""} { append display "\n\n" }
-                        append display $streamText
+                        append display [::reviewprogress::ui::liveTail $streamText]
                     }
-                    $wv insert end [::reviewprogress::ui::liveTail $display]
+                    $wv insert end $display
                 }
                 $wv configure -state disabled
                 $wv see end

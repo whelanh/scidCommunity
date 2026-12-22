@@ -193,7 +193,8 @@ std::string winErrorReason(const std::string &what, DWORD error) {
 bool postOnce(const std::string &url, const std::vector<std::string> &headers,
               const std::string &body, long timeoutSeconds, long idleSeconds,
               HttpPostReply &reply, std::string &location,
-              const HttpPostChunk &onChunk, long remainingSeconds = -1) {
+              const HttpPostChunk &onChunk, long remainingSeconds = -1,
+              const std::atomic<bool> *cancel = nullptr) {
   UrlParts parts;
   if (!parseUrl(url, parts)) {
     reply.body = "the endpoint URL is not http or https: \"" + url + "\"";
@@ -293,13 +294,21 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         const DWORD error = GetLastError();
         // No headers within the idle bound is the same silence as no bytes of
         // a body: name it with the idle words so the retry rule recognises it.
+        // A timeout before the connect bound (15 s) elapsed is the connection
+        // failing, not the endpoint going silent after answering.
         const bool beforeDeadline =
             unbounded ||
             std::chrono::steady_clock::now() <=
                 sent + std::chrono::milliseconds(timeoutMs);
+        const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - sent);
+        const auto idleLimit = std::chrono::milliseconds(idleMs);
         if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
-            beforeDeadline) {
+            beforeDeadline && waited + std::chrono::milliseconds(500) >= idleLimit) {
           reply.body = idleFailureText(idleSeconds);
+        } else if (error == ERROR_WINHTTP_TIMEOUT && beforeDeadline) {
+          reply.body =
+              "the request could not be sent (the connection timed out)";
         } else {
           reply.body = winErrorReason("no answer was received", error);
         }
@@ -316,7 +325,8 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
         } else {
           answered = true;
           reply.status = static_cast<long>(status);
-          if (status >= 300 && status < 400) {
+          const bool redirect = status >= 300 && status < 400;
+          if (redirect) {
             location = headerValue(request, WINHTTP_QUERY_LOCATION);
           }
           // Why the body stopped arriving, when it did: the loop below has one
@@ -325,25 +335,35 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
           // The receive timeout is per read, not for the body: a server that
           // trickles bytes would hold the worker past the caller's ceiling. The
           // clock started before the request was sent, so the wait for the
-          // headers counts too.
+          // headers counts too. The body loop waits in one-second slices so a
+          // cancel or a deadline is noticed without the idle timeout elapsing.
           const auto deadline = sent + std::chrono::milliseconds(timeoutMs);
+          WinHttpSetTimeouts(request, 15000, 15000, 0, 1000);
+          auto lastActivity = std::chrono::steady_clock::now();
           for (;;) {
-            if (!unbounded && std::chrono::steady_clock::now() > deadline) {
+            if (cancel != nullptr && cancel->load()) {
+              failReason = "request cancelled";
+              break;
+            }
+            const auto now = std::chrono::steady_clock::now();
+            if (!unbounded && now > deadline) {
               failReason = "the reply was still arriving when the " +
                            std::to_string(timeoutMs / 1000) +
                            " s ceiling ran out";
               break;
             }
+            if (idleSeconds > 0 && now - lastActivity > idleLimit) {
+              failReason = idleFailureText(idleSeconds);
+              break;
+            }
             DWORD available = 0;
             if (!WinHttpQueryDataAvailable(request, &available)) {
               const DWORD error = GetLastError();
-              if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
-                  (unbounded || std::chrono::steady_clock::now() <= deadline)) {
-                failReason = idleFailureText(idleSeconds);
-              } else {
-                failReason =
-                    winErrorReason("the reply stopped arriving", error);
+              if (error == ERROR_WINHTTP_TIMEOUT) {
+                continue;  // one-second slice: check cancel/deadlines again
               }
+              failReason =
+                  winErrorReason("the reply stopped arriving", error);
               break;
             }
             if (available == 0) {
@@ -353,19 +373,18 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
             DWORD received = 0;
             if (!WinHttpReadData(request, &chunk[0], available, &received)) {
               const DWORD error = GetLastError();
-              if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
-                  (unbounded || std::chrono::steady_clock::now() <= deadline)) {
-                failReason = idleFailureText(idleSeconds);
-              } else {
-                failReason = winErrorReason("the reply could not be read", error);
+              if (error == ERROR_WINHTTP_TIMEOUT) {
+                continue;
               }
+              failReason = winErrorReason("the reply could not be read", error);
               break;
             }
             if (received == 0) {
               break;
             }
+            lastActivity = std::chrono::steady_clock::now();
             reply.body.append(chunk.data(), received);
-            if (onChunk) {
+            if (onChunk && !redirect) {
               onChunk(std::string(chunk.data(), received));
             }
           }
@@ -409,7 +428,8 @@ HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds,
                                long idleSeconds,
-                               const HttpPostChunk &onChunk) {
+                               const HttpPostChunk &onChunk,
+                               const std::atomic<bool> *cancel) {
   // The redirect rule - which headers a hop may carry, and that an https request
   // never follows a redirect down to http - is httppost::httpPostFollow, shared
   // with libcurl and the curl process so that all three transports do the same
@@ -420,7 +440,7 @@ HttpPostReply httpPostPlatform(const std::string &url,
           const std::string &hopBody, long remaining, long hopIdle) {
         httppost::Hop hop;
         if (!postOnce(hopUrl, hopHeaders, hopBody, timeoutSeconds, hopIdle,
-                      hop.reply, hop.location, onChunk, remaining)) {
+                      hop.reply, hop.location, onChunk, remaining, cancel)) {
           // The reason postOnce left in the reply is the only thing that reaches
           // the reader: a fresh HttpPostReply here threw it away and turned every
           // WinHTTP failure into "no response from the endpoint". The status stays

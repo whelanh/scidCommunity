@@ -1271,6 +1271,7 @@ translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %
 # ====== TODO To be translated ======
 translate b ReviewCoachStreamWaiting {Waiting for the reply...}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
+translate b ReviewCoachSettings {কোচ সেটিংস...}
 # ====== TODO To be translated ======
 translate b ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1284,7 +1285,7 @@ translate b CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate b CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate b CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate b CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate b CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1331,8 +1332,7 @@ translate b CoachPresetDelete {Delete}
 translate b CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate b CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate b ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে Coach ট্যাব বেছে নিন।}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
 translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}
 translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন্ন, কিন্তু কোচের লেখা বাদ দেওয়া হয়েছে: মডেল লেখার সময় অন্য একটি খেলা খোলা হয়েছিল।}

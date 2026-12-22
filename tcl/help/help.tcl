@@ -3050,8 +3050,8 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   the model is still answering, and <i>No limit</i> (the default) lets a slow
   model finish however long it needs. <b>Give up after no reply for
   (minutes)</b> only fires when nothing at all has arrived for that many minutes
-  (a dead connection); a model that is still sending is never cut off, and 0
-  turns it off.
+  (a dead connection); the total time limit above can still stop a reply that
+  is still arriving, and 0 turns the reply timeout off.
   </p>
   <p>
   The model list loads itself when the window opens and whenever the provider,

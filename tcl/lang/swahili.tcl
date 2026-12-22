@@ -1271,6 +1271,7 @@ translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya
 # ====== TODO To be translated ======
 translate Z ReviewCoachStreamWaiting {Waiting for the reply...}
 translate Z ReviewWriting {Inaandika ukaguzi...}
+translate Z ReviewCoachSettings {Mipangilio ya kocha...}
 # ====== TODO To be translated ======
 translate Z ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1284,7 +1285,7 @@ translate Z CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate Z CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate Z CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate Z CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate Z CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1331,8 +1332,7 @@ translate Z CoachPresetDelete {Delete}
 translate Z CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate Z CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate Z ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na uchague kichupo cha Coach kuchagua mtoa huduma na modeli.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
 translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}
 translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha yametupwa: mchezo mwingine ulifunguliwa wakati modeli ilikuwa inaandika.}

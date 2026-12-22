@@ -1249,6 +1249,7 @@ translate M ReviewCoachProgress {标注 %s / %s · 点评 %s / %s}
 # ====== TODO To be translated ======
 translate M ReviewCoachStreamWaiting {Waiting for the reply...}
 translate M ReviewWriting {正在写入分析…}
+translate M ReviewCoachSettings {教练设置…}
 # ====== TODO To be translated ======
 translate M ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1262,7 +1263,7 @@ translate M CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate M CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate M CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate M CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate M CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1309,8 +1310,7 @@ translate M CoachPresetDelete {Delete}
 translate M CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate M CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate M ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate M ReviewCoachNoModel {教练点评已开启，但尚未配置模型。请打开分析设置，选择“Coach”选项卡以选择服务商和模型。}
 translate M ReviewCoachKept {分析已取消：保留了 %s / %s 条教练点评。}
 translate M ReviewCoachFailed {教练散文：%s的%s答案失败； %s带着散文回来了。第一次失败是：%s}
 translate M ReviewCoachDiscarded {分析已完成，但教练点评被丢弃：模型写作期间打开了另一盘棋。}

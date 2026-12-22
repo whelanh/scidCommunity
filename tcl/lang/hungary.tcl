@@ -1279,6 +1279,7 @@ translate H ReviewCoachProgress {jelölés %s / %s · szöveg %s / %s}
 # ====== TODO To be translated ======
 translate H ReviewCoachStreamWaiting {Waiting for the reply...}
 translate H ReviewWriting {A jelentés írása...}
+translate H ReviewCoachSettings {Edző beállításai...}
 # ====== TODO To be translated ======
 translate H ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1292,7 +1293,7 @@ translate H CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate H CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate H CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate H CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate H CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1339,8 +1340,7 @@ translate H CoachPresetDelete {Delete}
 translate H CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate H CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate H ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate H ReviewCoachNoModel {Az edzőszöveg be van kapcsolva, de nincs modell beállítva. Nyissa meg a jelentés beállításait, és válassza a Coach lapot a szolgáltató és a modell kiválasztásához.}
 translate H ReviewCoachKept {Jelentés megszakítva: %s / %s edzőmegjegyzés megmaradt.}
 translate H ReviewCoachFailed {Edzőpróza: %s / %s válasz sikertelen; %s prózával tért vissza. Az első hiba a következő volt: %s}
 translate H ReviewCoachDiscarded {A jelentés elkészült, de az edzőszöveg elveszett: a modell írása közben másik játszmát nyitott meg.}

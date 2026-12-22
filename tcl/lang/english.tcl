@@ -1310,13 +1310,14 @@ translate E ReviewCoach {Coach prose}
 translate E ReviewCoachProgress {annotating %s of %s · prose %s of %s}
 translate E ReviewCoachStreamWaiting {Waiting for the reply...}
 translate E ReviewWriting {Writing the review...}
+translate E ReviewCoachSettings {Coach settings...}
 translate E ReviewTab {Review}
 translate E ReviewCoachTab {Coach}
 translate E CoachRequestCeilingLabel {Total time limit (seconds):}
 translate E CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
 translate E CoachCeilingNoLimit {No limit}
 translate E CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-translate E CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate E CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 translate E CoachEffortLabel {Reasoning effort:}
 translate E CoachEffortOllamaHint {Ollama's think setting for this model.}
 translate E CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}

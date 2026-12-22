@@ -1271,6 +1271,7 @@ translate h ReviewCoachProgress {%2$s में से %1$s पर टिप्�
 # ====== TODO To be translated ======
 translate h ReviewCoachStreamWaiting {Waiting for the reply...}
 translate h ReviewWriting {समीक्षा लिखी जा रही है...}
+translate h ReviewCoachSettings {कोच सेटिंग्स...}
 # ====== TODO To be translated ======
 translate h ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1284,7 +1285,7 @@ translate h CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate h CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate h CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate h CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate h CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1331,8 +1332,7 @@ translate h CoachPresetDelete {Delete}
 translate h CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate h CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate h ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए Coach टैब चुनें।}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
 translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}
 translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, लेकिन कोच की टिप्पणी हटा दी गई: मॉडल के लिखते समय दूसरा खेल खोला गया।}

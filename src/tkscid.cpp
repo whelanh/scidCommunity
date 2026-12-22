@@ -62,6 +62,7 @@
 #include <deque>
 #include <filesystem>
 #include <future>
+#include <memory>
 #include <mutex>
 #include <numeric>
 #include <set>
@@ -11228,6 +11229,7 @@ struct HttpPostJob {
   long idleSeconds;
   std::string callback;
   std::string progress;  // a Tcl list called with each piece of the body read
+  std::shared_ptr<std::atomic<bool>> cancel;  // set by sc_httpPostCancel
 };
 
 // Tcl frees the event itself when its proc returns 1, so the struct is plain
@@ -11251,6 +11253,7 @@ struct HttpPostChunkEvent {
 std::mutex httpPostMutex;
 std::condition_variable httpPostWake;
 std::deque<HttpPostJob> httpPostQueue;
+std::unordered_map<std::string, std::shared_ptr<std::atomic<bool>>> httpPostJobs;
 bool httpPostStop = false;
 bool httpPostStarted = false;
 Tcl_ThreadId httpPostThread = nullptr;
@@ -11334,37 +11337,91 @@ void httpPostPostChunk(const std::string &progress, const std::string &chunk) {
 #if defined(SCID_HAVE_CURL)
 namespace {
 // Where libcurl's write callback puts each piece of the body, and who to tell
-// about it while the request is still running.
+// about it while the request is still running. The sink also tracks the last
+// byte activity and the response status so the xferinfo callback can enforce a
+// silence gap and a redirect hop's body is never streamed as the answer.
 struct HttpPostSink {
   std::string *body;
   const HttpPostChunk *onChunk;
+  std::chrono::steady_clock::time_point *lastActivity;
+  std::string *location;
+  long *status;
+  const std::atomic<bool> *cancel;
 };
 
 size_t httpPostWrite(char *data, size_t size, size_t count, void *userdata) {
   auto *sink = static_cast<HttpPostSink *>(userdata);
+  if (sink->cancel != nullptr && sink->cancel->load()) {
+    return 0;  // the transfer callback reports cancellation
+  }
   sink->body->append(data, size * count);
-  if (sink->onChunk != nullptr && *sink->onChunk) {
+  if (sink->lastActivity != nullptr) {
+    *sink->lastActivity = std::chrono::steady_clock::now();
+  }
+  const bool redirect = sink->status != nullptr && *sink->status >= 300 &&
+                        *sink->status < 400;
+  if (!redirect && sink->onChunk != nullptr && *sink->onChunk) {
     (*sink->onChunk)(std::string(data, size * count));
   }
   return size * count;
 }
 
-// Each response line, so that a redirect's Location can be read. Only the last
-// one counted: a 100-continue or an authentication exchange sends more than one
-// header block, and it is the final block that says where to go next.
+// Each response line, so that a redirect's Location and the status can be read.
+// Only the last status block counted: a 100-continue or an authentication
+// exchange sends more than one header block, and it is the final block that
+// says where to go next.
 size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
-  auto *location = static_cast<std::string *>(userdata);
+  auto *sink = static_cast<HttpPostSink *>(userdata);
+  if (sink->lastActivity != nullptr) {
+    *sink->lastActivity = std::chrono::steady_clock::now();
+  }
   const std::string line(data, size * count);
+  if (line.rfind("HTTP/", 0) == 0) {
+    long code = 0;
+    if (std::sscanf(line.c_str(), "%*s %ld", &code) == 1 && sink->status != nullptr) {
+      *sink->status = code;
+    }
+    if (sink->location != nullptr) { sink->location->clear(); }
+    return size * count;
+  }
   const auto colon = line.find(':');
   if (colon != std::string::npos &&
-      httppost::lowerAscii(line.substr(0, colon)) == "location") {
+      httppost::lowerAscii(line.substr(0, colon)) == "location" &&
+      sink->location != nullptr) {
     std::string value = line.substr(colon + 1);
     const auto first = value.find_first_not_of(" \t");
     const auto last = value.find_last_not_of(" \t\r\n");
-    *location = first == std::string::npos ? std::string()
-                                           : value.substr(first, last - first + 1);
+    *sink->location = first == std::string::npos ? std::string()
+                                                 : value.substr(first, last - first + 1);
   }
   return size * count;
+}
+
+struct HttpPostWatch {
+  std::chrono::steady_clock::time_point *lastActivity = nullptr;
+  long idleSeconds = 0;
+  const std::atomic<bool> *cancel = nullptr;
+  bool idleExpired = false;
+  bool cancelled = false;
+};
+
+int httpPostXferInfo(void *userdata, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+  auto *watch = static_cast<HttpPostWatch *>(userdata);
+  if (watch->cancel != nullptr && watch->cancel->load()) {
+    watch->cancelled = true;
+    return 1;
+  }
+  if (watch->idleSeconds > 0 && watch->lastActivity != nullptr) {
+    const auto now = std::chrono::steady_clock::now();
+    const auto gap =
+        std::chrono::duration_cast<std::chrono::milliseconds>(now - *watch->lastActivity)
+            .count();
+    if (gap >= static_cast<long long>(watch->idleSeconds) * 1000LL) {
+      watch->idleExpired = true;
+      return 1;
+    }
+  }
+  return 0;
 }
 
 // One request, no redirect following: httppost::httpPostFollow decides whether
@@ -11374,7 +11431,8 @@ size_t httpPostHeader(char *data, size_t size, size_t count, void *userdata) {
 httppost::Hop httpPostOnce(const std::string &url,
                            const std::vector<std::string> &headers,
                            const std::string &body, long timeoutSeconds,
-                           long idleSeconds, const HttpPostChunk &onChunk) {
+                           long idleSeconds, const HttpPostChunk &onChunk,
+                           const std::atomic<bool> *cancel = nullptr) {
   httppost::Hop hop;
   CURL *handle = curl_easy_init();
   if (handle == nullptr) {
@@ -11393,11 +11451,15 @@ httppost::Hop httpPostOnce(const std::string &url,
   if (list != nullptr) {
     curl_easy_setopt(handle, CURLOPT_HTTPHEADER, list);
   }
-  HttpPostSink sink{&hop.reply.body, &onChunk};
+  long status = 0;
+  std::chrono::steady_clock::time_point lastActivity =
+      std::chrono::steady_clock::now();
+  HttpPostSink sink{&hop.reply.body, &onChunk, &lastActivity, &hop.location,
+                    &status, cancel};
   curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, httpPostWrite);
   curl_easy_setopt(handle, CURLOPT_WRITEDATA, &sink);
   curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, httpPostHeader);
-  curl_easy_setopt(handle, CURLOPT_HEADERDATA, &hop.location);
+  curl_easy_setopt(handle, CURLOPT_HEADERDATA, &sink);
   // This runs on a worker thread: without NOSIGNAL a build whose libcurl uses
   // the synchronous resolver times out a slow DNS lookup with SIGALRM, which is
   // delivered to the whole process.
@@ -11405,18 +11467,23 @@ httppost::Hop httpPostOnce(const std::string &url,
   curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 15L);
   // 0 means no limit: the request never times out on its own.
   curl_easy_setopt(handle, CURLOPT_TIMEOUT, timeoutSeconds > 0 ? timeoutSeconds : 0L);
-  if (idleSeconds > 0) {
-    // Per-read idle bound: less than one byte per second for idleSeconds aborts
-    // the transfer, resetting on every byte libcurl receives.
-    curl_easy_setopt(handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
-    curl_easy_setopt(handle, CURLOPT_LOW_SPEED_TIME, idleSeconds);
+  // The reply timeout is a silence gap between bytes, not curl's average
+  // throughput option (LOW_SPEED_LIMIT/LOW_SPEED_TIME abort a slow trickle while
+  // bytes keep arriving). The progress callback runs during the transfer and
+  // enforces both the gap and cancellation from the Tcl thread.
+  HttpPostWatch watch;
+  watch.lastActivity = &lastActivity;
+  watch.idleSeconds = idleSeconds;
+  watch.cancel = cancel;
+  if (idleSeconds > 0 || cancel != nullptr) {
+    curl_easy_setopt(handle, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(handle, CURLOPT_XFERINFOFUNCTION, httpPostXferInfo);
+    curl_easy_setopt(handle, CURLOPT_XFERINFODATA, &watch);
   }
   curl_easy_setopt(handle, CURLOPT_ACCEPT_ENCODING, "");  // ask for gzip
   curl_easy_setopt(handle, CURLOPT_USERAGENT, "scidCommunity");
   const CURLcode result = curl_easy_perform(handle);
   if (result == CURLE_OK) {
-    long status = 0;
-    curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
     hop.reply.status = status;
   } else {
     // No response was read. The half-received document goes, and the reason
@@ -11424,17 +11491,11 @@ httppost::Hop httpPostOnce(const std::string &url,
     // reporting the wrong thing, and a transport that knows the reason (a refused
     // connection, a name that does not resolve, a timeout) is the only one that
     // does. The pipe and WinHTTP transports put theirs in the same field.
-    if (result == CURLE_OPERATION_TIMEDOUT && idleSeconds > 0) {
-      // libcurl answers CURLE_OPERATION_TIMEDOUT for both CURLOPT_TIMEOUT (the
-      // hop's ceiling) and CURLOPT_LOW_SPEED_TIME (the idle bound), and which
-      // one fired cannot be read off the settings: with idle below the ceiling
-      // both timers are armed and the shorter one need not be the one that
-      // expired. How long the transfer actually ran says which: a transfer
-      // that reached its ceiling was being answered (or was cut at the
-      // user's bound) and must not be reported as silence, because the prose
-      // queue retries the idle phrase and a retry re-pays the whole
-      // generation. timeoutSeconds is the hop's remaining ceiling, 0 when
-      // there is none.
+    if (watch.cancelled) {
+      hop.reply.body = "request cancelled";
+    } else if (watch.idleExpired) {
+      hop.reply.body = idleFailureText(idleSeconds);
+    } else if (result == CURLE_OPERATION_TIMEDOUT) {
       double elapsed = 0.0;
       curl_easy_getinfo(handle, CURLINFO_TOTAL_TIME, &elapsed);
       if (timeoutSeconds > 0 &&
@@ -11443,7 +11504,10 @@ httppost::Hop httpPostOnce(const std::string &url,
                          std::to_string(timeoutSeconds) +
                          " s ceiling ran out";
       } else {
-        hop.reply.body = idleFailureText(idleSeconds);
+        // CURLE_OPERATION_TIMEDOUT before a response arrived is the 15 s connect
+        // bound, not the reply silence bound: name it as a send failure so the
+        // prose queue retries it instead of reporting "nothing arrived".
+        hop.reply.body = "the request could not be sent (the connection timed out)";
       }
     } else {
       hop.reply.body = curl_easy_strerror(result);
@@ -11467,14 +11531,15 @@ HttpPostReply httpPostFetch(const HttpPostJob &job, const HttpPostChunk &onChunk
       job.url, job.headers, job.body, job.timeoutSeconds, job.idleSeconds,
       [&](const std::string &url, const std::vector<std::string> &headers,
           const std::string &body, long remaining, long idle) {
-        return httpPostOnce(url, headers, body, remaining, idle, onChunk);
+        return httpPostOnce(url, headers, body, remaining, idle, onChunk,
+                            job.cancel.get());
       });
 }
 #else
 // No libcurl in this build: the platform's own client, in httppost_*.cpp.
 HttpPostReply httpPostFetch(const HttpPostJob &job, const HttpPostChunk &onChunk) {
   return httpPostPlatform(job.url, job.headers, job.body, job.timeoutSeconds,
-                          job.idleSeconds, onChunk);
+                          job.idleSeconds, onChunk, job.cancel.get());
 }
 #endif
 
@@ -11498,8 +11563,11 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
     // The body reaches the progress command in pieces, coalesced here: a fast
     // endpoint answers in many reads a millisecond, and every piece as an event
     // of its own would be a Tk loop serving the transport instead of the board.
+    // A piece holding a complete line is flushed at once (the live view only
+    // reads complete lines anyway), so a short line followed by a pause shows
+    // when it arrives instead of waiting for the next chunk or completion.
     // Whatever is still pending when the request ends is in the completion
-    // event's body, so nothing is lost by holding it back.
+    // event's body, so nothing is lost by holding a partial line back.
     std::string pending;
     auto lastPost = std::chrono::steady_clock::now() - std::chrono::seconds(1);
     HttpPostChunk onChunk;
@@ -11508,7 +11576,8 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
                     const std::string &chunk) {
         pending += chunk;
         const auto now = std::chrono::steady_clock::now();
-        if (pending.size() < 512 &&
+        const bool completeLine = pending.find('\n') != std::string::npos;
+        if (!completeLine && pending.size() < 512 &&
             now - lastPost < std::chrono::milliseconds(120)) {
           return;
         }
@@ -11518,7 +11587,20 @@ Tcl_ThreadCreateType httpPostLoop(ClientData) {
       };
     }
 
-    const HttpPostReply reply = httpPostFetch(job, onChunk);
+    HttpPostReply reply;
+    if (job.cancel != nullptr && job.cancel->load()) {
+      reply.status = 0;
+      reply.body = "request cancelled";
+    } else {
+      reply = httpPostFetch(job, onChunk);
+    }
+    {
+      std::lock_guard<std::mutex> lock(httpPostMutex);
+      auto it = httpPostJobs.find(job.callback);
+      if (it != httpPostJobs.end() && it->second == job.cancel) {
+        httpPostJobs.erase(it);
+      }
+    }
     // Tcl_Alloc returns char* in 8.6 and void* in 9.0.
     void *raw = Tcl_Alloc(sizeof(HttpPostEvent));
     HttpPostEvent *ev = static_cast<HttpPostEvent *>(raw);
@@ -11628,6 +11710,8 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   }
   {
     std::lock_guard<std::mutex> lock(httpPostMutex);
+    auto cancel = std::make_shared<std::atomic<bool>>(false);
+    httpPostJobs[std::string(argv[4])] = cancel;
     httpPostQueue.push_back(HttpPostJob{std::string(argv[1]),
                                         std::move(headers),
                                         std::move(body),
@@ -11635,9 +11719,35 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
                                         idle,
                                         std::string(argv[4]),
                                         argc == 8 ? std::string(argv[7])
-                                                  : std::string()});
+                                                  : std::string(),
+                                        cancel});
   }
   httpPostWake.notify_one();
+  Tcl_ResetResult(ti);
+  return TCL_OK;
+}
+
+// sc_httpPostCancel <callback>:
+//   Ask the worker to stop the request whose completion callback is <callback>.
+//   The flag is shared with the job; libcurl's xferinfo callback (or the
+//   platform transport's read loop) aborts the in-flight transfer, and a queued
+//   job skips its fetch. No callback fires for a cancelled request: the Tcl
+//   caller dropped its token before calling this.
+int sc_httpPostCancel(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc != 2) {
+    return errorResult(ti, "Usage: sc_httpPostCancel <callback>");
+  }
+  std::shared_ptr<std::atomic<bool>> cancel;
+  {
+    std::lock_guard<std::mutex> lock(httpPostMutex);
+    auto it = httpPostJobs.find(argv[1]);
+    if (it != httpPostJobs.end()) {
+      cancel = it->second;
+    }
+  }
+  if (cancel) {
+    cancel->store(true);
+  }
   Tcl_ResetResult(ti);
   return TCL_OK;
 }

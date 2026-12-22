@@ -1282,6 +1282,7 @@ translate W ReviewCoachProgress {annoterar %s av %s · text %s av %s}
 # ====== TODO To be translated ======
 translate W ReviewCoachStreamWaiting {Waiting for the reply...}
 translate W ReviewWriting {Skriver granskningen...}
+translate W ReviewCoachSettings {Tränarinställningar...}
 # ====== TODO To be translated ======
 translate W ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1295,7 +1296,7 @@ translate W CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate W CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate W CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate W CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate W CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1342,8 +1343,7 @@ translate W CoachPresetDelete {Delete}
 translate W CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate W CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate W ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate W ReviewCoachNoModel {Tränartexten är på, men ingen modell är konfigurerad. Öppna granskningsinställningarna och välj fliken Coach för att välja leverantör och modell.}
 translate W ReviewCoachKept {Granskning avbruten: %s av %s tränarnoter behölls.}
 translate W ReviewCoachFailed {Coachprosa: %s av %s svar misslyckades; %s kom tillbaka med prosa. Det första felet var: %s}
 translate W ReviewCoachDiscarded {Granskningen är klar, men tränartexten kasserades: ett annat parti öppnades medan modellen skrev.}

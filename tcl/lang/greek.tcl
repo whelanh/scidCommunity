@@ -1303,6 +1303,7 @@ translate G ReviewCoachProgress {σχολιασμός %s από %s · κείμε
 # ====== TODO To be translated ======
 translate G ReviewCoachStreamWaiting {Waiting for the reply...}
 translate G ReviewWriting {Σύνταξη ανάλυσης...}
+translate G ReviewCoachSettings {Ρυθμίσεις προπονητή...}
 # ====== TODO To be translated ======
 translate G ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1316,7 +1317,7 @@ translate G CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate G CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate G CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate G CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate G CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1363,8 +1364,7 @@ translate G CoachPresetDelete {Delete}
 translate G CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate G CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate G ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate G ReviewCoachNoModel {Το κείμενο προπονητή είναι ενεργό, αλλά δεν έχει ρυθμιστεί μοντέλο. Ανοίξτε τις ρυθμίσεις ανάλυσης και επιλέξτε την καρτέλα Coach για να επιλέξετε πάροχο και μοντέλο.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
 translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}
 translate G ReviewCoachDiscarded {Η ανάλυση ολοκληρώθηκε, αλλά το κείμενο προπονητή απορρίφθηκε: άνοιξε άλλη παρτίδα όσο έγραφε το μοντέλο.}

@@ -383,12 +383,16 @@ check "DeepSeek sends the conversation" \
     [string match {*"role":"assistant","content":"first half"*} $dbody] $dbody
 checkEq "DeepSeek continuation sends the override effort" \
     [string match {*"reasoning_effort":"none"*} $dbody] 1
-checkEq "a continuation joins on a space, not on punctuation" \
-    [::auto_comment::mergeAnswer "The knight" "goes to f3."] "The knight goes to f3."
-checkEq "no double space when one side has it" \
-    [::auto_comment::mergeAnswer "The knight " "goes"] "The knight goes"
-checkEq "no space before a full stop" \
+checkEq "a continuation keeps a boundary cut inside a word intact" \
+    [::auto_comment::mergeAnswer "The posi" "tion."] "The position."
+checkEq "and keeps the space the continuation wrote" \
+    [::auto_comment::mergeAnswer "The knight" " goes to f3."] "The knight goes to f3."
+checkEq "and joins punctuation without adding a space" \
     [::auto_comment::mergeAnswer "The knight" ". Next"] "The knight. Next"
+checkEq "the captured provider drives continuation effort" \
+    [::auto_comment::continuationEffort [dict create ::auto_comment::provider pgs]] none
+checkEq "not the live setting when the snapshot names another" \
+    [::auto_comment::continuationEffort [dict create ::auto_comment::provider openai]] ""
 set ::auto_comment::provider openai
 set body [::auto_comment::chatBody "x" 0]
 check "a generic OpenAI-compatible endpoint still sends no max_tokens when uncapped" \
@@ -1165,42 +1169,55 @@ set ::auto_comment::openaiKey ""
 
 # The generic list tries two targets; the first that answers is checked, then
 # the native fallback the loop reaches when the first one fails.
-set ::fakeBody {{\"object\":\"list\",\"data\":[{\"id\":\"model-a\"}]}}
+set ::fakeBody {{"object":"list","data":[{"id":"model-a"}]}}
 set ::lastArgv {}
-::auto_comment::fetchUrlModels "https://api.example.com" ""
+set ::models [::auto_comment::fetchUrlModels "https://api.example.com" ""]
 checkEq "the generic list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
 checkEq "and keeps its total limit" [curlFlagValue $::lastArgv --max-time] 10
+checkEq "the valid JSON list parses" $::models {model-a}
 set ::fakeFailFor(https://api.example.com/v1/models) "curl: (28) timed out"
 set ::fakeBodyFor(https://api.example.com/api/tags) \
-    {{\"models\":[{\"name\":\"qwen3:8b\",\"capabilities\":[\"completion\"]}]}}
+    {{"models":[{"name":"qwen3:8b","capabilities":["completion"]}]}}
 set ::lastArgv {}
-::auto_comment::fetchUrlModels "https://api.example.com" ""
+set ::models [::auto_comment::fetchUrlModels "https://api.example.com" ""]
 checkEq "the native fallback target bounds its connect too" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
+checkEq "and its valid JSON list parses" $::models {qwen3:8b}
 unset -nocomplain ::fakeFailFor ::fakeBodyFor
 
 # Hosted Ollama, the local server's native list, Gemini and DeepSeek.
-set ::fakeBody {{\"models\":[{\"name\":\"glm-5.3\",\"capabilities\":[\"completion\"]}]}}
+set ::fakeBody {{"models":[{"name":"glm-5.3","capabilities":["completion"]}]}}
 set ::lastArgv {}
-::auto_comment::fetchOllamaModels
+set ::models [::auto_comment::fetchOllamaModels]
 checkEq "the Ollama Cloud list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
+checkEq "the Ollama Cloud list parses" $::models {glm-5.3}
 set ::auto_comment::localUrl "http://localhost:11434"
 set ::lastArgv {}
 ::auto_comment::localModelList
 checkEq "the local server's tag list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
-set ::fakeBody {{\"models\":[{\"name\":\"models/gemini-3.6-flash\"}]}}
+set ::fakeBody {{"models":[{"name":"models/gemini-3.6-flash"}]}}
 set ::lastArgv {}
-::auto_comment::fetchGeminiModels
+set ::models [::auto_comment::fetchGeminiModels]
 checkEq "the Gemini list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
-set ::fakeBody {{\"data\":[{\"id\":\"deepseek-v4-pro\"}]}}
+checkEq "the Gemini list parses" $::models {gemini-3.6-flash}
+check "the Gemini key never rides in curl's argv" \
+    [expr {[lsearch -glob $::lastArgv "*x-goog-api-key*"] < 0}] $::lastArgv
+check "the Gemini request carries its key in a config file" \
+    [expr {[curlFlagValue $::lastArgv --config] ne "<absent>"}]
+set ::fakeBody {{"data":[{"id":"deepseek-v4-pro"}]}}
 set ::lastArgv {}
-::auto_comment::fetchDeepSeekModels
+set ::models [::auto_comment::fetchDeepSeekModels]
 checkEq "the DeepSeek list bounds its connect" \
     [curlFlagValue $::lastArgv --connect-timeout] 4
+checkEq "the DeepSeek list parses" $::models {deepseek-v4-pro}
+check "the DeepSeek key never rides in curl's argv" \
+    [expr {[lsearch -glob $::lastArgv "*Authorization*"] < 0}] $::lastArgv
+check "the DeepSeek request carries its key in a config file" \
+    [expr {[curlFlagValue $::lastArgv --config] ne "<absent>"}]
 
 
 # ------------------------------------- request ceiling, idle timeout, streaming --
@@ -1219,9 +1236,9 @@ set ::auto_comment::requestCeiling 60
 set ::auto_comment::idleTimeout 2
 set spec [::auto_comment::chatSpec "hi" 50]
 checkEq "a 60 s ceiling reaches the curl argv" [specCurlArg $spec --max-time] 60
-checkEq "the idle setting reaches curl in seconds" \
-    [specCurlArg $spec --speed-time] 120
-checkEq "with a one byte per second limit" [specCurlArg $spec --speed-limit] 1
+checkEq "the reply timeout is not curl's average-speed option" \
+    [specCurlArg $spec --speed-time] "<absent>"
+checkEq "nor its speed limiter" [specCurlArg $spec --speed-limit] "<absent>"
 checkEq "and the native side is handed the same values" \
     [list [dict get $spec timeout] [dict get $spec idle]] {60 120}
 foreach f {tmpfile replyfile errfile authfile} {
@@ -1236,8 +1253,8 @@ foreach f {tmpfile replyfile errfile authfile} {
 }
 set ::auto_comment::idleTimeout 0
 set spec [::auto_comment::chatSpec "hi" 50]
-checkEq "idle 0 leaves --speed-time off" [specCurlArg $spec --speed-time] "<absent>"
-checkEq "and --speed-limit too" [specCurlArg $spec --speed-limit] "<absent>"
+checkEq "idle 0 stays off" [dict get $spec idle] 0
+checkEq "and still leaves --speed-time off" [specCurlArg $spec --speed-time] "<absent>"
 foreach f {tmpfile replyfile errfile authfile} {
     catch { file delete -force [dict get $spec $f] }
 }

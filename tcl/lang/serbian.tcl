@@ -1332,6 +1332,7 @@ translate Y ReviewFailed {Pregled nije uspeo: %s}
 translate Y ReviewCoach {Tekst trenera}
 translate Y ReviewCoachProgress {obeležavanje %s od %s · tekst %s od %s}
 translate Y ReviewWriting {Upis pregleda...}
+translate Y ReviewCoachSettings {Podešavanja trenera...}
 # ====== TODO To be translated ======
 translate Y ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1347,7 +1348,7 @@ translate Y CoachEffortPGSHint {Sent as reasoning_effort. model default sends no
 translate Y CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
 # ====== TODO To be translated ======
 translate Y CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-translate Y ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate Y ReviewCoachNoModel {Tekst trenera je uključen, ali model nije podešen. Otvorite podešavanja pregleda i izaberite karticu Coach da izaberete dobavljača i model.}
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}
 # ====== TODO To be translated ======

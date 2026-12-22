@@ -228,6 +228,7 @@ checkEq "and the search count is not replaced" [dict get $cjob total] 10
 checkEq "a late prose count for another run is ignored" \
     [::reviewprogress::setProse other 1 2] 0
 checkEq "and the run ends cleanly" [::reviewprogress::finish $ctoken] 1
+checkEq "no coach queue job remains after it ends" [::reviewprogress::job] {}
 
 puts "== the reply as it streams =="
 

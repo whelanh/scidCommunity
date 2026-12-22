@@ -1311,6 +1311,7 @@ translate D ReviewCoachProgress {Annotierung %s von %s · Text %s von %s}
 # ====== TODO To be translated ======
 translate D ReviewCoachStreamWaiting {Waiting for the reply...}
 translate D ReviewWriting {Bericht wird geschrieben...}
+translate D ReviewCoachSettings {Trainer-Einstellungen...}
 # ====== TODO To be translated ======
 translate D ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1324,7 +1325,7 @@ translate D CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate D CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate D CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate D CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate D CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1371,8 +1372,7 @@ translate D CoachPresetDelete {Delete}
 translate D CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate D CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate D ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate D ReviewCoachNoModel {Trainertext ist eingeschaltet, aber kein Modell eingerichtet. Öffnen Sie die Bericht-Einstellungen und öffnen Sie den Reiter Coach, um Anbieter und Modell zu wählen.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
 translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}
 translate D ReviewCoachDiscarded {Der Bericht ist fertig, aber der Trainertext wurde verworfen: Während das Modell schrieb, wurde eine andere Partie geöffnet.}

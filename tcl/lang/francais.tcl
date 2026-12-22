@@ -1280,6 +1280,7 @@ translate F ReviewCoachProgress {annotation %s sur %s · texte %s sur %s}
 # ====== TODO To be translated ======
 translate F ReviewCoachStreamWaiting {Waiting for the reply...}
 translate F ReviewWriting {Rédaction de l'analyse...}
+translate F ReviewCoachSettings {Réglages du coach...}
 # ====== TODO To be translated ======
 translate F ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1293,7 +1294,7 @@ translate F CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate F CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate F CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate F CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate F CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1340,8 +1341,7 @@ translate F CoachPresetDelete {Delete}
 translate F CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate F CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate F ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate F ReviewCoachNoModel {Le texte du coach est activé, mais aucun modèle n'est configuré. Ouvrez les réglages de l'analyse et choisissez l'onglet Coach pour choisir un fournisseur et un modèle.}
 translate F ReviewCoachKept {Analyse annulée : %s notes du coach sur %s ont été conservées.}
 translate F ReviewCoachFailed {Prose de l'entraîneur : %s réponses sur %s ont échoué ; %s est revenu avec de la prose. Le premier échec était : %s}
 translate F ReviewCoachDiscarded {L'analyse est terminée, mais le texte du coach a été abandonné : une autre partie a été ouverte pendant que le modèle écrivait.}

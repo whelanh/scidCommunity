@@ -328,10 +328,10 @@ proc ::reviewprose::parseBatch {text items} {
 #   onProgress is called as {*}$cmd <done> <total> <kind> <key> <text> <error>
 #   - "0 of N" before the first request, so a caller that is counting has
 #   something to say while the model thinks.
-#   onText, when given, is called as {*}$cmd <answer so far> for the question in
-#   flight: once with "" when its request opens, then with the partial answer
-#   the transport reports, and stopped with the run. Nothing is called for it
-#   when it is empty.
+#   onText, when given, is called as {*}$cmd <answer so far> <thinking so far>
+#   for the question in flight: once with "" "" when its request opens, then with
+#   the partial answer and reasoning the transport reports, and stopped with the
+#   run. Nothing is called for it when it is empty.
 #   onDone is called as {*}$cmd <results> <errors> <cancelled>.
 proc ::reviewprose::run {prompts onProgress onDone {onText ""}} {
     variable job
@@ -437,17 +437,19 @@ proc ::reviewprose::ask {id item {max ""} {counts 1}} {
 #   * an HTTP answer is the endpoint's own reply - a refused key stays refused, a
 #     spent window is waited out, and a 5xx is the gateway's upstream failing
 #     before any model was asked (that one IS retried);
-#   * "still arriving when the ceiling ran out" and a total timeout mean the
-#     request was being answered: never retried;
-#   * a refusal, a name that does not resolve, a connection that died or a reply
-#     that stopped arriving mean nothing was being generated: retried.
+#   * "still arriving when the ceiling ran out", a total timeout, a reply that
+#     "stopped arriving" or "could not be read", and "no answer was received" all
+#     happened while the endpoint was answering, so they are never retried;
+#   * a refusal, a name that does not resolve and a connection that could not be
+#     sent (or was reset before any answer) mean no model was generating: they
+#     are retried.
 #
-# Anything unrecognised is retried, because its failure said nothing about who
-# was at fault. Every class that survives the lists above is then subject to the
-# caller's quick-failure test in ::reviewprose::again: a request that ran long was
-# doing work, whether or not its connection then died. That test is deliberately
-# the same for every class - a connection reset four minutes into a ten-minute
-# generation is not evidence that repeating the ten minutes is free.
+# The idle phrase ("nothing arrived for ...") and "the request could not be sent"
+# are retried by retryDelay however long they took: the first is a dead connection
+# after an idle window, and the second never reached the endpoint, so neither
+# re-pays a generation. Every other transient class is subject to the quick-
+# failure test in retryDelay (retryMaxSpent): a request that ran long was doing
+# work, whether or not its connection then died.
 proc ::reviewprose::transient {reason} {
     # A gateway's own 5xx: the service behind it did not answer, so no model was
     # asked. Measured against a hosted gateway: bursts of 502 "upstream_error",

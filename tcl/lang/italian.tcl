@@ -1282,6 +1282,7 @@ translate I ReviewCoachProgress {annotazione %s di %s · testo %s di %s}
 # ====== TODO To be translated ======
 translate I ReviewCoachStreamWaiting {Waiting for the reply...}
 translate I ReviewWriting {Scrittura dell'analisi...}
+translate I ReviewCoachSettings {Impostazioni del coach...}
 # ====== TODO To be translated ======
 translate I ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1295,7 +1296,7 @@ translate I CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate I CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate I CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate I CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate I CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1342,8 +1343,7 @@ translate I CoachPresetDelete {Delete}
 translate I CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate I CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate I ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate I ReviewCoachNoModel {Il testo del coach è attivo, ma nessun modello è configurato. Apri le impostazioni dell'analisi e scegli la scheda Coach per scegliere provider e modello.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
 translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}
 translate I ReviewCoachDiscarded {L'analisi è completa, ma il testo del coach è stato scartato: è stata aperta un'altra partita mentre il modello scriveva.}

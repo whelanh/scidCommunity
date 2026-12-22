@@ -136,6 +136,13 @@ proc ::srv::answer {chan head} {
         ::srv::streamSse $chan {*}[dict get $::srv::sseStreams $path]
         return
     }
+    if {$path eq "/tricklebytes"} {
+        ::srv::trickle $chan 3
+        return
+    }
+    if {[info exists ::srv::bodyByPath] && [dict exists $::srv::bodyByPath $path]} {
+        set body [dict get $::srv::bodyByPath $path]
+    }
     set extraHead ""
     foreach line $extra {
         append extraHead "$line\r\n"
@@ -179,6 +186,28 @@ proc ::srv::streamTick {chan lines step pause} {
         return
     }
     after $step [list ::srv::streamTick $chan [expr {$lines - 1}] $step $pause]
+}
+
+# A slow trickle: one byte every 1200 ms with a 2 s idle setting. The average
+# speed stays below one byte per second, so curl's average-speed option would
+# abort it; the silence gap never reaches 2 s, so it must complete.
+proc ::srv::trickle {chan left} {
+    catch {
+        puts -nonewline $chan "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\n"
+        flush $chan
+    }
+    ::srv::trickleTick $chan $left
+}
+proc ::srv::trickleTick {chan left} {
+    if {$left <= 0} {
+        after 50 [list catch [list close $chan]]
+        return
+    }
+    if {[catch { puts -nonewline $chan "x"; flush $chan }]} {
+        catch { close $chan }
+        return
+    }
+    after 1200 [list ::srv::trickleTick $chan [expr {$left - 1}]]
 }
 
 puts "\n== a POST arrives whole, and the answer comes back to the caller"
@@ -309,6 +338,27 @@ check "with the body, as a POST" \
 set ::srv::statusByPath [dict create]
 set ::srv::extraByPath [dict create]
 
+# A 3xx hop's HTML body must not reach the live progress command: it is not the
+# answer, and a live view that shows it flashes a redirect page before the real
+# reply arrives.
+::srv::start
+set ::srv::statusByPath [dict create /r302 302 /rfinal 200]
+set ::srv::extraByPath [dict create /r302 [list "Location: /rfinal"]]
+set ::srv::bodyByPath [dict create /r302 "REDIRECT-PAGE-BODY" /rfinal "FINAL-BODY"]
+set ::hopChunks ""
+proc onHopChunk {piece} { append ::hopChunks $piece }
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/r302" {} {} ::onPosted 0 0 ::onHopChunk
+waitFor
+checkEq "the redirect's final answer is returned" [lindex $::got 1] FINAL-BODY
+check "the redirect hop's body never reached the progress command" \
+    [expr {[string first "REDIRECT-PAGE-BODY" $::hopChunks] < 0}] $::hopChunks
+check "the final hop's body did" \
+    [expr {[string first "FINAL-BODY" $::hopChunks] >= 0}] $::hopChunks
+unset -nocomplain ::srv::bodyByPath
+set ::srv::statusByPath [dict create]
+set ::srv::extraByPath [dict create]
+
 puts "\n== the thread is not the caller's"
 
 # A server that takes its time must not take the caller's: the second call is
@@ -427,6 +477,16 @@ waitFor 6000
 checkEq "idle 0 leaves a slow request alone" [lindex $::got 0] 200
 checkEq "and its answer is read" [lindex $::got 1] "arrived in time"
 
+# The idle bound is a gap between bytes, not an average speed: a trickle that
+# sends one byte every 1.2 s with a 2 s idle setting keeps arriving and must
+# complete (curl's old --speed-limit/--speed-time would abort it on average).
+::srv::start
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/tricklebytes" {} {} ::onPosted 0 2
+waitFor 9000
+checkEq "a slow trickle under the idle gap is answered" [lindex $::got 0] 200
+checkEq "with every byte it sent" [lindex $::got 1] xxx
+
 puts "\n== the worker reports each piece of the body to the progress command =="
 
 # A server that answers in pieces: the 200 and the headers that announce a stream,
@@ -505,6 +565,49 @@ check "the pieces joined are the body" \
 check "the last piece arrived after the first, not with it" \
     [expr {[lindex $::pieces end 0] - $firstAt >= 100}] \
     "first $firstAt, last [lindex $::pieces end 0]"
+
+# A complete line arriving just after another chunk is flushed at once, not
+# held until the next chunk or completion: the server sends two lines 10 ms
+# apart and then pauses for 1.2 s before closing.
+::srv::start
+set ::srv::streams [dict create /coalesce {2 10 1200}]
+set ::pieces {}
+set ::finished ""
+sc_httpPost "http://127.0.0.1:$::srv::port/coalesce" {} {} ::onPieces 0 0 ::onPieceProgress
+set waited 0
+while {$waited < 350} { update ; after 10 ; incr waited 10 }
+set held ""
+foreach p $::pieces { append held [lindex $p 1] }
+check "both complete lines reached the progress command during the pause" \
+    [expr {[llength [split [string trimright $held "\n"] "\n"]] >= 2}] $::pieces
+check "while the request was still open" [expr {$::finished eq ""}] $::finished
+set waited 0
+while {$::finished eq "" && $waited < 4000} { update ; after 10 ; incr waited 10 }
+checkEq "and completion still carries the whole body" [lindex $::finished 0] 200
+
+# Cancelling a native request aborts it in the worker, so a request queued
+# behind it starts at once instead of waiting out the cancelled stream.
+::srv::start
+set ::srv::streams [dict create /long {200 30 0}]
+set ::srv::status 200
+set ::srv::body "fast-answer"
+set ::fastGot ""
+set ::slowGot ""
+proc onSlow {status body} { set ::slowGot [list $status $body] }
+proc onFast {status body} { set ::fastGot [list $status $body] }
+sc_httpPost "http://127.0.0.1:$::srv::port/long" {} {} ::onSlow 0 0
+set waited 0
+while {$waited < 80} { update ; after 10 ; incr waited 10 }
+sc_httpPostCancel ::onSlow
+set tCancel [clock milliseconds]
+sc_httpPost "http://127.0.0.1:$::srv::port/fast" {} {} ::onFast 0 0
+set waited 0
+while {$::fastGot eq "" && $waited < 2000} { update ; after 10 ; incr waited 10 }
+checkEq "a request queued behind a cancelled one runs promptly" \
+    $::fastGot {200 fast-answer}
+check "without waiting for the cancelled six-second stream" \
+    [expr {[clock milliseconds] - $tCancel < 1500}] \
+    "waited [expr {[clock milliseconds] - $tCancel}] ms"
 
 puts "\n== on the app's event loop, a streamed reply reaches the live view =="
 

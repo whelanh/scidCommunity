@@ -350,6 +350,23 @@ checkEq "and the line says which is missing" [$w.content.openai.models cget -tex
     "Enter an endpoint first to load the model list."
 set ::auto_comment::openaiUrl "https://api.example.com"
 
+# A model list that fills an empty field with its first model rebuilds the effort
+# control for that model: the thinking levels follow the model.
+set ::auto_comment::provider gemini
+set ::auto_comment::apiKey "k"
+set ::auto_comment::model ""
+::auto_comment::buildEffortField $w gemini
+update
+checkEq "an empty Gemini model shows no effort control" \
+    [llength [winfo children $w.content.gemini.effortbox]] 0
+::auto_comment::fillModels $w gemini [dict create models {gemini-3.6-flash} \
+    missing "" label "" targets {}]
+update
+checkEq "the first listed model is selected" $::auto_comment::model "gemini-3.6-flash"
+checkEq "and its effort levels are built" \
+    [$w.content.gemini.effortbox.control cget -values] \
+    {{model default} MINIMAL LOW MEDIUM HIGH}
+
 # ------------------------------------------------------- staying on the screen --
 # The switch resizes the window in place, so the position it already has is the
 # one it grows from. A user who left the window near the bottom edge would lose
@@ -631,6 +648,14 @@ update
 checkEq "choosing a preset in the dropdown applies it" $::auto_comment::provider openai
 checkEq "and the provider combo follows" \
     [$w.content.provider get] [::auto_comment::providerLabel openai]
+# Editing a field clears the dropdown display but not the update target.
+set ::auto_comment::openaiModel "glm-edited"
+::auto_comment::modelChanged $w
+update
+checkEq "editing clears the dropdown selection" $::auto_comment::selectedPreset ""
+::auto_comment::presetUpdateButton $w
+checkEq "Update still targets the preset that was loaded" \
+    [dict get [dict get [::auto_comment::presetDict] "deep review"] model] "glm-edited"
 checkEq "deleting a preset works" [::auto_comment::presetDelete "deep review"] 1
 checkEq "and it is gone" [::auto_comment::presetNames] {}
 # A preset survives the options.dat round trip: the file writes one `set
@@ -640,7 +665,7 @@ set savedLine "set ::reviewopt(coach_presets) [list $::reviewopt(coach_presets)]
 unset ::reviewopt(coach_presets)
 eval $savedLine
 checkEq "the preset round-trips through an options.dat line" \
-    [dict get [dict get [::auto_comment::presetDict] "round trip"] model] "glm-5.3-new"
+    [dict get [dict get [::auto_comment::presetDict] "round trip"] model] "glm-edited"
 ::auto_comment::presetDelete "round trip"
 
 

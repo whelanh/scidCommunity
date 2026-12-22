@@ -1312,6 +1312,7 @@ translate k ReviewCoachProgress {%s / %s 표시 · 해설 %s / %s}
 # ====== TODO To be translated ======
 translate k ReviewCoachStreamWaiting {Waiting for the reply...}
 translate k ReviewWriting {리뷰를 쓰는 중...}
+translate k ReviewCoachSettings {코치 설정...}
 # ====== TODO To be translated ======
 translate k ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1325,7 +1326,7 @@ translate k CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate k CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate k CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate k CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate k CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1372,8 +1373,7 @@ translate k CoachPresetDelete {Delete}
 translate k CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate k CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate k ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate k ReviewCoachNoModel {코치 해설이 켜져 있지만 모델이 설정되지 않았습니다. 리뷰 설정을 열고 Coach 탭을 선택하여 공급자와 모델을 선택하십시오.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
 translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}
 translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 버려졌습니다: 모델이 쓰는 동안 다른 게임이 열렸습니다.}

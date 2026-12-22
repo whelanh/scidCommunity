@@ -88,6 +88,7 @@ UI_res_t sc_game        (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_info        (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_cloudEval   (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_httpPost    (UI_extra_t, UI_handle_t, int argc, const char ** argv);
+UI_res_t sc_httpPostCancel (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_menuPopupTree (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_menuPopupItemRect (UI_extra_t, UI_handle_t, int argc, const char ** argv);
 UI_res_t sc_menuWorkArea  (UI_extra_t, UI_handle_t, int argc, const char ** argv);

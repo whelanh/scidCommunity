@@ -1312,6 +1312,7 @@ translate L ReviewCoachProgress {adnotare %s din %s · text %s din %s}
 # ====== TODO To be translated ======
 translate L ReviewCoachStreamWaiting {Waiting for the reply...}
 translate L ReviewWriting {Se scrie analiza...}
+translate L ReviewCoachSettings {Setările antrenorului...}
 # ====== TODO To be translated ======
 translate L ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1325,7 +1326,7 @@ translate L CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate L CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate L CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate L CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate L CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1372,8 +1373,7 @@ translate L CoachPresetDelete {Delete}
 translate L CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate L CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate L ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate L ReviewCoachNoModel {Textul antrenorului este activat, dar nu este configurat niciun model. Deschideți setările analizei și alegeți fila Coach pentru a alege un furnizor și un model.}
 translate L ReviewCoachKept {Analiză anulată: s-au păstrat %s din %s note ale antrenorului.}
 translate L ReviewCoachFailed {Proza antrenorului: %s de %s răspunsurile au eșuat; %s a revenit cu proza. Primul eșec a fost: %s}
 translate L ReviewCoachDiscarded {Analiza este completă, dar textul antrenorului a fost eliminat: s-a deschis o altă partidă în timp ce modelul scria.}

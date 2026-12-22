@@ -1328,6 +1328,7 @@ translate S ReviewCoachProgress {anotando %s de %s · texto %s de %s}
 # ====== TODO To be translated ======
 translate S ReviewCoachStreamWaiting {Waiting for the reply...}
 translate S ReviewWriting {Escribiendo el análisis...}
+translate S ReviewCoachSettings {Ajustes del entrenador...}
 # ====== TODO To be translated ======
 translate S ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1341,7 +1342,7 @@ translate S CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate S CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate S CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate S CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate S CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1388,8 +1389,7 @@ translate S CoachPresetDelete {Delete}
 translate S CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate S CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate S ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate S ReviewCoachNoModel {El texto del entrenador está activado, pero no hay ningún modelo configurado. Abra los ajustes del análisis y elija la pestaña Coach para elegir un proveedor y un modelo.}
 translate S ReviewCoachKept {Análisis cancelado: se conservaron %s de %s notas del entrenador.}
 translate S ReviewCoachFailed {Prosa del entrenador: %s de %s respuestas fallidas; %s regresó con prosa. El primer fracaso fue: %s}
 translate S ReviewCoachDiscarded {El análisis está completo, pero el texto del entrenador se descartó: se abrió otra partida mientras el modelo escribía.}

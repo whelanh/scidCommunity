@@ -1202,6 +1202,7 @@ translate d ReviewCoachProgress {kommenterer %s af %s · trænerkommentar %s af 
 # ====== TODO To be translated ======
 translate d ReviewCoachStreamWaiting {Waiting for the reply...}
 translate d ReviewWriting {Gemmer gennemgangen...}
+translate d ReviewCoachSettings {Trænerindstillinger...}
 # ====== TODO To be translated ======
 translate d ReviewTab {Review}
 # ====== TODO To be translated ======
@@ -1215,7 +1216,7 @@ translate d CoachCeilingNoLimit {No limit}
 # ====== TODO To be translated ======
 translate d CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
 # ====== TODO To be translated ======
-translate d CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off.}
+translate d CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
 # ====== TODO To be translated ======
 translate d CoachEffortLabel {Reasoning effort:}
 # ====== TODO To be translated ======
@@ -1262,8 +1263,7 @@ translate d CoachPresetDelete {Delete}
 translate d CoachPresetName {Preset name:}
 # ====== TODO To be translated ======
 translate d CoachPresetSaveTitle {Save preset}
-# ====== TODO To be translated ======
-translate d ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
+translate d ReviewCoachNoModel {Trænerkommentarer er slået til. Vælg udbyder og model under fanen Coach i indstillingerne for gennemgang.}
 translate d ReviewCoachKept {Gennemgangen blev afbrudt. %s af %s trænerkommentarer blev bevaret.}
 translate d ReviewCoachFailed {Trænerprosa: %s af %s svar mislykkedes; %s kom tilbage med prosa. Den første fejl var: %s}
 translate d ReviewCoachDiscarded {Gennemgangen er færdig. Trænerkommentarerne blev kasseret, fordi et andet parti blev åbnet, mens modellen skrev.}

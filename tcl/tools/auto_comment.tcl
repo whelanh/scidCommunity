@@ -375,14 +375,15 @@ proc ::auto_comment::idleError {value} {
 }
 
 # ::auto_comment::timeoutArgs
-#   The curl flags that carry a request's ceiling and idle timeout. A ceiling
-#   of 0 leaves --max-time out, so the request has no total bound. An idle
-#   timeout of 0 leaves the speed flags out; --speed-limit and --speed-time
-#   travel together because --speed-time alone is ignored by curl.
+#   The curl flag that carries a request's whole-request ceiling. A ceiling of 0
+#   leaves --max-time out, so the request has no total bound. The reply timeout
+#   is a silence gap, not a throughput average: curl's --speed-limit/--speed-time
+#   abort a slow trickle whose average falls below one byte per second even
+#   while bytes keep arriving, so the asynchronous transports enforce the gap
+#   themselves (armIdleTimer, and the native xferinfo callback).
 proc ::auto_comment::timeoutArgs {timeout idle} {
     set args {}
     if {$timeout > 0} { lappend args --max-time $timeout }
-    if {$idle > 0} { lappend args --speed-limit 1 --speed-time $idle }
     return $args
 }
 
@@ -772,11 +773,69 @@ proc ::auto_comment::streamError {raw} {
     return "ERROR: request failed: the reply stream ended before it finished"
 }
 
+# ::auto_comment::jsonStringEnd
+#   The index of the quote closing the JSON string whose contents start at `at`
+#   (just past its opening quote), or -1 when the string is unterminated. An
+#   escaped quote never closes it.
+proc ::auto_comment::jsonStringEnd {text at} {
+    set n [string length $text]
+    set esc 0
+    for {set i $at} {$i < $n} {incr i} {
+        set c [string index $text $i]
+        if {$esc} {
+            set esc 0
+        } elseif {$c eq "\\"} {
+            set esc 1
+        } elseif {$c eq "\""} {
+            return $i
+        }
+    }
+    return -1
+}
+
+# ::auto_comment::jsonGetString text field
+#   The decoded value of the first JSON string field named `field` anywhere in
+#   `text`, or "" when it is absent or not a string. The scan reads the JSON
+#   structure rather than matching braces: a value such as reasoning_content
+#   containing "{analysis}" is skipped as one string, so a brace inside a model's
+#   own text cannot hide the content field that follows it.
+proc ::auto_comment::jsonGetString {text field} {
+    set n [string length $text]
+    set i 0
+    while {$i < $n} {
+        set c [string index $text $i]
+        if {$c ne "\""} { incr i ; continue }
+        set end [::auto_comment::jsonStringEnd $text [expr {$i + 1}]]
+        if {$end < 0} { return "" }
+        set rawKey [string range $text [expr {$i + 1}] [expr {$end - 1}]]
+        set j [expr {$end + 1}]
+        while {$j < $n && [string first [string index $text $j] " \t\r\n"] >= 0} { incr j }
+        if {$j < $n && [string index $text $j] eq ":"} {
+            incr j
+            while {$j < $n && [string first [string index $text $j] " \t\r\n"] >= 0} { incr j }
+            if {$j < $n && [string index $text $j] eq "\""} {
+                set vend [::auto_comment::jsonStringEnd $text [expr {$j + 1}]]
+                if {$vend < 0} { return "" }
+                if {[::auto_comment::unescapeJson $rawKey] eq $field} {
+                    return [::auto_comment::unescapeJson [string range $text [expr {$j + 1}] [expr {$vend - 1}]]]
+                }
+                set i [expr {$vend + 1}]
+                continue
+            }
+            # An object or array value: scan inside it for the field. A literal
+            # value (number/true/false/null) is skipped by the next iterations.
+            set i $j
+            continue
+        }
+        set i [expr {$end + 1}]
+    }
+    return ""
+}
+
 # ::auto_comment::openaiStreamText
 #   The answer text from an OpenAI-compatible SSE stream: the concatenation of
 #   choices[0].delta.content. Reasoning deltas are ignored - only "content"
-#   inside "delta" is read, and a separate reasoning_content key has a
-#   different name.
+#   is read, and a separate reasoning_content key has a different name.
 proc ::auto_comment::openaiStreamText {raw} {
     set text ""
     foreach line [split $raw "\n"] {
@@ -784,9 +843,7 @@ proc ::auto_comment::openaiStreamText {raw} {
         if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
         set payload [string trim $payload]
         if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
-        if {[regexp {"delta"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
-            append text [::auto_comment::unescapeJson $piece]
-        }
+        append text [::auto_comment::jsonGetString $payload content]
     }
     return $text
 }
@@ -804,9 +861,7 @@ proc ::auto_comment::openaiStreamReasoning {raw} {
         if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
         set payload [string trim $payload]
         if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
-        if {[regexp {"delta"\s*:\s*\{[^{}]*?"reasoning_content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
-            append text [::auto_comment::unescapeJson $piece]
-        }
+        append text [::auto_comment::jsonGetString $payload reasoning_content]
     }
     return $text
 }
@@ -820,9 +875,7 @@ proc ::auto_comment::ollamaStreamText {raw} {
     foreach line [split $raw "\n"] {
         set line [string trim $line]
         if {$line eq ""} { continue }
-        if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $line -> piece]} {
-            append text [::auto_comment::unescapeJson $piece]
-        }
+        append text [::auto_comment::jsonGetString $line content]
     }
     return $text
 }
@@ -836,9 +889,7 @@ proc ::auto_comment::ollamaStreamReasoning {raw} {
     foreach line [split $raw "\n"] {
         set line [string trim $line]
         if {$line eq ""} { continue }
-        if {[regexp {"message"\s*:\s*\{[^{}]*?"thinking"\s*:\s*"((?:[^"\\]|\\.)*)"} $line -> piece]} {
-            append text [::auto_comment::unescapeJson $piece]
-        }
+        append text [::auto_comment::jsonGetString $line thinking]
     }
     return $text
 }
@@ -936,17 +987,12 @@ proc ::auto_comment::geminiPartsText {payload {thought 0}} {
 
 proc ::auto_comment::extractOpenAIChoice {raw} {
     if {![regexp {"choices"\s*:\s*\[} $raw]} { return "" }
-    if {[regexp {"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> text]} {
-        return [::auto_comment::unescapeJson $text]
-    }
-    return ""
+    return [::auto_comment::jsonGetString $raw content]
 }
 
 proc ::auto_comment::extractOllamaMessage {raw} {
-    if {![regexp {"message"\s*:\s*\{.*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $raw -> text]} {
-        return ""
-    }
-    return [::auto_comment::unescapeJson $text]
+    if {[string first "\"message\"" $raw] < 0} { return "" }
+    return [::auto_comment::jsonGetString $raw content]
 }
 
 # ::auto_comment::unescapeJson
@@ -1191,7 +1237,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
     set outArgs [expr {$stream \
         ? [list -D $headfile --data-binary @$tmpfile --stderr $errfile] \
         : [list -o $replyfile -w {%{http_code}} --data-binary @$tmpfile --stderr $errfile]}]
-    set args [list curl -sS -L --post301 --post302 {*}[::auto_comment::post303Flag] \
+    set args [list curl -sS -N -L --post301 --post302 {*}[::auto_comment::post303Flag] \
         --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} -X POST {*}$outArgs]
     # A redirect must not downgrade an encrypted request: -L resends the prompt
@@ -1414,25 +1460,13 @@ proc ::auto_comment::streamLineText {line} {
             return [dict create answer [::auto_comment::geminiPartsText $payload] \
                 thinking [::auto_comment::geminiPartsText $payload 1]]
         }
-        set answer ""
-        if {[regexp {"delta"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
-            set answer [::auto_comment::unescapeJson $piece]
-        }
-        set thinking ""
-        if {[regexp {"delta"\s*:\s*\{[^{}]*?"reasoning_content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
-            set thinking [::auto_comment::unescapeJson $piece]
-        }
+        set answer [::auto_comment::jsonGetString $payload content]
+        set thinking [::auto_comment::jsonGetString $payload reasoning_content]
         return [dict create answer $answer thinking $thinking]
     }
     if {[string first "\"message\"" $trimmed] >= 0} {
-        set answer ""
-        if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $trimmed -> piece]} {
-            set answer [::auto_comment::unescapeJson $piece]
-        }
-        set thinking ""
-        if {[regexp {"message"\s*:\s*\{[^{}]*?"thinking"\s*:\s*"((?:[^"\\]|\\.)*)"} $trimmed -> piece]} {
-            set thinking [::auto_comment::unescapeJson $piece]
-        }
+        set answer [::auto_comment::jsonGetString $trimmed content]
+        set thinking [::auto_comment::jsonGetString $trimmed thinking]
         return [dict create answer $answer thinking $thinking]
     }
     return [dict create answer "" thinking ""]
@@ -1548,6 +1582,23 @@ proc ::auto_comment::asyncSpec {prompt maxTokens ceiling idle messages effortOve
     }
 }
 
+# ::auto_comment::asyncSpecFor snap prompt maxTokens ceiling idle messages effortOverride
+#   Build a request spec from the provider configuration captured when the chain
+#   started, not from whatever the live settings say now: a continuation turn
+#   must keep talking to the same endpoint and model with the same key even if
+#   Review Settings is edited while the reply is still running. The live values
+#   are put back immediately after the spec is built, so this is invisible to the
+#   rest of the application.
+proc ::auto_comment::asyncSpecFor {snap prompt maxTokens ceiling idle messages effortOverride} {
+    set saved [::auto_comment::settingsSnapshot]
+    if {[llength $snap]} { ::auto_comment::settingsRestore $snap }
+    set code [catch {
+        ::auto_comment::asyncSpec $prompt $maxTokens $ceiling $idle $messages $effortOverride
+    } res opts]
+    if {[llength $saved]} { ::auto_comment::settingsRestore $saved }
+    return -options $opts $res
+}
+
 # ::auto_comment::queryAsync
 #   Ask the selected provider without blocking the event loop.
 #
@@ -1578,9 +1629,11 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
         return ""
     }
     # The ceiling is the setting unless the caller named one; the reply timeout
-    # is always the setting - it is what makes "no limit" safe.
+    # is always the setting - it is what makes "no limit" safe. The provider
+    # configuration is captured here so every continuation turn uses it.
     set ceiling [expr {$timeout eq "" ? [::auto_comment::requestCeilingValue] : $timeout}]
     set idle [::auto_comment::idleTimeoutSeconds]
+    set snap [::auto_comment::settingsSnapshot]
     lassign [::auto_comment::asyncSpec $prompt $maxTokens $ceiling $idle "" ""] spec parser
     if {[dict exists $spec error]} {
         after 0 [list {*}$callback [dict get $spec error]]
@@ -1592,9 +1645,9 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
     set ::auto_comment::async($token) [dict create \
         spec {} callback $callback parser $parser progress $progress \
         cont [dict create prompt $prompt maxTokens $maxTokens ceiling $ceiling idle $idle \
-            answer "" think "" stage initial started [clock seconds] rawAccum 0] \
+            snap $snap answer "" think "" stage initial started [clock seconds] rawAccum 0] \
         out "" shown "" shownThink "" shownAt 0 scanned 0 liveAnswer "" liveThink "" \
-        prefixAnswer "" prefixThink "" chan "" native 0]
+        prefixAnswer "" prefixThink "" chan "" native 0 idleTimer ""]
     set failed [::auto_comment::launchTurn $token $spec]
     if {$failed ne ""} {
         catch { unset ::auto_comment::async($token) }
@@ -1632,6 +1685,10 @@ proc ::auto_comment::launchTurn {token spec} {
     dict set st prefixThink $preT
     dict set st chan ""
     dict set st native 0
+    dict set st idleTimer ""
+    set idle 0
+    catch { set idle [dict get $spec idle] }
+    dict set st idle $idle
     set ::auto_comment::async($token) $st
     set progress [dict get $st progress]
     if {[dict exists $spec url] && [llength [info commands sc_httpPost]] > 0} {
@@ -1665,6 +1722,7 @@ proc ::auto_comment::launchTurn {token spec} {
     dict set st chan $chan
     set ::auto_comment::async($token) $st
     fileevent $chan readable [list ::auto_comment::asyncRead $token]
+    ::auto_comment::armIdleTimer $token
     return ""
 }
 
@@ -1676,33 +1734,34 @@ proc ::auto_comment::continueAsk {kind} {
     if {$kind eq "reason"} {
         return "You ran out of output budget while reasoning. Continue from the reasoning above and write the final answer only, without repeating your reasoning."
     }
-    return "Continue exactly where you left off. Do not repeat what you already wrote; write only the remaining text."
+    return "Continue exactly where you left off. If the cut fell inside a word, write the rest of that word; if it fell between words, begin with a space. Do not repeat what you already wrote; write only the remaining text."
 }
 
 # The effort a continuation turn carries. On Phoenix Grove thinking is turned
 # off: the reasoning is already in the conversation (or the text to finish is
 # already half written), and asking the model to think again is how the budget
 # was spent the first time. Other endpoints keep whatever the settings say -
-# "none" is not a value every OpenAI-compatible server accepts.
-proc ::auto_comment::continuationEffort {} {
-    if {[info exists ::auto_comment::provider] && $::auto_comment::provider eq "pgs"} {
+# "none" is not a value every OpenAI-compatible server accepts. snap is the
+# provider configuration captured when the chain started.
+proc ::auto_comment::continuationEffort {{snap ""}} {
+    set provider ""
+    if {[llength $snap] && [dict exists $snap ::auto_comment::provider]} {
+        set provider [dict get $snap ::auto_comment::provider]
+    } elseif {[info exists ::auto_comment::provider]} {
+        set provider $::auto_comment::provider
+    }
+    if {$provider eq "pgs"} {
         return "none"
     }
     return ""
 }
 
-# Stitch a continuation onto the text before it. A cut can fall between two
-# words or inside one; a space is added when both sides are non-space and the
-# continuation does not open with punctuation, which is what a model asks to
-# "continue where you left off" normally starts with.
+# Stitch a continuation onto the text before it exactly as the endpoint wrote
+# it. The boundary is the continuation turn's own: continueAsk asks the model
+# to write the rest of a split word, or to begin with a space when the cut fell
+# between words, so adding a separator here would corrupt a word split at its
+# middle ("posi" + "tion" becoming "posi tion").
 proc ::auto_comment::mergeAnswer {a b} {
-    if {$a eq ""} { return $b }
-    if {$b eq ""} { return $a }
-    set last [string index $a end]
-    if {[string trim $last] ne "" && ![regexp {^\s} $b] \
-            && ![regexp {^[.,;:!?\)\]\"\u2019\u201d]} $b]} {
-        return "$a $b"
-    }
     return "$a$b"
 }
 
@@ -1811,7 +1870,11 @@ proc ::auto_comment::deliverTurn {token text raw cut body {errorText ""}} {
         set want ""
         if {$added} {
             set want answer
-        } elseif {$cleanedNow eq "" && $allThink ne "" && $stage ne "reasoning"} {
+        } elseif {$cleanedNow eq "" && $turnThink ne "" && $stage ne "reasoning"} {
+            # Only thinking that arrived on THIS turn earns a handback: an
+            # empty limit-cut turn after a previous thinking turn must stop and
+            # hand over what already arrived, not ask the model again with the
+            # same reasoning it already gave.
             set want reason
         }
         if {$want ne ""} {
@@ -1844,9 +1907,11 @@ proc ::auto_comment::deliverTurn {token text raw cut body {errorText ""}} {
                 dict set cont stage $newStage
                 dict set st cont $cont
                 set ::auto_comment::async($token) $st
-                lassign [::auto_comment::asyncSpec [dict get $cont prompt] \
+                set snap ""
+                catch { set snap [dict get $cont snap] }
+                lassign [::auto_comment::asyncSpecFor $snap [dict get $cont prompt] \
                     [dict get $cont maxTokens] $turnTimeout [dict get $cont idle] \
-                    $msgs [::auto_comment::continuationEffort]] spec2 parser2
+                    $msgs [::auto_comment::continuationEffort $snap]] spec2 parser2
                 if {[dict exists $spec2 error]} {
                     ::auto_comment::failTurn $token [dict get $spec2 error]
                     return
@@ -1905,6 +1970,25 @@ proc ::auto_comment::handBack {progress callback text {thinking ""}} {
     }
     {*}$callback $text
     return
+}
+
+# ::auto_comment::parserResult parser body cut
+#   Run a provider's reply parser (Gemini or DeepSeek) and return {text errorText}.
+#   A reply that stopped at its output limit with thinking but no answer text is
+#   reported by those parsers as "returned an empty response"; on a cut that is
+#   not a failure to show yet - deliverTurn needs the empty answer plus the
+#   message so it can hand the thinking back and ask for the answer only. Only
+#   that specific empty-response message is deferred; parse errors and a stream
+#   that ended early stay errors.
+proc ::auto_comment::parserResult {parser body cut} {
+    set parsed [{*}$parser $body]
+    set errText ""
+    if {$cut && [string match "ERROR:*" $parsed] \
+            && [string match "*returned an empty response*" $parsed]} {
+        set errText $parsed
+        set parsed ""
+    }
+    return [list $parsed $errText]
 }
 
 # The worker answered: the status and the body, and nothing else. It is the same
@@ -1971,10 +2055,10 @@ proc ::auto_comment::nativeReply {token status body} {
         # again instead of writing half a sentence.
         set cut 0
         catch { set cut [::auto_comment::noteCut $body] }
-        set parsed [{*}$parser $body]
         set rawAnswer ""
         catch { set rawAnswer [::auto_comment::replyText $body] }
-        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $body
+        lassign [::auto_comment::parserResult $parser $body $cut] parsed errText
+        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $body $errText
         return
     }
     set failure [::auto_comment::replyFailure $status $body $auth]
@@ -2008,13 +2092,18 @@ proc ::auto_comment::asyncRead {token} {
     set st $::auto_comment::async($token)
     set chan [dict get $st chan]
     if {![eof $chan]} {
-        dict append st out [read $chan]
-        set ::auto_comment::async($token) $st
-        # The answer reaches the progress command as it arrives; the idle timer
-        # lives in curl, so a reasoning chunk nobody is shown still counts.
-        ::auto_comment::streamProgress $token
+        set piece [read $chan]
+        if {$piece ne ""} {
+            dict append st out $piece
+            set ::auto_comment::async($token) $st
+            # The answer reaches the progress command as it arrives; the idle
+            # timer is a silence gap, so every piece that arrives restarts it.
+            ::auto_comment::armIdleTimer $token
+            ::auto_comment::streamProgress $token
+        }
         return
     }
+    ::auto_comment::disarmIdleTimer $token
     dict append st out [read $chan]
     fileevent $chan readable {}
     catch { close $chan }
@@ -2043,16 +2132,33 @@ proc ::auto_comment::asyncRead {token} {
     set auth [expr {[dict get $spec authfile] ne ""}]
 
     if {$parser ne ""} {
-        # The payload carries the finish reason whatever parses it, as on the
-        # native path: a Gemini or DeepSeek reply that stopped at its token limit
-        # is a cut here too.
-        ::auto_comment::noteCut ""
+        # The status and the transport's own failure come before the parser, as
+        # they do on the native path: a refused key or a 5xx gateway must be
+        # reported as that, not as the provider parser's "could not parse" or
+        # "empty response", and a connection that never answered must keep its
+        # transient failure text.
+        if {$status eq "" || $status eq "000"} {
+            ::auto_comment::noteCut ""
+            if {$reason ne ""} {
+                ::auto_comment::failTurn $token "ERROR: request failed: $reason"
+                return
+            }
+            ::auto_comment::failTurn $token \
+                "ERROR: [::auto_comment::emptyReplyError $status $raw]"
+            return
+        }
+        if {[regexp {^[345][0-9][0-9]$} $status]} {
+            ::auto_comment::noteCut ""
+            ::auto_comment::failTurn $token \
+                [::auto_comment::replyFailure $status $raw $auth]
+            return
+        }
         set cut 0
         catch { set cut [::auto_comment::noteCut $raw] }
-        set parsed [{*}$parser $raw]
         set rawAnswer ""
         catch { set rawAnswer [::auto_comment::replyText $raw] }
-        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $raw
+        lassign [::auto_comment::parserResult $parser $raw $cut] parsed errText
+        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $raw $errText
         return
     }
     set failure [::auto_comment::replyFailure $status $raw $auth]
@@ -2084,6 +2190,74 @@ proc ::auto_comment::asyncRead {token} {
     return
 }
 
+# ::auto_comment::disarmIdleTimer token
+#   Cancel the armed silence-gap timer for a request, if one is armed.
+proc ::auto_comment::disarmIdleTimer {token} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    set old ""
+    catch { set old [dict get $st idleTimer] }
+    if {$old ne ""} { catch { after cancel $old } }
+    dict set st idleTimer ""
+    set ::auto_comment::async($token) $st
+    return
+}
+
+# ::auto_comment::armIdleTimer token
+#   Arm the reply-timeout timer for a curl-child request. The bound is a gap
+#   between bytes (no bytes at all for the configured minutes), so every read
+#   restarts it; it is not a throughput average. idle 0 disarms it. The native
+#   sc_httpPost worker enforces the same gap itself and never arms this timer.
+proc ::auto_comment::armIdleTimer {token} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    set old ""
+    catch { set old [dict get $st idleTimer] }
+    if {$old ne ""} { catch { after cancel $old } }
+    set idle 0
+    catch { set idle [dict get $st idle] }
+    set id ""
+    if {$idle > 0 && ![dict get $st native]} {
+        set id [after [expr {$idle * 1000}] \
+            [list ::auto_comment::idleExpired $token]]
+    }
+    dict set st idleTimer $id
+    set ::auto_comment::async($token) $st
+    return
+}
+
+# ::auto_comment::idleExpired token
+#   No bytes arrived for the reply-timeout minutes: stop the curl child, clean up
+#   its files and report the idle failure the prose queue retries. Cancelled here
+#   rather than by curl's own slow-transfer option so a slow trickle that keeps
+#   arriving is never mistaken for silence.
+proc ::auto_comment::idleExpired {token} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    if {[dict get $st native]} { return }
+    dict set st idleTimer ""
+    set ::auto_comment::async($token) $st
+    set idle 0
+    catch { set idle [dict get $st idle] }
+    set chan ""
+    catch { set chan [dict get $st chan] }
+    if {$chan ne ""} {
+        set pid ""
+        catch { set pid [pid $chan] }
+        ::auto_comment::cancelChild $chan $pid
+        fileevent $chan readable {}
+        catch { close $chan }
+    }
+    set spec [dict get $st spec]
+    ::auto_comment::chatCleanup $spec
+    catch { file delete -force [dict get $spec replyfile] }
+    catch { file delete -force [dict get $spec errfile] }
+    catch { file delete -force [dict get $spec headfile] }
+    ::auto_comment::failTurn $token \
+        "ERROR: request failed: [::auto_comment::idleMessage $idle]"
+    return
+}
+
 # ::auto_comment::cancelChild
 #   Terminate the curl child of an in-flight request on any platform.
 #
@@ -2110,9 +2284,10 @@ proc ::auto_comment::cancelChild {chan pid} {
 proc ::auto_comment::cancelAsync {token} {
     if {$token eq "" || ![info exists ::auto_comment::async($token)]} { return }
     set st $::auto_comment::async($token)
-    # A native request has no child to kill: the POST runs on the worker thread
-    # and cannot be aborted, so the token is dropped and the answer, when it
-    # comes, is ignored by ::auto_comment::nativeReply.
+    set wasNative 0
+    catch { set wasNative [dict get $st native] }
+    ::auto_comment::disarmIdleTimer $token
+    set st $::auto_comment::async($token)
     set chan ""
     catch { set chan [dict get $st chan] }
     if {$chan ne ""} {
@@ -2122,10 +2297,16 @@ proc ::auto_comment::cancelAsync {token} {
         fileevent $chan readable {}
         catch { close $chan }
     }
+    if {$wasNative && [llength [info commands sc_httpPostCancel]] > 0} {
+        # The worker marks this job cancelled and its transfer callback aborts
+        # the in-flight request, so the serial worker is free for the next one.
+        catch { sc_httpPostCancel [list ::auto_comment::nativeReply $token] }
+    }
     set spec [dict get $st spec]
     ::auto_comment::chatCleanup $spec
     catch { file delete -force [dict get $spec replyfile] }
     catch { file delete -force [dict get $spec errfile] }
+    catch { file delete -force [dict get $spec headfile] }
     unset ::auto_comment::async($token)
     return
 }
@@ -2656,7 +2837,8 @@ proc ::auto_comment::modelChanged {w} {
 
 # ::auto_comment::presetSelectionClear
 #   A field changed by hand: the dropdown stops showing a preset name as though
-#   that preset were still the live set. Applying a preset leaves no marker.
+#   that preset were still the live set. The edit target is kept, so pressing
+#   Update after changing a loaded preset still updates that preset.
 proc ::auto_comment::presetSelectionClear {w} {
     if {![info exists ::auto_comment::selectedPreset] || $::auto_comment::selectedPreset eq ""} { return }
     set ::auto_comment::selectedPreset ""
@@ -2852,6 +3034,7 @@ proc ::auto_comment::presetChosen {w} {
     # settingsChanged clears the selection as a hand edit would; the preset is
     # the live set right now, so name it in the dropdown (no other marker).
     set ::auto_comment::selectedPreset $name
+    set ::auto_comment::presetEditTarget $name
     catch { $w.content.presets.combo set $name }
     return
 }
@@ -2896,19 +3079,28 @@ proc ::auto_comment::presetSaveAs {w} {
     if {$name eq ""} { return }
     ::auto_comment::presetSave $name
     set ::auto_comment::selectedPreset $name
+    set ::auto_comment::presetEditTarget $name
     ::auto_comment::refreshPresetCombo $w
     catch { $w.content.presets.combo set $name }
     return
 }
 
 # ::auto_comment::presetUpdateButton
-#   The Update button: overwrite the selected preset with the live settings.
+#   The Update button: overwrite the selected preset with the live settings. If
+#   the dropdown was cleared by editing a field, the last chosen preset is still
+#   the update target.
 proc ::auto_comment::presetUpdateButton {w} {
     set name ""
     catch { set name [$w.content.presets.combo get] }
+    if {$name eq ""} {
+        catch { set name $::auto_comment::presetEditTarget }
+    }
     if {$name eq ""} { return }
     if {[::auto_comment::presetUpdate $name]} {
         set ::auto_comment::selectedPreset $name
+        set ::auto_comment::presetEditTarget $name
+        ::auto_comment::refreshPresetCombo $w
+        catch { $w.content.presets.combo set $name }
     }
     return
 }
@@ -2918,9 +3110,13 @@ proc ::auto_comment::presetUpdateButton {w} {
 proc ::auto_comment::presetDeleteButton {w} {
     set name ""
     catch { set name [$w.content.presets.combo get] }
+    if {$name eq ""} {
+        catch { set name $::auto_comment::presetEditTarget }
+    }
     if {$name eq ""} { return }
     if {[::auto_comment::presetDelete $name]} {
         set ::auto_comment::selectedPreset ""
+        set ::auto_comment::presetEditTarget ""
         catch { $w.content.presets.combo set "" }
         ::auto_comment::refreshPresetCombo $w
     }
@@ -2961,8 +3157,9 @@ proc ::auto_comment::openSettings {combo {providerCombo ""}} {
 #   section grows after a provider switch: the remembered size is the reader's
 #   own, so the window is only grown when the content needs more room, never
 #   shrunk back, and a window that would hang past the bottom edge is lifted by
-#   the overlap. Passing a position read back from winfo would hand the window
-#   manager its own coordinates and let the dialog drift on every change.
+#   the overlap. The position is read back from wm geometry, the same outer
+#   coordinates wm geometry sets, so re-applying it never assumes how the window
+#   manager counts decorations and repeated calls leave the dialog where it is.
 proc ::auto_comment::refitDialog {w} {
     set top [winfo toplevel $w]
     if {![winfo exists $top] || ![winfo ismapped $top]} { return }
@@ -2981,13 +3178,18 @@ proc ::auto_comment::refitDialog {w} {
     if {$ht < $curH} { set ht $curH }
     # Capping the height is not enough on its own: the window keeps its top, so
     # a capped dialog can still hang past the bottom edge. Lift it by the
-    # overlap it would have, which leaves a dialog that fits exactly where the
-    # user put it and needs no assumption about the window decoration.
+    # overlap it would have, leaving a dialog that fits where the user put it.
+    set x [winfo x $top]
+    set y [winfo y $top]
+    if {[regexp {^[0-9]+x[0-9]+([+-][0-9]+)([+-][0-9]+)$} [wm geometry $top] -> gx gy]} {
+        scan $gx %d x
+        scan $gy %d y
+    }
     set limit [expr {[winfo screenheight $top] - 40}]
-    set over [expr {[winfo rooty $top] + $ht - $limit}]
+    set over [expr {$y + $ht - $limit}]
     if {$over > 0} {
-        set y [expr {max(0, [winfo y $top] - $over)}]
-        wm geometry $top "${wd}x${ht}+[winfo x $top]+${y}"
+        set y [expr {max(0, $y - $over)}]
+        wm geometry $top "${wd}x${ht}+${x}+${y}"
     } elseif {$wd != $curW || $ht != $curH} {
         wm geometry $top "${wd}x${ht}"
     }
@@ -3122,6 +3324,7 @@ proc ::auto_comment::buildSettings {root} {
     ttk::label $w.content.presets.lbl -text [::auto_comment::t CoachPresetLabel "Preset:"]
     pack $w.content.presets.lbl -side left -padx {0 6}
     set ::auto_comment::selectedPreset ""
+    set ::auto_comment::presetEditTarget ""
     ttk::combobox $w.content.presets.combo -width 22 -state readonly \
         -textvariable ::auto_comment::selectedPreset \
         -values [::auto_comment::presetNames]
@@ -3184,7 +3387,7 @@ proc ::auto_comment::buildSettings {root} {
     bind $w.content.limits.idle <KeyRelease> [list ::auto_comment::presetSelectionClear $w]
     bind $w.content.limits.idle <FocusOut> [list ::auto_comment::presetSelectionClear $w]
     ttk::label $w.content.limits.idleHint -justify left -wraplength 420 \
-        -text [::auto_comment::t CoachIdleTimeoutHint "If no data arrives for this many minutes the request is stopped and retried (0 turns it off). A model that is still sending is never cut off."]
+        -text [::auto_comment::t CoachIdleTimeoutHint "If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving."]
     grid $w.content.limits.idleHint -row 5 -column 0 -columnspan 2 -sticky w -pady {4 0}
 
     # --- none ---
@@ -3476,11 +3679,27 @@ proc ::auto_comment::geminiModelsUrl {} {
 }
 
 # ::auto_comment::geminiModelCmd
-#   The curl command that asks Gemini for its model list.
+#   The curl command that asks Gemini for its model list. Returns {cmd authfile}:
+#   the key goes in a private curl config file, never in argv where ps shows it
+#   to every user on the machine.
 proc ::auto_comment::geminiModelCmd {} {
-    return [list curl -s --max-time 15 --connect-timeout 4 \
-        -H "x-goog-api-key: $::auto_comment::apiKey" \
-        [::auto_comment::geminiModelsUrl]]
+    set url [::auto_comment::geminiModelsUrl]
+    set cmd [list curl -s --max-time 15 --connect-timeout 4]
+    set authfile ""
+    if {$::auto_comment::apiKey ne ""} {
+        if {[::auto_comment::cleartextKeyError $url $::auto_comment::apiKey] eq ""} {
+            if {![catch {set authfile [::auto_comment::writeCurlConfig \
+                    "x-goog-api-key: $::auto_comment::apiKey"]} err]} {
+                lappend cmd --config $authfile
+            } else {
+                ::auto_comment::logDebug "Auto Comment: cannot write the auth file: $err"
+            }
+        } else {
+            ::auto_comment::logDebug "Auto Comment: not sending the API key to $url: not https"
+        }
+    }
+    lappend cmd $url
+    return [dict create cmd $cmd authfile $authfile]
 }
 
 # ::auto_comment::geminiModelsFrom
@@ -3501,8 +3720,13 @@ proc ::auto_comment::geminiModelsFrom {raw} {
 #   Queries the Gemini API for the current list of available models.
 #   Returns a list of model names (without the "models/" prefix), or {} on failure.
 proc ::auto_comment::fetchGeminiModels {} {
+    set req [::auto_comment::geminiModelCmd]
     set result ""
-    if {[catch {exec {*}[::auto_comment::geminiModelCmd] 2>@1} result]} {
+    set code [catch {exec {*}[dict get $req cmd] 2>@1} result]
+    if {[dict get $req authfile] ne ""} {
+        catch { file delete -force [dict get $req authfile] }
+    }
+    if {$code} {
         ::auto_comment::logDebug "Auto Comment: fetchGeminiModels curl error: $result"
         return {}
     }
@@ -3512,14 +3736,18 @@ proc ::auto_comment::fetchGeminiModels {} {
 # ::auto_comment::fetchGeminiModelsAsync
 #   fetchGeminiModels on the event loop; callback is called with the same list.
 proc ::auto_comment::fetchGeminiModelsAsync {callback} {
-    ::auto_comment::curlAsync [::auto_comment::geminiModelCmd] \
-        [list ::auto_comment::modelsByCallback $callback ::auto_comment::geminiModelsFrom]
+    set req [::auto_comment::geminiModelCmd]
+    ::auto_comment::curlAsync [dict get $req cmd] [list \
+        ::auto_comment::modelsByCallback $callback ::auto_comment::geminiModelsFrom \
+        [dict get $req authfile]]
 }
 
 # ::auto_comment::modelsByCallback
 #   Answer a model-list fetch: a failed curl is the empty list, an answer is
-#   whatever parse makes of its output.
-proc ::auto_comment::modelsByCallback {callback parse ok raw} {
+#   whatever parse makes of its output. The request's private auth file is
+#   removed once the child has finished.
+proc ::auto_comment::modelsByCallback {callback parse authfile ok raw} {
+    if {$authfile ne ""} { catch { file delete -force $authfile } }
     if {!$ok} {
         {*}$callback {}
         return
@@ -3528,17 +3756,25 @@ proc ::auto_comment::modelsByCallback {callback parse ok raw} {
 }
 
 # ::auto_comment::deepseekModelCmd
-#   The curl command that asks DeepSeek for its model list. The key rides in the
-#   header only when the endpoint is not one that would leak it in cleartext.
+#   The curl command that asks DeepSeek for its model list. Returns {cmd authfile}:
+#   the key rides in a private config file only when the endpoint is not one that
+#   would leak it in cleartext, never in argv.
 proc ::auto_comment::deepseekModelCmd {} {
     set url "$::auto_comment::deepseekApiBase/models"
-    set headers {}
+    set cmd [list curl -s --max-time 15 --connect-timeout 4]
+    set authfile ""
     if {[::auto_comment::cleartextKeyError $url $::auto_comment::deepseekApiKey] eq ""} {
-        lappend headers -H "Authorization: Bearer $::auto_comment::deepseekApiKey"
+        if {![catch {set authfile [::auto_comment::writeCurlConfig \
+                "Authorization: Bearer $::auto_comment::deepseekApiKey"]} err]} {
+            lappend cmd --config $authfile
+        } else {
+            ::auto_comment::logDebug "Auto Comment: cannot write the auth file: $err"
+        }
     } else {
         ::auto_comment::logDebug "Auto Comment: not sending the API key to $url: not https"
     }
-    return [list curl -s --max-time 15 --connect-timeout 4 {*}$headers $url]
+    lappend cmd $url
+    return [dict create cmd $cmd authfile $authfile]
 }
 
 # ::auto_comment::deepseekModelsFrom
@@ -3555,8 +3791,13 @@ proc ::auto_comment::deepseekModelsFrom {raw} {
 #   Queries the DeepSeek API for the current list of available models.
 #   Returns a list of model ids, or {} on failure.
 proc ::auto_comment::fetchDeepSeekModels {} {
+    set req [::auto_comment::deepseekModelCmd]
     set result ""
-    if {[catch {exec {*}[::auto_comment::deepseekModelCmd] 2>@1} result]} {
+    set code [catch {exec {*}[dict get $req cmd] 2>@1} result]
+    if {[dict get $req authfile] ne ""} {
+        catch { file delete -force [dict get $req authfile] }
+    }
+    if {$code} {
         ::auto_comment::logDebug "Auto Comment: fetchDeepSeekModels curl error: $result"
         return {}
     }
@@ -3566,8 +3807,10 @@ proc ::auto_comment::fetchDeepSeekModels {} {
 # ::auto_comment::fetchDeepSeekModelsAsync
 #   fetchDeepSeekModels on the event loop; callback is called with the same list.
 proc ::auto_comment::fetchDeepSeekModelsAsync {callback} {
-    ::auto_comment::curlAsync [::auto_comment::deepseekModelCmd] \
-        [list ::auto_comment::modelsByCallback $callback ::auto_comment::deepseekModelsFrom]
+    set req [::auto_comment::deepseekModelCmd]
+    ::auto_comment::curlAsync [dict get $req cmd] [list \
+        ::auto_comment::modelsByCallback $callback ::auto_comment::deepseekModelsFrom \
+        [dict get $req authfile]]
 }
 
 # ::auto_comment::modelListTargets
@@ -4282,7 +4525,7 @@ proc ::auto_comment::autoLoadModels {w provider} {
     }
     set ck [::auto_comment::modelsCacheKey $provider]
     if {[dict exists $modelCache $ck]} {
-        ::auto_comment::applyModelList $combo [dict get $modelCache $ck]
+        ::auto_comment::fillModels $w $provider [dict get $modelCache $ck]
         return
     }
     if {[dict exists $modelInflight $ck]} { return }
@@ -4338,8 +4581,31 @@ proc ::auto_comment::autoLoadDone {w provider ck seq session result} {
     dict set modelCache $ck $result
     if {![winfo exists $w] || ![winfo exists $w.content.$provider]} { return }
     if {[::auto_comment::modelsCacheKey $provider] ne $ck} { return }
-    ::auto_comment::applyModelList $w.content.$provider.model $result
+    ::auto_comment::fillModels $w $provider $result
     return
+}
+
+# ::auto_comment::fillModels w provider result
+#   Apply a model list to the dialog's model field and rebuild the effort control
+#   when the list filled an empty field with its first model: the thinking levels
+#   and hints follow the model, so leaving the old model's control in place showed
+#   choices the newly selected model does not accept.
+proc ::auto_comment::fillModels {w provider result} {
+    set combo $w.content.$provider.model
+    if {![winfo exists $combo]} {
+        return [::auto_comment::applyModelList $combo $result]
+    }
+    set var ""
+    catch { set var [$combo cget -textvariable] }
+    set before ""
+    if {$var ne "" && [info exists $var]} { set before [set $var] }
+    set ok [::auto_comment::applyModelList $combo $result]
+    set after $before
+    if {$var ne "" && [info exists $var]} { set after [set $var] }
+    if {$ok && $before ne $after} {
+        catch { ::auto_comment::modelChanged $w }
+    }
+    return $ok
 }
 
 # Native Gemini and DeepSeek request specs and reply parsers, for the
@@ -4363,13 +4629,27 @@ proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""} {messages ""}} {
         catch {file delete -force $tmpfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
-        -H {Content-Type: application/json} \
-        -H "x-goog-api-key: $::auto_comment::apiKey" \
-        -D $headfile -X POST -d @$tmpfile $url]
+    # The key file is for the curl fallback only, as in chatSpec and
+    # deepseekSpec: the native transport sends the header from memory, and the
+    # key need not sit on disk for the length of the request.
+    set authfile ""
+    if {[llength [info commands sc_httpPost]] == 0 && $::auto_comment::apiKey ne ""} {
+        if {[::auto_comment::cleartextKeyError $url $::auto_comment::apiKey] eq ""} {
+            if {[catch {set authfile [::auto_comment::writeCurlConfig \
+                    "x-goog-api-key: $::auto_comment::apiKey"]} err]} {
+                catch {file delete -force $tmpfile}
+                catch {file delete -force $headfile}
+                return [dict create error "ERROR: cannot write the request: $err"]
+            }
+        }
+    }
+    set args [list curl -s -N --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
+        -H {Content-Type: application/json}]
+    if {$authfile ne ""} { lappend args --config $authfile }
+    lappend args -D $headfile -X POST -d @$tmpfile $url
     set headers [list "Content-Type: application/json" \
         "x-goog-api-key: $::auto_comment::apiKey"]
-    return [dict create args $args tmpfile $tmpfile headfile $headfile authfile "" \
+    return [dict create args $args tmpfile $tmpfile headfile $headfile authfile $authfile \
         url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
@@ -4396,7 +4676,7 @@ proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""} {messages ""} {
         catch {file delete -force $authfile}
         return [dict create error "ERROR: cannot write the request: $err"]
     }
-    set args [list curl -s --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
+    set args [list curl -s -N --connect-timeout 15 {*}[::auto_comment::timeoutArgs $timeout $idle] \
         -H {Content-Type: application/json} --config $authfile \
         -D $headfile -X POST --data-binary @$tmpfile $url]
     set headers [list "Content-Type: application/json" \

@@ -21,11 +21,15 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
 #include <unistd.h>
 #include <vector>
 
@@ -108,24 +112,31 @@ bool writeFile(const std::string &path, const std::string &data) {
  * only "nothing came back" is a message about the wrong thing - the reason is
  * what the caller shows.
  */
+int readPidFile(const std::string &path) {
+  const std::string text = readFile(path);
+  if (text.empty()) { return 0; }
+  return std::atoi(text.c_str());
+}
+
 httppost::Hop pipeOnce(const std::string &url,
                        const std::vector<std::string> &headers,
                        const std::string &body, long timeoutSeconds,
-                       long idleSeconds, const HttpPostChunk &onChunk) {
+                       long idleSeconds, const HttpPostChunk &onChunk,
+                       const std::atomic<bool> *cancel = nullptr) {
   httppost::Hop hop;
   std::string requestFile;
-  std::string headerFile;
   std::string errorFile;
   std::string configFile;
-  if (!tempFile(requestFile) || !tempFile(headerFile) || !tempFile(errorFile) ||
-      !tempFile(configFile)) {
-    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
+  std::string pidFile;
+  if (!tempFile(requestFile) || !tempFile(errorFile) ||
+      !tempFile(configFile) || !tempFile(pidFile)) {
+    for (const std::string &f : {requestFile, errorFile, configFile, pidFile}) {
       if (!f.empty()) { std::remove(f.c_str()); }
     }
     return hop;
   }
   if (!writeFile(requestFile, body)) {
-    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
+    for (const std::string &f : {requestFile, errorFile, configFile, pidFile}) {
       std::remove(f.c_str());
     }
     return hop;
@@ -135,15 +146,8 @@ httppost::Hop pipeOnce(const std::string &url,
   // the Location names, and following a hop at a time is the only way to take the
   // key off a hop that leaves the request's origin.
   std::string cmd = "curl -sS --connect-timeout 15";
-  // 0 is no limit: the whole-request ceiling is left off the command line.
-  if (timeoutSeconds > 0) {
-    cmd += " --max-time " + std::to_string(timeoutSeconds);
-  }
-  // The idle bound: curl aborts a transfer that receives less than one byte
-  // per second for idleSeconds, resetting on every byte it reads.
-  if (idleSeconds > 0) {
-    cmd += " --speed-limit 1 --speed-time " + std::to_string(idleSeconds);
-  }
+  // The ceiling and idle bound are enforced by the poll loop below; curl's own
+  // --max-time would race the loop and report its generic timeout wording.
   cmd += " -X POST";
   // A JSON body is the common case, but a caller that names its own
   // Content-Type must not end up sending two: the endpoint reads the first and
@@ -169,88 +173,135 @@ httppost::Hop pipeOnce(const std::string &url,
     config += "header = " + configQuote(header) + "\n";
   }
   if (!writeFile(configFile, config)) {
-    for (const std::string &f : {requestFile, headerFile, errorFile, configFile}) {
+    for (const std::string &f : {requestFile, errorFile, configFile, pidFile}) {
       std::remove(f.c_str());
     }
     return hop;
   }
   cmd += " --config " + shellQuote(configFile);
-  // The body goes to stdout so it can be read while it arrives, and the response
-  // header block - the status and the redirect target - to its own file. curl's
-  // -w would have mixed the status into the body, and -o would have held the
-  // whole answer back until the process ended.
-  cmd += " -D " + shellQuote(headerFile);
+  // The body goes to stdout so it can be read while it arrives; -i puts each
+  // response's header block in front of it, and the read loop parses the status
+  // and Location out as they stream, withholding a redirect hop's body from the
+  // live view.
+  cmd += " -H " + shellQuote("Expect:");
+  cmd += " -i -N";
   cmd += " --data-binary @" + shellQuote(requestFile);
   cmd += " " + shellQuote(url) + " 2>" + shellQuote(errorFile);
+  // The pid of the shell (which execs curl, so it is curl's pid too) lets the
+  // read loop kill a transfer its own silence or ceiling bound ends.
+  cmd = "echo $$ > " + shellQuote(pidFile) + "; exec " + cmd;
 
   FILE *pipe = popen(cmd.c_str(), "r");
   if (pipe != nullptr) {
+    const int fd = fileno(pipe);
+    const auto started = std::chrono::steady_clock::now();
+    auto lastActivity = started;
+    const auto deadline =
+        started + std::chrono::milliseconds(std::max<long>(1, timeoutSeconds) * 1000);
+    const auto idleLimit = std::chrono::milliseconds(std::max<long>(0, idleSeconds) * 1000);
+    std::string abortReason;
+    bool headersDone = false;
+    std::string raw;       // bytes not yet parsed as header lines
+    long liveStatus = 0;
+    std::string liveWhere;
     char buf[4096];
-    size_t got;
-    while ((got = fread(buf, 1, sizeof buf, pipe)) > 0) {
-      hop.reply.body.append(buf, got);
-      if (onChunk) {
-        onChunk(std::string(buf, got));
+    for (;;) {
+      if (cancel != nullptr && cancel->load()) {
+        abortReason = "request cancelled";
+        break;
       }
-    }
-    const int exited = pclose(pipe);
-    // The status and the hop's Location are the header block's: the last block
-    // is the answer, and 000 (no block, or none that named a status) is "no
-    // response", which is what a transport failure leaves.
-    const std::string head = readFile(headerFile);
-    long status = 0;
-    std::string where;
-    for (size_t pos = 0; pos < head.size();) {
-      const auto end = head.find('\n', pos);
-      std::string line =
-          head.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
-      if (!line.empty() && line.back() == '\r') {
-        line.pop_back();
+      const auto now = std::chrono::steady_clock::now();
+      if (timeoutSeconds > 0 && now >= deadline) {
+        abortReason = "the reply was still arriving when the " +
+                      std::to_string(timeoutSeconds) + " s ceiling ran out";
+        break;
       }
-      if (line.rfind("HTTP/", 0) == 0) {
-        std::istringstream in(line);
-        std::string proto;
-        in >> proto >> status;
-      } else {
-        const auto colon = line.find(':');
-        if (colon != std::string::npos &&
-            httppost::lowerAscii(line.substr(0, colon)) == "location") {
-          std::string value = line.substr(colon + 1);
-          const auto first = value.find_first_not_of(" \t");
-          const auto last = value.find_last_not_of(" \t\r");
-          where = first == std::string::npos
-                      ? std::string()
-                      : value.substr(first, last - first + 1);
+      if (idleSeconds > 0 && now - lastActivity >= idleLimit) {
+        abortReason = idleFailureText(idleSeconds);
+        break;
+      }
+      const bool bounded = timeoutSeconds > 0 || idleSeconds > 0 || cancel != nullptr;
+      struct pollfd pfd;
+      pfd.fd = fd;
+      pfd.events = POLLIN;
+      pfd.revents = 0;
+      const int ready = poll(&pfd, 1, bounded ? 500 : -1);
+      if (ready < 0) {
+        if (errno == EINTR) { continue; }
+        break;
+      }
+      if (ready == 0) { continue; }
+      const ssize_t got = read(fd, buf, sizeof buf);
+      if (got <= 0) { break; }
+      lastActivity = std::chrono::steady_clock::now();
+      raw.append(buf, static_cast<size_t>(got));
+      if (!headersDone) {
+        size_t consume = 0;
+        while (!headersDone) {
+          const auto nl = raw.find('\n', consume);
+          if (nl == std::string::npos) { break; }
+          std::string line = raw.substr(consume, nl - consume + 1);
+          consume = nl + 1;
+          if (line.rfind("HTTP/", 0) == 0) {
+            std::istringstream in(line);
+            std::string proto;
+            in >> proto >> liveStatus;
+            liveWhere.clear();
+          } else if (line == "\r\n" || line == "\n") {
+            headersDone = true;
+          } else {
+            const auto colon = line.find(':');
+            if (colon != std::string::npos &&
+                httppost::lowerAscii(line.substr(0, colon)) == "location") {
+              std::string value = line.substr(colon + 1);
+              const auto first = value.find_first_not_of(" \t");
+              const auto last = value.find_last_not_of(" \t\r\n");
+              liveWhere = first == std::string::npos
+                              ? std::string()
+                              : value.substr(first, last - first + 1);
+            }
+          }
         }
+        if (consume > 0) { raw.erase(0, consume); }
       }
-      pos = end == std::string::npos ? head.size() : end + 1;
+      if (headersDone && !raw.empty()) {
+        hop.reply.body.append(raw);
+        if (!(liveStatus >= 300 && liveStatus < 400) && onChunk) {
+          onChunk(raw);
+        }
+        raw.clear();
+      }
     }
-    hop.reply.status = status;
-    hop.location = where;
-    // curl prints a status even for a transfer it abandoned: a 200 whose body
-    // was cut off by --max-time or a reset exits non-zero, and the half-read
-    // document is not the server's answer. Without --fail a 4xx or 5xx exits 0,
-    // so the endpoint's own error page still arrives as an answer.
-    if (exited != 0) {
+    if (!abortReason.empty()) {
+      const int pid = readPidFile(pidFile);
+      if (pid > 0) { kill(pid, SIGTERM); }
+      pclose(pipe);
       hop.reply.status = 0;
-    }
-    if (hop.reply.status == 0) {
-      // Nothing answered: the reason is curl's, and it is the only thing the
-      // caller can report that is about the failure rather than the server.
-      hop.reply.body = readFile(errorFile);
-      // curl exit 28 --speed-time says "Operation too slow": name the idle
-      // bound the way the other two transports do.
-      if (idleSeconds > 0 &&
-          hop.reply.body.find("Operation too slow") != std::string::npos) {
-        hop.reply.body = idleFailureText(idleSeconds);
-      }
+      hop.reply.body = abortReason;
       hop.location.clear();
+    } else {
+      const int exited = pclose(pipe);
+      hop.reply.status = liveStatus;
+      hop.location = liveWhere;
+      // curl prints a status even for a transfer it abandoned: a 200 whose body
+      // was cut off by --max-time or a reset exits non-zero, and the half-read
+      // document is not the server's answer. Without --fail a 4xx or 5xx exits 0,
+      // so the endpoint's own error page still arrives as an answer.
+      if (exited != 0) {
+        hop.reply.status = 0;
+      }
+      if (hop.reply.status == 0) {
+        // Nothing answered: the reason is curl's, and it is the only thing the
+        // caller can report that is about the failure rather than the server.
+        hop.reply.body = readFile(errorFile);
+        hop.location.clear();
+      }
     }
   }
   std::remove(requestFile.c_str());
-  std::remove(headerFile.c_str());
   std::remove(errorFile.c_str());
   std::remove(configFile.c_str());
+  std::remove(pidFile.c_str());
   return hop;
 }
 
@@ -260,13 +311,15 @@ HttpPostReply httpPostPlatform(const std::string &url,
                                const std::vector<std::string> &headers,
                                const std::string &body, long timeoutSeconds,
                                long idleSeconds,
-                               const HttpPostChunk &onChunk) {
+                               const HttpPostChunk &onChunk,
+                               const std::atomic<bool> *cancel) {
   return httppost::httpPostFollow(
       url, headers, body, timeoutSeconds, idleSeconds,
-      [&onChunk](const std::string &hopUrl,
+      [&onChunk, cancel](const std::string &hopUrl,
                  const std::vector<std::string> &hopHeaders,
                  const std::string &hopBody, long remaining, long hopIdle) {
-        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining, hopIdle, onChunk);
+        return pipeOnce(hopUrl, hopHeaders, hopBody, remaining, hopIdle, onChunk,
+                        cancel);
       });
 }
 
