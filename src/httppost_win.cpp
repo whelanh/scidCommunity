@@ -400,7 +400,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                                       static_cast<DWORD>(body.size()), context));
           std::string abortReason;
           DWORD opError = 0;
-          if (!waitStep(false, sent, abortReason, opError)) {
+          if (!waitStep(true, sent, abortReason, opError)) {
             if (abortReason.empty()) {
               abortReason = cancelledError(opError)
                                 ? std::string("request cancelled")
