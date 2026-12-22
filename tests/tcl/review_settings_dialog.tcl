@@ -234,6 +234,7 @@ foreach path {
     content.ollama.key content.ollama.model content.ollama.effortbox
     content.openai.url content.openai.model content.openai.effortbox
     content.opencode.key content.opencode.model
+    content.pgs.key content.pgs.model content.pgs.effortbox
     content.gemini.model content.gemini.effortbox
     content.deepseek.key content.deepseek.model
 } {

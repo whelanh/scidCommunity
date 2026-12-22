@@ -73,7 +73,7 @@ set ::env(TMPDIR) $tmproot
 
 # ------------------------------------------------------------- provider list --
 puts "\n== provider list =="
-checkEq "all seven providers" [::auto_comment::providerList] {none local ollama openai opencode gemini deepseek}
+checkEq "all eight providers" [::auto_comment::providerList] {none local ollama openai opencode pgs gemini deepseek}
 check "none first so a fresh install sends nothing" \
     [expr {[lindex [::auto_comment::providerList] 0] eq "none"}]
 
@@ -83,9 +83,10 @@ check "none first so a fresh install sends nothing" \
 # who does not already know that one is a server on this machine and the other
 # is a hosted service.
 puts "\n== provider labels =="
-checkEq "one label per provider" [llength [::auto_comment::providerLabels]] 7
+checkEq "one label per provider" [llength [::auto_comment::providerLabels]] 8
 checkEq "the labels are all different" \
-    [llength [lsort -unique [::auto_comment::providerLabels]]] 7
+    [llength [lsort -unique [::auto_comment::providerLabels]]] 8
+checkEq "Phoenix Grove has its own label" [::auto_comment::providerLabel pgs] {Phoenix Grove}
 checkEq "the local channel says so" [::auto_comment::providerLabel local] {Ollama - local server}
 checkEq "the hosted channel says so" [::auto_comment::providerLabel ollama] {Ollama Cloud (hosted)}
 foreach id [::auto_comment::providerList] {
@@ -135,6 +136,16 @@ set ::auto_comment::opencodeModel ""
 checkEq "opencode needs its model" [::auto_comment::providerReady] {no OpenCode model selected}
 set ::auto_comment::opencodeModel "glm-5.3-flash"
 checkEq "opencode ready" [::auto_comment::providerReady] {}
+
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsKey ""
+set ::auto_comment::pgsModel "glm-5.3"
+checkEq "Phoenix Grove needs its key" [::auto_comment::providerReady] {no Phoenix Grove key set}
+set ::auto_comment::pgsKey "k"
+set ::auto_comment::pgsModel ""
+checkEq "Phoenix Grove needs its model" [::auto_comment::providerReady] {no Phoenix Grove model selected}
+set ::auto_comment::pgsModel "glm-5.3"
+checkEq "Phoenix Grove ready" [::auto_comment::providerReady] {}
 
 set ::auto_comment::provider local
 set ::auto_comment::localUrl "http://localhost:11434"
@@ -328,6 +339,22 @@ set body [::auto_comment::chatBody {Say "hi"} 600]
 check "opencode sends its own model" [string match {*"model":"glm-5.3-flash"*} $body] $body
 check "opencode uses max_tokens" [string match {*"max_tokens":600*} $body] $body
 check "prompt quotes escaped" [expr {[string first {Say \"hi\"} $body] >= 0}] $body
+
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsModel "glm-5.3"
+set ::auto_comment::pgsKey "pgs-key"
+set ::auto_comment::reasoningEffort "model default"
+checkEq "Phoenix Grove posts to its own chat endpoint" \
+    [::auto_comment::chatEndpoint] "https://api.pgsgrove.com/v1/chat/completions"
+set body [::auto_comment::chatBody "x" 300]
+check "Phoenix Grove sends its own model" [string match {*"model":"glm-5.3"*} $body] $body
+check "Phoenix Grove uses max_tokens" [string match {*"max_tokens":300*} $body] $body
+check "Phoenix Grove sends a bearer header" \
+    [string match {*Bearer*} [::auto_comment::chatAuth]]
+checkEq "Phoenix Grove's models come from the Ollama-style /api/tags" \
+    [::auto_comment::providerModelTargets pgs] [list "https://api.pgsgrove.com/api/tags"]
+checkEq "the :latest tag is stripped from those names" \
+    [::auto_comment::stripLatestTag {glm-5.3:latest kimi-k3:latest kimi-k3}] {glm-5.3 kimi-k3}
 
 set ::auto_comment::provider openai
 set ::auto_comment::openaiModel "deepseek-v4-pro"
@@ -1380,38 +1407,32 @@ set es [::auto_comment::effortSpec ollama]
 checkEq "an unreadable /api/show keeps free text with true/false" \
     [list [dict get $es kind] [dict get $es closed] [dict get $es values]] \
     [list combo 0 {{model default} true false}]
-checkEq "PGS offers the documented scale, none included, for glm-5.3 too" \
-    [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "glm-5.3"] \
-    {none minimal low medium high xhigh max}
-checkEq "and the same scale for every other PGS model" \
-    [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "kimi-k3"] \
-    {none minimal low medium high xhigh max}
+checkEq "Phoenix Grove offers its documented scale" \
+    [::auto_comment::pgsEffortChoices] {none minimal low medium high xhigh max}
 checkEq "a PGS model the docs say thinks only when asked carries that note" \
-    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4-flash"] \
+    [::auto_comment::pgsEffortNote "deepseek-v4-flash"] \
     "Documented for this model: it does not think by default; choose high or max to turn thinking on."
 checkEq "a PGS model that thinks by default carries the other note" \
-    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4.1-flash-1214"] \
+    [::auto_comment::pgsEffortNote "deepseek-v4.1-flash-1214"] \
     "Documented for this model: it thinks by default; choose none for a fast, direct answer."
 checkEq "a PGS model the docs leave unnamed carries no note" \
-    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "kimi-k3"] ""
-checkEq "an unknown pair has no table entry" \
-    [::auto_comment::openaiEffortChoices "https://example.com" "some-model"] ""
+    [::auto_comment::pgsEffortNote "kimi-k3"] ""
 checkEq "the common-name datalist is three names" \
     [::auto_comment::openaiCommonEfforts] {low medium high}
-set ::auto_comment::provider openai
-set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
-set ::auto_comment::openaiModel "glm-5.3"
-set es [::auto_comment::effortSpec openai]
-checkEq "a PGS model offers the documented scale and says what the list is" \
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsModel "glm-5.3"
+set es [::auto_comment::effortSpec pgs]
+checkEq "Phoenix Grove's effort control offers the documented scale and says what the field does" \
     [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
     [list 0 {{model default} none minimal low medium high xhigh max} \
         "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
-set ::auto_comment::openaiModel "deepseek-v4-flash"
-set es [::auto_comment::effortSpec openai]
+set ::auto_comment::pgsModel "deepseek-v4-flash"
+set es [::auto_comment::effortSpec pgs]
 check "the model-specific note is appended to the hint" \
     [string match {*Documented for this model: it does not think by default*} [dict get $es hint]] \
     [dict get $es hint]
-set ::auto_comment::openaiModel "glm-5.3"
+set ::auto_comment::pgsModel "glm-5.3"
+set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://example.com"
 set ::auto_comment::openaiModel "some-model"
 set es [::auto_comment::effortSpec openai]

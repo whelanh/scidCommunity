@@ -240,11 +240,13 @@ check "ollama cloud offers models" \
 # key, the other asks for a key and has no endpoint to get wrong.
 puts "\n== the two Ollama channels are told apart =="
 set labels [$w.content.provider cget -values]
-checkEq "seven labels, one per provider" [llength $labels] 7
+checkEq "eight labels, one per provider" [llength $labels] 8
 check "the local channel is labelled local" \
     [expr {[lsearch -exact $labels {Ollama - local server}] >= 0}] $labels
 check "the hosted channel is labelled Ollama Cloud" \
     [expr {[lsearch -exact $labels {Ollama Cloud (hosted)}] >= 0}] $labels
+check "Phoenix Grove has its own labelled entry" \
+    [expr {[lsearch -exact $labels {Phoenix Grove}] >= 0}] $labels
 check "the two labels are different" \
     [expr {[lsearch -exact $labels {Ollama - local server}] \
         ne [lsearch -exact $labels {Ollama Cloud (hosted)}]}]
@@ -553,15 +555,26 @@ checkEq "an unknown openai pair offers the three common names" \
 checkEq "and its hint says the list is not a guarantee" \
     [$w.content.openai.effortbox.hint cget -text] \
     "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."
-set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
-set ::auto_comment::openaiModel "glm-5.3"
-::auto_comment::modelChanged $w
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsKey "pgs-key"
+set ::auto_comment::pgsModel "glm-5.3"
+set ::auto_comment::reasoningEffort "model default"
+::auto_comment::buildEffortField $w pgs
 update
-checkEq "a PGS model offers the documented scale and says what the list is" \
-    [list [$w.content.openai.effortbox.control cget -values] \
-          [$w.content.openai.effortbox.hint cget -text]] \
+checkEq "Phoenix Grove's own section carries the documented scale and hint" \
+    [list [$w.content.pgs.effortbox.control cget -values] \
+          [$w.content.pgs.effortbox.hint cget -text]] \
     [list {{model default} none minimal low medium high xhigh max} \
           "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
+set ::auto_comment::pgsModel "deepseek-v4-flash"
+::auto_comment::buildEffortField $w pgs
+update
+check "and the documented model note follows the model" \
+    [string match {*Documented for this model: it does not think by default*} \
+        [$w.content.pgs.effortbox.hint cget -text]] \
+    [$w.content.pgs.effortbox.hint cget -text]
+set ::auto_comment::pgsModel "glm-5.3"
+set ::auto_comment::provider openai
 set ::auto_comment::model "gemini-3.6-flash"
 
 # ------------------------------------------------------------------- presets --

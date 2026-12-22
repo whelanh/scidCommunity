@@ -663,11 +663,9 @@ it.
   the under-the-board arrangement the plan reserves its room with the lines'.
   Beside the board the column is the weighted one and takes all the width the
   board leaves (not a column sized from the engine lines or capped at half the
-  pane), so the reply wraps in the whole remaining space. The engine lines wrap
-  at the column's width too (`-wrap word`): their widget is grown to the display
-  rows the wrap needs (`::reviewprogress::ui::fitLinesHeight`), measured on idle
-  once the widget has its column width, so a long PV wraps onto extra rows
-  instead of being clipped.
+  pane), so the reply wraps in the whole remaining space. The engine lines do
+  not wrap: a PV wider than the column is clipped visually by it, and the line
+  text itself is never shortened.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score
@@ -1250,23 +1248,30 @@ live reply view, which shows the thinking and then the answer as they arrive
 from the request's progress command and ends on the finished reply, so a model
 that is slow or thinking is visibly alive without the board waiting for it.
 
+**Phoenix Grove** is its own provider beside the OpenAI-compatible endpoint
+(`pgs`): fixed chat root `https://api.pgsgrove.com/v1/chat/completions`, its own
+key field (`pgsKey`, stored in `options.dat` like the other channels) and model
+(`pgsModel`, default `glm-5.3`), a docs link, and a model list fetched from the
+API's Ollama-compatible `/api/tags` with the `:latest` tag stripped (only chat
+models are offered; `/v1/models` also lists the speech and embedding ids). The
+generic OpenAI-compatible channel carries no Phoenix Grove-specific knowledge.
+
 Each provider section carries a **Reasoning effort** control that follows what
 that endpoint and model actually support: Ollama's `think` (values discovered
 from `/api/show`, hidden when the model has no thinking control, free text with
-true/false when `/api/show` cannot be read); the top-level `reasoning_effort` for
-OpenAI-compatible endpoints (the field the Phoenix Grove docs document as passed
-through untouched; a capability table keyed by host, whose entry for
-`api.pgsgrove.com` is the common scale `none minimal low medium high xhigh max`
-with a hint that says what the field does - sent as `reasoning_effort`, model
-default sends nothing, `none` turns thinking off where the model supports it,
-higher levels ask for more thinking - plus a model-specific note from the model
-reference for the DeepSeek V4 Flash family, `deepseek-v4.1-flash-1214` and
-`hy4`/`hy4-flash`: whether the model thinks by default and what to choose for the
-other case; OpenCode's gateway
-has no table entry, so it takes the unknown pair path; an unknown pair stays
-free text with a short list of common names (`openaiCommonEfforts`) as
+true/false when `/api/show` cannot be read); Phoenix Grove's own channel sends
+the top-level `reasoning_effort` and offers its model reference's scale
+`none minimal low medium high xhigh max`, with a hint that says what the field
+does - sent as `reasoning_effort`, model default sends nothing, `none` turns
+thinking off where the model supports it, higher levels ask for more thinking -
+and a model-specific note for the models its reference names (the DeepSeek V4
+Flash family and `deepseek-v4.1-flash-1017` do not think by default; choose high
+or max; `deepseek-v4.1-flash-1214` and `hy4`/`hy4-flash` think by default: choose
+`none` for a fast, direct answer); the generic OpenAI-compatible endpoints
+(`openai`, `opencode`) take the unknown pair path - the top-level
+`reasoning_effort` with a short list of common names (`openaiCommonEfforts`) as
 suggestions and a hint saying the endpoint does not advertise its levels and the
-names are no guarantee); Gemini's `thinkingConfig`
+names are no guarantee; Gemini's `thinkingConfig`
 (per-model `thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
 MINIMAL, LOW, MEDIUM and HIGH, an unnamed 3.x model the conservative pair —
 `thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`

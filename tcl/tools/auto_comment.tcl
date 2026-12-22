@@ -21,6 +21,10 @@ namespace eval ::auto_comment {
     #   openai  any OpenAI-compatible endpoint: DeepSeek, Gemini's compatibility
     #           endpoint, vLLM, LM Studio, a gateway...
     #   opencode OpenCode Console's model gateway, which is OpenAI-compatible
+    #   pgs     Phoenix Grove's API, an OpenAI-compatible endpoint with its own
+    #           documented reasoning_effort scale and models; its own channel so
+    #           that knowledge belongs to the provider, not to whichever URL a
+    #           user happens to type into the generic endpoint field
     #   gemini  Google's native API   (kept until Game Comment is retired)
     #   deepseek DeepSeek's native API (kept until Game Comment is retired)
     # The default is "none": a review is complete without prose, and a machine
@@ -60,6 +64,18 @@ namespace eval ::auto_comment {
     options.store ::auto_comment::opencodeModel ""
     variable opencodeBase      "https://opencode.ai/inference/openai"
     variable opencodeModelsUrl "https://opencode.ai/inference/v1/models"
+
+    # Phoenix Grove settings. The chat endpoint is OpenAI-compatible; its model
+    # reference (api.pgsgrove.com/docs) documents the reasoning_effort scale and
+    # which models think by default, and that knowledge lives on this provider
+    # rather than in the generic OpenAI-compatible channel. The model list comes
+    # from the API's Ollama-compatible /api/tags: chat models only, with the
+    # :latest tag stripped (the chat API takes the bare id).
+    options.store ::auto_comment::pgsKey ""
+    options.store ::auto_comment::pgsModel "glm-5.3"
+    variable pgsBase    "https://api.pgsgrove.com/v1"
+    variable pgsApiBase "https://api.pgsgrove.com/api"
+    variable pgsDocsUrl "https://api.pgsgrove.com/docs/reasoning"
 
     # Scratch model for "none": the dialogs bind their model field to one
     # variable per provider, and without this the empty provider kept showing
@@ -133,7 +149,7 @@ proc ::auto_comment::logDebug {message} {
 # ::auto_comment::providerList
 #   The values the settings combo offers, in the order it shows them.
 proc ::auto_comment::providerList {} {
-    return {none local ollama openai opencode gemini deepseek}
+    return {none local ollama openai opencode pgs gemini deepseek}
 }
 
 # ::auto_comment::providerLabel
@@ -149,6 +165,7 @@ proc ::auto_comment::providerLabel {provider} {
         ollama   { return "Ollama Cloud (hosted)" }
         openai   { return "OpenAI-compatible endpoint" }
         opencode { return "OpenCode Console" }
+        pgs      { return "Phoenix Grove" }
         gemini   { return "Google Gemini" }
         deepseek { return "DeepSeek" }
     }
@@ -175,6 +192,7 @@ proc ::auto_comment::activeModelLabel {} {
         ollama   { set model $::auto_comment::ollamaModel }
         openai   { set model $::auto_comment::openaiModel }
         opencode { set model $::auto_comment::opencodeModel }
+        pgs      { set model $::auto_comment::pgsModel }
         gemini   { set model $::auto_comment::model }
         deepseek { set model $::auto_comment::deepseekModel }
         default  { return "" }
@@ -234,6 +252,11 @@ proc ::auto_comment::providerReady {} {
             # key is a refusal here rather than a 401 from the endpoint
             if {$::auto_comment::opencodeKey eq ""} { return "no OpenCode key set" }
             if {$::auto_comment::opencodeModel eq ""} { return "no OpenCode model selected" }
+            return ""
+        }
+        pgs {
+            if {$::auto_comment::pgsKey eq ""} { return "no Phoenix Grove key set" }
+            if {$::auto_comment::pgsModel eq ""} { return "no Phoenix Grove model selected" }
             return ""
         }
         gemini {
@@ -445,6 +468,7 @@ proc ::auto_comment::chatEndpoint {} {
             return "$base/v1/chat/completions"
         }
         opencode { return "$::auto_comment::opencodeBase/v1/chat/completions" }
+        pgs      { return "$::auto_comment::pgsBase/chat/completions" }
     }
     return ""
 }
@@ -471,6 +495,7 @@ proc ::auto_comment::providerModel {} {
         ollama   { return $::auto_comment::ollamaModel }
         openai   { return $::auto_comment::openaiModel }
         opencode { return $::auto_comment::opencodeModel }
+        pgs      { return $::auto_comment::pgsModel }
     }
     return ""
 }
@@ -568,7 +593,8 @@ proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
             return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"options\":{\"num_predict\":$maxTokens}$extra}"
         }
         openai -
-        opencode {
+        opencode -
+        pgs {
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
             set effort [::auto_comment::openaiEffortJson]
             if {!$capped} {
@@ -594,6 +620,11 @@ proc ::auto_comment::chatAuth {} {
             if {$::auto_comment::opencodeKey eq ""} { return "" }
             # the OpenCode endpoint is always https, so no cleartext case exists
             return "Authorization: Bearer $::auto_comment::opencodeKey"
+        }
+        pgs {
+            if {$::auto_comment::pgsKey eq ""} { return "" }
+            # the Phoenix Grove API is https by construction: no cleartext case
+            return "Authorization: Bearer $::auto_comment::pgsKey"
         }
         openai {
             if {$::auto_comment::openaiKey eq ""} { return "" }
@@ -996,7 +1027,8 @@ proc ::auto_comment::query {prompt {maxTokens 300}} {
         local -
         ollama -
         openai -
-        opencode { return [::auto_comment::queryChat $prompt $maxTokens] }
+        opencode -
+        pgs { return [::auto_comment::queryChat $prompt $maxTokens] }
     }
     return "ERROR: unknown provider: $::auto_comment::provider"
 }
@@ -1804,6 +1836,11 @@ proc ::auto_comment::modelChoices {provider} {
         gemini {
             return {gemini-3.6-flash gemini-3.5-flash-lite gemini-2.5-flash gemini-2.5-flash-lite}
         }
+        pgs {
+            # A short seed from the model reference; the live list comes from
+            # /api/tags when the section opens
+            return {glm-5.3 deepseek-v4.1-flash-1214 deepseek-v4-flash kimi-k3 minimax-m3 qwen-3.8-27b hy4 mimo-v2.6-pro nemotron-3-ultra}
+        }
         opencode {
             # Chat-completions models the gateway serves to other clients. GPT
             # and Grok are Responses, Claude and most Qwen are Messages, Jev is
@@ -1832,6 +1869,7 @@ proc ::auto_comment::syncModelCombo {combo} {
         ollama   { set var ::auto_comment::ollamaModel }
         openai   { set var ::auto_comment::openaiModel }
         opencode { set var ::auto_comment::opencodeModel }
+        pgs      { set var ::auto_comment::pgsModel }
         gemini   { set var ::auto_comment::model }
         deepseek { set var ::auto_comment::deepseekModel }
         default  { set var ::auto_comment::noModel }
@@ -1959,24 +1997,22 @@ proc ::auto_comment::effortSpec {provider} {
         }
         openai -
         opencode {
-            set url [expr {$provider eq "openai" ? $::auto_comment::openaiUrl : "https://opencode.ai"}]
-            set model [::auto_comment::providerModel]
-            set table [::auto_comment::openaiEffortChoices $url $model]
-            # The hint says what the list is: a table entry is the endpoint the
-            # docs describe, so the list is that endpoint's common scale plus a
-            # model-specific line where the docs name one; anything else is a
-            # list of common names offered as suggestions.
-            if {$table ne ""} {
-                set values [concat [list $def] $table]
-                set hint [::auto_comment::t CoachEffortPGSHint \
-                    "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
-                set note [::auto_comment::openaiEffortNote $url $model]
-                if {$note ne ""} { append hint " " $note }
-            } else {
-                set values [concat [list $def] [::auto_comment::openaiCommonEfforts]]
-                set hint [::auto_comment::t CoachEffortOpenAIUnknownHint \
-                    "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."]
-            }
+            # A generic endpoint advertises nothing about its reasoning levels:
+            # the field stays free text with a short list of common names, and
+            # the hint says the names are not a guarantee. A first-party provider
+            # whose model reference documents the values is its own channel (pgs).
+            set values [concat [list $def] [::auto_comment::openaiCommonEfforts]]
+            set hint [::auto_comment::t CoachEffortOpenAIUnknownHint \
+                "This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list."]
+            return [dict create kind combo closed 0 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
+                values $values hint $hint note ""]
+        }
+        pgs {
+            set values [concat [list $def] [::auto_comment::pgsEffortChoices]]
+            set hint [::auto_comment::t CoachEffortPGSHint \
+                "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
+            set note [::auto_comment::pgsEffortNote [::auto_comment::providerModel]]
+            if {$note ne ""} { append hint " " $note }
             return [dict create kind combo closed 0 label [::auto_comment::t CoachEffortLabel "Reasoning effort:"] \
                 values $values hint $hint note ""]
         }
@@ -2215,34 +2251,21 @@ proc ::auto_comment::openaiCommonEfforts {} {
     return {low medium high}
 }
 
-# ::auto_comment::openaiEffortChoices
-#   The effort values known to work for an OpenAI-compatible endpoint and model
-#   family, or "" when the pair is not in the table. The endpoints advertise no
-#   capability (measured: PGS /v1/models has none; an unknown value there passes
-#   upstream and returns 502), so this is a table keyed by host and model family.
-proc ::auto_comment::openaiEffortChoices {url model} {
-    set host [string tolower [::auto_comment::urlHost $url]]
-    # The Phoenix Grove docs (api.pgsgrove.com/docs/reasoning) document
-    # reasoning_effort for its reasoning models and say the accepted values vary
-    # by model: none turns thinking off on the models that think by default, and
-    # the rest of the scale is the common one. The choice is therefore the whole
-    # scale for every PGS model, not a per-family subset - measured on glm-5.3
-    # (low and medium on a coach prompt; minimal, high, xhigh and max accepted),
-    # and the docs' own examples use none, high and max.
-    if {$host eq "api.pgsgrove.com"} {
-        return {none minimal low medium high xhigh max}
-    }
-    return ""
+# ::auto_comment::pgsEffortChoices
+#   The reasoning_effort values offered for Phoenix Grove models: the scale its
+#   model reference documents (none turns thinking off on the models that think
+#   by default; none, high and max are its own examples), measured on glm-5.3
+#   (low and medium on a coach prompt; minimal, high, xhigh and max accepted).
+proc ::auto_comment::pgsEffortChoices {} {
+    return {none minimal low medium high xhigh max}
 }
 
-# ::auto_comment::openaiEffortNote
-#   The model-specific sentence the endpoint's own model reference supports:
-#   which models think by default and which only think when asked, and what to
-#   choose for each case. "" when the reference gives no note for the model.
-proc ::auto_comment::openaiEffortNote {url model} {
-    set host [string tolower [::auto_comment::urlHost $url]]
+# ::auto_comment::pgsEffortNote
+#   The model-specific sentence Phoenix Grove's model reference supports: which
+#   models think by default, which do not, and what to choose for each case.
+#   "" when the reference gives no per-model note.
+proc ::auto_comment::pgsEffortNote {model} {
     set m [string tolower [string trim $model]]
-    if {$host ne "api.pgsgrove.com"} { return "" }
     if {$m in {deepseek-v4-flash deepseek-v4-flash-0731 deepseek-v4.1-flash-1017}} {
         return [::auto_comment::t CoachEffortPGSThinkOff \
             "Documented for this model: it does not think by default; choose high or max to turn thinking on."]
@@ -2408,6 +2431,10 @@ proc ::auto_comment::presetSettings {} {
             set model $::auto_comment::opencodeModel
             set keyField opencodeKey
         }
+        pgs {
+            set model $::auto_comment::pgsModel
+            set keyField pgsKey
+        }
         gemini {
             set model $::auto_comment::model
             set keyField apiKey
@@ -2477,6 +2504,7 @@ proc ::auto_comment::presetApply {name} {
             set ::auto_comment::openaiModel [dict get $s model]
         }
         opencode { set ::auto_comment::opencodeModel [dict get $s model] }
+        pgs { set ::auto_comment::pgsModel [dict get $s model] }
         gemini { set ::auto_comment::model [dict get $s model] }
         deepseek { set ::auto_comment::deepseekModel [dict get $s model] }
     }
@@ -2663,12 +2691,12 @@ proc ::auto_comment::refitDialog {w} {
 proc ::auto_comment::syncProviderSections {w} {
     if {![winfo exists $w.content]} { return }
     set want $::auto_comment::provider
-    if {$want ni {none local ollama openai opencode gemini deepseek}} { set want none }
+    if {$want ni {none local ollama openai opencode pgs gemini deepseek}} { set want none }
     # The "no model yet" note lives in a frame called "note", not "none"; without
     # this the default provider matched no section and the dialog opened with no
     # body at all - which is the one state a fresh install is in.
     set show [expr {$want eq "none" ? "note" : $want}]
-    foreach name {note local ollama openai opencode gemini deepseek} {
+    foreach name {note local ollama openai opencode pgs gemini deepseek} {
         set frame $w.content.$name
         if {![winfo exists $frame]} { continue }
         if {$name eq $show} {
@@ -2697,6 +2725,7 @@ proc ::auto_comment::settingsVars {} {
         ::auto_comment::openaiUrl ::auto_comment::openaiKey ::auto_comment::openaiModel \
         ::auto_comment::ollamaKey ::auto_comment::ollamaModel \
         ::auto_comment::opencodeKey ::auto_comment::opencodeModel \
+        ::auto_comment::pgsKey ::auto_comment::pgsModel \
         ::auto_comment::apiKey ::auto_comment::model \
         ::auto_comment::deepseekApiKey ::auto_comment::deepseekModel \
         ::auto_comment::requestCeiling ::auto_comment::idleTimeout \
@@ -2962,6 +2991,32 @@ proc ::auto_comment::buildSettings {root} {
     ttk::label $w.content.opencode.hint -justify left -wraplength 420 -text \
         "OpenCode's model gateway: paid models or a Go plan. Free models only answer OpenCode itself, so they are not listed. Only chat-completions models work here; copy any other model id from the console."
     pack $w.content.opencode.hint -anchor w
+
+    # --- Phoenix Grove ---
+    ttk::labelframe $w.content.pgs -text "Phoenix Grove" -padding 10
+    ttk::label $w.content.pgs.keylbl -text "API key:"
+    pack $w.content.pgs.keylbl -anchor w
+    ttk::entry $w.content.pgs.key -width 50 -textvariable ::auto_comment::pgsKey -show "*"
+    pack $w.content.pgs.key -fill x -pady {0 5}
+    bind $w.content.pgs.key <FocusOut> [list ::auto_comment::settingsChanged $w]
+    bind $w.content.pgs.key <Return>   [list ::auto_comment::settingsChanged $w]
+    ttk::label $w.content.pgs.modellbl -text "Model:"
+    pack $w.content.pgs.modellbl -anchor w
+    ttk::combobox $w.content.pgs.model -width 30 -textvariable ::auto_comment::pgsModel \
+        -values [::auto_comment::modelChoices pgs]
+    pack $w.content.pgs.model -anchor w -pady {0 5}
+    bind $w.content.pgs.model <<ComboboxSelected>> [list ::auto_comment::modelChanged $w]
+    bind $w.content.pgs.model <Return> [list ::auto_comment::modelChanged $w]
+    bind $w.content.pgs.model <FocusOut> [list ::auto_comment::modelChanged $w]
+    ttk::label $w.content.pgs.models -text "" -justify left -wraplength 420
+    pack $w.content.pgs.models -anchor w
+    ttk::frame $w.content.pgs.effortbox
+    pack $w.content.pgs.effortbox -anchor w -fill x -pady {0 5}
+    ttk::button $w.content.pgs.open -text "Phoenix Grove Docs" -command [list openURL $::auto_comment::pgsDocsUrl]
+    pack $w.content.pgs.open -anchor w -pady {0 5}
+    ttk::label $w.content.pgs.hint -justify left -wraplength 420 -text \
+        "Phoenix Grove's API: OpenAI-compatible chat completions at https://api.pgsgrove.com/v1, with its own key and model. The model list comes from the API; the reasoning effort control offers its documented scale and notes the models its reference names."
+    pack $w.content.pgs.hint -anchor w
 
     # --- Gemini section ---
     ttk::labelframe $w.content.gemini -text "Google Gemini" -padding 10
@@ -3636,6 +3691,7 @@ proc ::auto_comment::providerModelLabel {provider} {
         openai   { return "the endpoint" }
         ollama   { return "Ollama Cloud" }
         opencode { return "OpenCode Console" }
+        pgs      { return "Phoenix Grove" }
     }
     return Gemini
 }
@@ -3650,6 +3706,7 @@ proc ::auto_comment::providerModelTargets {provider} {
         openai   { return [::auto_comment::targetUrls $::auto_comment::openaiUrl] }
         ollama   { return [list "$::auto_comment::ollamaBase/tags"] }
         opencode { return [list $::auto_comment::opencodeModelsUrl] }
+        pgs      { return [list "$::auto_comment::pgsApiBase/tags"] }
     }
     return [list [::auto_comment::geminiModelsUrl]]
 }
@@ -3689,6 +3746,15 @@ proc ::auto_comment::providerModels {provider} {
             set models [::auto_comment::chatCompletionsOnly \
                 [::auto_comment::fetchUrlModels "" $::auto_comment::opencodeKey \
                     $::auto_comment::opencodeModelsUrl]]
+        }
+        pgs {
+            lassign [::auto_comment::fetchTagModels $::auto_comment::pgsApiBase \
+                $::auto_comment::pgsKey] answered models
+            if {!$answered} {
+                set models {}
+            } else {
+                set models [::auto_comment::stripLatestTag $models]
+            }
         }
         default {
             set models [::auto_comment::fetchGeminiModels]
@@ -3735,6 +3801,11 @@ proc ::auto_comment::providerModelsAsync {provider callback} {
                 [list ::auto_comment::opencodeModelsDone $callback $label $targets] \
                 $::auto_comment::opencodeModelsUrl
         }
+        pgs {
+            ::auto_comment::fetchTagModelsAsync $::auto_comment::pgsApiBase \
+                $::auto_comment::pgsKey \
+                [list ::auto_comment::pgsModelsAnswered $callback $label $targets]
+        }
         default {
             ::auto_comment::fetchGeminiModelsAsync $done
         }
@@ -3755,6 +3826,29 @@ proc ::auto_comment::opencodeModelsDone {callback label targets models} {
         [::auto_comment::chatCompletionsOnly $models]
 }
 
+# ::auto_comment::stripLatestTag
+#   Phoenix Grove's Ollama-compatible /api/tags names every model with a
+#   ":latest" tag; the chat API takes the bare id, so the picker offers it bare.
+proc ::auto_comment::stripLatestTag {models} {
+    set out {}
+    foreach m $models {
+        regsub {^(.+):latest$} $m {\1} m
+        lappend out $m
+    }
+    return [lsort -unique $out]
+}
+
+# ::auto_comment::pgsModelsAnswered
+#   Phoenix Grove's /api/tags answer: chat models only, bare ids.
+proc ::auto_comment::pgsModelsAnswered {callback label targets answered models} {
+    if {!$answered} {
+        set models {}
+    } else {
+        set models [::auto_comment::stripLatestTag $models]
+    }
+    ::auto_comment::providerModelsDone $callback $label $targets $models
+}
+
 # ::auto_comment::localProviderDone
 #   The local channel's async list arrives as {models targets}.
 proc ::auto_comment::localProviderDone {callback label modelList} {
@@ -3772,6 +3866,7 @@ proc ::auto_comment::modelsCacheKey {provider} {
         ollama   { return [list ollama $::auto_comment::ollamaKey] }
         openai   { return [list openai $::auto_comment::openaiUrl $::auto_comment::openaiKey] }
         opencode { return [list opencode $::auto_comment::opencodeKey] }
+        pgs      { return [list pgs $::auto_comment::pgsKey] }
         gemini   { return [list gemini $::auto_comment::apiKey] }
         deepseek { return [list deepseek $::auto_comment::deepseekApiKey] }
     }
