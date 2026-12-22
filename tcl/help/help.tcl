@@ -1046,7 +1046,7 @@ set helpTitle(Searches) "Searches"
 set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   scidCommunity can perform many different types of search on a database.
-  The four main types of search are:
+  The five main types of search are:
   <ul>
   <li><b>1)</b> for the current board, </li>
   <li><b>2)</b> for specified material and piece patterns, </li>
@@ -1380,7 +1380,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   This search finds games whose main line contains a sequence of moves, in
   order. Type the moves in SAN, separated by spaces: <b>e4 e5 Nf3</b> finds
-  every game that starts with those three moves. A pasted line of notation
+  every game that contains those three moves in this order. A pasted line of notation
   works too -- the move numbers are ignored, so <b>1. e4 e5 2. Nf3</b> is the
   same search.
   </p>
