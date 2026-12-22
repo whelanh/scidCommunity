@@ -888,6 +888,7 @@ translate E moves {moves}
 translate E all {all}
 translate E Yes {Yes}
 translate E No {No}
+translate E AreYouSure {Are you sure?}
 translate E Both {Both}
 translate E King {King}
 translate E Queen {Queen}
