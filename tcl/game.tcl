@@ -483,6 +483,7 @@ namespace eval ::notify {
     after idle ::notify::privPosChanged
 
     if {$pgn ne "pgnonly"} {
+      closeVarsOnMove
       # During the idle loop the engines can send Info messages for
       # the old position. Send now the new position to avoid that.
       if {$pgn eq "newgame"} {

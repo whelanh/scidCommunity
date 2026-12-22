@@ -12,6 +12,9 @@
 # window open, and on X11 the focus was lost altogether. On Windows the window
 # is built from an idle callback, so a fast wheel queued several rebuilds.
 #
+# On X11 the window also closed whenever it lost the focus, so under a window
+# manager whose focus follows the mouse it vanished as the pointer left it.
+#
 # This runs the real showVars, main_mousewheelHandler, ::move::Forward and
 # ::move::EnterVar against a stubbed game (one main move, two variations), on
 # the X11 and on the Windows bindings.
@@ -45,7 +48,7 @@ proc extractProc {src name} {
     set found 0
     foreach line $lines {
         if {!$found} {
-            if {[string match "proc $name *" $line]} { set found 1 } else { continue }
+            if {[string match "proc $name *" [string trimleft $line]]} { set found 1 } else { continue }
         }
         append text $line "\n"
         if {[info complete $text]} { return $text }
@@ -54,9 +57,15 @@ proc extractProc {src name} {
 }
 namespace eval ::move {}
 foreach {file name} {main.tcl showVars main.tcl main_mousewheelHandler
+                     main.tcl closeVarsOnClick main.tcl closeVarsOnMove
                      move.tcl ::move::Forward move.tcl ::move::EnterVar} {
     eval [extractProc [file join $root tcl $file] $name]
 }
+# The click binding, which is not in a proc.
+set fh [open [file join $root tcl main.tcl] r]
+set clickBinding [lsearch -inline [split [read $fh] "\n"] {foreach button *closeVarsOnClick*}]
+close $fh
+eval $clickBinding
 
 # ------------------------------------------------------------------- stubs --
 # The position before 1.e4, with 1.d4 and 1.c4 as variations.
@@ -81,7 +90,12 @@ proc ::move::drawVarArrows {} { return 0 }
 proc ::move::Back {} { lappend ::entered back }
 # A move is entered when the position changes; showVars only peeks into the
 # lines to list their continuations.
-proc ::notify::PosChanged {args} { lappend ::entered $::cur; set ::ply 1 }
+proc ::notify::PosChanged {args} {
+    # The real Windows is not X11, where closeVarsOnMove acts.
+    if {!$::windowsOS} { closeVarsOnMove }
+    lappend ::entered $::cur
+    set ::ply 1
+}
 proc ::utils::sound::AnnounceForward {args} {}
 proc ::pgn::CheckRepetition {} {}
 set ::showVarPopup 1
@@ -172,6 +186,40 @@ foreach os {x11 windows} {
     check "Escape closes the window" [expr {![winfo exists .variations]}]
     checkEq "  without a move" $::entered {}
     checkEq "  and gives the focus back" [focus] .main.board
+}
+
+if {[tk windowingsystem] eq "x11"} {
+    puts "\n== X11: the focus leaves the window =="
+    set ::windowsOS 0
+    entry .main.other
+    pack .main.other
+    reset
+    ::move::Forward
+    settle
+    focus -force .main.other
+    settle
+    check "the window stays open without the focus" [winfo exists .variations]
+    # A drag of the window, or a step of the wheel over it, is not a click
+    # elsewhere either.
+    event generate .main.board <ButtonPress-4>
+    event generate .variations.lbVar <ButtonPress-3>
+    settle
+    check "  and after the wheel or a click in it" [winfo exists .variations]
+    event generate .main.other <ButtonPress-1>
+    settle
+    check "a click in the main window closes it" [expr {![winfo exists .variations]}]
+    checkEq "  without a move" $::entered {}
+
+    reset
+    ::move::Forward
+    settle
+    focus -force .main.board
+    settle
+    ::move::EnterVar 1
+    settle
+    check "a move made elsewhere closes it" [expr {![winfo exists .variations]}]
+    set body [extractProc [file join $root tcl game.tcl] PosChanged]
+    check "  because PosChanged calls closeVarsOnMove" [string match "*closeVarsOnMove*" $body]
 }
 
 puts "\n== Windows: steps queued before the window is built =="

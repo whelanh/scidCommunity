@@ -474,7 +474,7 @@ proc ::mainBoardClickFocus {w clicked} {
     # selection in it can be copied.
     if {[winfo class $clicked] eq "Text" || ![::spaceIsPlayArea $clicked]} { return }
     # The variation chooser (showVars) may have taken the focus on the press,
-    # e.g. a mouse-wheel step on X11; losing it would close the chooser.
+    # e.g. a mouse-wheel step on X11: its keys choose the line, so it keeps it.
     if {[winfo exists .variations]} { return }
     focus $w
 }
@@ -824,22 +824,44 @@ proc showVars {} {
             }
         }} $w $prev_focus]
     } else {
-        bind $w <FocusOut>        [list after idle [list apply {{w} {
-            if {[winfo exists $w]} {
-                set f [focus]
-                if {$f eq "" || ![string match "${w}*" $f]} {
-                    destroy $w
+        # On X11 losing the focus must not close the window: where the focus
+        # follows the mouse (tiling window managers) it could not be moved, nor
+        # the pointer leave it. closeVarsOnClick and closeVarsOnMove do it.
+        if {[tk windowingsystem] ne "x11"} {
+            bind $w <FocusOut>    [list after idle [list apply {{w} {
+                if {[winfo exists $w]} {
+                    set f [focus]
+                    if {$f eq "" || ![string match "${w}*" $f]} {
+                        destroy $w
+                    }
                 }
-            }
-        }} $w]]
+            }} $w]]
+        }
         bind $w <Escape>          [list focus $prev_focus]
+        bind $w <Escape>          [list +destroy $w]
         bind $w <Left>            [list focus $prev_focus]
+        bind $w <Left>            [list +destroy $w]
         bind $w <Return>          [list focus $prev_focus]
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }
+}
+
+# X11: close the variation window when $clicked, a widget in another window of
+# the program, is clicked. Elsewhere its <FocusOut> binding does that.
+proc closeVarsOnClick {clicked} {
+    if {[tk windowingsystem] ne "x11" || ![winfo exists .variations]} { return }
+    if {[winfo toplevel $clicked] ne ".variations"} { destroy .variations }
+}
+# Not the wheel, which X11 reports as buttons: a wheel step opens the window.
+foreach button {1 2 3} { bind all <ButtonPress-$button> {+closeVarsOnClick %W} }
+
+# X11: close the variation window when the position changes, because it lists
+# the alternatives of the position being left. Called by ::notify::PosChanged.
+proc closeVarsOnMove {} {
+    if {[tk windowingsystem] eq "x11"} { destroy .variations }
 }
 ################################################################################
 #
