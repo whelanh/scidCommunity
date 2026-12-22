@@ -1555,6 +1555,35 @@ set ::nativeLive {}
 {*}[lindex $::nativeReq 6] [sse {{"choices":[{"delta":{"content":"Half an answer"}}]}}]
 {*}[lindex $::nativeReq 3] 0 "nothing arrived for 5 minutes"
 checkEq "a failed request clears the view" [lindex $::nativeLive end] [list "" ""]
+# A chunk boundary can fall inside a line: a partial line is buffered until its
+# newline arrives and read once - the live parse is incremental, line by line,
+# so a long stream costs its new bytes rather than its whole length per tick.
+set ::nativeLive {}
+unset -nocomplain ::nativeGot
+set token [::auto_comment::queryAsync "hello" 0 $::nativeCb "" \
+    {apply {{text {thinking ""}} {lappend ::nativeLive [list $text $thinking]}}}]
+set splitChunk [lindex $::nativeReq 6]
+after 5 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+set partA "data: \{\"choices\":\[\{\"delta\":\{\"reasoning_content\":\"mu"
+set partB "ll\",\"content\":\"\"\}\}\]\}"
+{*}$splitChunk $partA
+tick
+checkEq "a half line is not parsed yet" [lindex $::nativeLive end] [list "" ""]
+{*}$splitChunk "$partB\n"
+tick
+checkEq "the line is read once its newline arrives" [lindex $::nativeLive end] \
+    [list "" "mull"]
+{*}$splitChunk [sse {{"choices":[{"delta":{"content":"Half "}}]}}]
+tick
+checkEq "the next line's answer arrives beside the thinking" \
+    [lindex $::nativeLive end] [list "Half " "mull"]
+{*}$splitChunk [sse {{"choices":[{"delta":{"content":"answer"}}]}}]
+tick
+checkEq "and the answer accumulates beside it" [lindex $::nativeLive end] \
+    [list "Half answer" "mull"]
+{*}[lindex $::nativeReq 3] 0 "cancelled"
 
 rename sc_httpPost {}
 set ::auto_comment::provider $::savedProvider

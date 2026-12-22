@@ -345,6 +345,20 @@ checkEq "but it is the view's thinking field" \
     [dict get [::auto_comment::streamLiveText $think] thinking] "mull"
 checkEq "and its answer field stays empty" \
     [dict get [::auto_comment::streamLiveText $think] answer] ""
+set lineThink {data: {"choices":[{"delta":{"reasoning_content":"mull","content":""}}]}}
+checkEq "one SSE line's thinking is read on its own" \
+    [dict get [::auto_comment::streamLineText $lineThink] thinking] "mull"
+set lineAnswer {data: {"choices":[{"delta":{"content":"whole"}}]}}
+checkEq "and its answer" \
+    [dict get [::auto_comment::streamLineText $lineAnswer] answer] "whole"
+set lineGem {data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"plan "},{"text":"391"}]}}]}}
+set gemPieces [::auto_comment::streamLineText $lineGem]
+checkEq "a Gemini line splits thought from answer" \
+    [list [dict get $gemPieces thinking] [dict get $gemPieces answer]] [list "plan " "391"]
+set lineOllama {{"message":{"role":"assistant","content":"Rook","thinking":"hmm"},"done":false}}
+set ollPieces [::auto_comment::streamLineText $lineOllama]
+checkEq "an Ollama line carries both fields" \
+    [list [dict get $ollPieces answer] [dict get $ollPieces thinking]] [list "Rook" "hmm"]
 checkEq "the last HTTP status wins over a redirect hop" \
     [::auto_comment::statusFromHead "HTTP/1.1 301 Moved\r\nLocation: https://a/b\r\n\r\nHTTP/2 200\r\nContent-Type: text/event-stream\r\n\r\n"] 200
 checkEq "no status line is the transport's no-response code" \

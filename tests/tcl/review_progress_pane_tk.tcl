@@ -334,6 +334,27 @@ checkEq "the answer grows in place" \
     [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
 checkEq "and the view stays read-only" [$win.coachview.text cget -state] $before
 
+# A reasoning model's thinking can run to hundreds of thousands of characters.
+# The view keeps the newest characters of it (thinking, then the answer): the
+# head is dropped and the newest text - what the reader is watching - is shown,
+# so one repaint stays a few milliseconds instead of freezing the Tk thread.
+set bigThink "HEAD-OF-THINKING "
+for {set i 0} {$i < 4000} {incr i} { append bigThink "thinking line $i\n" }
+append bigThink "TAIL-OF-THINKING"
+::reviewprogress::setProseText $token "The answer." $bigThink
+settle
+set shown [string trim [$win.coachview.text get 1.0 end]]
+check "a long thinking stream keeps its newest text" \
+    [expr {[string first "TAIL-OF-THINKING" $shown] >= 0}] [string length $shown]
+check "and the answer after it" \
+    [expr {[string first "The answer." $shown] >= 0}] [string length $shown]
+check "the oldest thinking is dropped, not painted" \
+    [expr {[string first "HEAD-OF-THINKING" $shown] < 0}] [string length $shown]
+check "and the view holds at most the bounded tail" \
+    [expr {[string length [$win.coachview.text get 1.0 end]] \
+        <= $::reviewprogress::ui::VIEW_CHARS + 8}] \
+    "length [string length [$win.coachview.text get 1.0 end]] vs cap $::reviewprogress::ui::VIEW_CHARS"
+
 # Moving on to the next question: the finished answer leaves the view.
 ::reviewprogress::setProse $token 4 9
 settle

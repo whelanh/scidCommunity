@@ -1300,11 +1300,59 @@ proc ::auto_comment::tellProgress {progress text {thinking ""}} {
     return
 }
 
+# ::auto_comment::streamLineText
+#   What one complete line of a streamed body carries: a dict with `answer` and
+#   `thinking`. Every shape the transport accepts is one line per event (SSE
+#   `data:` lines for OpenAI-compatible, Gemini and DeepSeek; NDJSON for
+#   Ollama), so a live view can be built by reading each line exactly once as it
+#   arrives instead of re-reading the whole body on every tick - a reasoning
+#   model's thinking can run to hundreds of kilobytes, and re-parsing all of it
+#   per tick is quadratic work on the Tk thread. A partial line is the caller's
+#   to buffer: only whole lines are handed here.
+proc ::auto_comment::streamLineText {line} {
+    set line [string trimright $line "\r"]
+    set trimmed [string trim $line]
+    if {$trimmed eq ""} { return [dict create answer "" thinking ""] }
+    if {[regexp -nocase {^data:\s*(.*)$} $trimmed -> payload]} {
+        set payload [string trim $payload]
+        if {$payload eq "" || $payload eq "\[DONE\]"} {
+            return [dict create answer "" thinking ""]
+        }
+        if {[string first "\"candidates\"" $payload] >= 0} {
+            return [dict create answer [::auto_comment::geminiPartsText $payload] \
+                thinking [::auto_comment::geminiPartsText $payload 1]]
+        }
+        set answer ""
+        if {[regexp {"delta"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
+            set answer [::auto_comment::unescapeJson $piece]
+        }
+        set thinking ""
+        if {[regexp {"delta"\s*:\s*\{[^{}]*?"reasoning_content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
+            set thinking [::auto_comment::unescapeJson $piece]
+        }
+        return [dict create answer $answer thinking $thinking]
+    }
+    if {[string first "\"message\"" $trimmed] >= 0} {
+        set answer ""
+        if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $trimmed -> piece]} {
+            set answer [::auto_comment::unescapeJson $piece]
+        }
+        set thinking ""
+        if {[regexp {"message"\s*:\s*\{[^{}]*?"thinking"\s*:\s*"((?:[^"\\]|\\.)*)"} $trimmed -> piece]} {
+            set thinking [::auto_comment::unescapeJson $piece]
+        }
+        return [dict create answer $answer thinking $thinking]
+    }
+    return [dict create answer "" thinking ""]
+}
+
 # ::auto_comment::streamProgress
-#   Report the answer read so far to the request's progress command, when enough
-#   has arrived since the last call. The whole answer so far is passed rather
-#   than a delta, so a view that missed a call still shows the right text. The
-#   completion path calls the progress command itself with the finished reply.
+#   Report the answer and thinking read so far to the request's progress command,
+#   when enough has arrived since the last call. Only the complete lines that
+#   arrived since the last call are read, and the whole fields so far are passed
+#   rather than a delta, so a view that missed a call still shows the right text.
+#   The completion path calls the progress command itself with the finished
+#   reply.
 proc ::auto_comment::streamProgress {token} {
     if {![info exists ::auto_comment::async($token)]} { return }
     set st $::auto_comment::async($token)
@@ -1312,16 +1360,39 @@ proc ::auto_comment::streamProgress {token} {
     if {$progress eq ""} { return }
     set raw [dict get $st out]
     set now [clock milliseconds]
+    set off 0
+    catch { set off [dict get $st scanned] }
     # The gate comes before the parse: a fast stream would otherwise read the
-    # whole body again for every chunk it delivered and show nothing new.
+    # new lines for every chunk it delivered and show nothing new.
     if {$now - [dict get $st shownAt] < $::auto_comment::STREAM_TICK \
-            && [string length $raw] - [dict get $st scanned] < $::auto_comment::STREAM_CHARS} {
+            && [string length $raw] - $off < $::auto_comment::STREAM_CHARS} {
         return
     }
-    set live [::auto_comment::streamLiveText $raw]
-    set text [dict get $live answer]
-    set thinking [dict get $live thinking]
-    dict set st scanned [string length $raw]
+    # Read only the complete lines that arrived since the last call; a partial
+    # line stays in `out` until its newline does. This is what keeps a long
+    # thinking stream linear in its own length.
+    set upto [expr {[string last "\n" $raw] + 1}]
+    if {$upto > $off} {
+        set block [string range $raw $off [expr {$upto - 1}]]
+        set ans ""
+        catch { set ans [dict get $st liveAnswer] }
+        set think ""
+        catch { set think [dict get $st liveThink] }
+        foreach line [split $block "\n"] {
+            set pieces [::auto_comment::streamLineText $line]
+            set a [dict get $pieces answer]
+            set t [dict get $pieces thinking]
+            if {$a ne ""} { append ans $a }
+            if {$t ne ""} { append think $t }
+        }
+        dict set st liveAnswer $ans
+        dict set st liveThink $think
+        dict set st scanned $upto
+    }
+    set text ""
+    catch { set text [dict get $st liveAnswer] }
+    set thinking ""
+    catch { set thinking [dict get $st liveThink] }
     set last [dict get $st shown]
     set lastThink ""
     catch { set lastThink [dict get $st shownThink] }
@@ -1432,7 +1503,7 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
     # transport enforces that.
     set ::auto_comment::async($token) [dict create chan $chan spec $spec out "" \
         callback $callback parser $parser progress $progress shown "" shownThink "" \
-        shownAt 0 scanned 0]
+        shownAt 0 scanned 0 liveAnswer "" liveThink ""]
     # The view opens before the first word can arrive, and on the loop like every
     # other call, so a caller can still set its state up after asking.
     if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
@@ -1455,7 +1526,7 @@ proc ::auto_comment::postNative {spec callback parser {progress ""}} {
     set token "async$::auto_comment::asyncSeq"
     set ::auto_comment::async($token) [dict create spec $spec callback $callback \
         parser $parser native 1 out "" progress $progress shown "" shownThink "" \
-        shownAt 0 scanned 0]
+        shownAt 0 scanned 0 liveAnswer "" liveThink ""]
     # The worker reports each piece of the body it reads only when somebody is
     # watching: a request with no view has nothing to do with the pieces.
     set onChunk ""

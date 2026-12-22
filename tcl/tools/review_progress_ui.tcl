@@ -38,13 +38,21 @@ namespace eval ::reviewprogress::ui {
     # A search that repeats a line is not a repaint, and a widget rewritten every
     # tick is a widget that flickers.
     variable shownLines {}
-    # What the live reply view last showed, as {live text thinking}: the same
-    # test for the prose the coach is writing, so a chunk that changed nothing
-    # does not rewrite the widget.
+    # What the live reply view last showed, as {live answerLen thinkLen}: the
+    # same test for the prose the coach is writing, so a chunk that changed
+    # nothing does not rewrite the widget and a growing stream stays cheap to
+    # compare.
     variable shownStream ""
     # Whether the live reply view was open at the last draw: opening or closing
     # it changes what the under-the-board layout must reserve.
     variable shownLive 0
+    # How much of the live reply the view holds: the newest characters only.
+    # A reasoning model can write hundreds of thousands of characters of
+    # thinking; a wrapped text widget rewritten at that length costs seconds per
+    # repaint (measured: 24k chars ~1 s, 720k ~27 s), which froze the Tk thread
+    # mid-request until the app was force-closed. Keeping the tail bounds every
+    # repaint to a few milliseconds; the reader watches the newest text anyway.
+    variable VIEW_CHARS 6000
     # The pending layout, so a burst of <Configure> events runs one layout.
     variable layoutTimer ""
 }
@@ -439,6 +447,21 @@ proc ::reviewprogress::ui::paintBoard {boardString} {
     return
 }
 
+# ::reviewprogress::ui::liveTail
+#   The newest VIEW_CHARS characters of the live reply: the whole text when it
+#   is shorter, else a tail cut on a line break when one falls near the cut,
+#   marked with a leading ellipsis. Trimming from the top keeps the end - what
+#   the model is thinking or writing now - and keeps the widget small.
+proc ::reviewprogress::ui::liveTail {text} {
+    variable VIEW_CHARS
+    set len [string length $text]
+    if {$len <= $VIEW_CHARS} { return $text }
+    set cut [expr {$len - $VIEW_CHARS + 1}]
+    set nl [string first "\n" $text $cut]
+    if {$nl >= 0 && ($nl - $cut) < 200} { set cut [expr {$nl + 1}] }
+    return "\u2026[string range $text $cut end]"
+}
+
 # The painter ::reviewprogress calls. It reads the job's fields and nothing
 # else: the header is the string the run composed at its start, so a run that
 # outlives its window's engine choice still says what it was asked to do.
@@ -515,8 +538,12 @@ proc ::reviewprogress::ui::draw {job} {
         catch { set streamText [dict get $job coachText] }
         set streamThink ""
         catch { set streamThink [dict get $job coachThink] }
-        if {[list $live $streamText $streamThink] ne $shownStream} {
-            set shownStream [list $live $streamText $streamThink]
+        # The whole fields grow without bound while a reasoning model thinks:
+        # key the repaint on their lengths (cheap) and show only the tail of
+        # their joined text (bounded), so no single repaint can freeze the loop.
+        set viewKey [list $live [string length $streamText] [string length $streamThink]]
+        if {$viewKey ne $shownStream} {
+            set shownStream $viewKey
             catch {
                 set wv $win.coachview.text
                 $wv configure -state normal
@@ -524,13 +551,12 @@ proc ::reviewprogress::ui::draw {job} {
                 if {$streamText eq "" && $streamThink eq ""} {
                     $wv insert end [tr ReviewCoachStreamWaiting] placeholder
                 } else {
-                    if {$streamThink ne ""} {
-                        $wv insert end $streamThink thinking
-                    }
+                    set display $streamThink
                     if {$streamText ne ""} {
-                        if {$streamThink ne ""} { $wv insert end "\n\n" }
-                        $wv insert end $streamText
+                        if {$display ne ""} { append display "\n\n" }
+                        append display $streamText
                     }
+                    $wv insert end [::reviewprogress::ui::liveTail $display]
                 }
                 $wv configure -state disabled
                 $wv see end
