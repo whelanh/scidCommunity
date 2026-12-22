@@ -681,9 +681,7 @@ proc main_mousewheelHandler {direction} {
         # The window lists the alternatives of the position being left: close
         # it, giving the focus back as a choice does.
         if {[winfo exists .variations]} {
-            if {[info exists ::varPopupPrevFocus] && [winfo exists $::varPopupPrevFocus]} {
-                focus $::varPopupPrevFocus
-            }
+            giveBackVarsFocus
             destroy .variations
         }
         ::move::Back
@@ -800,9 +798,9 @@ proc showVars {} {
                 }
             }
         }} $w]]
-        bind $w <Escape>          [list focus $prev_focus]
-        bind $w <Left>            [list focus $prev_focus]
-        bind $w <Return>          [list focus $prev_focus]
+        bind $w <Escape>          giveBackVarsFocus
+        bind $w <Left>            giveBackVarsFocus
+        bind $w <Return>          giveBackVarsFocus
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
@@ -811,18 +809,18 @@ proc showVars {} {
         bind $w.lbVar <ButtonPress-1> {
             set ::varWinClicked 1
         }
-        bind $w.lbVar <ButtonRelease-1> [list apply {{w prev_focus} {
+        bind $w.lbVar <ButtonRelease-1> [list apply {{w} {
             if {$::varWinClicked} {
                 set ::varWinClicked 0
                 set sel [$w.lbVar selection]
                 if {$sel ne ""} {
-                    focus $prev_focus
+                    giveBackVarsFocus
                     ::move::EnterVar $sel
                     # The treeview's own release binding still runs.
                     after idle [list destroy $w]
                 }
             }
-        }} $w $prev_focus]
+        }} $w]
     } else {
         # On X11 losing the focus must not close the window: where the focus
         # follows the mouse (tiling window managers) it could not be moved, nor
@@ -837,16 +835,22 @@ proc showVars {} {
                 }
             }} $w]]
         }
-        bind $w <Escape>          [list focus $prev_focus]
+        bind $w <Escape>          giveBackVarsFocus
         bind $w <Escape>          [list +destroy $w]
-        bind $w <Left>            [list focus $prev_focus]
+        bind $w <Left>            giveBackVarsFocus
         bind $w <Left>            [list +destroy $w]
-        bind $w <Return>          [list focus $prev_focus]
+        bind $w <Return>          giveBackVarsFocus
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }
+}
+
+# Give the focus back to the widget the variation window was opened from, unless
+# its window was closed in the meantime.
+proc giveBackVarsFocus {} {
+    if {[winfo exists $::varPopupPrevFocus]} { focus $::varPopupPrevFocus }
 }
 
 # Place the variation window $w where the user last moved it, or over the board

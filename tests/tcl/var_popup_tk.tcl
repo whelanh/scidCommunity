@@ -57,7 +57,8 @@ proc extractProc {src name} {
 }
 namespace eval ::move {}
 foreach {file name} {main.tcl showVars main.tcl main_mousewheelHandler
-                     main.tcl placeVarsWindow main.tcl trackVarsWindow
+                     main.tcl giveBackVarsFocus main.tcl placeVarsWindow
+                     main.tcl trackVarsWindow
                      windows.tcl setWinLocation windows.tcl recordWinSize
                      windows.tcl isHyprlandSession
                      main.tcl closeVarsOnClick main.tcl closeVarsOnMove
@@ -123,7 +124,7 @@ proc reset {} {
     focus -force .main.board
     settle
 }
-proc giveBack {} { lindex [bind .variations <Escape>] 1 }
+proc giveBack {} { return $::varPopupPrevFocus }
 
 foreach os {x11 windows} {
     set ::windowsOS [expr {$os eq "windows"}]
@@ -223,6 +224,41 @@ if {[tk windowingsystem] eq "x11"} {
     check "a move made elsewhere closes it" [expr {![winfo exists .variations]}]
     set body [extractProc [file join $root tcl game.tcl] PosChanged]
     check "  because PosChanged calls closeVarsOnMove" [string match "*closeVarsOnMove*" $body]
+}
+
+if {[tk windowingsystem] eq "x11"} {
+    puts "\n== X11: wheel steps while the pointer moves =="
+    reset
+    foreach step {1 2 3} {
+        main_mousewheelHandler +1
+        settle
+        focus -force .main.board
+        settle
+    }
+    checkEq "the window is built once, it does not flicker" $::shown 1
+    check "  and is still open" [winfo exists .variations]
+    main_mousewheelHandler -1
+    checkEq "the wheel still steps back" $::entered back
+    check "  and closes it" [expr {![winfo exists .variations]}]
+
+    puts "\n== X11: the window it was opened from is closed =="
+    reset
+    toplevel .opener
+    entry .opener.e
+    pack .opener.e
+    update
+    focus -force .opener.e
+    settle
+    ::move::Forward
+    settle
+    checkEq "it was opened from there" [giveBack] .opener.e
+    destroy .opener
+    settle
+    focus -force .variations.lbVar
+    event generate .variations.lbVar <Return>
+    settle
+    checkEq "Return enters the line" $::entered main
+    check "  and closes the window" [expr {![winfo exists .variations]}]
 }
 
 puts "\n== the window opens where it was moved =="
