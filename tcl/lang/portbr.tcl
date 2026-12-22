@@ -2220,7 +2220,7 @@ translate B Noinfo {-- Sem informações --}
 translate B moveblunderthreshold {movimento é um erro crasso se a perda  maior que}
 translate B limitanalysis {limita tempo de análise do motor}
 translate B seconds {segundos}
-translate B Abort {Abortar}
+translate B Abort {Terminar}
 translate B Resume {Continuar}
 translate B OutOfOpening {Fora da abertura}
 translate B NotFollowedLine {Você não seguiu a linha}
@@ -2290,7 +2290,7 @@ translate B SpecificOpening {Abertura específica}
 translate B StartNewGame {Iniciar novo jogo}
 translate B Opening {Abertura}
 translate B StartFromCurrentPosition {Iniciar a partir da posição corrente}
-translate B ShowDigitalClock {Show digital clock}
+translate B ShowDigitalClock {Mostra o relógio digital}
 translate B ClockFromGame {Start from the time recorded in the game}
 translate B ClocksContinued {Clocks continued from the game}
 translate B ClocksRestarted {Clocks restarted}
