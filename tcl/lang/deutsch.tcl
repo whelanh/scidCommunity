@@ -1782,7 +1782,7 @@ translate D MergedDatabases {Datenbanken (%s)}
 translate D MergedPagerAuto {Automatisch (%s Zeilen)}
 translate D MergedPagerAll {Alle Spiele}
 translate D MergedPagerCustom {Benutzerdefiniert… %s}
-translate D MergedPagerCustomAsk {Brauch…}
+translate D MergedPagerCustomAsk {Angepasst…}
 translate D MergedPagerRows {Spiele pro Seite:}
 translate D MergedPagerPage {Seite %s von %s}
 translate D MergedMembersTitle {Datenbanken}
