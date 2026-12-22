@@ -202,7 +202,9 @@ set ::nativeAnswer ""
 set ::auto_comment::async(probe0) [dict create spec [dict create headers {} \
     replyfile "" errfile "" tmpfile "" authfile ""] \
     callback {set ::nativeAnswer} parser {apply {{raw} {return "PARSED:$raw"}}} native 1 \
-    progress "" shown "" shownAt 0 scanned 0 out ""]
+    progress "" shown "" shownAt 0 scanned 0 out "" \
+    cont [dict create prompt "" maxTokens 0 ceiling 0 idle 0 answer "" think "" \
+        stage initial started 0 rawAccum 0]]
 ::auto_comment::nativeReply probe0 0 ""
 check "a status-0 answer with no reason is reported as a failed request" \
     [string match "ERROR: request failed:*" $::nativeAnswer] $::nativeAnswer
@@ -352,6 +354,41 @@ check "Phoenix Grove uses max_tokens" [string match {*"max_tokens":300*} $body] 
 set body [::auto_comment::chatBody "x" 0]
 check "with no caller cap Phoenix Grove asks for its documented 32768 maximum" \
     [string match {*"max_tokens":32768*} $body] $body
+set conv [list [dict create role user content "question"] \
+    [dict create role assistant content "first half"] \
+    [dict create role user content "go on"]]
+set body [::auto_comment::chatBody "question" 0 $conv "none"]
+check "a continuation turn sends the conversation" \
+    [string match {*"messages":\[{"role":"user","content":"question"},{"role":"assistant","content":"first half"},{"role":"user","content":"go on"}\]*} $body] $body
+check "Phoenix Grove continuation turns thinking off" \
+    [string match {*"reasoning_effort":"none"*} $body] $body
+check "and still asks for the documented maximum" \
+    [string match {*"max_tokens":32768*} $body] $body
+checkEq "the continuation effort is none on Phoenix Grove" \
+    [::auto_comment::continuationEffort] none
+set ::auto_comment::provider openai
+checkEq "and the settings' own effort elsewhere" [::auto_comment::continuationEffort] ""
+set ::auto_comment::openaiUrl "https://example.com"
+set ::auto_comment::openaiModel "m"
+set body [::auto_comment::chatBody "question" 0 $conv ""]
+check "a generic channel also sends the conversation" \
+    [string match {*"role":"assistant","content":"first half"*} $body] $body
+check "with no max_tokens when uncapped" \
+    [expr {![string match {*max_tokens*} $body]}] $body
+set gbody [::auto_comment::geminiBody "question" $conv]
+check "Gemini calls the assistant turn model" \
+    [string match {*"role":"model","parts":\[{"text":"first half"}\]*} $gbody] $gbody
+set dbody [::auto_comment::deepseekBody "question" $conv "none"]
+check "DeepSeek sends the conversation" \
+    [string match {*"role":"assistant","content":"first half"*} $dbody] $dbody
+checkEq "DeepSeek continuation sends the override effort" \
+    [string match {*"reasoning_effort":"none"*} $dbody] 1
+checkEq "a continuation joins on a space, not on punctuation" \
+    [::auto_comment::mergeAnswer "The knight" "goes to f3."] "The knight goes to f3."
+checkEq "no double space when one side has it" \
+    [::auto_comment::mergeAnswer "The knight " "goes"] "The knight goes"
+checkEq "no space before a full stop" \
+    [::auto_comment::mergeAnswer "The knight" ". Next"] "The knight. Next"
 set ::auto_comment::provider openai
 set body [::auto_comment::chatBody "x" 0]
 check "a generic OpenAI-compatible endpoint still sends no max_tokens when uncapped" \

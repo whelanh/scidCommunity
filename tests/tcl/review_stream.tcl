@@ -87,14 +87,30 @@ for a in "$@"; do
   if [ "$prev" = "-D" ]; then head="$a"; fi
   prev="$a"
 done
+streamfile="$STUB_CURL_STREAM"
 if [ -n "$head" ]; then
   printf 'HTTP/1.1 %s OK\r\nContent-Type: text/event-stream\r\n\r\n' "$STUB_CURL_STATUS" > "$head"
 fi
-if [ -n "$STUB_CURL_STREAM" ]; then
+if [ -n "$STUB_CURL_DIR" ]; then
+  n=$(cat "$STUB_CURL_DIR/count" 2>/dev/null || echo 0)
+  n=$((n+1))
+  echo "$n" > "$STUB_CURL_DIR/count"
+  body=""
+  prev=""
+  for a in "$@"; do
+    case "$prev" in --data-binary|-d) body="$a";; esac
+    prev="$a"
+  done
+  case "$body" in @*) body="${body#@}";; esac
+  if [ -n "$body" ] && [ -f "$body" ]; then cp "$body" "$STUB_CURL_DIR/body.$n"; fi
+  streamfile="$STUB_CURL_DIR/stream.$n"
+  if [ -f "$STUB_CURL_DIR/step.$n" ]; then STUB_CURL_STEP=$(cat "$STUB_CURL_DIR/step.$n"); fi
+fi
+if [ -n "$streamfile" ]; then
   while IFS= read -r line; do
     printf '%s\n' "$line"
     if [ -n "$STUB_CURL_STEP" ]; then sleep "$STUB_CURL_STEP"; fi
-  done < "$STUB_CURL_STREAM"
+  done < "$streamfile"
 fi
 if [ -n "$STUB_CURL_FAIL" ]; then
   printf '%s\n' "$STUB_CURL_FAIL" >&2
@@ -322,7 +338,16 @@ set seen [llength $::live]
 ::auto_comment::cancelAsync $token
 check "the token is forgotten at once" \
     [expr {![info exists ::auto_comment::async($token)]}]
-check "and the child is gone" [expr {[catch {exec kill -0 $childPid}]}] $childPid
+# A killed child is reaped asynchronously; give it a few ticks to disappear
+# instead of reading kill -0 the instant the signal is sent.
+set gone 0
+for {set i 0} {$i < 50} {incr i} {
+    if {[catch {exec kill -0 $childPid}]} { set gone 1 ; break }
+    after 20 {set ::tick 1}
+    vwait ::tick
+    unset -nocomplain ::tick
+}
+check "and the child is gone" $gone $childPid
 after 500 {set ::tick 1}
 vwait ::tick
 unset -nocomplain ::tick
@@ -363,6 +388,135 @@ checkEq "the last HTTP status wins over a redirect hop" \
     [::auto_comment::statusFromHead "HTTP/1.1 301 Moved\r\nLocation: https://a/b\r\n\r\nHTTP/2 200\r\nContent-Type: text/event-stream\r\n\r\n"] 200
 checkEq "no status line is the transport's no-response code" \
     [::auto_comment::statusFromHead ""] 000
+
+puts "\n== a reply cut at the output limit is continued, not handed over as a stump =="
+
+# The stub now answers from a directory: each curl invocation takes the next
+# stream.N and has its request body copied to body.N, so a continuation turn's
+# conversation can be read off the wire. step.N 0 skips the pacing sleeps.
+proc contRun {name streams} {
+    set dir [file join $::tmproot cont_$name]
+    catch { file delete -force $dir }
+    file mkdir $dir
+    set i 0
+    foreach lines $streams {
+        incr i
+        set fh [open [file join $dir stream.$i] w]
+        fconfigure $fh -encoding utf-8
+        foreach line $lines { puts $fh $line }
+        close $fh
+        set fh [open [file join $dir step.$i] w]
+        puts $fh 0
+        close $fh
+    }
+    set ::env(STUB_CURL_DIR) $dir
+    return $dir
+}
+set ::auto_comment::provider pgs
+set ::auto_comment::pgsKey "k"
+set ::auto_comment::pgsModel "hy4"
+set ::auto_comment::reasoningEffort "medium"
+
+# A) the cut reply has answer text: the next request continues that assistant
+# turn and the pieces are stitched.
+set cutAnswer [list \
+    {data: {"choices":[{"delta":{"content":"The knight"}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set moreAnswer [list \
+    {data: {"choices":[{"delta":{"content":" goes to f3."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set dir [contRun answer [list $cutAnswer $moreAnswer]]
+unset -nocomplain ::got
+set ::contLive {}
+::auto_comment::queryAsync "one prompt" 0 \
+    {apply {{text} {set ::got $text}}} "" \
+    {apply {{text {thinking ""}} {lappend ::contLive [list $text $thinking]}}}
+waitFor ::got 8000
+checkEq "a cut answer with text is continued and stitched" $::got "The knight goes to f3."
+checkEq "the finished continuation is not a cut" $::auto_comment::cutOff 0
+checkEq "two requests were sent" [expr {[read [set fh [open [file join $dir count]]]]}] 2
+close $fh
+set body2 ""
+catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
+check "the continuation carries the conversation" \
+    [string match {*"role":"user","content":"one prompt"*} $body2] $body2
+check "with the partial reply as the assistant turn" \
+    [string match {*"role":"assistant","content":"The knight"*} $body2] $body2
+check "and the continue instruction as the user turn" \
+    [string match {*Continue exactly where you left off*} $body2] $body2
+check "a Phoenix Grove continuation turns thinking off for that turn" \
+    [string match {*"reasoning_effort":"none"*} $body2] $body2
+check "and still asks for the documented 32768 maximum" \
+    [string match {*"max_tokens":32768*} $body2] $body2
+checkEq "the view's last call is the stitched reply" [lindex $::contLive end 0] \
+    "The knight goes to f3."
+
+# B) the cut reply has no answer, only thinking: the thinking is handed back as
+# the assistant turn and the model is asked for the answer only.
+set cutThink [list \
+    {data: {"choices":[{"delta":{"reasoning_content":"I should count the pieces."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set answerOnly [list \
+    {data: {"choices":[{"delta":{"content":"White is better."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set dir [contRun think [list $cutThink $answerOnly]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+checkEq "a cut spent entirely on thinking is recovered" $::got "White is better."
+set body2 ""
+catch { set body2 [::auto_comment::readAndDelete [file join $dir body.2]] }
+check "the thinking is handed back in the assistant turn" \
+    [string match {*I should count the pieces.*} $body2] $body2
+check "and the continuation asks for the answer only" \
+    [string match {*You ran out of output budget while reasoning*} $body2] $body2
+
+# C) two cuts in a row keep continuing while each turn adds text.
+set part1 [list \
+    {data: {"choices":[{"delta":{"content":"A"}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set part2 [list \
+    {data: {"choices":[{"delta":{"content":"B"}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set part3 [list \
+    {data: {"choices":[{"delta":{"content":"C."}}]}} \
+    {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
+    {data: [DONE]}]
+set dir [contRun chain [list $part1 $part2 $part3]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+checkEq "two continuations are stitched in order" $::got "A B C."
+checkEq "three requests were sent" \
+    [expr {[read [set fh [open [file join $dir count]]]]}] 3
+close $fh
+set body3 ""
+catch { set body3 [::auto_comment::readAndDelete [file join $dir body.3]] }
+check "the second continuation continues the accumulated answer" \
+    [string match {*"role":"assistant","content":"A B"*} $body3] $body3
+
+# D) a cut with neither answer nor thinking cannot be continued; the old error
+# stands and only one request is made.
+set emptyCut [list \
+    {data: {"choices":[{"delta":{},"finish_reason":"length"}]}} \
+    {data: [DONE]}]
+set dir [contRun empty [list $emptyCut]]
+unset -nocomplain ::got
+::auto_comment::queryAsync "one prompt" 0 {apply {{text} {set ::got $text}}}
+waitFor ::got 8000
+check "an empty cut reports the output-budget error" \
+    [string match {ERROR: the model used its whole output budget*} $::got] $::got
+checkEq "and is not retried" \
+    [expr {[read [set fh [open [file join $dir count]]]]}] 1
+close $fh
+
+unset -nocomplain ::env(STUB_CURL_DIR)
 
 file delete -force $tmproot
 puts "\n$checks checks, $fails failures"

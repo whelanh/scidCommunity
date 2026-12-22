@@ -1248,7 +1248,18 @@ the partial text is discarded. Phoenix Grove requests carry `max_tokens: 32768`
 (the endpoint's documented ceiling) whenever no caller cap is set: leaving the
 field out lets a model's own small default output budget apply, and a thinking
 model can spend the whole budget on reasoning and return `finish_reason:
-"length"` with no answer at all. The reasoning stream (OpenAI-compatible
+"length"` with no answer at all. A reply that still ends at the limit is
+continued automatically by the transport instead of being handed over cut: when
+answer text arrived, a follow-up turn continues that assistant turn and the
+pieces are stitched; when no answer arrived but the model's thinking did, the
+thinking is handed back as the assistant turn and the model is asked for the
+answer only (Phoenix Grove sends `reasoning_effort: none` for continuation turns:
+its docs offer `none` where the model supports it, and the reasoning is already
+in the conversation). Continuation repeats while the endpoint keeps reporting
+the limit and each turn adds text; a set total time limit bounds the whole
+chain, and the live reply view keeps the earlier turns in front of the
+continuation. A cut with neither text nor thinking still reports the empty-reply
+error. The reasoning stream (OpenAI-compatible
 `delta.reasoning_content`, Ollama `message.thinking`, Gemini `thought:true`
 parts) is parsed beside the answer and reaches only the review progress pane's
 live reply view, which shows the thinking and then the answer as they arrive

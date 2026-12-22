@@ -563,11 +563,46 @@ proc ::auto_comment::openaiEffortJson {} {
     return ",\"reasoning_effort\":\"$v\""
 }
 
+# ::auto_comment::messagesJson
+#   A conversation as the JSON array OpenAI-compatible chat and Ollama's
+#   /api/chat both take: one {"role": ..., "content": ...} object per message.
+#   A continuation turn (the recovery for a reply that stopped at its output
+#   limit) sends the conversation so far instead of one user message.
+proc ::auto_comment::messagesJson {messages} {
+    set out {}
+    foreach m $messages {
+        set role [dict get $m role]
+        set content [::auto_comment::escapeJson [dict get $m content]]
+        lappend out "{\"role\":\"$role\",\"content\":\"$content\"}"
+    }
+    return "\[[join $out ,]\]"
+}
+
+# ::auto_comment::geminiContentsJson
+#   The same conversation in Gemini's contents shape: the assistant role is
+#   called model there and every turn carries a parts array.
+proc ::auto_comment::geminiContentsJson {messages} {
+    set out {}
+    foreach m $messages {
+        set role [expr {[dict get $m role] eq "assistant" ? "model" : "user"}]
+        set content [::auto_comment::escapeJson [dict get $m content]]
+        lappend out "{\"role\":\"$role\",\"parts\":\[{\"text\":\"$content\"}\]}"
+    }
+    return "\[[join $out ,]\]"
+}
+
 # ::auto_comment::chatBody
 #   The request body for the selected provider. Ollama's native API takes
-#   "options num_predict"; OpenAI-compatible ones take "max_tokens". Both take a
-#   single user message and both stream, so the idle timer can see a model
-#   that is thinking as bytes arriving rather than silence.
+#   "options num_predict"; OpenAI-compatible ones take "max_tokens". Both stream,
+#   so the idle timer can see a model that is thinking as bytes arriving rather
+#   than silence.
+#
+#   messages, when non-empty, is the conversation to send (a list of {role
+#   content} dicts) instead of the single user message holding prompt; that is
+#   how a continuation turn carries the reply so far. effortOverride replaces
+#   the configured reasoning_effort for that turn ("none" on a continuation
+#   turn: the reasoning is already in the conversation and the model is asked
+#   to finish the text, not to think again).
 #
 #   A budget of 0 (or an empty one) sends no cap at all: the key is left out, so
 #   the endpoint answers with whatever it means to answer. A reasoning model
@@ -575,9 +610,18 @@ proc ::auto_comment::openaiEffortJson {} {
 #   sized for the answer silently turns into a shorter answer or into none -
 #   `max_tokens` is a limit on the whole completion, thinking included. The
 #   answer's length is bounded where it belongs, in the prompt's own
-#   instructions, and the stored text is capped by ::reviewprose.
-proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
+#   instructions, and the stored text is capped by ::reviewprose. Phoenix Grove
+#   is the exception: its docs clamp max_tokens to 32,768, so an uncapped
+#   request asks for that documented maximum instead of leaving the field out,
+#   because leaving it out lets the model's own small default output budget
+#   apply and a thinking model spends all of it on reasoning.
+proc ::auto_comment::chatBody {prompt {maxTokens 300} {messages ""} {effortOverride ""}} {
     set esc [::auto_comment::escapeJson $prompt]
+    if {[llength $messages]} {
+        set msgs [::auto_comment::messagesJson $messages]
+    } else {
+        set msgs "\[{\"role\":\"user\",\"content\":\"$esc\"}\]"
+    }
     set capped [expr {[string is integer -strict $maxTokens] && $maxTokens > 0}]
     switch -- $::auto_comment::provider {
         local -
@@ -588,15 +632,19 @@ proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
             set think [::auto_comment::ollamaThinkJson]
             set extra [expr {$think eq "" ? "" : ",\"think\":$think"}]
             if {!$capped} {
-                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true$extra}"
+                return "{\"model\":\"$model\",\"messages\":$msgs,\"stream\":true$extra}"
             }
-            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"options\":{\"num_predict\":$maxTokens}$extra}"
+            return "{\"model\":\"$model\",\"messages\":$msgs,\"stream\":true,\"options\":{\"num_predict\":$maxTokens}$extra}"
         }
         openai -
         opencode -
         pgs {
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
-            set effort [::auto_comment::openaiEffortJson]
+            if {$effortOverride ne ""} {
+                set effort ",\"reasoning_effort\":\"[::auto_comment::escapeJson $effortOverride]\""
+            } else {
+                set effort [::auto_comment::openaiEffortJson]
+            }
             # Phoenix Grove clamps max_tokens to 32,768 and honours lower values.
             # When no cap is asked for, ask for that documented maximum rather
             # than leaving the field out: leaving it out lets the model's own
@@ -610,9 +658,9 @@ proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
                 set cap 32768
             }
             if {$cap <= 0} {
-                return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true$effort}"
+                return "{\"model\":\"$model\",\"messages\":$msgs,\"stream\":true$effort}"
             }
-            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"max_tokens\":$cap$effort}"
+            return "{\"model\":\"$model\",\"messages\":$msgs,\"stream\":true,\"max_tokens\":$cap$effort}"
         }
     }
     return ""
@@ -1077,7 +1125,7 @@ proc ::auto_comment::post303Flag {} {
 #   asynchronous transport reads the answer while curl is still writing it, and
 #   without -w there the status code would be mixed into the body. The blocking
 #   path keeps -o and the status on stdout, which is the shape it reads.
-proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""} {stream 0}} {
+proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1} {idle ""} {stream 0} {messages ""} {effortOverride ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set reason [::auto_comment::providerReady]
@@ -1090,7 +1138,7 @@ proc ::auto_comment::chatSpec {prompt {maxTokens 300} {timeout ""} {needCurl -1}
         if {$refuse ne ""} { return [dict create error "ERROR: $refuse"] }
     }
     set url [::auto_comment::chatEndpoint]
-    set body [::auto_comment::chatBody $prompt $maxTokens]
+    set body [::auto_comment::chatBody $prompt $maxTokens $messages $effortOverride]
     # The same request the curl argv below builds, in the shape the native
     # transport takes: one description, two ways to send it. The key rides in a
     # header here rather than in a curl config file, and that is the point of the
@@ -1437,6 +1485,13 @@ proc ::auto_comment::streamProgress {token} {
     catch { set text [dict get $st liveAnswer] }
     set thinking ""
     catch { set thinking [dict get $st liveThink] }
+    # A continuation turn keeps the earlier turns' text in front of its own.
+    set preA ""
+    catch { set preA [dict get $st prefixAnswer] }
+    set preT ""
+    catch { set preT [dict get $st prefixThink] }
+    set text "$preA$text"
+    set thinking "$preT$thinking"
     set last [dict get $st shown]
     set lastThink ""
     catch { set lastThink [dict get $st shownThink] }
@@ -1469,26 +1524,52 @@ proc ::auto_comment::finishReply {raw} {
     return [string trim [::auto_comment::cleanupText [::auto_comment::replyText $raw]]]
 }
 
+# ::auto_comment::asyncSpec
+#   The spec and parser for one request on the selected provider. messages, when
+#   non-empty, is a continuation turn's conversation; effortOverride replaces the
+#   configured effort for that turn.
+proc ::auto_comment::asyncSpec {prompt maxTokens ceiling idle messages effortOverride} {
+    switch -- $::auto_comment::provider {
+        gemini {
+            return [list [::auto_comment::geminiSpec $prompt $ceiling $idle $messages] \
+                ::auto_comment::geminiText]
+        }
+        deepseek {
+            return [list [::auto_comment::deepseekSpec $prompt $ceiling $idle $messages $effortOverride] \
+                ::auto_comment::deepseekText]
+        }
+        default {
+            # The transport decides whether a key file is needed, and it is the
+            # fourth argument: the timeout cannot be skipped, so it is named.
+            set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
+            return [list [::auto_comment::chatSpec $prompt $maxTokens $ceiling $wantsCurl $idle 1 \
+                $messages $effortOverride] ""]
+        }
+    }
+}
+
 # ::auto_comment::queryAsync
-#   The same request as queryChat, without blocking the Tk event loop. The reply
-#   is read from the curl pipe by fileevent and handed to callback as `text` (or
-#   an "ERROR: ..." string); the callback runs on the event loop, never inside
-#   this call, so a caller can set its state up after asking. Returns the token
-#   ::auto_comment::cancelAsync takes, or "" when nothing was started.
+#   Ask the selected provider without blocking the event loop.
 #
-#   progress is an optional command prefix the answer reaches while it is still
-#   arriving: {*}$progress <answer so far>. It is called once with "" when the
-#   request starts, then with the partial answer at most every STREAM_TICK (or
-#   sooner past STREAM_CHARS), and once more when the request ends - with the
-#   finished reply, or with "" when it failed, so a half answer is not left on
-#   screen as though it were the model's. Reasoning and thinking chunks are not
-#   part of it, though the bytes still count for the idle timer.
+#   The reply streams, and a reply that ends at its output limit
+#   (finish_reason/done_reason "length", Gemini MAX_TOKENS) is continued
+#   automatically instead of being handed over as a stump or an empty error:
 #
-#   The review is the reason this exists: a coach run asks up to fourteen
-#   questions, and a request that blocks the thread freezes the board, the
-#   status line and Cancel for as long as the model takes. The total time limit
-#   and the reply timeout still bound a hung endpoint: the transport exits and the
-#   callback reports it.
+#     * answer text arrived and the endpoint says it stopped at the limit: the
+#       next request continues that assistant turn ("Continue exactly where you
+#       left off") and its text is stitched on;
+#     * no answer text arrived but the model's thinking did: the thinking is
+#       handed back as the assistant turn and the model is asked to write the
+#       final answer only, with the thinking turned off on Phoenix Grove for
+#       that turn (its docs offer none where the model supports it; measured on
+#       hy4 it answers at once instead of re-thinking);
+#     * neither arrived: the old empty-reply error.
+#
+#   Continuation repeats while the endpoint keeps reporting the limit and each
+#   turn adds text; the user's total time limit, when set, bounds the whole
+#   chain. One token stands for the chain: cancelAsync on it stops whichever
+#   request is in flight. progress still sees one growing answer and one
+#   thinking field, with the earlier turns' text in front.
 proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {progress ""}} {
     set why ""
     catch { set why [::auto_comment::providerReady] }
@@ -1496,99 +1577,306 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
         after 0 [list {*}$callback "ERROR: $why"]
         return ""
     }
-    set parser ""
     # The ceiling is the setting unless the caller named one; the reply timeout
     # is always the setting - it is what makes "no limit" safe.
     set ceiling [expr {$timeout eq "" ? [::auto_comment::requestCeilingValue] : $timeout}]
     set idle [::auto_comment::idleTimeoutSeconds]
-    switch -- $::auto_comment::provider {
-        gemini {
-            set spec [::auto_comment::geminiSpec $prompt $ceiling $idle]
-            set parser ::auto_comment::geminiText
-        }
-        deepseek {
-            set spec [::auto_comment::deepseekSpec $prompt $ceiling $idle]
-            set parser ::auto_comment::deepseekText
-        }
-        default {
-            # The transport decides whether a key file is needed, and it is the
-            # fourth argument: the timeout cannot be skipped, so it is named.
-            set wantsCurl [expr {[llength [info commands sc_httpPost]] == 0}]
-            set spec [::auto_comment::chatSpec $prompt $maxTokens $ceiling $wantsCurl $idle 1]
-        }
-    }
+    lassign [::auto_comment::asyncSpec $prompt $maxTokens $ceiling $idle "" ""] spec parser
     if {[dict exists $spec error]} {
         after 0 [list {*}$callback [dict get $spec error]]
         return ""
     }
-    # The native transport first: sc_httpPost runs the POST on a worker thread
-    # (libcurl, or WinHTTP on Windows) and starts no process at all. curl is the
-    # fallback for a build without that command, and the pipe below is it.
+    if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
+    incr ::auto_comment::asyncSeq
+    set token "async$::auto_comment::asyncSeq"
+    set ::auto_comment::async($token) [dict create \
+        spec {} callback $callback parser $parser progress $progress \
+        cont [dict create prompt $prompt maxTokens $maxTokens ceiling $ceiling idle $idle \
+            answer "" think "" stage initial started [clock seconds] rawAccum 0] \
+        out "" shown "" shownThink "" shownAt 0 scanned 0 liveAnswer "" liveThink "" \
+        prefixAnswer "" prefixThink "" chan "" native 0]
+    set failed [::auto_comment::launchTurn $token $spec]
+    if {$failed ne ""} {
+        catch { unset ::auto_comment::async($token) }
+        after 0 [list {*}$callback "ERROR: $failed"]
+        return ""
+    }
+    # The view opens before the first word can arrive, and on the loop like every
+    # other call, so a caller can still set its state up after asking.
+    if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
+    return $token
+}
+
+# ::auto_comment::launchTurn
+#   Start one request (the first turn or a continuation) for the chain behind
+#   token: the native sc_httpPost worker when the build has it, else a curl pipe.
+#   Returns "" when it started, or the reason it could not. On a continuation
+#   the accumulated answer and thinking are kept as progress prefixes, so the
+#   view keeps the earlier turns in front of the new one.
+proc ::auto_comment::launchTurn {token spec} {
+    set st $::auto_comment::async($token)
+    set cont [dict get $st cont]
+    set preA ""
+    catch { set preA [dict get $cont answer] }
+    set preT ""
+    catch { set preT [dict get $cont think] }
+    dict set st spec $spec
+    dict set st out ""
+    dict set st scanned 0
+    dict set st liveAnswer ""
+    dict set st liveThink ""
+    dict set st shown ""
+    dict set st shownThink ""
+    dict set st shownAt 0
+    dict set st prefixAnswer $preA
+    dict set st prefixThink $preT
+    dict set st chan ""
+    dict set st native 0
+    set ::auto_comment::async($token) $st
+    set progress [dict get $st progress]
     if {[dict exists $spec url] && [llength [info commands sc_httpPost]] > 0} {
-        return [::auto_comment::postNative $spec $callback $parser $progress]
+        dict set st native 1
+        set ::auto_comment::async($token) $st
+        set onChunk ""
+        if {$progress ne ""} { set onChunk [list ::auto_comment::nativeChunk $token] }
+        if {[catch {
+            sc_httpPost [dict get $spec url] [dict get $spec headers] \
+                [dict get $spec body] [list ::auto_comment::nativeReply $token] \
+                [dict get $spec timeout] [dict get $spec idle] $onChunk
+        } err]} {
+            ::auto_comment::chatCleanup $spec
+            catch { file delete -force [dict get $spec replyfile] }
+            catch { file delete -force [dict get $spec errfile] }
+            return $err
+        }
+        return ""
     }
     set args [dict get $spec args]
     if {[catch {set chan [open [list | {*}$args] r]} err]} {
         ::auto_comment::chatCleanup $spec
         catch { file delete -force [dict get $spec replyfile] }
         catch { file delete -force [dict get $spec errfile] }
-        after 0 [list {*}$callback "ERROR: $err"]
-        return ""
+        return $err
     }
     # The child's output is UTF-8 whatever this system's default encoding is: a
     # native provider hands its whole reply over stdout, and reading it as a
     # legacy code page turned the model's punctuation into mojibake.
     fconfigure $chan -blocking 0 -buffering none -encoding utf-8
-    if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
-    incr ::auto_comment::asyncSeq
-    set token "async$::auto_comment::asyncSeq"
-    # Kept per token, not in one job variable: two requests may be in flight -
-    # the review asks the next question only after an answer, but nothing in the
-    # transport enforces that.
-    set ::auto_comment::async($token) [dict create chan $chan spec $spec out "" \
-        callback $callback parser $parser progress $progress shown "" shownThink "" \
-        shownAt 0 scanned 0 liveAnswer "" liveThink ""]
-    # The view opens before the first word can arrive, and on the loop like every
-    # other call, so a caller can still set its state up after asking.
-    if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
+    dict set st chan $chan
+    set ::auto_comment::async($token) $st
     fileevent $chan readable [list ::auto_comment::asyncRead $token]
-    return $token
+    return ""
 }
 
-# ::auto_comment::postNative
-#   Send the request the spec describes through sc_httpPost: the POST runs on a
-#   worker thread and answers with the HTTP status and the body, so no curl
-#   process is started and the caller's thread never waits.
-#
-#   The spec is the one the curl path builds - url, headers, body, timeout - and
-#   its temp files are cleaned up on the answer, because this path never used
-#   them. progress is the request's optional progress command; sc_httpPost
-#   reports each body read to ::auto_comment::nativeChunk under this token.
-proc ::auto_comment::postNative {spec callback parser {progress ""}} {
-    if {![info exists ::auto_comment::asyncSeq]} { set ::auto_comment::asyncSeq 0 }
-    incr ::auto_comment::asyncSeq
-    set token "async$::auto_comment::asyncSeq"
-    set ::auto_comment::async($token) [dict create spec $spec callback $callback \
-        parser $parser native 1 out "" progress $progress shown "" shownThink "" \
-        shownAt 0 scanned 0 liveAnswer "" liveThink ""]
-    # The worker reports each piece of the body it reads only when somebody is
-    # watching: a request with no view has nothing to do with the pieces.
-    set onChunk ""
-    if {$progress ne ""} { set onChunk [list ::auto_comment::nativeChunk $token] }
-    if {[catch {
-        sc_httpPost [dict get $spec url] [dict get $spec headers] \
-            [dict get $spec body] [list ::auto_comment::nativeReply $token] \
-            [dict get $spec timeout] [dict get $spec idle] $onChunk
-    } err]} {
-        unset ::auto_comment::async($token)
-        ::auto_comment::chatCleanup $spec
-        catch { file delete -force [dict get $spec replyfile] }
-        catch { file delete -force [dict get $spec errfile] }
-        after 0 [list {*}$callback "ERROR: $err"]
-        return ""
+# The two messages a continuation turn adds after the conversation so far.
+# The answer continuation asks the model to pick up mid-sentence; the reasoning
+# handback puts the model's own thinking in front of it and asks for the answer
+# only, because the turn that was cut never wrote one.
+proc ::auto_comment::continueAsk {kind} {
+    if {$kind eq "reason"} {
+        return "You ran out of output budget while reasoning. Continue from the reasoning above and write the final answer only, without repeating your reasoning."
     }
-    if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
-    return $token
+    return "Continue exactly where you left off. Do not repeat what you already wrote; write only the remaining text."
+}
+
+# The effort a continuation turn carries. On Phoenix Grove thinking is turned
+# off: the reasoning is already in the conversation (or the text to finish is
+# already half written), and asking the model to think again is how the budget
+# was spent the first time. Other endpoints keep whatever the settings say -
+# "none" is not a value every OpenAI-compatible server accepts.
+proc ::auto_comment::continuationEffort {} {
+    if {[info exists ::auto_comment::provider] && $::auto_comment::provider eq "pgs"} {
+        return "none"
+    }
+    return ""
+}
+
+# Stitch a continuation onto the text before it. A cut can fall between two
+# words or inside one; a space is added when both sides are non-space and the
+# continuation does not open with punctuation, which is what a model asks to
+# "continue where you left off" normally starts with.
+proc ::auto_comment::mergeAnswer {a b} {
+    if {$a eq ""} { return $b }
+    if {$b eq ""} { return $a }
+    set last [string index $a end]
+    if {[string trim $last] ne "" && ![regexp {^\s} $b] \
+            && ![regexp {^[.,;:!?\)\]\"\u2019\u201d]} $b]} {
+        return "$a $b"
+    }
+    return "$a$b"
+}
+
+# The final text of an accumulated answer: while the turns carried raw stream
+# text, the same cleanup the single-turn reply gets is applied once at the end;
+# a fallback that only had already-cleaned segments is trimmed as it is.
+proc ::auto_comment::chainFinalText {text rawAccum} {
+    if {$text eq ""} { return "" }
+    if {$rawAccum} { return [string trim [::auto_comment::cleanupText $text]] }
+    return [string trim $text]
+}
+
+proc ::auto_comment::finishChain {token text think cut} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    unset ::auto_comment::async($token)
+    set cont [dict get $st cont]
+    ::auto_comment::setCut $cut
+    ::auto_comment::handBack [dict get $st progress] [dict get $st callback] $text $think
+    return
+}
+
+# Record whether the reply the caller is about to be handed stopped at its
+# output limit (the same ::auto_comment::cutOff review_prose reads).
+proc ::auto_comment::setCut {cut} {
+    variable ::auto_comment::cutOff
+    set cutOff [expr {$cut ? 1 : 0}]
+    return
+}
+
+# A turn failed (transport error, HTTP error, unparseable reply). On a
+# continuation, what had already arrived before the failure is kept and handed
+# over as a cut reply; on the first turn the failure is the answer.
+proc ::auto_comment::failTurn {token msg} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    set cont [dict get $st cont]
+    set prevA [dict get $cont answer]
+    set finalText [::auto_comment::chainFinalText $prevA [dict get $cont rawAccum]]
+    if {$prevA ne "" && $finalText ne ""} {
+        ::auto_comment::finishChain $token $finalText [dict get $cont think] 1
+        return
+    }
+    ::auto_comment::finishChain $token $msg [dict get $cont think] 0
+    return
+}
+
+# ::auto_comment::deliverTurn
+#   One completed request turn: text is the cleaned answer (or ""), raw the
+#   unprocessed answer text used to stitch a continuation (or ""), cut whether
+#   the endpoint said it stopped at its output limit, body the raw response (for
+#   the model's thinking), and errorText the message to hand over when no
+#   answer exists. Decides, in order: stitch + continue on a cut with an answer;
+#   hand the reasoning back on a cut that produced only thinking; finish with
+#   the accumulated text or the error.
+proc ::auto_comment::deliverTurn {token text raw cut body {errorText ""}} {
+    if {![info exists ::auto_comment::async($token)]} { return }
+    set st $::auto_comment::async($token)
+    set cont [dict get $st cont]
+    if {[string match "ERROR:*" $text]} {
+        ::auto_comment::failTurn $token $text
+        return
+    }
+    # The model's thinking this turn, whether or not a view watched it.
+    set turnThink ""
+    catch { set turnThink [dict get [::auto_comment::streamLiveText $body] thinking] }
+    if {$turnThink eq ""} {
+        set shownT ""
+        catch { set shownT [dict get $st shownThink] }
+        set preT ""
+        catch { set preT [dict get $st prefixThink] }
+        if {$preT ne "" && [string first $preT $shownT] == 0} {
+            set turnThink [string range $shownT [string length $preT] end]
+        } else {
+            set turnThink $shownT
+        }
+    }
+    set prevA [dict get $cont answer]
+    set prevT [dict get $cont think]
+    set stage [dict get $cont stage]
+    set prevRaw [dict get $cont rawAccum]
+    set allThink "$prevT$turnThink"
+
+    set cleanedNow ""
+    if {$raw ne ""} {
+        set cleanedNow [string trim [::auto_comment::cleanupText $raw]]
+    } else {
+        set cleanedNow [string trim $text]
+    }
+    set newA $prevA
+    set rawAccum $prevRaw
+    set added 0
+    if {$cleanedNow ne ""} {
+        set seg [expr {$raw ne "" ? $raw : $text}]
+        if {$prevA eq ""} {
+            set newA $seg
+            set rawAccum [expr {$raw ne "" ? 1 : 0}]
+        } else {
+            set newA [::auto_comment::mergeAnswer $prevA $seg]
+            set rawAccum [expr {$prevRaw && $raw ne "" ? 1 : 0}]
+        }
+        set added [expr {$newA ne $prevA}]
+    }
+
+    if {$cut} {
+        set want ""
+        if {$added} {
+            set want answer
+        } elseif {$cleanedNow eq "" && $allThink ne "" && $stage ne "reasoning"} {
+            set want reason
+        }
+        if {$want ne ""} {
+            # The user's total time limit, when set, covers the whole chain.
+            set turnTimeout 0
+            set ceiling [dict get $cont ceiling]
+            set ok 1
+            if {$ceiling > 0} {
+                set elapsed [expr {[clock seconds] - [dict get $cont started]}]
+                set turnTimeout [expr {$ceiling - $elapsed}]
+                if {$turnTimeout <= 0} { set ok 0 }
+            }
+            if {$ok} {
+                if {$want eq "answer"} {
+                    set msgs [list \
+                        [dict create role user content [dict get $cont prompt]] \
+                        [dict create role assistant content $newA] \
+                        [dict create role user content [::auto_comment::continueAsk answer]]]
+                    set newStage answer
+                } else {
+                    set msgs [list \
+                        [dict create role user content [dict get $cont prompt]] \
+                        [dict create role assistant content "\[My internal reasoning so far\]\n$allThink"] \
+                        [dict create role user content [::auto_comment::continueAsk reason]]]
+                    set newStage reasoning
+                }
+                dict set cont answer $newA
+                dict set cont rawAccum $rawAccum
+                dict set cont think $allThink
+                dict set cont stage $newStage
+                dict set st cont $cont
+                set ::auto_comment::async($token) $st
+                lassign [::auto_comment::asyncSpec [dict get $cont prompt] \
+                    [dict get $cont maxTokens] $turnTimeout [dict get $cont idle] \
+                    $msgs [::auto_comment::continuationEffort]] spec2 parser2
+                if {[dict exists $spec2 error]} {
+                    ::auto_comment::failTurn $token [dict get $spec2 error]
+                    return
+                }
+                dict set st parser $parser2
+                set ::auto_comment::async($token) $st
+                set launchErr [::auto_comment::launchTurn $token $spec2]
+                if {$launchErr ne ""} {
+                    ::auto_comment::failTurn $token "ERROR: $launchErr"
+                    return
+                }
+                return
+            }
+        }
+        set finalText [::auto_comment::chainFinalText $newA $rawAccum]
+        if {$finalText eq ""} { set finalText $errorText }
+        if {$finalText eq ""} { set finalText "" }
+        ::auto_comment::finishChain $token $finalText $allThink 1
+        return
+    }
+    set finalText [::auto_comment::chainFinalText $newA $rawAccum]
+    if {$finalText eq ""} {
+        if {$errorText ne ""} {
+            ::auto_comment::failTurn $token $errorText
+            return
+        }
+        set finalText $text
+    }
+    ::auto_comment::finishChain $token $finalText $allThink 0
+    return
 }
 
 # ::auto_comment::nativeChunk
@@ -1625,9 +1913,6 @@ proc ::auto_comment::handBack {progress callback text {thinking ""}} {
 proc ::auto_comment::nativeReply {token status body} {
     if {![info exists ::auto_comment::async($token)]} { return }
     set st $::auto_comment::async($token)
-    set think ""
-    catch { set think [dict get $st shownThink] }
-    unset ::auto_comment::async($token)
     set spec [dict get $st spec]
     set cb [dict get $st callback]
     set parser [dict get $st parser]
@@ -1662,7 +1947,7 @@ proc ::auto_comment::nativeReply {token status body} {
         # "could not parse the reply (it may have been blocked by safety
         # filters)" is not what a timeout is.
         ::auto_comment::noteCut ""
-        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
+        ::auto_comment::failTurn $token "ERROR: request failed: $reason"
         return
     }
     if {$parser ne ""} {
@@ -1672,7 +1957,7 @@ proc ::auto_comment::nativeReply {token status body} {
         # when the gateway was at fault. It also hid the class: a 5xx is what the
         # review's queue retries, and it cannot recognise a parse failure.
         if {[regexp {^[345][0-9][0-9]$} $status]} {
-            ::auto_comment::handBack $progress $cb \
+            ::auto_comment::failTurn $token \
                 [::auto_comment::replyFailure $status $body $auth]
             return
         }
@@ -1684,27 +1969,35 @@ proc ::auto_comment::nativeReply {token status body} {
         # same reader the chat path uses answers for Gemini and DeepSeek too, so a
         # reply that stopped at its limit is a cut here as well, and the review asks
         # again instead of writing half a sentence.
-        catch { ::auto_comment::noteCut $body }
-        ::auto_comment::handBack $progress $cb [{*}$parser $body] $think
+        set cut 0
+        catch { set cut [::auto_comment::noteCut $body] }
+        set parsed [{*}$parser $body]
+        set rawAnswer ""
+        catch { set rawAnswer [::auto_comment::replyText $body] }
+        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $body
         return
     }
     set failure [::auto_comment::replyFailure $status $body $auth]
     if {$failure ne ""} {
-        ::auto_comment::handBack $progress $cb $failure
+        ::auto_comment::failTurn $token $failure
         return
     }
     if {$reason ne ""} {
-        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
+        ::auto_comment::failTurn $token "ERROR: request failed: $reason"
         return
     }
     set streamErr [::auto_comment::streamError $body]
-    if {$streamErr ne ""} { ::auto_comment::handBack $progress $cb $streamErr ; return }
+    if {$streamErr ne ""} { ::auto_comment::failTurn $token $streamErr ; return }
     set text [::auto_comment::finishReply $body]
-    ::auto_comment::noteCut $body
+    set rawAnswer ""
+    catch { set rawAnswer [::auto_comment::replyText $body] }
+    set cut 0
+    catch { set cut [::auto_comment::noteCut $body] }
+    set errText ""
     if {$text eq ""} {
-        set text "ERROR: [::auto_comment::emptyReplyError $status $body]"
+        set errText "ERROR: [::auto_comment::emptyReplyError $status $body]"
     }
-    ::auto_comment::handBack $progress $cb $text $think
+    ::auto_comment::deliverTurn $token $text $rawAnswer $cut $body $errText
     return
 }
 
@@ -1729,8 +2022,6 @@ proc ::auto_comment::asyncRead {token} {
     set cb [dict get $st callback]
     set parser [dict get $st parser]
     set progress [dict get $st progress]
-    set think ""
-    catch { set think [dict get $st shownThink] }
     # The status is read before the cleanup removes the dump file. A streamed
     # request has no reply file: its body is the pipe's own stdout, already
     # collected in `out`.
@@ -1750,20 +2041,23 @@ proc ::auto_comment::asyncRead {token} {
         regexp {^([0-9]{3})} [string trim [dict get $st out]] -> status
     }
     set auth [expr {[dict get $spec authfile] ne ""}]
-    unset ::auto_comment::async($token)
 
     if {$parser ne ""} {
         # The payload carries the finish reason whatever parses it, as on the
         # native path: a Gemini or DeepSeek reply that stopped at its token limit
         # is a cut here too.
         ::auto_comment::noteCut ""
-        catch { ::auto_comment::noteCut $raw }
-        ::auto_comment::handBack $progress $cb [{*}$parser $raw] $think
+        set cut 0
+        catch { set cut [::auto_comment::noteCut $raw] }
+        set parsed [{*}$parser $raw]
+        set rawAnswer ""
+        catch { set rawAnswer [::auto_comment::replyText $raw] }
+        ::auto_comment::deliverTurn $token $parsed $rawAnswer $cut $raw
         return
     }
     set failure [::auto_comment::replyFailure $status $raw $auth]
     if {$failure ne ""} {
-        ::auto_comment::handBack $progress $cb $failure
+        ::auto_comment::failTurn $token $failure
         return
     }
     # A transfer that never completed reports 000 (or nothing) on stdout and
@@ -1772,17 +2066,21 @@ proc ::auto_comment::asyncRead {token} {
     # status test keeps a warning printed beside a good answer from being read as
     # a failed request.
     if {$reason ne "" && ($status eq "" || $status eq "000")} {
-        ::auto_comment::handBack $progress $cb "ERROR: request failed: $reason"
+        ::auto_comment::failTurn $token "ERROR: request failed: $reason"
         return
     }
     set streamErr [::auto_comment::streamError $raw]
-    if {$streamErr ne ""} { ::auto_comment::handBack $progress $cb $streamErr ; return }
+    if {$streamErr ne ""} { ::auto_comment::failTurn $token $streamErr ; return }
     set text [::auto_comment::finishReply $raw]
-    ::auto_comment::noteCut $raw
+    set rawAnswer ""
+    catch { set rawAnswer [::auto_comment::replyText $raw] }
+    set cut 0
+    catch { set cut [::auto_comment::noteCut $raw] }
+    set errText ""
     if {$text eq ""} {
-        set text "ERROR: [::auto_comment::emptyReplyError $status $raw]"
+        set errText "ERROR: [::auto_comment::emptyReplyError $status $raw]"
     }
-    ::auto_comment::handBack $progress $cb $text $think
+    ::auto_comment::deliverTurn $token $text $rawAnswer $cut $raw $errText
     return
 }
 
@@ -4052,12 +4350,12 @@ proc ::auto_comment::autoLoadDone {w provider ck seq session result} {
 # Both stream: the reply is the curl child's stdout and the header block (the
 # status) is dumped to a file, so the answer is read while it arrives - the
 # shape the generic chat spec takes with `stream` set.
-proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""}} {
+proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""} {messages ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set model $::auto_comment::model
     set url "$::auto_comment::geminiApiBase/$model:streamGenerateContent?alt=sse"
-    set body [::auto_comment::geminiBody $prompt]
+    set body [::auto_comment::geminiBody $prompt $messages]
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
@@ -4075,12 +4373,12 @@ proc ::auto_comment::geminiSpec {prompt {timeout ""} {idle ""}} {
         url $url headers $headers body $body timeout $timeout idle $idle]
 }
 
-proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""}} {
+proc ::auto_comment::deepseekSpec {prompt {timeout ""} {idle ""} {messages ""} {effortOverride ""}} {
     if {$timeout eq ""} { set timeout [::auto_comment::requestCeilingValue] }
     if {$idle eq ""} { set idle [::auto_comment::idleTimeoutSeconds] }
     set model $::auto_comment::deepseekModel
     set url "$::auto_comment::deepseekApiBase/chat/completions"
-    set body [::auto_comment::deepseekBody $prompt]
+    set body [::auto_comment::deepseekBody $prompt $messages $effortOverride]
     if {[catch {set tmpfile [::auto_comment::writeRequestFile $body req]} err]} {
         return [dict create error "ERROR: cannot write the request: $err"]
     }
@@ -4133,7 +4431,7 @@ proc ::auto_comment::geminiEffortMode {model} {
 #   thinking control: the thought parts then stream out as bytes, which is what
 #   lets the idle timer tell a model that is thinking from a stalled
 #   connection. The parser discards the thought text.
-proc ::auto_comment::geminiBody {prompt} {
+proc ::auto_comment::geminiBody {prompt {messages ""}} {
     set esc [::auto_comment::escapeJson $prompt]
     variable reasoningEffort
     set mode [::auto_comment::geminiEffortMode $::auto_comment::model]
@@ -4158,24 +4456,37 @@ proc ::auto_comment::geminiBody {prompt} {
         }
         set gen ",\"generationConfig\":{\"thinkingConfig\":{$field}}"
     }
-    return "{\"contents\":\[{\"parts\":\[{\"text\":\"$esc\"}\]}\]$gen}"
+    if {[llength $messages]} {
+        set contents [::auto_comment::geminiContentsJson $messages]
+    } else {
+        set contents "\[{\"parts\":\[{\"text\":\"$esc\"}\]}\]"
+    }
+    return "{\"contents\":$contents$gen}"
 }
 
 # ::auto_comment::deepseekBody
 #   The DeepSeek request body: streamed, with reasoning_effort only when the
 #   effort is not the model's default.
-proc ::auto_comment::deepseekBody {prompt} {
+proc ::auto_comment::deepseekBody {prompt {messages ""} {effortOverride ""}} {
     set model [::auto_comment::escapeJson $::auto_comment::deepseekModel]
     set esc [::auto_comment::escapeJson $prompt]
+    if {[llength $messages]} {
+        set msgs [::auto_comment::messagesJson $messages]
+    } else {
+        set msgs "\[{\"role\":\"user\",\"content\":\"$esc\"}\]"
+    }
     variable reasoningEffort
     set effort ""
-    if {![::auto_comment::effortIsDefault $reasoningEffort]} {
+    set v ""
+    if {$effortOverride ne ""} {
+        set v [string trim $effortOverride]
+    } elseif {![::auto_comment::effortIsDefault $reasoningEffort]} {
         set v [string trim $reasoningEffort]
-        if {$v in {none low high max}} {
-            append effort ",\"reasoning_effort\":\"[::auto_comment::escapeJson $v]\""
-        }
     }
-    return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"temperature\":1.0$effort}"
+    if {$v ne "" && $v in {none low high max}} {
+        append effort ",\"reasoning_effort\":\"[::auto_comment::escapeJson $v]\""
+    }
+    return "{\"model\":\"$model\",\"messages\":$msgs,\"stream\":true,\"temperature\":1.0$effort}"
 }
 
 proc ::auto_comment::geminiText {raw} {
