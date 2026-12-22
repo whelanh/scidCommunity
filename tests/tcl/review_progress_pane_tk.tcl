@@ -575,6 +575,25 @@ checkEq "and the last lines stay on the pane" \
 settle
 checkEq "a finished run clears the lines" [string trim [$win.stage.lines get 1.0 end]] ""
 
+# A PV wider than the side column wraps onto extra rows rather than clipping at
+# the column's edge: the widget wraps words and is grown to the display rows.
+set wrapToken [::reviewprogress::begin [dict create source review engine {E} \
+    origin {enginewin 1}]]
+::reviewprogress::setSpec $wrapToken $lineSpec 0 40
+::reviewprogress::setLines $wrapToken $lineSpec \
+    {{1 34 42 cp e4e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 c3d4 c6d4 d2d4 c7c5 d4d5}}
+settle
+set dl [$win.stage.lines count -displaylines 1.0 end-1c]
+checkEq "the lines wrap at the column" [$win.stage.lines cget -wrap] word
+check "a PV wider than the column wraps onto more than one row" \
+    [expr {$dl > 1}] "display lines $dl"
+check "and the widget is tall enough for the wrapped rows" \
+    [expr {[$win.stage.lines cget -height] >= $dl}] \
+    "height [$win.stage.lines cget -height] display lines $dl"
+check "and the lines stay inside the column" \
+    [expr {[winfo width $win.stage.lines] <= [winfo width $win.stage.side]}] \
+    "lines [winfo width $win.stage.lines] side [winfo width $win.stage.side]"
+
 puts ""
 puts "$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

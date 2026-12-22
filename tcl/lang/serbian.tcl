@@ -1342,11 +1342,11 @@ translate Y CoachEffortOpenAIHint {Values this endpoint accepts for this model. 
 # ====== TODO To be translated ======
 translate Y CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
 # ====== TODO To be translated ======
-translate Y CoachEffortPGSHint {Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request.}
+translate Y CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
 # ====== TODO To be translated ======
-translate Y CoachEffortPGSThinkOff {This model does not think by default; high or max turns thinking on.}
+translate Y CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
 # ====== TODO To be translated ======
-translate Y CoachEffortPGSThinkOn {This model thinks by default; none turns thinking off.}
+translate Y CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
 translate Y ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}

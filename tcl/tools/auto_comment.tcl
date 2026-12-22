@@ -1969,7 +1969,7 @@ proc ::auto_comment::effortSpec {provider} {
             if {$table ne ""} {
                 set values [concat [list $def] $table]
                 set hint [::auto_comment::t CoachEffortPGSHint \
-                    "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
+                    "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
                 set note [::auto_comment::openaiEffortNote $url $model]
                 if {$note ne ""} { append hint " " $note }
             } else {
@@ -2236,19 +2236,20 @@ proc ::auto_comment::openaiEffortChoices {url model} {
 }
 
 # ::auto_comment::openaiEffortNote
-#   The model-specific sentence Phoenix Grove's docs support: which models think
-#   by default and which only think when asked. "" when the model has no note.
+#   The model-specific sentence the endpoint's own model reference supports:
+#   which models think by default and which only think when asked, and what to
+#   choose for each case. "" when the reference gives no note for the model.
 proc ::auto_comment::openaiEffortNote {url model} {
     set host [string tolower [::auto_comment::urlHost $url]]
     set m [string tolower [string trim $model]]
     if {$host ne "api.pgsgrove.com"} { return "" }
     if {$m in {deepseek-v4-flash deepseek-v4-flash-0731 deepseek-v4.1-flash-1017}} {
         return [::auto_comment::t CoachEffortPGSThinkOff \
-            "This model does not think by default; high or max turns thinking on."]
+            "Documented for this model: it does not think by default; choose high or max to turn thinking on."]
     }
     if {$m in {deepseek-v4.1-flash-1214 hy4 hy4-flash}} {
         return [::auto_comment::t CoachEffortPGSThinkOn \
-            "This model thinks by default; none turns thinking off."]
+            "Documented for this model: it thinks by default; choose none for a fast, direct answer."]
     }
     return ""
 }

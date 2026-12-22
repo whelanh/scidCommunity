@@ -561,7 +561,7 @@ checkEq "a PGS model offers the documented scale and says what the list is" \
     [list [$w.content.openai.effortbox.control cget -values] \
           [$w.content.openai.effortbox.hint cget -text]] \
     [list {{model default} none minimal low medium high xhigh max} \
-          "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
+          "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
 set ::auto_comment::model "gemini-3.6-flash"
 
 # ------------------------------------------------------------------- presets --

@@ -663,8 +663,11 @@ it.
   the under-the-board arrangement the plan reserves its room with the lines'.
   Beside the board the column is the weighted one and takes all the width the
   board leaves (not a column sized from the engine lines or capped at half the
-  pane), so the reply wraps in the whole remaining space; a line wider than the
-  column is clipped by it rather than pushing the stage past the pane's edge.
+  pane), so the reply wraps in the whole remaining space. The engine lines wrap
+  at the column's width too (`-wrap word`): their widget is grown to the display
+  rows the wrap needs (`::reviewprogress::ui::fitLinesHeight`), measured on idle
+  once the widget has its column width, so a long PV wraps onto extra rows
+  instead of being clipped.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score
@@ -1253,11 +1256,13 @@ from `/api/show`, hidden when the model has no thinking control, free text with
 true/false when `/api/show` cannot be read); the top-level `reasoning_effort` for
 OpenAI-compatible endpoints (the field the Phoenix Grove docs document as passed
 through untouched; a capability table keyed by host, whose entry for
-`api.pgsgrove.com` is the documented common scale `none minimal low medium high
-xhigh max` - PGS says the accepted values vary by model, so the same scale is
-offered for every PGS model with a hint saying so, plus a model-specific note
-from the docs for the DeepSeek V4 Flash family, `deepseek-v4.1-flash-1214` and
-`hy4`/`hy4-flash`: which think by default and which do not; OpenCode's gateway
+`api.pgsgrove.com` is the common scale `none minimal low medium high xhigh max`
+with a hint that says what the field does - sent as `reasoning_effort`, model
+default sends nothing, `none` turns thinking off where the model supports it,
+higher levels ask for more thinking - plus a model-specific note from the model
+reference for the DeepSeek V4 Flash family, `deepseek-v4.1-flash-1214` and
+`hy4`/`hy4-flash`: whether the model thinks by default and what to choose for the
+other case; OpenCode's gateway
 has no table entry, so it takes the unknown pair path; an unknown pair stays
 free text with a short list of common names (`openaiCommonEfforts`) as
 suggestions and a hint saying the endpoint does not advertise its levels and the

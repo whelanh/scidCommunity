@@ -1388,10 +1388,10 @@ checkEq "and the same scale for every other PGS model" \
     {none minimal low medium high xhigh max}
 checkEq "a PGS model the docs say thinks only when asked carries that note" \
     [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4-flash"] \
-    "This model does not think by default; high or max turns thinking on."
+    "Documented for this model: it does not think by default; choose high or max to turn thinking on."
 checkEq "a PGS model that thinks by default carries the other note" \
     [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4.1-flash-1214"] \
-    "This model thinks by default; none turns thinking off."
+    "Documented for this model: it thinks by default; choose none for a fast, direct answer."
 checkEq "a PGS model the docs leave unnamed carries no note" \
     [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "kimi-k3"] ""
 checkEq "an unknown pair has no table entry" \
@@ -1405,11 +1405,11 @@ set es [::auto_comment::effortSpec openai]
 checkEq "a PGS model offers the documented scale and says what the list is" \
     [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
     [list 0 {{model default} none minimal low medium high xhigh max} \
-        "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
+        "Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking."]
 set ::auto_comment::openaiModel "deepseek-v4-flash"
 set es [::auto_comment::effortSpec openai]
 check "the model-specific note is appended to the hint" \
-    [string match {*This model does not think by default*} [dict get $es hint]] \
+    [string match {*Documented for this model: it does not think by default*} [dict get $es hint]] \
     [dict get $es hint]
 set ::auto_comment::openaiModel "glm-5.3"
 set ::auto_comment::openaiUrl "https://example.com"

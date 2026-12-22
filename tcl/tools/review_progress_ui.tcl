@@ -55,6 +55,9 @@ namespace eval ::reviewprogress::ui {
     variable VIEW_CHARS 6000
     # The pending layout, so a burst of <Configure> events runs one layout.
     variable layoutTimer ""
+    # The pending wrapped-lines measurement (fitLinesHeight), run when the
+    # geometry manager has given the lines widget its column width.
+    variable linesFitTimer ""
 }
 
 proc ::reviewprogress::ui::title {} {
@@ -141,7 +144,7 @@ proc ::reviewprogress::ui::build {} {
     # It is sized to its content here rather than left at the text widget's
     # default 80 columns, which would ask the stage for more width than the
     # lines need. Never editable, never focused, never selected.
-    ttk_text $win.stage.lines -height 1 -width 1 -padx 4 -wrap none -takefocus 0 \
+    ttk_text $win.stage.lines -height 1 -width 1 -padx 4 -wrap word -takefocus 0 \
         -state disabled
     grid $win.stage.lines -in $win.stage.side -row 0 -column 0 -sticky nw
 
@@ -245,6 +248,9 @@ proc ::reviewprogress::ui::layout {} {
     catch { set lines [::reviewprogress::lineText [::reviewprogress::job]] }
     set rows 3
     if {[llength $lines] > $rows} { set rows [llength $lines] }
+    set wrappedRows 0
+    catch { set wrappedRows [::reviewprogress::ui::fitLinesHeight] }
+    if {$wrappedRows > $rows} { set rows $wrappedRows }
     set lineHeight 12
     catch { set lineHeight [font metrics font_Regular -linespace] }
     set linesH [expr {$rows * $lineHeight + 6}]
@@ -309,6 +315,66 @@ proc ::reviewprogress::ui::layout {} {
     ::reviewprogress::ui::place $orientation
     if {$wanted != $size} {
         catch { ::board::resize $board $wanted }
+    }
+    return
+}
+
+# ::reviewprogress::ui::fitLinesHeight
+#   The engine lines wrap at the column's width (word wrap), so how many rows the
+#   widget needs depends on the column it is in, not on how many lines there are:
+#   a PV wider than the column wraps onto extra rows and the widget is grown to
+#   hold them rather than clipping them at the column edge. Only ever grows, so a
+#   wrapped PV is not a reason to resize the pane back and forth. Returns the
+#   display rows counted; 0 when there are no lines.
+proc ::reviewprogress::ui::fitLinesHeight {} {
+    variable win
+    if {![winfo exists $win.stage.lines]} { return 0 }
+    set logical 0
+    set text ""
+    catch { set text [string trimright [$win.stage.lines get 1.0 end] "\n"] }
+    if {$text ne ""} { set logical [llength [split $text "\n"]] }
+    if {$logical < 1} { return 0 }
+    set dl $logical
+    # The display count is only meaningful once the widget has its column width:
+    # before the geometry manager has sized it, the widget still thinks it is one
+    # character wide and counts a wrap per character.
+    if {[winfo width $win.stage.lines] >= 20} {
+        catch {
+            set counted [$win.stage.lines count -displaylines 1.0 end-1c]
+            if {[string is integer -strict $counted] && $counted > 0} {
+                set dl $counted
+            }
+        }
+    }
+    if {$dl > [$win.stage.lines cget -height]} {
+        $win.stage.lines configure -height $dl
+    }
+    return $dl
+}
+
+# ::reviewprogress::ui::linesFitLater
+#   Measure the wrapped engine lines once the event loop has applied the
+#   geometry the text was just written into (the widget is sized by idle time,
+#   so a count taken synchronously in draw sees its pre-layout width).
+proc ::reviewprogress::ui::linesFitLater {} {
+    variable linesFitTimer
+    catch { after cancel $linesFitTimer }
+    set linesFitTimer [after idle ::reviewprogress::ui::linesFitNow]
+    return
+}
+
+# ::reviewprogress::ui::linesFitNow
+#   The idle half of linesFitLater: grow the lines widget to its wrapped rows
+#   and re-lay out the pane when that is more rows than it had.
+proc ::reviewprogress::ui::linesFitNow {} {
+    variable linesFitTimer
+    variable lineRows
+    set linesFitTimer ""
+    set rows 0
+    catch { set rows [::reviewprogress::ui::fitLinesHeight] }
+    if {$rows > $lineRows} {
+        set lineRows $rows
+        ::reviewprogress::ui::layout
     }
     return
 }
@@ -613,6 +679,7 @@ proc ::reviewprogress::ui::draw {job} {
     # Rewriting rows that have not changed is a repaint nobody asked for: the
     # search repeats a line as it deepens, and a widget rewritten on every tick
     # is a widget that flickers.
+    set shownLinesBefore $shownLines
     if {$parts ne $shownLines} {
         set shownLines $parts
         catch {
@@ -637,19 +704,18 @@ proc ::reviewprogress::ui::draw {job} {
                 if {$chars > [$win.stage.lines cget -width]} {
                     $win.stage.lines configure -width $chars
                 }
-                if {[llength $parts] > [$win.stage.lines cget -height]} {
-                    $win.stage.lines configure -height [llength $parts]
-                }
             }
             $win.stage.lines configure -state disabled
         }
     }
-    # The lines area is as tall as the lines in it. A run that needs more rows
-    # than it has is the one arrangement change worth a re-layout; a ply with no
-    # answer yet, or one fewer line than the last, is not.
-    if {[llength $parts] > $lineRows} {
-        set lineRows [llength $parts]
-        ::reviewprogress::ui::layout
+    # The lines area is as tall as the lines in it, wrapped: a PV wider than the
+    # column wraps onto extra rows and the height follows them (fitLinesHeight),
+    # so nothing is clipped at the column edge. The count is taken on idle, once
+    # the widget has its column width; a run that needs more rows than it has is
+    # the one arrangement change worth a re-layout, and a ply with no answer yet
+    # or one fewer line than the last is not.
+    if {[llength $parts] > 0 && $parts ne $shownLinesBefore} {
+        ::reviewprogress::ui::linesFitLater
     }
     return
 }
