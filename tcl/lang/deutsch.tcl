@@ -155,7 +155,7 @@ menuText D SearchHeader "Partiedaten..." 0 \
   {Partiedaten (Spieler, Turnier etc.) suchen}
 menuText D SearchMaterial "Material/Muster..." 0 \
   {Nach Material- oder Stellungsmustern suchen}
-menuText D SearchMoves "Bewegt sich..." 0 {Suchen Sie nach einer Zugfolge in der Hauptlinie}
+menuText D SearchMoves "Zugfolge..." 0 {Suchen Sie nach einer Zugfolge in der Hauptlinie}
 menuText D SearchCQL "CQL..." 0 {Mit einer Chess-Query-Language-Abfrage suchen}
 menuText D SearchComments "Kommentare durchsuchen..." 0 {Durchsuchen Sie die Kommentare der Spiele im aktuellen Filter}
 menuText D SearchUsing "Mit Suchoptionsdatei..." 4 \
@@ -179,7 +179,7 @@ menuText D WindowsCorrChess "Fernschachfenster" 0 {Öffnet/schließt das Fernsch
 menuText D WindowsGraph "Analysediagramm" 0 {Öffnen Sie das Diagrammfenster mit den Zugzeiten und -bewertungen}
 menuText D WindowsWebInterface "Webinterface" 0 {Starten Sie das Webinterface und öffnen Sie es in Ihrem Webbrowser (es dient Ihrem Basisordner und den zuletzt verwendeten Datenbanken).}
 menuText D WindowsWebStop "Stoppen Sie die Webschnittstelle" 1 {Stoppen Sie die Weboberfläche}
-menuText D WindowsPresentationBoard "Präsentationstafel" 0 {Öffnen/schließen Sie ein reines Board-Fenster, das sich an das Hauptboard anschließt, für einen Projektor oder einen zweiten Bildschirm}
+menuText D WindowsPresentationBoard "Präsentationstafel" 0 {Öffnen/schließen Sie ein reines Brett-Fenster, das sich an das Hauptbrett anschließt, für einen Projektor oder einen zweiten Bildschirm}
 menuText D WindowsPresentationFreeze "Präsentationstafel einfrieren" 0 {Stoppen Sie die Präsentationstafel bzw. setzen Sie sie fort, damit Sie durch das Spiel navigieren können, ohne dass das Publikum es sieht}
 translate D PresentationFrozen {Eingefroren – die Präsentationstafel folgt nicht}
 
@@ -662,7 +662,7 @@ translate D WoodpeckerEvalDone {Auswertung durchgeführt: %d Übungen; %d Züge 
 translate D WoodpeckerNoEngine {Es ist keine UCI-Engine konfiguriert (Tools > Engines).}
 translate D WoodpeckerEvalAsk {Bewerten Sie %d Übungen mit dieser Engine:}
 translate D WoodpeckerOtherMode {Ein weiteres Training oder Spiel ist die Verwendung des Bretts.}
-translate D WoodpeckerDatabaseBusy {Die Datenbank des Sets kann nicht gelesen werden, während ein anderes Spiel oder Training das Board nutzt. Beenden Sie es und versuchen Sie es dann erneut.}
+translate D WoodpeckerDatabaseBusy {Die Datenbank des Sets kann nicht gelesen werden, während ein anderes Spiel oder Training das Brett nutzt. Beenden Sie es und versuchen Sie es dann erneut.}
 translate D WoodpeckerDatabaseUnsaved {Die Datenbank des Sets enthält nicht gespeicherte Änderungen. Speichern oder verwerfen Sie sie, bevor Sie fortfahren.}
 translate D WoodpeckerNoSlot {Kein freier Datenbankplatz für die Sitzung: Schließen Sie eine Datenbank und versuchen Sie es erneut.
 (%s)}
@@ -679,9 +679,9 @@ translate D WoodpeckerStreakSub {sauber hintereinander}
 translate D WoodpeckerPointsSub {des Möglichen}
 translate D WoodpeckerDaysLeft {Tage übrig}
 translate D WoodpeckerExercise {Übung %d von %d}
-translate D WoodpeckerWhiteToMove {Weiß muss umziehen}
-translate D WoodpeckerBlackToMove {Schwarz zum Zug}
-translate D WoodpeckerYourMove {Ihr Umzug.}
+translate D WoodpeckerWhiteToMove {Weiß am Zug}
+translate D WoodpeckerBlackToMove {Schwarz am Zug}
+translate D WoodpeckerYourMove {Ihr Zug.}
 translate D WoodpeckerSolved {Gelöst!}
 translate D WoodpeckerFailed {Fehlgeschlagen.}
 translate D WoodpeckerPoints {+%s / %s}
@@ -689,7 +689,7 @@ translate D WoodpeckerNoMarks {(nicht ausgewertet: noch kein ! / !! Bonus)}
 translate D WoodpeckerQuotaDone {Das heutige Ziel erreicht! Fahren Sie fort oder beenden Sie die Sitzung.}
 translate D WoodpeckerSolutionShown {Gehen Sie die Lösung auf der Tafel oder der Karte durch und drücken Sie dann die Eingabetaste.}
 translate D WoodpeckerPaused {Angehalten.}
-translate D WoodpeckerAutoPaused {Angehalten: zwei Minuten lang keine Bewegung. Die Abwesenheit zählt nicht.}
+translate D WoodpeckerAutoPaused {Angehalten: zwei Minuten lang kein Zug. Die Abwesenheit zählt nicht.}
 translate D WoodpeckerSessionOver {Sitzung beendet}
 translate D WoodpeckerCycleComplete {Zyklus %d abgeschlossen!}
 translate D WoodpeckerSumDate {Datum}
@@ -728,7 +728,7 @@ translate D WoodpeckerPreset_automatic {Automatisch (einfacher)}
 translate D WoodpeckerPreset_standard {Standard (empfohlen)}
 translate D WoodpeckerPreset_challenge {Herausfordernd}
 translate D WoodpeckerPreset_tough {Hart (meistens über deinem Niveau)}
-translate D WoodpeckerPreset_custom {Brauch...}
+translate D WoodpeckerPreset_custom {Angepasst ...}
 translate D WoodpeckerPresetHelp_automatic {Meistens einfache Taktiken, sie sofort zu erkennen: das erste Ziel des Buches.}
 translate D WoodpeckerPresetHelp_standard {Ein Viertel einfacher, die meisten ungefähr Ihrem Niveau, ein paar schwieriger – der Anteil der einfachen und mittelschweren Abschnitte des Buches.}
 translate D WoodpeckerPresetHelp_challenge {Ungefähr und über Ihrem Niveau, für starke Spieler (wie der Abschnitt „Fortgeschritten“ im Buch).}
@@ -745,13 +745,13 @@ translate D WoodpeckerDataDirMove {%d Woodpecker-Sets befinden sich im vorherige
 translate D WoodpeckerDataDirHasSets {Der neue Datenordner enthält bereits %d-Sätze (von einem anderen Computer synchronisiert?):\n%s\n\nScid verwendet diese. Die Sätze des vorherigen Ordners bleiben unter:\n%s}
 
 # Board screenshot
-menuText D ToolsScreenshot "Board-Screenshot" 0 \
-  {Speichern Sie die aktuelle Platinenposition als PNG-Bild}
-translate D ScreenshotTitle {Board-Screenshot}
+menuText D ToolsScreenshot "Brett-Screenshot" 0 \
+  {Speichern Sie die aktuelle Brettposition als PNG-Bild}
+translate D ScreenshotTitle {Brett-Screenshot}
 translate D ScreenshotFileType {PNG-Bilder}
 translate D ScreenshotOverwrite {Eine Datei mit diesem Namen existiert bereits. Überschreiben?}
 translate D ScreenshotError {Der Screenshot konnte nicht gespeichert werden.}
-translate D ScreenshotSaved {Board-Screenshot gespeichert:}
+translate D ScreenshotSaved {Brett-Screenshot gespeichert:}
 
 # Lichess study publishing
 # Publish database games as chapters of a Lichess study.
@@ -845,7 +845,7 @@ translate D Clear {Leeren}
 translate D Close {Schließen}
 translate D Contents {Inhalt}
 translate D Defaults {Standard}
-translate D InvertSearch {Suche umkehren}
+translate D InvertSearch {Suche invertieren}
 translate D Delete {Lösche}
 translate D Graph {Grafik}
 translate D Help {Hilfe}
@@ -857,7 +857,7 @@ translate D PgnOpenInViewer {Im PGN Viewer öffnen}
 translate D MergeGame {Partie zusammenfügen}
 translate D MergeGames {Partien kombinieren}
 translate D Preview {Vorschau} ;# Voransicht!? (KDE)
-translate D Revert {Umkehren}
+translate D Revert {Invertieren}
 translate D Rename {Umbenennen}
 translate D Save {Speichern}
 translate D Presets {Voreinstellungen}
@@ -1099,7 +1099,7 @@ translate D PlayFromHereHelp {Die Engine antwortet, wenn entweder das Zeit- oder
 translate D PlayFromHereLimit {Zeit- und Tiefenlimit festlegen}
 translate D PlayFromHereBusy {Beenden Sie zuerst die aktuelle Rezension oder beenden Sie das Spiel.}
 translate D TreeTrainingEndOfLine {Zeilenende erreicht.}
-translate D TreeTrainingMoveNotInBase {Dieser Umzug ist nicht in der Datenbank.}
+translate D TreeTrainingMoveNotInBase {Dieser Zug ist nicht in der Datenbank.}
 translate D LockTree {Anbinden}
 translate D TreeDepth {Baumtiefe (halbe Züge):}
 translate D TreeLocked {angebunden}
@@ -1782,7 +1782,7 @@ translate D MergedDatabases {Datenbanken (%s)}
 translate D MergedPagerAuto {Automatisch (%s Zeilen)}
 translate D MergedPagerAll {Alle Spiele}
 translate D MergedPagerCustom {Benutzerdefiniert… %s}
-translate D MergedPagerCustomAsk {Brauch…}
+translate D MergedPagerCustomAsk {Angepasst…}
 translate D MergedPagerRows {Spiele pro Seite:}
 translate D MergedPagerPage {Seite %s von %s}
 translate D MergedMembersTitle {Datenbanken}
@@ -1801,7 +1801,7 @@ translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist ni
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
 translate D FilterIgnore {IGNORIEREN\nFilter zurücksetzen}
-translate D FilterInvert {Umkehren}
+translate D FilterInvert {Invertieren}
 translate D SearchType {Suche nach Typ:}
 translate D SearchBoardExact {Exakte Position (alle Steine auf gleichen Feldern)}
 translate D SearchBoardPawns {Bauern (gleiche Figuren, alle Bauern auf gleichen Feldern)}
@@ -2225,7 +2225,7 @@ translate D TimeperMove {Zeit pro Zug}
 translate D compStoreTime {Lagerzeit:}
 translate D Clock {Uhr}
 translate D compConcurrent {Gleichzeitige Spiele:}
-translate D compShowBoards {Pinnwände anzeigen}
+translate D compShowBoards {Bretter anzeigen}
 translate D compCarousel {Karussellsystem}
 translate D compSaveEval {Auswertung speichern}
 translate D compCanceledGames {Abgebrochene oder abgelaufene Spiele:}
@@ -2237,13 +2237,13 @@ translate D compRunning {Turnier läuft}
 translate D Restart {Neustart}
 translate D compFinished {Turnier beendet}
 translate D compStopped {Das Turnier wurde gestoppt}
-translate D compForceDraw {Force Draw}
-translate D compForceResign {Rücktritt erzwingen}
-translate D compAfterMove {Nach dem Umzug:}
+translate D compForceDraw {Remis erzwingen}
+translate D compForceResign {Aufgeben erzwingen}
+translate D compAfterMove {Nach Zug:}
 translate D compNumMoves {Anzahl Züge:}
 translate D compScoreLess {Ergebnis <:}
 translate D compScoreGreater {Ergebnis >:}
-translate D compRepeatReverse {Wiederholen Sie den Vorgang umgekehrt}
+translate D compRepeatReverse {Wiederholen mit vertauschten Farben}
 
 #Coach
 translate D showblunderexists {Enginefehler anzeigen}
@@ -2745,7 +2745,7 @@ translate D StackGroupNeeds {Die Gruppe umschließt Schritte, die in derselben L
 translate D StackMatchInverted {Übereinstimmung umgekehrt}
 translate D StackNegate {Stapel negieren}
 translate D StackApply {Anwenden und erneut ausführen}
-translate D StackInvert {Umkehren}
+translate D StackInvert {Invertieren}
 translate D StackInvertHint {Ergänzung des obigen Ergebnisses}
 translate D StackRemoved {%s Spiele entfernt}
 translate D StackRemovedOne {1 Spiel}
