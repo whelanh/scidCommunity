@@ -349,6 +349,14 @@ checkEq "Phoenix Grove posts to its own chat endpoint" \
 set body [::auto_comment::chatBody "x" 300]
 check "Phoenix Grove sends its own model" [string match {*"model":"glm-5.3"*} $body] $body
 check "Phoenix Grove uses max_tokens" [string match {*"max_tokens":300*} $body] $body
+set body [::auto_comment::chatBody "x" 0]
+check "with no caller cap Phoenix Grove asks for its documented 32768 maximum" \
+    [string match {*"max_tokens":32768*} $body] $body
+set ::auto_comment::provider openai
+set body [::auto_comment::chatBody "x" 0]
+check "a generic OpenAI-compatible endpoint still sends no max_tokens when uncapped" \
+    [expr {![string match {*max_tokens*} $body]}] $body
+set ::auto_comment::provider pgs
 check "Phoenix Grove sends a bearer header" \
     [string match {*Bearer*} [::auto_comment::chatAuth]]
 checkEq "Phoenix Grove's models come from the Ollama-style /api/tags" \

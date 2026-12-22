@@ -597,10 +597,22 @@ proc ::auto_comment::chatBody {prompt {maxTokens 300}} {
         pgs {
             set model [::auto_comment::escapeJson [::auto_comment::providerModel]]
             set effort [::auto_comment::openaiEffortJson]
-            if {!$capped} {
+            # Phoenix Grove clamps max_tokens to 32,768 and honours lower values.
+            # When no cap is asked for, ask for that documented maximum rather
+            # than leaving the field out: leaving it out lets the model's own
+            # small default output budget apply, and a thinking model spends the
+            # whole budget on reasoning and returns finish_reason "length" with
+            # no answer at all.
+            set cap 0
+            if {$capped} {
+                set cap $maxTokens
+            } elseif {$::auto_comment::provider eq "pgs"} {
+                set cap 32768
+            }
+            if {$cap <= 0} {
                 return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true$effort}"
             }
-            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"max_tokens\":$maxTokens$effort}"
+            return "{\"model\":\"$model\",\"messages\":\[{\"role\":\"user\",\"content\":\"$esc\"}\],\"stream\":true,\"max_tokens\":$cap$effort}"
         }
     }
     return ""

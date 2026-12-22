@@ -1244,7 +1244,11 @@ answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from
 `streamGenerateContent?alt=sse` (thought parts ignored) and DeepSeek from SSE
 `delta.content`. A stream that ends before its end marker is a failed request;
-the partial text is discarded. The reasoning stream (OpenAI-compatible
+the partial text is discarded. Phoenix Grove requests carry `max_tokens: 32768`
+(the endpoint's documented ceiling) whenever no caller cap is set: leaving the
+field out lets a model's own small default output budget apply, and a thinking
+model can spend the whole budget on reasoning and return `finish_reason:
+"length"` with no answer at all. The reasoning stream (OpenAI-compatible
 `delta.reasoning_content`, Ollama `message.thinking`, Gemini `thought:true`
 parts) is parsed beside the answer and reaches only the review progress pane's
 live reply view, which shows the thinking and then the answer as they arrive
