@@ -223,11 +223,15 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
       unbounded ? 0
                 : static_cast<DWORD>(std::max<long>(1, allowed) * 1000);
   const long idleMs = idleSeconds > 0 ? idleSeconds * 1000 : 0;
-  // Resolve, connect and send are bounded by the same remainder: a one-second
-  // ceiling must not wait fifteen for a name that does not resolve. With no
-  // ceiling they are infinite (0); the receive timeout below is the idle bound.
+  // Resolve and connect take curl's 15 s connect bound, also when the total
+  // ceiling is No limit: a route that blackholes the connection must fail as a
+  // named timeout and leave the request retryable, instead of waiting on the OS
+  // TCP timeout. Sending the body after the connection is up is bounded by the
+  // ceiling when one is set and left open otherwise; the receive timeout below
+  // is the idle bound.
   const int stepMs =
-      unbounded ? 0 : static_cast<int>(std::min<DWORD>(15000, timeoutMs));
+      unbounded ? 15000 : static_cast<int>(std::min<DWORD>(15000, timeoutMs));
+  const int sendMs = unbounded ? 0 : static_cast<int>(timeoutMs);
   // The receive timeout is per read and resets on each read: the idle bound
   // when one is set, otherwise the ceiling.
   int receiveMs = 0;
@@ -236,7 +240,7 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
   } else {
     receiveMs = static_cast<int>(timeoutMs);
   }
-  WinHttpSetTimeouts(session, stepMs, stepMs, stepMs, receiveMs);
+  WinHttpSetTimeouts(session, stepMs, stepMs, sendMs, receiveMs);
 
   bool answered = false;
   HINTERNET connect = WinHttpConnect(session, parts.host.c_str(), parts.port, 0);
@@ -286,7 +290,19 @@ bool postOnce(const std::string &url, const std::vector<std::string> &headers,
                                      static_cast<DWORD>(body.size()), 0)) {
         reply.body = winErrorReason("the request could not be sent", GetLastError());
       } else if (!WinHttpReceiveResponse(request, nullptr)) {
-        reply.body = winErrorReason("no answer was received", GetLastError());
+        const DWORD error = GetLastError();
+        // No headers within the idle bound is the same silence as no bytes of
+        // a body: name it with the idle words so the retry rule recognises it.
+        const bool beforeDeadline =
+            unbounded ||
+            std::chrono::steady_clock::now() <=
+                sent + std::chrono::milliseconds(timeoutMs);
+        if (error == ERROR_WINHTTP_TIMEOUT && idleSeconds > 0 &&
+            beforeDeadline) {
+          reply.body = idleFailureText(idleSeconds);
+        } else {
+          reply.body = winErrorReason("no answer was received", error);
+        }
       } else {
         DWORD status = 0;
         DWORD size = sizeof status;

@@ -611,6 +611,40 @@ foreach spoken {
         [llength $::asked] 1
 }
 
+# A WinHTTP timeout before the request got out is not a model that was
+# answering: the connect/send phase failed, nothing reached the endpoint, and
+# it is asked again even after a wait longer than the quick-failure cut-off.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: the request could not be sent (WinHTTP error 12002: timed out)"
+check "a WinHTTP timeout while sending is asked again" \
+    [settleFor {[answersQueued] == 1}]
+checkEq "and the request was sent a second time" [llength $::asked] 2
+answer "The answer after the send timeout."
+settle
+check "the retry finishes the question" [expr {[dict size $::results] == 1}]
+set ::reviewprose::retryMaxSpent 60000
+
+# A WinHTTP timeout once the endpoint had the request (no answer received, or
+# the reply stopped arriving) is still a model that was working: not repeated.
+foreach spoken {
+    "ERROR: request failed: no answer was received (WinHTTP error 12002: timed out)"
+    "ERROR: request failed: the reply stopped arriving (WinHTTP error 12002: timed out)"
+    "ERROR: request failed: the reply could not be read (WinHTTP error 12002: timed out)"
+} {
+    set ::asked {}
+    ::reviewprose::clearCache
+    runIt [list $opener]
+    answer $spoken
+    settle
+    checkEq "a receive-phase WinHTTP timeout is not asked again: $spoken" [llength $::asked] 1
+}
+
 # An idle timeout is the one late failure that IS retried: nothing arrived for
 # minutes means the connection stopped answering, and the user's idle setting
 # decided how long to wait - the quick-failure cut-off is about a model that was

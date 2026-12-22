@@ -464,7 +464,9 @@ proc ::reviewprose::transient {reason} {
         {ceiling ran out}
         {Timeout was reached}
         {Operation timed out after}
-        {WinHTTP error 12002}
+        {the reply stopped arriving}
+        {the reply could not be read}
+        {no answer was received}
     } {
         if {[string match -nocase "*$working*" $reason]} { return 0 }
     }
@@ -517,6 +519,13 @@ proc ::reviewprose::retryDelay {reason attempt started} {
     # was still generating: it is retried however long the request waited to be
     # declared idle.
     if {[string match "*nothing arrived for *" $reason]} {
+        return [lindex $retryDelays [expr {$attempt - 1}]]
+    }
+    # A request that could not be sent never reached the endpoint: no model was
+    # asked anything, so asking again costs a connection attempt, not a
+    # generation - however long the failed connect took (a TCP connect timeout
+    # outlasts the quick-failure cut-off).
+    if {[string match "*the request could not be sent*" $reason]} {
         return [lindex $retryDelays [expr {$attempt - 1}]]
     }
     if {$started > 0

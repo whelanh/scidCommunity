@@ -1239,6 +1239,13 @@ annotation — carries the chosen total limit; the transport drops `--max-time`
 timeout fails a request that receives no bytes for the chosen number of minutes
 with "nothing arrived for N minutes", which the queue treats as transient and
 retries.
+A request that could not be sent (a connect or send timeout, a refused
+connection, a name that did not resolve) never reached the endpoint: it is
+retried even when the failed connection took longer than the quick-failure
+cut-off. On Windows the WinHTTP resolve/connect bound is 15 s, matching curl's
+`--connect-timeout 15`, also when the total ceiling is *No limit*; waiting for
+the response headers on the idle bound reports the idle wording and is retried
+as an idle timeout.
 Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
 answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from
