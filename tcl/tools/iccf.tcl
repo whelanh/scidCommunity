@@ -1243,7 +1243,9 @@ proc ::iccf::loadSelectedGame {w x y} {
 }
 
 #
-# ::iccf::onDrawClick - Toggle draw offer for a game when clicking the Offer Draw column
+# ::iccf::onDrawClick - Toggle the draw offer or the resignation of a game when
+#   clicking its Offer Draw or Resign column. Marking a resignation asks for
+#   confirmation; clearing one does not, as nothing is sent until sendMoves.
 #
 proc ::iccf::onDrawClick {w x y} {
   if {[$w identify region $x $y] ni {cell tree}} { return }
@@ -1283,6 +1285,10 @@ proc ::iccf::onDrawClick {w x y} {
     if {[info exists ::iccf::resigns($id)]} {
       unset ::iccf::resigns($id)
     } else {
+      set answer [tk_messageBox -parent .iccf -type yesno -default no -icon warning \
+          -title [::tr ICCFResign] -message [::tr AreYouSure] \
+          -detail "[::tr ICCFResign]: [$w set $itemId ICCFOpponent] ($id)"]
+      if {$answer ne "yes"} { return }
       set ::iccf::resigns($id) 1
       catch {unset ::iccf::drawOffers($id)}
     }

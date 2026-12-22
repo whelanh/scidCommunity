@@ -1263,10 +1263,12 @@ proc ::lss::loadSelectedGame {w x y} {
 }
 
 #
-# ::lss::onDrawClick - Toggle draw offer for a game when clicking the Offer Draw column
+# ::lss::onDrawClick - Toggle the draw offer or the resignation of a game when
+#   clicking its Offer Draw or Resign column. Marking a resignation asks for
+#   confirmation; clearing one does not, as nothing is sent until sendMoves.
 #
 proc ::lss::onDrawClick {w x y} {
-  if {[$w identify region $x $y] eq "heading"} { return }
+  if {[$w identify region $x $y] ni {cell tree}} { return }
   set colIdx [$w identify column $x $y]
   set cols {LSSGameID LSSOpponent LSSEvent LSSYourTime LSSOppTime LSSLastMove LSSDrawOffered LSSYourMove LSSOfferDraw LSSResign LSSSent}
   set idx [string range $colIdx 1 end]
@@ -1274,9 +1276,8 @@ proc ::lss::onDrawClick {w x y} {
   set col [lindex $cols [expr {$idx - 1}]]
 
   if {$col ni {LSSOfferDraw LSSResign}} { return }
-  set sel [$w selection]
-  if {[llength $sel] == 0} { return }
-  set itemId [lindex $sel 0]
+  set itemId [$w identify item $x $y]
+  if {$itemId eq ""} { return }
   if {![regexp {^lss_(.+)$} $itemId -> id]} { return }
 
   if {$col eq "LSSOfferDraw"} {
@@ -1304,6 +1305,10 @@ proc ::lss::onDrawClick {w x y} {
     if {[info exists ::lss::resigns($id)]} {
       unset ::lss::resigns($id)
     } else {
+      set answer [tk_messageBox -parent .lss -type yesno -default no -icon warning \
+          -title [::tr LSSResign] -message [::tr AreYouSure] \
+          -detail "[::tr LSSResign]: [$w set $itemId LSSOpponent] ($id)"]
+      if {$answer ne "yes"} { return }
       set ::lss::resigns($id) 1
       catch {unset ::lss::drawOffers($id)}
     }
