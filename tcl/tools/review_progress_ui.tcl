@@ -38,10 +38,13 @@ namespace eval ::reviewprogress::ui {
     # A search that repeats a line is not a repaint, and a widget rewritten every
     # tick is a widget that flickers.
     variable shownLines {}
-    # What the live reply view last showed, as {live text}: the same test for the
-    # prose the coach is writing, so a chunk that changed nothing does not rewrite
-    # the widget.
+    # What the live reply view last showed, as {live text thinking}: the same
+    # test for the prose the coach is writing, so a chunk that changed nothing
+    # does not rewrite the widget.
     variable shownStream ""
+    # Whether the live reply view was open at the last draw: opening or closing
+    # it changes what the under-the-board layout must reserve.
+    variable shownLive 0
     # The pending layout, so a burst of <Configure> events runs one layout.
     variable layoutTimer ""
 }
@@ -77,10 +80,12 @@ proc ::reviewprogress::ui::build {} {
     variable lineRows
     variable shownLines
     variable shownStream
+    variable shownLive
     set plan ""
     set lineRows -1
     set shownLines {}
     set shownStream ""
+    set shownLive 0
 
     # The ttk widgets inside follow the theme, but the frame the dock creates is
     # a classic Tk widget and keeps Tk's grey. The pane's padding and the strip
@@ -114,6 +119,15 @@ proc ::reviewprogress::ui::build {} {
     catch { $board.bd configure -takefocus 0 -cursor "" }
     grid $board -row 0 -column 0
 
+    # The side column holds the engine's lines and, under them while a coach
+    # request is open, the reply the model is writing. Its placement is the
+    # lines' own: beside the board (or under it in a tall narrow pane) inside
+    # the stage, so opening or closing the live view never takes a row away
+    # from the stage and the board keeps the size it was given.
+    ttk::frame $win.stage.side
+    grid columnconfigure $win.stage.side 0 -weight 1
+    grid $win.stage.side -row 0 -column 1 -sticky new -padx {8 0}
+
     # The engine's lines, drawn with the engine window's own recipe: a themed
     # text widget with the score in its `header` tag and the line in `moves`.
     # It is sized to its content here rather than left at the text widget's
@@ -121,7 +135,7 @@ proc ::reviewprogress::ui::build {} {
     # lines need. Never editable, never focused, never selected.
     ttk_text $win.stage.lines -height 1 -width 1 -padx 4 -wrap none -takefocus 0 \
         -state disabled
-    grid $win.stage.lines -row 0 -column 1 -sticky nw -padx {8 0}
+    grid $win.stage.lines -in $win.stage.side -row 0 -column 0 -sticky nw
 
     # The determinate bar (#422 item 3). Its value is ::reviewui::passFraction
     # of the driver's own counts and nothing else, so the bar and the status
@@ -135,10 +149,12 @@ proc ::reviewprogress::ui::build {} {
     ttk::label $win.coach -text "" -anchor w -font font_Small
     ttk::progressbar $win.coachbar -mode determinate -maximum 1 -value 0
 
-    # The reply the coach is writing, as it arrives: a bounded, wrapped, read-only
-    # view under the coach's line, with a scrollbar because a long answer is
-    # taller than the box. Shown only while a request is open - a run with no
-    # prose behind it leaves no empty box on the pane.
+    # The reply the coach is writing, as it arrives: the model's thinking and
+    # then the answer, in a bounded, wrapped, read-only view with a scrollbar.
+    # It is a child of the pane (its path is the harnesses' own) shown in the
+    # stage's side column under the engine lines, so it is placed like the lines
+    # and never shrinks the board. Shown only while a request is open - a run
+    # with no prose behind it leaves no empty box on the pane.
     ttk::frame $win.coachview
     ttk_text $win.coachview.text -height 7 -width 1 -wrap word -takefocus 0 \
         -state disabled -yscrollcommand [list $win.coachview.scroll set]
@@ -157,9 +173,8 @@ proc ::reviewprogress::ui::build {} {
     grid $win.bar -row 3 -column 0 -sticky we -padx 8 -pady {2 8}
     grid $win.coach -row 4 -column 0 -sticky we -padx 8 -pady {6 0}
     grid $win.coachbar -row 5 -column 0 -sticky we -padx 8 -pady {2 8}
-    grid $win.coachview -row 6 -column 0 -sticky news -padx 8 -pady {6 0}
     grid $win.cancel -row 7 -column 0 -sticky e -padx 8 -pady {0 8}
-    grid remove $win.coach $win.coachbar $win.coachview
+    grid remove $win.coach $win.coachbar
     # The stage takes the space: a pane that does not grow with the dock is a
     # board the reader cannot see.
     grid rowconfigure $win 1 -weight 1
@@ -225,6 +240,21 @@ proc ::reviewprogress::ui::layout {} {
     set lineHeight 12
     catch { set lineHeight [font metrics font_Regular -linespace] }
     set linesH [expr {$rows * $lineHeight + 6}]
+    # While a coach request is open the side column also holds the reply view
+    # under the lines. In the beside-the-board arrangement that costs the board
+    # nothing (the column is as wide as the lines, not as tall as the board);
+    # in the under-the-board arrangement it is part of the strip that is not
+    # board, so the plan reserves the room for it here rather than letting it
+    # push the board out of the stage.
+    set liveH 0
+    catch {
+        set liveJob [::reviewprogress::job]
+        if {[dict size $liveJob] && [dict get $liveJob coachLive] \
+                && [winfo exists $win.coachview]} {
+            set liveH [winfo reqheight $win.coachview]
+        }
+    }
+    if {$liveH > 0} { incr linesH [expr {$liveH + 6}] }
     set linesW 0
     catch { set linesW [winfo reqwidth $win.stage.lines] }
     if {$linesW < 1} { set linesW 240 }
@@ -233,6 +263,8 @@ proc ::reviewprogress::ui::layout {} {
     set cap [expr {int($w / 2)}]
     if {$linesW > $cap} { set linesW $cap }
     if {$linesW < 140} { set linesW 140 }
+    variable sideW
+    set sideW $linesW
 
     # What the board's frame adds around its canvas - the rank and file labels,
     # the headroom a tall piece needs - measured from the board itself rather
@@ -260,7 +292,7 @@ proc ::reviewprogress::ui::layout {} {
     set orientation [dict get $answer orientation]
     set wanted [dict get $answer psize]
     if {$wanted <= 0} { set wanted $size }
-    set next [list $orientation $wanted]
+    set next [list $orientation $wanted $linesW]
     # The same answer as last time is not a resize: applying it again would
     # redraw the board for nothing, and a configure storm would do it endlessly.
     if {$next eq $plan} { return }
@@ -285,28 +317,34 @@ proc ::reviewprogress::ui::layout {} {
 proc ::reviewprogress::ui::place {orientation} {
     variable win
     variable board
-    if {![winfo exists $win.stage] || ![winfo exists $win.stage.lines]} { return }
+    variable sideW
+    if {![winfo exists $win.stage] || ![winfo exists $win.stage.side]} { return }
     set s $win.stage
     # Every weight is reset first: the arrangement that was applied last must not
     # keep its slack where this one does not want it.
-    foreach c {0 1 2 3} { grid columnconfigure $s $c -weight 0 }
+    foreach c {0 1 2 3} { grid columnconfigure $s $c -weight 0 -minsize 0 }
     foreach r {0 1 2 3} { grid rowconfigure $s $r -weight 0 }
     if {$orientation eq "below"} {
-        # The lines are under the board: the board clings to the top, the slack
-        # is the row beneath them, and the column is weighted so the pair stays
-        # centred across the pane.
+        # The side column is under the board: the board clings to the top, the
+        # slack is the row beneath them, and the column is weighted so the pair
+        # stays centred across the pane.
         grid columnconfigure $s 0 -weight 1
         grid rowconfigure $s 2 -weight 1
         grid $board -row 0 -column 0
-        grid $win.stage.lines -row 1 -column 0 -sticky "" -pady {6 0}
+        grid $s.side -row 1 -column 0 -sticky ew -pady {6 0}
     } else {
-        # The lines are beside the board: the board clings to the left, the slack
-        # is the column after them, and the row is weighted so the pair stays
-        # centred down the pane.
+        # The side column is beside the board: the board clings to the left, the
+        # slack is the column after them, and the row is weighted so the pair
+        # stays centred down the pane. The column is given the width the lines
+        # asked for, so the live reply wraps at the lines' own measure instead of
+        # squeezing itself to a text widget's requested one-character width.
         grid rowconfigure $s 0 -weight 1
         grid columnconfigure $s 2 -weight 1
+        if {[info exists sideW] && $sideW > 0} {
+            grid columnconfigure $s 1 -minsize $sideW
+        }
         grid $board -row 0 -column 0
-        grid $win.stage.lines -row 0 -column 1 -sticky "" -padx {8 0}
+        grid $s.side -row 0 -column 1 -sticky new -padx {8 0}
     }
     return
 }
@@ -346,6 +384,7 @@ proc ::reviewprogress::ui::idle {} {
     variable lineRows
     variable shownLines
     variable shownStream
+    variable shownLive
     if {![::reviewprogress::ui::exists]} { return }
     catch { $win.header configure -text [tr ReviewProgressTitle] }
     catch { $win.progress configure -text [tr ReviewProgressIdle] }
@@ -357,6 +396,8 @@ proc ::reviewprogress::ui::idle {} {
     # No run, no live reply: the text is taken off the widget too, so a run that
     # ended leaves nothing of its answer behind for the next one to inherit.
     set shownStream ""
+    set shownLive 0
+    catch { grid remove $win.coachview }
     catch {
         $win.coachview.text configure -state normal
         $win.coachview.text delete 1.0 end
@@ -456,33 +497,49 @@ proc ::reviewprogress::ui::draw {job} {
     }
 
     # The reply the coach is writing, as it arrives. A request opens the view
-    # with no text in it, and the placeholder is what the reader sees while a
-    # model is still thinking; the answer then grows in place until the next
-    # question's counts clear it or the run ends. The widget is rewritten only
-    # when the text changed, and the view follows the end of the answer - the
-    # reader is watching prose arrive, not scrolling for it.
+    # with nothing in it, and the placeholder is what the reader sees while a
+    # model is still thinking. The model's thinking comes first, then the answer
+    # it is writing: the view is there to show the thinking, and the answer is
+    # what the game gets. Both grow in place until the next question's counts
+    # clear them or the run ends. The widget is rewritten only when the text
+    # changed, and the view follows the end of it - the reader is watching it
+    # arrive, not scrolling for it. The view sits in the stage's side column
+    # under the engine lines (the placement the lines have), so showing it never
+    # takes space from the board.
     variable shownStream
+    variable shownLive
     set live 0
     catch { set live [dict get $job coachLive] }
     if {$live} {
         set streamText ""
         catch { set streamText [dict get $job coachText] }
-        if {[list $live $streamText] ne $shownStream} {
-            set shownStream [list $live $streamText]
+        set streamThink ""
+        catch { set streamThink [dict get $job coachThink] }
+        if {[list $live $streamText $streamThink] ne $shownStream} {
+            set shownStream [list $live $streamText $streamThink]
             catch {
                 set wv $win.coachview.text
                 $wv configure -state normal
                 $wv delete 1.0 end
-                if {$streamText eq ""} {
+                if {$streamText eq "" && $streamThink eq ""} {
                     $wv insert end [tr ReviewCoachStreamWaiting] placeholder
                 } else {
-                    $wv insert end $streamText
+                    if {$streamThink ne ""} {
+                        $wv insert end $streamThink thinking
+                    }
+                    if {$streamText ne ""} {
+                        if {$streamThink ne ""} { $wv insert end "\n\n" }
+                        $wv insert end $streamText
+                    }
                 }
                 $wv configure -state disabled
                 $wv see end
             }
         }
-        catch { grid $win.coachview -row 6 -column 0 -sticky news -padx 8 -pady {6 0} }
+        catch {
+            grid $win.coachview -in $win.stage.side -row 1 -column 0 \
+                -sticky news -pady {6 0}
+        }
     } else {
         catch { grid remove $win.coachview }
         if {$shownStream ne ""} {
@@ -493,6 +550,13 @@ proc ::reviewprogress::ui::draw {job} {
                 $win.coachview.text configure -state disabled
             }
         }
+    }
+    # The live view reserves room in the under-the-board arrangement only, and a
+    # request opening or closing changes that plan: re-layout when it toggles so
+    # the board is never left over a strip that grew under it.
+    if {[info exists shownLive] && $live != $shownLive} {
+        set shownLive $live
+        catch { ::reviewprogress::ui::layout }
     }
 
     # The pane serves every run, so Cancel belongs to the run that owns the

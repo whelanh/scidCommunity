@@ -557,11 +557,11 @@ set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
 set ::auto_comment::openaiModel "glm-5.3"
 ::auto_comment::modelChanged $w
 update
-checkEq "a capability-table pair offers its own list and says what it is" \
+checkEq "a PGS model offers the documented scale and says what the list is" \
     [list [$w.content.openai.effortbox.control cget -values] \
           [$w.content.openai.effortbox.hint cget -text]] \
-    [list {{model default} minimal low medium high xhigh max} \
-          "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
+    [list {{model default} none minimal low medium high xhigh max} \
+          "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
 set ::auto_comment::model "gemini-3.6-flash"
 
 # ------------------------------------------------------------------- presets --

@@ -1334,11 +1334,14 @@ set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
 set ::auto_comment::openaiModel "glm-5.3"
 set ::auto_comment::reasoningEffort "medium"
-check "openai-compatible sends reasoning.effort" \
-    [string match {*"reasoning":{"effort":"medium"}*} [::auto_comment::chatBody "x" 50]] \
+check "openai-compatible sends top-level reasoning_effort" \
+    [string match {*"reasoning_effort":"medium"*} [::auto_comment::chatBody "x" 50]] \
+    [::auto_comment::chatBody "x" 50]
+check "and no nested reasoning object" \
+    [expr {![string match {*"reasoning":*} [::auto_comment::chatBody "x" 50]]}] \
     [::auto_comment::chatBody "x" 50]
 set ::auto_comment::reasoningEffort "model default"
-check "model default sends no reasoning object" \
+check "model default sends no reasoning field" \
     [expr {![string match {*reasoning*} [::auto_comment::chatBody "x" 50]]}] [::auto_comment::chatBody "x" 50]
 set ::auto_comment::provider deepseek
 set ::auto_comment::deepseekModel "deepseek-v4-pro"
@@ -1377,8 +1380,20 @@ set es [::auto_comment::effortSpec ollama]
 checkEq "an unreadable /api/show keeps free text with true/false" \
     [list [dict get $es kind] [dict get $es closed] [dict get $es values]] \
     [list combo 0 {{model default} true false}]
-checkEq "PGS glm offers the measured effort names" \
-    [lsearch -exact [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "glm-5.3"] medium] 2
+checkEq "PGS offers the documented scale, none included, for glm-5.3 too" \
+    [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "glm-5.3"] \
+    {none minimal low medium high xhigh max}
+checkEq "and the same scale for every other PGS model" \
+    [::auto_comment::openaiEffortChoices "https://api.pgsgrove.com/v1" "kimi-k3"] \
+    {none minimal low medium high xhigh max}
+checkEq "a PGS model the docs say thinks only when asked carries that note" \
+    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4-flash"] \
+    "This model does not think by default; high or max turns thinking on."
+checkEq "a PGS model that thinks by default carries the other note" \
+    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "deepseek-v4.1-flash-1214"] \
+    "This model thinks by default; none turns thinking off."
+checkEq "a PGS model the docs leave unnamed carries no note" \
+    [::auto_comment::openaiEffortNote "https://api.pgsgrove.com/v1" "kimi-k3"] ""
 checkEq "an unknown pair has no table entry" \
     [::auto_comment::openaiEffortChoices "https://example.com" "some-model"] ""
 checkEq "the common-name datalist is three names" \
@@ -1387,10 +1402,16 @@ set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://api.pgsgrove.com/v1"
 set ::auto_comment::openaiModel "glm-5.3"
 set es [::auto_comment::effortSpec openai]
-checkEq "a table entry offers its own values and says what the list is" \
+checkEq "a PGS model offers the documented scale and says what the list is" \
     [list [dict get $es closed] [dict get $es values] [dict get $es hint]] \
-    [list 0 {{model default} minimal low medium high xhigh max} \
-        "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
+    [list 0 {{model default} none minimal low medium high xhigh max} \
+        "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
+set ::auto_comment::openaiModel "deepseek-v4-flash"
+set es [::auto_comment::effortSpec openai]
+check "the model-specific note is appended to the hint" \
+    [string match {*This model does not think by default*} [dict get $es hint]] \
+    [dict get $es hint]
+set ::auto_comment::openaiModel "glm-5.3"
 set ::auto_comment::openaiUrl "https://example.com"
 set ::auto_comment::openaiModel "some-model"
 set es [::auto_comment::effortSpec openai]
@@ -1494,7 +1515,7 @@ checkEq "a request with no view hands the worker no chunk command" \
 set ::nativeLive {}
 unset -nocomplain ::nativeGot
 set token [::auto_comment::queryAsync "hello" 0 $::nativeCb "" \
-    {apply {{text} {lappend ::nativeLive $text}}}]
+    {apply {{text {thinking ""}} {lappend ::nativeLive [list $text $thinking]}}}]
 set onChunk [lindex $::nativeReq 6]
 check "a request with a view hands the worker a chunk command" \
     [expr {$onChunk ne ""}] $onChunk
@@ -1505,16 +1526,24 @@ unset -nocomplain ::tick
 # The worker reports what it read so far, in pieces: here the SSE a reasoning
 # model sends, with the thinking first and the answer in two pieces.
 proc sse {payload} { return "data: $payload\n" }
+# One tick between pieces so each piece is its own progress call: the transport
+# coalesces calls closer together than STREAM_TICK.
+proc tick {} { after 200 {set ::tick 1}; vwait ::tick; unset -nocomplain ::tick }
 {*}$onChunk [sse {{"choices":[{"delta":{"reasoning_content":"mull","content":""}}]}}]
+tick
+checkEq "the thinking read so far reaches the view in its own field" \
+    [lindex $::nativeLive end] [list "" "mull"]
 {*}$onChunk [sse {{"choices":[{"delta":{"content":"The knight "}}]}}]
-checkEq "the answer read so far reaches the view" $::nativeLive [list "" "The knight "]
+tick
+checkEq "then the answer read so far arrives beside it, the thinking kept" \
+    [lindex $::nativeLive end] [list "The knight " "mull"]
 {*}$onChunk [sse {{"choices":[{"delta":{"content":"goes to f3."}}]}}]
 # The worker's own completion carries the whole body; the view's last call is
 # the reply the completion callback is handed, not the raw stream.
 set reply [format {{"choices":[{"message":{"content":"%s"}}]}} "the prose"]
 {*}[lindex $::nativeReq 3] 200 $reply
 checkEq "the completion callback gets the reply as before" $::nativeGot "the prose"
-checkEq "and the view's last call is that reply" [lindex $::nativeLive end] "the prose"
+checkEq "and the view's last call is that reply" [lindex $::nativeLive end 0] "the prose"
 # A piece for a request that is over is dropped, not shown.
 set before [llength $::nativeLive]
 {*}$onChunk [sse {{"choices":[{"delta":{"content":"too late"}}]}}]
@@ -1522,10 +1551,10 @@ checkEq "a chunk after the reply is dropped" [llength $::nativeLive] $before
 # A failed request takes the half answer off the view.
 set ::nativeLive {}
 ::auto_comment::queryAsync "hello" 0 $::nativeCb "" \
-    {apply {{text} {lappend ::nativeLive $text}}}
+    {apply {{text {thinking ""}} {lappend ::nativeLive [list $text $thinking]}}}
 {*}[lindex $::nativeReq 6] [sse {{"choices":[{"delta":{"content":"Half an answer"}}]}}]
 {*}[lindex $::nativeReq 3] 0 "nothing arrived for 5 minutes"
-checkEq "a failed request clears the view" [lindex $::nativeLive end] ""
+checkEq "a failed request clears the view" [lindex $::nativeLive end] [list "" ""]
 
 rename sc_httpPost {}
 set ::auto_comment::provider $::savedProvider

@@ -1736,18 +1736,19 @@ proc ::reviewdriver::proseProgress {done total args} {
 }
 
 # ::reviewdriver::proseLive
-#   The answer the model is writing for the pass `token`, as the transport
-#   reports it through the progress command the coach was handed. Only the pass
-#   that is open publishes: a chunk that arrives after its run ended has no job
-#   left to draw on, and the pane's own token check would refuse it anyway.
-#   Nothing is shown on a pane that is not there; the job keeps the text for the
-#   next time the tab is opened.
-proc ::reviewdriver::proseLive {token text} {
+#   What the model is writing for the pass `token`, as the transport reports it
+#   through the progress command the coach was handed: the answer so far (text)
+#   and the model's thinking so far (thinking). Only the pass that is open
+#   publishes: a chunk that arrives after its run ended has no job left to draw
+#   on, and the pane's own token check would refuse it anyway. Nothing is shown
+#   on a pane that is not there; the job keeps the text for the next time the
+#   tab is opened.
+proc ::reviewdriver::proseLive {token text {thinking ""}} {
     variable pass
     if {![dict size $pass] || [dict get $pass token] ne $token} { return }
     if {![dict exists $pass progressToken]} { return }
     if {[llength [info commands ::reviewprogress::setProseText]] == 0} { return }
-    catch { ::reviewprogress::setProseText [dict get $pass progressToken] $text }
+    catch { ::reviewprogress::setProseText [dict get $pass progressToken] $text $thinking }
     return
 }
 

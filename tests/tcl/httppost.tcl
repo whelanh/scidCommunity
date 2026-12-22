@@ -365,6 +365,24 @@ check "with the idle phrase the queue retries" \
     [expr {[string first "nothing arrived for 1 second" [lindex $::got 1]] >= 0}] \
     [lindex $::got 1]
 
+# The same idle bound with the optional progress command present: the coach
+# passes both (the view's chunk command beside the idle timeout), and the timer
+# must be read from argv[6] whatever follows it. Reading it only from the
+# seven-argument shape silently turned the watchdog off for every coach request.
+proc onQuietProgress {piece} { }
+::srv::start
+set ::srv::status 200
+set ::srv::body "too late with a view"
+set ::srv::delay(/stallview) 5000
+set ::got ""
+sc_httpPost "http://127.0.0.1:$::srv::port/stallview" {} "{}" ::onPosted 0 1 ::onQuietProgress
+waitFor 9000
+checkEq "the idle timer still bounds a request that also asks for progress" \
+    [lindex $::got 0] 0
+check "with the idle phrase, not a hang" \
+    [expr {[string first "nothing arrived for 1 second" [lindex $::got 1]] >= 0}] \
+    [lindex $::got 1]
+
 # A stream that keeps sending keeps the idle timer quiet, so a request cut
 # at its ceiling was being answered: the transport must name the ceiling and
 # not "nothing arrived", because the prose queue retries the idle phrase and
@@ -446,8 +464,10 @@ set ::srv::sseLines [list \
     {data: {"choices":[{"delta":{"content":"goes to f3."}}]}} \
     {data: {"choices":[{"delta":{},"finish_reason":"stop"}]}} \
     {data: [DONE]}]
-set ::srv::sseStreams [dict create /piece [list $::srv::sseLines 120] \
-    /v1/chat/completions [list $::srv::sseLines 120]]
+# 200 ms between lines is over STREAM_TICK, so each line is its own progress call
+# and the partial answer is seen before the completion lands.
+set ::srv::sseStreams [dict create /piece [list $::srv::sseLines 200] \
+    /v1/chat/completions [list $::srv::sseLines 200]]
 set ::pieces {}
 set ::finished ""
 set ::ticks 0
@@ -489,9 +509,10 @@ check "the last piece arrived after the first, not with it" \
 puts "\n== on the app's event loop, a streamed reply reaches the live view =="
 
 # The whole path as the coach uses it: ::auto_comment::queryAsync on the native
-# transport against a loopback endpoint streaming SSE. The view is opened with ""
-# before the first word, grows with the answer, never carries the reasoning, and
-# its last call is the reply the completion callback is given.
+# transport against a loopback endpoint streaming SSE. The view is opened with
+# both fields empty, the model's thinking reaches its own field first, then the
+# answer grows, the answer never carries the reasoning, and its last call is the
+# reply the completion callback is given.
 set savedProvider $::auto_comment::provider
 set savedUrl $::auto_comment::openaiUrl
 set savedModel $::auto_comment::openaiModel
@@ -505,7 +526,9 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "hi" 0 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live [list [clock milliseconds] $text]}}}]
+    {apply {{text {thinking ""}} {
+        lappend ::live [list [clock milliseconds] $text $thinking]
+    }}}]
 check "queryAsync opens a native request" [expr {$token ne ""}] $token
 set waited 0
 while {![info exists ::got] && $waited < 6000} {
@@ -515,13 +538,19 @@ while {![info exists ::got] && $waited < 6000} {
 }
 checkEq "the reply reaches the callback" $::got "The knight goes to f3."
 set texts {}
-foreach call $::live { lappend texts [lindex $call 1] }
+set thinks {}
+foreach call $::live {
+    lappend texts [lindex $call 1]
+    lappend thinks [lindex $call 2]
+}
 check "the view opens empty before the first word" \
-    [expr {[lindex $texts 0] eq ""}] $texts
-check "then shows the first piece while the rest is still arriving" \
+    [expr {[lindex $texts 0] eq "" && [lindex $thinks 0] eq ""}] $texts
+check "then the model's thinking arrives in its own field" \
+    [expr {[lsearch -exact $thinks "pondering the position"] >= 0}] $thinks
+check "then shows the first answer piece while the rest is still arriving" \
     [expr {[lsearch -exact $texts "The knight "] >= 0 \
         && [lindex $texts end] ne "The knight "}] $texts
-check "and never carries the reasoning" \
+check "and the answer never carries the reasoning" \
     [expr {[llength [lsearch -all -inline -glob $texts *pondering*]] == 0}] $texts
 checkEq "the last call is the reply" [lindex $texts end] "The knight goes to f3."
 # Cancel mid-stream: the view hears nothing more and the reply never lands.
@@ -529,7 +558,7 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "hi" 0 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live $text}}}]
+    {apply {{text {thinking ""}} {lappend ::live [list $text $thinking]}}}]
 set waited 0
 while {[llength $::live] < 2 && $waited < 4000} {
     update

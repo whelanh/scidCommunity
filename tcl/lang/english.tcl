@@ -1322,6 +1322,9 @@ translate E CoachEffortOllamaHint {Ollama's think setting for this model.}
 translate E CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
 translate E CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
 translate E CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+translate E CoachEffortPGSHint {Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request.}
+translate E CoachEffortPGSThinkOff {This model does not think by default; high or max turns thinking on.}
+translate E CoachEffortPGSThinkOn {This model thinks by default; none turns thinking off.}
 translate E CoachThinkingLevelLabel {Thinking level:}
 translate E CoachThinkingBudgetLabel {Thinking budget:}
 translate E CoachEffortGeminiLevelHint {How much the model may think before it answers.}

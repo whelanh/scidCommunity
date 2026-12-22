@@ -471,10 +471,12 @@ check "and it is a size the piece set has" \
 # after it, and the board is as tall as the stage allows. The slack goes outside
 # the pair - a stage that gave the board's cell all the spare width would leave
 # the lines against the far edge with a grey gulf between.
-checkEq "a wide pane puts the lines beside the board" \
-    [expr {[lindex [grid info $win.stage.lines] 3] == [lindex [grid info $win.stage.board] 3] + 1}] 1
+checkEq "a wide pane puts the side column (lines and live view) beside the board" \
+    [expr {[lindex [grid info $win.stage.side] 3] == [lindex [grid info $win.stage.board] 3] + 1}] 1
+checkEq "and the lines sit inside that column" \
+    [lindex [grid info $win.stage.lines] 1] $win.stage.side
 checkEq "and both sit in the same row" \
-    [lindex [grid info $win.stage.lines] 5] [lindex [grid info $win.stage.board] 5]
+    [lindex [grid info $win.stage.side] 5] [lindex [grid info $win.stage.board] 5]
 # The pane is read from its top left: the board clings to the left edge, with the
 # slack on the far side of the lines, not around the pair.
 checkEq "the board is flush with the stage's left edge" \
@@ -486,8 +488,8 @@ wm geometry . 460x900
 settle
 ::reviewprogress::ui::layout
 settle
-checkEq "a tall pane puts the lines under the board" \
-    [expr {[lindex [grid info $win.stage.lines] 5] == [lindex [grid info $win.stage.board] 5] + 1}] 1
+checkEq "a tall pane puts the side column under the board" \
+    [expr {[lindex [grid info $win.stage.side] 5] == [lindex [grid info $win.stage.board] 5] + 1}] 1
 checkEq "and the board is flush with the stage's top edge" \
     [winfo y $win.stage.board] 0
 check "and the board is still a readable size" \

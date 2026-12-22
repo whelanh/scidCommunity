@@ -1296,6 +1296,12 @@ translate h CoachEffortOpenAIHint {Values this endpoint accepts for this model. 
 # ====== TODO To be translated ======
 translate h CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
 # ====== TODO To be translated ======
+translate h CoachEffortPGSHint {Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate h CoachEffortPGSThinkOff {This model does not think by default; high or max turns thinking on.}
+# ====== TODO To be translated ======
+translate h CoachEffortPGSThinkOn {This model thinks by default; none turns thinking off.}
+# ====== TODO To be translated ======
 translate h CoachThinkingLevelLabel {Thinking level:}
 # ====== TODO To be translated ======
 translate h CoachThinkingBudgetLabel {Thinking budget:}

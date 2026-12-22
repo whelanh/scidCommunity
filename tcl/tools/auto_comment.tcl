@@ -528,14 +528,14 @@ proc ::auto_comment::ollamaThinkJson {} {
 
 # ::auto_comment::openaiEffortJson
 #   The OpenAI-compatible effort parameter, or "" for the model default. The
-#   endpoints this app talks to take it as reasoning.effort; PGS is the one
-#   measured, and an unknown value there passes upstream and fails at the
-#   upstream instead of being refused at the gateway.
+#   chat completions field is reasoning_effort, the name the Phoenix Grove docs
+#   document as passed through untouched (an unknown value there is not refused
+#   at the gateway: it reaches the model, which may answer or fail).
 proc ::auto_comment::openaiEffortJson {} {
     variable reasoningEffort
     if {[::auto_comment::effortIsDefault $reasoningEffort]} { return "" }
     set v [::auto_comment::escapeJson [string trim $reasoningEffort]]
-    return ",\"reasoning\":{\"effort\":\"$v\"}"
+    return ",\"reasoning_effort\":\"$v\""
 }
 
 # ::auto_comment::chatBody
@@ -700,6 +700,26 @@ proc ::auto_comment::openaiStreamText {raw} {
     return $text
 }
 
+# ::auto_comment::openaiStreamReasoning
+#   The thinking text from an OpenAI-compatible SSE stream: the concatenation of
+#   choices[0].delta.reasoning_content, the field the Phoenix Grove docs name
+#   (the DeepSeek convention). It is not the answer - that is delta.content - but
+#   it is what the reader watches while the model works, and the answer written
+#   into the game never contains it.
+proc ::auto_comment::openaiStreamReasoning {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trimright $line "\r"]
+        if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
+        set payload [string trim $payload]
+        if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
+        if {[regexp {"delta"\s*:\s*\{[^{}]*?"reasoning_content"\s*:\s*"((?:[^"\\]|\\.)*)"} $payload -> piece]} {
+            append text [::auto_comment::unescapeJson $piece]
+        }
+    }
+    return $text
+}
+
 # ::auto_comment::ollamaStreamText
 #   The answer text from Ollama's newline-delimited chat stream:
 #   message.content from each line. message.thinking is a separate field and is
@@ -710,6 +730,22 @@ proc ::auto_comment::ollamaStreamText {raw} {
         set line [string trim $line]
         if {$line eq ""} { continue }
         if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:\s*"((?:[^"\\]|\\.)*)"} $line -> piece]} {
+            append text [::auto_comment::unescapeJson $piece]
+        }
+    }
+    return $text
+}
+
+# ::auto_comment::ollamaStreamReasoning
+#   The thinking text from Ollama's newline-delimited chat stream: message.thinking
+#   from each line (the native API's own field for it). Ollama's protocol is the
+#   one place a transport advertises this separately from the answer.
+proc ::auto_comment::ollamaStreamReasoning {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trim $line]
+        if {$line eq ""} { continue }
+        if {[regexp {"message"\s*:\s*\{[^{}]*?"thinking"\s*:\s*"((?:[^"\\]|\\.)*)"} $line -> piece]} {
             append text [::auto_comment::unescapeJson $piece]
         }
     }
@@ -729,6 +765,22 @@ proc ::auto_comment::geminiStreamText {raw} {
         set payload [string trim $payload]
         if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
         append text [::auto_comment::geminiPartsText $payload]
+    }
+    return $text
+}
+
+# ::auto_comment::geminiStreamReasoning
+#   The thinking text from a Gemini SSE stream: the parts marked thought:true
+#   (includeThoughts asks for them), which geminiPartsText leaves out of the
+#   answer.
+proc ::auto_comment::geminiStreamReasoning {raw} {
+    set text ""
+    foreach line [split $raw "\n"] {
+        set line [string trimright $line "\r"]
+        if {![regexp -nocase {^data:\s*(.*)$} $line -> payload]} { continue }
+        set payload [string trim $payload]
+        if {$payload eq "" || $payload eq "\[DONE\]"} { continue }
+        append text [::auto_comment::geminiPartsText $payload 1]
     }
     return $text
 }
@@ -767,7 +819,7 @@ proc ::auto_comment::jsonValueAt {text at} {
 #   The answer text of one Gemini response object: every text part not marked
 #   thought:true. Each part is read on its own so the flag is matched inside
 #   that part's braces whatever order the fields arrive in.
-proc ::auto_comment::geminiPartsText {payload} {
+proc ::auto_comment::geminiPartsText {payload {thought 0}} {
     set out ""
     set pos 0
     while {[regexp -indices -start $pos {"parts"\s*:\s*\[} $payload m]} {
@@ -780,7 +832,8 @@ proc ::auto_comment::geminiPartsText {payload} {
             set part [::auto_comment::jsonValueAt $inner $ob]
             if {$part eq ""} { break }
             set p [expr {$ob + [string length $part]}]
-            if {[regexp {"thought"\s*:\s*true} $part]} { continue }
+            set isThought [regexp {"thought"\s*:\s*true} $part]
+            if {($thought && !$isThought) || (!$thought && $isThought)} { continue }
             if {[regexp {"text"\s*:\s*"((?:[^"\\]|\\.)*)"} $part -> piece]} {
                 append out [::auto_comment::unescapeJson $piece]
             }
@@ -1182,28 +1235,44 @@ namespace eval ::auto_comment {
     variable STREAM_CHARS 200
 }
 
-# ::auto_comment::streamAnswerText
-#   The answer text in a streamed body read so far: what a reader is shown while
-#   the reply is still arriving. Only the answer is returned - reasoning and
-#   thinking chunks are skipped by the parsers - and a body that is not a stream
-#   yet (a half line, a plain JSON object) answers "" rather than a guess. The
-#   finished body is parsed again by ::auto_comment::finishReply on completion.
-proc ::auto_comment::streamAnswerText {raw} {
-    if {$raw eq ""} { return "" }
+# ::auto_comment::streamLiveText
+#   What a reader is shown of a streamed body read so far: a dict with `answer`
+#   (what the reply will say once it lands) and `thinking` (the model's own
+#   reasoning stream: reasoning_content, message.thinking or Gemini's thought
+#   parts). A body that is not a stream yet (a half line, a plain JSON object)
+#   answers both empty rather than a guess. The finished body is parsed again by
+#   ::auto_comment::finishReply on completion, and the thinking never reaches it.
+proc ::auto_comment::streamLiveText {raw} {
+    if {$raw eq ""} { return [dict create answer "" thinking ""] }
     switch -- [::auto_comment::streamKind $raw] {
         sse {
-            set text [::auto_comment::openaiStreamText $raw]
-            if {$text eq ""} { set text [::auto_comment::geminiStreamText $raw] }
-            return $text
+            set answer [::auto_comment::openaiStreamText $raw]
+            set thinking [::auto_comment::openaiStreamReasoning $raw]
+            if {$answer eq "" && $thinking eq ""} {
+                set answer [::auto_comment::geminiStreamText $raw]
+                set thinking [::auto_comment::geminiStreamReasoning $raw]
+            }
+            return [dict create answer $answer thinking $thinking]
         }
-        ndjson { return [::auto_comment::ollamaStreamText $raw] }
+        ndjson {
+            return [dict create answer [::auto_comment::ollamaStreamText $raw] \
+                thinking [::auto_comment::ollamaStreamReasoning $raw]]
+        }
     }
     # Ollama's first chunk can arrive before its done flag, so the body is not
-    # classifiable yet: its message.content is still the answer.
-    if {[regexp {"message"\s*:\s*\{[^{}]*?"content"\s*:} $raw]} {
-        return [::auto_comment::ollamaStreamText $raw]
+    # classifiable yet: its message.content/thinking are still the reply.
+    if {[regexp {"message"\s*:\s*\{} $raw]} {
+        return [dict create answer [::auto_comment::ollamaStreamText $raw] \
+            thinking [::auto_comment::ollamaStreamReasoning $raw]]
     }
-    return ""
+    return [dict create answer "" thinking ""]
+}
+
+# ::auto_comment::streamAnswerText
+#   The answer alone from streamLiveText: what a reply will say, without the
+#   model's thinking.
+proc ::auto_comment::streamAnswerText {raw} {
+    return [dict get [::auto_comment::streamLiveText $raw] answer]
 }
 
 # ::auto_comment::statusFromHead
@@ -1221,12 +1290,13 @@ proc ::auto_comment::statusFromHead {text} {
 }
 
 # ::auto_comment::tellProgress
-#   Hand `text` to a request's progress command, if it has one. A progress
-#   command is a reader's view of a reply, so one that raises must not take the
-#   request down with it.
-proc ::auto_comment::tellProgress {progress text} {
+#   Hand the answer and the thinking read so far to a request's progress command,
+#   if it has one: {*}$progress <answer> <thinking>. A progress command is a
+#   reader's view of a reply, so one that raises must not take the request down
+#   with it.
+proc ::auto_comment::tellProgress {progress text {thinking ""}} {
     if {$progress eq ""} { return }
-    catch { {*}$progress $text }
+    catch { {*}$progress $text $thinking }
     return
 }
 
@@ -1248,22 +1318,30 @@ proc ::auto_comment::streamProgress {token} {
             && [string length $raw] - [dict get $st scanned] < $::auto_comment::STREAM_CHARS} {
         return
     }
-    set text [::auto_comment::streamAnswerText $raw]
+    set live [::auto_comment::streamLiveText $raw]
+    set text [dict get $live answer]
+    set thinking [dict get $live thinking]
     dict set st scanned [string length $raw]
     set last [dict get $st shown]
-    if {$text eq $last || $text eq ""} {
+    set lastThink ""
+    catch { set lastThink [dict get $st shownThink] }
+    # Either stream growing is news: the thinking arrives first on a reasoning
+    # model, and the reader watches it before the answer exists at all.
+    if {($text eq $last && $thinking eq $lastThink) || ($text eq "" && $thinking eq "")} {
         set ::auto_comment::async($token) $st
         return
     }
     if {[string length $text] - [string length $last] < $::auto_comment::STREAM_CHARS \
+            && [string length $thinking] - [string length $lastThink] < $::auto_comment::STREAM_CHARS \
             && $now - [dict get $st shownAt] < $::auto_comment::STREAM_TICK} {
         set ::auto_comment::async($token) $st
         return
     }
     dict set st shown $text
+    dict set st shownThink $thinking
     dict set st shownAt $now
     set ::auto_comment::async($token) $st
-    ::auto_comment::tellProgress $progress $text
+    ::auto_comment::tellProgress $progress $text $thinking
     return
 }
 
@@ -1353,11 +1431,11 @@ proc ::auto_comment::queryAsync {prompt {maxTokens 300} callback {timeout ""} {p
     # the review asks the next question only after an answer, but nothing in the
     # transport enforces that.
     set ::auto_comment::async($token) [dict create chan $chan spec $spec out "" \
-        callback $callback parser $parser progress $progress shown "" shownAt 0 \
-        scanned 0]
+        callback $callback parser $parser progress $progress shown "" shownThink "" \
+        shownAt 0 scanned 0]
     # The view opens before the first word can arrive, and on the loop like every
     # other call, so a caller can still set its state up after asking.
-    if {$progress ne ""} { after 0 [list {*}$progress ""] }
+    if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
     fileevent $chan readable [list ::auto_comment::asyncRead $token]
     return $token
 }
@@ -1376,8 +1454,8 @@ proc ::auto_comment::postNative {spec callback parser {progress ""}} {
     incr ::auto_comment::asyncSeq
     set token "async$::auto_comment::asyncSeq"
     set ::auto_comment::async($token) [dict create spec $spec callback $callback \
-        parser $parser native 1 out "" progress $progress shown "" shownAt 0 \
-        scanned 0]
+        parser $parser native 1 out "" progress $progress shown "" shownThink "" \
+        shownAt 0 scanned 0]
     # The worker reports each piece of the body it reads only when somebody is
     # watching: a request with no view has nothing to do with the pieces.
     set onChunk ""
@@ -1394,7 +1472,7 @@ proc ::auto_comment::postNative {spec callback parser {progress ""}} {
         after 0 [list {*}$callback "ERROR: $err"]
         return ""
     }
-    if {$progress ne ""} { after 0 [list {*}$progress ""] }
+    if {$progress ne ""} { after 0 [list {*}$progress "" ""] }
     return $token
 }
 
@@ -1416,11 +1494,11 @@ proc ::auto_comment::nativeChunk {token chunk} {
 #   Hand a finished request's answer to its callback, after the progress command
 #   has been told what to show: the finished reply, or "" when the request failed
 #   - a half answer must not be left on screen as though it were the model's.
-proc ::auto_comment::handBack {progress callback text} {
+proc ::auto_comment::handBack {progress callback text {thinking ""}} {
     if {[string match "ERROR:*" $text]} {
-        ::auto_comment::tellProgress $progress ""
+        ::auto_comment::tellProgress $progress "" ""
     } else {
-        ::auto_comment::tellProgress $progress $text
+        ::auto_comment::tellProgress $progress $text $thinking
     }
     {*}$callback $text
     return
@@ -1432,6 +1510,8 @@ proc ::auto_comment::handBack {progress callback text} {
 proc ::auto_comment::nativeReply {token status body} {
     if {![info exists ::auto_comment::async($token)]} { return }
     set st $::auto_comment::async($token)
+    set think ""
+    catch { set think [dict get $st shownThink] }
     unset ::auto_comment::async($token)
     set spec [dict get $st spec]
     set cb [dict get $st callback]
@@ -1490,7 +1570,7 @@ proc ::auto_comment::nativeReply {token status body} {
         # reply that stopped at its limit is a cut here as well, and the review asks
         # again instead of writing half a sentence.
         catch { ::auto_comment::noteCut $body }
-        ::auto_comment::handBack $progress $cb [{*}$parser $body]
+        ::auto_comment::handBack $progress $cb [{*}$parser $body] $think
         return
     }
     set failure [::auto_comment::replyFailure $status $body $auth]
@@ -1509,7 +1589,7 @@ proc ::auto_comment::nativeReply {token status body} {
     if {$text eq ""} {
         set text "ERROR: [::auto_comment::emptyReplyError $status $body]"
     }
-    ::auto_comment::handBack $progress $cb $text
+    ::auto_comment::handBack $progress $cb $text $think
     return
 }
 
@@ -1534,6 +1614,8 @@ proc ::auto_comment::asyncRead {token} {
     set cb [dict get $st callback]
     set parser [dict get $st parser]
     set progress [dict get $st progress]
+    set think ""
+    catch { set think [dict get $st shownThink] }
     # The status is read before the cleanup removes the dump file. A streamed
     # request has no reply file: its body is the pipe's own stdout, already
     # collected in `out`.
@@ -1561,7 +1643,7 @@ proc ::auto_comment::asyncRead {token} {
         # is a cut here too.
         ::auto_comment::noteCut ""
         catch { ::auto_comment::noteCut $raw }
-        ::auto_comment::handBack $progress $cb [{*}$parser $raw]
+        ::auto_comment::handBack $progress $cb [{*}$parser $raw] $think
         return
     }
     set failure [::auto_comment::replyFailure $status $raw $auth]
@@ -1585,7 +1667,7 @@ proc ::auto_comment::asyncRead {token} {
     if {$text eq ""} {
         set text "ERROR: [::auto_comment::emptyReplyError $status $raw]"
     }
-    ::auto_comment::handBack $progress $cb $text
+    ::auto_comment::handBack $progress $cb $text $think
     return
 }
 
@@ -1807,14 +1889,18 @@ proc ::auto_comment::effortSpec {provider} {
         openai -
         opencode {
             set url [expr {$provider eq "openai" ? $::auto_comment::openaiUrl : "https://opencode.ai"}]
-            set table [::auto_comment::openaiEffortChoices $url [::auto_comment::providerModel]]
-            # The hint says what the list is: a table entry is the values this
-            # endpoint accepts for the model; anything else is a list of common
-            # names offered as suggestions.
+            set model [::auto_comment::providerModel]
+            set table [::auto_comment::openaiEffortChoices $url $model]
+            # The hint says what the list is: a table entry is the endpoint the
+            # docs describe, so the list is that endpoint's common scale plus a
+            # model-specific line where the docs name one; anything else is a
+            # list of common names offered as suggestions.
             if {$table ne ""} {
                 set values [concat [list $def] $table]
-                set hint [::auto_comment::t CoachEffortOpenAIHint \
-                    "Values this endpoint accepts for this model. A value it does not accept can fail the request."]
+                set hint [::auto_comment::t CoachEffortPGSHint \
+                    "Phoenix Grove documents reasoning_effort for its models; the accepted values vary by model, so these are the common names rather than a per-model list. A value a model does not accept can fail the request."]
+                set note [::auto_comment::openaiEffortNote $url $model]
+                if {$note ne ""} { append hint " " $note }
             } else {
                 set values [concat [list $def] [::auto_comment::openaiCommonEfforts]]
                 set hint [::auto_comment::t CoachEffortOpenAIUnknownHint \
@@ -2065,11 +2151,33 @@ proc ::auto_comment::openaiCommonEfforts {} {
 #   upstream and returns 502), so this is a table keyed by host and model family.
 proc ::auto_comment::openaiEffortChoices {url model} {
     set host [string tolower [::auto_comment::urlHost $url]]
+    # The Phoenix Grove docs (api.pgsgrove.com/docs/reasoning) document
+    # reasoning_effort for its reasoning models and say the accepted values vary
+    # by model: none turns thinking off on the models that think by default, and
+    # the rest of the scale is the common one. The choice is therefore the whole
+    # scale for every PGS model, not a per-family subset - measured on glm-5.3
+    # (low and medium on a coach prompt; minimal, high, xhigh and max accepted),
+    # and the docs' own examples use none, high and max.
+    if {$host eq "api.pgsgrove.com"} {
+        return {none minimal low medium high xhigh max}
+    }
+    return ""
+}
+
+# ::auto_comment::openaiEffortNote
+#   The model-specific sentence Phoenix Grove's docs support: which models think
+#   by default and which only think when asked. "" when the model has no note.
+proc ::auto_comment::openaiEffortNote {url model} {
+    set host [string tolower [::auto_comment::urlHost $url]]
     set m [string tolower [string trim $model]]
-    # Measured on https://api.pgsgrove.com: low and medium on a real coach
-    # prompt, and minimal, high, xhigh and max accepted on a trivial one.
-    if {$host eq "api.pgsgrove.com" && [string match "glm-*" $m]} {
-        return {minimal low medium high xhigh max}
+    if {$host ne "api.pgsgrove.com"} { return "" }
+    if {$m in {deepseek-v4-flash deepseek-v4-flash-0731 deepseek-v4.1-flash-1017}} {
+        return [::auto_comment::t CoachEffortPGSThinkOff \
+            "This model does not think by default; high or max turns thinking on."]
+    }
+    if {$m in {deepseek-v4.1-flash-1214 hy4 hy4-flash}} {
+        return [::auto_comment::t CoachEffortPGSThinkOn \
+            "This model thinks by default; none turns thinking off."]
     }
     return ""
 }

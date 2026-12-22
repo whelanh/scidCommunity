@@ -609,26 +609,34 @@ it.
   model, not the search, is what is still running. The coach row is hidden for a
   run with no model behind it. Autoscan's rapid job ends with its last answer or
   its commit, not at the next game.
-- **The reply shows while it is still arriving.** Under the coach's line the
-  pane has a bounded, wrapped, read-only text area with a scrollbar, fed by
-  `::reviewprogress::setProseText`: the transport hands the answer over as the
-  model writes it (`::auto_comment::queryAsync`'s progress command), throttled
-  to `::auto_comment::STREAM_TICK` or `STREAM_CHARS` of new text, and the view
-  follows the end of the answer. A request opens the view with no text in it and
-  the placeholder (`Waiting for the reply...`) while a model is still thinking;
-  reasoning and thinking chunks are never part of the text, though their bytes
-  still keep the idle timer quiet. The finished reply is the view's last call; a
-  failed request takes the half answer off the view, and the next question's
-  counts (`::reviewprogress::setProse`) or the end of the run take the view away
+- **The reply shows while it is still arriving - the thinking first.** The
+  model's own reasoning and the answer it writes both go to the live view, which
+  is what the view is for: the progress command (`::auto_comment::queryAsync`)
+  is called as `{*}$progress <answer> <thinking>`, two fields that are never
+  mixed. The thinking comes from `delta.reasoning_content` (the field the Phoenix
+  Grove docs document, and DeepSeek's convention), Ollama's `message.thinking`
+  and Gemini's `thought:true` parts; the answer from `delta.content`,
+  `message.content` and the non-thought parts. Neither field ever reaches the
+  other: the answer written into the game is parsed from the answer alone, and
+  the thinking only ever reaches the view. The view is a bounded, wrapped,
+  read-only text area with a scrollbar, fed by
+  `::reviewprogress::setProseText <token> <answer> <thinking>`, throttled to
+  `::auto_comment::STREAM_TICK` or `STREAM_CHARS` of new text in either field,
+  and it follows the end of the text. A request opens the view with both fields
+  empty and the placeholder (`Waiting for the reply...`) until the first piece
+  of thinking or answer arrives; the thinking is shown, then the answer below
+  it. The finished reply is the view's last call (with the thinking it had); a
+  failed request takes both off the view, and the next question's counts
+  (`::reviewprogress::setProse`) or the end of the run take the view away
   altogether. The view is a field in the job like the counts, so a tab reopened
   mid-answer draws what has arrived. Both transports feed it: the curl pipe
   reads the body from the child's stdout as it arrives, and `sc_httpPost`'s
   worker reports each piece of the body it has read to a Tcl command on the
   interpreter's thread (never the worker thread) - the native route, used
-  whenever that command is built. The answer is read out of the body received
-  so far, at most once per tick and never on a chunk that has not moved it.
-- **The board is as big as the pane allows, and the lines are beside or under
-  it.** A canvas in an unselected tab has no measured width to ask for, so the
+  whenever that command is built. Both fields are read out of the body received
+  so far, at most once per tick and never on a chunk that has not moved either.
+- **The board is as big as the pane allows, and the lines (and the live reply)
+  are beside or under it.** A canvas in an unselected tab has no measured width to ask for, so the
   board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
   `::reviewprogress::ui::layout` measures the stage - the space left after the
   header, the counts, the bars and Cancel - and picks the largest piece size
@@ -642,7 +650,10 @@ it.
   lines are beside the board, its top when they are under it - with the slack on
   the far side of the pair, because a pane is read from its top left. A pane too
   small for any board keeps the one it has; resizing to nothing is not
-  maximising.
+  maximising. The live reply view sits in that same side column under the lines
+  - the lines' own placement, inside the stage, never a row of the pane - so
+  opening it never takes height from the stage and the board keeps its size; in
+  the under-the-board arrangement the plan reserves its room with the lines'.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score
@@ -1218,21 +1229,28 @@ answer is reassembled from `delta.content` (reasoning deltas ignored), Ollama
 from newline-delimited `message.content` (thinking ignored), Gemini from
 `streamGenerateContent?alt=sse` (thought parts ignored) and DeepSeek from SSE
 `delta.content`. A stream that ends before its end marker is a failed request;
-the partial text is discarded. The same answer is what the review progress pane
-shows as it arrives - the pane's live reply view takes the partial text from the
-request's progress command and ends on the finished reply, so a model that is
-slow or thinking is visibly alive without the board waiting for it.
+the partial text is discarded. The reasoning stream (OpenAI-compatible
+`delta.reasoning_content`, Ollama `message.thinking`, Gemini `thought:true`
+parts) is parsed beside the answer and reaches only the review progress pane's
+live reply view, which shows the thinking and then the answer as they arrive
+from the request's progress command and ends on the finished reply, so a model
+that is slow or thinking is visibly alive without the board waiting for it.
 
 Each provider section carries a **Reasoning effort** control that follows what
 that endpoint and model actually support: Ollama's `think` (values discovered
 from `/api/show`, hidden when the model has no thinking control, free text with
-true/false when `/api/show` cannot be read); `reasoning.effort` for
-OpenAI-compatible endpoints (a capability table keyed by host and model family,
-whose entry is offered with a hint saying it is the values that endpoint accepts
-for that model; OpenCode's gateway has no table entry, so it takes the unknown
-pair path; an unknown pair stays free text with a short list of common names
-(`openaiCommonEfforts`) as suggestions and a hint saying the endpoint does not
-advertise its levels and the names are no guarantee); Gemini's `thinkingConfig`
+true/false when `/api/show` cannot be read); the top-level `reasoning_effort` for
+OpenAI-compatible endpoints (the field the Phoenix Grove docs document as passed
+through untouched; a capability table keyed by host, whose entry for
+`api.pgsgrove.com` is the documented common scale `none minimal low medium high
+xhigh max` - PGS says the accepted values vary by model, so the same scale is
+offered for every PGS model with a hint saying so, plus a model-specific note
+from the docs for the DeepSeek V4 Flash family, `deepseek-v4.1-flash-1214` and
+`hy4`/`hy4-flash`: which think by default and which do not; OpenCode's gateway
+has no table entry, so it takes the unknown pair path; an unknown pair stays
+free text with a short list of common names (`openaiCommonEfforts`) as
+suggestions and a hint saying the endpoint does not advertise its levels and the
+names are no guarantee); Gemini's `thinkingConfig`
 (per-model `thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
 MINIMAL, LOW, MEDIUM and HIGH, an unnamed 3.x model the conservative pair —
 `thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`

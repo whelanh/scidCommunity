@@ -11567,8 +11567,11 @@ int sc_httpPost(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     }
   }
   // The idle timeout is seconds with no bytes arriving; 0 turns the timer off.
+  // It is argv[6] whenever the caller supplied it - with or without the optional
+  // progress command at argv[7]: the coach passes both, and reading the idle
+  // bound only from the seven-argument shape dropped it silently.
   long idle = 0;
-  if (argc == 7) {
+  if (argc >= 7) {
     Tcl_Obj *idleArg = Tcl_NewStringObj(argv[6], -1);
     Tcl_IncrRefCount(idleArg);
     const int ok = Tcl_GetLongFromObj(ti, idleArg, &idle) == TCL_OK &&

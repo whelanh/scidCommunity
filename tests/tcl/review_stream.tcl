@@ -9,9 +9,9 @@
 # ::auto_comment::queryAsync streams every chat reply off the wire already
 # (stream:true on OpenAI-compatible, Ollama's NDJSON, Gemini's alt=sse), but the
 # bytes were only parsed when the request ended. This harness pins the optional
-# progress command: it is handed the answer text as it grows - never a
-# reasoning chunk - coalesced to a tick, and its last call is the reply the
-# completion callback gets.
+# progress command: it is handed the model's thinking and the answer text as
+# each grows - {answer thinking}, two fields, never mixed - coalesced to a tick,
+# and its last call carries the reply the completion callback gets.
 #
 # The child is a real one: a curl script on PATH that writes the response head
 # to the file named by -D and streams the body to stdout one line at a time,
@@ -106,7 +106,9 @@ close $fh
 file attributes $stub -permissions 0755
 set ::env(PATH) "[file join $tmproot bin]:$::env(PATH)"
 set ::env(STUB_CURL_STATUS) 200
-set ::env(STUB_CURL_STEP) 0.12
+# Longer than STREAM_TICK: each line is its own progress call, so the partial
+# answer is observed before the completion arrives.
+set ::env(STUB_CURL_STEP) 0.2
 set ::env(STUB_CURL_FAIL) ""
 proc streamLines {name lines} {
     set path [file join $::tmproot $name]
@@ -157,7 +159,9 @@ unset -nocomplain ::got
 set t0 [clock milliseconds]
 set token [::auto_comment::queryAsync "one prompt" 50 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live [list [expr {[clock milliseconds] - $::t0}] $text]}}}]
+    {apply {{text {thinking ""}} {
+        lappend ::live [list [expr {[clock milliseconds] - $::t0}] $text $thinking]
+    }}}]
 check "queryAsync takes a progress command and answers with a token" \
     [expr {$token ne ""}] $token
 # An event loop tick while the child is still streaming: a transport that
@@ -172,7 +176,11 @@ checkEq "and the model's text arrives by callback" [waitFor ::got 8000] \
 # The first call opens the view - an empty string, before any text - and each
 # later call carries more of the answer than the one before.
 set texts {}
-foreach call $::live { lappend texts [lindex $call 1] }
+set thinks {}
+foreach call $::live {
+    lappend texts [lindex $call 1]
+    lappend thinks [lindex $call 2]
+}
 check "the progress command is called before the first word arrives" \
     [expr {[llength $texts] >= 2 && [lindex $texts 0] eq ""}] $texts
 check "the first piece is shown while the reply is still arriving" \
@@ -180,8 +188,19 @@ check "the first piece is shown while the reply is still arriving" \
         && [lindex $texts [lsearch -exact $texts "The knight "]] ne "The knight goes to f3."}] $texts
 check "the partial text grows, never shrinks" \
     [expr {[lsearch -exact $texts "The knight "] < [lsearch -exact $texts "The knight goes to f3."]}] $texts
-check "no progress call carries the reasoning" \
+check "no answer ever carries the reasoning" \
     [expr {[llength [lsearch -all -inline -glob $texts *pondering*]] == 0}] $texts
+check "the model's thinking reaches the view in its own field" \
+    [expr {[lsearch -exact $thinks "pondering the position quietly"] >= 0}] $thinks
+set firstThink -1
+set firstAnswer -1
+for {set i 0} {$i < [llength $thinks]} {incr i} {
+    if {$firstThink < 0 && [lindex $thinks $i] ne ""} { set firstThink $i }
+    if {$firstAnswer < 0 && [lindex $texts $i] ne ""} { set firstAnswer $i }
+}
+check "and it arrives before any answer text does" \
+    [expr {$firstThink >= 0 && $firstAnswer >= 0 && $firstThink < $firstAnswer}] \
+    "think at $firstThink, answer at $firstAnswer"
 checkEq "the last call is the reply the callback got" [lindex $texts end] "The knight goes to f3."
 check "the last call is the callback's own text" \
     [expr {[lindex $texts end] eq $::got}] "$::got / $texts"
@@ -204,12 +223,12 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "one prompt" 50 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live $text}}}]
+    {apply {{text {thinking ""}} {lappend ::live [list $text $thinking]}}}]
 set final [waitFor ::got 8000]
 set want ""
 for {set i 0} {$i < 40} {incr i} { append want "$i " }
 checkEq "forty chunks still end with the whole answer" $final [string trim $want]
-checkEq "and the last progress call carries it too" [lindex $::live end] [string trim $want]
+checkEq "and the last progress call carries it too" [lindex $::live end 0] [string trim $want]
 check "the forty chunks did not become forty repaints" \
     [expr {[llength $::live] <= 12}] "[llength $::live] calls: $::live"
 
@@ -221,7 +240,7 @@ set ndLines [list \
     {{"model":"m","message":{"role":"assistant","content":"","thinking":"deep thoughts here"},"done":false}} \
     {{"model":"m","message":{"role":"assistant","content":"Rook takes "},"done":false}} \
     {{"model":"m","message":{"role":"assistant","content":"e5."},"done":true}}]
-set ::env(STUB_CURL_STEP) 0.08
+set ::env(STUB_CURL_STEP) 0.2
 set ::env(STUB_CURL_STREAM) [streamLines nd.txt $ndLines]
 set ::auto_comment::provider local
 set ::auto_comment::localUrl "http://127.0.0.1:11434"
@@ -230,13 +249,21 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "one prompt" 50 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live $text}}}]
+    {apply {{text {thinking ""}} {lappend ::live [list $text $thinking]}}}]
 checkEq "the NDJSON reply is reassembled" [waitFor ::got 8000] "Rook takes e5."
+set answers {}
+set thoughts {}
+foreach pair $::live {
+    lappend answers [lindex $pair 0]
+    lappend thoughts [lindex $pair 1]
+}
 check "its partial text was shown on the way" \
-    [expr {[lsearch -exact $::live "Rook takes "] >= 0}] $::live
-check "and its thinking was never shown" \
-    [expr {[llength [lsearch -all -inline -glob $::live *deep\ thoughts*]] == 0}] $::live
-checkEq "the last call is the reply again" [lindex $::live end] "Rook takes e5."
+    [expr {[lsearch -exact $answers "Rook takes "] >= 0}] $answers
+check "message.thinking reached the view in its own field" \
+    [expr {[lsearch -exact $thoughts "deep thoughts here"] >= 0}] $thoughts
+check "and never leaked into the answer" \
+    [expr {[llength [lsearch -all -inline -glob $answers *deep\ thoughts*]] == 0}] $answers
+checkEq "the last call is the reply again" [lindex $answers end] "Rook takes e5."
 set ::auto_comment::provider openai
 
 puts "\n== a stream that dies mid-answer clears the view and reports the failure =="
@@ -253,13 +280,16 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "one prompt" 50 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live $text}}}]
+    {apply {{text {thinking ""}} {lappend ::live [list $text $thinking]}}}]
 set reply [waitFor ::got 8000]
 check "a stream cut before its end is a failed request" \
     [string match {ERROR: request failed: the reply stream ended*} $reply] $reply
+set answers {}
+foreach pair $::live { lappend answers [lindex $pair 0] }
 check "the half answer was shown while it was arriving" \
-    [expr {[lsearch -exact $::live "Half an answer"] >= 0}] $::live
-checkEq "and the failure clears it" [lindex $::live end] ""
+    [expr {[lsearch -exact $answers "Half an answer"] >= 0}] $answers
+checkEq "and the failure clears it" [lindex $answers end] ""
+checkEq "and clears the thinking with it" [lindex $::live end 1] ""
 set ::env(STUB_CURL_FAIL) ""
 
 puts "\n== Cancel mid-stream kills the child and stops the progress calls =="
@@ -276,7 +306,7 @@ set ::live {}
 unset -nocomplain ::got
 set token [::auto_comment::queryAsync "one prompt" 50 \
     {apply {{text} {set ::got $text}}} "" \
-    {apply {{text} {lappend ::live $text}}}]
+    {apply {{text {thinking ""}} {lappend ::live [list $text $thinking]}}}]
 check "the request is in flight" [expr {[info exists ::auto_comment::async($token)]}]
 for {set i 0} {$i < 200} {incr i} {
     if {[llength $::live] > 1} { break }
@@ -311,6 +341,10 @@ checkEq "a whole line is" [::auto_comment::streamAnswerText $whole] "whole"
 set think "data: {\"choices\":\[\{\"delta\":{\"reasoning_content\":\"mull\",\"content\":\"\"}}]}\n"
 checkEq "thinking alone is never the answer" \
     [::auto_comment::streamAnswerText $think] ""
+checkEq "but it is the view's thinking field" \
+    [dict get [::auto_comment::streamLiveText $think] thinking] "mull"
+checkEq "and its answer field stays empty" \
+    [dict get [::auto_comment::streamLiveText $think] answer] ""
 checkEq "the last HTTP status wins over a redirect hop" \
     [::auto_comment::statusFromHead "HTTP/1.1 301 Moved\r\nLocation: https://a/b\r\n\r\nHTTP/2 200\r\nContent-Type: text/event-stream\r\n\r\n"] 200
 checkEq "no status line is the transport's no-response code" \
