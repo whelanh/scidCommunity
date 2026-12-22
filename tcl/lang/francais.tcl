@@ -1721,7 +1721,7 @@ translate F DBSelectFailedOpen {La ou les bases de données %s n'ont pas pu êtr
 translate F DBSelectSets {Vues}
 translate F DBSelectSetsHint {Une vue affiche le résultat d'une recherche sur plusieurs bases de données. Cherchez à nouveau à l'intérieur pour l'affiner.}
 translate F DBSelectSet {Vue}
-translate F DBSelectSetUse {Rechercher cette vue}
+translate F DBSelectSetUse {Rechercher dans cette vue}
 translate F DBSelectSetClose {Fermer la vue}
 translate F MergedListTitle {Liste des parties fusionnées}
 translate F MergedViewTitle {Vue %s}
@@ -2669,7 +2669,7 @@ translate F StackWholeChain {Appliqué à toute la chaîne}
 translate F StackEvaluates {Évalue comme}
 translate F StackStep {Étape}
 translate F StackOperator {Opérateur}
-translate F StackGroup {Groupe}
+translate F StackGroup {Grouper}
 translate F StackUngroup {Dissocier}
 translate F StackGroupNeeds {Le groupe encapsule les étapes qui se trouvent dans la même liste ; celles-ci sont entre des parenthèses différentes. Dissociez-les d’abord.}
 translate F StackMatchInverted {Correspondance inversée}

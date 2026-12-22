@@ -13347,9 +13347,9 @@
     },
     "translate:DBSelectSetUse": {
       "english": "8bf88af182e4f3c581b8e3f51cb073474530def0",
-      "translation": "682189a6a3ae22dc0fe7af19be5f183a6594ff7c",
+      "translation": "a6cdf87f90dfb848d7d2cffc2a02acd07dd2279a",
       "reviewer": "H. B.",
-      "date": "2026-12-12"
+      "date": "2026-12-22"
     },
     "translate:DBSelectSetClose": {
       "english": "300946d805683235f648e6a31cbb289a0001c55a",
@@ -14001,9 +14001,9 @@
     },
     "translate:StackGroup": {
       "english": "c8e34990865cbc5c8742a38d903173d34efc0891",
-      "translation": "b4e38f6fe41aa280af7796d25214391f5a59bdd8",
+      "translation": "6890b013ba030d2a9c8a7faab698c698bd68f810",
       "reviewer": "H. B.",
-      "date": "2026-12-19"
+      "date": "2026-12-22"
     },
     "translate:StackUngroup": {
       "english": "82439573b8953d5254a6abf9f95cb4decf8de4b3",
