@@ -370,6 +370,7 @@ set ::srv::delay(/slow) 400
 set ::order {}
 proc firstPosted {status body} { lappend ::order first }
 proc secondPosted {status body} { lappend ::order second }
+set slowStarted [clock milliseconds]
 sc_httpPost "http://127.0.0.1:$::srv::port/slow" {} {{"n":1}} ::firstPosted
 set before [clock milliseconds]
 check "the call that queues a slow request does not wait for it" \
@@ -386,7 +387,8 @@ checkEq "both answers arrive, in the order they were asked" $::order {first seco
 # answered rather than when it arrives, this case passed without ever waiting,
 # and the "does not wait for it" check above proved nothing.
 check "the slow request took the time the server was told to take" \
-    [expr {$waited >= 300}] $waited
+    [expr {[clock milliseconds] - $slowStarted >= 300}] \
+    "[expr {[clock milliseconds] - $slowStarted}] ms"
 
 puts "\n== no ceiling, and the idle timer bounds a silent request =="
 
