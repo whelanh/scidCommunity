@@ -236,6 +236,7 @@ proc ::lichess_tournament::showTournamentSelector {tournaments} {
   }
   
   toplevel $w
+  applyThemeColor_background $w
   wm title $w "Select Lichess Tournament"
   wm resizable $w 1 1
   setWinLocation $w
