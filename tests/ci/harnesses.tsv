@@ -71,6 +71,7 @@ tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save
 tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	
 tcl-harnesses	tclsh	tests/tcl/mask_autoload.tcl	Tree mask auto-load	
 tcl-harnesses	tclsh	tests/tcl/mask_move_lookup.tcl	Tree mask move lookup	
+tcl-harnesses	tclsh	tests/tcl/mask_nags.tcl	Tree mask annotation symbols	
 tcl-harnesses	tclsh	tests/tcl/search_presets.tcl	Search presets	
 tcl-harnesses	tclsh	tests/tcl/searchsets.tcl	Search sets	
 tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download	
