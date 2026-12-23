@@ -472,6 +472,8 @@ proc ::engine::open_ {id {channel ""}} {
 
 # Reads a line from the local engine or a reply message from a network engine.
 # Parse local input accordingly to the engine protocol and sends the replies.
+# An engine that starts on a new position has tens of lines ready at once.
+# They are taken in slices, so that Tk can draw the move just made in between.
 proc ::engine::onMessages_ {id channel} {
     chan event $channel readable {}
 
@@ -480,6 +482,7 @@ proc ::engine::onMessages_ {id channel} {
         ::engine::destroy_ $id [list InfoDisconnected ""]
         return
     }
+    set sliceEnd [expr {[clock milliseconds] + 10}]
     while {[set line [chan gets $channel]] != ""} {
         if {$::engconn(logRecv_$id) != ""} {
             {*}$::engconn(logRecv_$id) $line
@@ -512,9 +515,19 @@ proc ::engine::onMessages_ {id channel} {
             ::engine::reply $id [list InfoEboard $nav]
             if {![::engine::open_ $id $channel]} { return }
         }
+        if {[clock milliseconds] >= $sliceEnd} {
+            # Not a readable event: the lines already read from the pipe would
+            # raise it at once, before the idle loop has drawn anything.
+            after 1 [list ::engine::nextSlice_ $id $channel]
+            return
+        }
     }
     if {![::engine::open_ $id $channel]} { return }
     chan event $channel readable "::engine::onMessages_ $id $channel"
+}
+
+proc ::engine::nextSlice_ {id channel} {
+    if {[::engine::open_ $id $channel]} { ::engine::onMessages_ $id $channel }
 }
 
 proc ::engine::done_ {id} {
