@@ -1367,9 +1367,7 @@ Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
-- Give the state of the phase: who stood better when it began, and whether that changed by its end. That applies to the middlegame and the endgame; the opening starts from the initial position, so it has no earlier state: say who stood better by its end, and do not write about how the opening began.
-- When FACTS says why this phase began where it did, say what put it there in the sentence that opens the phase. Do not name the move that starts the phase; its place in the scoresheet already shows when it began. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
-- Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
+- Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
 - Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
@@ -1389,8 +1387,25 @@ Rules:
 "
 }
 
+# What this phase's paragraph is asked, in that phase's own terms: the state of
+# the phase and the boundary reason are phase-conditional, so they live here
+# while the shared rules carry the invariants. The opening has no boundary reason
+# and no earlier state; the middlegame and endgame state the reason FACTS gives
+# for their boundary without naming the move that starts it, and neither recounts
+# the phase's error notes.
 proc ::reviewcoach::phaseAsk {phase} {
-    return "The phase you are writing about is the section \[facts phase $phase\]."
+    switch -- $phase {
+        opening {
+            return "You are writing about the opening phase: the section \[facts phase opening\]. Write a paragraph that describes how the opening went: who stood better by its end and what the opening produced for the middlegame. The opening has no boundary reason and no earlier state in FACTS; do not write about how it began."
+        }
+        middlegame {
+            return "You are writing about the middlegame: the section \[facts phase middlegame\]. Write a paragraph that describes the middlegame as a phase. Begin with the reason FACTS gives for the middlegame beginning where it did; do not name the move that starts it. Say who stood better when it began, who stood better when it ended, and how the balance moved between the two; then what the phase was like - what the better side did to build or keep the advantage, and what the worse side was trying to do. The errors in this phase each have their own note: do not recount them here. Name a move only where the phase's story turns on it, and only for what it did to the balance."
+        }
+        endgame {
+            return "You are writing about the endgame: the section \[facts phase endgame\]. Write a paragraph that describes the ending. Begin with the reason FACTS gives for the endgame beginning where it did; do not name the move that starts it. Say who stood better when it began and when it ended - whether the better side converted cleanly or let chances slip, and whether the worse side had a real chance. The errors in this phase each have their own note: do not recount them here. Name a move only where the story of the ending turns on it."
+        }
+    }
+    error "Unknown phase \"$phase\""
 }
 
 proc ::reviewcoach::phasePrompt {phase doc} {

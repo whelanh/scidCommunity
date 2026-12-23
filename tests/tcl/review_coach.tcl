@@ -1100,7 +1100,9 @@ check "and forbid the word at the reader" \
         [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
     [::reviewcoach::phaseRules]
 
-# The phase paragraph is told to give the state of the phase, and the length is
+# The shared phase rules hold the invariants only: the state rule and the
+# boundary rule are phase-conditional, so they live in the per-phase focus that
+# phaseAsk returns, and the shared block no longer asks for either. The length is
 # the writer's: the sentence-count limit is gone, so the choice is not stated.
 set pr [::reviewcoach::phaseRules]
 check "the phase rules no longer demand one sentence for the state" \
@@ -1110,31 +1112,49 @@ check "and carry no sentence-count limit" \
         && [string first "Three to five sentences" $pr] < 0}] $pr
 check "and ask for plain prose alone" \
     [expr {[string first "- Plain prose: no list, no heading, no preamble, no markdown." $pr] >= 0}] $pr
-check "while still asking who stood better and whether it changed" \
-    [expr {[string first "who stood better when it began" $pr] >= 0 \
-        && [string first "whether that changed by its end" $pr] >= 0}] $pr
-# The opening always starts level, so its FACTS carry no start-state line and
-# the rule says so: it has no earlier state to describe.
-check "and say the opening has no earlier state to describe" \
-    [expr {[string first "the opening starts from the initial position, so it has no earlier state" $pr] >= 0 \
-        && [string first "do not write about how the opening began" $pr] >= 0}] $pr
-# The boundary line states the reason the phase fell there, not the move: the
-# phase block already sits on that move in the scoresheet. The rule asks for the
-# reason in the sentence that opens the phase and forbids naming the move, and
-# leaves the opening out because FACTS gives it no boundary line.
-check "the rules ask for the reason the phase began where it did" \
-    [expr {[string first "When FACTS says why this phase began where it did, say what put it there in the sentence that opens the phase" $pr] >= 0}] $pr
-check "and forbid naming the boundary move in that sentence" \
-    [expr {[string first "Do not name the move that starts the phase" $pr] >= 0 \
-        && [string first "name it in the sentence that opens the phase" $pr] < 0}] $pr
-check "and say the opening, which starts with the game, has no boundary" \
-    [expr {[string first "the opening, which starts with the game" $pr] >= 0 \
-        && [string first "says nothing about a boundary" $pr] >= 0}] $pr
+check "the shared phase rules carry no state rule" \
+    [expr {[string first "who stood better when it began" $pr] < 0 \
+        && [string first "Give the state of the phase" $pr] < 0}] $pr
+check "and no boundary rule" \
+    [expr {[string first "When FACTS says why this phase began where it did" $pr] < 0 \
+        && [string first "Do not name the move that starts the phase" $pr] < 0 \
+        && [string first "says nothing about a boundary" $pr] < 0}] $pr
+# The rule that invited the model to retell each error's move notes is gone: the
+# per-phase focus asks for how the balance moved instead.
+check "and no rule asks for the change one move at a time" \
+    [expr {[string first "what changed it" $pr] < 0 \
+        && [string first "one change at a time" $pr] < 0}] $pr
+check "while still forbidding the word event for a stretch of play" \
+    [expr {[string first {do not call a move or a stretch of play an "event"} \
+        [string tolower $pr]] >= 0}] $pr
 # The naming rule needs no exception now: a boundary move is named only for what
 # it allowed or prevented, like any other move.
 check "and the naming rule names a move only for what it allowed or prevented" \
     [expr {[string first "- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played." $pr] >= 0 \
         && [string first "or when it is the boundary move the rule above asks you to name" $pr] < 0}] $pr
+
+# Each phase's focus is its own instruction: the opening has no boundary or
+# earlier state, the middlegame and endgame state the reason their boundary fell
+# there without naming the move, and neither retells the phase's error notes.
+set askOpening "You are writing about the opening phase: the section \[facts phase opening\]. Write a paragraph that describes how the opening went: who stood better by its end and what the opening produced for the middlegame. The opening has no boundary reason and no earlier state in FACTS; do not write about how it began."
+set askMiddlegame "You are writing about the middlegame: the section \[facts phase middlegame\]. Write a paragraph that describes the middlegame as a phase. Begin with the reason FACTS gives for the middlegame beginning where it did; do not name the move that starts it. Say who stood better when it began, who stood better when it ended, and how the balance moved between the two; then what the phase was like - what the better side did to build or keep the advantage, and what the worse side was trying to do. The errors in this phase each have their own note: do not recount them here. Name a move only where the phase's story turns on it, and only for what it did to the balance."
+set askEndgame "You are writing about the endgame: the section \[facts phase endgame\]. Write a paragraph that describes the ending. Begin with the reason FACTS gives for the endgame beginning where it did; do not name the move that starts it. Say who stood better when it began and when it ended - whether the better side converted cleanly or let chances slip, and whether the worse side had a real chance. The errors in this phase each have their own note: do not recount them here. Name a move only where the story of the ending turns on it."
+checkEq "the opening's focus asks only for where it ended" \
+    [::reviewcoach::phaseAsk opening] $askOpening
+checkEq "the middlegame's focus asks for the phase and its boundary reason" \
+    [::reviewcoach::phaseAsk middlegame] $askMiddlegame
+checkEq "the endgame's focus asks for the ending and its boundary reason" \
+    [::reviewcoach::phaseAsk endgame] $askEndgame
+check "each focus names the phase section it is about" \
+    [expr {[string first {[facts phase opening]} $askOpening] > 0 \
+        && [string first {[facts phase middlegame]} $askMiddlegame] > 0 \
+        && [string first {[facts phase endgame]} $askEndgame] > 0}]
+check "no phase's focus reads as another phase's" \
+    [expr {[::reviewcoach::phaseAsk opening] ne [::reviewcoach::phaseAsk middlegame] \
+        && [::reviewcoach::phaseAsk middlegame] ne [::reviewcoach::phaseAsk endgame] \
+        && [::reviewcoach::phaseAsk opening] ne [::reviewcoach::phaseAsk endgame]}]
+check "an unknown phase raises" \
+    [expr {[catch {::reviewcoach::phaseAsk bogus}] == 1}]
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
@@ -1369,6 +1389,21 @@ check "the phase prompt carries the facts" \
     [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
 check "and names the phase section it is about" \
     [expr {[string first {[facts phase opening]} $pp] > 0}]
+check "and carries its own phase's focus" \
+    [expr {[string first $askOpening $pp] == 0}] $pp
+set ppm [::reviewcoach::phasePrompt middlegame $doc]
+check "the middlegame prompt carries its own focus, not the opening's" \
+    [expr {[string first $askMiddlegame $ppm] == 0 \
+        && [string first $askOpening $ppm] < 0}] $ppm
+set ppe [::reviewcoach::phasePrompt endgame $doc]
+check "the endgame prompt carries its own focus, not the middlegame's" \
+    [expr {[string first $askEndgame $ppe] == 0 \
+        && [string first $askMiddlegame $ppe] < 0}] $ppe
+# One shared rules block for all three, after the focus.
+check "and all three carry the same shared phase rules" \
+    [expr {[string first [::reviewcoach::phaseRules] $pp] > 0 \
+        && [string first [::reviewcoach::phaseRules] $ppm] > 0 \
+        && [string first [::reviewcoach::phaseRules] $ppe] > 0}]
 set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
     [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
@@ -1578,6 +1613,18 @@ foreach item $prompts {
     if {[string first "FACTS:" [dict get $item prompt]] <= 0} { incr nofacts }
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
+
+# The rules stay one shared block for every phase question: the batch writes a
+# kind's rules once, keyed by the kind alone, so splitting them per phase would
+# send the first phase's rules for all three.
+set phaseRuleStrings {}
+foreach item $prompts {
+    if {[dict get $item kind] eq "phase"} { lappend phaseRuleStrings [dict get $item rules] }
+}
+checkEq "every phase question carries the same rules" \
+    [llength [lsort -unique $phaseRuleStrings]] 1
+checkEq "and they are the phase rules" \
+    [lindex $phaseRuleStrings 0] "[::reviewcoach::phaseRules][::reviewcoach::languageDirective]"
 
 # The phase boundary states WHY it fell there, never the move that starts the
 # phase: the phase block sits on that move in the scoresheet already. Plies 9
