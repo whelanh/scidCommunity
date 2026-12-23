@@ -803,6 +803,10 @@ jobs:
       #   The tab of a docked window with a menu (the Tree window): the gear
       #   half opens the menu, the X half closes the window.
       #
+      # tests/tcl/drag_move_app.tcl
+      #   Dropping a piece to play a move the game already has must not animate it
+      #   from the square it left; a step to the same move still does.
+      #
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again.

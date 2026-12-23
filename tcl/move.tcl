@@ -92,13 +92,14 @@ proc ::move::EndVar {} {
 	if {[::move::drawVarArrows]} { ::move::showVarArrows }
 }
 
-proc ::move::EnterVar {var_num} {
+# animate is "" for a piece dropped by hand: it is already on its new square.
+proc ::move::EnterVar {var_num {animate "-animate"}} {
 	if {$var_num == 0} {
 		sc_move forward
 	} else {
 		sc_var moveInto [expr {$var_num - 1}]
 	}
-	::notify::PosChanged "" -animate
+	::notify::PosChanged "" $animate
 	::utils::sound::AnnounceForward [sc_game info previous]
 	::pgn::CheckRepetition
 }
@@ -221,7 +222,7 @@ proc ::move::Forward {{count 1}} {
 
 #Follow the main line or enter a variation
 #Return true if moveUCI is one of the next moves.
-proc ::move::Follow {{moveUCI}} {
+proc ::move::Follow {moveUCI {animate "-animate"}} {
 	if {$moveUCI != "null"} {
 		set moveUCI2 "[string range $moveUCI 2 3][string range $moveUCI 0 1][string range $moveUCI 4 end]"
 	} else {
@@ -233,7 +234,7 @@ proc ::move::Follow {{moveUCI}} {
 	foreach {move} $varList {
 		if { [ string compare -nocase $moveUCI $move] == 0 || \
 			 [ string compare -nocase $moveUCI2 $move] == 0 } {
-			::move::EnterVar $i
+			::move::EnterVar $i $animate
 			return 1
 		}
 		incr i

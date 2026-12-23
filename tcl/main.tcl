@@ -1687,7 +1687,7 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
     # (see ::utils::sound::AnnounceForward): as a played move, not as a step.
     set ::utils::sound::playedMove 1
     try {
-        set followed [::move::Follow $moveUCI]
+        set followed [::move::Follow $moveUCI $animate]
     } finally {
         set ::utils::sound::playedMove 0
     }
