@@ -1018,7 +1018,7 @@ proc ::tree::displayLines { baseNumber moves } {
       # Move comment
       set comment [::tree::mask::getComment $move]
       if {$comment != ""} {
-        set firstLine [ lindex [split $comment "\n"] 0 ]
+        set firstLine [::tree::mask::commentLine [::tree::mask::getNag $move] $comment]
         $w.f.tl insert end " $firstLine" tagtooltip$i
         ::utils::tooltip::Set $w.f.tl -tag tagtooltip$i $comment
         $w.f.tl tag bind tagtooltip$i <Double-Button-1> "::tree::mask::addComment $move"
@@ -1088,8 +1088,8 @@ proc ::tree::displayLines { baseNumber moves } {
       $w.f.tl insert end " [::trans [lindex $m 0] ]" bluefg
       # comment
       set comment [lindex $m 3]
-      if {$comment != ""} {
-        set firstLine [ lindex [split $comment "\n"] 0 ]
+      set firstLine [::tree::mask::commentLine [lindex $m 1] $comment]
+      if {$firstLine != ""} {
         $w.f.tl insert end " $firstLine" tagtooltip$idx
         ::utils::tooltip::Set $w.f.tl -tag tagtooltip$idx $comment
         $w.f.tl tag bind tagtooltip$idx <Double-Button-1> "::tree::mask::addComment [lindex $m 0]"
@@ -1819,9 +1819,9 @@ proc ::tree::mask::contextMenu {win move x y xc yc} {
   menu $mctxt.nag
   $mctxt add cascade -label [tr Nag] -menu $mctxt.nag -state $state
 
-  # The six move marks and "~" are stored as their symbol, the others as the
-  # "$n" a game gives.
-  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} " ~" [::tr "None"]  ] {
+  # The six move marks are stored as their symbol, the others as the "$n" a
+  # game gives.
+  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} [::tr "None"]  ] {
     $mctxt.nag add command -label [::board::_nagDisplay $nag] \
         -command "::tree::mask::setNag [list $move $nag]" -state $state
   }
@@ -2010,10 +2010,9 @@ proc ::tree::mask::nagTokens { nag } {
   return [regexp -all -inline {\S+} $nag]
 }
 
-# True for a NAG that judges the move rather than the position. "~" counts
-# only as the context menu spells it: a game's Unclear comes as "$13".
+# True for a NAG that judges the move rather than the position.
 proc ::tree::mask::isMoveNag { token } {
-  return [expr { $token eq "~" || [::nagCode $token] in {1 2 3 4 5 6 7 8 142 143 144 146} }]
+  return [expr { [::nagCode $token] in {1 2 3 4 5 6 7 8 142 143 144 146} }]
 }
 
 # The symbols of a list of NAG tokens.
@@ -2030,17 +2029,29 @@ proc ::tree::mask::nagText { nag } {
   return [join [nagSymbols $tokens] ""]
 }
 
+# The first line of a move comment, behind the stored symbols that the NAG
+# column leaves out. Display only.
+proc ::tree::mask::commentLine { nag comment } {
+  set line [lindex [split $comment "\n"] 0]
+  set rest [lmap token [nagTokens $nag] {
+    if { [isMoveNag $token] } { continue }
+    set token
+  }]
+  if { ![llength $rest] } { return $line }
+  return [string trim "[join [nagSymbols $rest]] $line"]
+}
+
 # The NAG column of a move, right aligned in <width> characters.
 proc ::tree::mask::nagCell { move width } {
   return [format %${width}s [nagText [getNag $move]]]
 }
 
-# The move mark (!, ??, ~, ...) among the NAGs, padded to the two characters
+# The move mark (!, ??, ...) among the NAGs, padded to the two characters
 # training compares; emptyNag when there is none.
 proc ::tree::mask::moveMark { nag } {
   foreach token [nagTokens $nag] {
     set code [::nagCode $token]
-    if { $code eq "13" || ($code ne "" && $code >= 1 && $code <= 6) } {
+    if { $code ne "" && $code >= 1 && $code <= 6 } {
       return [format %2s [::board::_nagDisplay $token]]
     }
   }
@@ -2408,6 +2419,12 @@ proc ::tree::mask::feedMask { fen move nag comment } {
       lappend otherNags $token
     }
   }
+  # Not the ones the NAG field already holds: commentLine shows those.
+  set stored [nagSymbols [nagTokens [getNag $move $fen]]]
+  set otherNags [lmap token $otherNags {
+    if {[::board::_nagDisplay $token] in $stored} { continue }
+    set token
+  }]
   if {[llength $otherNags]} {
     # A refill must not repeat them, also where an older version wrote them
     # as the "$n" the game gives.
@@ -2617,12 +2634,10 @@ proc ::tree::mask::populateDisplayMask { moves parent fen fenSeen posComment} {
       set nag [::tree::mask::nagText [lindex $m 1]]
     }
 
-    if {[lindex $m 3] != "" && $::tree::mask::displayMask_showComment} {
-      set move_comment " [lindex $m 3]"
-      set move_comment [ trimToFirstLine $move_comment ]
-    } else  {
-      set move_comment ""
-    }
+    set move_comment [commentLine \
+        [expr { $::tree::mask::displayMask_showNag ? [lindex $m 1] : "" }] \
+        [expr { $::tree::mask::displayMask_showComment ? [lindex $m 3] : "" }]]
+    if { $move_comment != "" } { set move_comment " $move_comment" }
     if { ! $::tree::mask::displayMask_showComment} {
       set posComment ""
     }
@@ -2643,12 +2658,10 @@ proc ::tree::mask::populateDisplayMask { moves parent fen fenSeen posComment} {
         set newfen [toShortFen [sc_pos fen] ]
         if {[lsearch $fenSeen $newfen] != -1} { return }
         lappend fenSeen $newfen
-        if {[lindex $newmoves 0 3] != "" && $::tree::mask::displayMask_showComment } {
-          set move_comment " [lindex $newmoves 0 3]"
-          set move_comment [ trimToFirstLine $move_comment ]
-        } else  {
-          set move_comment ""
-        }
+        set move_comment [commentLine \
+            [expr { $::tree::mask::displayMask_showNag ? [lindex $newmoves 0 1] : "" }] \
+            [expr { $::tree::mask::displayMask_showComment ? [lindex $newmoves 0 3] : "" }]]
+        if { $move_comment != "" } { set move_comment " $move_comment" }
 
         if {[lindex $newmoves 1] != "" && $::tree::mask::displayMask_showComment } {
           set pos_comment " \[[lindex $newmoves 1]\]"

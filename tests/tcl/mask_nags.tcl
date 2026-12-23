@@ -54,7 +54,8 @@ eval [extractProc [readLines tcl/main.tcl] nagCode]
 eval [extractProc [readLines tcl/board.tcl] ::board::_nagDisplay]
 set tree [readLines tcl/windows/tree.tcl]
 foreach name {moveExists getNag setNag getComment setComment toShortFen feedMask
-              nagTokens isMoveNag nagSymbols nagText nagCell moveMark mergeNags} {
+              nagTokens isMoveNag nagSymbols nagText nagCell commentLine
+              moveMark mergeNags} {
     eval [extractProc $tree ::tree::mask::$name]
 }
 
@@ -134,8 +135,26 @@ checkEq "but not shown" [shown] ""
 fill {!} 1
 checkEq "also when a move mark is added" \
     [::tree::mask::nagTokens [::tree::mask::getNag e4]] {! {$14}}
+# The line shows what the column leaves out, in front of the comment.
+proc line {} {
+    ::tree::mask::commentLine [::tree::mask::getNag e4 $::short] \
+        [::tree::mask::getComment e4 $::short]
+}
+fill {}
 ::tree::mask::setNag e4 " ~" $short 0
-checkEq "a \"~\" set from the menu shows" [shown] "~"
+checkEq "a stored \"~\" is not in the column" [shown] ""
+checkEq "but on the line" [line] "~"
+::tree::mask::setComment e4 "first\nsecond" $short
+checkEq "in front of the comment" [line] "~ first"
+fill {$13} 1
+checkEq "a game's Unclear does not repeat it" [line] "~ first"
+checkEq "and the stored field stays" [::tree::mask::nagTokens [::tree::mask::getNag e4]] "~"
+::tree::mask::setNag e4 {! $14 $201} $short 0
+checkEq "stored evaluations too" [line] "+= D first"
+checkEq "while the move mark stays in the column" [shown] "!"
+checkEq "a stored \"~\" is no move mark" [::tree::mask::moveMark "~"] "  "
+set menuText [extractProc $tree ::tree::mask::contextMenu]
+checkEq "the mask's menu does not offer it" [string first "~" $menuText] -1
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]
