@@ -1280,70 +1280,39 @@ translate I ReviewWaitForDepth {In attesa della profondità %s}
 translate I ReviewFailed {Revisione non riuscita: %s}
 translate I ReviewCoach {Testo del coach}
 translate I ReviewCoachProgress {annotazione %s di %s · testo %s di %s}
-# ====== TODO To be translated ======
-translate I ReviewCoachStreamWaiting {Waiting for the reply...}
+translate I ReviewCoachStreamWaiting {In attesa della risposta...}
 translate I ReviewWriting {Scrittura dell'analisi...}
 translate I ReviewCoachSettings {Impostazioni del coach...}
-# ====== TODO To be translated ======
-translate I ReviewTab {Review}
-# ====== TODO To be translated ======
-translate I ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate I CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate I CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate I CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate I CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate I CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate I CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate I CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate I CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate I CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate I CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate I CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate I CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate I CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate I CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate I CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate I CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate I CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate I CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate I CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate I CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate I CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate I CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate I CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate I CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate I CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate I CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate I CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate I CoachPresetSaveTitle {Save preset}
+translate I ReviewTab {Revisione}
+translate I ReviewCoachTab {Allenatore}
+translate I CoachRequestCeilingLabel {Limite di tempo totale (secondi):}
+translate I CoachRequestCeilingHint {Dopo questo tempo l'intera richiesta viene interrotta, anche mentre sta ancora rispondendo. Nessun limite consente a un modello lento di finire per tutto il tempo necessario.}
+translate I CoachCeilingNoLimit {Nessun limite}
+translate I CoachIdleTimeoutLabel {Rinunciare dopo nessuna risposta per (minuti):}
+translate I CoachIdleTimeoutHint {Se non arrivano dati per questo numero di minuti, la richiesta viene interrotta e ritentata (0 la disattiva). Il limite di tempo totale sopra indicato può comunque fermare una risposta ancora in arrivo.}
+translate I CoachEffortLabel {Sforzo di ragionamento:}
+translate I CoachEffortOllamaHint {L'impostazione di pensiero di Ollama per questo modello.}
+translate I CoachEffortOllamaUnreadHint {Non è stato possibile leggere i controlli mentali del modello; vero o falso viene inviato come impostazione di pensiero di Ollama.}
+translate I CoachEffortOpenAIHint {Valori accettati da questo endpoint per questo modello. Un valore che non accetta può fallire la richiesta.}
+translate I CoachEffortOpenAIUnknownHint {Questo endpoint non pubblicizza i suoi livelli di ragionamento; questi sono nomi comuni, non un elenco garantito.}
+translate I CoachEffortPGSHint {Inviato come ragionamento_sforzo. il modello predefinito non invia nulla; nessuno rinuncia a pensare laddove il modello lo supporta, e i livelli più alti richiedono una maggiore riflessione.}
+translate I CoachEffortPGSThinkOff {Documentato per questo modello: non pensa per impostazione predefinita; scegli alto o massimo per attivare il pensiero.}
+translate I CoachEffortPGSThinkOn {Documentato per questo modello: pensa per impostazione predefinita; scegli nessuno per una risposta rapida e diretta.}
+translate I CoachThinkingLevelLabel {Livello di pensiero:}
+translate I CoachThinkingBudgetLabel {Pensare al budget:}
+translate I CoachEffortGeminiLevelHint {Quanto può pensare il modello prima di rispondere.}
+translate I CoachEffortGeminiBudgetHint {Segnalini che il modello può spendere per pensare, oppure 0 per disattivare il pensiero laddove il modello lo consente.}
+translate I CoachEffortDeepSeekHint {Sforzo di ragionamento di DeepSeek per questa richiesta.}
+translate I CoachModelsLoading {Caricamento modelli...}
+translate I CoachModelsNeedKey {Inserisci prima una chiave API per caricare l'elenco dei modelli.}
+translate I CoachModelsNeedEndpoint {Immettere prima un endpoint per caricare l'elenco dei modelli.}
+translate I CoachModelsFailed {Impossibile caricare l'elenco dei modelli da}
+translate I CoachPresetLabel {Preimpostazione:}
+translate I CoachPresetSaveAs {Salva con nome...}
+translate I CoachPresetUpdate {Aggiornamento}
+translate I CoachPresetDelete {Eliminare}
+translate I CoachPresetName {Nome preimpostato:}
+translate I CoachPresetSaveTitle {Salva preimpostazione}
 translate I ReviewCoachNoModel {Il testo del coach è attivo, ma nessun modello è configurato. Apri le impostazioni dell'analisi e scegli la scheda Coach per scegliere provider e modello.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
 translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}

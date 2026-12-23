@@ -1270,70 +1270,39 @@ translate Q ReviewWaitForDepth {Очікування глибини %s}
 translate Q ReviewFailed {Огляд не вдався: %s}
 translate Q ReviewCoach {Текст тренера}
 translate Q ReviewCoachProgress {розмітка %s з %s · текст %s з %s}
-# ====== TODO To be translated ======
-translate Q ReviewCoachStreamWaiting {Waiting for the reply...}
+translate Q ReviewCoachStreamWaiting {Чекаю на відповідь...}
 translate Q ReviewWriting {Запис огляду...}
 translate Q ReviewCoachSettings {Налаштування тренера...}
-# ====== TODO To be translated ======
-translate Q ReviewTab {Review}
-# ====== TODO To be translated ======
-translate Q ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate Q CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate Q CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate Q CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate Q CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate Q CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate Q CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate Q CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate Q CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate Q CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate Q CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate Q CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate Q CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate Q CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate Q CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate Q CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate Q CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate Q CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate Q CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate Q CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate Q CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate Q CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate Q CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate Q CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate Q CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate Q CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate Q CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate Q CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate Q CoachPresetSaveTitle {Save preset}
+translate Q ReviewTab {огляд}
+translate Q ReviewCoachTab {тренер}
+translate Q CoachRequestCeilingLabel {Загальний ліміт часу (секунди):}
+translate Q CoachRequestCeilingHint {Весь запит зупиняється після цього часу, навіть коли він ще відповідає. Жодні обмеження не дозволяють повільній моделі завершити скільки завгодно часу.}
+translate Q CoachCeilingNoLimit {Без обмежень}
+translate Q CoachIdleTimeoutLabel {Змовитися після відсутності відповіді протягом (хвилин):}
+translate Q CoachIdleTimeoutHint {Якщо дані не надходять протягом цієї кількості хвилин, запит зупиняється та повторюється (0 вимикає). Загальний ліміт часу, наведений вище, може зупинити відповідь, яка все ще надходить.}
+translate Q CoachEffortLabel {Зусилля міркування:}
+translate Q CoachEffortOllamaHint {Налаштування Оллами для цієї моделі.}
+translate Q CoachEffortOllamaUnreadHint {Елементи керування мисленням моделі не можна було прочитати; true або false надсилається як налаштування мислення Ollama.}
+translate Q CoachEffortOpenAIHint {Значення, які ця кінцева точка приймає для цієї моделі. Значення, яке він не приймає, може не виконати запит.}
+translate Q CoachEffortOpenAIUnknownHint {Ця кінцева точка не афішує свої рівні міркування; це загальні імена, а не гарантований список.}
+translate Q CoachEffortPGSHint {Надіслано як reasoning_effort. модель за замовчуванням нічого не надсилає; жоден не відключає мислення там, де це підтримує модель, а вищі рівні вимагають більше мислення.}
+translate Q CoachEffortPGSThinkOff {Задокументовано для цієї моделі: не думає за замовчуванням; виберіть високий або максимальний, щоб увімкнути мислення.}
+translate Q CoachEffortPGSThinkOn {Задокументовано для цієї моделі: думає за замовчуванням; не вибирайте жодного для швидкої прямої відповіді.}
+translate Q CoachThinkingLevelLabel {Рівень мислення:}
+translate Q CoachThinkingBudgetLabel {Продуманий бюджет:}
+translate Q CoachEffortGeminiLevelHint {Скільки модель може думати, перш ніж відповісти.}
+translate Q CoachEffortGeminiBudgetHint {Жетони, які модель може витрачати на мислення, або 0, щоб вимкнути мислення, якщо це дозволяє модель.}
+translate Q CoachEffortDeepSeekHint {Обґрунтування цього запиту DeepSeek.}
+translate Q CoachModelsLoading {Завантаження моделей...}
+translate Q CoachModelsNeedKey {Спочатку введіть ключ API, щоб завантажити список моделей.}
+translate Q CoachModelsNeedEndpoint {Спочатку введіть кінцеву точку, щоб завантажити список моделей.}
+translate Q CoachModelsFailed {Не вдалося завантажити список моделей з}
+translate Q CoachPresetLabel {Попереднє налаштування:}
+translate Q CoachPresetSaveAs {Зберегти як...}
+translate Q CoachPresetUpdate {оновлення}
+translate Q CoachPresetDelete {Видалити}
+translate Q CoachPresetName {Попередня назва:}
+translate Q CoachPresetSaveTitle {Зберегти пресет}
 translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й виберіть вкладку Coach, щоб вибрати постачальника та модель.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
 translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}

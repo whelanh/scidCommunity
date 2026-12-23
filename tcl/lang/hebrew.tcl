@@ -1270,70 +1270,39 @@ translate V ReviewWaitForDepth {ממתין לעומק %s}
 translate V ReviewFailed {הסקירה נכשלה: %s}
 translate V ReviewCoach {טקסט המאמן}
 translate V ReviewCoachProgress {מסמן %s מתוך %s · טקסט %s מתוך %s}
-# ====== TODO To be translated ======
-translate V ReviewCoachStreamWaiting {Waiting for the reply...}
+translate V ReviewCoachStreamWaiting {מחכה לתשובה...}
 translate V ReviewWriting {כותב את הסקירה...}
 translate V ReviewCoachSettings {הגדרות המאמן...}
-# ====== TODO To be translated ======
-translate V ReviewTab {Review}
-# ====== TODO To be translated ======
-translate V ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate V CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate V CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate V CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate V CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate V CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate V CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate V CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate V CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate V CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate V CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate V CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate V CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate V CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate V CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate V CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate V CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate V CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate V CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate V CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate V CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate V CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate V CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate V CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate V CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate V CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate V CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate V CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate V CoachPresetSaveTitle {Save preset}
+translate V ReviewTab {סְקִירָה}
+translate V ReviewCoachTab {מְאַמֵן}
+translate V CoachRequestCeilingLabel {מגבלת זמן כוללת (שניות):}
+translate V CoachRequestCeilingHint {כל הבקשה נעצרת לאחר זמן רב כל כך, גם כשהיא עדיין עונה. אין גבול מאפשר לדגם איטי לסיים כמה זמן שהוא צריך.}
+translate V CoachCeilingNoLimit {אין גבול}
+translate V CoachIdleTimeoutLabel {התייאשו לאחר שאין תשובה במשך (דקות):}
+translate V CoachIdleTimeoutHint {אם לא מגיעים נתונים במשך דקות רבות כל כך, הבקשה נעצרת ומנוסה מחדש (0 מכבה אותה). מגבלת הזמן הכוללת לעיל עדיין יכולה לעצור תשובה שעדיין מגיעה.}
+translate V CoachEffortLabel {מאמץ הגיוני:}
+translate V CoachEffortOllamaHint {מסגרת החשיבה של אולמה עבור הדגם הזה.}
+translate V CoachEffortOllamaUnreadHint {לא ניתן היה לקרוא את בקרות החשיבה של המודל; נכון או שקר נשלח כהגדרת החשיבה של אולמה.}
+translate V CoachEffortOpenAIHint {ערכים שנקודת קצה זו מקבלת עבור מודל זה. ערך שהוא לא מקבל יכול להיכשל בבקשה.}
+translate V CoachEffortOpenAIUnknownHint {נקודת קצה זו אינה מפרסמת את רמות ההיגיון שלה; אלו שמות נפוצים, לא רשימה מובטחת.}
+translate V CoachEffortPGSHint {נשלח כמאמץ_היגיון. ברירת המחדל של הדגם לא שולחת דבר; אף אחד לא מכבה את החשיבה במקום שבו המודל תומך בה, ורמות גבוהות יותר מבקשות חשיבה נוספת.}
+translate V CoachEffortPGSThinkOff {מתועד עבור הדגם הזה: הוא לא חושב כברירת מחדל; בחר גבוה או מקסימום כדי להפעיל את החשיבה.}
+translate V CoachEffortPGSThinkOn {מתועד עבור הדגם הזה: הוא חושב כברירת מחדל; בחר אף אחד לתשובה מהירה וישירה.}
+translate V CoachThinkingLevelLabel {רמת חשיבה:}
+translate V CoachThinkingBudgetLabel {תקציב חשיבה:}
+translate V CoachEffortGeminiLevelHint {כמה המודל עשוי לחשוב לפני שהוא עונה.}
+translate V CoachEffortGeminiBudgetHint {אסימונים שהמודל עשוי להשקיע בחשיבה, או 0 כדי לכבות את החשיבה היכן שהמודל מאפשר זאת.}
+translate V CoachEffortDeepSeekHint {מאמץ ההיגיון של DeepSeek לבקשה זו.}
+translate V CoachModelsLoading {טוען דגמים...}
+translate V CoachModelsNeedKey {הזן תחילה מפתח API כדי לטעון את רשימת הדגמים.}
+translate V CoachModelsNeedEndpoint {הזן תחילה נקודת קצה כדי לטעון את רשימת הדגמים.}
+translate V CoachModelsFailed {לא ניתן היה לטעון את רשימת הדגמים מ}
+translate V CoachPresetLabel {מוגדר מראש:}
+translate V CoachPresetSaveAs {שמור בשם...}
+translate V CoachPresetUpdate {לְעַדְכֵּן}
+translate V CoachPresetDelete {לִמְחוֹק}
+translate V CoachPresetName {שם מוגדר מראש:}
+translate V CoachPresetSaveTitle {שמור הגדרה מראש}
 translate V ReviewCoachNoModel {טקסט המאמן מופעל, אך לא הוגדר מודל. פתח את הגדרות הסקירה ובחר את הכרטיסייה Coach כדי לבחור ספק ומודל.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
 translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}

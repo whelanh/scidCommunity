@@ -1269,70 +1269,39 @@ translate b ReviewWaitForDepth {গভীরতা %s-এর জন্য অপ
 translate b ReviewFailed {পর্যালোচনা ব্যর্থ: %s}
 translate b ReviewCoach {কোচের লেখা}
 translate b ReviewCoachProgress {%s / %s চিহ্নিত · লেখা %s / %s}
-# ====== TODO To be translated ======
-translate b ReviewCoachStreamWaiting {Waiting for the reply...}
+translate b ReviewCoachStreamWaiting {উত্তরের জন্য অপেক্ষা করছি...}
 translate b ReviewWriting {পর্যালোচনা লেখা হচ্ছে...}
 translate b ReviewCoachSettings {কোচ সেটিংস...}
-# ====== TODO To be translated ======
-translate b ReviewTab {Review}
-# ====== TODO To be translated ======
-translate b ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate b CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate b CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate b CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate b CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate b CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate b CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate b CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate b CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate b CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate b CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate b CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate b CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate b CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate b CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate b CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate b CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate b CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate b CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate b CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate b CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate b CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate b CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate b CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate b CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate b CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate b CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate b CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate b CoachPresetSaveTitle {Save preset}
+translate b ReviewTab {পর্যালোচনা}
+translate b ReviewCoachTab {কোচ}
+translate b CoachRequestCeilingLabel {মোট সময়সীমা (সেকেন্ড):}
+translate b CoachRequestCeilingHint {পুরো অনুরোধটি এতদিন পরে বন্ধ হয়ে যায়, এমনকি এটি এখনও উত্তর দিচ্ছে। কোন সীমা একটি ধীর মডেল শেষ করতে দেয় যত দীর্ঘ এটি প্রয়োজন.}
+translate b CoachCeilingNoLimit {কোন সীমা নেই}
+translate b CoachIdleTimeoutLabel {(মিনিট) কোন উত্তর না দেওয়ার পরে ছেড়ে দিন:}
+translate b CoachIdleTimeoutHint {যদি এই অনেক মিনিটের জন্য কোনও ডেটা না আসে তবে অনুরোধটি বন্ধ করে আবার চেষ্টা করা হয় (0 এটি বন্ধ করে)। উপরের মোট সময়সীমা এখনও একটি উত্তর যে এখনও আসছে তা থামাতে পারে।}
+translate b CoachEffortLabel {যুক্তির প্রচেষ্টা:}
+translate b CoachEffortOllamaHint {এই মডেলের জন্য ওল্লামার চিন্তাধারা।}
+translate b CoachEffortOllamaUnreadHint {মডেলের চিন্তা নিয়ন্ত্রণ পড়া যাবে না; সত্য বা মিথ্যা ওল্লামার থিঙ্ক সেটিং হিসাবে পাঠানো হয়।}
+translate b CoachEffortOpenAIHint {এই মডেলের জন্য এই এন্ডপয়েন্ট গ্রহণ করা মান। এটি গ্রহণ করে না এমন একটি মান অনুরোধ ব্যর্থ করতে পারে।}
+translate b CoachEffortOpenAIUnknownHint {এই শেষ বিন্দু তার যুক্তির মাত্রার বিজ্ঞাপন দেয় না; এগুলি সাধারণ নাম, গ্যারান্টিযুক্ত তালিকা নয়।}
+translate b CoachEffortPGSHint {যুক্তি_প্রচেষ্টা হিসেবে পাঠানো হয়েছে। মডেল ডিফল্ট কিছুই পাঠায় না; মডেলটি যেখানে সমর্থন করে সেখানে কেউ চিন্তা বন্ধ করে না এবং উচ্চ স্তরগুলি আরও চিন্তা করার জন্য জিজ্ঞাসা করে।}
+translate b CoachEffortPGSThinkOff {এই মডেলের জন্য নথিভুক্ত: এটি ডিফল্টরূপে মনে হয় না; চিন্তা চালু করতে উচ্চ বা সর্বোচ্চ বেছে নিন।}
+translate b CoachEffortPGSThinkOn {এই মডেলের জন্য নথিভুক্ত: এটি ডিফল্টভাবে চিন্তা করে; দ্রুত, সরাসরি উত্তরের জন্য কোনোটি বেছে নেবেন না।}
+translate b CoachThinkingLevelLabel {চিন্তার স্তর:}
+translate b CoachThinkingBudgetLabel {চিন্তা বাজেট:}
+translate b CoachEffortGeminiLevelHint {উত্তর দেওয়ার আগে মডেল কতটা ভাবতে পারে।}
+translate b CoachEffortGeminiBudgetHint {টোকেনগুলি মডেলটি চিন্তা করতে ব্যয় করতে পারে, বা মডেলটি যেখানে অনুমতি দেয় সেখানে চিন্তা বন্ধ করতে 0।}
+translate b CoachEffortDeepSeekHint {এই অনুরোধের জন্য ডিপসিকের যুক্তিযুক্ত প্রচেষ্টা।}
+translate b CoachModelsLoading {মডেল লোড হচ্ছে...}
+translate b CoachModelsNeedKey {মডেল তালিকা লোড করতে প্রথমে একটি API কী লিখুন।}
+translate b CoachModelsNeedEndpoint {মডেল তালিকা লোড করতে প্রথমে একটি শেষ পয়েন্ট লিখুন।}
+translate b CoachModelsFailed {থেকে মডেল তালিকা লোড করা যায়নি}
+translate b CoachPresetLabel {প্রিসেট:}
+translate b CoachPresetSaveAs {হিসাবে সংরক্ষণ করুন...}
+translate b CoachPresetUpdate {আপডেট}
+translate b CoachPresetDelete {মুছে দিন}
+translate b CoachPresetName {পূর্বনির্ধারিত নাম:}
+translate b CoachPresetSaveTitle {প্রিসেট সংরক্ষণ করুন}
 translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে Coach ট্যাব বেছে নিন।}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
 translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}

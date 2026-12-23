@@ -1276,70 +1276,39 @@ translate R ReviewWaitForDepth {Ожидание глубины %s}
 translate R ReviewFailed {Разбор не удался: %s}
 translate R ReviewCoach {Текст тренера}
 translate R ReviewCoachProgress {разметка %s из %s · текст %s из %s}
-# ====== TODO To be translated ======
-translate R ReviewCoachStreamWaiting {Waiting for the reply...}
+translate R ReviewCoachStreamWaiting {Жду ответа...}
 translate R ReviewWriting {Запись обзора...}
 translate R ReviewCoachSettings {Настройки тренера...}
-# ====== TODO To be translated ======
-translate R ReviewTab {Review}
-# ====== TODO To be translated ======
-translate R ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate R CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate R CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate R CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate R CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate R CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate R CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate R CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate R CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate R CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate R CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate R CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate R CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate R CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate R CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate R CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate R CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate R CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate R CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate R CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate R CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate R CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate R CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate R CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate R CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate R CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate R CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate R CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate R CoachPresetSaveTitle {Save preset}
+translate R ReviewTab {Обзор}
+translate R ReviewCoachTab {Тренер}
+translate R CoachRequestCeilingLabel {Общий лимит времени (секунды):}
+translate R CoachRequestCeilingHint {По истечении этого времени весь запрос останавливается, даже если он все еще отвечает. Отсутствие ограничений позволяет медленной модели завершать работу столько, сколько потребуется.}
+translate R CoachCeilingNoLimit {Без ограничений}
+translate R CoachIdleTimeoutLabel {Отказаться после отсутствия ответа в течение (минут):}
+translate R CoachIdleTimeoutHint {Если в течение этого количества минут данные не поступают, запрос останавливается и повторяется (0 отключает его). Общий лимит времени, указанный выше, все еще может остановить ответ, который все еще поступает.}
+translate R CoachEffortLabel {Рассуждающее усилие:}
+translate R CoachEffortOllamaHint {Идеи Олламы для этой модели.}
+translate R CoachEffortOllamaUnreadHint {Элементы управления мышлением модели невозможно было прочитать; true или false отправляется в качестве настройки мышления Олламы.}
+translate R CoachEffortOpenAIHint {Значения, которые эта конечная точка принимает для этой модели. Значение, которое он не принимает, может привести к сбою запроса.}
+translate R CoachEffortOpenAIUnknownHint {Эта конечная точка не объявляет свои уровни рассуждения; это общие имена, а не гарантированный список.}
+translate R CoachEffortPGSHint {Отправляется как Reasoning_effort. модель по умолчанию ничего не отправляет; никто не отключает мышление там, где его поддерживает модель, а более высокие уровни требуют большего мышления.}
+translate R CoachEffortPGSThinkOff {Задокументировано для этой модели: она не думает по умолчанию; выберите высокий или максимальный, чтобы включить мышление.}
+translate R CoachEffortPGSThinkOn {Задокументировано для этой модели: думает по умолчанию; выберите «Нет», чтобы получить быстрый и прямой ответ.}
+translate R CoachThinkingLevelLabel {Уровень мышления:}
+translate R CoachThinkingBudgetLabel {Продуманный бюджет:}
+translate R CoachEffortGeminiLevelHint {Сколько модель может подумать, прежде чем ответить.}
+translate R CoachEffortGeminiBudgetHint {Токены, которые модель может потратить на размышления, или 0, чтобы отключить мышление, если модель это позволяет.}
+translate R CoachEffortDeepSeekHint {Обоснование этого запроса со стороны DeepSeek.}
+translate R CoachModelsLoading {Загрузка моделей...}
+translate R CoachModelsNeedKey {Сначала введите ключ API, чтобы загрузить список моделей.}
+translate R CoachModelsNeedEndpoint {Сначала введите конечную точку, чтобы загрузить список моделей.}
+translate R CoachModelsFailed {Не удалось загрузить список моделей из}
+translate R CoachPresetLabel {Предустановка:}
+translate R CoachPresetSaveAs {Сохранить как...}
+translate R CoachPresetUpdate {Обновлять}
+translate R CoachPresetDelete {Удалить}
+translate R CoachPresetName {Имя предустановки:}
+translate R CoachPresetSaveTitle {Сохранить пресет}
 translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и выберите вкладку Coach, чтобы выбрать провайдера и модель.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
 translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}

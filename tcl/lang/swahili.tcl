@@ -1269,70 +1269,39 @@ translate Z ReviewWaitForDepth {Inasubiri kina %s}
 translate Z ReviewFailed {Mapitio yameshindikana: %s}
 translate Z ReviewCoach {Maandishi ya kocha}
 translate Z ReviewCoachProgress {inaandika %s kati ya %s · maandishi %s kati ya %s}
-# ====== TODO To be translated ======
-translate Z ReviewCoachStreamWaiting {Waiting for the reply...}
+translate Z ReviewCoachStreamWaiting {Inasubiri jibu...}
 translate Z ReviewWriting {Inaandika ukaguzi...}
 translate Z ReviewCoachSettings {Mipangilio ya kocha...}
-# ====== TODO To be translated ======
-translate Z ReviewTab {Review}
-# ====== TODO To be translated ======
-translate Z ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate Z CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate Z CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate Z CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate Z CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate Z CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate Z CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate Z CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate Z CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate Z CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate Z CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate Z CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate Z CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate Z CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate Z CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate Z CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate Z CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate Z CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate Z CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate Z CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate Z CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate Z CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate Z CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate Z CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate Z CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate Z CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate Z CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate Z CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate Z CoachPresetSaveTitle {Save preset}
+translate Z ReviewTab {Kagua}
+translate Z ReviewCoachTab {Kocha}
+translate Z CoachRequestCeilingLabel {Jumla ya kikomo cha muda (sekunde):}
+translate Z CoachRequestCeilingHint {Ombi zima limesimamishwa baada ya muda mrefu, hata wakati bado linajibu. Hakuna kikomo kinachoruhusu mtindo wa polepole kumaliza hata hivyo kwa muda mrefu unahitaji.}
+translate Z CoachCeilingNoLimit {Hakuna kikomo}
+translate Z CoachIdleTimeoutLabel {Kataa baada ya kutojibu kwa (dakika):}
+translate Z CoachIdleTimeoutHint {Ikiwa hakuna data inayofika kwa dakika hii nyingi ombi litasimamishwa na kujaribiwa tena (0 huizima). Jumla ya muda ulio juu bado unaweza kusimamisha jibu ambalo bado linawasili.}
+translate Z CoachEffortLabel {Juhudi za hoja:}
+translate Z CoachEffortOllamaHint {Mpangilio wa mawazo wa Olivera kwa mtindo huu.}
+translate Z CoachEffortOllamaUnreadHint {Udhibiti wa kufikiri wa mfano haukuweza kusoma; kweli au uongo hutumwa kama mpangilio wa fikra wa Ollama.}
+translate Z CoachEffortOpenAIHint {Thamani kipengele hiki kinakubaliwa kwa muundo huu. Thamani ambayo haikubali inaweza kushindwa ombi.}
+translate Z CoachEffortOpenAIUnknownHint {Mwisho huu hautangazi viwango vyake vya hoja; haya ni majina ya kawaida, si orodha ya uhakika.}
+translate Z CoachEffortPGSHint {Imetumwa kama juhudi_ya_kusababu. chaguo-msingi ya mfano haitumii chochote; hakuna anayezima kufikiria ni wapi mtindo unaiunga mkono, na viwango vya juu vinauliza kufikiria zaidi.}
+translate Z CoachEffortPGSThinkOff {Imeandikwa kwa mfano huu: haifikirii kwa default; chagua juu au upeo wa kuwasha fikra.}
+translate Z CoachEffortPGSThinkOn {Imeandikwa kwa mfano huu: inafikiri kwa chaguo-msingi; usichague lolote kwa jibu la haraka na la moja kwa moja.}
+translate Z CoachThinkingLevelLabel {Kiwango cha kufikiria:}
+translate Z CoachThinkingBudgetLabel {Bajeti ya kufikiria:}
+translate Z CoachEffortGeminiLevelHint {Ni kiasi gani mfano unaweza kufikiria kabla ya kujibu.}
+translate Z CoachEffortGeminiBudgetHint {Ishara ambazo mtindo unaweza kutumia kufikiria, au 0 kuzima kufikiria mahali ambapo mtindo unaruhusu.}
+translate Z CoachEffortDeepSeekHint {Juhudi za DeepSeek za hoja kwa ombi hili.}
+translate Z CoachModelsLoading {Inapakia miundo...}
+translate Z CoachModelsNeedKey {Ingiza ufunguo wa API kwanza ili kupakia orodha ya muundo.}
+translate Z CoachModelsNeedEndpoint {Weka mwisho kwanza ili kupakia orodha ya miundo.}
+translate Z CoachModelsFailed {Haikuweza kupakia orodha ya muundo kutoka}
+translate Z CoachPresetLabel {Weka Mapema:}
+translate Z CoachPresetSaveAs {Hifadhi kama...}
+translate Z CoachPresetUpdate {Sasisha}
+translate Z CoachPresetDelete {Futa}
+translate Z CoachPresetName {Jina lililowekwa mapema:}
+translate Z CoachPresetSaveTitle {Hifadhi kuweka mapema}
 translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na uchague kichupo cha Coach kuchagua mtoa huduma na modeli.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
 translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}

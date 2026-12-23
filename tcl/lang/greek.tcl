@@ -1301,70 +1301,39 @@ translate G ReviewWaitForDepth {Αναμονή για βάθος %s}
 translate G ReviewFailed {Ο έλεγχος απέτυχε: %s}
 translate G ReviewCoach {Κείμενο προπονητή}
 translate G ReviewCoachProgress {σχολιασμός %s από %s · κείμενο %s από %s}
-# ====== TODO To be translated ======
-translate G ReviewCoachStreamWaiting {Waiting for the reply...}
+translate G ReviewCoachStreamWaiting {Περιμένοντας την απάντηση...}
 translate G ReviewWriting {Σύνταξη ανάλυσης...}
 translate G ReviewCoachSettings {Ρυθμίσεις προπονητή...}
-# ====== TODO To be translated ======
-translate G ReviewTab {Review}
-# ====== TODO To be translated ======
-translate G ReviewCoachTab {Coach}
-# ====== TODO To be translated ======
-translate G CoachRequestCeilingLabel {Total time limit (seconds):}
-# ====== TODO To be translated ======
-translate G CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
-# ====== TODO To be translated ======
-translate G CoachCeilingNoLimit {No limit}
-# ====== TODO To be translated ======
-translate G CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
-# ====== TODO To be translated ======
-translate G CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
-# ====== TODO To be translated ======
-translate G CoachEffortLabel {Reasoning effort:}
-# ====== TODO To be translated ======
-translate G CoachEffortOllamaHint {Ollama's think setting for this model.}
-# ====== TODO To be translated ======
-translate G CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
-# ====== TODO To be translated ======
-translate G CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
-# ====== TODO To be translated ======
-translate G CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
-# ====== TODO To be translated ======
-translate G CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
-# ====== TODO To be translated ======
-translate G CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
-# ====== TODO To be translated ======
-translate G CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
-# ====== TODO To be translated ======
-translate G CoachThinkingLevelLabel {Thinking level:}
-# ====== TODO To be translated ======
-translate G CoachThinkingBudgetLabel {Thinking budget:}
-# ====== TODO To be translated ======
-translate G CoachEffortGeminiLevelHint {How much the model may think before it answers.}
-# ====== TODO To be translated ======
-translate G CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
-# ====== TODO To be translated ======
-translate G CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
-# ====== TODO To be translated ======
-translate G CoachModelsLoading {Loading models...}
-# ====== TODO To be translated ======
-translate G CoachModelsNeedKey {Enter an API key first to load the model list.}
-# ====== TODO To be translated ======
-translate G CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
-# ====== TODO To be translated ======
-translate G CoachModelsFailed {Could not load the model list from}
-# ====== TODO To be translated ======
-translate G CoachPresetLabel {Preset:}
-# ====== TODO To be translated ======
-translate G CoachPresetSaveAs {Save as...}
-# ====== TODO To be translated ======
-translate G CoachPresetUpdate {Update}
-# ====== TODO To be translated ======
-translate G CoachPresetDelete {Delete}
-# ====== TODO To be translated ======
-translate G CoachPresetName {Preset name:}
-# ====== TODO To be translated ======
-translate G CoachPresetSaveTitle {Save preset}
+translate G ReviewTab {Κριτική}
+translate G ReviewCoachTab {Προπονητής}
+translate G CoachRequestCeilingLabel {Συνολικό χρονικό όριο (δευτερόλεπτα):}
+translate G CoachRequestCeilingHint {Το όλο αίτημα διακόπτεται μετά από τόσο καιρό, ακόμη και ενώ εξακολουθεί να απαντά. Κανένα όριο δεν επιτρέπει σε ένα αργό μοντέλο να τελειώσει όσο καιρό χρειάζεται.}
+translate G CoachCeilingNoLimit {Κανένα όριο}
+translate G CoachIdleTimeoutLabel {Παραιτηθείτε μετά από καμία απάντηση για (λεπτά):}
+translate G CoachIdleTimeoutHint {Εάν δεν ληφθούν δεδομένα για τόσα λεπτά, το αίτημα διακόπτεται και επαναλαμβάνεται (0 το απενεργοποιεί). Το συνολικό χρονικό όριο παραπάνω μπορεί να σταματήσει μια απάντηση που εξακολουθεί να φθάνει.}
+translate G CoachEffortLabel {Προσπάθεια συλλογισμού:}
+translate G CoachEffortOllamaHint {Το σκεπτικό του Ollama για αυτό το μοντέλο.}
+translate G CoachEffortOllamaUnreadHint {Τα στοιχεία ελέγχου σκέψης του μοντέλου δεν μπορούσαν να διαβαστούν. true ή false αποστέλλεται ως ρύθμιση σκέψης του Ollama.}
+translate G CoachEffortOpenAIHint {Τιμές που δέχεται αυτό το τελικό σημείο για αυτό το μοντέλο. Μια τιμή που δεν αποδέχεται μπορεί να αποτύχει στο αίτημα.}
+translate G CoachEffortOpenAIUnknownHint {Αυτό το τελικό σημείο δεν διαφημίζει τα συλλογιστικά του επίπεδα. Αυτά είναι κοινά ονόματα, όχι εγγυημένη λίστα.}
+translate G CoachEffortPGSHint {Στάλθηκε ως αιτιολογία_προσπάθεια. Το προεπιλεγμένο μοντέλο δεν στέλνει τίποτα. κανένας δεν σκέφτεται εκεί που το υποστηρίζει το μοντέλο και τα υψηλότερα επίπεδα ζητούν περισσότερη σκέψη.}
+translate G CoachEffortPGSThinkOff {Τεκμηριωμένο για αυτό το μοντέλο: δεν σκέφτεται από προεπιλογή. επιλέξτε υψηλό ή μέγιστο για να ενεργοποιήσετε τη σκέψη.}
+translate G CoachEffortPGSThinkOn {Τεκμηριωμένο για αυτό το μοντέλο: σκέφτεται από προεπιλογή. επιλέξτε κανένα για μια γρήγορη, άμεση απάντηση.}
+translate G CoachThinkingLevelLabel {Επίπεδο σκέψης:}
+translate G CoachThinkingBudgetLabel {Προϋπολογισμός σκέψης:}
+translate G CoachEffortGeminiLevelHint {Πόσο μπορεί να σκεφτεί το μοντέλο πριν απαντήσει.}
+translate G CoachEffortGeminiBudgetHint {Τα διακριτικά που το μοντέλο μπορεί να ξοδέψει στη σκέψη ή 0 για να απενεργοποιήσει τη σκέψη όπου το μοντέλο το επιτρέπει.}
+translate G CoachEffortDeepSeekHint {Η συλλογιστική προσπάθεια του DeepSeek για αυτό το αίτημα.}
+translate G CoachModelsLoading {Φόρτωση μοντέλων...}
+translate G CoachModelsNeedKey {Εισαγάγετε πρώτα ένα κλειδί API για να φορτώσετε τη λίστα μοντέλων.}
+translate G CoachModelsNeedEndpoint {Εισαγάγετε πρώτα ένα τελικό σημείο για να φορτωθεί η λίστα μοντέλων.}
+translate G CoachModelsFailed {Δεν ήταν δυνατή η φόρτωση της λίστας μοντέλων από}
+translate G CoachPresetLabel {Προεπιλογή:}
+translate G CoachPresetSaveAs {Αποθήκευση ως...}
+translate G CoachPresetUpdate {Εκσυγχρονίζω}
+translate G CoachPresetDelete {Διαγράφω}
+translate G CoachPresetName {Προκαθορισμένο όνομα:}
+translate G CoachPresetSaveTitle {Αποθήκευση προεπιλογής}
 translate G ReviewCoachNoModel {Το κείμενο προπονητή είναι ενεργό, αλλά δεν έχει ρυθμιστεί μοντέλο. Ανοίξτε τις ρυθμίσεις ανάλυσης και επιλέξτε την καρτέλα Coach για να επιλέξετε πάροχο και μοντέλο.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
 translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}
