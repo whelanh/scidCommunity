@@ -225,6 +225,7 @@ foreach theme $themes {
     set sb .bookWin.mainsb
     set bookCtl [under $cv $bookOrder]
     ::book::open
+    ::book::toggleSettings
     settle
     undock .fdockbookWin
     wm geometry .fdockbookWin 300x700
@@ -285,6 +286,7 @@ foreach theme $themes {
 
     # ---- Book, docked in a small main window ------------------------------
     ::book::open
+    ::book::toggleSettings
     settle
     dock .fdockbookWin
     wm geometry . 800x500

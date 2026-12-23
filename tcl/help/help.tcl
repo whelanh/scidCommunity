@@ -5291,8 +5291,12 @@ set helpText(Author) {<h1>Contact Information</h1>
 set helpTitle(Book) "Book Window"
 set helpText(Book) {<h1>Book window</h1>
   <p>
+  The gear in the tab of the window shows the settings panel, and hides it
+  again to leave the room to the moves.
+  </p>
+  <p>
   A list of all book files present in scidCommunity's books directory is
-  presented in the drop down list on top of the window. To specify the
+  presented in the drop down list on top of the settings panel. To specify the
   directory where scidCommunity should search for opening books select Options /
   Books directory from the menu. The active book can be selected
   easily from that list.
@@ -5316,7 +5320,7 @@ set helpText(Book) {<h1>Book window</h1>
   window will play that move in current position.
   </p>
   <p>
-  At the bottom of the book window, the button <i>Other moves</i> displays the moves
+  In the settings panel, the button <i>Other moves</i> displays the moves
   that are not present in the book but part of lines that are present later on in the book.
   This allows an engine to play the best moves, and to have book replies available in the 
   book if the opponent chooses moves that are not in the book. The display of those <i>Other moves</i>

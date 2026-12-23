@@ -106,6 +106,21 @@ namespace eval book {
   }
 
   ################################################################################
+  #  Show/hide the side panel with the settings (the gear in the window's tab)
+  ################################################################################
+  proc toggleSettings {} {
+    set w .bookWin
+    if {![winfo exists $w]} { return }
+    if {[winfo manager $w.side] eq ""} {
+      pack $w.side -side left -fill y -before $w.1
+    } else {
+      pack forget $w.side
+      # a hidden book chooser must not keep the keyboard
+      focus $w
+    }
+  }
+
+  ################################################################################
   #  Open a window to select book and display book moves
   ################################################################################
   proc open {} {
@@ -146,7 +161,7 @@ namespace eval book {
       lappend tmp [ file tail $file ]
     }
 
-    # The side panel scrolls when the window is short.
+    # The side panel (see toggleSettings) scrolls when the window is short.
     ttk::frame $w.side
     set panel [scrollPanel $w.main $w.mainsb vertical]
 
@@ -226,7 +241,7 @@ namespace eval book {
       pack $w.$b.booktext -expand yes -fill both
     }
 
-    pack $w.side -side left -fill y
+    ::win::setGearCommand $w ::book::toggleSettings
 
     bind $w.main.combo1 <<ComboboxSelected>> ::book::bookSelect
     bind $w.main.combo2 <<ComboboxSelected>> ::book::bookSelect

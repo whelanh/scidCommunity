@@ -1,0 +1,117 @@
+#!/usr/bin/env wish
+# Copyright (C) 2026 Tommaso Bergamasco
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# book_settings_app.tcl -- the gear of the Book window shows and hides its
+# settings panel.
+#
+#   xvfb-run -a ./scidCommunity tests/tcl/book_settings_app.tcl
+#
+# The panel is hidden when the window opens, and the books have its room. The
+# gear is in the tab of the docked window, and in the strip at the top of the
+# undocked one; it must survive undocking and docking back.
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+cd $root
+if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
+    puts "FAIL sourcing tcl/start.tcl -- $err"
+    puts "\n0 checks, 1 failures"
+    exit 1
+}
+
+# Undocking restores the geometry from "after idle after 1".
+proc settle {} {
+    after 150 {set ::settled 1}
+    vwait ::settled
+    update
+}
+
+# Clicks the $part ("menu" is the gear) of the window's tab; 0 if not found.
+proc clickTab {part} {
+    lassign [::win::isDocked .bookWin] nb wnd
+    set idx [$nb index $wnd]
+    for {set y 2} {$y < 60} {incr y 4} {
+        for {set x 0} {$x < [winfo width $nb]} {incr x 2} {
+            if {[::docking::identify_tab_ $nb $x $y] eq [list $idx 1 $part]} {
+                ::docking::manage_click_ $nb 0 0 $x $y
+                settle
+                return 1
+            }
+        }
+    }
+    return 0
+}
+
+proc clickStrip {} {
+    set gear .bookWin.undocktab.gear
+    if {![winfo exists $gear]} { return 0 }
+    event generate $gear <ButtonRelease-1> -x 2 -y 2
+    settle
+    return 1
+}
+
+# Two clicks: the panel comes, left of the books, and goes.
+proc checkGear {label click} {
+    set w .bookWin
+    check "$label: the panel is hidden" [expr {![winfo ismapped $w.side]}]
+    set width [winfo width $w.1]
+    check "$label: the gear is there" [{*}$click]
+    check "$label: a click shows the panel" [winfo ismapped $w.side]
+    check "$label: it is left of the first book" \
+        [expr {[winfo rootx $w.side] < [winfo rootx $w.1]}]
+    check "$label: the books give it the room" [expr {[winfo width $w.1] < $width}]
+    focus -force $w.main.combo1
+    update
+    {*}$click
+    check "$label: a second click hides it" [expr {![winfo ismapped $w.side]}]
+    check "$label: the books have the room back" [expr {[winfo width $w.1] == $width}] \
+        "$width -> [winfo width $w.1]"
+    check "$label: the hidden chooser does not keep the keyboard" \
+        [expr {![string match $w.main* [focus -lastfor $w]]}] [focus -lastfor $w]
+}
+
+set ::windowsDock 1
+wm geometry . 1000x700
+::book::open
+settle
+checkGear "docked" {clickTab menu}
+
+::win::toggleDocked .fdockbookWin
+settle
+checkGear "undocked" clickStrip
+
+clickStrip
+::win::toggleDocked .fdockbookWin
+settle
+check "docked again: an open panel stays open" [winfo ismapped .bookWin.side]
+clickTab menu
+checkGear "docked again" {clickTab menu}
+
+check "the X is there" [clickTab close]
+check "the X still closes the window" [expr {![winfo exists .bookWin]}]
+
+::book::open
+settle
+check "opened again: the panel is hidden" [expr {![winfo ismapped .bookWin.side]}]
+::win::closeWindow .bookWin
+
+set ::windowsDock 0
+::book::open
+settle
+checkGear "opened undocked" clickStrip
+::win::closeWindow .fdockbookWin
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]
