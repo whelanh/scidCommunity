@@ -126,7 +126,7 @@ proc click {x y} {
     update
 }
 
-set ::pgn::centerMove 1
+set ::pgn::keepMoveCentred 1
 ::pgn::OpenClose
 update
 wait 200
@@ -200,7 +200,7 @@ checkEq "a click that changes no move does not bring the view back" \
 # ------------------------------------------------------------- option off --
 puts "\noption off"
 step 210
-set ::pgn::centerMove 0
+set ::pgn::keepMoveCentred 0
 set top [$t index @0,0]
 step 212
 checkEq "a move in sight does not scroll the text" [$t index @0,0] $top

@@ -494,6 +494,11 @@ jobs:
       #   The Moves search window: the widgets build under real Tk and the Search
       #   button hands sc_search_moves the move list, side and mate flag in order.
       #
+      # tests/tcl/pgn_center_tk.tcl
+      #   The PGN window keeps the current move in the middle after steps and
+      #   resizes, holds still while a double click may be under way, and leaves
+      #   the text alone with the option off.
+      #
       # tests/tcl/board_animation_tk.tcl
       #   The two redraw promises the game-over dialogs rely on: waitForAnimation
       #   must force Tk's own update (not ::board::update), and a cancelled

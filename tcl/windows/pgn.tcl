@@ -107,7 +107,7 @@ namespace eval pgn {
                                                      .pgnWin.text configure -font font_Bold } \
                                                 else { .pgnWin.text configure -font font_Regular} }
     $w.menu.opt add checkbutton -label PgnOptCenter \
-        -variable ::pgn::centerMove -command {::pgn::update_current_move}
+        -variable ::pgn::keepMoveCentred -command {::pgn::update_current_move}
     $w.menu.opt add checkbutton -label GInfoPhotos \
         -variable ::pgn::showPhoto -command {::pgn::Refresh 1}
     $w.menu.opt add checkbutton -label [tr Diagram] \
@@ -412,7 +412,7 @@ namespace eval pgn {
   # one, and as none while the move stays on the same line.
   proc centerCurrentMove {} {
     set w .pgnWin.text
-    if {!$::pgn::centerMove || ![winfo exists $w]} { return }
+    if {!$::pgn::keepMoveCentred || ![winfo exists $w]} { return }
     set move [lindex [$w tag ranges Current] 0]
     if {$move eq ""} { return }
     $w see $move
@@ -430,7 +430,7 @@ namespace eval pgn {
       set moveRange [.pgnWin.text tag nextrange "m_$offset" 1.0]
       if {[llength $moveRange] == 2} {
         .pgnWin.text tag add Current [lindex $moveRange 0] [lindex $moveRange 1]
-        if {!$::pgn::centerMove} {
+        if {!$::pgn::keepMoveCentred} {
           .pgnWin.text see [lindex $moveRange 1]
         } elseif {$::pgn::clicking} {
           # Scrolling now would put another move under the pointer, and the
