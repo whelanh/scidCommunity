@@ -50,7 +50,8 @@ checkEq "the base holds the games" [sc_base numGames $base] 4
 # leaves out, and Nf3, with two symbols, is in no game.
 sc_game new
 set fen [::tree::mask::toShortFen [sc_pos fen]]
-set maskFile [file join [file dirname [file tempfile tmp]] tree_mask_annotations_[pid].stm]
+close [file tempfile tmp]
+set maskFile [file join [file dirname $tmp] tree_mask_annotations_[pid].stm]
 file delete $tmp
 set fh [open $maskFile w]
 puts $fh "set ::tree::mask::maskSerialized [list [list $fen [list {
