@@ -723,6 +723,10 @@ jobs:
       #   The binary's own move-sequence search: the filter it leaves behind is
       #   what the game list opens at, so the ply is checked through sc_game.
       #
+      # tests/tcl/merge_transposition.tcl
+      #   A game merged where the two games list their pieces in another order,
+      #   then saved at once: the reloaded moves must be the merged ones.
+      #
       # tests/tcl/search_sets_app.tcl
       #   A refine over a set whose other sources would not open resolves to one
       #   database: it must still be a refine - the set's own filter, and a child
