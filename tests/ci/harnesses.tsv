@@ -145,6 +145,7 @@ startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and 
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/review_diagram_scid.tcl	Review diagram mark read-back		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
+startup-smoke	app	tests/tcl/merge_variations.tcl	Merge a game with its variations		
 startup-smoke	app	tests/tcl/engine_export_lines.tcl	Engine lines added with their scores, without copies		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
 startup-smoke	app	tests/tcl/merge_transposition.tcl	Merged moves keep their piece after a transposition		

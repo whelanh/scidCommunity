@@ -84,6 +84,7 @@ proc updateNoveltyWin {} {
 }
 
 set merge(ply) 40
+::options.store ::merge(vars) 1
 
 # mergeGame:
 #   Produces a dialog for the user to merge a selected game into
@@ -131,9 +132,12 @@ proc mergeGame {base gnum} {
       -command "updateMergeGame $w $i"
     pack $w.b.m$i -side left
   }
+  ttk::checkbutton $w.vars -textvar ::tr(MergeIncludeVars) -variable ::merge(vars) \
+    -command "updateMergeGame $w \[expr {\$::merge(ply) / 2}\]"
+  pack $w.vars -side bottom -anchor w
   dialogbutton $w.b.ok -text "OK" -command {
     undoFeature save
-    sc_game merge $merge(base) $merge(gnum) $merge(ply)
+    sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars)
     catch {grab release .mergeDialog}
     destroy .mergeDialog
     updateBoard -pgn
@@ -157,7 +161,7 @@ proc updateMergeGame {{w} {n_moves}} {
   set merge(ply) [expr {$n_moves * 2}];
 
   sc_game push copy
-  sc_game merge $merge(base) $merge(gnum) $merge(ply)
+  sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars)
   set pgn [sc_game pgn -indentV 1 -short 1 -width 60]
   sc_game pop
   $w.f.text configure -state normal

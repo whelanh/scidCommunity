@@ -45,6 +45,10 @@ class Lock;
 
 const gamenumT INVALID_GAMEID = 0xffffffff;
 
+/// True if a comment contains nothing but the clock/eval annotations that the
+/// online sites write automatically, and no text or drawings of the user.
+bool isAutomaticComment(std::string_view comment);
+
 struct scidBaseT {
 	struct Stats {
 		uint flagCount[IndexEntry::IDX_NUM_FLAGS]; // Num of games with each
