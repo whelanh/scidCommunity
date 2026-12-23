@@ -2140,14 +2140,25 @@ proc ::enginewin::updateChart {id {msgData ""}} {
             [list ::enginewin::chartCallback $id $::enginewin::pv_(pos,$id) $depth $seldepth]
     }
 
+    # Not for every line: it costs more than all the rest of the message, and
+    # after a step an engine sends a line for each of the first depths at once.
+    # The board would not be redrawn until all of them are answered.
     set canvas $w.chart.canvas
+    if {![info exists ::enginewin::accuracyDue($canvas)]} {
+        set ::enginewin::accuracyDue($canvas) [after 200 [list ::enginewin::updateAccuracy_ $canvas]]
+    }
+}
+
+proc ::enginewin::updateAccuracy_ {canvas} {
+    unset ::enginewin::accuracyDue($canvas)
+    if {![winfo exists $canvas]} { return }
     set currentScores [::chart::getScores $canvas]
     if {[llength $currentScores] > 1} {
         lassign [::accuracy::calculate $currentScores] wAcc bAcc
         ::chart::setAccuracy $canvas $wAcc $bAcc
     }
-
 }
+
 proc ::enginewin::chartCallback {id uci_pos depth seldepth ply value} {
     if {$value eq "" } {
         # Navigate to the clicked ply in the main line
