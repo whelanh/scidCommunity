@@ -353,6 +353,90 @@ namespace eval pgn {
     ::htext::updateRate $w 0
     ::pgn::Refresh 1
   }
+
+  # The title of the PGN window and its text, as ::pgn::Refresh last showed them.
+  # Empty when the game or its header data has changed (::notify::PosChanged).
+  variable shown {}
+
+  proc title_ {} { return [format $::tr(PgnWindowTitle) [sc_game number]] }
+
+  proc colorText_ {} {
+    # Always use the color format: its <m_N>/<c_N> tags are what give the PGN
+    # window click-to-navigate and current-move highlighting. ::pgn::showColor
+    # only controls whether the text is painted in the user's chosen colours.
+    # The width is without limit: the breaks of a very long game would all move
+    # with a change of one comment, and each shows as one space more.
+    return [sc_game pgn -width 0 -symbols $::pgn::symbolicNags \
+        -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
+        -space $::pgn::moveNumberSpaces -format color -column $::pgn::columnFormat \
+        -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine \
+        -showDiagram $::pgn::showDiagram]
+  }
+
+  # The number of characters that two strings have in common at the start, or
+  # at the end if $atEnd.
+  proc common_ {a b atEnd} {
+    set lo 0
+    set hi [expr {min([string length $a], [string length $b])}]
+    while {$lo < $hi} {
+      set mid [expr {($lo + $hi + 1) / 2}]
+      if {$atEnd} {
+        set same [string equal [string range $a end-[expr {$mid - 1}] end-$lo] \
+            [string range $b end-[expr {$mid - 1}] end-$lo]]
+      } else {
+        set same [string equal [string range $a $lo $mid-1] [string range $b $lo $mid-1]]
+      }
+      if {$same} { set lo $mid } else { set hi [expr {$mid - 1}] }
+    }
+    return $lo
+  }
+
+  # Shows a change of comments or symbols by replacing only the text between
+  # the moves around it: showing a long analysis again takes from a quarter of a
+  # second to seconds, in which no key is answered. Returns 0, with the window
+  # untouched, if anything else has changed: ::pgn::Refresh 1 is needed then.
+  proc updateComments {} {
+    variable shown
+    if {![winfo exists .pgnWin]} { return 1 }
+    lassign $shown title old
+    if {$title ne [title_]} { return 0 }
+    set new [colorText_]
+    if {$new eq $old} { return 1 }
+
+    # From the end of the last move before the first difference...
+    set same [common_ $old $new 0]
+    set from [string last "</m>" $old [expr {$same - 1}]]
+    if {$same == 0 || $from < 0} { return 0 }
+    set move [string range $old [string last "<m_" $old $from]+1 $from]
+    set move [lindex [split $move >] 0]
+    incr from 4
+    # ...to the first move after the last one, or to the end of the game
+    set grown [expr {[string length $new] - [string length $old]}]
+    set tail [expr {min([common_ $old $new 1],
+        [string length $old] - $from, [string length $new] - $from)}]
+    set to [string first "<m_" $old [expr {[string length $old] - $tail}]]
+    set toMove ""
+    if {$to < 0} {
+      set to [string length $old]
+    } else {
+      set toMove [string range $old $to+1 [string first ">" $old $to]-1]
+    }
+    set oldPart [string range $old $from $to-1]
+    set newPart [string range $new $from [expr {$to + $grown - 1}]]
+    if {[regexp -all -inline {<m_\d+>|<board>} $oldPart] ne
+        [regexp -all -inline {<m_\d+>|<board>} $newPart] ||
+        [string first "<board>" $newPart] >= 0} { return 0 }
+
+    set w .pgnWin.text
+    set fromIndex [lindex [$w tag nextrange $move 1.0] 1]
+    set toIndex "end - 1c"
+    if {$toMove ne ""} { set toIndex [lindex [$w tag nextrange $toMove 1.0] 0] }
+    if {$fromIndex eq "" || $toIndex eq ""} { return 0 }
+    ::htext::replace $w $fromIndex $toIndex $newPart
+    set shown [list $title $new]
+    return 1
+  }
+
   ################################################################################
   # ::pgn::Refresh
   #
@@ -365,16 +449,8 @@ namespace eval pgn {
 
     if {$pgnNeedsUpdate} {
       busyCursor .
-      # Always use the color format: its <m_N>/<c_N> tags are what give the PGN
-      # window click-to-navigate and current-move highlighting. ::pgn::showColor
-      # only controls whether the text is painted in the user's chosen colours.
-      set pgnStr [sc_game pgn -symbols $::pgn::symbolicNags \
-          -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
-          -space $::pgn::moveNumberSpaces -format color -column $::pgn::columnFormat \
-          -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine \
-          -showDiagram $::pgn::showDiagram]
-
-      set windowTitle [format $::tr(PgnWindowTitle) [sc_game number]]
+      set ::pgn::shown [list [::pgn::title_] [::pgn::colorText_]]
+      lassign $::pgn::shown windowTitle pgnStr
       ::setTitle .pgnWin "$windowTitle"
       .pgnWin.text configure -state normal
       .pgnWin.text delete 1.0 end

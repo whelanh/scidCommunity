@@ -487,6 +487,7 @@ namespace eval ::notify {
       # During the idle loop the engines can send Info messages for
       # the old position. Send now the new position to avoid that.
       if {$pgn eq "newgame"} {
+        set ::pgn::shown {}
         foreach wnd [::win::getWindows] {
           event generate $wnd <<NotifyNewGame>>
         }
@@ -540,7 +541,7 @@ namespace eval ::notify {
   # Invoke all the function that don't care about the current position but want
   # to be notified when the game text (tags, comments, notation) has changed.
   proc privGameTextChanged {} {
-    ::pgn::Refresh 1
+    ::pgn::Refresh [expr {![::pgn::updateComments]}]
     ::tools::graphs::time::Refresh
   }
 

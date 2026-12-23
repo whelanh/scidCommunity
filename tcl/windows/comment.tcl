@@ -53,13 +53,18 @@ namespace eval ::windows::commenteditor {
 
 	proc notify_ {wait} {
 		if {$::windows::commenteditor::needNotify_} {
-			after cancel "::notify::PosChanged pgnonly"
-			after $wait "::notify::PosChanged pgnonly"
+			notifyCancel_
+			after $wait ::windows::commenteditor::notifyNow_
 		}
 	}
 
 	proc notifyCancel_ {} {
-		after cancel "::notify::PosChanged pgnonly"
+		after cancel ::windows::commenteditor::notifyNow_
+	}
+
+	proc notifyNow_ {} {
+		variable needNotify_ 0
+		::notify::PosChanged pgnonly
 	}
 
 	proc storeComment_ {} {
@@ -1160,7 +1165,13 @@ proc ::windows::commenteditor::Refresh {} {
 	if {![winfo exists $w_]} { return }
 
 	::windows::commenteditor::notifyCancel_
-	variable needNotify_ 0
+	variable needNotify_
+	if {$needNotify_} {
+		# A step came before the other windows were told of the last comment
+		# or symbol. It is in the game, but the PGN window does not show it.
+		set needNotify_ 0
+		after idle ::notify::privGameTextChanged
+	}
 	variable undoNAGs_ 1
 	variable undoComment_ 1
 	variable pendingStyle_
