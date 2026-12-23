@@ -118,6 +118,18 @@ namespace eval book {
       # a hidden book chooser must not keep the keyboard
       focus $w
     }
+    ::book::fitWidth
+  }
+
+  # An undocked Book window cannot be widened by hand (see open), and once it
+  # has been given a geometry it no longer follows its content: give it the
+  # width the content asks for, and keep its height.
+  proc fitWidth {} {
+    lassign [::win::isDocked .bookWin] docked_nb top
+    # a window not yet on screen gets its size from ::win::restoreWinGeometry
+    if {$docked_nb ne "" || ![winfo ismapped $top]} { return }
+    lassign [::win::contentSize $top] width
+    wm geometry $top ${width}x[winfo height $top]
   }
 
   ################################################################################
@@ -287,6 +299,7 @@ namespace eval book {
     }
 
     ::book::bookSelect
+    ::book::fitWidth
   }
 
   ################################################################################

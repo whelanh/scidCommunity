@@ -108,9 +108,44 @@ check "opened again: the panel is hidden" [expr {![winfo ismapped .bookWin.side]
 ::win::closeWindow .bookWin
 
 set ::windowsDock 0
+array unset ::winGeometry .fdockbookWin
 ::book::open
 settle
 checkGear "opened undocked" clickStrip
+::win::closeWindow .fdockbookWin
+settle
+
+# From the second opening on the window has a remembered size, here the one
+# without the panel, and it cannot be widened by hand.
+set ::book::bookCount 1
+array unset ::winGeometry .fdockbookWin
+::book::open
+settle
+::win::closeWindow .fdockbookWin
+settle
+::book::open
+settle
+set w .bookWin
+proc fits {} {
+    expr {[winfo width .bookWin] >= [winfo reqwidth .bookWin]
+          && [winfo ismapped .bookWin.1]}
+}
+proc widths {} {
+    return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
+}
+set narrow [winfo width $w]
+clickStrip
+check "reopened: the window makes room for the panel" [fits] [widths]
+set ::book::bookCount 3
+::book::setBookCount
+settle
+check "reopened: and for more books" [expr {[fits] && [winfo ismapped $w.3]}] [widths]
+set ::book::bookCount 1
+::book::setBookCount
+settle
+clickStrip
+check "reopened: hiding the panel gives its room back" \
+    [expr {[winfo width $w] == $narrow}] "$narrow -> [winfo width $w]"
 ::win::closeWindow .fdockbookWin
 
 puts "\n$checks checks, $fails failures"
