@@ -514,6 +514,10 @@ jobs:
       #   count or its header, the counts ending under the header with the sort
       #   arrow on or off, for counts of up to 9 digits and a long translation.
       #
+      # tests/tcl/book_click_tk.tcl
+      #   A move clicked in the Book window is played, also the one the game goes
+      #   on with when it has variations, for Polyglot and .obr books.
+      #
 
   startup-smoke:
     name: startup with a clean profile
