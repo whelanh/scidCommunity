@@ -2632,6 +2632,32 @@ translate E TBQueryError {Invalid response from tablebase API.}
 translate E TBNotFound {Position not found in tablebase or API error.}
 translate E TBCategory {Position Category:}
 translate E TBTrainingHidden {(Training mode; results are hidden)}
+translate E TBRefresh {Refresh}
+translate E TBLookupTitle {Tablebase Lookup}
+translate E TBResultTitle {Lichess Endgame Tablebase Result}
+translate E TBPosition {Position:}
+translate E TBBestMove {Best Move: %s}
+translate E TBLookupFailed {Failed to query tablebase: %s}
+translate E TBEmptyResponse {The tablebase returned an empty response.\n\nThis usually means the request was blocked (proxy, firewall or antivirus) or the network connection failed. Please try again.}
+translate E TBUnexpectedResponse {Unexpected response from the tablebase:}
+translate E TBNoCategory {Could not read the tablebase response (no category field):}
+translate E TBWin {This position is **winning** for %s.}
+translate E TBWinDTZ {The position can be won in %s halfmoves to the next capture or pawn move.}
+translate E TBWinMate {Forced mate in %s halfmoves.}
+translate E TBLoss {This position is **losing** for %s (winning for %s).}
+translate E TBLossDTZ {%s can win in %s halfmoves to the next capture or pawn move.}
+translate E TBLossMate {%s has a forced mate in %s halfmoves.}
+translate E TBDraw {This position is a **draw** with perfect play.}
+translate E TBCursedWin {This position is a **cursed win** for %s.}
+translate E TBCursedWinWhy {While technically winning, the 50-move rule will be reached before conversion unless the opponent makes a mistake.}
+translate E TBBlessedLoss {This position is a **blessed loss** for %s.}
+translate E TBBlessedLossWhy {While technically losing, %s can force a draw by the 50-move rule with perfect defense.}
+translate E TBMaybeWin {This position is a **likely win** for %s (partial 8-man analysis).}
+translate E TBMaybeWinWhy {The tablebase analysis is incomplete for this 8-man position, but the available data suggests a winning position.}
+translate E TBMaybeLoss {This position is a **likely loss** for %s (partial 8-man analysis).}
+translate E TBMaybeLossWhy {The tablebase analysis is incomplete for this 8-man position, but the available data suggests a losing position.}
+translate E TBDistanceToConversion {Distance to conversion: %s halfmoves.}
+translate E TBOutsideCoverage {This position is outside the tablebase coverage.}
 translate E TBSyzygyWin {This position is **winning** for %s, but the 50-move rule may allow a draw.}
 translate E TBSyzygyWinWhy {The tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether the win arrives in time.}
 translate E TBSyzygyLoss {This position is **losing** for %s, but the 50-move rule may allow a draw.}

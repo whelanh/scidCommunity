@@ -23,15 +23,7 @@ proc check {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 
-# The popup's sentences are read from the English catalogue; every other tag
-# stands for itself.
-set fh [open [file join $root tcl lang english.tcl] r]
-fconfigure $fh -encoding utf-8
-foreach {- tag text} [regexp -all -inline -line \
-        {^translate E (TBSyzygy\w+) \{(.*)\}$} [read $fh]] {
-    set english($tag) $text
-}
-close $fh
+# Every tag stands for itself until the popup checks load the English catalogue.
 proc tr {tag} {
     return [expr {[info exists ::english($tag)] ? $::english($tag) : $tag}]
 }
@@ -103,6 +95,35 @@ proc popup {json} {
     ::tablebase::displayResult .p $json "8/8/8/8/8/8/8/8 w - - 0 1"
     return [.p.result.desc get 1.0 end-1c]
 }
+
+# What translate does with a catalogue entry.
+set fh [open [file join $root tcl lang english.tcl] r]
+fconfigure $fh -encoding utf-8
+foreach {- tag text} [regexp -all -inline -line \
+        {^translate E (TB\w+|White|Black|Close) \{(.*)\}$} [read $fh]] {
+    set english($tag) [string map {\\n \n} $text]
+}
+close $fh
+
+puts "every tag the lookup uses is in the English catalogue"
+set fh [open [file join $root tcl tools tablebase.tcl] r]
+set missing {}
+foreach {- tag} [regexp -all -inline {\[tr (TB\w+)\]} [read $fh]] {
+    if {![info exists english($tag)]} { lappend missing $tag }
+}
+close $fh
+check "no missing tag" $missing {}
+
+puts "each category is described"
+foreach category {win loss draw syzygy-win syzygy-loss cursed-win blessed-loss
+        maybe-win maybe-loss unknown} {
+    set text [popup [reply $category {}]]
+    check "$category, with its blanks filled" \
+        [regexp {%s|TB[A-Z]|^$} $text] 0
+}
+check "the loser and the winner are not swapped" \
+    [string match "This position is losing for White (winning for Black).*Black can win in 1 halfmoves*" \
+        [popup [reply loss {}]]] 1
 
 puts "the popup reads the position, not its moves"
 check "a move's DTM is not the position's" \

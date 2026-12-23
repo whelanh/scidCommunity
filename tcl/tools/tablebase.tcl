@@ -266,13 +266,13 @@ proc ::tablebase::lookupPosition {} {
     if {[winfo exists $w]} { destroy $w }
     
     toplevel $w
-    wm title $w "Tablebase Lookup"
+    wm title $w [tr TBLookupTitle]
     wm resizable $w 0 0
     
     ttk::frame $w.content -padding 20
     pack $w.content -fill both -expand 1
     
-    ttk::label $w.content.loading -text "Querying Lichess tablebase..." -font font_Bold
+    ttk::label $w.content.loading -text [tr TBQuerying] -font font_Bold
     pack $w.content.loading -pady 10
     
     # Make the HTTP request (curl/wget/PowerShell, then Tcl http with TLS)
@@ -280,7 +280,7 @@ proc ::tablebase::lookupPosition {} {
 
     if {!$ok} {
         destroy $w.content.loading
-        ::tablebase::showError $w "Failed to query tablebase: $err"
+        ::tablebase::showError $w [format [tr TBLookupFailed] $err]
     } else {
         # Parse and display the JSON result
         destroy $w.content.loading
@@ -306,16 +306,16 @@ proc ::tablebase::displayResult {w jsonData fen} {
     # interstitial page, or a plain-text API error) and surface what came back
     # instead of the unhelpful "Unable to evaluate this position".
     if {$jsonData eq ""} {
-        ::tablebase::showError $w "The tablebase returned an empty response.\n\nThis usually means the request was blocked (proxy, firewall or antivirus) or the network connection failed. Please try again."
+        ::tablebase::showError $w [tr TBEmptyResponse]
         return
     }
     if {![string match "\{*" $jsonData]} {
-        ::tablebase::showError $w "Unexpected response from the tablebase:\n\n[string range $jsonData 0 500]"
+        ::tablebase::showError $w "[tr TBUnexpectedResponse]\n\n[string range $jsonData 0 500]"
         return
     }
 
     if {[string match "*not found*" $jsonData] || [string match "*error*" $jsonData]} {
-        ::tablebase::showError $w "Position not found in tablebase."
+        ::tablebase::showError $w [tr TBNotFound]
         return
     }
 
@@ -332,7 +332,7 @@ proc ::tablebase::displayResult {w jsonData fen} {
     }
 
     if {$category eq ""} {
-        ::tablebase::showError $w "Could not read the tablebase response (no category field):\n\n[string range $jsonData 0 500]"
+        ::tablebase::showError $w "[tr TBNoCategory]\n\n[string range $jsonData 0 500]"
         return
     }
 
@@ -368,76 +368,60 @@ proc ::tablebase::displayResult {w jsonData fen} {
     # Determine the outcome description
     set description ""
     set color [lindex [split $fen] 1]
-    set sideToMove [expr {$color eq "w" ? "White" : "Black"}]
-    set opponent [expr {$color eq "w" ? "Black" : "White"}]
+    set sideToMove [tr [expr {$color eq "w" ? "White" : "Black"}]]
+    set opponent [tr [expr {$color eq "w" ? "Black" : "White"}]]
     
     switch -glob $category {
         "win" {
-            set description "This position is **winning** for $sideToMove."
+            set description [format [tr TBWin] $sideToMove]
             if {$dtz ne ""} {
-                set absValue [expr {abs($dtz)}]
-                append description "\n\nThe position can be won in $absValue halfmoves to the next capture or pawn move."
+                append description "\n\n[format [tr TBWinDTZ] [expr {abs($dtz)}]]"
             }
             if {$dtm ne "" && $dtm > 0} {
-                append description "\nForced mate in $dtm halfmoves."
+                append description "\n[format [tr TBWinMate] $dtm]"
             }
         }
         "loss" {
-            set description "This position is **losing** for $sideToMove (winning for $opponent)."
+            set description [format [tr TBLoss] $sideToMove $opponent]
             if {$dtz ne ""} {
-                set absValue [expr {abs($dtz)}]
-                append description "\n\n$opponent can win in $absValue halfmoves to the next capture or pawn move."
+                append description "\n\n[format [tr TBLossDTZ] $opponent [expr {abs($dtz)}]]"
             }
             if {$dtm ne "" && $dtm < 0} {
-                set absDtm [expr {abs($dtm)}]
-                append description "\n$opponent has a forced mate in $absDtm halfmoves."
+                append description "\n[format [tr TBLossMate] $opponent [expr {abs($dtm)}]]"
             }
         }
         "draw" {
-            set description "This position is a **draw** with perfect play."
+            set description [tr TBDraw]
         }
         "syzygy-win" {
-            set side [tr [expr {$color eq "w" ? "White" : "Black"}]]
-            set description "[format [tr TBSyzygyWin] $side]\n\n[tr TBSyzygyWinWhy]"
+            set description "[format [tr TBSyzygyWin] $sideToMove]\n\n[tr TBSyzygyWinWhy]"
         }
         "syzygy-loss" {
-            set side [tr [expr {$color eq "w" ? "White" : "Black"}]]
-            set winner [tr [expr {$color eq "w" ? "Black" : "White"}]]
-            set description "[format [tr TBSyzygyLoss] $side]\n\n[format [tr TBSyzygyLossWhy] $winner]"
+            set description "[format [tr TBSyzygyLoss] $sideToMove]\n\n[format [tr TBSyzygyLossWhy] $opponent]"
         }
         "cursed-win" {
-            set description "This position is a **cursed win** for $sideToMove."
-            append description "\n\nWhile technically winning, the 50-move rule will be reached before conversion unless the opponent makes a mistake."
+            set description "[format [tr TBCursedWin] $sideToMove]\n\n[tr TBCursedWinWhy]"
         }
         "blessed-loss" {
-            set description "This position is a **blessed loss** for $sideToMove."
-            append description "\n\nWhile technically losing, $sideToMove can force a draw by the 50-move rule with perfect defense."
+            set description "[format [tr TBBlessedLoss] $sideToMove]\n\n[format [tr TBBlessedLossWhy] $sideToMove]"
         }
         "maybe-win" {
-            set description "This position is a **likely win** for $sideToMove (partial 8-man analysis)."
-            append description "\n\nThe tablebase analysis is incomplete for this 8-man position, but the available data suggests a winning position."
+            set description "[format [tr TBMaybeWin] $sideToMove]\n\n[tr TBMaybeWinWhy]"
             if {$dtc ne ""} {
-                set absValue [expr {abs($dtc)}]
-                append description "\n\nDistance to conversion: $absValue halfmoves."
+                append description "\n\n[format [tr TBDistanceToConversion] [expr {abs($dtc)}]]"
             }
         }
         "maybe-loss" {
-            set description "This position is a **likely loss** for $sideToMove (partial 8-man analysis)."
-            append description "\n\nThe tablebase analysis is incomplete for this 8-man position, but the available data suggests a losing position."
+            set description "[format [tr TBMaybeLoss] $sideToMove]\n\n[tr TBMaybeLossWhy]"
             if {$dtc ne ""} {
-                set absValue [expr {abs($dtc)}]
-                append description "\n\nDistance to conversion: $absValue halfmoves."
+                append description "\n\n[format [tr TBDistanceToConversion] [expr {abs($dtc)}]]"
             }
         }
         "unknown" {
-            set description "Category: unknown\n\nThis position is outside the tablebase coverage."
+            set description "[tr TBCategory] $category\n\n[tr TBOutsideCoverage]"
         }
         default {
-            if {$category ne ""} {
-                set description "Category: $category"
-            } else {
-                set description "Unable to evaluate this position."
-            }
+            set description "[tr TBCategory] $category"
         }
     }
     
@@ -445,11 +429,11 @@ proc ::tablebase::displayResult {w jsonData fen} {
     ttk::frame $w.result
     pack $w.result -fill both -expand 1 -padx 20 -pady 10
     
-    ttk::label $w.result.title -text "Lichess Endgame Tablebase Result" -font font_Bold
+    ttk::label $w.result.title -text [tr TBResultTitle] -font font_Bold
     pack $w.result.title -pady {0 10}
     
     # FEN display
-    ttk::label $w.result.fenlabel -text "Position:" -font font_Bold
+    ttk::label $w.result.fenlabel -text [tr TBPosition] -font font_Bold
     pack $w.result.fenlabel -anchor w
     text $w.result.fen -height 2 -width 60 -wrap word -relief flat -background [ttk::style lookup TFrame -background] -font font_Regular
     # It is drawn in the frame's own colour so it does not look like a field;
@@ -481,14 +465,14 @@ proc ::tablebase::displayResult {w jsonData fen} {
     
     # Best move
     if {$bestmove ne ""} {
-        ttk::label $w.result.bestlabel -text "Best Move: $bestmove" -font font_Bold
+        ttk::label $w.result.bestlabel -text [format [tr TBBestMove] $bestmove] -font font_Bold
         pack $w.result.bestlabel -anchor w -pady {5 0}
     }
     
     # Close button
     ttk::frame $w.buttons
     pack $w.buttons -fill x -pady {10 0}
-    ttk::button $w.buttons.close -text "Close" -command "destroy $w"
+    ttk::button $w.buttons.close -text [tr Close] -command "destroy $w"
     pack $w.buttons.close -side right
     
     bind $w <Escape> "destroy $w"
@@ -503,13 +487,13 @@ proc ::tablebase::showError {w message} {
     ttk::frame $w.error
     pack $w.error -fill both -expand 1 -padx 20 -pady 10
     
-    ttk::label $w.error.title -text "Tablebase Lookup" -font font_Bold
+    ttk::label $w.error.title -text [tr TBLookupTitle] -font font_Bold
     pack $w.error.title -pady {0 10}
     
     ttk::label $w.error.msg -text $message -wraplength 400
     pack $w.error.msg -pady 10
     
-    ttk::button $w.error.close -text "Close" -command "destroy $w"
+    ttk::button $w.error.close -text [tr Close] -command "destroy $w"
     pack $w.error.close -pady {10 0}
     
     bind $w <Escape> "destroy $w"
@@ -590,7 +574,7 @@ proc ::tablebase::window::Open {} {
     
     # Buttons
     ttk::checkbutton $w.b.training -text $::tr(Training) -variable ::tablebase::window::tbTraining -command ::tablebase::window::results
-    ttk::button $w.b.refresh -text "Refresh" -command ::tablebase::window::results
+    ttk::button $w.b.refresh -text [tr TBRefresh] -command ::tablebase::window::results
     dialogbutton $w.b.close -text $::tr(Close) -command "destroy $w"
     
     packbuttons right $w.b.close
