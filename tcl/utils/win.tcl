@@ -169,6 +169,17 @@ proc setMenu {w m} {
 	set ::win::menu_($wnd) $m
 }
 
+# Gives a window without a menu the gear of the windows that have one: a click
+# on it runs $cmd. An undocked window has it in the strip that docks it back.
+# param w: the window's name (without fdock)
+proc ::win::setGearCommand {w cmd} {
+	lassign [::win::isDocked $w] docked_nb wnd
+	set ::win::gearCommand_($wnd) $cmd
+	if {$docked_nb ne ""} {
+		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
+	}
+}
+
 # Save the geometry of an undocked toplevel window.
 proc ::win::saveWinGeometry {w} {
 	lassign [::win::isDocked $w] docked_nb
@@ -400,6 +411,9 @@ proc ::win::dockWindow {wnd} {
 
 	update
 	if {$menu ne ""} { ::setMenu $wmenu $menu }
+	if {[info exists ::win::gearCommand_($wnd)]} {
+		::win::setGearCommand $wmenu $::win::gearCommand_($wnd)
+	}
 }
 
 # Toggle the docked/undocked status of a window
@@ -421,6 +435,7 @@ proc ::win::toggleDocked {wnd} {
 
 proc ::win::manageWindow {wnd title} {
 	unset -nocomplain ::win::menu_($wnd)
+	unset -nocomplain ::win::gearCommand_($wnd)
 	unset -nocomplain ::docking::notebook_name($wnd)
 
 	if { [info exists ::docking::layout_dest_notebook]} {
@@ -520,8 +535,8 @@ namespace eval docking {
   variable tabMenuGap 2
 }
 
-# The tab image of a docked window with a menu: the close icon, where every
-# other tab has it, then a gear that opens the menu.
+# The tab image of a docked window with a menu or a gear command: the close
+# icon, where every other tab has it, then the gear.
 proc ::docking::tabMenuImage {} {
 	if {"tb_tabmenuclose" ni [image names]} {
 		image create photo tb_tabmenuclose
@@ -873,7 +888,7 @@ proc ::docking::manage_motion_ {src_noteb x y} {
 }
 
 # Special handling of a left click on a tab's icon: the gear shows the
-# window's menu, the close icon closes the window.
+# window's menu or runs its gear command, the close icon closes the window.
 proc ::docking::manage_click_ {noteb x y localX localY} {
 	lassign [::docking::identify_tab_ $noteb $localX $localY] tab isIcon part
 	if {$tab eq "" || ! $isIcon} { return }
@@ -888,6 +903,8 @@ proc ::docking::manage_click_ {noteb x y localX localY} {
 		if {[catch {tk_popup $menu $x $y} err] && [winfo exists $menu]} {
 			error $err
 		}
+	} elseif {$part eq "menu" && [info exists ::win::gearCommand_($wnd)]} {
+		uplevel #0 $::win::gearCommand_($wnd)
 	} else {
 		::win::closeWindow $wnd
 	}
@@ -956,6 +973,11 @@ proc ::docking::_addDockTab {wnd {deferred 0}} {
 	ttk::frame $tab -relief raised -borderwidth 1
 	ttk::label $tab.label -text $title -image tb_close -compound left
 	pack $tab.label -side left -padx {5 0} -pady 1
+	if {[info exists ::win::gearCommand_($wnd)]} {
+		ttk::label $tab.gear -image ::icon::tb_tabgear
+		pack $tab.gear -side left -padx 5 -pady 1
+		bind $tab.gear <ButtonRelease-1> $::win::gearCommand_($wnd)
+	}
 
 	if {[llength $packSlaves] > 0} {
 		pack $tab -side top -fill x -before [lindex $packSlaves 0]
