@@ -1598,10 +1598,7 @@ check "and the opening section names no boundary" \
 # The boundary line no longer depends on the boundary move having a name, and
 # the phase's notable moves still name the move where it earned a section.
 set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
-set bm ""
-foreach cand $judged {
-    if {[dict get $cand ply] == $bndPly} { set bm $cand ; break }
-}
+set bm [::reviewcoach::moveAt $judged $bndPly]
 check "the boundary move is the one the split names" [expr {$bm ne ""}]
 set bndAnn [::reviewcoach::annotationOf $bm]
 check "and the boundary line carries no move name" \
@@ -1627,7 +1624,7 @@ checkEq "an opening with nothing notable says none, flatly" \
 checkEq "the mixedness signal is stated as the entanglement it measured" \
     [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
     "the position became greatly entangled"
-checkEq "the piece count is stated with pawns left out of the count" \
+checkEq "the piece count is stated in the owner's words, pawns not counted" \
     [::reviewcoach::boundaryWords [dict create signal pieces value 10]] \
     "10 or fewer pieces remained on the board"
 checkEq "Smyrnov's signal is stated as the board it tests for" \
@@ -1654,10 +1651,10 @@ checkEq "a boundary move with no annotation still gets the reason line" \
     "the middlegame begins when 10 or fewer pieces remained on the board"
 
 # The endgame's edge is stated the same way, cause only: the split takes the
-# first move after the opening's boundary whose board is within the endgame total
-# (26 points, kings excluded); both queens come off here (38 points to 20) and
-# the recapture is the move on which the count crosses. The threshold is the
-# rule's own, not the total this particular board happened to land on.
+# first move after the opening's boundary whose board is within the endgame
+# rule's material total (kings excluded); both queens come off here (38 points
+# to 20) and the recapture is the move on which the count crosses. The threshold
+# is the rule's own, not the total this particular board happened to land on.
 set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {white d1d8 blunder 30 900}
     {black e8d8 best 900 900}
@@ -1675,11 +1672,7 @@ checkEq "the endgame section states the reason its boundary fell there" \
 set egStart ""
 catch { set egStart [dict get [::reviewreport::phaseSplit $endGame] endgameStart] }
 set egm ""
-if {$egStart ne ""} {
-    foreach cand $endGame {
-        if {[dict get $cand ply] == [dict get $egStart ply]} { set egm $cand ; break }
-    }
-}
+if {$egStart ne ""} { set egm [::reviewcoach::moveAt $endGame [dict get $egStart ply]] }
 check "the endgame boundary move is the one the split names" [expr {$egm ne ""}]
 set egAnn [::reviewcoach::annotationOf $egm]
 check "and the endgame boundary line carries no move name" \

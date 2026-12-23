@@ -398,9 +398,9 @@ proc ::reviewreport::openingOver {fen} {
 
 # Which of the three signals ended the opening in this position, in the order
 # the test has always applied them, or "" while it is still an opening. The
-# value is the measurement that crossed, so a fact can say "the mixedness
-# signal crossed 150" and a reader can check it: a boundary stated only as a
-# ply number cannot be told from a move count.
+# value is the measurement that crossed: the coach's FACTS states the cause in
+# its own words, and the measurement stays on the record so the signal can be
+# checked against the board.
 proc ::reviewreport::openingBoundary {fen} {
     set pos [boardOf $fen]
     if {$pos eq ""} { return "" }

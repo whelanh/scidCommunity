@@ -1058,8 +1058,9 @@ proc ::reviewcoach::phaseNotable {moves phase} {
 
 # A move as the scoresheet names it: its number and side with its SAN, as
 # ::facts::annotated writes it, and the descriptive phrase only when the board
-# cannot produce one. A fact that says where a phase ended has to name a move
-# the reader can find, and "the pawn moves from b2 to b3" is not an index entry.
+# cannot produce one. A fact that names a move has to name one the reader can
+# find in the scoresheet, and "the pawn moves from b2 to b3" is not an index
+# entry.
 proc ::reviewcoach::annotationOf {m} {
     set san ""
     catch { set san [::facts::moveSan $m] }
@@ -1074,10 +1075,6 @@ proc ::reviewcoach::annotationOf {m} {
     return $name
 }
 
-# The signal that ended a phase, in words a reader can weigh against the board.
-# The number is the measurement that crossed the threshold, not the threshold
-# alone: "the mixedness signal crossed 150" is checkable, "the opening ended"
-# is not.
 # The winning chances a move gave up, in points on ::accuracy::winPercent. Both
 # ends are read at the ceiling the label ladder uses, so a proved win is worth
 # what it is worth everywhere else in the review.
@@ -1097,6 +1094,9 @@ proc ::reviewcoach::winDropOf {m} {
     return [expr {abs([::accuracy::winPercent $b] - [::accuracy::winPercent $a])}]
 }
 
+# The signal that ended a phase, in words a reader can weigh against the board.
+# The line states the cause and never the move's name: the phase block already
+# sits on that move in the scoresheet.
 proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
         mixedness { return "the position became greatly entangled" }
@@ -1161,8 +1161,9 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         if {[dict exists $lastM eval_after_white] && [dict get $lastM eval_after_white] ne ""} {
             set b1 [dict get $lastM eval_after_white]
         }
-        # The opening starts level, so stating where it began states the obvious:
-        # the middlegame and endgame keep both ends, the opening only its own.
+        # The opening has no earlier state for the paragraph to give: the rule
+        # asks only where it ended, so its start line is dropped while the
+        # middlegame and endgame keep both ends.
         if {$phase in {middlegame endgame}} {
             lappend lines "state at the start of this phase: [balanceWord $b0]"
         }
