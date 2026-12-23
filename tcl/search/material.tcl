@@ -5,24 +5,26 @@
 namespace eval ::search::material {}
 
 ##########
-# Size 20 is only used in Material search window, not for boards.
-# It has two special extra images, wm20 and bm20, which contain a
-# bishop and knight, for indicating a minor piece.
+# The piece icons of the Material search window. They have names of their own,
+# not the board's (wp20 ...): the board replaces those with the chosen piece
+# set, whose pieces may be invisible (Blindfold) or taller than a button.
+# Two extra images, matSearch_wm and matSearch_bm, contain a bishop and a
+# knight, for indicating a minor piece.
 #
 
-image create photo wm20 -data {
+image create photo matSearch_wm -data {
   R0lGODlhFAAUAMIAAH9/f7+/vz8/PwAAAP///////////////yH5BAEKAAcALAAAAAAUABQA
   AANweLp8cCG02cSwNB8RSACctgBAR3iDqJDd5wlidBLCHGb1CQzzx+yPDYAWyJ1gixpSwOLM
   CClFESSRup7RImF42zxP0Vpg0EE6SGjSCqxTKYxHN4RJ6sYETHxVNa3vM2gDQyBoGkNbhIdq
   FHRBZyAaCQA7}
 
-image create photo bm20 -data {
+image create photo matSearch_bm -data {
   R0lGODlhFAAUAMIAAH9/f7+/vwAAAD8/P////////////////yH5BAEKAAcALAAAAAAUABQA
   AANneLp8cCG02YQYgupj+5CbEgyYAAQCuJHlNYZo1wHDo7VyOjSAebQxS69R25UCvVlmMXIp
   TrmhSGgB4S5LzoVQegK+YJtWwLWEFjnzGVL7ftYQMoGQggerZ3CrLealoxomXxJIX1kNCQA7
 }
 
-image create photo p20 -data {
+image create photo matSearch_sheet -data {
   R0lGODlh8AAUAMIAAH9/fz8/P7+/vwAAAP///////////////yH5BAEKAAcALAAAAADwABQA
   AAP+eLrc/jDKSau9OOvNu/8VAIBkJAhl2ohqe5xuCgTBGL/oQaMwJew30KwWhAkGA0Vv8gvk
   LALRUxJ9BTSAk40qFXWzkKZWCmQit5Uo2GdDW4ZuiFQ9koZ33mxZAjhjBidJFDNIRBgBhRQD
@@ -43,11 +45,11 @@ image create photo p20 -data {
   8cUYZ6xxBwkAADs=
 }
 
-image create photo e20 -height 20 -width 20
+image create photo matSearch_e -height 20 -width 20
 set x 0
 foreach p {wp wn wb wr wq wk bp bn bb br bq bk} {
-  image create photo ${p}20 -width 20 -height 20
-  ${p}20 copy p20 -from $x 0 [expr $x + 19] 19
+  image create photo matSearch_$p -width 20 -height 20
+  matSearch_$p copy matSearch_sheet -from $x 0 [expr $x + 19] 19
   incr x 20
 }
 
@@ -100,11 +102,11 @@ proc makePieceMenu {w varName} {
   ttk::menubutton $w -menu $w.menu -style Pad0.Small.TButton
   menu $w.menu -tearoff 0
   $w.menu add radiobutton -label " ? " -variable $varName -value "?" \
-      -command "$w configure -image e20"  -hidemargin 1
+      -command "$w configure -image matSearch_e"  -hidemargin 1
   foreach i {wk wq wr wb wn wp bk bq br bb bn bp} {
-    $w.menu add radiobutton -label $i -image ${i}20 -value $i \
+    $w.menu add radiobutton -label $i -image matSearch_$i -value $i \
         -variable $varName \
-        -command "$w configure -image ${i}20"  -hidemargin 1
+        -command "$w configure -image matSearch_$i"  -hidemargin 1
   }
   foreach i {" ? " wk bk} {
     $w.menu entryconfigure $i -columnbreak 1
@@ -122,9 +124,9 @@ proc updatePatternImages {} {
       .sm.mp.patt.grid.b$i configure -image tb_cross
     }
     if {$pattPiece($i) == "?"} {
-      .sm.mp.patt.grid.p$i configure -image e20
+      .sm.mp.patt.grid.p$i configure -image matSearch_e
     } else {
-      .sm.mp.patt.grid.p$i configure -image "$pattPiece($i)20"
+      .sm.mp.patt.grid.p$i configure -image matSearch_$pattPiece($i)
     }
   }
 }
@@ -307,7 +309,7 @@ proc ::search::material {{ref_base ""}} {
     ttk::button $f.w2 -text "2" -command "set pMin(w$i) 2; set pMax(w$i) 2"
     ttk::button $f.wa -text "0+" -command "set pMin(w$i) 0; set pMax(w$i) 2"
     ttk::button $f.w1p -text "1+" -command "set pMin(w$i) 1; set pMax(w$i) 2"
-    ttk::label $f.wi -image w${i}20 -font font_Small
+    ttk::label $f.wi -image matSearch_w$i -font font_Small
     ttk::label $f.wto -text "-" -font font_Small -padding 0
     ttk::entry $f.wmin -width 2 -textvar pMin(w$i) -font font_Small -justify right \
         -validate all -validatecommand [list checkPieceCounts %P %V pMin(w$i)]
@@ -321,7 +323,7 @@ proc ::search::material {{ref_base ""}} {
     ttk::button $f.b2 -text "2" -command "set pMin(b$i) 2; set pMax(b$i) 2"
     ttk::button $f.ba -text "0+" -command "set pMin(b$i) 0; set pMax(b$i) 2"
     ttk::button $f.b1p -text "1+" -command "set pMin(b$i) 1; set pMax(b$i) 2"
-    ttk::label $f.bi -image b${i}20 -font font_Small
+    ttk::label $f.bi -image matSearch_b$i -font font_Small
     ttk::label $f.bto -text "-" -font font_Small
     ttk::entry $f.bmin -width 2 -textvar pMin(b$i) -font font_Small -justify right \
         -validate all -validatecommand [list checkPieceCounts %P %V pMin(b$i)]
@@ -586,8 +588,8 @@ proc ::search::material {{ref_base ""}} {
   ttk::frame $w.mp.material.bishops
   set f $w.mp.material.bishops
   pack $f -side right -pady 5
-  ttk::label $f.wb -image wb20
-  ttk::label $f.bb -image bb20
+  ttk::label $f.wb -image matSearch_wb
+  ttk::label $f.bb -image matSearch_bb
   ttk::checkbutton $f.same -text $::tr(SameColor) -variable sameBishops -command set1Bishops
   ttk::checkbutton $f.opp -text $::tr(OppColor) -variable oppBishops -command set1Bishops
   pack $f.wb $f.bb -side left -anchor w
