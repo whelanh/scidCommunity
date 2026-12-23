@@ -730,9 +730,8 @@ uint64_t movesDigest(const std::vector<std::string>& moves) {
 	return (h ^ static_cast<uint64_t>(moves.size())) * kFnvPrime;
 }
 
-// True if a comment contains nothing but the clock/eval annotations that the
-// online sites write automatically. Any text the user added makes the copy
-// worth keeping rather than overwriting.
+} // namespace
+
 bool isAutomaticComment(std::string_view comment) {
 	auto skipSpace = [&](size_t pos) {
 		while (pos < comment.size() &&
@@ -760,6 +759,8 @@ bool isAutomaticComment(std::string_view comment) {
 		pos = end + 1;
 	}
 }
+
+namespace {
 
 // True if the old copy has analysis the user would not want replaced: a
 // variation, a NAG, a coloured square/arrow, or a text comment. Clock and

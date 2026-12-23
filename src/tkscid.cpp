@@ -62,6 +62,7 @@
 #include <deque>
 #include <filesystem>
 #include <future>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <numeric>
@@ -3798,13 +3799,65 @@ int sc_game_load(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   return OK;
 }
 
+/// @return the number of main line moves played before the first one that has
+/// a variation, a NAG or a comment of its own (not only clocks and evals).
+static uint pliesBeforeAnalysis(Game &game) {
+  uint ply = 0;
+  game.MoveToStart();
+  while (!game.GetCurrentMoveNode()->varChild && game.MoveForward() == OK) {
+    if (*game.GetNags() || !isAutomaticComment(game.GetMoveComment()))
+      break;
+    ++ply;
+  }
+  return ply;
+}
+
+/// Add the comment and the NAGs of @e src's last move to @e dst's last move.
+/// At the start of a variation it is the comment before its first move.
+static void copyAnnotations(Game &src, Game &dst) {
+  dst.SetMoveComment(src.GetMoveComment());
+  for (const byte *nag = src.GetNags(); *nag; ++nag) {
+    dst.AddNag(*nag);
+  }
+}
+
+/// Add to @e dst the next moves of the line @e src is in, up to @e maxMoves,
+/// with their annotations and the whole variations to each of them.
+/// Both games must be at the same position; they are left after the last move.
+/// @return the number of moves added.
+static uint copyLine(Game &src, Game &dst, uint maxMoves) {
+  uint nMoves = 0;
+  for (; nMoves < maxMoves && src.GetCurrentMove(); ++nMoves) {
+    // The two games can have reached the position with different piece lists.
+    simpleMoveT sm = *src.GetCurrentMove();
+    dst.currentPos()->fillMove(sm);
+    dst.AddMove(sm);
+    for (uint i = 0; src.MoveIntoVariation(i) == OK; ++i) {
+      dst.AddVariation();
+      copyAnnotations(src, dst);
+      copyLine(src, dst, std::numeric_limits<uint>::max());
+      src.MoveExitVariation();
+      dst.MoveExitVariation();
+      dst.MoveForward();
+    }
+    src.MoveForward();
+    copyAnnotations(src, dst);
+  }
+  return nMoves;
+}
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_game_merge:
 //    Merge the specified game into a variation from the current
 //    game position.
+//    By default only the moves of its main line are added. If
+//    <includeVars> is true its variations, comments and NAGs are added too.
+//    The merged variation then starts early enough to hold all of them, so
+//    it repeats the moves the two games share after the first annotated one.
 int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  const char *usage = "Usage: sc_game merge <baseNum> <gameNum> [<endPly>]";
-  if (argc < 4 || argc > 5) {
+  const char *usage =
+      "Usage: sc_game merge <baseNum> <gameNum> [<endPly> [<includeVars>]]";
+  if (argc < 4 || argc > 6) {
     return errorResult(ti, usage);
   }
 
@@ -3814,9 +3867,10 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
   uint gnum = strGetUnsigned(argv[3]);
   uint endPly = 9999; // Defaults to huge number for all moves.
-  if (argc == 5) {
+  if (argc >= 5) {
     endPly = strGetUnsigned(argv[4]);
   }
+  const bool includeVars = argc == 6 && strGetBoolean(argv[5]);
 
   if (gnum < 1 || gnum > base->numGames()) {
     return errorResult(ti, "Invalid game number.");
@@ -3841,7 +3895,9 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const IndexEntry *ie = base->getIndexEntry(gnum);
   auto bbuf = base->getGame(*ie);
   Game *merge = scratchGame;
-  if (merge->DecodeMovesOnly(bbuf) != OK) {
+  const errorT err = includeVars ? base->getGame(*ie, *merge)
+                                 : merge->DecodeMovesOnly(bbuf);
+  if (err != OK) {
     return errorResult(ti, "Error decoding game.");
   }
   if (merge->HasNonStandardStart()) {
@@ -3850,6 +3906,13 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
   // Set up an array of all the game positions in the merge game:
   uint nMergePos = merge->GetNumHalfMoves() + 1;
+  if (includeVars) {
+    // Do not match a position after the first annotated move: what precedes
+    // the matched position is not added.
+    const uint ply = pliesBeforeAnalysis(*merge);
+    if (ply < endPly)
+      nMergePos = std::min(nMergePos, ply + 1);
+  }
   typedef char compactBoardStr[36];
   compactBoardStr *mergeBoards = new compactBoardStr[nMergePos];
   merge->MoveToStart();
@@ -3899,13 +3962,21 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   db->game->MoveForward();
   db->game->AddVariation();
   db->gameAltered = true;
+  if (includeVars) {
+    // The comment before the merge game's first move.
+    merge->MoveToStart();
+    copyAnnotations(*merge, *db->game);
+  }
   if (sm) {
     // We need to replicate the last move of the current game.
     db->game->AddMove(*sm);
   }
   merge->MoveToPly(mergePly);
   ply = mergePly;
-  while (ply < endPly) {
+  if (includeVars && ply < endPly) {
+    ply += copyLine(*merge, *db->game, endPly - ply);
+  }
+  while (!includeVars && ply < endPly) {
     simpleMoveT *mergeMove = merge->GetCurrentMove();
     if (merge->MoveForward() != OK) {
       break;
@@ -3924,6 +3995,10 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const auto welo = ie->GetWhiteElo();
   const auto belo = ie->GetBlackElo();
   auto dstr = DString();
+  if (includeVars && *db->game->GetMoveComment()) {
+    // Keep the comment copied from the merge game.
+    dstr.Append(db->game->GetMoveComment(), " ");
+  }
   dstr.Append(RESULT_LONGSTR[ie->GetResult()]);
   if (ply < merge->GetNumHalfMoves()) {
     dstr.Append("(", (merge->GetNumHalfMoves() + 1) / 2, ")");

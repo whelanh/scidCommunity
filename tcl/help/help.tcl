@@ -2144,6 +2144,15 @@ set helpText(GameList) {<h1>The Game List window</h1>
   of moves of the selected game to be shown, depending on whether you
   are interested in adding the whole game or just its opening phase.
   </p>
+  <p>
+  With <term>Include variations and comments</term> the variations, comments
+  and annotation symbols of the selected game are added too. If some of them
+  belong to moves that both games share, the new variation starts at the first
+  of those moves and repeats the shared ones, so that nothing is left out.
+  Only clock times and engine evaluations before that point are not copied.
+  The number of moves limits the main line of the selected game; the variations
+  to the moves it keeps are added whole.
+  </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }

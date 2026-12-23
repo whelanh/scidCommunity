@@ -862,6 +862,7 @@ translate E LoadGame {Load Game}
 translate E PgnOpenInViewer {Open in PGN Viewer}
 translate E MergeGame {Merge Game}
 translate E MergeGames {Merge Games}
+translate E MergeIncludeVars {Include variations and comments}
 translate E Preview {Preview}
 translate E Revert {Revert}
 translate E Rename {Rename}
