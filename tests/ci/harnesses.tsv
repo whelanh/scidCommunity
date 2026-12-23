@@ -167,4 +167,5 @@ startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples
 startup-smoke	app	tests/tcl/help_stack_page.tcl	Stack help page and its pictures		
 startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the real sc_tree stats		
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
+startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		

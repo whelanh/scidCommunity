@@ -267,6 +267,7 @@ proc ::tablebase::lookupPosition {} {
     
     toplevel $w
     wm title $w [tr TBLookupTitle]
+    applyThemeColor_background $w
     wm resizable $w 0 0
     
     ttk::frame $w.content -padding 20
@@ -286,12 +287,6 @@ proc ::tablebase::lookupPosition {} {
         destroy $w.content.loading
         ::tablebase::displayResult $w $result $fen
     }
-    
-    # Center the window
-    update idletasks
-    set x [expr {[winfo screenwidth $w]/2 - [winfo width $w]/2}]
-    set y [expr {[winfo screenheight $w]/2 - [winfo height $w]/2}]
-    wm geometry $w "+$x+$y"
 }
 
 # ::tablebase::displayResult

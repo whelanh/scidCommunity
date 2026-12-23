@@ -803,6 +803,10 @@ jobs:
       #   The tab of a docked window with a menu (the Tree window): the gear
       #   half opens the menu, the X half closes the window.
       #
+      # tests/tcl/book_settings_app.tcl
+      #   The gear of the Book window shows and hides its settings panel,
+      #   docked, undocked and docked again.
+      #
 
   tcl9:
     name: Tcl 9.0

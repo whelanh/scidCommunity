@@ -4266,8 +4266,12 @@ set helpText(I,Author) {<h1>Informazioni di contatto</h1>
 set helpTitle(I,Book) "Finestra del libro"
 set helpText(I,Book) {<h1>Finestra del libro</h1>
   <p>
+  L'ingranaggio nella scheda della finestra mostra il pannello delle impostazioni, e lo
+  nasconde di nuovo per lasciare spazio alle mosse.
+  </p>
+  <p>
   Un elenco di tutti i file di libri presenti nella directory dei libri di scidCommunity è
-  presentato nell'elenco a discesa nella parte superiore della finestra. Per specificare il
+  presentato nell'elenco a discesa nella parte superiore del pannello delle impostazioni. Per specificare il
   directory in cui scidCommunity deve cercare i libri di apertura selezionare Opzioni /
   Directory dei libri dal menu. È possibile selezionare il libro attivo
   facilmente da quell'elenco.
@@ -4284,7 +4288,7 @@ set helpText(I,Book) {<h1>Finestra del libro</h1>
   la finestra riprodurrà quella mossa nella posizione corrente.
   </p>
   <p>
-  Nella parte inferiore della finestra del libro, il pulsante <i>Altre mosse</i> mostra le mosse
+  Nel pannello delle impostazioni, il pulsante <i>Altre mosse</i> mostra le mosse
   che non sono presenti nel libro ma fanno parte di righe che saranno presenti più avanti nel libro.
   Ciò consente a un motore di riprodurre le mosse migliori e di avere le risposte del libro disponibili nel file 
   libro se l'avversario sceglie mosse che non sono nel libro. La visualizzazione di quelle <i>Altre mosse </i>
