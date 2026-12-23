@@ -134,6 +134,8 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   $w.f.tl configure -wrap none -exportselection 1 -font font_Fixed
   #define default tags
   $w.f.tl tag configure bluefg -foreground DodgerBlue3
+  # A database annotation shown beside a mask move, set apart from the mask's own.
+  $w.f.tl tag configure dbnag -foreground gray50
   $w.f.tl tag configure greenfg -foreground SeaGreen
   $w.f.tl tag configure redfg -foreground red
   # Ensure color tags have highest priority
@@ -563,7 +565,8 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
   set tree(stale$baseNumber) 0
   catch {$w.f.tl itemconfigure 0 -foreground darkBlue}
 
-  # Extract evaluation NAGs from games and populate the mask or autoNag array
+  # Extract evaluation NAGs from games into the autoNag array. The mask is the
+  # user's own work: displayLines shows these beside it, nothing writes to it.
   if { !$err && $tree(nagsAutopopulate$baseNumber) == 1 } {
     # Clear stale auto NAGs from the previous position
     foreach key [array names ::tree::autoNag "$baseNumber,*"] {
@@ -581,9 +584,6 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
       if { $baseNumber == [sc_base current] } {
         set tree(lastFen$baseNumber) [sc_pos fen]
       }
-      if { $::tree::mask::maskFile != "" } {
-        ::tree::mask::setCacheFenIndex
-      }
       foreach entry $nagsData {
         set moveSAN [lindex $entry 0]
         set tree(nagHist$baseNumber,$moveSAN) [lrange $entry 1 end]
@@ -597,9 +597,6 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
         }
         if { $bestNag != "" } {
           set ::tree::autoNag($baseNumber,$moveSAN) $bestNag
-          if { $::tree::mask::maskFile != "" && [::tree::mask::moveExists $moveSAN] } {
-            catch { ::tree::mask::setNag $moveSAN $bestNag "" 0 }
-          }
         }
       }
     } errMsg ] } {
@@ -923,20 +920,34 @@ proc ::tree::displayLines { baseNumber moves } {
   set autoNagImg "tb_empty"
   if { [lsearch [image names] "::icon::tb_empty"] != -1 } { set autoNagImg "::icon::tb_empty" }
 
-  # Display the first line
   # A move can carry several NAGs, so the mask's NAG column is as wide as the
-  # longest one of this position.
+  # longest entry of this position: a mask move's symbols, or the database
+  # annotation shown on a row where the mask has no symbol for the column.
   set nagWidth 2
+  array set dbNag {}
   if { $maskFile != "" } {
     foreach m [::tree::mask::getAllMoves] {
       set nagWidth [expr { max($nagWidth, [string length [::tree::mask::nagText [lindex $m 1]]]) }]
     }
   }
+  if { $maskFile != "" && $tree(nagsAutopopulate$baseNumber) == 1 } {
+    for { set i 1 } { $i < [expr $len - 3 ] } { incr i } {
+      set lookMove [lindex [::untrans [lindex $moves $i 1]] 0]
+      if { [info exists ::tree::autoNag($baseNumber,$lookMove)]
+           && [::tree::mask::nagText [::tree::mask::getNag $lookMove]] eq "" } {
+        set dbNag($i) [::board::_nagDisplay $::tree::autoNag($baseNumber,$lookMove)]
+        set nagWidth [expr { max($nagWidth, [string length $dbNag($i)]) }]
+      }
+    }
+  }
+  set maskPad [string repeat " " [expr { $nagWidth + 2 }]]
+
+  # Display the first line
   if { $maskFile != "" || $showAutoNagCol } {
     $w.f.tl image create end -image $autoNagImg -align center
     $w.f.tl image create end -image $autoNagImg -align center
     if { $maskFile != "" } {
-      $w.f.tl insert end "  [string repeat " " $nagWidth]"
+      $w.f.tl insert end $maskPad
       $w.f.tl tag bind tagclick0 <ButtonPress-$::MB3> "::tree::mask::contextMenu $w.f.tl dummy %x %y %X %Y ; break"
     } else {
       $w.f.tl insert end "     "
@@ -971,7 +982,11 @@ proc ::tree::displayLines { baseNumber moves } {
         $w.f.tl tag configure color$i -background [::tree::mask::shownColor [::tree::mask::getColor $move]]
         $w.f.tl insert end "  " color$i
         # NAG tag
-        $w.f.tl insert end [::tree::mask::nagCell $move $nagWidth]
+        if { [info exists dbNag($i)] } {
+          $w.f.tl insert end [format %${nagWidth}s $dbNag($i)] dbnag
+        } else {
+          $w.f.tl insert end [::tree::mask::nagCell $move $nagWidth]
+        }
       } else  {
         $w.f.tl image create end -image tb_empty -align center
         $w.f.tl image create end -image tb_empty -align center
@@ -1048,7 +1063,7 @@ proc ::tree::displayLines { baseNumber moves } {
       $w.f.tl image create end -image $img -align center
       $w.f.tl image create end -image $img -align center
       if { $maskFile != "" } {
-        $w.f.tl insert end "  [string repeat " " $nagWidth]"
+        $w.f.tl insert end $maskPad
       } else {
         $w.f.tl insert end "     "
       }

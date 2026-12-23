@@ -146,6 +146,7 @@ startup-smoke	app	tests/tcl/review_diagram_scid.tcl	Review diagram mark read-bac
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
 startup-smoke	app	tests/tcl/engine_export_lines.tcl	Engine lines added with their scores, without copies		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
+startup-smoke	app	tests/tcl/merge_transposition.tcl	Merged moves keep their piece after a transposition		
 startup-smoke	app	tests/tcl/pgnviewer_ply.tcl	PGN viewer opens at the game list ply		
 startup-smoke	app	tests/tcl/search_all_databases.tcl	Search all open databases		
 startup-smoke	app	tests/tcl/search_sets_app.tcl	Refining a set that resolved to one database		
@@ -167,6 +168,7 @@ startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreada
 startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples		
 startup-smoke	app	tests/tcl/help_stack_page.tcl	Stack help page and its pictures		
 startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the real sc_tree stats		
+startup-smoke	app	tests/tcl/tree_mask_annotations_app.tcl	Tree Annotations leaves the mask alone	
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
 startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
