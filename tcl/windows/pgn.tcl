@@ -190,7 +190,17 @@ namespace eval pgn {
     }
 
     # Take input focus even if -state is disabled
-    bind $w.text <ButtonPress-1> "focus %W"
+    # The move tags navigate on the button release, before that binding runs, so
+    # update_current_move can tell a click from the other ways to change move.
+    bind $w.text <ButtonPress-1> {
+      focus %W
+      set ::pgn::clicking 1
+      after cancel ::pgn::centerCurrentMove
+    }
+    bind $w.text <ButtonRelease-1> {set ::pgn::clicking 0}
+
+    # A new size changes the wrapping and the middle of the window
+    bind $w.text <Configure> ::pgn::centerCurrentMove
 
     # Bind right button to popup a contextual menu:
     bind $w.text <ButtonPress-$::MB3> "::pgn::contextMenu .pgnWin.text %X %Y"
@@ -393,6 +403,26 @@ namespace eval pgn {
     }
   }
 
+  # 1 while the left button is down in the PGN text
+  variable clicking 0
+
+  # Puts the current move in the middle of the window, if the user wants it
+  # there: after a jump the moves and comments that follow it would otherwise
+  # fall off the foot. The text is painted when idle, so the two scrolls show as
+  # one, and as none while the move stays on the same line.
+  proc centerCurrentMove {} {
+    set w .pgnWin.text
+    if {!$::pgn::centerMove || ![winfo exists $w]} { return }
+    set move [lindex [$w tag ranges Current] 0]
+    if {$move eq ""} { return }
+    $w see $move
+    set line [$w dlineinfo $move]
+    if {[llength $line] == 5} {
+      $w yview scroll \
+          [expr {[lindex $line 1] + [lindex $line 3] / 2 - [winfo height $w] / 2}] pixels
+    }
+  }
+
   proc update_current_move {} {
     if {[winfo exists .pgnWin]} {
       set offset [sc_pos pgnOffset]
@@ -400,15 +430,16 @@ namespace eval pgn {
       set moveRange [.pgnWin.text tag nextrange "m_$offset" 1.0]
       if {[llength $moveRange] == 2} {
         .pgnWin.text tag add Current [lindex $moveRange 0] [lindex $moveRange 1]
-        .pgnWin.text see [lindex $moveRange 1]
-        if {$::pgn::centerMove} {
-          # put the current move in the middle of the window: after a jump the
-          # moves and comments that follow it would otherwise fall off the foot
-          set line [.pgnWin.text dlineinfo [lindex $moveRange 0]]
-          if {[llength $line] == 5} {
-            .pgnWin.text yview scroll \
-                [expr {[lindex $line 1] + [lindex $line 3] / 2 - [winfo height .pgnWin.text] / 2}] pixels
-          }
+        if {!$::pgn::centerMove} {
+          .pgnWin.text see [lindex $moveRange 1]
+        } elseif {$::pgn::clicking} {
+          # Scrolling now would put another move under the pointer, and the
+          # second press of a double click would open that move's comment. Wait
+          # until Tk no longer takes a press for the second one.
+          after cancel ::pgn::centerCurrentMove
+          after 500 ::pgn::centerCurrentMove
+        } else {
+          ::pgn::centerCurrentMove
         }
       } else {
         .pgnWin.text yview moveto 0

@@ -102,6 +102,7 @@ tk-dialogs	wish	tests/tcl/comment_nag_buttons_tk.tcl	Comment editor symbol butto
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
 tk-dialogs	wish	tests/tcl/comment_infobar_tk.tcl	Comment Info Bar and palette		
 tk-dialogs	wish	tests/tcl/comment_focus_tk.tcl	Comment editor focus keys		
+tk-dialogs	wish	tests/tcl/pgn_center_tk.tcl	PGN window centres the current move		
 tk-dialogs	wish	tests/tcl/repetition_notice_tk.tcl	Repetition notice		
 tk-dialogs	wish	tests/tcl/var_popup_tk.tcl	Variation window		
 tk-dialogs	wish	tests/tcl/htext_link_colors.tcl	Help text link colours		
