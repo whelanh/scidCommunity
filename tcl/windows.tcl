@@ -109,19 +109,44 @@ proc setWinLocation {win} {
 }
 
 # Hyprland (XWayland) does not center floating windows, so they appear at the
-# top-left of the screen, often partially off-screen. Center a toplevel on its
-# screen once its contents have been laid out. This is only used under
-# Hyprland, so KDE, GNOME, Windows and other desktops keep their native
-# window placement.
-proc centerWindowHyprland {w} {
+# top-left of the screen, often partially off-screen. Center a toplevel over the
+# main window once its contents have been laid out. Not over the screen: under
+# XWayland that is all the monitors together, so its center can be the edge
+# between two of them. The screen is the fallback while the main window is not
+# shown. This is only used under Hyprland, so KDE, GNOME, Windows and other
+# desktops keep their native window placement.
+#
+# placedOver is for the second look this proc schedules: at startup the
+# compositor may still move or tile the main window after a dialog was placed.
+proc centerWindowHyprland {w {placedOver ""}} {
   if {![winfo exists $w]} { return }
   update idletasks
+  set sw [winfo screenwidth $w]
+  set sh [winfo screenheight $w]
+  set over [list 0 0 $sw $sh]
+  if {$w ne "." && [winfo ismapped .]} {
+    set over [list [winfo rootx .] [winfo rooty .] [winfo width .] [winfo height .]]
+  }
+  if {$placedOver eq ""} {
+    after 500 [list centerWindowHyprland $w $over]
+  } elseif {$over eq $placedOver} {
+    return
+  }
+  lassign $over ox oy ow oh
   set ww [winfo reqwidth $w]
   set wh [winfo reqheight $w]
-  set x [expr {([winfo screenwidth $w] - $ww) / 2}]
-  set y [expr {([winfo screenheight $w] - $wh) / 2}]
-  if {$x < 0} { set x 0 }
-  if {$y < 0} { set y 0 }
+  set x [expr {$ox + ($ow - $ww) / 2}]
+  set y [expr {$oy + ($oh - $wh) / 2}]
+  # The update notice opens a few seconds after the startup tip, which stays on
+  # top: put it below the tip, or above it if there is no room, not under it.
+  if {$w eq ".updateDlg" && [winfo exists .tipsWin] && [winfo ismapped .tipsWin]} {
+    set gap 12
+    set x [expr {[winfo rootx .tipsWin] + ([winfo width .tipsWin] - $ww) / 2}]
+    set y [expr {[winfo rooty .tipsWin] + [winfo height .tipsWin] + $gap}]
+    if {$y + $wh > $sh} { set y [expr {[winfo rooty .tipsWin] - $wh - $gap}] }
+  }
+  set x [expr {max(0, min($x, $sw - $ww))}]
+  set y [expr {max(0, min($y, $sh - $wh))}]
   catch { wm geometry $w +$x+$y }
 }
 
