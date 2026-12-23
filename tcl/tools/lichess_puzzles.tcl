@@ -320,6 +320,7 @@ namespace eval ::lichess_puzzles {
         set x [expr {([winfo screenwidth $w] - [winfo reqwidth $w]) / 2}]
         set y [expr {([winfo screenheight $w] - [winfo reqheight $w]) / 2}]
         wm geometry $w "+$x+$y"
+        if {[isHyprlandSession]} { centerWindowHyprland $w }
 
         set ::lichess_puzzles::puzzleActive 1
 

@@ -238,6 +238,7 @@ proc ::lichess_openex::openDialog {} {
     set x [expr {([winfo screenwidth $w] - [winfo reqwidth $w]) / 2}]
     set y [expr {([winfo screenheight $w] - [winfo reqheight $w]) / 2}]
     wm geometry $w "+$x+$y"
+    if {[isHyprlandSession]} { centerWindowHyprland $w }
 
     focus $w.buttons.go
 }
@@ -656,6 +657,7 @@ proc ::lichess_openex::queryExplorer {} {
         set x [expr {([winfo screenwidth $w] - $winWidth) / 2}]
         set y [expr {([winfo screenheight $w] - $winHeight) / 2}]
         wm geometry $w "+$x+$y"
+        if {[isHyprlandSession]} { centerWindowHyprland $w }
     }
     update idletasks
     set ::lichess_openex::lastResultGeometry [wm geometry $w]

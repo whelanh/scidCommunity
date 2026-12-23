@@ -186,6 +186,7 @@ proc ::optable::makeReportWin {args} {
     set y [winfo screenheight $w]; set y [expr $y - 20]; set y [expr $y / 2]
     wm geometry $w +$x+$y
     wm deiconify $w
+    if {[isHyprlandSession]} { centerWindowHyprland $w }
     grab $w.b.cancel
     progressBarSet $w.c1 401 21
   }

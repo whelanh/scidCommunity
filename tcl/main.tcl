@@ -1006,6 +1006,9 @@ proc editMyPlayerNames {} {
   # centerWindowHyprland.
   wm geometry $w ${gw}x${gh}+${x}+${y}
   after 1 [list wm geometry $w ${gw}x${gh}+${x}+${y}]
+  if {[isHyprlandSession]} {
+    after 1 [list centerWindowHyprland $w "" [list $gw $gh]]
+  }
   ::win::makeVisible $w
 }
 

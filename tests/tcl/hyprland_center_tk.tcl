@@ -96,6 +96,14 @@ centerWindowHyprland .d
 checkEq "bottom right" [pos .d] "[expr {$sw - 300}] [expr {$sh - 200}]"
 destroy .d
 
+puts "\na caller that sizes the window itself gives the size"
+wm geometry . 400x300+40+30
+update
+dialog .d 100 50
+centerWindowHyprland .d "" {200 100}
+checkEq "centred for that size" [pos .d] "140 130"
+destroy .d
+
 puts "\nthe update notice does not hide under the startup tip"
 wm geometry . 400x300+40+30
 place .tipsWin 240 100 120 130

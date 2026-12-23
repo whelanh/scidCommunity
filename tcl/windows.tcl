@@ -118,7 +118,9 @@ proc setWinLocation {win} {
 #
 # placedOver is for the second look this proc schedules: at startup the
 # compositor may still move or tile the main window after a dialog was placed.
-proc centerWindowHyprland {w {placedOver ""}} {
+# size, as {width height}, is for a caller that sizes the window itself; by
+# default it is the size the contents ask for.
+proc centerWindowHyprland {w {placedOver ""} {size ""}} {
   if {![winfo exists $w]} { return }
   update idletasks
   set sw [winfo screenwidth $w]
@@ -128,13 +130,13 @@ proc centerWindowHyprland {w {placedOver ""}} {
     set over [list [winfo rootx .] [winfo rooty .] [winfo width .] [winfo height .]]
   }
   if {$placedOver eq ""} {
-    after 500 [list centerWindowHyprland $w $over]
+    after 500 [list centerWindowHyprland $w $over $size]
   } elseif {$over eq $placedOver} {
     return
   }
   lassign $over ox oy ow oh
-  set ww [winfo reqwidth $w]
-  set wh [winfo reqheight $w]
+  if {$size eq ""} { set size [list [winfo reqwidth $w] [winfo reqheight $w]] }
+  lassign $size ww wh
   set x [expr {$ox + ($ow - $ww) / 2}]
   set y [expr {$oy + ($oh - $wh) / 2}]
   # The update notice opens a few seconds after the startup tip, which stays on
