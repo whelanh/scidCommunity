@@ -854,6 +854,7 @@ translate G LoadGame {Φώρτωση παρτίδας}
 translate G PgnOpenInViewer {Άνοιγμα στο PGN Viewer}
 translate G MergeGame {Συνένωση παρτίδας}
 translate G MergeGames {Συνένωση παρτίδων}
+translate G MergeIncludeVars {Συμπεριλάβετε παραλλαγές και σχόλια}
 translate G Preview {Προεπισκόπηση}
 translate G Revert {Επαναφορά}
 translate G Rename {Μετονομασία}

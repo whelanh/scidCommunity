@@ -822,6 +822,7 @@ translate Z LoadGame {Mchezo wa Kupakia}
 translate Z PgnOpenInViewer {Fungua katika Kitazamaji cha PGN}
 translate Z MergeGame {Unganisha Mchezo}
 translate Z MergeGames {Unganisha Michezo}
+translate Z MergeIncludeVars {Jumuisha tofauti na maoni}
 translate Z Preview {Hakiki}
 translate Z Revert {Rudisha}
 translate Z Rename {Badilisha jina}

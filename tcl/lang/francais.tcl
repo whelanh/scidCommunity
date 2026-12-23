@@ -834,6 +834,7 @@ translate F LoadGame {Charger cette partie}
 translate F PgnOpenInViewer {Ouvrir dans le visionneur PGN}
 translate F MergeGame {Fusionner la partie comme variante}
 translate F MergeGames {Fusionner les parties}
+translate F MergeIncludeVars {Inclure des variantes et des commentaires}
 translate F Preview {Prévisualiser}
 translate F Revert {Rétablir}
 translate F Rename {Renommer}

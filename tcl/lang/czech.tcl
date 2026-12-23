@@ -826,6 +826,7 @@ translate C LoadGame {Nathnout partii}
 translate C PgnOpenInViewer {Otevřít v prohlížeči PGN}
 translate C MergeGame {Pipojit partii}
 translate C MergeGames {Pipojit partie}
+translate C MergeIncludeVars {Zahrňte variace a komentáře}
 translate C Preview {Nhled}
 translate C Revert {Vrtit se}
 translate C Rename {Přejmenovat}

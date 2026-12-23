@@ -829,6 +829,7 @@ translate R LoadGame {Загрузка партии}
 translate R PgnOpenInViewer {Открыть в программе просмотра PGN}
 translate R MergeGame {Объединение партий}
 translate R MergeGames {Объединение партий}
+translate R MergeIncludeVars {Включите варианты и комментарии}
 translate R Preview {Предварительный просмотр}
 translate R Revert {Возвратиться}
 translate R Rename {Переименовать}

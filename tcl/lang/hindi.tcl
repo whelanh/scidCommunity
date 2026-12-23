@@ -822,6 +822,7 @@ translate h LoadGame {खेल लोड करें}
 translate h PgnOpenInViewer {पीजीएन व्यूअर में खोलें}
 translate h MergeGame {मर्ज गेम}
 translate h MergeGames {खेलों को मर्ज करें}
+translate h MergeIncludeVars {विविधताएँ और टिप्पणियाँ शामिल करें}
 translate h Preview {पूर्व दर्शन}
 translate h Revert {फिर लौट आना}
 translate h Rename {नाम बदलें}

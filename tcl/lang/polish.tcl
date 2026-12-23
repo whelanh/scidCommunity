@@ -862,6 +862,7 @@ translate P LoadGame {Wczytaj partię}
 translate P PgnOpenInViewer {Otwórz w przeglądarce PGN}
 translate P MergeGame {Scal partię}
 translate P MergeGames {Scal partie}
+translate P MergeIncludeVars {Dołącz odmiany i komentarze}
 translate P Preview {Podgląd}
 translate P Revert {Przywróć}
 translate P Rename {Zmień nazwę}

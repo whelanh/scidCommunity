@@ -822,6 +822,7 @@ translate b LoadGame {লোড গেম}
 translate b PgnOpenInViewer {PGN ভিউয়ারে খুলুন}
 translate b MergeGame {গেম মার্জ করুন}
 translate b MergeGames {গেম মার্জ করুন}
+translate b MergeIncludeVars {বৈচিত্র এবং মন্তব্য অন্তর্ভুক্ত করুন}
 translate b Preview {পূর্বরূপ}
 translate b Revert {প্রত্যাবর্তন}
 translate b Rename {নাম পরিবর্তন করুন}

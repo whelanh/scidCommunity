@@ -758,6 +758,7 @@ translate d LoadGame {Hent parti}
 translate d PgnOpenInViewer {Åbn i PGN-viseren}
 translate d MergeGame {Flet parti}
 translate d MergeGames {Flet partier}
+translate d MergeIncludeVars {Medtag variationer og kommentarer}
 translate d Preview {Forhåndsvisning}
 translate d Revert {Gendan}
 translate d Rename {Omdøb}

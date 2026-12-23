@@ -833,6 +833,7 @@ translate W LoadGame {Ladda parti}
 translate W PgnOpenInViewer {Öppna i PGN Viewer}
 translate W MergeGame {Slå samman parti}
 translate W MergeGames {Slå samman partier}
+translate W MergeIncludeVars {Inkludera varianter och kommentarer}
 translate W Preview {Förhandsgranska}
 translate W Revert {Ångra inmatning}
 translate W Rename {Döpa om}

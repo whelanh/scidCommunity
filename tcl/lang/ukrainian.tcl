@@ -823,6 +823,7 @@ translate Q LoadGame {Завантажити гру}
 translate Q PgnOpenInViewer {Відкрити в PGN Viewer}
 translate Q MergeGame {Гра «Злиття».}
 translate Q MergeGames {Злиття ігор}
+translate Q MergeIncludeVars {Додайте варіації та коментарі}
 translate Q Preview {Попередній перегляд}
 translate Q Revert {Повернути}
 translate Q Rename {Перейменувати}
