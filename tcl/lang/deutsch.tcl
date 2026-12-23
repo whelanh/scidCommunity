@@ -2632,21 +2632,21 @@ translate D BatchProgress {Batch-Kommentarfortschritt}
 translate D BatchComplete {Stapelanmerkung abgeschlossen!}
 translate D BatchCancelled {Stapelanmerkung abgebrochen}
 translate D BatchStart {Start}
-translate D BatchCancel {Stornieren}
-translate D BatchCompleted {vollendet}
+translate D BatchCancel {Abbrechen}
+translate D BatchCompleted {Beendet}
 translate D BatchGames {Spiele}
 translate D BatchProcessed {verarbeitet}
 translate D BatchUnscoredPlies {Halbzüge ohne Urteil: %s}
-translate D TablebaseWindow {Tablebase-Fenster}
+translate D TablebaseWindow {Endspieltabellen-Fenster}
 translate D TBWinMoves {--- Gewinnzüge ---}
-translate D TBDrawMoves {--- Zeichenbewegungen ---}
-translate D TBLossMoves {--- Züge verlieren ---}
-translate D TBNoMoves {Keine legalen Schritte gefunden.}
-translate D TBTooMany {Zu viele Stücke. Der Lichess-Tischfuß trägt bis zu 7 Teile.}
+translate D TBDrawMoves {--- Remiszüge ---}
+translate D TBLossMoves {--- Verlustzüge ---}
+translate D TBNoMoves {Keine legalen Züge gefunden.}
+translate D TBTooMany {Es sind maximal 7 Figuren für die Lichess-Endspieltabellen möglich.}
 translate D TBQuerying {Lichess-API wird abgefragt...}
 translate D TBError {Fehler beim Starten von Curl zur Abfrage von Lichess.}
-translate D TBQueryError {Ungültige Antwort von der Tablebase-API.}
-translate D TBNotFound {Position in der Tabellenbasis nicht gefunden oder API-Fehler.}
+translate D TBQueryError {Ungültige Antwort von der Endspieltabellen-API.}
+translate D TBNotFound {Position in der Endspieltabelle nicht gefunden oder API-Fehler.}
 translate D TBCategory {Positionskategorie:}
 translate D TBTrainingHidden {(Trainingsmodus; Ergebnisse werden ausgeblendet)}
 

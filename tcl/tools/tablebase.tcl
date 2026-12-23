@@ -526,6 +526,7 @@ proc ::tablebase::window::Open {} {
     }
     
     ::createToplevel $w
+    applyThemeColor_background $w
     ::setTitle $w "scidCommunity: [tr TablebaseWindow]"
     
     # Control frame at the bottom
@@ -752,11 +753,11 @@ proc ::tablebase::window::displayResults {jsonData fen} {
     if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson]} {
         # Parse individual moves manually using regex
         set moveMatches [regexp -all -inline {\{[^\}]+\}} $movesJson]
-        
+
         set winMoves {}
         set drawMoves {}
         set lossMoves {}
-        
+
         foreach moveObj $moveMatches {
             set uci ""
             set san ""
@@ -773,16 +774,16 @@ proc ::tablebase::window::displayResults {jsonData fen} {
             if {$san eq ""} { set san [::tablebase::uciToSan $uci $fen] }
             
             # Format display string
-            set displayStr [format "%-8s %-12s DTZ: %-4s" $san $mcat [expr {$dtz ne "" ? abs($dtz) : "-"}]]
+            set displayStr [format "%-8s DTZ: %-4s" $san [expr {$dtz ne "" ? abs($dtz) : "-"}]]
             if {$dtm ne ""} {
                 append displayStr [format " DTM: %-4s" [expr {abs($dtm)}]]
             }
             
             # Classify by category (the Lichess API no longer includes a wdl field)
             switch -glob $mcat {
-                "win"  { lappend winMoves  [list $dtz $dtm $displayStr $san] }
+                "loss"  { lappend winMoves  [list $dtz $dtm $displayStr $san] }
                 "draw" { lappend drawMoves [list $dtz $dtm $displayStr $san] }
-                "loss" { lappend lossMoves [list $dtz $dtm $displayStr $san] }
+                "win" { lappend lossMoves [list $dtz $dtm $displayStr $san] }
                 default { lappend drawMoves [list $dtz $dtm $displayStr $san] }
             }
         }
