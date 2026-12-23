@@ -124,6 +124,7 @@ tk-dialogs	wish	tests/tcl/export_diagrams_tk.tcl	Export dialog diagrams
 tk-dialogs	wish	tests/tcl/search_moves_tk.tcl	Moves search window		
 tk-dialogs	wish	tests/tcl/board_animation_tk.tcl	Board animation and redraw		
 tk-dialogs	wish	tests/tcl/board_image_tk.tcl	Board screenshot		
+tk-dialogs	wish	tests/tcl/piece_sheets_tk.tcl	Piece set sheets		
 tk-dialogs	wish	tests/tcl/search_cql_tk.tcl	CQL search window		
 tk-dialogs	wish	tests/tcl/book_obr_columns_tk.tcl	Book window .obr games column		
 tk-dialogs	wish	tests/tcl/book_click_tk.tcl	Book window plays the clicked move		
