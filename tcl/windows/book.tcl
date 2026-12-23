@@ -440,11 +440,7 @@ namespace eval book {
       }
       $txt tag add bookMove$line $line.0 $line.end
       $txt tag add mv$move $line.0 $line.end
-      if {$move == $nextmove} {
-        $txt tag bind bookMove$line <ButtonPress-1> ::move::Forward
-      } else {
-        $txt tag bind bookMove$line <ButtonPress-1> "::book::makeBookMove $move"
-      }
+      $txt tag bind bookMove$line <ButtonPress-1> "::book::makeBookMove $move"
       $txt tag bind bookMove$line <Any-Enter> "::book::hoverMove $move enter"
       $txt tag bind bookMove$line <Any-Leave> "::book::hoverMove $move leave"
     }
@@ -643,11 +639,7 @@ namespace eval book {
           green { lappend tags obrGreen }
         }
       }
-      if {$san == $nextmove} {
-        set click ::move::Forward
-      } else {
-        set click [list ::book::makeBookMove $san]
-      }
+      set click [list ::book::makeBookMove $san]
       set enter "[list ::book::hoverMove $san enter]; [list ::book::showObrInfo $b $detail]"
       set leave "[list ::book::hoverMove $san leave]; [list ::book::showObrInfo $b {}]"
       $txt insert end $text $tags
@@ -719,6 +711,9 @@ namespace eval book {
   ################################################################################
   #
   ################################################################################
+  # Play the clicked move $move: a move the game already has here, the next one
+  # or a variation, is followed. Not ::move::Forward for the next one: where
+  # there are variations it asks which line to take, and the click has chosen.
   proc makeBookMove { move } {
     addSanMove $move
   }
