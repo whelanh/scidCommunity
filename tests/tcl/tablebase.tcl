@@ -21,10 +21,22 @@ proc check {label got want} {
     }
 }
 
-proc tr {tag} { return $tag }
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+
+# The popup's sentences are read from the English catalogue; every other tag
+# stands for itself.
+set fh [open [file join $root tcl lang english.tcl] r]
+fconfigure $fh -encoding utf-8
+foreach {- tag text} [regexp -all -inline -line \
+        {^translate E (TBSyzygy\w+) \{(.*)\}$} [read $fh]] {
+    set english($tag) $text
+}
+close $fh
+proc tr {tag} {
+    return [expr {[info exists ::english($tag)] ? $::english($tag) : $tag}]
+}
 proc ::themeFollowsFrame {w} {}
 
-set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl tools tablebase.tcl]
 
 # One move of a reply. $category is the API's: the side to move after it.
@@ -70,7 +82,7 @@ check "rounded and partial results" \
 check "drawn under the 50-move rule, and unknown" \
     [shown [reply cursed-win [list [move Kd2 blessed-loss] [move e3 draw] \
         [move Kf2 cursed-win] [move Kd1 unknown]]]] \
-    {TBDrawMoves {Kd2 cursed-win} {e3 {}} {Kf2 blessed-loss} {Kd1 unknown}}
+    {TBDrawMoves {Kd2 cursed-win} {e3 {}} {Kf2 blessed-loss} TBUnknownMoves {Kd1 {}}}
 
 puts "the API's order is kept"
 check "a later move with a smaller DTZ stays later" \
@@ -81,6 +93,8 @@ check "a later move with a smaller DTZ stays later" \
 puts "a position without moves says so"
 ::tablebase::window::displayResults [reply loss {}] "8/8/8/8/8/8/8/8 w - - 0 1"
 check "no moves" [string match *TBNoMoves* [.tbWin.pos.text get 1.0 end]] 1
+::tablebase::window::displayResults {{"category":"loss","moves":[ ]}} "8/8/8/8/8/8/8/8 w - - 0 1"
+check "a blank move list" [string match *TBNoMoves* [.tbWin.pos.text get 1.0 end]] 1
 
 # The popup's description of a reply.
 proc popup {json} {

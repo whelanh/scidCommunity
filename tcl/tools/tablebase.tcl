@@ -397,12 +397,13 @@ proc ::tablebase::displayResult {w jsonData fen} {
             set description "This position is a **draw** with perfect play."
         }
         "syzygy-win" {
-            set description "This position is **winning** for $sideToMove, but the 50-move rule may allow a draw."
-            append description "\n\nThe tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether the win arrives in time."
+            set side [tr [expr {$color eq "w" ? "White" : "Black"}]]
+            set description "[format [tr TBSyzygyWin] $side]\n\n[tr TBSyzygyWinWhy]"
         }
         "syzygy-loss" {
-            set description "This position is **losing** for $sideToMove, but the 50-move rule may allow a draw."
-            append description "\n\nThe tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether $opponent wins in time."
+            set side [tr [expr {$color eq "w" ? "White" : "Black"}]]
+            set winner [tr [expr {$color eq "w" ? "Black" : "White"}]]
+            set description "[format [tr TBSyzygyLoss] $side]\n\n[format [tr TBSyzygyLossWhy] $winner]"
         }
         "cursed-win" {
             set description "This position is a **cursed win** for $sideToMove."
@@ -580,6 +581,7 @@ proc ::tablebase::window::Open {} {
     $f.text tag configure win_title -foreground $win_color -font font_Bold
     $f.text tag configure draw_title -foreground $draw_color -font font_Bold
     $f.text tag configure loss_title -foreground $loss_color -font font_Bold
+    $f.text tag configure unknown_title -font font_Bold
     $f.text tag configure move -foreground $move_color
     $f.text tag bind move <Enter> "$f.text configure -cursor hand2"
     $f.text tag bind move <Leave> "$f.text configure -cursor {}"
@@ -748,13 +750,14 @@ proc ::tablebase::window::displayResults {jsonData fen} {
     
     # Extract the moves array
     set movesJson ""
-    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson] && $movesJson ne ""} {
+    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson] && [string trim $movesJson] ne ""} {
         # Parse individual moves manually using regex
         set moveMatches [regexp -all -inline {\{[^\}]+\}} $movesJson]
 
         set winMoves {}
         set drawMoves {}
         set lossMoves {}
+        set unknownMoves {}
 
         foreach moveObj $moveMatches {
             set uci ""
@@ -779,9 +782,8 @@ proc ::tablebase::window::displayResults {jsonData fen} {
                 append displayStr [format " DTM: %-4s" [expr {abs($dtm)}]]
             }
             
-            # The group heading says win, draw or loss; other verdicts are
-            # named on the row.
-            if {$verdict ni {win draw loss ""}} {
+            # Rows name the verdicts that their group heading does not.
+            if {$verdict ni {win draw loss unknown ""}} {
                 append displayStr " $verdict"
             }
 
@@ -789,6 +791,7 @@ proc ::tablebase::window::displayResults {jsonData fen} {
             switch $verdict {
                 win - syzygy-win - maybe-win    { set group winMoves }
                 loss - syzygy-loss - maybe-loss { set group lossMoves }
+                unknown                         { set group unknownMoves }
                 default                         { set group drawMoves }
             }
             lappend $group [list $displayStr $san]
@@ -810,6 +813,17 @@ proc ::tablebase::window::displayResults {jsonData fen} {
         if {[llength $drawMoves] > 0} {
             $t insert end " [tr TBDrawMoves]\n" draw_title
             foreach m $drawMoves { 
+                set san [lindex $m 1]
+                $t insert end "  "
+                $t insert end "[lindex $m 0]" [list move $san]
+                $t insert end "\n"
+                $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
+            }
+            $t insert end "\n"
+        }
+        if {[llength $unknownMoves] > 0} {
+            $t insert end " [tr TBUnknownMoves]\n" unknown_title
+            foreach m $unknownMoves {
                 set san [lindex $m 1]
                 $t insert end "  "
                 $t insert end "[lindex $m 0]" [list move $san]

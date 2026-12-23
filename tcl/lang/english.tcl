@@ -2623,6 +2623,7 @@ translate E TablebaseWindow {Tablebase Window}
 translate E TBWinMoves {--- Winning Moves ---}
 translate E TBDrawMoves {--- Drawing Moves ---}
 translate E TBLossMoves {--- Losing Moves ---}
+translate E TBUnknownMoves {--- Unknown Moves ---}
 translate E TBNoMoves {No legal moves found.}
 translate E TBTooMany {Too many pieces. Lichess tablebase supports up to 7 pieces.}
 translate E TBQuerying {Querying Lichess API...}
@@ -2631,6 +2632,10 @@ translate E TBQueryError {Invalid response from tablebase API.}
 translate E TBNotFound {Position not found in tablebase or API error.}
 translate E TBCategory {Position Category:}
 translate E TBTrainingHidden {(Training mode; results are hidden)}
+translate E TBSyzygyWin {This position is **winning** for %s, but the 50-move rule may allow a draw.}
+translate E TBSyzygyWinWhy {The tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether the win arrives in time.}
+translate E TBSyzygyLoss {This position is **losing** for %s, but the 50-move rule may allow a draw.}
+translate E TBSyzygyLossWhy {The tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether %s wins in time.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText E ToolsTrainICCF "Play on ICCF" 0 {Play on ICCF}
