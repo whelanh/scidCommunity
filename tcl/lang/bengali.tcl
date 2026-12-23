@@ -2569,6 +2569,7 @@ translate b TablebaseWindow {টেবিলবেস উইন্ডো}
 translate b TBWinMoves {--- উইনিং মুভ ---}
 translate b TBDrawMoves {--- অঙ্কন চালনা ---}
 translate b TBLossMoves {--- হারানো চালগুলি ---}
+translate b TBUnknownMoves {--- অজানা চালগুলি ---}
 translate b TBNoMoves {কোন আইনি পদক্ষেপ পাওয়া যায়নি.}
 translate b TBTooMany {অনেক টুকরা. লিচেস টেবিলবেস 7 টুকরা পর্যন্ত সমর্থন করে।}
 translate b TBQuerying {Lichess API জিজ্ঞাসা করা হচ্ছে...}
@@ -2577,6 +2578,36 @@ translate b TBQueryError {টেবিলবেস API থেকে অবৈধ
 translate b TBNotFound {টেবিলবেস বা API ত্রুটিতে অবস্থান পাওয়া যায়নি।}
 translate b TBCategory {অবস্থান বিভাগ:}
 translate b TBTrainingHidden {(প্রশিক্ষণ মোড; ফলাফল লুকানো আছে)}
+translate b TBRefresh {রিফ্রেশ}
+translate b TBLookupTitle {টেবিলবেস লুকআপ}
+translate b TBResultTitle {Lichess এন্ডগেম টেবিলবেস ফলাফল}
+translate b TBPosition {অবস্থান:}
+translate b TBBestMove {সেরা পদক্ষেপ: %s}
+translate b TBLookupFailed {টেবিলবেস অনুসন্ধান করতে ব্যর্থ হয়েছে: %s}
+translate b TBEmptyResponse {টেবিলবেস একটি খালি প্রতিক্রিয়া ফিরিয়ে দিয়েছে৷\n\nএর মানে সাধারণত অনুরোধটি ব্লক করা হয়েছে (প্রক্সি, ফায়ারওয়াল বা অ্যান্টিভাইরাস) বা নেটওয়ার্ক সংযোগ ব্যর্থ হয়েছে৷ আবার চেষ্টা করুন.}
+translate b TBUnexpectedResponse {টেবিলবেস থেকে অপ্রত্যাশিত প্রতিক্রিয়া:}
+translate b TBNoCategory {টেবিলবেস প্রতিক্রিয়া পড়তে পারেনি (কোনও বিভাগ ক্ষেত্র নেই):}
+translate b TBWin {এই অবস্থানটি %s এর জন্য **জয়ী**।}
+translate b TBWinDTZ {পজিশনটি পরবর্তী ক্যাপচার বা প্যান মুভের জন্য %s হাফ মুভে জেতা যায়।}
+translate b TBWinMate {জোর করে সাথীকে ভিতরে ঢুকিয়েছে %s হাফ মুভ}
+translate b TBLoss {এই অবস্থানটি %s এর জন্য **পরাজয়** (%s] এর জন্য জয়ী)।}
+translate b TBLossDTZ {%s %s পরবর্তী ক্যাপচার বা প্যান মুভের হাফ মুভগুলিতে জিততে পারে।}
+translate b TBLossMate {%s এর %s হাফ মুভের মধ্যে একটি জোরপূর্বক সঙ্গী আছে।}
+translate b TBDraw {এই অবস্থান নিখুঁত খেলা সহ একটি **ড্র**।}
+translate b TBCursedWin {এই অবস্থানটি %s-এর জন্য একটি **অভিশপ্ত জয়**।}
+translate b TBCursedWinWhy {টেকনিক্যালি বিজয়ী হওয়ার সময়, 50-চালের নিয়ম রূপান্তরের আগে পৌঁছে যাবে যদি না প্রতিপক্ষ ভুল করে।}
+translate b TBBlessedLoss {এই অবস্থান %s এর জন্য একটি **আশীর্বাদপূর্ণ ক্ষতি**।}
+translate b TBBlessedLossWhy {টেকনিক্যালি হেরে যাওয়ার সময়, %s নিখুঁত ডিফেন্স সহ 50-চালের নিয়মে ড্র করতে বাধ্য করতে পারে।}
+translate b TBMaybeWin {এই অবস্থানটি %s-এর জন্য **সম্ভাব্য জয়** (আংশিক 8-ম্যান বিশ্লেষণ)।}
+translate b TBMaybeWinWhy {এই 8-ম্যান পজিশনের জন্য টেবিলবেস বিশ্লেষণ অসম্পূর্ণ, তবে উপলব্ধ ডেটা একটি বিজয়ী অবস্থানের পরামর্শ দেয়।}
+translate b TBMaybeLoss {এই অবস্থানটি %s এর জন্য একটি **সম্ভাব্য ক্ষতি** (আংশিক 8-ম্যান বিশ্লেষণ)।}
+translate b TBMaybeLossWhy {এই 8-মানুষ অবস্থানের জন্য টেবিলবেস বিশ্লেষণ অসম্পূর্ণ, তবে উপলব্ধ ডেটা হারানো অবস্থানের পরামর্শ দেয়।}
+translate b TBDistanceToConversion {রূপান্তরের দূরত্ব: %s হাফ মুভ।}
+translate b TBOutsideCoverage {এই অবস্থানটি টেবিলবেস কভারেজের বাইরে।}
+translate b TBSyzygyWin {এই অবস্থানটি %s-এর জন্য **জয়ী**, কিন্তু 50-চালানোর নিয়ম ড্র করতে পারে।}
+translate b TBSyzygyWinWhy {পরবর্তী ক্যাপচার বা প্যান মুভের জন্য টেবিলবেসের দূরত্ব বৃত্তাকার, তাই জয় সময়মতো আসবে কিনা তা বলা যাবে না।}
+translate b TBSyzygyLoss {এই অবস্থানটি %s-এর জন্য **হারাচ্ছে**, কিন্তু 50-চালানোর নিয়ম ড্র করার অনুমতি দিতে পারে।}
+translate b TBSyzygyLossWhy {পরবর্তী ক্যাপচার বা প্যান মুভের জন্য টেবিলবেসের দূরত্ব বৃত্তাকার, তাই এটি %s সময়ে জিতবে কিনা তা বলা যাবে না।}
 
 # ICCF (International Correspondence Chess Federation)
 menuText b ToolsTrainICCF "আইসিসিএফ-এ খেলুন" 0 {আইসিসিএফ-এ খেলুন}

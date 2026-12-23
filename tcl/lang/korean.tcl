@@ -2610,6 +2610,7 @@ translate k TablebaseWindow {테이블베이스 창}
 translate k TBWinMoves {--- 승리 동작 ---}
 translate k TBDrawMoves {--- 그리기 동작 ---}
 translate k TBLossMoves {--- 잃어버린 움직임 ---}
+translate k TBUnknownMoves {--- 알 수 없는 움직임 ---}
 translate k TBNoMoves {법적 움직임이 발견되지 않았습니다.}
 translate k TBTooMany {조각이 너무 많습니다. Lichess 테이블베이스는 최대 7개까지 지원합니다.}
 translate k TBQuerying {Lichess API 쿼리 중...}
@@ -2618,6 +2619,36 @@ translate k TBQueryError {테이블베이스 API의 응답이 잘못되었습니
 translate k TBNotFound {테이블베이스 또는 API 오류에서 위치를 찾을 수 없습니다.}
 translate k TBCategory {직위 범주:}
 translate k TBTrainingHidden {(훈련 모드, 결과는 숨겨짐)}
+translate k TBRefresh {새로 고치다}
+translate k TBLookupTitle {테이블베이스 조회}
+translate k TBResultTitle {Lichess 게임 종료 테이블베이스 결과}
+translate k TBPosition {위치:}
+translate k TBBestMove {최고의 수: %s}
+translate k TBLookupFailed {테이블베이스를 쿼리하지 못했습니다: %s}
+translate k TBEmptyResponse {테이블베이스가 빈 응답을 반환했습니다.\n\n이는 일반적으로 요청이 차단되었거나(프록시, 방화벽 또는 바이러스 백신) 네트워크 연결이 실패했음을 의미합니다. 다시 시도해 주세요.}
+translate k TBUnexpectedResponse {테이블베이스에서 예기치 않은 응답이 발생했습니다.}
+translate k TBNoCategory {테이블 베이스 응답을 읽을 수 없습니다(카테고리 필드 없음):}
+translate k TBWin {이 포지션은 %s에서 **승리**입니다.}
+translate k TBWinDTZ {위치는 %s에서 다음 캡처 또는 폰 이동으로 절반 이동하여 획득할 수 있습니다.}
+translate k TBWinMate {%s의 강제 메이트가 반쯤 움직입니다.}
+translate k TBLoss {이 포지션은 %s에 대한 **패배**입니다(%s에 대한 승리).}
+translate k TBLossDTZ {%s는 %s에서 다음 포획 또는 폰 이동으로 절반 이동하여 승리할 수 있습니다.}
+translate k TBLossMate {%s는 %s 반이동에 강제 짝이 있습니다.}
+translate k TBDraw {이 포지션은 완벽한 플레이가 가능한 **무승부**입니다.}
+translate k TBCursedWin {이 위치는 %s의 **저주받은 승리**입니다.}
+translate k TBCursedWinWhy {기술적으로는 승리하지만 상대가 실수하지 않는 한 전환 전에 50수 규칙이 적용됩니다.}
+translate k TBBlessedLoss {이 위치는 %s에게 **축복받은 손실**입니다.}
+translate k TBBlessedLossWhy {기술적으로는 패배하지만 %s는 완벽한 수비로 50수 규칙에 따라 무승부를 강제할 수 있습니다.}
+translate k TBMaybeWin {이 포지션은 %s의 **승리 가능성**입니다(부분적인 8인 분석).}
+translate k TBMaybeWinWhy {이 8인 포지션에 대한 테이블 기반 분석은 불완전하지만 사용 가능한 데이터는 승리 포지션을 제안합니다.}
+translate k TBMaybeLoss {이 포지션은 %s에 대한 **손실 가능성**입니다(부분 8인 분석).}
+translate k TBMaybeLossWhy {이 8인 포지션에 대한 테이블 기반 분석은 불완전하지만 사용 가능한 데이터에 따르면 손실이 있는 포지션이 있음을 시사합니다.}
+translate k TBDistanceToConversion {변환까지의 거리: %s 반이동합니다.}
+translate k TBOutsideCoverage {이 위치는 테이블베이스 적용 범위를 벗어납니다.}
+translate k TBSyzygyWin {이 포지션은 %s에서 **승리**이지만 50회 이동 규칙에 따라 무승부가 허용될 수도 있습니다.}
+translate k TBSyzygyWinWhy {다음 캡처 또는 폰 이동까지 테이블 베이스의 거리는 반올림되므로 승리가 제 시간에 도달하는지 여부를 알 수 없습니다.}
+translate k TBSyzygyLoss {이 포지션은 %s에서 **패배**했지만 50회 이동 규칙에 따라 무승부가 허용될 수도 있습니다.}
+translate k TBSyzygyLossWhy {다음 캡처 또는 폰 이동까지의 테이블 베이스 거리는 반올림되므로 %s이 제 시간에 승리하는지 여부를 알 수 없습니다.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText k ToolsTrainICCF "ICCF에서 플레이" 0 {ICCF에서 플레이}

@@ -2592,6 +2592,7 @@ translate H TablebaseWindow {Táblázatbázis ablak}
 translate H TBWinMoves {--- Nyerő lépések ---}
 translate H TBDrawMoves {--- Rajzmozgások ---}
 translate H TBLossMoves {--- Vesztes mozdulatok ---}
+translate H TBUnknownMoves {--- Ismeretlen lépések ---}
 translate H TBNoMoves {Nem található törvényes lépés.}
 translate H TBTooMany {Túl sok darab. A Lichess asztallap legfeljebb 7 darabot támogat.}
 translate H TBQuerying {Lichess API lekérdezése...}
@@ -2600,6 +2601,36 @@ translate H TBQueryError {Érvénytelen válasz a tablebase API-tól.}
 translate H TBNotFound {A pozíció nem található a táblázatbázisban vagy API hiba.}
 translate H TBCategory {Pozíció kategória:}
 translate H TBTrainingHidden {(edzési mód; az eredmények rejtettek)}
+translate H TBRefresh {Frissítés}
+translate H TBLookupTitle {Táblázatbázis keresés}
+translate H TBResultTitle {Lichess Végjáték táblázatbázis eredménye}
+translate H TBPosition {Pozíció:}
+translate H TBBestMove {Legjobb lépés: %s}
+translate H TBLookupFailed {Nem sikerült lekérdezni a táblabázist: %s}
+translate H TBEmptyResponse {A táblabázis üres választ adott.\n\nEz általában azt jelenti, hogy a kérést blokkolták (proxy, tűzfal vagy víruskereső), vagy a hálózati kapcsolat meghiúsult. Kérjük, próbálja újra.}
+translate H TBUnexpectedResponse {Váratlan válasz a táblázatból:}
+translate H TBNoCategory {Nem sikerült beolvasni a táblázatbázis választ (nincs kategóriamező):}
+translate H TBWin {Ez a pozíció **nyertes** a %s számára.}
+translate H TBWinDTZ {A pozíciót %s féllépésekkel lehet megnyerni a következő elfogáshoz vagy gyaloglépéshez.}
+translate H TBWinMate {Kényszerített társ %s félmozdulatokban.}
+translate H TBLoss {Ez a pozíció **vesztes** a %s számára (nyertes a %s számára).}
+translate H TBLossDTZ {%s nyerhet %s félmozdulat a következő elfogáshoz vagy gyaloglépéshez.}
+translate H TBLossMate {%s-nak kényszerített társa van %s félmozdulataiban.}
+translate H TBDraw {Ez a pozíció egy **döntetlen** tökéletes játékkal.}
+translate H TBCursedWin {Ez a pozíció **átkozott győzelem** %s számára.}
+translate H TBCursedWinWhy {Bár technikailag nyerünk, az 50 lépéses szabályt a konverzió előtt elérjük, hacsak az ellenfél nem hibázik.}
+translate H TBBlessedLoss {Ez a pozíció **áldott veszteség** a %s számára.}
+translate H TBBlessedLossWhy {Bár technikailag veszít, %s tökéletes védekezéssel döntetlenre kényszerítheti az 50 lépéses szabályt.}
+translate H TBMaybeWin {Ez a pozíció **valószínű győzelem** a %s számára (részleges 8 fős elemzés).}
+translate H TBMaybeWinWhy {A táblázatbázis elemzés erre a 8 fős pozícióra vonatkozóan hiányos, de a rendelkezésre álló adatok nyerő pozícióra utalnak.}
+translate H TBMaybeLoss {Ez a pozíció **valószínű veszteség** a %s számára (részleges 8 fős elemzés).}
+translate H TBMaybeLossWhy {A táblázatbázis elemzés erre a 8 fős pozícióra vonatkozóan nem teljes, de a rendelkezésre álló adatok vesztes pozícióra utalnak.}
+translate H TBDistanceToConversion {Távolság az átalakításig: %s félmozdulat.}
+translate H TBOutsideCoverage {Ez a pozíció kívül esik a táblázatbázis lefedettségén.}
+translate H TBSyzygyWin {Ez a pozíció **nyertes** a %s számára, de az 50 lépéses szabály döntetlent tesz lehetővé.}
+translate H TBSyzygyWinWhy {A táblázatbázis távolsága a következő elfogásig vagy gyaloglépésig kerekített, így nem tudja megállapítani, hogy időben megérkezik-e a győzelem.}
+translate H TBSyzygyLoss {Ez a pozíció **vesztes** a %s számára, de az 50 lépéses szabály döntetlent tesz lehetővé.}
+translate H TBSyzygyLossWhy {A táblázatbázis távolsága a következő elfogásig vagy gyaloglépésig kerekített, így nem tudja megállapítani, hogy %s nyer-e időben.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText H ToolsTrainICCF "Játssz az ICCF-en" 0 {Játssz az ICCF-en}

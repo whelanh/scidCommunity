@@ -2593,6 +2593,7 @@ translate R TablebaseWindow {Окно таблицы}
 translate R TBWinMoves {--- Выигрышные ходы ---}
 translate R TBDrawMoves {--- Рисование движений ---}
 translate R TBLossMoves {--- Проигрышные ходы ---}
+translate R TBUnknownMoves {--- Неизвестные ходы ---}
 translate R TBNoMoves {Законных ходов не обнаружено.}
 translate R TBTooMany {Слишком много кусочков. Основание стола Lichess поддерживает до 7 штук.}
 translate R TBQuerying {Запрос API Lichess...}
@@ -2601,6 +2602,36 @@ translate R TBQueryError {Ошибка при разборе ответа API Li
 translate R TBNotFound {Позиция не найдена в базе таблиц или ошибка API.}
 translate R TBCategory {Категория позиции:}
 translate R TBTrainingHidden {(Режим обучения; результаты скрыты)}
+translate R TBRefresh {Обновить}
+translate R TBLookupTitle {Поиск по таблице}
+translate R TBResultTitle {Lichess Базовый результат таблицы эндшпиля}
+translate R TBPosition {Позиция:}
+translate R TBBestMove {Лучший прием: %s}
+translate R TBLookupFailed {Не удалось запросить базу таблиц: %s}
+translate R TBEmptyResponse {База таблиц вернула пустой ответ.\n\nОбычно это означает, что запрос был заблокирован (прокси, брандмауэром или антивирусом) или произошел сбой сетевого подключения. Пожалуйста, попробуйте еще раз.}
+translate R TBUnexpectedResponse {Неожиданный ответ от tablebase:}
+translate R TBNoCategory {Не удалось прочитать ответ табличной базы (нет поля категории):}
+translate R TBWin {Эта позиция **выигрышная** для %s.}
+translate R TBWinDTZ {Позицию можно выиграть за %s полуходов до следующего взятия или хода пешки.}
+translate R TBWinMate {Вынужденный мат в %s полуходах.}
+translate R TBLoss {Эта позиция **проигрышная** для %s (выигрышная для %s).}
+translate R TBLossDTZ {%s может выиграть за %s полуходов до следующего взятия или хода пешки.}
+translate R TBLossMate {%s имеет вынужденный мат в %s полуходах.}
+translate R TBDraw {Эта позиция представляет собой **ничью** при идеальной игре.}
+translate R TBCursedWin {Эта позиция — **проклятая победа** для %s.}
+translate R TBCursedWinWhy {Несмотря на техническую победу, правило 50 ходов будет достигнуто до реализации, если противник не допустит ошибки.}
+translate R TBBlessedLoss {Эта позиция является **благословенной потерей** для %s.}
+translate R TBBlessedLossWhy {Технически проигрывая, %s может добиться ничьей по правилу 50 ходов с идеальной защитой.}
+translate R TBMaybeWin {Эта позиция является **вероятной победой** для %s (частичный анализ из 8 человек).}
+translate R TBMaybeWinWhy {Табличный анализ для этой позиции из 8 человек неполный, но имеющиеся данные позволяют предположить выигрышную позицию.}
+translate R TBMaybeLoss {Эта позиция является **вероятной потерей** для %s (частичный анализ из 8 человек).}
+translate R TBMaybeLossWhy {Табличный анализ для этой позиции из 8 человек неполный, но имеющиеся данные указывают на проигрышную позицию.}
+translate R TBDistanceToConversion {Расстояние до преобразования: %s полуходов.}
+translate R TBOutsideCoverage {Эта позиция находится за пределами покрытия tablebase.}
+translate R TBSyzygyWin {Эта позиция **выигрышная** для %s, но правило 50 ходов может допускать ничью.}
+translate R TBSyzygyWinWhy {Расстояние в базе таблицы до следующего взятия или хода пешки округляется, поэтому она не может определить, наступит ли выигрыш вовремя.}
+translate R TBSyzygyLoss {Эта позиция **проигрышная** для %s, но правило 50 ходов может допускать ничью.}
+translate R TBSyzygyLossWhy {Расстояние в базе таблицы до следующего взятия или хода пешки округляется, поэтому она не может определить, выиграет ли %s вовремя.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText R ToolsTrainICCF "Играйте на ICCF" 0 {Играйте на ICCF}

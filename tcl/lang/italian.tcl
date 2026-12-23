@@ -2593,6 +2593,7 @@ translate I TablebaseWindow {Finestra della base tabella}
 translate I TBWinMoves {--- Mosse vincenti ---}
 translate I TBDrawMoves {--- Mosse di disegno ---}
 translate I TBLossMoves {--- Mosse Perdenti ---}
+translate I TBUnknownMoves {--- Mosse sconosciute ---}
 translate I TBNoMoves {Nessuna mossa legale trovata.}
 translate I TBTooMany {Troppi pezzi. Il base tavolo Lichess supporta fino a 7 pezzi.}
 translate I TBQuerying {Interrogazione dell'API Lichess in corso...}
@@ -2601,6 +2602,36 @@ translate I TBQueryError {Risposta non valida dall'API tablebase.}
 translate I TBNotFound {Posizione non trovata nella tablebase o errore API.}
 translate I TBCategory {Categoria di posizione:}
 translate I TBTrainingHidden {(Modalità formazione; i risultati sono nascosti)}
+translate I TBRefresh {Aggiorna}
+translate I TBLookupTitle {Ricerca nella base tabella}
+translate I TBResultTitle {Lichess Risultato della tabella finale}
+translate I TBPosition {Posizione:}
+translate I TBBestMove {Mossa migliore: %s}
+translate I TBLookupFailed {Impossibile eseguire la query sul tablebase: %s}
+translate I TBEmptyResponse {La tablebase ha restituito una risposta vuota.\n\nCiò solitamente significa che la richiesta è stata bloccata (proxy, firewall o antivirus) o che la connessione di rete non è riuscita. Per favore riprova.}
+translate I TBUnexpectedResponse {Risposta imprevista dalla tablebase:}
+translate I TBNoCategory {Impossibile leggere la risposta della tablebase (nessun campo di categoria):}
+translate I TBWin {Questa posizione è **vincente** per %s.}
+translate I TBWinDTZ {La posizione può essere vinta in %s mezze mosse fino alla successiva mossa di cattura o pedone.}
+translate I TBWinMate {Accoppiamento forzato in %s mezzi movimenti.}
+translate I TBLoss {Questa posizione è **perdente** per %s (vincente per %s).}
+translate I TBLossDTZ {%s può vincere in %s mezze mosse fino alla successiva mossa di cattura o pedone.}
+translate I TBLossMate {%s ha un matto forzato in %s mezze mosse.}
+translate I TBDraw {Questa posizione è un **pareggio** con gioco perfetto.}
+translate I TBCursedWin {Questa posizione è una **vittoria maledetta** per %s.}
+translate I TBCursedWinWhy {Mentre tecnicamente si vince, verrà raggiunta la regola delle 50 mosse prima della conversione, a meno che l'avversario non commetta un errore.}
+translate I TBBlessedLoss {Questa posizione è una **perdita benedetta** per %s.}
+translate I TBBlessedLossWhy {Anche se tecnicamente perde, %s può forzare un pareggio secondo la regola delle 50 mosse con una difesa perfetta.}
+translate I TBMaybeWin {Questa posizione è una **probabile vittoria** per %s (analisi parziale a 8 giocatori).}
+translate I TBMaybeWinWhy {L'analisi della tabella è incompleta per questa posizione da 8 giocatori, ma i dati disponibili suggeriscono una posizione vincente.}
+translate I TBMaybeLoss {Questa posizione è una **probabile perdita** per %s (analisi parziale di 8 uomini).}
+translate I TBMaybeLossWhy {L'analisi della tabella è incompleta per questa posizione da 8 uomini, ma i dati disponibili suggeriscono una posizione perdente.}
+translate I TBDistanceToConversion {Distanza dalla conversione: %s mezzi movimenti.}
+translate I TBOutsideCoverage {Questa posizione è esterna alla copertura della tablebase.}
+translate I TBSyzygyWin {Questa posizione è **vincente** per %s, ma la regola delle 50 mosse può consentire un pareggio.}
+translate I TBSyzygyWinWhy {La distanza della base del tavolo dalla successiva cattura o mossa del pedone è arrotondata, quindi non può dire se la vincita arriva in tempo.}
+translate I TBSyzygyLoss {Questa posizione è **perdente** per %s, ma la regola delle 50 mosse può consentire un pareggio.}
+translate I TBSyzygyLossWhy {La distanza della tablebase dalla successiva cattura o mossa del pedone è arrotondata, quindi non può dire se %s vince in tempo.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText I ToolsTrainICCF "Gioca su ICCF" 0 {Gioca su ICCF}

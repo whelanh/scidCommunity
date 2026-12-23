@@ -2569,6 +2569,7 @@ translate h TablebaseWindow {टेबलबेस विंडो}
 translate h TBWinMoves {---जीतने की चालें ---}
 translate h TBDrawMoves {--- ड्राइंग चालें ---}
 translate h TBLossMoves {--- हारने वाली चालें ---}
+translate h TBUnknownMoves {--- अज्ञात चालें ---}
 translate h TBNoMoves {कोई कानूनी कदम नहीं मिला.}
 translate h TBTooMany {बहुत सारे टुकड़े. लाइकेस टेबलबेस 7 टुकड़ों तक का समर्थन करता है।}
 translate h TBQuerying {लाइकेस एपीआई को क्वेरी किया जा रहा है...}
@@ -2577,6 +2578,36 @@ translate h TBQueryError {टेबलबेस एपीआई से अमा
 translate h TBNotFound {टेबलबेस या एपीआई त्रुटि में स्थिति नहीं मिली।}
 translate h TBCategory {पद श्रेणी:}
 translate h TBTrainingHidden {(प्रशिक्षण मोड; परिणाम छिपे हुए हैं)}
+translate h TBRefresh {ताज़ा करना}
+translate h TBLookupTitle {टेबलबेस लुकअप}
+translate h TBResultTitle {Lichess एंडगेम टेबलबेस परिणाम}
+translate h TBPosition {पद:}
+translate h TBBestMove {सर्वश्रेष्ठ चाल: %s}
+translate h TBLookupFailed {टेबलबेस से क्वेरी करने में विफल: %s}
+translate h TBEmptyResponse {टेबलबेस ने एक खाली प्रतिक्रिया दी।\n\nइसका आमतौर पर मतलब है कि अनुरोध अवरुद्ध हो गया था (प्रॉक्सी, फ़ायरवॉल या एंटीवायरस) या नेटवर्क कनेक्शन विफल हो गया। कृपया पुन: प्रयास करें।}
+translate h TBUnexpectedResponse {टेबलबेस से अप्रत्याशित प्रतिक्रिया:}
+translate h TBNoCategory {टेबलबेस प्रतिक्रिया नहीं पढ़ सका (कोई श्रेणी फ़ील्ड नहीं):}
+translate h TBWin {यह स्थिति %s के लिए **जीतने वाली** है।}
+translate h TBWinDTZ {स्थिति को अगले कब्जे या मोहरे की चाल तक आधी चालों में %s में जीता जा सकता है।}
+translate h TBWinMate {%s आधी चाल में जबरन साथी।}
+translate h TBLoss {यह स्थिति %s के लिए **हार** है (%s के लिए जीत रही है)।}
+translate h TBLossDTZ {%s अगले कैप्चर या प्यादा चाल तक आधी चाल में %s जीत सकता है।}
+translate h TBLossMate {%s के पास %s आधी चाल में एक मजबूर साथी है।}
+translate h TBDraw {यह स्थिति उत्तम खेल के साथ एक **ड्रा** है।}
+translate h TBCursedWin {यह स्थिति %s के लिए **शापित जीत** है।}
+translate h TBCursedWinWhy {तकनीकी रूप से जीतते समय, 50-चाल नियम रूपांतरण से पहले हासिल किया जाएगा जब तक कि प्रतिद्वंद्वी कोई गलती न करे।}
+translate h TBBlessedLoss {यह स्थिति %s के लिए एक **धन्य हानि** है।}
+translate h TBBlessedLossWhy {तकनीकी रूप से हारते समय, %s पूर्ण बचाव के साथ 50-चाल नियम द्वारा ड्रा को मजबूर कर सकता है।}
+translate h TBMaybeWin {यह स्थिति %s (आंशिक 8-आदमी विश्लेषण) के लिए **संभावित जीत** है।}
+translate h TBMaybeWinWhy {इस 8-सदस्यीय स्थिति के लिए टेबलबेस विश्लेषण अधूरा है, लेकिन उपलब्ध डेटा जीतने वाली स्थिति का सुझाव देता है।}
+translate h TBMaybeLoss {यह स्थिति %s (आंशिक 8-आदमी विश्लेषण) के लिए **संभावित हानि** है।}
+translate h TBMaybeLossWhy {इस 8-आदमी पद के लिए टेबलबेस विश्लेषण अधूरा है, लेकिन उपलब्ध डेटा खोने वाली स्थिति का सुझाव देता है।}
+translate h TBDistanceToConversion {रूपांतरण की दूरी: %s आधी चाल।}
+translate h TBOutsideCoverage {यह स्थिति टेबलबेस कवरेज के बाहर है।}
+translate h TBSyzygyWin {यह स्थिति %s के लिए **जीतने वाली** है, लेकिन 50-चाल वाला नियम ड्रॉ की अनुमति दे सकता है।}
+translate h TBSyzygyWinWhy {टेबलबेस की अगली कैप्चर या प्यादा चाल तक की दूरी गोल है, इसलिए यह नहीं बता सकता कि जीत समय पर आती है या नहीं।}
+translate h TBSyzygyLoss {यह स्थिति %s के लिए **हार** है, लेकिन 50-चाल वाला नियम ड्रॉ की अनुमति दे सकता है।}
+translate h TBSyzygyLossWhy {टेबलबेस की अगली कैप्चर या प्यादा चाल तक की दूरी गोल है, इसलिए यह नहीं बता सकता कि %s समय पर जीतता है या नहीं।}
 
 # ICCF (International Correspondence Chess Federation)
 menuText h ToolsTrainICCF "आईसीसीएफ पर खेलें" 0 {आईसीसीएफ पर खेलें}

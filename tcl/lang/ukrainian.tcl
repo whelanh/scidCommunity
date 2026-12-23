@@ -2570,6 +2570,7 @@ translate Q TablebaseWindow {Вікно бази даних}
 translate Q TBWinMoves {--- Переможні ходи ---}
 translate Q TBDrawMoves {--- Малювання рухів ---}
 translate Q TBLossMoves {--- Програшні ходи ---}
+translate Q TBUnknownMoves {--- Невідомі ходи ---}
 translate Q TBNoMoves {Законних ходів не знайдено.}
 translate Q TBTooMany {Забагато частин. Настільна база Lichess підтримує до 7 предметів.}
 translate Q TBQuerying {Запит Lichess API...}
@@ -2578,6 +2579,36 @@ translate Q TBQueryError {Неправильна відповідь від API �
 translate Q TBNotFound {Позиція не знайдена в базі таблиць або помилка API.}
 translate Q TBCategory {Категорія посади:}
 translate Q TBTrainingHidden {(Режим навчання; результати приховані)}
+translate Q TBRefresh {Оновити}
+translate Q TBLookupTitle {Пошук у табличній базі}
+translate Q TBResultTitle {Lichess Результат таблиці кінцевої гри}
+translate Q TBPosition {Посада:}
+translate Q TBBestMove {Найкращий хід: %s}
+translate Q TBLookupFailed {Не вдалося виконати запит до бази даних: %s}
+translate Q TBEmptyResponse {Таблична база повернула порожню відповідь.\n\nЦе зазвичай означає, що запит було заблоковано (проксі, брандмауер чи антивірус) або збій мережевого підключення. Спробуйте ще раз.}
+translate Q TBUnexpectedResponse {Неочікувана відповідь від табличної бази:}
+translate Q TBNoCategory {Не вдалося прочитати відповідь tablebase (немає поля категорії):}
+translate Q TBWin {Ця позиція є **переможною** для %s.}
+translate Q TBWinDTZ {Позицію можна виграти за %s напівходів до наступного захоплення або ходу пішака.}
+translate Q TBWinMate {Вимушений мат у %s напівходах.}
+translate Q TBLoss {Ця позиція **програшна** для %s (виграшна для %s).}
+translate Q TBLossDTZ {%s може виграти за %s напівходів до наступного захоплення або ходу пішака.}
+translate Q TBLossMate {%s має вимушений мат у %s напівходах.}
+translate Q TBDraw {Ця позиція — **нічия** з ідеальною грою.}
+translate Q TBCursedWin {Ця позиція є **проклятою перемогою** для %s.}
+translate Q TBCursedWinWhy {Якщо технічно виграти, правило 50 ходів буде досягнуто до перетворення, якщо опонент не помилиться.}
+translate Q TBBlessedLoss {Ця позиція є **благословенною втратою** для %s.}
+translate Q TBBlessedLossWhy {Технічно програючи, %s може змусити нічию за правилом 50 ходів за допомогою ідеального захисту.}
+translate Q TBMaybeWin {Ця позиція є **ймовірною перемогою** для %s (частковий аналіз із 8 осіб).}
+translate Q TBMaybeWinWhy {Аналіз таблиці неповний для цієї позиції з 8 осіб, але наявні дані свідчать про виграшну позицію.}
+translate Q TBMaybeLoss {Ця позиція є **імовірною втратою** для %s (частковий аналіз 8 осіб).}
+translate Q TBMaybeLossWhy {Аналіз таблиці неповний для цієї посади з 8 осіб, але наявні дані свідчать про програшну позицію.}
+translate Q TBDistanceToConversion {Відстань до перетворення: %s напівходів.}
+translate Q TBOutsideCoverage {Ця позиція знаходиться за межами покриття бази таблиць.}
+translate Q TBSyzygyWin {Ця позиція є **переможною** для %s, але правило 50 ходів може дозволити нічию.}
+translate Q TBSyzygyWinWhy {Відстань на базі таблиці до наступного захоплення або ходу пішака округлюється, тому не можна визначити, чи виграш настає вчасно.}
+translate Q TBSyzygyLoss {Ця позиція є **програшною** для %s, але правило 50 ходів може дозволити нічию.}
+translate Q TBSyzygyLossWhy {Відстань табличної бази до наступного захоплення чи ходу пішака округлена, тому вона не може визначити, чи виграє %s вчасно.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText Q ToolsTrainICCF "Грайте на ICCF" 0 {Грайте на ICCF}

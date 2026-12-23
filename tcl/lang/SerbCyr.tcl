@@ -2610,6 +2610,7 @@ translate J TablebaseWindow {Таблебасе Виндов}
 translate J TBWinMoves {--- Победнички потези ---}
 translate J TBDrawMoves {--- Покрети цртања ---}
 translate J TBLossMoves {--- Губитни потези ---}
+translate J TBUnknownMoves {--- Непознати покрети ---}
 translate J TBNoMoves {Није пронађен ниједан правни потез.}
 translate J TBTooMany {Превише комада. Лицхесс постоље за сто подржава до 7 комада.}
 translate J TBQuerying {Querying Lichess API...}
@@ -2618,6 +2619,36 @@ translate J TBQueryError {Грешка: неисправан одговор Ли
 translate J TBNotFound {Позиција није пронађена у бази табеле или грешка у АПИ-ју.}
 translate J TBCategory {Категорија позиције:}
 translate J TBTrainingHidden {(Режим обуке; резултати су скривени)}
+translate J TBRefresh {Освежи}
+translate J TBLookupTitle {Тражење базе таблица}
+translate J TBResultTitle {Лицхесс Ендгаме Таблебасе Ресулт}
+translate J TBPosition {Положај:}
+translate J TBBestMove {Најбољи потез: %s}
+translate J TBLookupFailed {Упит за базу табеле није успео: %s}
+translate J TBEmptyResponse {База табеле је вратила празан одговор.\н\нОво обично значи да је захтев блокиран (прокси, заштитни зид или антивирус) или мрежна веза није успела. Покушајте поново.}
+translate J TBUnexpectedResponse {Неочекивани одговор из табеле:}
+translate J TBNoCategory {Није могуће прочитати одговор табеле (нема поља категорије):}
+translate J TBWin {Ова позиција је **победничка** за %s.}
+translate J TBWinDTZ {Позиција се може освојити %s пола се помера до следећег хватања или пешака.}
+translate J TBWinMate {Принудно удруживање %s полупокрети.}
+translate J TBLoss {Ова позиција **губи** за %s (победа за %s).}
+translate J TBLossDTZ {%s може победити %s пола се помера до следећег хватања или пешака.}
+translate J TBLossMate {%s има принудног партнера у %s полупокрети.}
+translate J TBDraw {Ова позиција је **нерешена** са савршеном игром.}
+translate J TBCursedWin {Ова позиција је **проклета победа** за %s.}
+translate J TBCursedWinWhy {Док се технички побеђује, правило од 50 потеза биће постигнуто пре конверзије осим ако противник не погреши.}
+translate J TBBlessedLoss {Ова позиција је **благословен губитак** за %s.}
+translate J TBBlessedLossWhy {Док технички губи, %s може да изнуди реми по правилу 50 потеза са савршеном одбраном.}
+translate J TBMaybeWin {Ова позиција је **вероватна победа** за %s (делимична анализа од 8 људи).}
+translate J TBMaybeWinWhy {Анализа базе табеле није потпуна за ову позицију од 8 људи, али доступни подаци сугеришу победничку позицију.}
+translate J TBMaybeLoss {Ова позиција је **вероватан губитак** за %s (делимична анализа од 8 људи).}
+translate J TBMaybeLossWhy {Анализа базе табеле није потпуна за ову позицију од 8 људи, али доступни подаци сугеришу губитну позицију.}
+translate J TBDistanceToConversion {Удаљеност до конверзије: %s полупокрети.}
+translate J TBOutsideCoverage {Ова позиција је изван покривености базе табеле.}
+translate J TBSyzygyWin {Ова позиција је **победничка** за %s, али правило 50 потеза може дозволити реми.}
+translate J TBSyzygyWinWhy {Удаљеност базе стола до следећег хватања или потеза пешака је заокружена, тако да не може да каже да ли победа стиже на време.}
+translate J TBSyzygyLoss {Ова позиција **губи** за %s, али правило 50 потеза може дозволити реми.}
+translate J TBSyzygyLossWhy {Удаљеност базе табеле до следећег хватања или потеза пешака је заокружена, тако да не може да каже да ли %s побеђује на време.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText J ToolsTrainICCF "Играјте на ИЦЦФ" 0 {Играјте на ИЦЦФ}

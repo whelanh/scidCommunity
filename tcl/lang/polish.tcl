@@ -2623,6 +2623,7 @@ translate P TablebaseWindow {Okno baz końcówek}
 translate P TBWinMoves {--- Posunięcia wygrywające ---}
 translate P TBDrawMoves {--- Posunięcia remisujące ---}
 translate P TBLossMoves {--- Posunięcia przegrywające ---}
+translate P TBUnknownMoves {--- Nieznane ruchy ---}
 translate P TBNoMoves {Nie znaleziono dozwolonych posunięć.}
 translate P TBTooMany {Za dużo bierek. Baza końcówek Lichess obsługuje pozycje z maksymalnie 7 bierkami.}
 translate P TBQuerying {Wysyłanie zapytania do API Lichess...}
@@ -2631,6 +2632,36 @@ translate P TBQueryError {Nieprawidłowa odpowiedź API bazy końcówek.}
 translate P TBNotFound {Nie znaleziono pozycji w bazie końcówek lub wystąpił błąd API.}
 translate P TBCategory {Kategoria pozycji:}
 translate P TBTrainingHidden {(Tryb treningowy; wyniki są ukryte)}
+translate P TBRefresh {Odświeżać}
+translate P TBLookupTitle {Wyszukiwanie bazy tabel}
+translate P TBResultTitle {Lichess Wynik końcowy gry końcowej}
+translate P TBPosition {Pozycja:}
+translate P TBBestMove {Najlepszy ruch: %s}
+translate P TBLookupFailed {Nie udało się wysłać zapytania do bazy tabel: %s}
+translate P TBEmptyResponse {Baza tabel zwróciła pustą odpowiedź.\n\nZazwyczaj oznacza to, że żądanie zostało zablokowane (proxy, zapora sieciowa lub program antywirusowy) lub połączenie sieciowe nie powiodło się. Spróbuj ponownie.}
+translate P TBUnexpectedResponse {Nieoczekiwana odpowiedź z bazy tabel:}
+translate P TBNoCategory {Nie można odczytać odpowiedzi z tabeli (brak pola kategorii):}
+translate P TBWin {Ta pozycja jest **wygrywająca** dla %s.}
+translate P TBWinDTZ {Pozycję można zdobyć w %s połowie ruchu do następnego zbicia lub ruchu pionka.}
+translate P TBWinMate {Wymuszone mata w %s półruchach.}
+translate P TBLoss {Ta pozycja **przegrywa** dla %s (wygrywa dla %s).}
+translate P TBLossDTZ {%s może wygrać w %s półruchu do następnego zbicia lub ruchu pionka.}
+translate P TBLossMate {%s ma wymuszonego mata w %s półruchach.}
+translate P TBDraw {Ta pozycja to **remis** przy doskonałej grze.}
+translate P TBCursedWin {Ta pozycja to **przeklęte zwycięstwo** dla %s.}
+translate P TBCursedWinWhy {Technicznie rzecz biorąc, wygrywając, zasada 50 ruchów zostanie osiągnięta przed konwersją, chyba że przeciwnik popełni błąd.}
+translate P TBBlessedLoss {Ta pozycja jest **błogosławioną stratą** dla %s.}
+translate P TBBlessedLossWhy {Technicznie przegrywając, %s może wymusić remis zgodnie z zasadą 50 ruchów przy doskonałej obronie.}
+translate P TBMaybeWin {Ta pozycja jest **prawdopodobną wygraną** dla %s (częściowa analiza 8-osobowa).}
+translate P TBMaybeWinWhy {Analiza tabeli jest niekompletna dla tej 8-osobowej pozycji, ale dostępne dane sugerują, że jest to pozycja zwycięska.}
+translate P TBMaybeLoss {Ta pozycja stanowi **prawdopodobną stratę** dla %s (częściowa analiza 8-osobowa).}
+translate P TBMaybeLossWhy {Analiza tabeli jest niekompletna dla tej 8-osobowej pozycji, ale dostępne dane sugerują, że pozycja jest przegrana.}
+translate P TBDistanceToConversion {Odległość do konwersji: %s pół ruchu.}
+translate P TBOutsideCoverage {Ta pozycja jest poza zasięgiem podstawy stołu.}
+translate P TBSyzygyWin {Ta pozycja jest **wygrywająca** dla %s, ale zasada 50 ruchów może pozwolić na remis.}
+translate P TBSyzygyWinWhy {Odległość podstawy stołu do następnego zbicia lub ruchu pionka jest zaokrąglana, więc nie można stwierdzić, czy wygrana nadejdzie na czas.}
+translate P TBSyzygyLoss {Ta pozycja **przegrywa** dla %s, ale zasada 50 ruchów może pozwolić na remis.}
+translate P TBSyzygyLossWhy {Odległość podstawy stołu do następnego zbicia lub ruchu pionka jest zaokrąglona, ​​więc nie można stwierdzić, czy to nastąpi %s wygrywa na czas.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText P ToolsTrainICCF "Graj na ICCF" 0 {Graj na ICCF}

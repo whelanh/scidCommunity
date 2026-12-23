@@ -2618,6 +2618,7 @@ translate G TablebaseWindow {Παράθυρο βάσης πίνακα}
 translate G TBWinMoves {--- Κινήσεις που κερδίζουν ---}
 translate G TBDrawMoves {--- Κινήσεις σχεδίασης ---}
 translate G TBLossMoves {--- Χάνοντας κινήσεις ---}
+translate G TBUnknownMoves {--- Άγνωστες κινήσεις ---}
 translate G TBNoMoves {Δεν βρέθηκαν νομικές κινήσεις.}
 translate G TBTooMany {Πάρα πολλά κομμάτια. Η επιτραπέζια βάση Lichess υποστηρίζει έως και 7 κομμάτια.}
 translate G TBQuerying {Querying Lichess API...}
@@ -2626,6 +2627,36 @@ translate G TBQueryError {Μη έγκυρη απάντηση από το API τ�
 translate G TBNotFound {Η θέση δεν βρέθηκε στη βάση του πίνακα ή σφάλμα API.}
 translate G TBCategory {Κατηγορία θέσης:}
 translate G TBTrainingHidden {(Λειτουργία προπόνησης, τα αποτελέσματα είναι κρυφά)}
+translate G TBRefresh {Φρεσκάρω}
+translate G TBLookupTitle {Αναζήτηση βάσης πίνακα}
+translate G TBResultTitle {Lichess Αποτέλεσμα επιτραπέζιας βάσης τέλους παιχνιδιού}
+translate G TBPosition {Θέση:}
+translate G TBBestMove {Καλύτερη κίνηση: %s}
+translate G TBLookupFailed {Απέτυχε το ερώτημα στη βάση του πίνακα: %s}
+translate G TBEmptyResponse {Η βάση του πίνακα επέστρεψε μια κενή απάντηση.\n\nΑυτό συνήθως σημαίνει ότι το αίτημα αποκλείστηκε (διακομιστής μεσολάβησης, τείχος προστασίας ή προστασία από ιούς) ή η σύνδεση δικτύου απέτυχε. Δοκιμάστε ξανά.}
+translate G TBUnexpectedResponse {Απροσδόκητη απάντηση από τη βάση του πίνακα:}
+translate G TBNoCategory {Δεν ήταν δυνατή η ανάγνωση της απάντησης της βάσης πίνακα (χωρίς πεδίο κατηγορίας):}
+translate G TBWin {Αυτή η θέση **κερδίζει** για %s.}
+translate G TBWinDTZ {Η θέση μπορεί να κερδηθεί με %s μισές κινήσεις στην επόμενη κίνηση σύλληψης ή πιόνι.}
+translate G TBWinMate {Αναγκαστικά mate σε %s μισές κινήσεις.}
+translate G TBLoss {Αυτή η θέση **χάνει** για %s (κερδίζει για %s).}
+translate G TBLossDTZ {Ο %s μπορεί να κερδίσει σε %s μισές κινήσεις στην επόμενη κίνηση σύλληψης ή πιόνι.}
+translate G TBLossMate {Ο %s έχει έναν αναγκαστικό σύντροφο σε %s μισές κινήσεις.}
+translate G TBDraw {Αυτή η θέση είναι **ισοπαλία** με τέλειο παιχνίδι.}
+translate G TBCursedWin {Αυτή η θέση είναι **καταραμένη νίκη** για τον %s.}
+translate G TBCursedWinWhy {Ενώ κερδίζετε τεχνικά, ο κανόνας των 50 κινήσεων θα επιτευχθεί πριν από τη μετατροπή, εκτός εάν ο αντίπαλος κάνει λάθος.}
+translate G TBBlessedLoss {Αυτή η θέση είναι μια **ευλογημένη απώλεια** για τον %s.}
+translate G TBBlessedLossWhy {Ενώ χάνει τεχνικά, ο %s μπορεί να αναγκάσει την ισοπαλία με τον κανόνα των 50 κινήσεων με τέλεια άμυνα.}
+translate G TBMaybeWin {Αυτή η θέση είναι μια **πιθανή νίκη** για τον %s (μερική ανάλυση 8 ατόμων).}
+translate G TBMaybeWinWhy {Η ανάλυση της βάσης πίνακα είναι ελλιπής για αυτήν τη θέση 8 ατόμων, αλλά τα διαθέσιμα δεδομένα υποδηλώνουν μια νικητήρια θέση.}
+translate G TBMaybeLoss {Αυτή η θέση είναι **πιθανή απώλεια** για %s (μερική ανάλυση 8 ατόμων).}
+translate G TBMaybeLossWhy {Η ανάλυση της βάσης πινάκων είναι ελλιπής για αυτήν τη θέση 8 ατόμων, αλλά τα διαθέσιμα δεδομένα υποδηλώνουν μια χαμένη θέση.}
+translate G TBDistanceToConversion {Απόσταση από τη μετατροπή: %s μισές κινήσεις.}
+translate G TBOutsideCoverage {Αυτή η θέση βρίσκεται εκτός της κάλυψης της βάσης τραπεζιού.}
+translate G TBSyzygyWin {Αυτή η θέση **κερδίζει** για τον %s, αλλά ο κανόνας των 50 κινήσεων μπορεί να επιτρέψει την ισοπαλία.}
+translate G TBSyzygyWinWhy {Η απόσταση της βάσης τραπεζιού μέχρι την επόμενη κίνηση σύλληψης ή πιονιού είναι στρογγυλεμένη, επομένως δεν μπορεί να πει αν η νίκη φτάνει εγκαίρως.}
+translate G TBSyzygyLoss {Αυτή η θέση **χάνει** για %s, αλλά ο κανόνας των 50 κινήσεων μπορεί να επιτρέψει την ισοπαλία.}
+translate G TBSyzygyLossWhy {Η απόσταση της βάσης τραπεζιού μέχρι την επόμενη κίνηση σύλληψης ή πιονιού είναι στρογγυλεμένη, επομένως δεν μπορεί να πει αν ο %s κερδίζει εγκαίρως.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText G ToolsTrainICCF "Παίξτε στο ICCF" 0 {Παίξτε στο ICCF}

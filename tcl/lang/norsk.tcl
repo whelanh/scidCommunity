@@ -2591,6 +2591,7 @@ translate O TablebaseWindow {Tablebase-vindu}
 translate O TBWinMoves {--- Vinnende trekk ---}
 translate O TBDrawMoves {--- Tegning Moves ---}
 translate O TBLossMoves {--- Tapte trekk ---}
+translate O TBUnknownMoves {--- Ukjente trekk ---}
 translate O TBNoMoves {Ingen lovlige trekk funnet.}
 translate O TBTooMany {For mange stykker. Lichess bordbunn støtter opptil 7 deler.}
 translate O TBQuerying {Spørrer Lichess API...}
@@ -2599,6 +2600,36 @@ translate O TBQueryError {Ugyldig svar fra tablebase API.}
 translate O TBNotFound {Finner ikke posisjon i tabellbase eller API-feil.}
 translate O TBCategory {Stillingskategori:}
 translate O TBTrainingHidden {(Opplæringsmodus; resultatene er skjult)}
+translate O TBRefresh {Forfriske}
+translate O TBLookupTitle {Tabellbaseoppslag}
+translate O TBResultTitle {Lichess Sluttspilltabellbaseresultat}
+translate O TBPosition {Stilling:}
+translate O TBBestMove {Beste trekk: %s}
+translate O TBLookupFailed {Kunne ikke spørre tabellbase: %s}
+translate O TBEmptyResponse {Tabellbasen returnerte et tomt svar.\n\nDette betyr vanligvis at forespørselen ble blokkert (proxy, brannmur eller antivirus) eller at nettverkstilkoblingen mislyktes. Vennligst prøv igjen.}
+translate O TBUnexpectedResponse {Uventet svar fra tabellbasen:}
+translate O TBNoCategory {Kunne ikke lese tabellbasesvaret (intet kategorifelt):}
+translate O TBWin {Denne stillingen er **vinnende** for %s.}
+translate O TBWinDTZ {Posisjonen kan vinnes i %s halve trekk til neste fangst- eller bondetrekk.}
+translate O TBWinMate {Tvunget kompis i %s halve trekk.}
+translate O TBLoss {Denne posisjonen er **tap** for %s (vinner for %s).}
+translate O TBLossDTZ {%s kan vinne i %s halvtrekk til neste fangst- eller bondetrekk.}
+translate O TBLossMate {%s har en tvunget kompis i %s halvtrekk.}
+translate O TBDraw {Denne posisjonen er en **uavgjort** med perfekt spill.}
+translate O TBCursedWin {Denne posisjonen er en **forbannet seier** for %s.}
+translate O TBCursedWinWhy {Mens man vinner teknisk, vil 50-trekksregelen nås før konvertering med mindre motstanderen gjør en feil.}
+translate O TBBlessedLoss {Denne stillingen er et **velsignet tap** for %s.}
+translate O TBBlessedLossWhy {Mens han taper teknisk, kan %s tvinge frem uavgjort etter 50-trekksregelen med perfekt forsvar.}
+translate O TBMaybeWin {Denne posisjonen er en **sannsynlig seier** for %s (delvis 8-manns analyse).}
+translate O TBMaybeWinWhy {Tabellbaseanalysen er ufullstendig for denne stillingen på 8 personer, men de tilgjengelige dataene antyder en vinnerposisjon.}
+translate O TBMaybeLoss {Denne stillingen er et **sannsynlig tap** for %s (delvis 8-manns analyse).}
+translate O TBMaybeLossWhy {Tabellbaseanalysen er ufullstendig for denne 8-mannsstillingen, men de tilgjengelige dataene tyder på en tapsposisjon.}
+translate O TBDistanceToConversion {Avstand til konvertering: %s halve bevegelser.}
+translate O TBOutsideCoverage {Denne posisjonen er utenfor bordbunnsdekningen.}
+translate O TBSyzygyWin {Denne posisjonen er **vinnende** for %s, men 50-trekksregelen kan tillate uavgjort.}
+translate O TBSyzygyWinWhy {Tabellbasens avstand til neste fangst eller bondetrekk er avrundet, så den kan ikke fortelle om gevinsten kommer i tide.}
+translate O TBSyzygyLoss {Denne posisjonen er **tap** for %s, men 50-trekksregelen kan tillate remis.}
+translate O TBSyzygyLossWhy {Tabellbasens avstand til neste fangst eller bondetrekk er avrundet, så den kan ikke fortelle om %s vinner i tide.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText O ToolsTrainICCF "Spill på ICCF" 0 {Spill på ICCF}

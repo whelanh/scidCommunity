@@ -2610,6 +2610,7 @@ translate L TablebaseWindow {Fereastra Tablebase}
 translate L TBWinMoves {--- Mișcări câștigătoare ---}
 translate L TBDrawMoves {--- Mișcări de desen ---}
 translate L TBLossMoves {--- Mișcări pierdute ---}
+translate L TBUnknownMoves {--- Mișcări necunoscute ---}
 translate L TBNoMoves {Nu au fost găsite mișcări legale.}
 translate L TBTooMany {Prea multe piese. Baza de masă Lichess acceptă până la 7 piese.}
 translate L TBQuerying {Se interogează API-ul Lichess...}
@@ -2618,6 +2619,36 @@ translate L TBQueryError {Răspuns nevalid de la API-ul tablebase.}
 translate L TBNotFound {Poziția nu a fost găsită în baza de tabele sau eroare API.}
 translate L TBCategory {Categoria postului:}
 translate L TBTrainingHidden {(Modul de antrenament; rezultatele sunt ascunse)}
+translate L TBRefresh {Reîmprospăta}
+translate L TBLookupTitle {Căutare la bază de tabel}
+translate L TBResultTitle {Lichess Rezultatul bazei de masă de final de joc}
+translate L TBPosition {Poziţie:}
+translate L TBBestMove {Cea mai bună mișcare: %s}
+translate L TBLookupFailed {Nu s-a putut interoga baza de tabel: %s}
+translate L TBEmptyResponse {Baza de tabele a returnat un răspuns gol.\n\nAceasta înseamnă de obicei că solicitarea a fost blocată (proxy, firewall sau antivirus) sau conexiunea la rețea a eșuat. Vă rugăm să încercați din nou.}
+translate L TBUnexpectedResponse {Răspuns neașteptat de la baza de tabele:}
+translate L TBNoCategory {Nu s-a putut citi răspunsul bazei de tabel (fără câmp de categorie):}
+translate L TBWin {Această poziție este **câștigătoare** pentru %s.}
+translate L TBWinDTZ {Poziția poate fi câștigată în %s jumătăți de mișcare la următoarea captură sau mutare de pion.}
+translate L TBWinMate {Asociere forțată în %s jumătăți de mișcări.}
+translate L TBLoss {Această poziție este **pierde** pentru %s (câștigătoare pentru %s).}
+translate L TBLossDTZ {%s poate câștiga în %s jumătăți de mișcare la următoarea captură sau mutare de pion.}
+translate L TBLossMate {%s are un partener forțat în %s jumătăți de mișcări.}
+translate L TBDraw {Această poziție este o **remiză** cu joc perfect.}
+translate L TBCursedWin {Această poziție este un **câștig blestemat** pentru %s.}
+translate L TBCursedWinWhy {În timp ce câștigi din punct de vedere tehnic, regula celor 50 de mișcări va fi atinsă înainte de conversie, cu excepția cazului în care adversarul face o greșeală.}
+translate L TBBlessedLoss {Această poziție este o **pierdere binecuvântată** pentru %s.}
+translate L TBBlessedLossWhy {În timp ce pierde din punct de vedere tehnic, %s poate forța o egalitate prin regula celor 50 de mișcări cu apărare perfectă.}
+translate L TBMaybeWin {Această poziție este o **câștig probabil** pentru %s (analiza parțială a 8 persoane).}
+translate L TBMaybeWinWhy {Analiza bazei de masă este incompletă pentru această poziție de 8 oameni, dar datele disponibile sugerează o poziție câștigătoare.}
+translate L TBMaybeLoss {Această poziție este o **pierdere probabilă** pentru %s (analiza parțială a 8 persoane).}
+translate L TBMaybeLossWhy {Analiza bazei de masă este incompletă pentru această poziție de 8 oameni, dar datele disponibile sugerează o poziție în pierdere.}
+translate L TBDistanceToConversion {Distanța până la conversie: %s jumătăți de mișcări.}
+translate L TBOutsideCoverage {Această poziție este în afara acoperirii bazei de masă.}
+translate L TBSyzygyWin {Această poziție este **câștigătoare** pentru %s, dar regula celor 50 de mișcări poate permite o remiză.}
+translate L TBSyzygyWinWhy {Distanța de la baza de masă până la următoarea captură sau mutarea pionului este rotunjită, astfel încât nu poate spune dacă câștigul sosește la timp.}
+translate L TBSyzygyLoss {Această poziție este **în pierdere** pentru %s, dar regula celor 50 de mișcări poate permite o remiză.}
+translate L TBSyzygyLossWhy {Distanța bazei de masă până la următoarea captură sau mutare a pionului este rotunjită, așa că nu poate spune dacă %s câștigă la timp.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText L ToolsTrainICCF "Joacă pe ICCF" 0 {Joacă pe ICCF}

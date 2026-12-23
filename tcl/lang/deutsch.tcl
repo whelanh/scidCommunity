@@ -2641,6 +2641,7 @@ translate D TablebaseWindow {Endspieltabellen-Fenster}
 translate D TBWinMoves {--- Gewinnzüge ---}
 translate D TBDrawMoves {--- Remiszüge ---}
 translate D TBLossMoves {--- Verlustzüge ---}
+translate D TBUnknownMoves {--- Unbekannte Bewegungen ---}
 translate D TBNoMoves {Keine legalen Züge gefunden.}
 translate D TBTooMany {Es sind maximal 7 Figuren für die Lichess-Endspieltabellen möglich.}
 translate D TBQuerying {Lichess-API wird abgefragt...}
@@ -2649,6 +2650,36 @@ translate D TBQueryError {Ungültige Antwort von der Endspieltabellen-API.}
 translate D TBNotFound {Position in der Endspieltabelle nicht gefunden oder API-Fehler.}
 translate D TBCategory {Positionskategorie:}
 translate D TBTrainingHidden {(Trainingsmodus; Ergebnisse werden ausgeblendet)}
+translate D TBRefresh {Aktualisieren}
+translate D TBLookupTitle {Tablebase-Suche}
+translate D TBResultTitle {Lichess Endgame Tablebase-Ergebnis}
+translate D TBPosition {Position:}
+translate D TBBestMove {Bester Schachzug: %s}
+translate D TBLookupFailed {Abfrage der Tabellenbasis fehlgeschlagen: %s}
+translate D TBEmptyResponse {Die Tabellenbasis hat eine leere Antwort zurückgegeben.\n\nDies bedeutet normalerweise, dass die Anfrage blockiert wurde (Proxy, Firewall oder Antivirus) oder die Netzwerkverbindung fehlgeschlagen ist. Bitte versuchen Sie es erneut.}
+translate D TBUnexpectedResponse {Unerwartete Antwort von der Tabellenbasis:}
+translate D TBNoCategory {Die Tablebase-Antwort konnte nicht gelesen werden (kein Kategoriefeld):}
+translate D TBWin {Diese Position ist **gewinnend** für %s.}
+translate D TBWinDTZ {Die Stellung kann in %s Halbzügen bis zum nächsten Schlag oder Bauernzug ​​gewonnen werden.}
+translate D TBWinMate {Erzwungenes Matt in %s Halbzügen.}
+translate D TBLoss {Diese Position ist **verlierend** für %s (gewinnend für %s).}
+translate D TBLossDTZ {%s kann in %s Halbzügen bis zum nächsten Schlag oder Bauernzug ​​gewinnen.}
+translate D TBLossMate {%s hat in %s Halbzügen ein erzwungenes Matt.}
+translate D TBDraw {Diese Stellung ist ein **Unentschieden** mit perfektem Spiel.}
+translate D TBCursedWin {Diese Position ist ein **verfluchter Sieg** für %s.}
+translate D TBCursedWinWhy {Beim technischen Gewinnen wird die 50-Züge-Regel vor der Umwandlung erreicht, es sei denn, der Gegner macht einen Fehler.}
+translate D TBBlessedLoss {Diese Position ist ein **gesegneter Verlust** für %s.}
+translate D TBBlessedLossWhy {Obwohl %s technisch gesehen verliert, kann er mit perfekter Verteidigung ein Unentschieden nach der 50-Züge-Regel erzwingen.}
+translate D TBMaybeWin {Diese Position ist ein **wahrscheinlicher Sieg** für %s (teilweise 8-Mann-Analyse).}
+translate D TBMaybeWinWhy {Die Tablebase-Analyse ist für diese 8-Mann-Stellung unvollständig, aber die verfügbaren Daten deuten auf eine Gewinnstellung hin.}
+translate D TBMaybeLoss {Diese Position ist ein **wahrscheinlicher Verlust** für %s (teilweise 8-Mann-Analyse).}
+translate D TBMaybeLossWhy {Die Tablebase-Analyse ist für diese 8-Mann-Stellung unvollständig, aber die verfügbaren Daten deuten auf eine Verluststellung hin.}
+translate D TBDistanceToConversion {Entfernung zur Konvertierung: %s Halbbewegungen.}
+translate D TBOutsideCoverage {Diese Position liegt außerhalb der Tablebase-Abdeckung.}
+translate D TBSyzygyWin {Diese Stellung ist für %s **gewinnend**, aber die 50-Züge-Regel erlaubt möglicherweise ein Remis.}
+translate D TBSyzygyWinWhy {Der Abstand der Tischbasis zum nächsten Schlag oder Bauernzug ​​wird gerundet, sodass nicht festgestellt werden kann, ob der Gewinn rechtzeitig eintrifft.}
+translate D TBSyzygyLoss {Diese Stellung ist für %s **verlierend**, aber die 50-Züge-Regel erlaubt möglicherweise ein Remis.}
+translate D TBSyzygyLossWhy {Der Abstand der Tablebase zum nächsten Schlag oder Bauernzug ​​wird gerundet, sodass nicht festgestellt werden kann, ob %s rechtzeitig gewinnt.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText D ToolsTrainICCF "Spielen Sie auf ICCF" 0 {Spielen Sie auf ICCF}

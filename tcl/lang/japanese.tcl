@@ -2610,6 +2610,7 @@ translate A TablebaseWindow {テーブルベースウィンドウ}
 translate A TBWinMoves {--- 必勝技 ---}
 translate A TBDrawMoves {--- 描画動作 ---}
 translate A TBLossMoves {--- 負け技 ---}
+translate A TBUnknownMoves {--- 未知の動き ---}
 translate A TBNoMoves {法的な措置は見つかりませんでした。}
 translate A TBTooMany {ピースが多すぎます。 Lichess テーブルベースは最大 7 個までサポートします。}
 translate A TBQuerying {Lichess API をクエリしています...}
@@ -2618,6 +2619,36 @@ translate A TBQueryError {テーブルベース API からの応答が無効で�
 translate A TBNotFound {テーブルベースで位置が見つからないか、API エラーです。}
 translate A TBCategory {ポジションカテゴリー:}
 translate A TBTrainingHidden {(トレーニングモード、結果は非表示)}
+translate A TBRefresh {リフレッシュ}
+translate A TBLookupTitle {テーブルベースルックアップ}
+translate A TBResultTitle {Lichess エンドゲームのテーブルベース結果}
+translate A TBPosition {位置：}
+translate A TBBestMove {最善手: %s}
+translate A TBLookupFailed {テーブルベースのクエリに失敗しました: %s}
+translate A TBEmptyResponse {テーブルベースは空の応答を返しました。\n\nこれは通常、リクエストがブロックされたか (プロキシ、ファイアウォール、またはウイルス対策)、ネットワーク接続が失敗したことを意味します。もう一度試してください。}
+translate A TBUnexpectedResponse {テーブルベースからの予期しない応答:}
+translate A TBNoCategory {テーブルベースの応答を読み取れませんでした (カテゴリフィールドなし):}
+translate A TBWin {このポジションは %s の **勝利** です。}
+translate A TBWinDTZ {このポジションは、次のキャプチャまたはポーンの移動までの %s ハーフムーブで獲得できます。}
+translate A TBWinMate {%s ハーフムーブで強制メイト。}
+translate A TBLoss {このポジションは %s の **負け** です (%s の勝利)。}
+translate A TBLossDTZ {%s は、次のキャプチャまたはポーンの移動までの %s の半分の移動で勝つことができます。}
+translate A TBLossMate {%s は %s ハーフムーブで強制メイトを持っています。}
+translate A TBDraw {このポジションは完璧なプレーで**引き分け**です。}
+translate A TBCursedWin {このポジションは %s にとって **呪われた勝利** です。}
+translate A TBCursedWinWhy {技術的には勝っていますが、相手がミスをしない限り、変換前に 50 手ルールに達します。}
+translate A TBBlessedLoss {%s にとって、この立場は**ありがたい損失**です。}
+translate A TBBlessedLossWhy {%s は技術的には負けていますが、完璧な防御をすれば 50 手ルールにより引き分けを強いることができます。}
+translate A TBMaybeWin {このポジションは %s にとって **勝利の可能性が高い** (部分的な 8 人分析)。}
+translate A TBMaybeWinWhy {この 8 人制ポジションのテーブルベース分析は不完全ですが、入手可能なデータは勝利のポジションを示唆しています。}
+translate A TBMaybeLoss {このポジションは %s にとって **損失の可能性が高い** (部分的な 8 人分析)。}
+translate A TBMaybeLossWhy {この 8 人制ポジションのテーブルベース分析は不完全ですが、入手可能なデータは負けポジションを示唆しています。}
+translate A TBDistanceToConversion {変換までの距離: %s 半移動。}
+translate A TBOutsideCoverage {この位置はテーブルベースの範囲外です。}
+translate A TBSyzygyWin {この局面は %s の **勝ち** ですが、50 手ルールにより引き分けが発生する可能性があります。}
+translate A TBSyzygyWinWhy {次のキャプチャまたはポーンの移動までのテーブルベースの距離は四捨五入されるため、勝利が時間内に到着するかどうかはわかりません。}
+translate A TBSyzygyLoss {この局面は %s にとって **負け** ですが、50 手ルールにより引き分けが可能になる可能性があります。}
+translate A TBSyzygyLossWhy {次のキャプチャまたはポーンの移動までのテーブルベースの距離は四捨五入されるため、%s が時間内に勝つかどうかはわかりません。}
 
 # ICCF (International Correspondence Chess Federation)
 menuText A ToolsTrainICCF "ICCFでプレイする" 0 {ICCFでプレイする}

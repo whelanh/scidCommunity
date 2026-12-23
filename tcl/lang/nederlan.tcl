@@ -2616,6 +2616,7 @@ translate N TablebaseWindow {Tablebase-venster}
 translate N TBWinMoves {--- Winnende zetten ---}
 translate N TBDrawMoves {--- Tekenbewegingen ---}
 translate N TBLossMoves {--- Verliezende zetten ---}
+translate N TBUnknownMoves {--- Onbekende zetten ---}
 translate N TBNoMoves {Geen legale zetten gevonden.}
 translate N TBTooMany {Te veel stukken. Lichess tafelonderstel ondersteunt maximaal 7 stuks.}
 translate N TBQuerying {Lichess-API opvragen...}
@@ -2624,6 +2625,36 @@ translate N TBQueryError {Ongeldig antwoord van tablebase API.}
 translate N TBNotFound {Positie niet gevonden in tablebase of API-fout.}
 translate N TBCategory {Functiecategorie:}
 translate N TBTrainingHidden {(Trainingsmodus; resultaten zijn verborgen)}
+translate N TBRefresh {Vernieuwen}
+translate N TBLookupTitle {Tablebase opzoeken}
+translate N TBResultTitle {Lichess Eindspel Tablebase-resultaat}
+translate N TBPosition {Positie:}
+translate N TBBestMove {Beste zet: %s}
+translate N TBLookupFailed {Kan tablebase niet opvragen: %s}
+translate N TBEmptyResponse {De tablebase heeft een leeg antwoord geretourneerd.\n\nDit betekent meestal dat het verzoek is geblokkeerd (proxy, firewall of antivirus) of dat de netwerkverbinding is mislukt. Probeer het opnieuw.}
+translate N TBUnexpectedResponse {Onverwachte reactie van de tablebase:}
+translate N TBNoCategory {Kon het tablebase-antwoord niet lezen (geen categorieveld):}
+translate N TBWin {Deze positie is **winnend** voor %s.}
+translate N TBWinDTZ {De stelling kan worden gewonnen in %s halve zetten tot aan de volgende slag- of pionzet.}
+translate N TBWinMate {Gedwongen mat in %s halve zetten.}
+translate N TBLoss {Deze positie is **verliezend** voor %s (winnend voor %s).}
+translate N TBLossDTZ {%s kan winnen in %s halve zetten tot de volgende slag of pionzet.}
+translate N TBLossMate {%s heeft een gedwongen mat in %s halve zetten.}
+translate N TBDraw {Deze positie is een **gelijkspel** met perfect spel.}
+translate N TBCursedWin {Deze positie is een **vervloekte overwinning** voor %s.}
+translate N TBCursedWinWhy {Hoewel technisch gesproken winnend is, wordt de 50-zettenregel vóór de conversie bereikt, tenzij de tegenstander een fout maakt.}
+translate N TBBlessedLoss {Deze positie is een **gezegend verlies** voor %s.}
+translate N TBBlessedLossWhy {Hoewel hij technisch gesproken verliest, kan %s remise afdwingen via de 50-zettenregel met perfecte verdediging.}
+translate N TBMaybeWin {Deze positie is een **waarschijnlijke overwinning** voor %s (gedeeltelijke 8-mananalyse).}
+translate N TBMaybeWinWhy {De tablebase-analyse is onvolledig voor deze 8-manspositie, maar de beschikbare gegevens duiden op een winnende positie.}
+translate N TBMaybeLoss {Deze positie is een **waarschijnlijk verlies** voor %s (gedeeltelijke 8-mananalyse).}
+translate N TBMaybeLossWhy {De tablebase-analyse is onvolledig voor deze 8-manspositie, maar de beschikbare gegevens duiden op een verliezende positie.}
+translate N TBDistanceToConversion {Afstand tot conversie: %s halve zetten.}
+translate N TBOutsideCoverage {Deze positie valt buiten de tablebase-dekking.}
+translate N TBSyzygyWin {Deze stelling is **winnend** voor %s, maar de 50-zettenregel kan remise toestaan.}
+translate N TBSyzygyWinWhy {De afstand van de tafelbasis tot de volgende slag- of pionnenzet is afgerond, zodat niet kan worden bepaald of de overwinning op tijd arriveert.}
+translate N TBSyzygyLoss {Deze stelling is **verliezend** voor %s, maar de 50-zettenregel kan remise toestaan.}
+translate N TBSyzygyLossWhy {De afstand van de tafelbasis tot de volgende slag- of pionzet wordt afgerond, zodat niet kan worden bepaald of %s op tijd wint.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText N ToolsTrainICCF "Speel op ICCF" 0 {Speel op ICCF}

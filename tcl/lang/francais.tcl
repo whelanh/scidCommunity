@@ -2571,6 +2571,7 @@ translate F TablebaseWindow {Fenêtre de table de finales}
 translate F TBWinMoves {--- Coups gagnants ---}
 translate F TBDrawMoves {--- Coups nuls --- }
 translate F TBLossMoves {--- Coups perdants --- }
+translate F TBUnknownMoves {--- Mouvements inconnus ---}
 translate F TBNoMoves {Aucun coup légal trouvé.}
 translate F TBTooMany {Trop de pièces. La base de finale Lichess prend en charge jusqu'à 7 pièces.}
 translate F TBQuerying {Interrogation de l'API Lichess...}
@@ -2579,6 +2580,36 @@ translate F TBQueryError {Réponse non valide de l'API tablebase.}
 translate F TBNotFound {Position introuvable dans la base de finale ou erreur API.}
 translate F TBCategory {Catégorie de position :}
 translate F TBTrainingHidden {(Mode Entraînement ; les résultats sont masqués)}
+translate F TBRefresh {Rafraîchir}
+translate F TBLookupTitle {Recherche de base de table}
+translate F TBResultTitle {Lichess Résultat de la base de table de fin de partie}
+translate F TBPosition {Position:}
+translate F TBBestMove {Meilleur coup : %s}
+translate F TBLookupFailed {Échec de l'interrogation de la base de table : %s}
+translate F TBEmptyResponse {La base de table a renvoyé une réponse vide.\n\nCela signifie généralement que la requête a été bloquée (proxy, pare-feu ou antivirus) ou que la connexion réseau a échoué. Veuillez réessayer.}
+translate F TBUnexpectedResponse {Réponse inattendue de la base de table :}
+translate F TBNoCategory {Impossible de lire la réponse de la tablebase (pas de champ de catégorie) :}
+translate F TBWin {Cette position est **gagnante** pour %s.}
+translate F TBWinDTZ {La position peut être gagnée en %s demi-coups jusqu'à la prochaine capture ou le prochain coup de pion.}
+translate F TBWinMate {Compagnon forcé en %s demi-mouvements.}
+translate F TBLoss {Cette position est **perdante** pour %s (gagnant pour %s).}
+translate F TBLossDTZ {%s peut gagner en %s demi-coups jusqu'à la prochaine capture ou le prochain coup de pion.}
+translate F TBLossMate {%s a un compagnon forcé en %s demi-coups.}
+translate F TBDraw {Cette position est un **match nul** avec un jeu parfait.}
+translate F TBCursedWin {Cette position est une **victoire maudite** pour %s.}
+translate F TBCursedWinWhy {Bien que techniquement gagnant, la règle des 50 coups sera atteinte avant la conversion, à moins que l'adversaire ne commette une erreur.}
+translate F TBBlessedLoss {Ce poste est une **perte bénie** pour %s.}
+translate F TBBlessedLossWhy {Bien qu'il soit techniquement perdant, %s peut forcer un match nul selon la règle des 50 coups avec une défense parfaite.}
+translate F TBMaybeWin {Cette position est une **victoire probable** pour %s (analyse partielle à 8 joueurs).}
+translate F TBMaybeWinWhy {L'analyse de la base de table est incomplète pour cette position à 8 joueurs, mais les données disponibles suggèrent une position gagnante.}
+translate F TBMaybeLoss {Cette position est une **perte probable** pour %s (analyse partielle sur 8 joueurs).}
+translate F TBMaybeLossWhy {L'analyse de la table est incomplète pour ce poste de 8 joueurs, mais les données disponibles suggèrent une position perdante.}
+translate F TBDistanceToConversion {Distance jusqu'à la conversion : %s demi-mouvements.}
+translate F TBOutsideCoverage {Ce poste est en dehors de la couverture de la base de table.}
+translate F TBSyzygyWin {Cette position est **gagnante** pour %s, mais la règle des 50 coups peut permettre un match nul.}
+translate F TBSyzygyWinWhy {La distance de la base de table jusqu'à la prochaine capture ou le prochain mouvement de pion est arrondie, elle ne peut donc pas dire si la victoire arrive à temps.}
+translate F TBSyzygyLoss {Cette position est **perdante** pour %s, mais la règle des 50 coups peut permettre un match nul.}
+translate F TBSyzygyLossWhy {La distance de la base de table jusqu'à la prochaine capture ou le prochain mouvement de pion est arrondie, elle ne peut donc pas dire si %s gagne à temps.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText F ToolsTrainICCF "Jouer sur ICCF" 0 {Jouer sur ICCF}

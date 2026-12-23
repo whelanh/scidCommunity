@@ -2622,6 +2622,7 @@ translate U TablebaseWindow {Taulukkopohja-ikkuna}
 translate U TBWinMoves {--- Voittoliikkeet ---}
 translate U TBDrawMoves {--- Piirustusliikkeet ---}
 translate U TBLossMoves {--- Liikkeiden häviäminen ---}
+translate U TBUnknownMoves {--- Tuntemattomat liikkeet ---}
 translate U TBNoMoves {Laillisia siirtoja ei löytynyt.}
 translate U TBTooMany {Liian monta kappaletta. Lichess-pöytäjalusta tukee jopa 7 osaa.}
 translate U TBQuerying {Kysellään Lichess-sovellusliittymää...}
@@ -2630,6 +2631,36 @@ translate U TBQueryError {Virheellinen vastaus tablebase API:lta.}
 translate U TBNotFound {Sijaintia ei löydy taulukkokannasta tai API-virhe.}
 translate U TBCategory {Aseman luokka:}
 translate U TBTrainingHidden {(Harjoitustila; tulokset piilotetaan)}
+translate U TBRefresh {Päivitä}
+translate U TBLookupTitle {Taulukkopohjan haku}
+translate U TBResultTitle {Lichess Loppupelin taulukkopohjan tulos}
+translate U TBPosition {Asema:}
+translate U TBBestMove {Paras liike: %s}
+translate U TBLookupFailed {Taulukkokannan kysely epäonnistui: %s}
+translate U TBEmptyResponse {Taulukkokanta palautti tyhjän vastauksen.\n\nTämä tarkoittaa yleensä, että pyyntö estettiin (välityspalvelin, palomuuri tai virustorjunta) tai verkkoyhteys epäonnistui. Yritä uudelleen.}
+translate U TBUnexpectedResponse {Odottamaton vastaus taulukkopohjasta:}
+translate U TBNoCategory {Taulukkopohjan vastausta ei voitu lukea (ei luokkakenttää):}
+translate U TBWin {Tämä sijoitus on **voittava** %s:lle.}
+translate U TBWinDTZ {Asema voidaan voittaa %s puoliliikkeessä seuraavaan sieppaus- tai sotilassiirtoon.}
+translate U TBWinMate {Pakotettu perämies %s puoliliikkeessä.}
+translate U TBLoss {Tämä sijoitus on **häviö** %s:lle (voitto %s:lle).}
+translate U TBLossDTZ {%s voi voittaa %s puoliliikettä seuraavaan sieppaus- tai pelinappulaan.}
+translate U TBLossMate {%s:lla on pakotettu perämies %s puoliliikkeessä.}
+translate U TBDraw {Tämä asema on **tasapeli** täydellisellä pelillä.}
+translate U TBCursedWin {Tämä asema on **kirottu voitto** %s:lle.}
+translate U TBCursedWinWhy {Vaikka teknisesti voittaa, 50 liikkeen sääntö saavutetaan ennen muuntamista, ellei vastustaja tee virhettä.}
+translate U TBBlessedLoss {Tämä asema on **siunattu tappio** %s:lle.}
+translate U TBBlessedLossWhy {Vaikka teknisesti häviää, %s voi pakottaa tasapelin 50 liikkeen säännöllä täydellisellä puolustuksella.}
+translate U TBMaybeWin {Tämä sijoitus on **todennäköinen voitto** %s:lle (osittainen 8 miehen analyysi).}
+translate U TBMaybeWinWhy {Taulukkopohja-analyysi on epätäydellinen tälle 8 miehen paikalle, mutta saatavilla olevat tiedot viittaavat voittajapaikkaan.}
+translate U TBMaybeLoss {Tämä asema on **todennäköinen tappio** %s:lle (osittainen 8 miehen analyysi).}
+translate U TBMaybeLossWhy {Taulukkopohja-analyysi on epätäydellinen tälle 8 miehen asemalle, mutta saatavilla olevat tiedot viittaavat menetykseen.}
+translate U TBDistanceToConversion {Etäisyys muunnokseen: %s puoliliikettä.}
+translate U TBOutsideCoverage {Tämä sijainti on taulukkopohjan kattavuuden ulkopuolella.}
+translate U TBSyzygyWin {Tämä sijoitus on **voittava** %s:lle, mutta 50 liikkeen sääntö voi sallia tasapelin.}
+translate U TBSyzygyWinWhy {Taulukkopohjan etäisyys seuraavaan sieppaus- tai sotilassiirtoon on pyöristetty, joten se ei voi kertoa, saapuuko voitto ajoissa.}
+translate U TBSyzygyLoss {Tämä sijoitus on **häviö** %s:lle, mutta 50 liikkeen sääntö voi sallia tasapelin.}
+translate U TBSyzygyLossWhy {Taulukkopohjan etäisyys seuraavaan sieppaus- tai sotilaan siirtoon on pyöristetty, joten se ei voi kertoa, voittaako %s ajoissa.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText U ToolsTrainICCF "Pelaa ICCF:llä" 0 {Pelaa ICCF:llä}

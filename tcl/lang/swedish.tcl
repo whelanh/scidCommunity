@@ -2597,6 +2597,7 @@ translate W TablebaseWindow {Tabellbasfönster}
 translate W TBWinMoves {--- Vinnande drag ---}
 translate W TBDrawMoves {--- Rita rörelser ---}
 translate W TBLossMoves {--- Förlorade drag ---}
+translate W TBUnknownMoves {--- Okända drag ---}
 translate W TBNoMoves {Inga lagliga drag hittades.}
 translate W TBTooMany {För många bitar. Lichess bordsbas stöder upp till 7 delar.}
 translate W TBQuerying {Frågar Lichess API...}
@@ -2605,6 +2606,36 @@ translate W TBQueryError {Ogiltigt svar från tablebase API.}
 translate W TBNotFound {Positionen hittades inte i tabellbasen eller API-fel.}
 translate W TBCategory {Positionskategori:}
 translate W TBTrainingHidden {(Träningsläge; resultaten är dolda)}
+translate W TBRefresh {Uppdatera}
+translate W TBLookupTitle {Tabellbassökning}
+translate W TBResultTitle {Lichess Slutspelstabellbasresultat}
+translate W TBPosition {Placera:}
+translate W TBBestMove {Bästa draget: %s}
+translate W TBLookupFailed {Det gick inte att fråga tabellbasen: %s}
+translate W TBEmptyResponse {Tabellbasen returnerade ett tomt svar.\n\nDetta betyder vanligtvis att begäran blockerades (proxy, brandvägg eller antivirus) eller att nätverksanslutningen misslyckades. Försök igen.}
+translate W TBUnexpectedResponse {Oväntat svar från tabellbasen:}
+translate W TBNoCategory {Kunde inte läsa tabellbassvaret (inget kategorifält):}
+translate W TBWin {Denna position är **vinnande** för %s.}
+translate W TBWinDTZ {Positionen kan vinnas i %s halvdrag till nästa fångst- eller bondedrag.}
+translate W TBWinMate {Tvingad kompis i %s halvdrag.}
+translate W TBLoss {Denna position är **förlorande** för %s (vinst för %s).}
+translate W TBLossDTZ {%s kan vinna i %s halvdrag till nästa fångst- eller bondedrag.}
+translate W TBLossMate {%s har en forcerad kompis i %s halvdrag.}
+translate W TBDraw {Denna position är ett **oavgjort** med perfekt spel.}
+translate W TBCursedWin {Denna position är en **förbannad vinst** för %s.}
+translate W TBCursedWinWhy {Medan man vinner tekniskt, kommer 50-dragsregeln att uppnås före konvertering om inte motståndaren gör ett misstag.}
+translate W TBBlessedLoss {Denna position är en **välsignad förlust** för %s.}
+translate W TBBlessedLossWhy {Medan han förlorar tekniskt kan %s tvinga fram oavgjort enligt 50-dragsregeln med perfekt försvar.}
+translate W TBMaybeWin {Denna position är en **sannolik vinst** för %s (delvis 8-mannaanalys).}
+translate W TBMaybeWinWhy {Tabellbasanalysen är ofullständig för denna 8-mannaposition, men tillgängliga data tyder på en vinnande position.}
+translate W TBMaybeLoss {Denna position är en **sannolik förlust** för %s (delvis 8-mannaanalys).}
+translate W TBMaybeLossWhy {Tabellbasanalysen är ofullständig för denna 8-mannaposition, men tillgängliga data tyder på en förlorande position.}
+translate W TBDistanceToConversion {Avstånd till konvertering: %s halva rörelser.}
+translate W TBOutsideCoverage {Denna position är utanför bordsbastäckningen.}
+translate W TBSyzygyWin {Denna position är **vinst** för %s, men 50-dragsregeln kan tillåta oavgjort.}
+translate W TBSyzygyWinWhy {Tabellbasens avstånd till nästa fångst- eller bondedrag är avrundat, så det kan inte avgöra om vinsten kommer i tid.}
+translate W TBSyzygyLoss {Denna position är **förlorande** för %s, men 50-dragsregeln kan tillåta oavgjort.}
+translate W TBSyzygyLossWhy {Tabellbasens avstånd till nästa fångst- eller bondedrag är avrundat, så det kan inte avgöra om %s vinner i tid.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText W ToolsTrainICCF "Spela på ICCF" 0 {Spela på ICCF}

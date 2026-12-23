@@ -2644,6 +2644,7 @@ translate S TablebaseWindow {Ventana de base de tabla}
 translate S TBWinMoves {--- Movimientos ganadores ---}
 translate S TBDrawMoves {--- Movimientos de dibujo ---}
 translate S TBLossMoves {--- Movimientos perdedores ---}
+translate S TBUnknownMoves {--- Movimientos desconocidos ---}
 translate S TBNoMoves {No se encontraron movimientos legales.}
 translate S TBTooMany {Demasiadas piezas. La base de mesa Lichess admite hasta 7 piezas.}
 translate S TBQuerying {Consultando la API de Lichess...}
@@ -2652,6 +2653,36 @@ translate S TBQueryError {Respuesta no válida de la API de base de tabla.}
 translate S TBNotFound {Posición no encontrada en la base de tabla o error de API.}
 translate S TBCategory {Categoría de puesto:}
 translate S TBTrainingHidden {(Modo de entrenamiento; los resultados están ocultos)}
+translate S TBRefresh {Refrescar}
+translate S TBLookupTitle {Búsqueda de base de tabla}
+translate S TBResultTitle {Lichess Resultado de la base de datos del final del juego}
+translate S TBPosition {Posición:}
+translate S TBBestMove {Mejor movimiento: %s}
+translate S TBLookupFailed {No se pudo consultar la base de tablas: %s}
+translate S TBEmptyResponse {La base de tabla devolvió una respuesta vacía.\n\nEsto generalmente significa que la solicitud fue bloqueada (proxy, firewall o antivirus) o que la conexión de red falló. Por favor inténtalo de nuevo.}
+translate S TBUnexpectedResponse {Respuesta inesperada de la base de tabla:}
+translate S TBNoCategory {No se pudo leer la respuesta de la base de tabla (sin campo de categoría):}
+translate S TBWin {Esta posición es **ganadora** para %s.}
+translate S TBWinDTZ {La posición se puede ganar en %s medios movimientos hasta la siguiente captura o movimiento de peón.}
+translate S TBWinMate {Mate forzado en %s medios movimientos.}
+translate S TBLoss {Esta posición es **perdedora** para %s (ganadora para %s).}
+translate S TBLossDTZ {%s puede ganar en %s medios movimientos hasta la siguiente captura o movimiento de peón.}
+translate S TBLossMate {%s tiene un mate forzado en %s medios movimientos.}
+translate S TBDraw {Esta posición es un **empate** con juego perfecto.}
+translate S TBCursedWin {Esta posición es una **victoria maldita** para %s.}
+translate S TBCursedWinWhy {Aunque técnicamente se gana, la regla de los 50 movimientos se alcanzará antes de la conversión, a menos que el oponente cometa un error.}
+translate S TBBlessedLoss {Esta posición es una **bendita pérdida** para %s.}
+translate S TBBlessedLossWhy {Aunque técnicamente pierde, %s puede forzar un empate según la regla de los 50 movimientos con una defensa perfecta.}
+translate S TBMaybeWin {Esta posición es una **victoria probable** para %s (análisis parcial de 8 hombres).}
+translate S TBMaybeWinWhy {El análisis de la tabla está incompleto para esta posición de 8 hombres, pero los datos disponibles sugieren una posición ganadora.}
+translate S TBMaybeLoss {Esta posición es una **pérdida probable** para %s (análisis parcial de 8 hombres).}
+translate S TBMaybeLossWhy {El análisis de la tabla está incompleto para esta posición de 8 hombres, pero los datos disponibles sugieren una posición perdedora.}
+translate S TBDistanceToConversion {Distancia a la conversión: %s medios movimientos.}
+translate S TBOutsideCoverage {Esta posición está fuera de la cobertura de la tabla.}
+translate S TBSyzygyWin {Esta posición es **ganadora** para %s, pero la regla de los 50 movimientos puede permitir un empate.}
+translate S TBSyzygyWinWhy {La distancia de la tabla hasta la siguiente captura o movimiento de peón está redondeada, por lo que no puede determinar si la victoria llega a tiempo.}
+translate S TBSyzygyLoss {Esta posición es **perdedora** para %s, pero la regla de los 50 movimientos puede permitir un empate.}
+translate S TBSyzygyLossWhy {La distancia de la tabla hasta la siguiente captura o movimiento de peón está redondeada, por lo que no puede determinar si %s gana a tiempo.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText S ToolsTrainICCF "Jugar en ICCF" 0 {Jugar en ICCF}

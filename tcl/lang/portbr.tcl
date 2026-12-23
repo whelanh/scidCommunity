@@ -2599,6 +2599,7 @@ translate B TablebaseWindow {Janela Base de Tabela}
 translate B TBWinMoves {--- Movimentos vencedores ---}
 translate B TBDrawMoves {--- Movimentos de desenho ---}
 translate B TBLossMoves {--- Movimentos perdidos ---}
+translate B TBUnknownMoves {--- Movimentos desconhecidos ---}
 translate B TBNoMoves {Nenhum movimento legal encontrado.}
 translate B TBTooMany {Muitas peças. A base de mesa Lichess suporta até 7 peças.}
 translate B TBQuerying {Consultando API Lichess...}
@@ -2607,6 +2608,36 @@ translate B TBQueryError {Resposta inválida da API tablebase.}
 translate B TBNotFound {Posição não encontrada na base de tabela ou erro de API.}
 translate B TBCategory {Categoria de posição:}
 translate B TBTrainingHidden {(Modo de treinamento; os resultados estão ocultos)}
+translate B TBRefresh {Atualizar}
+translate B TBLookupTitle {Pesquisa de base de tabela}
+translate B TBResultTitle {Lichess Resultado da base de tabela do final do jogo}
+translate B TBPosition {Posição:}
+translate B TBBestMove {Melhor jogada: %s}
+translate B TBLookupFailed {Falha ao consultar a base da tabela: %s}
+translate B TBEmptyResponse {A base da tabela retornou uma resposta vazia.\n\nIsso geralmente significa que a solicitação foi bloqueada (proxy, firewall ou antivírus) ou a conexão de rede falhou. Por favor, tente novamente.}
+translate B TBUnexpectedResponse {Resposta inesperada da base de tabela:}
+translate B TBNoCategory {Não foi possível ler a resposta da base de tabela (nenhum campo de categoria):}
+translate B TBWin {Esta posição é **ganhadora** para %s.}
+translate B TBWinDTZ {A posição pode ser conquistada em %s meios movimentos para a próxima captura ou movimento de peão.}
+translate B TBWinMate {Mate forçado em %s halfmoves.}
+translate B TBLoss {Esta posição está **perdendo** para %s (vencendo para %s).}
+translate B TBLossDTZ {%s pode vencer em %s meio movimento para a próxima captura ou movimento de peão.}
+translate B TBLossMate {%s tem um mate forçado em %s halfmoves.}
+translate B TBDraw {Esta posição é um **empate** com jogo perfeito.}
+translate B TBCursedWin {Esta posição é uma **vitória amaldiçoada** para %s.}
+translate B TBCursedWinWhy {Embora tecnicamente vença, a regra dos 50 movimentos será alcançada antes da conversão, a menos que o oponente cometa um erro.}
+translate B TBBlessedLoss {Esta posição é uma **perda abençoada** para %s.}
+translate B TBBlessedLossWhy {Embora tecnicamente perca, %s pode forçar um empate pela regra dos 50 lances com defesa perfeita.}
+translate B TBMaybeWin {Esta posição é uma **vitória provável** para %s (análise parcial de 8 jogadores).}
+translate B TBMaybeWinWhy {A análise da base de dados está incompleta para esta posição de 8 jogadores, mas os dados disponíveis sugerem uma posição vencedora.}
+translate B TBMaybeLoss {Esta posição é uma **perda provável** para %s (análise parcial de 8 homens).}
+translate B TBMaybeLossWhy {A análise da base de dados está incompleta para esta posição de 8 jogadores, mas os dados disponíveis sugerem uma posição perdedora.}
+translate B TBDistanceToConversion {Distância até a conversão: %s meio movimento.}
+translate B TBOutsideCoverage {Esta posição está fora da cobertura da base de tabela.}
+translate B TBSyzygyWin {Esta posição é **ganhadora** para %s, mas a regra dos 50 lances pode permitir um empate.}
+translate B TBSyzygyWinWhy {A distância da base da mesa até a próxima captura ou movimento de peão é arredondada, portanto não é possível dizer se a vitória chega a tempo.}
+translate B TBSyzygyLoss {Esta posição está **perdendo** para %s, mas a regra dos 50 lances pode permitir um empate.}
+translate B TBSyzygyLossWhy {A distância da base da tabela até a próxima captura ou movimento de peão é arredondada, portanto não é possível dizer se %s vence a tempo.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText B ToolsTrainICCF "Jogue no ICCF" 0 {Jogue no ICCF}

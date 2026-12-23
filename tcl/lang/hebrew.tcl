@@ -2570,6 +2570,7 @@ translate V TablebaseWindow {חלון בסיס שולחן}
 translate V TBWinMoves {--- מהלכים מנצחים ---}
 translate V TBDrawMoves {--- ציור מהלכים ---}
 translate V TBLossMoves {--- מהלכים מפסידים ---}
+translate V TBUnknownMoves {--- מהלכים לא ידועים ---}
 translate V TBNoMoves {לא נמצאו מהלכים חוקיים.}
 translate V TBTooMany {יותר מדי חתיכות. בסיס השולחן של ליצ'ס תומך בעד 7 חלקים.}
 translate V TBQuerying {מחפש את ממשק API של Lichess...}
@@ -2578,6 +2579,36 @@ translate V TBQueryError {תגובה לא חוקית מממשק API של tableba
 translate V TBNotFound {המיקום לא נמצא בבסיס הטבלה או בשגיאת API.}
 translate V TBCategory {קטגוריית תפקיד:}
 translate V TBTrainingHidden {(מצב אימון; התוצאות מוסתרות)}
+translate V TBRefresh {לְרַעֲנֵן}
+translate V TBLookupTitle {בדיקת בסיס טבלה}
+translate V TBResultTitle {Lichess תוצאת בסיס הטבלה של המשחק}
+translate V TBPosition {מַצָב:}
+translate V TBBestMove {המהלך הטוב ביותר: %s}
+translate V TBLookupFailed {כשל בשאילתת בסיס הטבלה: %s}
+translate V TBEmptyResponse {בסיס הטבלה החזיר תגובה ריקה.\n\nזה בדרך כלל אומר שהבקשה נחסמה (פרוקסי, חומת אש או אנטי וירוס) או שהחיבור לרשת נכשל. אנא נסה שוב.}
+translate V TBUnexpectedResponse {תגובה לא צפויה מבסיס הטבלה:}
+translate V TBNoCategory {לא ניתן היה לקרוא את תגובת בסיס הטבלה (ללא שדה קטגוריה):}
+translate V TBWin {עמדה זו **מנצחת** עבור %s.}
+translate V TBWinDTZ {ניתן לזכות בעמדה בחצי מהלכים %s למהלך הלכידה או הפיון הבא.}
+translate V TBWinMate {זוג בכפייה בחצי מהלכים %s.}
+translate V TBLoss {עמדה זו **מפסידה** עבור %s (זכייה עבור %s).}
+translate V TBLossDTZ {%s יכול לנצח בחצי מהלכים %s למהלך הלכידה או הפיון הבא.}
+translate V TBLossMate {%s יש בן זוג כפוי %s חצי מהלכים.}
+translate V TBDraw {עמדה זו היא **תיקו** עם משחק מושלם.}
+translate V TBCursedWin {עמדה זו היא **זכייה מקוללת** עבור %s.}
+translate V TBCursedWinWhy {בעוד טכנית מנצח, כלל 50 המהלכים יושג לפני ההמרה אלא אם היריב יעשה טעות.}
+translate V TBBlessedLoss {עמדה זו היא **הפסד מבורך** עבור %s.}
+translate V TBBlessedLossWhy {תוך כדי הפסד טכנית, %s יכול לכפות תיקו לפי כלל 50 המהלכים עם הגנה מושלמת.}
+translate V TBMaybeWin {עמדה זו היא **סבירות ניצחון** עבור %s (ניתוח חלקי של 8 אנשים).}
+translate V TBMaybeWinWhy {ניתוח בסיס הטבלה אינו שלם עבור עמדה זו של 8 אנשים, אך הנתונים הזמינים מצביעים על עמדה מנצחת.}
+translate V TBMaybeLoss {עמדה זו היא **הפסד סביר** עבור %s (ניתוח חלקי של 8 אנשים).}
+translate V TBMaybeLossWhy {ניתוח בסיס הטבלה אינו שלם עבור עמדה זו של 8 אנשים, אך הנתונים הזמינים מצביעים על עמדה מפסידה.}
+translate V TBDistanceToConversion {מרחק להמרה: %s חצי מהלכים.}
+translate V TBOutsideCoverage {מיקום זה נמצא מחוץ לכיסוי בסיס השולחן.}
+translate V TBSyzygyWin {עמדה זו **מנצחת** עבור %s, אך כלל 50 המהלכים עשוי לאפשר תיקו.}
+translate V TBSyzygyWinWhy {המרחק של בסיס הטבלה ללכידה או מהלך הפיון הבא מעוגל, כך שהוא לא יכול לדעת אם הניצחון מגיע בזמן.}
+translate V TBSyzygyLoss {עמדה זו **מפסידה** עבור %s, אך כלל 50 המהלכים עשוי לאפשר תיקו.}
+translate V TBSyzygyLossWhy {המרחק של בסיס הטבלה ללכידה או מהלך הפיון הבא מעוגל, כך שהוא לא יכול לדעת אם %s מנצח בזמן.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText V ToolsTrainICCF "שחקו ב-ICCF" 0 {שחקו ב-ICCF}

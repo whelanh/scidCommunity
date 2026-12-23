@@ -2591,6 +2591,7 @@ translate C TablebaseWindow {Okno tabulky}
 translate C TBWinMoves {--- Vítězné tahy ---}
 translate C TBDrawMoves {--- Kreslící pohyby ---}
 translate C TBLossMoves {--- Ztráta tahů ---}
+translate C TBUnknownMoves {--- Neznámé pohyby ---}
 translate C TBNoMoves {Nebyly nalezeny žádné legální kroky.}
 translate C TBTooMany {Příliš mnoho kusů. Stolová podnož Lichess podporuje až 7 kusů.}
 translate C TBQuerying {Dotazování Lichess API...}
@@ -2599,6 +2600,36 @@ translate C TBQueryError {Neplatná odpověď z rozhraní API tabulky.}
 translate C TBNotFound {Pozice nebyla nalezena v tabulce nebo chyba API.}
 translate C TBCategory {Kategorie pozice:}
 translate C TBTrainingHidden {(Tréninkový režim; výsledky jsou skryté)}
+translate C TBRefresh {Obnovit}
+translate C TBLookupTitle {Tablebase Lookup}
+translate C TBResultTitle {Lichess Endgame Tablebase Result}
+translate C TBPosition {Pozice:}
+translate C TBBestMove {Nejlepší tah: %s}
+translate C TBLookupFailed {Selhal dotaz na tabulku: %s}
+translate C TBEmptyResponse {Tabulka vrátila prázdnou odpověď.\n\nTo obvykle znamená, že požadavek byl zablokován (proxy, firewall nebo antivirus) nebo se nezdařilo síťové připojení. Zkuste to prosím znovu.}
+translate C TBUnexpectedResponse {Neočekávaná odpověď z tabulky:}
+translate C TBNoCategory {Nelze přečíst odpověď tabulky (žádné pole kategorie):}
+translate C TBWin {Tato pozice je **vítězná** pro %s.}
+translate C TBWinDTZ {Pozici lze vyhrát v %s půltahech k dalšímu zajetí nebo tahu pěšcem.}
+translate C TBWinMate {Nucený kolega v %s polovičních tahech.}
+translate C TBLoss {Tato pozice **prohrává** pro %s (vyhrává pro %s).}
+translate C TBLossDTZ {%s může vyhrát za %s půltahy k dalšímu tahu zajetí nebo pěšce.}
+translate C TBLossMate {%s má vynuceného partnera v %s polovičních tahech.}
+translate C TBDraw {Tato pozice je **remíza** s perfektní hrou.}
+translate C TBCursedWin {Tato pozice je **prokletá výhra** pro %s.}
+translate C TBCursedWinWhy {Při technické výhře bude pravidlo 50 tahů dosaženo před konverzí, pokud soupeř neudělá chybu.}
+translate C TBBlessedLoss {Tato pozice je **požehnaná ztráta** pro %s.}
+translate C TBBlessedLossWhy {Zatímco technicky prohrává, může %s vynutit remízu podle pravidla 50 tahů s dokonalou obranou.}
+translate C TBMaybeWin {Tato pozice je **pravděpodobná výhra** pro %s (částečná 8členná analýza).}
+translate C TBMaybeWinWhy {Tabulková analýza je pro tuto pozici 8 mužů neúplná, ale dostupná data naznačují vítěznou pozici.}
+translate C TBMaybeLoss {Tato pozice je **pravděpodobná ztráta** pro %s (částečná 8členná analýza).}
+translate C TBMaybeLossWhy {Tabulková analýza je pro tuto 8člennou pozici neúplná, ale dostupná data naznačují ztrátovou pozici.}
+translate C TBDistanceToConversion {Vzdálenost k převodu: %s poloviční tah.}
+translate C TBOutsideCoverage {Tato pozice je mimo pokrytí stolu.}
+translate C TBSyzygyWin {Tato pozice je **vítězná** pro %s, ale pravidlo 50 tahů může umožnit remízu.}
+translate C TBSyzygyWinWhy {Vzdálenost základny stolu k dalšímu zajetí nebo tahu pěšcem je zaokrouhlena, takže nemůže říct, zda výhra dorazí včas.}
+translate C TBSyzygyLoss {Tato pozice je **prohrává** pro %s, ale pravidlo 50 tahů může umožnit remízu.}
+translate C TBSyzygyLossWhy {Vzdálenost základny stolu k dalšímu zajetí nebo tahu pěšcem je zaokrouhlena, takže nelze včas určit, zda %s vyhraje.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText C ToolsTrainICCF "Hrajte na ICCF" 0 {Hrajte na ICCF}

@@ -2613,6 +2613,7 @@ translate K TablebaseWindow {Finestra Tablebase}
 translate K TBWinMoves {--- Moviments guanyadors ---}
 translate K TBDrawMoves {--- Dibuix moviments ---}
 translate K TBLossMoves {--- Moviments perduts ---}
+translate K TBUnknownMoves {--- Moviments desconeguts ---}
 translate K TBNoMoves {No s'han trobat moviments legals.}
 translate K TBTooMany {Massa peces. La base de taula Lichess admet fins a 7 peces.}
 translate K TBQuerying {Consultant l'API de Lichess...}
@@ -2621,6 +2622,36 @@ translate K TBQueryError {Resposta no vàlida de l'API tablebase.}
 translate K TBNotFound {No s'ha trobat la posició a la base de taules o error de l'API.}
 translate K TBCategory {Categoria de la posició:}
 translate K TBTrainingHidden {(Mode d'entrenament; els resultats estan ocults)}
+translate K TBRefresh {Actualitza}
+translate K TBLookupTitle {Cerca a la base de taules}
+translate K TBResultTitle {Lichess Resultat de la base de taula final del joc}
+translate K TBPosition {Posició:}
+translate K TBBestMove {Millor moviment: %s}
+translate K TBLookupFailed {No s'ha pogut consultar la base de taules: %s}
+translate K TBEmptyResponse {La base de taules ha retornat una resposta buida.\n\nAixò normalment significa que la sol·licitud s'ha bloquejat (proxy, tallafoc o antivirus) o que la connexió de xarxa ha fallat. Si us plau, torna-ho a provar.}
+translate K TBUnexpectedResponse {Resposta inesperada de la base de taules:}
+translate K TBNoCategory {No s'ha pogut llegir la resposta de la base de taules (sense camp de categoria):}
+translate K TBWin {Aquesta posició és **guanyadora** per a %s.}
+translate K TBWinDTZ {La posició es pot guanyar en %s mitges moviments fins al següent moviment de captura o peó.}
+translate K TBWinMate {Compatibilitat forçada en %s mitges moviments.}
+translate K TBLoss {Aquesta posició està **perdent** per a %s (guanyant per a %s).}
+translate K TBLossDTZ {%s pot guanyar en %s mitges moviments fins al següent moviment de captura o peó.}
+translate K TBLossMate {%s té una parella forçada en %s mitges moviments.}
+translate K TBDraw {Aquesta posició és un **empat** amb un joc perfecte.}
+translate K TBCursedWin {Aquesta posició és una **victòria maleïda** per a %s.}
+translate K TBCursedWinWhy {Mentre guanyi tècnicament, s'aconseguirà la regla dels 50 moviments abans de la conversió, tret que l'oponent cometi un error.}
+translate K TBBlessedLoss {Aquesta posició és una **beneguda pèrdua** per a %s.}
+translate K TBBlessedLossWhy {Mentre perd tècnicament, %s pot forçar un empat per la regla dels 50 moviments amb una defensa perfecta.}
+translate K TBMaybeWin {Aquesta posició és una **probable victòria** per a %s (anàlisi parcial de 8 persones).}
+translate K TBMaybeWinWhy {L'anàlisi de la base de taula és incompleta per a aquesta posició de 8 persones, però les dades disponibles suggereixen una posició guanyadora.}
+translate K TBMaybeLoss {Aquesta posició és una **pèrdua probable** per a %s (anàlisi parcial de 8 persones).}
+translate K TBMaybeLossWhy {L'anàlisi de la base de taula és incompleta per a aquesta posició de 8 persones, però les dades disponibles suggereixen una posició perduda.}
+translate K TBDistanceToConversion {Distància fins a la conversió: %s mig moviments.}
+translate K TBOutsideCoverage {Aquesta posició està fora de la cobertura de la base de taula.}
+translate K TBSyzygyWin {Aquesta posició és **guanyadora** per a %s, però la regla dels 50 moviments pot permetre un empat.}
+translate K TBSyzygyWinWhy {La distància de la base de la taula fins al següent moviment de captura o peó s'arrodoneix, de manera que no es pot saber si la victòria arriba a temps.}
+translate K TBSyzygyLoss {Aquesta posició està **perdent** per a %s, però la regla dels 50 moviments pot permetre un empat.}
+translate K TBSyzygyLossWhy {La distància de la base de la taula fins al següent moviment de captura o peó s'arrodoneix, de manera que no pot saber si %s guanya a temps.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText K ToolsTrainICCF "Juga a ICCF" 0 {Juga a ICCF}

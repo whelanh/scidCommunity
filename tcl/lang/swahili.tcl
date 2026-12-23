@@ -2569,6 +2569,7 @@ translate Z TablebaseWindow {Dirisha la Meza}
 translate Z TBWinMoves {--- Hatua za Ushindi ---}
 translate Z TBDrawMoves {--- Hatua za Kuchora ---}
 translate Z TBLossMoves {--- Kupoteza harakati ----}
+translate Z TBUnknownMoves {--- Mienendo Isiyojulikana ---}
 translate Z TBNoMoves {Hakuna hatua za kisheria zilizopatikana.}
 translate Z TBTooMany {Vipande vingi sana. Tablebase ya Lichess inasaidia hadi vipande 7.}
 translate Z TBQuerying {Querying Lichess API...}
@@ -2577,6 +2578,36 @@ translate Z TBQueryError {Jibu batili kutoka kwa tablebase API.}
 translate Z TBNotFound {Nafasi haipatikani kwenye msingi wa meza au hitilafu ya API.}
 translate Z TBCategory {Kitengo cha Nafasi:}
 translate Z TBTrainingHidden {(Njia ya mafunzo; matokeo yamefichwa)}
+translate Z TBRefresh {Onyesha upya}
+translate Z TBLookupTitle {Utafutaji wa Meza}
+translate Z TBResultTitle {Matokeo ya Lichess Endgame Tablebase}
+translate Z TBPosition {Nafasi:}
+translate Z TBBestMove {Usogezaji Bora: %s}
+translate Z TBLookupFailed {Imeshindwa kuuliza msingi wa meza: %s}
+translate Z TBEmptyResponse {Msingi wa meza ulileta jibu tupu.\n\nHii kwa kawaida inamaanisha kuwa ombi lilizuiwa (proksi, ngome au kingavirusi) au muunganisho wa mtandao umeshindwa. Tafadhali jaribu tena.}
+translate Z TBUnexpectedResponse {Jibu lisilotarajiwa kutoka kwa msingi wa jedwali:}
+translate Z TBNoCategory {Haikuweza kusoma majibu ya msingi wa meza (hakuna uga wa kategoria):}
+translate Z TBWin {Nafasi hii ni **imeshinda** kwa %s.}
+translate Z TBWinDTZ {Nafasi inaweza kushinda katika %s hatua ya nusu hadi ukamataji unaofuata au uhamishaji wa pawn.}
+translate Z TBWinMate {Mwenza wa kulazimishwa katika %s hatua za nusu.}
+translate Z TBLoss {Nafasi hii ni **kupoteza** kwa %s (kushinda kwa %s).}
+translate Z TBLossDTZ {%s anaweza kushinda ndani %s nusu inasogea hadi ukamataji unaofuata au uhamishaji wa pawn.}
+translate Z TBLossMate {%s ana mwenza wa kulazimishwa %s nusu inasonga.}
+translate Z TBDraw {Nafasi hii ni **droo** yenye uchezaji mzuri.}
+translate Z TBCursedWin {Nafasi hii ni **ushindi uliolaaniwa** kwa %s.}
+translate Z TBCursedWinWhy {Huku ikishinda kiufundi, sheria ya hatua 50 itafikiwa kabla ya ubadilishaji isipokuwa mpinzani atafanya makosa.}
+translate Z TBBlessedLoss {Nafasi hii ni **baraka hasara** kwa %s.}
+translate Z TBBlessedLossWhy {Ingawa inashindwa kiufundi, %s inaweza kulazimisha sare kwa kanuni ya hatua 50 kwa ulinzi kamili.}
+translate Z TBMaybeWin {Nafasi hii ni **inayoweza kushinda** kwa %s (uchanganuzi wa watu 8 ambao haujakamilika).}
+translate Z TBMaybeWinWhy {Uchanganuzi wa msingi wa jedwali haujakamilika kwa nafasi hii ya watu 8, lakini data inayopatikana inapendekeza nafasi ya kushinda.}
+translate Z TBMaybeLoss {Nafasi hii ni **uwezekano wa hasara** kwa %s (uchanganuzi wa sehemu ya watu 8).}
+translate Z TBMaybeLossWhy {Uchanganuzi wa msingi wa jedwali haujakamilika kwa nafasi hii ya watu 8, lakini data inayopatikana inapendekeza nafasi ya kupoteza.}
+translate Z TBDistanceToConversion {Umbali hadi ubadilishaji: %s husogezwa nusu.}
+translate Z TBOutsideCoverage {Nafasi hii iko nje ya kifuniko cha msingi wa meza.}
+translate Z TBSyzygyWin {Nafasi hii ni **imeshinda** kwa %s, lakini sheria ya hoja 50 inaweza kuruhusu sare.}
+translate Z TBSyzygyWinWhy {Umbali wa msingi wa meza hadi ukamataji unaofuata au uhamishaji wa pawn umezungushwa, kwa hivyo haiwezi kujua kama ushindi utafika kwa wakati.}
+translate Z TBSyzygyLoss {Nafasi hii ni **kupoteza** kwa %s, lakini sheria ya hoja 50 inaweza kuruhusu sare.}
+translate Z TBSyzygyLossWhy {Umbali wa msingi wa jedwali hadi utekaji nyara unaofuata au kusogezwa kwa pawn umezungushwa, kwa hivyo haiwezi kujua kama %s itashinda kwa wakati.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText Z ToolsTrainICCF "Cheza kwenye ICCF" 0 {Cheza kwenye ICCF}

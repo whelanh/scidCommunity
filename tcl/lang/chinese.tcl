@@ -2547,6 +2547,7 @@ translate M TablebaseWindow {表库窗口}
 translate M TBWinMoves {--- 制胜之举 ---}
 translate M TBDrawMoves {--- 绘图动作 ---}
 translate M TBLossMoves {--- 失败动作 ---}
+translate M TBUnknownMoves {--- 未知的举动 ---}
 translate M TBNoMoves {未发现合法动作。}
 translate M TBTooMany {太多了。 Lichess 桌底座最多可容纳 7 块。}
 translate M TBQuerying {正在查询 Lichess API...}
@@ -2555,6 +2556,36 @@ translate M TBQueryError {表库 API 的响应无效。}
 translate M TBNotFound {在表库中找不到位置或 API 错误。}
 translate M TBCategory {职位类别：}
 translate M TBTrainingHidden {（训练模式；结果隐藏）}
+translate M TBRefresh {刷新}
+translate M TBLookupTitle {表库查找}
+translate M TBResultTitle {Lichess 残局数据库结果}
+translate M TBPosition {位置：}
+translate M TBBestMove {最佳动作：%s}
+translate M TBLookupFailed {查询表库失败：%s}
+translate M TBEmptyResponse {表库返回空响应。\n\n这通常意味着请求被阻止（代理、防火墙或防病毒）或网络连接失败。请再试一次。}
+translate M TBUnexpectedResponse {来自表库的意外响应：}
+translate M TBNoCategory {无法读取数据库响应（无类别字段）：}
+translate M TBWin {这个位置对于 %s 来说是**获胜**。}
+translate M TBWinDTZ {该位置可以在 %s 半步移动到下一个捕获或棋子移动中赢得。}
+translate M TBWinMate {在 %s 半步中强制配合。}
+translate M TBLoss {此位置为 %s **输**（%s 获胜）。}
+translate M TBLossDTZ {%s 可以在 %s 半步内获胜，直到下一个捕获或棋子移动。}
+translate M TBLossMate {%s 在 %s 半步中有一个强制配合。}
+translate M TBDraw {这个位置是完美发挥的**平局**。}
+translate M TBCursedWin {对于%s来说，这个位置是**可诅咒的胜利**。}
+translate M TBCursedWinWhy {技术上获胜的同时，除非对手失误，否则转换前会达到50步规则。}
+translate M TBBlessedLoss {对于%s来说，这个位置是**有福的损失**。}
+translate M TBBlessedLossWhy {在技​​术上输球的同时，%s可以通过完美的防守以50步规则强行平局。}
+translate M TBMaybeWin {这个位置对于 %s 来说**可能获胜**（部分 8 人分析）。}
+translate M TBMaybeWinWhy {对于这个 8 人位置，数据库分析并不完整，但可用数据表明这是一个获胜位置。}
+translate M TBMaybeLoss {对于%s来说，这个位置是**可能的损失**（部分8人分析）。}
+translate M TBMaybeLossWhy {对于这个 8 人位置，数据库分析并不完整，但可用数据表明该位置处于失败状态。}
+translate M TBDistanceToConversion {转换距离：%s 半步。}
+translate M TBOutsideCoverage {该位置超出了表库覆盖范围。}
+translate M TBSyzygyWin {此位置对于 %s 来说是**获胜**，但 50 步规则可能允许平局。}
+translate M TBSyzygyWinWhy {桌库到下一次捕获或棋子移动的距离是四舍五入的，因此它无法判断胜利是否及时到达。}
+translate M TBSyzygyLoss {此位置对于 %s 来说是**失败**，但 50 步规则可能允许平局。}
+translate M TBSyzygyLossWhy {桌库到下一次捕获或棋子移动的距离是四舍五入的，因此它无法判断 %s 是否及时获胜。}
 
 # ICCF (International Correspondence Chess Federation)
 menuText M ToolsTrainICCF "参加ICCF比赛" 0 {参加ICCF比赛}

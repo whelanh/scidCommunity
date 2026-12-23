@@ -2573,6 +2573,7 @@ translate T TablebaseWindow {Tablo Tabanı Penceresi}
 translate T TBWinMoves {--- Kazandıran Hareketler ---}
 translate T TBDrawMoves {--- Çizim Hareketleri ---}
 translate T TBLossMoves {--- Kaybetme Hareketleri ---}
+translate T TBUnknownMoves {--- Bilinmeyen Hareketler ---}
 translate T TBNoMoves {Yasal hamle bulunamadı.}
 translate T TBTooMany {Çok fazla parça. Lichess masa tabanı 7 parçaya kadar destekler.}
 translate T TBQuerying {Lichess API'si sorgulanıyor...}
@@ -2581,6 +2582,36 @@ translate T TBQueryError {Tablo tabanı API'sinden geçersiz yanıt.}
 translate T TBNotFound {Tablo tabanında konum bulunamadı veya API hatası.}
 translate T TBCategory {Pozisyon Kategorisi:}
 translate T TBTrainingHidden {(Eğitim modu; sonuçlar gizlenir)}
+translate T TBRefresh {Yenile}
+translate T TBLookupTitle {Tablo Tabanı Araması}
+translate T TBResultTitle {Lichess Oyun Sonu Tablo Tabanı Sonucu}
+translate T TBPosition {Konum:}
+translate T TBBestMove {En İyi Hareket: %s}
+translate T TBLookupFailed {Tablo tabanı sorgulanamadı: %s}
+translate T TBEmptyResponse {Tablo tabanı boş bir yanıt döndürdü.\n\nBu genellikle isteğin engellendiği (proxy, güvenlik duvarı veya antivirüs) veya ağ bağlantısının başarısız olduğu anlamına gelir. Lütfen tekrar deneyin.}
+translate T TBUnexpectedResponse {Tablo tabanından beklenmeyen yanıt:}
+translate T TBNoCategory {Tablo tabanı yanıtı okunamadı (kategori alanı yok):}
+translate T TBWin {Bu konum %s için **kazanıyor**.}
+translate T TBWinDTZ {Pozisyon, bir sonraki ele geçirme veya piyon hamlesine kadar %s yarım hamlede kazanılabilir.}
+translate T TBWinMate {%s yarım hamlede zorunlu montaj ilişkisi.}
+translate T TBLoss {Bu konum %s için **kaybediyor** (%s için kazanıyor).}
+translate T TBLossDTZ {%s, bir sonraki ele geçirme veya piyon hamlesine kadar %s yarı hamlede kazanabilir.}
+translate T TBLossMate {%s, %s yarı hamlelerde zorunlu bir montaj ilişkisine sahip.}
+translate T TBDraw {Bu pozisyon mükemmel bir oyunla **berabereliktir**.}
+translate T TBCursedWin {Bu pozisyon %s için **lanetli bir kazançtır**.}
+translate T TBCursedWinWhy {Teknik olarak kazanırken, rakip hata yapmadığı sürece dönüşümden önce 50 hamle kuralına ulaşılacaktır.}
+translate T TBBlessedLoss {Bu pozisyon %s için **kutlu bir kayıptır**.}
+translate T TBBlessedLossWhy {Teknik olarak kaybederken, %s mükemmel savunma ile 50 hamle kuralına göre beraberliği zorlayabilir.}
+translate T TBMaybeWin {Bu pozisyon %s için **muhtemelen bir kazançtır** (8 kişilik kısmi analiz).}
+translate T TBMaybeWinWhy {Bu 8 kişilik pozisyon için tablo temeli analizi henüz tamamlanmadı, ancak mevcut veriler kazanan bir pozisyona işaret ediyor.}
+translate T TBMaybeLoss {Bu pozisyon %s için **olası bir kayıptır** (8 kişilik kısmi analiz).}
+translate T TBMaybeLossWhy {Bu 8 kişilik pozisyon için tablo temeli analizi tamamlanmadı, ancak mevcut veriler kaybedilen bir pozisyona işaret ediyor.}
+translate T TBDistanceToConversion {Dönüşüme olan mesafe: %s yarım hamle.}
+translate T TBOutsideCoverage {Bu konum tablo tabanı kapsamının dışındadır.}
+translate T TBSyzygyWin {Bu konum %s için **kazançtır**, ancak 50 hamle kuralı beraberliğe izin verebilir.}
+translate T TBSyzygyWinWhy {Masa tabanının bir sonraki ele geçirme veya piyon hamlesine olan mesafesi yuvarlanır, dolayısıyla galibiyetin zamanında gelip gelmediğini söyleyemez.}
+translate T TBSyzygyLoss {Bu konum %s için **kaybediyor**, ancak 50 hamle kuralı beraberliğe izin verebilir.}
+translate T TBSyzygyLossWhy {Masa tabanının bir sonraki ele geçirme veya piyon hareketine olan mesafesi yuvarlanır, dolayısıyla %s'ın zaman içinde kazanıp kazanmadığını söyleyemez.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText T ToolsTrainICCF "ICCF'de oynayın" 0 {ICCF'de oynayın}

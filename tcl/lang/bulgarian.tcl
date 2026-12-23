@@ -2610,6 +2610,7 @@ translate g TablebaseWindow {Прозорец на таблична база}
 translate g TBWinMoves {--- Печеливши движения ---}
 translate g TBDrawMoves {--- Движения за рисуване ---}
 translate g TBLossMoves {--- Губещи ходове ---}
+translate g TBUnknownMoves {--- Неизвестни ходове ---}
 translate g TBNoMoves {Няма открити законни ходове.}
 translate g TBTooMany {Твърде много парчета. Базата за маса Lichess поддържа до 7 части.}
 translate g TBQuerying {Извършва се заявка за API на Lichess...}
@@ -2618,6 +2619,36 @@ translate g TBQueryError {Невалиден отговор от API на таб
 translate g TBNotFound {Позицията не е намерена в табличната база или грешка в API.}
 translate g TBCategory {Категория на позицията:}
 translate g TBTrainingHidden {(Режим на обучение; резултатите са скрити)}
+translate g TBRefresh {Опресняване}
+translate g TBLookupTitle {Търсене в таблична база}
+translate g TBResultTitle {Lichess Резултат от таблична база за края на играта}
+translate g TBPosition {Позиция:}
+translate g TBBestMove {Най-добър ход: %s}
+translate g TBLookupFailed {Неуспешно запитване към таблична база: %s}
+translate g TBEmptyResponse {Табличната база върна празен отговор.\n\nТова обикновено означава, че заявката е била блокирана (прокси, защитна стена или антивирусна програма) или мрежовата връзка е неуспешна. Моля, опитайте отново.}
+translate g TBUnexpectedResponse {Неочакван отговор от табличната база:}
+translate g TBNoCategory {Не може да се прочете отговорът на табличната база (няма поле за категория):}
+translate g TBWin {Тази позиция е **печеливша** за %s.}
+translate g TBWinDTZ {Позицията може да бъде спечелена за %s полуходове до следващия ход на улавяне или пешка.}
+translate g TBWinMate {Принуден мат в %s полуходове.}
+translate g TBLoss {Тази позиция е **губеща** за %s (печеливша за %s).}
+translate g TBLossDTZ {%s може да спечели в %s полуходове до следващия ход на улавяне или пешка.}
+translate g TBLossMate {%s има принуден мат в %s полуходове.}
+translate g TBDraw {Тази позиция е **равно** с перфектна игра.}
+translate g TBCursedWin {Тази позиция е **прокълната победа** за %s.}
+translate g TBCursedWinWhy {Докато технически печелите, правилото за 50 хода ще бъде достигнато преди преобразуването, освен ако опонентът не направи грешка.}
+translate g TBBlessedLoss {Тази позиция е **благословена загуба** за %s.}
+translate g TBBlessedLossWhy {Докато технически губи, %s може да форсира равенство по правилото за 50 хода с перфектна защита.}
+translate g TBMaybeWin {Тази позиция е **вероятна победа** за %s (частичен анализ на 8 човека).}
+translate g TBMaybeWinWhy {Анализът на базата от таблици е непълен за тази позиция от 8 човека, но наличните данни предполагат печеливша позиция.}
+translate g TBMaybeLoss {Тази позиция е **вероятна загуба** за %s (частичен анализ на 8 човека).}
+translate g TBMaybeLossWhy {Анализът на табличната база е непълен за тази позиция от 8 човека, но наличните данни предполагат губеща позиция.}
+translate g TBDistanceToConversion {Разстояние до преобразуване: %s полудвижения.}
+translate g TBOutsideCoverage {Тази позиция е извън покритието на табличната база.}
+translate g TBSyzygyWin {Тази позиция е **печеливша** за %s, но правилото за 50 хода може да позволи равенство.}
+translate g TBSyzygyWinWhy {Разстоянието на масата до следващото улавяне или движение на пешката е закръглено, така че не може да се каже дали печалбата пристига навреме.}
+translate g TBSyzygyLoss {Тази позиция е **губеща** за %s, но правилото за 50 хода може да позволи равенство.}
+translate g TBSyzygyLossWhy {Разстоянието на базата на таблицата до следващото улавяне или движение на пешката е закръглено, така че не може да разбере дали %s печели навреме.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText g ToolsTrainICCF "Играйте на ICCF" 0 {Играйте на ICCF}
