@@ -62,6 +62,7 @@ foreach {file name} {main.tcl showVars main.tcl main_mousewheelHandler
                      windows.tcl setWinLocation windows.tcl recordWinSize
                      windows.tcl isHyprlandSession
                      main.tcl closeVarsOnClick main.tcl closeVarsOnMove
+                     main.tcl closeVarsWindow
                      move.tcl ::move::Forward move.tcl ::move::EnterVar} {
     eval [extractProc [file join $root tcl $file] $name]
 }
@@ -261,6 +262,37 @@ if {[tk windowingsystem] eq "x11"} {
     check "  and closes the window" [expr {![winfo exists .variations]}]
 }
 
+if {[tk windowingsystem] eq "x11"} {
+    puts "\n== X11: opened by a mouse press =="
+    # As the board's forward button does (::board::setButtonCmd).
+    button .main.forward -text >
+    bind .main.forward <ButtonPress-1> ::move::Forward
+    pack .main.forward
+    reset
+    event generate .main.forward <ButtonPress-1>
+    event generate .main.forward <ButtonRelease-1>
+    settle
+    check "the press that opens the window does not close it" [winfo exists .variations]
+
+    puts "\n== X11: the position changes while the window has the focus =="
+    checkEq "it has the focus" [focus] .variations.lbVar
+    ::notify::PosChanged
+    checkEq "the focus goes back to the board" [focus] .main.board
+    check "  and the window is closed" [expr {![winfo exists .variations]}]
+    reset
+    ::move::Forward
+    settle
+    focus -force .main.other
+    settle
+    ::notify::PosChanged
+    checkEq "a focus that is elsewhere is left there" [focus] .main.other
+    reset
+    ::move::Forward
+    ::notify::PosChanged
+    settle
+    check "a queued window is not built after the change" [expr {$::shown == 0}]
+}
+
 puts "\n== Windows: Escape after the window it was opened from is closed =="
 set ::windowsOS 1
 reset
@@ -300,6 +332,11 @@ check "the test moved the window" [expr {[place] ne $overBoard}]
 set moved [place]
 openTracked
 checkEq "it opens again where it was moved" [place] $moved
+wm geometry .variations +90+300
+settle
+wm geometry .variations +[lindex $moved 0]+[lindex $moved 1]
+settle
+checkEq "moved away and back, the last place is kept" "$::winX(.variations) $::winY(.variations)" $moved
 set ::winX(.variations) [winfo screenwidth .]
 openTracked
 checkEq "a place off the screen is not used" [place] $overBoard

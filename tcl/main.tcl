@@ -675,8 +675,8 @@ proc toggleShowMaterial {} {
 # MouseWheel in main window:
 proc main_mousewheelHandler {direction} {
     if {$direction < 0} {
-        # On Windows a forward step queues the window for idle: that one lists
-        # the position being left too.
+        # A forward step queues the window for idle: that one lists the
+        # position being left too.
         after cancel showVars
         # The window lists the alternatives of the position being left: close
         # it, giving the focus back as a choice does.
@@ -877,7 +877,11 @@ proc placeVarsWindow {w} {
 proc trackVarsWindow {w} {
     if {![winfo exists $w]} { return }
     bind $w <Configure> [list apply {{w placed widget} {
-        if {$widget eq $w && "[winfo x $w] [winfo y $w]" ne $placed} { recordWinSize $w }
+        if {$widget eq $w && "[winfo x $w] [winfo y $w]" ne $placed} {
+            recordWinSize $w
+            # Moved once: every place counts now, also the first one again.
+            bind $w <Configure> [list recordWinSize $w]
+        }
     }} $w "[winfo x $w] [winfo y $w]" %W]
 }
 
@@ -885,7 +889,7 @@ proc trackVarsWindow {w} {
 # the program, is clicked. Elsewhere its <FocusOut> binding does that.
 proc closeVarsOnClick {clicked} {
     if {[tk windowingsystem] ne "x11" || ![winfo exists .variations]} { return }
-    if {[winfo toplevel $clicked] ne ".variations"} { destroy .variations }
+    if {[winfo toplevel $clicked] ne ".variations"} { closeVarsWindow }
 }
 # Not the wheel, which X11 reports as buttons: a wheel step opens the window.
 foreach button {1 2 3} { bind all <ButtonPress-$button> {+closeVarsOnClick %W} }
@@ -893,7 +897,16 @@ foreach button {1 2 3} { bind all <ButtonPress-$button> {+closeVarsOnClick %W} }
 # X11: close the variation window when the position changes, because it lists
 # the alternatives of the position being left. Called by ::notify::PosChanged.
 proc closeVarsOnMove {} {
-    if {[tk windowingsystem] eq "x11"} { destroy .variations }
+    if {[tk windowingsystem] ne "x11"} { return }
+    after cancel showVars
+    closeVarsWindow
+}
+
+# Close the variation window without a choice. The focus is given back only if
+# the window has it: it may have gone elsewhere since.
+proc closeVarsWindow {} {
+    if {[string match ".variations*" [focus]]} { giveBackVarsFocus }
+    destroy .variations
 }
 ################################################################################
 #
