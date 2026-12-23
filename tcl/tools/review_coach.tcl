@@ -917,9 +917,10 @@ proc ::reviewcoach::summaryFacts {moves game} {
     if {$turn ne ""} { lappend lines "the game turned here: [::facts::phaseMoveLine $turn]" }
     foreach l [punishmentFacts $turn $moves] { lappend lines $l }
 
-    # The weaker side's errors, each with what answered it. The LEVEL sentence is
-    # a generalisation about what those errors had in common, so the facts have
-    # to show more than one of them: with a single "costliest error" fact the
+    # The weaker side's errors, each with what answered it. The summary's
+    # common-error statement is a generalisation about what those errors had in
+    # common, so the facts have to show more than one of them: with a single
+    # "costliest error" fact the
     # answer became a recitation of that move, which the scoresheet already
     # annotates, instead of a statement about the sort of mistake repeated.
     # Ordered by the damage each did, so the most common kind is the one the
@@ -1280,7 +1281,7 @@ proc ::reviewcoach::languageDirective {} {
     return "- Write the answer in $name. Keep SAN moves exactly as FACTS writes them; every other word belongs to that language.\n"
 }
 
-# The summary's shape is two English labels the parser reads back, so only the
+# The summary's shape is English labels the parser reads back, so only the
 # text after them is translated.
 proc ::reviewcoach::summaryLanguageDirective {} {
     set name [answerLanguage]
@@ -1483,19 +1484,39 @@ proc ::reviewcoach::parseSummary {text} {
     regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(level):} $text "\\1\n\\2:" text
     regsub -all -nocase {(^[ \t]+|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)(opening):} $text "\\1\n\\2:" text
     set seen 0
+    # The block a line currently belongs to, so a model that wraps the paragraph
+    # keeps its continuation lines. Each block is written on one line, so those
+    # lines are joined with a space.
+    set current ""
     foreach line [split $text "\n"] {
         set t [string trim $line]
-        foreach {tag key} {SUMMARY summary LEVEL level OPENING opening} {
-            if {[string match -nocase "${tag}:*" $t]} {
-                set seen 1
-                if {$key eq "level"} continue
-                set value [string trim [string range $t [expr {[string length $tag] + 1}] end]]
-                # An empty labelled line is not a value: it must not wipe the
-                # block a previous line filled, nor be mistaken for no labels.
-                if {$value ne ""} {
-                    dict set out $key $value
-                }
+        if {$t eq ""} continue
+        set matched ""
+        foreach tag {SUMMARY LEVEL OPENING} {
+            if {[string match -nocase "${tag}:*" $t]} { set matched $tag ; break }
+        }
+        if {$matched ne ""} {
+            # A LEVEL line still counts as a label here: a reply that is only
+            # that line must not fall back to treating the whole reply as the
+            # summary.
+            set seen 1
+            if {$matched eq "LEVEL"} { set current "" ; continue }
+            set current [string tolower $matched]
+            set value [string trim [string range $t [expr {[string length $matched] + 1}] end]]
+            # An empty labelled line is not a value: it must not wipe the
+            # block a previous line filled, nor be mistaken for no labels.
+            if {$value ne ""} {
+                dict set out $current $value
             }
+            continue
+        }
+        if {$current eq ""} continue
+        # A model's own label (MOTIFS:) is not a continuation of our block.
+        if {[regexp {^[A-Z][A-Z0-9 ]*:} $t]} { set current "" ; continue }
+        if {[dict get $out $current] ne ""} {
+            dict set out $current "[dict get $out $current] $t"
+        } else {
+            dict set out $current $t
         }
     }
     if {!$seen} {
@@ -1876,9 +1897,9 @@ proc ::reviewcoach::strip {comment} {
 
 # The header block is labelled lines. The report's own header lines are
 # indented under [Game review] and say "White:", "Black:" and "Phases:", so a
-# label at the start of a line is this layer's and nobody else's. Summary and
-# Opening are written now; an older review's Level line is still stripped, so
-# its catalogue key stays.
+# label at the start of a line is this layer's and nobody else's. The lines it
+# writes now carry no level label; an older review's Level line is still
+# stripped, so its catalogue key stays.
 proc ::reviewcoach::stripHeader {comment} {
     # The labels are written in the window's language; every language's
     # own labels are stripped as well, so a game written before the language
@@ -1961,7 +1982,7 @@ proc ::reviewcoach::stripAt {strippedVar loc} {
 
 # Put the answers where they belong, then hand control back to the driver.
 #
-#   summary  the two labelled lines at the start of the game's comment (ply 0)
+#   summary  the labelled lines at the start of the game's comment (ply 0)
 #   phase    a line at the phase's last move: its figures, then the prose
 #   moment   "[Coach] ..." at the move the prompt was about
 #
@@ -2312,7 +2333,7 @@ proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
 # Whether an answer has the shape its question asked for. The summary is the one
 # question whose answer carries labels of its own (SUMMARY:, OPENING:) while
 # every answer begins with a bracketed label, and that is the shape a model
-# mixes up: in a real review the summary's LEVEL and OPENING lines were answered
+# mixes up: in a real review the summary's labelled lines were answered
 # under the opening phase's label and the middlegame question went unanswered. An
 # answer that contradicts its kind is treated as missing, so it is asked again.
 proc ::reviewcoach::answerFits {kind text} {
@@ -2326,14 +2347,14 @@ proc ::reviewcoach::answerFits {kind text} {
     set floor [dict get {summary 10 phase 10 moment 7} $kind]
     if {[llength [regexp -all -inline {\S+} $t]] < $floor} { return 0 }
     if {$kind eq "summary"} {
-        # Both labels, wherever the model put them: a summary answer with
-        # only SUMMARY: is the shape a model produces when it runs the labels
+        # The labels, wherever the model put them: a summary answer with only
+        # SUMMARY: is the shape a model produces when it runs the labels
         # together with the next question's answer. An old LEVEL line is not
-        # required and does not refuse an answer that has the two asked for.
-        # OPENING is anchored like parseSummary anchors it, so "the opening: a
-        # quiet one" in the summary's prose is not mistaken for the label.
-        if {![regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]} { return 0 }
-        if {![regexp -nocase {(^|\n|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)\**[ \t]*OPENING\s*:} $t]} { return 0 }
+        # required and does not refuse an answer that has the labels asked for.
+        # The label shapes match what parseSummary reads, so an answer the
+        # parser cannot split is refused rather than written as an empty block.
+        if {![regexp -line -nocase {^\s*SUMMARY:} $t]} { return 0 }
+        if {![regexp -nocase {(^|\n|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)[ \t]*OPENING:} $t]} { return 0 }
         return 1
     }
     if {$kind eq "phase"} {

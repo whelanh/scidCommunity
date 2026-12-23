@@ -2172,6 +2172,19 @@ checkEq "a block the prompt never asked for is not invented" \
     [lsort [dict keys $extra]] {opening summary}
 checkEq "and the blocks that were asked for still land" [dict get $extra opening] "the Italian"
 
+# A model that wraps the paragraph puts its continuation on the next line. The
+# block is written on one line, so the continuation belongs to the line it
+# follows rather than being dropped.
+set wrapped [::reviewcoach::parseSummary "SUMMARY: first line of the story\nand its continuation.\nOPENING: French"]
+checkEq "a wrapped summary paragraph keeps its continuation line" \
+    [dict get $wrapped summary] "first line of the story and its continuation."
+checkEq "and the opening after it still lands" [dict get $wrapped opening] "French"
+# A reply that is only an old LEVEL line counts as labelled, so it does not
+# fall back to dumping the label into the summary.
+set onlyLevel [::reviewcoach::parseSummary "LEVEL: both played like club players."]
+checkEq "a reply that is only an old LEVEL line has no summary" \
+    [list [dict get $onlyLevel summary] [dict get $onlyLevel opening]] [list "" ""]
+
 # An empty labelled line carries no value: it must neither wipe a block that a
 # previous line filled, nor pass for a reply with no labels at all (which would
 # dump the whole labelled text into the summary and print SUMMARY:/LEVEL: onto
@@ -3053,6 +3066,8 @@ check "and an old LEVEL line is not required and does not refuse it" \
     [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nLEVEL: both played like club players.\nOPENING: French"]
 check "and an OPENING word inside a sentence is not the label" \
     [expr {![::reviewcoach::answerFits summary "SUMMARY: he played the opening: a quiet one, and White won a rook for it."]}]
+check "and a label shape parseSummary cannot split is refused" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\n**OPENING:** French"]}]
 # Both of these are long enough to clear the word floor, so what refuses them is
 # the label rule itself and not the floor: remove that rule and these two go red.
 check "and one without SUMMARY: is not the answer that was asked for" \

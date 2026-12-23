@@ -55,8 +55,8 @@ proc ::reviewprose::clean {text} {
     set text [string trim $text]
     regsub {^["'“”]+} $text "" text
     regsub {["'“”]+$} $text "" text
-    # Line structure is kept: the summary answers in two labelled lines, and
-    # flattening them would fold OPENING into the summary. Runs of
+    # Line structure is kept: the summary answers in labelled lines, and
+    # flattening them would fold a later label into the summary. Runs of
     # blank lines collapse to one line break, and each line is trimmed.
     regsub -all {[ \t]+} $text " " text
     regsub -all {\s*\n\s*} $text "\n" text
@@ -151,7 +151,7 @@ proc ::reviewprose::trimLines {text} {
 proc ::reviewprose::batchPrompt {items {intro ""}} {
     set n [llength $items]
     # The shape of each answer is its own question's business: the summary asks
-    # for two labelled lines, a phase for a paragraph. Only the envelope is
+    # for labelled lines, a phase for a paragraph. Only the envelope is
     # fixed here: a numbered question opens an answer, and the next one closes
     # it. The example is built from this run's own second question, so it can
     # never show an id the run does not carry.
