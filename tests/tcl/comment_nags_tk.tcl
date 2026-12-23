@@ -39,6 +39,8 @@ proc checkCodes {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl windows comment.tcl]
+# The game stays at one move here.
+proc ::windows::commenteditor::where_ {} { return "" }
 
 # ------------------------------------------------------------------ stubs --
 # The game's side of the boundary (src/game.cpp, src/tkscid.cpp).

@@ -67,6 +67,32 @@ namespace eval ::windows::commenteditor {
 		::notify::PosChanged pgnonly
 	}
 
+	# The move the editor shows. Refresh runs from the idle loop, so for a
+	# moment after a step the game is at another move than the editor.
+	variable shownAt_ ""
+
+	proc where_ {} {
+		return [list [sc_base current] [sc_game number] [sc_pos pgnOffset] [sc_pos fen]]
+	}
+
+	# What the editor holds belongs to the move it shows, never to the one the
+	# game has gone to. Returns 0 if they are the same. Otherwise runs $store at
+	# the move shown, if it is still in the current game, and returns 1.
+	proc storeElsewhere_ {store} {
+		variable shownAt_
+		set here [where_]
+		if {$here eq $shownAt_} { return 0 }
+		if {[lrange $here 0 1] eq [lrange $shownAt_ 0 1]} {
+			sc_move pgn [lindex $shownAt_ 2]
+			try {
+				if {[where_] eq $shownAt_} { $store }
+			} finally {
+				sc_move pgn [lindex $here 2]
+			}
+		}
+		return 1
+	}
+
 	proc storeComment_ {} {
 		variable w_
 		variable renderInProgress_
@@ -75,6 +101,7 @@ namespace eval ::windows::commenteditor {
 		variable pendingStyle_
 		if {$renderInProgress_} { return }
 		if {![$w_.cf.txtframe.text edit modified]} { return }
+		if {[storeElsewhere_ storeComment_]} { return }
 
 		if {$typingPending_} {
 			set typingPending_ 0
@@ -173,6 +200,7 @@ namespace eval ::windows::commenteditor {
 
 	proc storeNAGs_ {} {
 		variable w_
+		if {[storeElsewhere_ storeNAGs_]} { return }
 		set stored [nagCodesOf_ [sc_pos getNags]]
 		set typed [$w_.nf.text get]
 		set wanted [nagCodesOf_ $typed]
@@ -1140,6 +1168,15 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 	bind $w_.cf.txtframe.text <KeyRelease> "::windows::commenteditor::notify_ 1000"
 	bind $w_.cf.txtframe.text <<Modified>> "::windows::commenteditor::storeComment_"
 
+	# <<Modified>> and the key release come through the event queue, where a step
+	# or a save can be ahead of them. So store as soon as the key is handled.
+	foreach {t store} [list $w_.cf.txtframe.text storeComment_ $w_.nf.text storeNAGs_] {
+		bindtags $t [linsert [bindtags $t] 2 $store]
+		bind $store <KeyPress> ::windows::commenteditor::$store
+	}
+	bind storeComment_ <<PasteSelection>> ::windows::commenteditor::storeComment_
+	bind $w_ <<NotifyNewGame>> { set ::windows::commenteditor::shownAt_ "" }
+
 	bind $w_.cf.txtframe.text <Control-b> "::windows::commenteditor::toggleStyle_ b; break"
 	bind $w_.cf.txtframe.text <Control-i> "::windows::commenteditor::toggleStyle_ i; break"
 	bind $w_.cf.txtframe.text <Control-u> "::windows::commenteditor::toggleStyle_ u; break"
@@ -1163,6 +1200,9 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 proc ::windows::commenteditor::Refresh {} {
 	variable w_
 	if {![winfo exists $w_]} { return }
+
+	::windows::commenteditor::storeComment_
+	variable shownAt_ [::windows::commenteditor::where_]
 
 	::windows::commenteditor::notifyCancel_
 	variable needNotify_

@@ -837,6 +837,11 @@ jobs:
       #   A step in a game with the Tree window open: the search waits for the
       #   end of a pause, quick steps share one, and a step stops a running one.
       #
+      # tests/tcl/comment_step_app.tcl
+      #   A comment or symbol typed right before a step, a click, a new move,
+      #   another game or base is stored with its own move, and the PGN window
+      #   replaces only the text around it, with the result of a full redraw.
+      #
 
   tcl9:
     name: Tcl 9.0
