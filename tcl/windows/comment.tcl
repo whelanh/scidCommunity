@@ -963,7 +963,6 @@ namespace eval ::windows::commenteditor {
 	proc leave_ {} {
 		variable prevFocus_
 		storeComment_
-		notify_ idle
 		set target $prevFocus_
 		if {$target ne "" && [winfo exists $target] && ![isInside_ $target]} {
 			# Also when the target is mapped: an undocked game window the
@@ -982,6 +981,9 @@ namespace eval ::windows::commenteditor {
 			}
 		}
 		focus $target
+		# Last: the "update idletasks" above would run it at once, and the
+		# focus would wait for the notation to be rebuilt.
+		notify_ idle
 	}
 
 	proc markupToHtml {comment} {
