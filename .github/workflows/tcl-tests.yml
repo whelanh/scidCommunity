@@ -504,6 +504,11 @@ jobs:
       #   so it must make a valid PNG without TkImg, in both orientations, with
       #   coordinates, and number the files automatically.
       #
+      # tests/tcl/piece_sheets_tk.tcl
+      #   The board size of a piece sheet comes from its file name, a set without
+      #   the sheet of the captured pieces borrows the default set's, and the
+      #   Material search window's icons are not the board's.
+      #
       # tests/tcl/search_cql_tk.tcl
       #   The CQL search window: the box, the filter operation the button carries
       #   to sc_search cql, the empty-query dialog, a failed query reported rather

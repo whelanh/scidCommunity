@@ -63,6 +63,49 @@ proc SetBoardTextures {} {
   }
 }
 
+# pieceSheets:
+#   The piece sheets of a set, as a dict of board square size -> image file.
+#   A sheet is a row of 12 pieces, and the number that ends its file name
+#   (name_60.png) is the square size it is for. The pieces may be drawn smaller
+#   than that: a set that looks too large on the board gets sheets named for a
+#   larger square, not a special case in the code. The size of a file with no
+#   number in its name is the width of its pieces.
+#
+proc pieceSheets {font} {
+	set sheets {}
+	set dname [file join $::scidImgDir pieces $font]
+	foreach fname [glob -nocomplain -directory $dname *.png *.gif] {
+		if {![regexp {_0*([1-9]\d*)\.[^.]+$} [file tail $fname] -> size]} {
+			if {[catch {image create photo tmpPieces -file $fname}]} { continue }
+			set size [expr {[image width tmpPieces] / 12}]
+			image delete tmpPieces
+		}
+		dict set sheets $size $fname
+	}
+	return $sheets
+}
+
+# loadPieceSheet:
+#   Create the piece images (wp$size ... bk$size) and the empty square e$size
+#   from the sheet $fname. Returns 0 if the file is not a readable image.
+#
+proc loadPieceSheet {fname size} {
+	if {[catch {image create photo tmpPieces -file $fname}]} { return 0 }
+	set width [expr {[image width tmpPieces] / 12}]
+	set height [image height tmpPieces]
+	catch { image delete e$size }
+	image create photo e$size -width $width -height $height
+	set x 0
+	foreach p {wp wn wb wr wq wk bp bn bb br bq bk} {
+		catch { image delete $p$size }
+		image create photo $p$size -width $width -height $height
+		$p$size copy tmpPieces -from $x 0 [expr {$x + $width}] $height
+		incr x $width
+	}
+	image delete tmpPieces
+	return 1
+}
+
 # setPieceFont:
 #   Given a piece font name, resets all piece images in all
 #   available board sizes to that font.
@@ -77,41 +120,8 @@ proc setPieceFont {font} {
 		}
 	}
 	set ::boardSizes {}
-	set dname [file join $::scidImgDir pieces $font]
-	set fnames [glob -nocomplain -directory $dname *.png *.gif]
-	# Map each available sheet size to its file so we can render a board size
-	# using the next-smaller sheet where required.
-	set sheets {}
-	foreach {fname} $fnames {
-		if {! [catch {image create photo tmpPieces -file "$fname"}]} {
-			set size [expr {[image width tmpPieces] / 12}]
-			dict set sheets $size $fname
-			image delete tmpPieces
-		}
-	}
-	# These 3D piece sets render a full size-step too large on the board,
-	# so draw each board size using the next-smaller piece sheet.
-	set smallerFonts [list 3D-brown 3Dbw 3DLB]
-	set useSmaller [expr {$font in $smallerFonts}]
-	foreach size [lsort -integer [dict keys $sheets]] {
-		set srcSize $size
-		if {$useSmaller} {
-			set cand [expr {$size - 5}]
-			if {[dict exists $sheets $cand]} { set srcSize $cand }
-		}
-		if {[catch {image create photo tmpPieces -file [dict get $sheets $srcSize]}]} { continue }
-		set hsize [image height tmpPieces]
-		catch { image delete e$size }
-		image create photo e$size -height $hsize -width $srcSize
-		set x 0
-		foreach p {wp wn wb wr wq wk bp bn bb br bq bk} {
-			catch { image delete $p$size }
-			image create photo $p$size -width $srcSize -height $hsize
-			$p$size copy tmpPieces -from $x 0 [expr {$x + $srcSize}] $hsize
-			incr x $srcSize
-		}
-		image delete tmpPieces
-		lappend ::boardSizes $size
+	dict for {size fname} [pieceSheets $font] {
+		if {[loadPieceSheet $fname $size]} { lappend ::boardSizes $size }
 	}
 	if {[llength $::boardSizes] == 0 && $::boardStyle != "Merida"} {
 		set ::boardStyle "Merida"
@@ -119,6 +129,13 @@ proc setPieceFont {font} {
 		return
 	}
 	set ::boardSizes [lsort -integer $::boardSizes]
+	# The captured pieces (::board::addMaterial) are always drawn at size 20. A
+	# set without that sheet borrows the one of the default set; it is not
+	# added to boardSizes, because a board must not mix two sets.
+	if {20 ni $::boardSizes} {
+		set sheets [pieceSheets "Neo-Wood"]
+		if {[dict exists $sheets 20]} { loadPieceSheet [dict get $sheets 20] 20 }
+	}
 	foreach size $::boardSizes {
 		if {$size >= $::boardSize} { break }
 	}
