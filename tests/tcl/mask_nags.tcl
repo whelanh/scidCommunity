@@ -6,8 +6,9 @@
 #
 #   tclsh tests/tcl/mask_nags.tcl
 #
-# Every symbol button of the Comment Editor, filled into a mask from a game,
-# must show in the tree's NAG column as the button's own label.
+# A symbol button of the Comment Editor that judges the move, filled into a
+# mask from a game, shows in the tree's NAG column as the button's own label;
+# one that judges the position goes to the move comment instead.
 
 set fails 0
 set checks 0
@@ -53,7 +54,7 @@ eval [extractProc [readLines tcl/main.tcl] nagCode]
 eval [extractProc [readLines tcl/board.tcl] ::board::_nagDisplay]
 set tree [readLines tcl/windows/tree.tcl]
 foreach name {moveExists getNag setNag getComment setComment toShortFen feedMask
-              nagTokens nagText nagCell moveMark mergeNags} {
+              nagTokens isMoveNag nagSymbols nagText nagCell moveMark mergeNags} {
     eval [extractProc $tree ::tree::mask::$name]
 }
 
@@ -81,27 +82,60 @@ proc gameSpelling {token} {
     expr {$code <= 6 ? $token : "\$$code"}
 }
 
+set moveButtons {ExcellentMove GoodMove InterestingMove DubiousMove PoorMove
+                 Blunder OnlyMove BetterIs WorseMove EquivalentMove Novelty}
 foreach {label token tip} $buttons {
     fill [gameSpelling $token]
     set ::tree::mask::cacheFenIndex $short
-    checkEq "$tip shows as its button" [shown] $label
-    checkEq "$tip stays out of the comment" [comment] ""
+    if {$tip in $moveButtons} {
+        checkEq "$tip shows as its button" [shown] $label
+        checkEq "$tip stays out of the comment" [comment] ""
+    } else {
+        checkEq "$tip stays out of the column" [shown] ""
+        checkEq "$tip goes to the comment" [comment] $label
+    }
 }
 
+# Fills from a game move carrying <nags> and the comment <text>.
+proc fillText {nags text {keep 0}} {
+    if {!$keep} { array unset ::tree::mask::mask }
+    ::tree::mask::feedMask $::fen e4 $nags $text
+}
 fill {! $14 $144}
-checkEq "several NAGs all show" [shown] "!+=R"
-checkEq "the column widens for them" [::tree::mask::nagCell e4 5] " !+=R"
+checkEq "several move NAGs show, the evaluation does not" [shown] "!R"
+checkEq "which is in the comment" [comment] "+="
+checkEq "the column widens for them" [::tree::mask::nagCell e4 4] "  !R"
 checkEq "training reads the move mark" [::tree::mask::moveMark [::tree::mask::getNag e4]] " !"
 checkEq "no move mark, no training mark" [::tree::mask::moveMark {$144}] "  "
+fill {! $14 $144} 1
+checkEq "filling again changes nothing" [comment] "+="
+
+fillText {$14} "good"
+fillText {$14} "good" 1
+checkEq "nor with a comment in the game" [comment] "+= good"
 
 fill {$144}
 fill {!} 1
 checkEq "a later move mark goes first" [shown] "!R"
 fill {? $16} 1
-checkEq "a new move mark replaces the old one" [shown] "?+/-R"
-checkEq "and the old one is noted" [comment] "<!>(?!?)"
+checkEq "a new move mark replaces the old one" [shown] "?R"
+checkEq "and the old one is noted" [comment] "<!>(?!?) +/-"
 fill {? $16} 1
-checkEq "filling again changes nothing" [comment] "<!>(?!?)"
+checkEq "without repeating anything on a refill" [comment] "<!>(?!?) +/-"
+
+# A mask as it was before: nothing stored is dropped or rewritten.
+fill {}
+::tree::mask::setNag e4 {$14} $short 0
+::tree::mask::setComment e4 {$16 old} $short
+fillText {$16} "old" 1
+checkEq "a raw \$n comment is not repeated" [comment] {$16 old}
+checkEq "a stored evaluation is kept" [::tree::mask::nagTokens [::tree::mask::getNag e4]] {{$14}}
+checkEq "but not shown" [shown] ""
+fill {!} 1
+checkEq "also when a move mark is added" \
+    [::tree::mask::nagTokens [::tree::mask::getNag e4]] {! {$14}}
+::tree::mask::setNag e4 " ~" $short 0
+checkEq "a \"~\" set from the menu shows" [shown] "~"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

@@ -2143,7 +2143,7 @@ proc ::board::_nagDisplay {token} {
     4 { return "??" }
     5 { return "!?" }
     6 { return "?!" }
-    8 { return "\u25A1" }
+    7 - 8 { return "\u25A1" }
     10 { return "=" }
     12 { return "\u21B9" }
     13 { return "~" }

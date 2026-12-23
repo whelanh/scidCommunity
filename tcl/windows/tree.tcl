@@ -985,7 +985,8 @@ proc ::tree::displayLines { baseNumber moves } {
       if { $i > 0 && $i < [expr $len - 3] && $move != "\[end\]" } {
         set lookMove [lindex [split $move " "] 0]
         if { [info exists ::tree::autoNag($baseNumber,$lookMove)] } {
-          set autoNag [::tree::mask::nagText $::tree::autoNag($baseNumber,$lookMove)]
+          # The Annotations column shows evaluations too.
+          set autoNag [join [::tree::mask::nagSymbols $::tree::autoNag($baseNumber,$lookMove)] ""]
         }
       }
       if { $autoNag == "" } {
@@ -1818,8 +1819,11 @@ proc ::tree::mask::contextMenu {win move x y xc yc} {
   menu $mctxt.nag
   $mctxt add cascade -label [tr Nag] -menu $mctxt.nag -state $state
 
-  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" " ~" [::tr "None"]  ] {
-    $mctxt.nag add command -label $nag -command "::tree::mask::setNag [list $move $nag]" -state $state
+  # The six move marks and "~" are stored as their symbol, the others as the
+  # "$n" a game gives.
+  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} " ~" [::tr "None"]  ] {
+    $mctxt.nag add command -label [::board::_nagDisplay $nag] \
+        -command "::tree::mask::setNag [list $move $nag]" -state $state
   }
 
   foreach j { 0 1 } {
@@ -2006,11 +2010,24 @@ proc ::tree::mask::nagTokens { nag } {
   return [regexp -all -inline {\S+} $nag]
 }
 
-# The symbols of a mask NAG string, as the tree window shows them.
+# True for a NAG that judges the move rather than the position. "~" counts
+# only as the context menu spells it: a game's Unclear comes as "$13".
+proc ::tree::mask::isMoveNag { token } {
+  return [expr { $token eq "~" || [::nagCode $token] in {1 2 3 4 5 6 7 8 142 143 144 146} }]
+}
+
+# The symbols of a list of NAG tokens.
+proc ::tree::mask::nagSymbols { tokens } {
+  return [lmap token $tokens { ::board::_nagDisplay $token }]
+}
+
+# What a mask shows of a NAG string: the symbols that judge the move.
 proc ::tree::mask::nagText { nag } {
-  set text ""
-  foreach token [nagTokens $nag] { append text [::board::_nagDisplay $token] }
-  return $text
+  set tokens [lmap token [nagTokens $nag] {
+    if { ![isMoveNag $token] } { continue }
+    set token
+  }]
+  return [join [nagSymbols $tokens] ""]
 }
 
 # The NAG column of a move, right aligned in <width> characters.
@@ -2031,14 +2048,13 @@ proc ::tree::mask::moveMark { nag } {
 }
 
 # Adds the NAGs of a game move to the ones the mask move has. As Game::AddNag
-# does, a move mark replaces a move mark and an evaluation an evaluation.
+# does, a move mark (! to ?!) replaces a move mark.
 # Returns the new NAG string and the list of replaced NAGs.
 proc ::tree::mask::mergeNags { old new } {
   set classOf { apply {{token} {
     set code [::nagCode $token]
     if { $code eq "" } { return $token }
     if { $code >= 1 && $code <= 6 } { return move }
-    if { $code >= 10 && $code <= 21 } { return eval }
     return $code
   }} }
   set merged [nagTokens $new]
@@ -2380,14 +2396,38 @@ proc ::tree::mask::feedMask { fen move nag comment } {
     return
   }
 
-  # NAG
+  # NAG: the ones that judge the move go in the NAG field, the others in the
+  # move comment, as symbols.
   if {$nag == 0} { set nag "" }
-  if {$nag != ""} {
-    lassign [mergeNags [getNag $move $fen] $nag] nag replaced
+  set moveNags {}
+  set otherNags {}
+  foreach token [nagTokens $nag] {
+    if {[isMoveNag $token]} {
+      lappend moveNags $token
+    } else {
+      lappend otherNags $token
+    }
+  }
+  if {[llength $otherNags]} {
+    # A refill must not repeat them, also where an older version wrote them
+    # as the "$n" the game gives.
+    set have "\n[getComment $move $fen]\n"
+    set body [string trim "[join [nagSymbols $otherNags]] $comment"]
+    set old [string trim "$nag $comment"]
+    set comment $body
+    foreach text [list $body $old] {
+      if {[string first "\n$text\n" $have] >= 0 ||
+          [string first "(?!?) $text\n" $have] >= 0} {
+        set comment ""
+      }
+    }
+  }
+  if {[llength $moveNags]} {
+    lassign [mergeNags [getNag $move $fen] [join $moveNags]] merged replaced
     if {[llength $replaced]} {
       set comment "<[nagText $replaced]>(?!?) $comment"
     }
-    setNag $move $nag $fen 0
+    setNag $move $merged $fen 0
   }
 
   # append comment

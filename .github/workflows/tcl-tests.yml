@@ -228,8 +228,9 @@ jobs:
       #   opening with the tree, and no modal error when that mask has gone.
       #
       # tests/tcl/mask_nags.tcl
-      #   Each symbol button of the Comment Editor, filled into a mask, shows
-      #   in the Tree's NAG column with the button's own label.
+      #   Comment Editor symbols filled into a mask: those judging the move
+      #   show in the Tree's NAG column, the others in the move comment, and
+      #   a refill repeats nothing.
       #
       # tests/tcl/search_presets.tcl
       #   The Header search's presets: a save stores every field and both array
