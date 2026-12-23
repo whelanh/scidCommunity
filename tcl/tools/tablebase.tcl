@@ -189,7 +189,8 @@ proc ::tablebase::httpQuery {url} {
 
 # ::tablebase::queryTablebaseResult
 #   Queries the tablebase and returns a simplified result string
-#   Returns: "winning", "losing", "draw", or "error: <message>"
+#   Returns a sentence such as "winning for White" or "draw with perfect play",
+#   or "error: <message>" when there is no verdict.
 #
 proc ::tablebase::queryTablebaseResult {fen} {
     # Construct the API URL (variant-aware)
@@ -226,11 +227,13 @@ proc ::tablebase::queryTablebaseResult {fen} {
             "win"            { return "winning for $sideToMove" }
             "loss"           { return "losing for $sideToMove (winning for $opponent)" }
             "draw"           { return "draw with perfect play" }
-            "cursed-win"     { return "winning for $sideToMove" }
+            "syzygy-win"     { return "winning for $sideToMove (the 50-move rule may allow a draw)" }
+            "syzygy-loss"    { return "losing for $sideToMove (the 50-move rule may allow a draw)" }
+            "cursed-win"     { return "draw with perfect play (cursed win for $sideToMove)" }
             "blessed-loss"   { return "draw with perfect play" }
             "maybe-win"      { return "likely winning for $sideToMove (partial analysis)" }
             "maybe-loss"     { return "likely losing for $sideToMove (partial analysis)" }
-            "unknown"        { return "unknown (outside tablebase coverage)" }
+            "unknown"        { return "error: Position is outside tablebase coverage" }
             default           { return "error: Unknown category: $category" }
         }
     }
@@ -263,13 +266,13 @@ proc ::tablebase::lookupPosition {} {
     if {[winfo exists $w]} { destroy $w }
     
     toplevel $w
-    wm title $w "Tablebase Lookup"
+    wm title $w [tr TBLookupTitle]
     wm resizable $w 0 0
     
     ttk::frame $w.content -padding 20
     pack $w.content -fill both -expand 1
     
-    ttk::label $w.content.loading -text "Querying Lichess tablebase..." -font font_Bold
+    ttk::label $w.content.loading -text [tr TBQuerying] -font font_Bold
     pack $w.content.loading -pady 10
     
     # Make the HTTP request (curl/wget/PowerShell, then Tcl http with TLS)
@@ -277,7 +280,7 @@ proc ::tablebase::lookupPosition {} {
 
     if {!$ok} {
         destroy $w.content.loading
-        ::tablebase::showError $w "Failed to query tablebase: $err"
+        ::tablebase::showError $w [format [tr TBLookupFailed] $err]
     } else {
         # Parse and display the JSON result
         destroy $w.content.loading
@@ -303,16 +306,16 @@ proc ::tablebase::displayResult {w jsonData fen} {
     # interstitial page, or a plain-text API error) and surface what came back
     # instead of the unhelpful "Unable to evaluate this position".
     if {$jsonData eq ""} {
-        ::tablebase::showError $w "The tablebase returned an empty response.\n\nThis usually means the request was blocked (proxy, firewall or antivirus) or the network connection failed. Please try again."
+        ::tablebase::showError $w [tr TBEmptyResponse]
         return
     }
     if {![string match "\{*" $jsonData]} {
-        ::tablebase::showError $w "Unexpected response from the tablebase:\n\n[string range $jsonData 0 500]"
+        ::tablebase::showError $w "[tr TBUnexpectedResponse]\n\n[string range $jsonData 0 500]"
         return
     }
 
     if {[string match "*not found*" $jsonData] || [string match "*error*" $jsonData]} {
-        ::tablebase::showError $w "Position not found in tablebase."
+        ::tablebase::showError $w [tr TBNotFound]
         return
     }
 
@@ -329,23 +332,28 @@ proc ::tablebase::displayResult {w jsonData fen} {
     }
 
     if {$category eq ""} {
-        ::tablebase::showError $w "Could not read the tablebase response (no category field):\n\n[string range $jsonData 0 500]"
+        ::tablebase::showError $w "[tr TBNoCategory]\n\n[string range $jsonData 0 500]"
         return
     }
 
+    # The position's own fields come before the move list. They can be null
+    # there while a move has a number, so don't search the moves for them.
+    set movesStart [string first {"moves"} $jsonData]
+    set posJson [expr {$movesStart < 0 ? $jsonData : [string range $jsonData 0 $movesStart]}]
+
     # Extract DTZ (distance to zeroing - halfmoves until capture/pawn move)
-    if {[regexp {"dtz"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtz]} {
+    if {[regexp {"dtz"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtz]} {
         # DTZ found
     }
     
     # Extract DTM (distance to mate) if available
-    if {[regexp {"dtm"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtm]} {
+    if {[regexp {"dtm"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtm]} {
         # DTM found
     }
     
     # Extract DTC (distance to conversion) for 8-man positions
     set dtc ""
-    if {[regexp {"dtc"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtc]} {
+    if {[regexp {"dtc"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtc]} {
         # DTC found (used in partial 8-man tablebase results)
     }
     
@@ -360,67 +368,60 @@ proc ::tablebase::displayResult {w jsonData fen} {
     # Determine the outcome description
     set description ""
     set color [lindex [split $fen] 1]
-    set sideToMove [expr {$color eq "w" ? "White" : "Black"}]
-    set opponent [expr {$color eq "w" ? "Black" : "White"}]
+    set sideToMove [tr [expr {$color eq "w" ? "White" : "Black"}]]
+    set opponent [tr [expr {$color eq "w" ? "Black" : "White"}]]
     
     switch -glob $category {
         "win" {
-            set description "This position is **winning** for $sideToMove."
+            set description [format [tr TBWin] $sideToMove]
             if {$dtz ne ""} {
-                set absValue [expr {abs($dtz)}]
-                append description "\n\nThe position can be won in $absValue halfmoves to the next capture or pawn move."
+                append description "\n\n[format [tr TBWinDTZ] [expr {abs($dtz)}]]"
             }
             if {$dtm ne "" && $dtm > 0} {
-                append description "\nForced mate in $dtm moves."
+                append description "\n[format [tr TBWinMate] $dtm]"
             }
         }
         "loss" {
-            set description "This position is **losing** for $sideToMove (winning for $opponent)."
+            set description [format [tr TBLoss] $sideToMove $opponent]
             if {$dtz ne ""} {
-                set absValue [expr {abs($dtz)}]
-                append description "\n\n$opponent can win in $absValue halfmoves to the next capture or pawn move."
+                append description "\n\n[format [tr TBLossDTZ] $opponent [expr {abs($dtz)}]]"
             }
             if {$dtm ne "" && $dtm < 0} {
-                set absDtm [expr {abs($dtm)}]
-                append description "\n$opponent has a forced mate in $absDtm moves."
+                append description "\n[format [tr TBLossMate] $opponent [expr {abs($dtm)}]]"
             }
         }
         "draw" {
-            set description "This position is a **draw** with perfect play."
+            set description [tr TBDraw]
+        }
+        "syzygy-win" {
+            set description "[format [tr TBSyzygyWin] $sideToMove]\n\n[tr TBSyzygyWinWhy]"
+        }
+        "syzygy-loss" {
+            set description "[format [tr TBSyzygyLoss] $sideToMove]\n\n[format [tr TBSyzygyLossWhy] $opponent]"
         }
         "cursed-win" {
-            set description "This position is a **cursed win** for $sideToMove."
-            append description "\n\nWhile technically winning, the 50-move rule will be reached before conversion unless the opponent makes a mistake."
+            set description "[format [tr TBCursedWin] $sideToMove]\n\n[tr TBCursedWinWhy]"
         }
         "blessed-loss" {
-            set description "This position is a **blessed loss** for $sideToMove."
-            append description "\n\nWhile technically losing, $sideToMove can force a draw by the 50-move rule with perfect defense."
+            set description "[format [tr TBBlessedLoss] $sideToMove]\n\n[format [tr TBBlessedLossWhy] $sideToMove]"
         }
         "maybe-win" {
-            set description "This position is a **likely win** for $sideToMove (partial 8-man analysis)."
-            append description "\n\nThe tablebase analysis is incomplete for this 8-man position, but the available data suggests a winning position."
+            set description "[format [tr TBMaybeWin] $sideToMove]\n\n[tr TBMaybeWinWhy]"
             if {$dtc ne ""} {
-                set absValue [expr {abs($dtc)}]
-                append description "\n\nDistance to conversion: $absValue halfmoves."
+                append description "\n\n[format [tr TBDistanceToConversion] [expr {abs($dtc)}]]"
             }
         }
         "maybe-loss" {
-            set description "This position is a **likely loss** for $sideToMove (partial 8-man analysis)."
-            append description "\n\nThe tablebase analysis is incomplete for this 8-man position, but the available data suggests a losing position."
+            set description "[format [tr TBMaybeLoss] $sideToMove]\n\n[tr TBMaybeLossWhy]"
             if {$dtc ne ""} {
-                set absValue [expr {abs($dtc)}]
-                append description "\n\nDistance to conversion: $absValue halfmoves."
+                append description "\n\n[format [tr TBDistanceToConversion] [expr {abs($dtc)}]]"
             }
         }
         "unknown" {
-            set description "Category: unknown\n\nThis position is outside the tablebase coverage."
+            set description "[tr TBCategory] $category\n\n[tr TBOutsideCoverage]"
         }
         default {
-            if {$category ne ""} {
-                set description "Category: $category"
-            } else {
-                set description "Unable to evaluate this position."
-            }
+            set description "[tr TBCategory] $category"
         }
     }
     
@@ -428,11 +429,11 @@ proc ::tablebase::displayResult {w jsonData fen} {
     ttk::frame $w.result
     pack $w.result -fill both -expand 1 -padx 20 -pady 10
     
-    ttk::label $w.result.title -text "Lichess Endgame Tablebase Result" -font font_Bold
+    ttk::label $w.result.title -text [tr TBResultTitle] -font font_Bold
     pack $w.result.title -pady {0 10}
     
     # FEN display
-    ttk::label $w.result.fenlabel -text "Position:" -font font_Bold
+    ttk::label $w.result.fenlabel -text [tr TBPosition] -font font_Bold
     pack $w.result.fenlabel -anchor w
     text $w.result.fen -height 2 -width 60 -wrap word -relief flat -background [ttk::style lookup TFrame -background] -font font_Regular
     # It is drawn in the frame's own colour so it does not look like a field;
@@ -464,14 +465,14 @@ proc ::tablebase::displayResult {w jsonData fen} {
     
     # Best move
     if {$bestmove ne ""} {
-        ttk::label $w.result.bestlabel -text "Best Move: $bestmove" -font font_Bold
+        ttk::label $w.result.bestlabel -text [format [tr TBBestMove] $bestmove] -font font_Bold
         pack $w.result.bestlabel -anchor w -pady {5 0}
     }
     
     # Close button
     ttk::frame $w.buttons
     pack $w.buttons -fill x -pady {10 0}
-    ttk::button $w.buttons.close -text "Close" -command "destroy $w"
+    ttk::button $w.buttons.close -text [tr Close] -command "destroy $w"
     pack $w.buttons.close -side right
     
     bind $w <Escape> "destroy $w"
@@ -486,13 +487,13 @@ proc ::tablebase::showError {w message} {
     ttk::frame $w.error
     pack $w.error -fill both -expand 1 -padx 20 -pady 10
     
-    ttk::label $w.error.title -text "Tablebase Lookup" -font font_Bold
+    ttk::label $w.error.title -text [tr TBLookupTitle] -font font_Bold
     pack $w.error.title -pady {0 10}
     
     ttk::label $w.error.msg -text $message -wraplength 400
     pack $w.error.msg -pady 10
     
-    ttk::button $w.error.close -text "Close" -command "destroy $w"
+    ttk::button $w.error.close -text [tr Close] -command "destroy $w"
     pack $w.error.close -pady {10 0}
     
     bind $w <Escape> "destroy $w"
@@ -537,7 +538,7 @@ proc ::tablebase::window::Open {} {
     
     # Text widget for results
     autoscrollText y $f $f.text Treeview
-    $f.text configure -width 40 -height 20 -font font_Fixed -wrap none -state normal
+    $f.text configure -width 44 -height 20 -font font_Fixed -wrap none -state normal
     
     # Determine if theme is dark by checking the background color's brightness
     set bg [ttk::style lookup TFrame -background]
@@ -564,6 +565,7 @@ proc ::tablebase::window::Open {} {
     $f.text tag configure win_title -foreground $win_color -font font_Bold
     $f.text tag configure draw_title -foreground $draw_color -font font_Bold
     $f.text tag configure loss_title -foreground $loss_color -font font_Bold
+    $f.text tag configure unknown_title -font font_Bold
     $f.text tag configure move -foreground $move_color
     $f.text tag bind move <Enter> "$f.text configure -cursor hand2"
     $f.text tag bind move <Leave> "$f.text configure -cursor {}"
@@ -572,7 +574,7 @@ proc ::tablebase::window::Open {} {
     
     # Buttons
     ttk::checkbutton $w.b.training -text $::tr(Training) -variable ::tablebase::window::tbTraining -command ::tablebase::window::results
-    ttk::button $w.b.refresh -text "Refresh" -command ::tablebase::window::results
+    ttk::button $w.b.refresh -text [tr TBRefresh] -command ::tablebase::window::results
     dialogbutton $w.b.close -text $::tr(Close) -command "destroy $w"
     
     packbuttons right $w.b.close
@@ -697,28 +699,10 @@ proc ::tablebase::window::curlCallback {fd fen reqId} {
     }
 }
 
-proc ::tablebase::window::compareWin {a b} {
-    # Normalize DTZ to numeric default (0) when empty
-    set rawDtzA [lindex $a 0]
-    set rawDtzB [lindex $b 0]
-    set dtzA [expr {$rawDtzA eq "" ? 0 : abs($rawDtzA)}]
-    set dtzB [expr {$rawDtzB eq "" ? 0 : abs($rawDtzB)}]
-    if {$dtzA != $dtzB} { return [expr {$dtzA - $dtzB}] }
-    set dtmA [lindex $a 1]; set dtmB [lindex $b 1]
-    if {$dtmA ne "" && $dtmB ne ""} { return [expr {abs($dtmA) - abs($dtmB)}] }
-    return 0
-}
-
-proc ::tablebase::window::compareLoss {a b} {
-    # Normalize DTZ to numeric default (0) when empty
-    set rawDtzA [lindex $a 0]
-    set rawDtzB [lindex $b 0]
-    set dtzA [expr {$rawDtzA eq "" ? 0 : abs($rawDtzA)}]
-    set dtzB [expr {$rawDtzB eq "" ? 0 : abs($rawDtzB)}]
-    if {$dtzA != $dtzB} { return [expr {$dtzB - $dtzA}] }
-    set dtmA [lindex $a 1]; set dtmB [lindex $b 1]
-    if {$dtmA ne "" && $dtmB ne ""} { return [expr {abs($dtmB) - abs($dtmA)}] }
-    return 0
+# The Lichess API gives a move's category for the side to move after it, that
+# is the opponent. Return the same verdict as seen by the player of the move.
+proc ::tablebase::window::moverCategory {category} {
+    return [string map {win loss loss win cursed blessed blessed cursed} $category]
 }
 
 proc ::tablebase::window::displayResults {jsonData fen} {
@@ -750,13 +734,14 @@ proc ::tablebase::window::displayResults {jsonData fen} {
     
     # Extract the moves array
     set movesJson ""
-    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson]} {
+    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson] && [string trim $movesJson] ne ""} {
         # Parse individual moves manually using regex
         set moveMatches [regexp -all -inline {\{[^\}]+\}} $movesJson]
 
         set winMoves {}
         set drawMoves {}
         set lossMoves {}
+        set unknownMoves {}
 
         foreach moveObj $moveMatches {
             set uci ""
@@ -773,31 +758,35 @@ proc ::tablebase::window::displayResults {jsonData fen} {
             
             if {$san eq ""} { set san [::tablebase::uciToSan $uci $fen] }
             
+            set verdict [::tablebase::window::moverCategory $mcat]
+
             # Format display string
             set displayStr [format "%-8s DTZ: %-4s" $san [expr {$dtz ne "" ? abs($dtz) : "-"}]]
             if {$dtm ne ""} {
                 append displayStr [format " DTM: %-4s" [expr {abs($dtm)}]]
             }
             
-            # Classify by category (the Lichess API no longer includes a wdl field)
-            switch -glob $mcat {
-                "loss"  { lappend winMoves  [list $dtz $dtm $displayStr $san] }
-                "draw" { lappend drawMoves [list $dtz $dtm $displayStr $san] }
-                "win" { lappend lossMoves [list $dtz $dtm $displayStr $san] }
-                default { lappend drawMoves [list $dtz $dtm $displayStr $san] }
+            # Rows name the verdicts that their group heading does not.
+            if {$verdict ni {win draw loss unknown ""}} {
+                append displayStr " $verdict"
             }
+
+            # The API lists the best move first, so each group keeps its order.
+            switch $verdict {
+                win - syzygy-win - maybe-win    { set group winMoves }
+                loss - syzygy-loss - maybe-loss { set group lossMoves }
+                unknown                         { set group unknownMoves }
+                default                         { set group drawMoves }
+            }
+            lappend $group [list $displayStr $san]
         }
-        
-        set winMoves [lsort -command ::tablebase::window::compareWin $winMoves]
-        set drawMoves [lsort -command ::tablebase::window::compareLoss $drawMoves]
-        set lossMoves [lsort -command ::tablebase::window::compareLoss $lossMoves]
-        
+
         if {[llength $winMoves] > 0} {
             $t insert end " [tr TBWinMoves]\n" win_title
             foreach m $winMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 
                 # Make moves clickable
@@ -808,9 +797,20 @@ proc ::tablebase::window::displayResults {jsonData fen} {
         if {[llength $drawMoves] > 0} {
             $t insert end " [tr TBDrawMoves]\n" draw_title
             foreach m $drawMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
+                $t insert end "\n"
+                $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
+            }
+            $t insert end "\n"
+        }
+        if {[llength $unknownMoves] > 0} {
+            $t insert end " [tr TBUnknownMoves]\n" unknown_title
+            foreach m $unknownMoves {
+                set san [lindex $m 1]
+                $t insert end "  "
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
             }
@@ -819,9 +819,9 @@ proc ::tablebase::window::displayResults {jsonData fen} {
         if {[llength $lossMoves] > 0} {
             $t insert end " [tr TBLossMoves]\n" loss_title
             foreach m $lossMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
             }
