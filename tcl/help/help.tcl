@@ -2151,7 +2151,8 @@ set helpText(GameList) {<h1>The Game List window</h1>
   of those moves and repeats the shared ones, so that nothing is left out.
   Only clock times and engine evaluations before that point are not copied.
   The number of moves limits the main line of the selected game; the variations
-  to the moves it keeps are added whole.
+  to the moves it keeps are added whole. The option is on until you turn it off;
+  scidCommunity remembers your choice.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>

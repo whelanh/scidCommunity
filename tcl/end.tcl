@@ -84,7 +84,7 @@ proc updateNoveltyWin {} {
 }
 
 set merge(ply) 40
-::options.store ::merge(vars) 0
+::options.store ::merge(vars) 1
 
 # mergeGame:
 #   Produces a dialog for the user to merge a selected game into
