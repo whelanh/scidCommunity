@@ -833,6 +833,9 @@ jobs:
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again.
+      # tests/tcl/slow_windows_app.tcl
+      #   A step in a game with the Tree window open: the search waits for the
+      #   end of a pause, quick steps share one, and a step stops a running one.
       #
 
   tcl9:

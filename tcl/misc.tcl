@@ -534,6 +534,10 @@ proc progressBarCancel { } {
 }
 
 
+# How many operations are handling events from their progress report.
+# ::notify::refreshSlow reads it, not to start a search inside one of them.
+set ::progressPumping 0
+
 proc progressCallBack {done {msg ""}} {
   if {$done == "init"} {
     if {[info exists ::progressCanvas(init)]} {
@@ -575,7 +579,9 @@ proc progressCallBack {done {msg ""}} {
     }
   }
 
+  incr ::progressPumping
   update
+  incr ::progressPumping -1
 
   if {! [winfo exists $::progressCanvas(name)] || $::progressCanvas(cancel)} {
     #Interrupted

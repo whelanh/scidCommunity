@@ -495,7 +495,46 @@ namespace eval ::notify {
 
       # TODO: Move here the function in privPosChanged that don't care about
       #       the game text and are not slow.
+
+      # A running search describes the position being left. It must stop now,
+      # and not when the refresh is due: it reads the main board's position.
+      ::interruptTreeFilter
+      refreshSlowLater
     }
+  }
+
+  # The windows that search a book or a database (Book, Tree, game lists with
+  # a position mask) can hold the event loop for longer than a step takes.
+  # They are refreshed after a pause, so that the board, the notation and the
+  # Comment Editor never wait for them and quick steps cost a single refresh,
+  # for the last position.
+  variable slowPause 300 ;# ms; steps that follow at a quick pace come sooner
+  variable slowTimer ""
+
+  proc refreshSlowLater {} {
+    variable slowTimer
+    after cancel $slowTimer
+    set slowTimer [after $::notify::slowPause ::notify::refreshSlow]
+    ::tree::markStale
+  }
+
+  # True while the Book and Tree windows still show the previous position.
+  proc slowPending {} {
+    variable slowTimer
+    return [expr {$slowTimer ne ""}]
+  }
+
+  proc refreshSlow {} {
+    # The timer can fire while another operation reports its progress. A search
+    # started from there would take its progress bar and could rewrite the
+    # filter it is reading.
+    if {$::progressPumping} {
+      refreshSlowLater
+      return
+    }
+    variable slowTimer ""
+    if {[winfo exists .bookWin]} { ::book::refresh }
+    ::updateTreeFilter
   }
 
   # Invoke all the function that don't care about the current position but want
@@ -507,6 +546,7 @@ namespace eval ::notify {
 
   # Invoke all the function that want to be notified when the current position
   # or the game text (tags, comments, notation) has changed.
+  # Slow windows that depend on the position only belong in refreshSlow.
   proc privPosChanged {} {
     moveEntry_Clear
     updateStatusBar
@@ -516,11 +556,9 @@ namespace eval ::notify {
     ::windows::commenteditor::Refresh
     ::tablebase::window::results
     if {[winfo exists .twinchecker]} { updateTwinChecker }
-    if {[winfo exists .bookWin]} { ::book::refresh }
     if {[winfo exists .bookTuningWin]} { ::book::refreshTuning }
     if {[winfo exists .lichessEvalResult]} { ::lichess_eval::refresh }
     updateNoveltyWin
-    ::updateTreeFilter
     ::epd::updateEpdWins
   }
 

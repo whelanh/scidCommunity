@@ -42,6 +42,9 @@ set ::done {}
 proc addSanMove {san} { lappend ::done "play $san" }
 namespace eval ::move {}
 proc ::move::Forward {} { lappend ::done forward }
+set ::slowPending 0
+namespace eval ::notify {}
+proc ::notify::slowPending {} { return $::slowPending }
 
 source -encoding utf-8 [file join $root tcl windows book.tcl]
 proc ::book::hoverMove {args} {}
@@ -76,6 +79,10 @@ puts "Polyglot book"
 ::book::renderBook 1 {{Bb5 60 0 0 0} {Bc4 40 0 0 0}} Bb5 {} 0
 checkEq "a click on the game's next move plays it" [clickRow Bb5] {{play Bb5}}
 checkEq "a click on another move plays it" [clickRow Bc4] {{play Bc4}}
+# The board has moved on and the window still lists the position it left.
+set ::slowPending 1
+checkEq "a click before the window is refreshed plays nothing" [clickRow Bc4] {}
+set ::slowPending 0
 
 puts "\nOBR book"
 # {san "obr" games {san nag flags hasStats score games white draws black elo perf rec}}

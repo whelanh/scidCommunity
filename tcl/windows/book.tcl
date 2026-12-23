@@ -743,6 +743,8 @@ namespace eval book {
   # or a variation, is followed. Not ::move::Forward for the next one: where
   # there are variations it asks which line to take, and the click has chosen.
   proc makeBookMove { move } {
+    # Until the refresh the displayed moves belong to the previous position.
+    if {[::notify::slowPending]} { return }
     addSanMove $move
   }
 

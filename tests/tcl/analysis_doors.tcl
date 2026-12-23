@@ -242,8 +242,8 @@ if {$text eq ""} {
         proc $name {} [format {lappend ::ran %s} $name]
     }
     foreach name {::windows::commenteditor::Refresh ::tablebase::window::results
-                  ::book::refresh ::book::refreshTuning ::lichess_eval::refresh
-                  ::updateTreeFilter ::epd::updateEpdWins} {
+                  ::book::refreshTuning ::lichess_eval::refresh
+                  ::epd::updateEpdWins} {
         namespace eval [namespace qualifiers $name] {}
         proc $name {} [format {lappend ::ran %s} $name]
     }
@@ -255,7 +255,7 @@ if {$text eq ""} {
     check "the chain runs without error" [expr {$rc == 0}] $err
     checkEq "and reaches the last refresh" [lindex $::ran end] ::epd::updateEpdWins
     check "the whole chain ran" \
-        [expr {[llength $::ran] == 13}] "ran: $::ran"
+        [expr {[llength $::ran] == 11}] "ran: $::ran"
 }
 
 set english [readText [file join $root tcl lang english.tcl]]
