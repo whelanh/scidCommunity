@@ -1788,6 +1788,8 @@ proc ::tree::mask::close {} {
 ################################################################################
 proc ::tree::mask::save {} {
   set f [ ::open $::tree::mask::maskFile w ]
+  # safeReadMaskFile reads UTF-8, whatever the system encoding is.
+  fconfigure $f -encoding utf-8
   puts $f "set ::tree::mask::maskSerialized [list [array get ::tree::mask::mask]]"
   ::close $f
   set ::tree::mask::dirty 0
