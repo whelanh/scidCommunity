@@ -474,7 +474,7 @@ proc ::mainBoardClickFocus {w clicked} {
     # selection in it can be copied.
     if {[winfo class $clicked] eq "Text" || ![::spaceIsPlayArea $clicked]} { return }
     # The variation chooser (showVars) may have taken the focus on the press,
-    # e.g. a mouse-wheel step on X11; losing it would close the chooser.
+    # e.g. a mouse-wheel step on X11: its keys choose the line, so it keeps it.
     if {[winfo exists .variations]} { return }
     focus $w
 }
@@ -675,15 +675,13 @@ proc toggleShowMaterial {} {
 # MouseWheel in main window:
 proc main_mousewheelHandler {direction} {
     if {$direction < 0} {
-        # On Windows a forward step queues the window for idle: that one lists
-        # the position being left too.
+        # A forward step queues the window for idle: that one lists the
+        # position being left too.
         after cancel showVars
         # The window lists the alternatives of the position being left: close
         # it, giving the focus back as a choice does.
         if {[winfo exists .variations]} {
-            if {[info exists ::varPopupPrevFocus] && [winfo exists $::varPopupPrevFocus]} {
-                focus $::varPopupPrevFocus
-            }
+            giveBackVarsFocus
             destroy .variations
         }
         ::move::Back
@@ -723,14 +721,10 @@ proc showVars {} {
     # only the move to choose between is listed while it is on.
     set training $::gameInfo(hideNextMove)
 
-    set prev_focus [focus]
     set w .variations
     # Shown again while it is open: the focus to give back is still the one
     # it was first opened from, not its own list.
-    if {[winfo exists $w] && [info exists ::varPopupPrevFocus]} {
-        set prev_focus $::varPopupPrevFocus
-    }
-    set ::varPopupPrevFocus $prev_focus
+    if {![winfo exists $w]} { set ::varPopupPrevFocus [focus] }
     destroy $w
 
     # Present a non-blocking popup of the possible variations
@@ -785,7 +779,7 @@ proc showVars {} {
     update idletasks
     if {! [winfo exists $w]} { return }
 
-    ::tk::PlaceWindow $w widget .main.board
+    placeVarsWindow $w
     focus $w.lbVar
     raise $w
     $w.lbVar focus 0
@@ -800,9 +794,11 @@ proc showVars {} {
                 }
             }
         }} $w]]
-        bind $w <Escape>          [list focus $prev_focus]
-        bind $w <Left>            [list focus $prev_focus]
-        bind $w <Return>          [list focus $prev_focus]
+        bind $w <Escape>          giveBackVarsFocus
+        bind $w <Escape>          [list +destroy $w]
+        bind $w <Left>            giveBackVarsFocus
+        bind $w <Left>            [list +destroy $w]
+        bind $w <Return>          giveBackVarsFocus
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
@@ -811,35 +807,106 @@ proc showVars {} {
         bind $w.lbVar <ButtonPress-1> {
             set ::varWinClicked 1
         }
-        bind $w.lbVar <ButtonRelease-1> [list apply {{w prev_focus} {
+        bind $w.lbVar <ButtonRelease-1> [list apply {{w} {
             if {$::varWinClicked} {
                 set ::varWinClicked 0
                 set sel [$w.lbVar selection]
                 if {$sel ne ""} {
-                    focus $prev_focus
+                    giveBackVarsFocus
                     ::move::EnterVar $sel
                     # The treeview's own release binding still runs.
                     after idle [list destroy $w]
                 }
             }
-        }} $w $prev_focus]
+        }} $w]
     } else {
-        bind $w <FocusOut>        [list after idle [list apply {{w} {
-            if {[winfo exists $w]} {
-                set f [focus]
-                if {$f eq "" || ![string match "${w}*" $f]} {
-                    destroy $w
+        # On X11 losing the focus must not close the window: where the focus
+        # follows the mouse (tiling window managers) it could not be moved, nor
+        # the pointer leave it. closeVarsOnClick and closeVarsOnMove do it.
+        if {[tk windowingsystem] ne "x11"} {
+            bind $w <FocusOut>    [list after idle [list apply {{w} {
+                if {[winfo exists $w]} {
+                    set f [focus]
+                    if {$f eq "" || ![string match "${w}*" $f]} {
+                        destroy $w
+                    }
                 }
-            }
-        }} $w]]
-        bind $w <Escape>          [list focus $prev_focus]
-        bind $w <Left>            [list focus $prev_focus]
-        bind $w <Return>          [list focus $prev_focus]
+            }} $w]]
+        }
+        bind $w <Escape>          giveBackVarsFocus
+        bind $w <Escape>          [list +destroy $w]
+        bind $w <Left>            giveBackVarsFocus
+        bind $w <Left>            [list +destroy $w]
+        bind $w <Return>          giveBackVarsFocus
         bind $w <Return>          {+::move::EnterVar [%W selection]}
         bind $w <Return>          [list +destroy $w]
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }
+}
+
+# Give the focus back to the widget the variation window was opened from, unless
+# its window was closed in the meantime.
+proc giveBackVarsFocus {} {
+    if {[winfo exists $::varPopupPrevFocus]} { focus $::varPopupPrevFocus }
+}
+
+# Place the variation window $w where the user last moved it, or over the board
+# if it was never moved or that place is now off the screen. The place is kept
+# in ::winX and ::winY, which the options file saves.
+proc placeVarsWindow {w} {
+    if {[info exists ::winX($w)] && [info exists ::winY($w)] \
+        && $::winX($w) >= 0 && $::winY($w) >= 0 \
+        && $::winX($w) + [winfo reqwidth $w] <= [winfo vrootwidth $w] \
+        && $::winY($w) + [winfo reqheight $w] <= [winfo vrootheight $w]} {
+        # Placed while hidden, as ::tk::PlaceWindow does: Hyprland ignores a
+        # place given to a window already on the screen.
+        wm withdraw $w
+        setWinLocation $w
+        wm deiconify $w
+    } else {
+        ::tk::PlaceWindow $w widget .main.board
+    }
+    # The window manager may adjust the place it is given: only a later change
+    # is a move by the user.
+    after cancel [list trackVarsWindow $w]
+    after 300 [list trackVarsWindow $w]
+}
+
+# From now on, remember where the variation window $w is moved to.
+proc trackVarsWindow {w} {
+    if {![winfo exists $w]} { return }
+    bind $w <Configure> [list apply {{w placed widget} {
+        if {$widget eq $w && "[winfo x $w] [winfo y $w]" ne $placed} {
+            recordWinSize $w
+            # Moved once: every place counts now, also the first one again.
+            bind $w <Configure> [list recordWinSize $w]
+        }
+    }} $w "[winfo x $w] [winfo y $w]" %W]
+}
+
+# X11: close the variation window when $clicked, a widget in another window of
+# the program, is clicked. Elsewhere its <FocusOut> binding does that.
+proc closeVarsOnClick {clicked} {
+    if {[tk windowingsystem] ne "x11" || ![winfo exists .variations]} { return }
+    if {[winfo toplevel $clicked] ne ".variations"} { closeVarsWindow }
+}
+# Not the wheel, which X11 reports as buttons: a wheel step opens the window.
+foreach button {1 2 3} { bind all <ButtonPress-$button> {+closeVarsOnClick %W} }
+
+# X11: close the variation window when the position changes, because it lists
+# the alternatives of the position being left. Called by ::notify::PosChanged.
+proc closeVarsOnMove {} {
+    if {[tk windowingsystem] ne "x11"} { return }
+    after cancel showVars
+    closeVarsWindow
+}
+
+# Close the variation window without a choice. The focus is given back only if
+# the window has it: it may have gone elsewhere since.
+proc closeVarsWindow {} {
+    if {[string match ".variations*" [focus]]} { giveBackVarsFocus }
+    destroy .variations
 }
 ################################################################################
 #

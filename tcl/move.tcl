@@ -204,12 +204,10 @@ proc ::move::Forward {{count 1}} {
 	if {$bArrows || $bVarPopup} {
 		if {$bArrows} { ::move::showVarArrows }
 		if {$bVarPopup} {
-			if {$::windowsOS} {
-				after cancel showVars
-				after idle showVars
-			} else {
-				showVars
-			}
+			# Not at once: a mouse press that steps forward must end first,
+			# or it would count as a click outside the window and close it.
+			after cancel showVars
+			after idle showVars
 		}
 	} else {
 		sc_move forward $count
