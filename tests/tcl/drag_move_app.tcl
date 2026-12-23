@@ -43,6 +43,10 @@ sc_var exit
 sc_move start
 ::notify::GameChanged
 update
+# The tip of the day opens on a new profile and, on a small screen, covers the
+# squares the pieces are dropped on.
+destroy .tipsWin
+update
 
 proc moving {} { return $::board::_animate(.main.board,moving) }
 proc settle {} { ::board::waitForAnimation 0; update }
