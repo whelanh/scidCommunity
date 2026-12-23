@@ -1080,7 +1080,7 @@ proc ::tree::displayLines { baseNumber moves } {
         puts "ERROR scan index end [$w.f.tl index end]"
       }
       # move nag color move_anno
-      if {[lsearch $lMoves [lindex $m 0]] != -1 || [lindex $m 0] == "null"} {
+      if {[::tree::mask::moveIndex $lMoves [lindex $m 0]] != -1 || [lindex $m 0] == "null"} {
         continue
       }
 
@@ -1888,6 +1888,21 @@ proc ::tree::mask::contextMenu {win move x y xc yc} {
   $mctxt post [winfo pointerx .] [winfo pointery .]
 }
 ################################################################################
+# Index in <moves> of the entry for <move>, or -1. An entry is a move's name, or
+# a list that starts with it, as the mask stores it. The whole name must match:
+# "O-O" is not "O-O-O". A trailing "+" or "#" is ignored, since tree rows and
+# game moves can write one mating move differently.
+################################################################################
+proc ::tree::mask::moveIndex { moves move } {
+  set want [string trimright $move "+#"]
+  set idx 0
+  foreach entry $moves {
+    if {[string trimright [lindex $entry 0] "+#"] eq $want} { return $idx }
+    incr idx
+  }
+  return -1
+}
+################################################################################
 #
 ################################################################################
 proc ::tree::mask::addToMask { move {fen ""} } {
@@ -1898,9 +1913,9 @@ proc ::tree::mask::addToMask { move {fen ""} } {
   if {![info exists mask($fen)]} {
     set mask($fen) { {} {} }
   }
-  set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  if {[lsearch $moves $move] == -1} {
+  if {[::tree::mask::moveIndex $moves $move] == -1} {
+    set ::tree::mask::dirty 1
     lappend moves [list $move {} $::tree::mask::defaultColor {} {} {}]
     set newpos [lreplace $mask($fen) 0 0 $moves]
     set mask($fen) $newpos
@@ -1921,7 +1936,7 @@ proc ::tree::mask::removeFromMask { move {fen ""} } {
   set ::tree::mask::dirty 1
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm != -1} {
     set moves [lreplace $moves $idxm $idxm]
     lset mask($fen) 0 $moves
@@ -1945,7 +1960,7 @@ proc ::tree::mask::moveExists { move {fen ""} } {
     return 0
   }
   set moves [ lindex $mask($fen) 0 ]
-  if {[lsearch -regexp $moves "^$move *"] == -1} {
+  if {[::tree::mask::moveIndex $moves $move] == -1} {
     return 0
   }
   return 1
@@ -1974,7 +1989,7 @@ proc ::tree::mask::getColor { move {fen ""}} {
   }
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return $::tree::mask::defaultColor
   }
@@ -2008,7 +2023,7 @@ proc ::tree::mask::setColor { move color {fen ""}} {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2112,7 +2127,7 @@ proc ::tree::mask::getNag { move { fen "" }} {
     return $emptyNag
   }
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return $emptyNag
   }
@@ -2141,7 +2156,7 @@ proc ::tree::mask::setNag { move nag {fen ""} {refresh 1} } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2164,7 +2179,7 @@ proc ::tree::mask::getComment { move { fen "" } } {
   }
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return ""
   }
@@ -2190,7 +2205,7 @@ proc ::tree::mask::setComment { move comment { fen "" } } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2245,7 +2260,7 @@ proc ::tree::mask::setImage { move img nmr } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2268,7 +2283,7 @@ proc ::tree::mask::getImage { move nmr } {
     return tb_empty
   }
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return tb_empty
   }
@@ -2409,7 +2424,7 @@ proc ::tree::mask::feedMask { fen move nag comment } {
       set mask($fen) { {} {} }
     }
     set moves [ lindex $mask($fen) 0 ]
-    if {[lsearch $moves $move] == -1} {
+    if {[::tree::mask::moveIndex $moves $move] == -1} {
       lappend moves [list $move {} $::tree::mask::defaultColor {} {} {}]
       set newpos [lreplace $mask($fen) 0 0 $moves]
       set mask($fen) $newpos

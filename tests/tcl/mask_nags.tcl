@@ -53,7 +53,7 @@ proc ::tr {key} { return $key }
 eval [extractProc [readLines tcl/main.tcl] nagCode]
 eval [extractProc [readLines tcl/board.tcl] ::board::_nagDisplay]
 set tree [readLines tcl/windows/tree.tcl]
-foreach name {moveExists getNag setNag getComment setComment toShortFen feedMask
+foreach name {moveIndex moveExists getNag setNag getComment setComment toShortFen feedMask
               nagTokens isMoveNag nagSymbols nagText nagCell commentLine
               moveMark mergeNags} {
     eval [extractProc $tree ::tree::mask::$name]
