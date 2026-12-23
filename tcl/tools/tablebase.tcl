@@ -189,7 +189,8 @@ proc ::tablebase::httpQuery {url} {
 
 # ::tablebase::queryTablebaseResult
 #   Queries the tablebase and returns a simplified result string
-#   Returns: "winning", "losing", "draw", or "error: <message>"
+#   Returns a sentence such as "winning for White" or "draw with perfect play",
+#   or "error: <message>" when there is no verdict.
 #
 proc ::tablebase::queryTablebaseResult {fen} {
     # Construct the API URL (variant-aware)
@@ -226,11 +227,13 @@ proc ::tablebase::queryTablebaseResult {fen} {
             "win"            { return "winning for $sideToMove" }
             "loss"           { return "losing for $sideToMove (winning for $opponent)" }
             "draw"           { return "draw with perfect play" }
-            "cursed-win"     { return "winning for $sideToMove" }
+            "syzygy-win"     { return "winning for $sideToMove (the 50-move rule may allow a draw)" }
+            "syzygy-loss"    { return "losing for $sideToMove (the 50-move rule may allow a draw)" }
+            "cursed-win"     { return "draw with perfect play (cursed win for $sideToMove)" }
             "blessed-loss"   { return "draw with perfect play" }
             "maybe-win"      { return "likely winning for $sideToMove (partial analysis)" }
             "maybe-loss"     { return "likely losing for $sideToMove (partial analysis)" }
-            "unknown"        { return "unknown (outside tablebase coverage)" }
+            "unknown"        { return "error: Position is outside tablebase coverage" }
             default           { return "error: Unknown category: $category" }
         }
     }
@@ -333,19 +336,24 @@ proc ::tablebase::displayResult {w jsonData fen} {
         return
     }
 
+    # The position's own fields come before the move list. They can be null
+    # there while a move has a number, so don't search the moves for them.
+    set movesStart [string first {"moves"} $jsonData]
+    set posJson [expr {$movesStart < 0 ? $jsonData : [string range $jsonData 0 $movesStart]}]
+
     # Extract DTZ (distance to zeroing - halfmoves until capture/pawn move)
-    if {[regexp {"dtz"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtz]} {
+    if {[regexp {"dtz"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtz]} {
         # DTZ found
     }
     
     # Extract DTM (distance to mate) if available
-    if {[regexp {"dtm"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtm]} {
+    if {[regexp {"dtm"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtm]} {
         # DTM found
     }
     
     # Extract DTC (distance to conversion) for 8-man positions
     set dtc ""
-    if {[regexp {"dtc"[ \t]*:[ \t]*(-?\d+)} $jsonData -> dtc]} {
+    if {[regexp {"dtc"[ \t]*:[ \t]*(-?\d+)} $posJson -> dtc]} {
         # DTC found (used in partial 8-man tablebase results)
     }
     
@@ -371,7 +379,7 @@ proc ::tablebase::displayResult {w jsonData fen} {
                 append description "\n\nThe position can be won in $absValue halfmoves to the next capture or pawn move."
             }
             if {$dtm ne "" && $dtm > 0} {
-                append description "\nForced mate in $dtm moves."
+                append description "\nForced mate in $dtm halfmoves."
             }
         }
         "loss" {
@@ -382,11 +390,19 @@ proc ::tablebase::displayResult {w jsonData fen} {
             }
             if {$dtm ne "" && $dtm < 0} {
                 set absDtm [expr {abs($dtm)}]
-                append description "\n$opponent has a forced mate in $absDtm moves."
+                append description "\n$opponent has a forced mate in $absDtm halfmoves."
             }
         }
         "draw" {
             set description "This position is a **draw** with perfect play."
+        }
+        "syzygy-win" {
+            set description "This position is **winning** for $sideToMove, but the 50-move rule may allow a draw."
+            append description "\n\nThe tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether the win arrives in time."
+        }
+        "syzygy-loss" {
+            set description "This position is **losing** for $sideToMove, but the 50-move rule may allow a draw."
+            append description "\n\nThe tablebase's distance to the next capture or pawn move is rounded, so it cannot tell whether $opponent wins in time."
         }
         "cursed-win" {
             set description "This position is a **cursed win** for $sideToMove."
@@ -537,7 +553,7 @@ proc ::tablebase::window::Open {} {
     
     # Text widget for results
     autoscrollText y $f $f.text Treeview
-    $f.text configure -width 40 -height 20 -font font_Fixed -wrap none -state normal
+    $f.text configure -width 44 -height 20 -font font_Fixed -wrap none -state normal
     
     # Determine if theme is dark by checking the background color's brightness
     set bg [ttk::style lookup TFrame -background]
@@ -697,28 +713,10 @@ proc ::tablebase::window::curlCallback {fd fen reqId} {
     }
 }
 
-proc ::tablebase::window::compareWin {a b} {
-    # Normalize DTZ to numeric default (0) when empty
-    set rawDtzA [lindex $a 0]
-    set rawDtzB [lindex $b 0]
-    set dtzA [expr {$rawDtzA eq "" ? 0 : abs($rawDtzA)}]
-    set dtzB [expr {$rawDtzB eq "" ? 0 : abs($rawDtzB)}]
-    if {$dtzA != $dtzB} { return [expr {$dtzA - $dtzB}] }
-    set dtmA [lindex $a 1]; set dtmB [lindex $b 1]
-    if {$dtmA ne "" && $dtmB ne ""} { return [expr {abs($dtmA) - abs($dtmB)}] }
-    return 0
-}
-
-proc ::tablebase::window::compareLoss {a b} {
-    # Normalize DTZ to numeric default (0) when empty
-    set rawDtzA [lindex $a 0]
-    set rawDtzB [lindex $b 0]
-    set dtzA [expr {$rawDtzA eq "" ? 0 : abs($rawDtzA)}]
-    set dtzB [expr {$rawDtzB eq "" ? 0 : abs($rawDtzB)}]
-    if {$dtzA != $dtzB} { return [expr {$dtzB - $dtzA}] }
-    set dtmA [lindex $a 1]; set dtmB [lindex $b 1]
-    if {$dtmA ne "" && $dtmB ne ""} { return [expr {abs($dtmB) - abs($dtmA)}] }
-    return 0
+# The Lichess API gives a move's category for the side to move after it, that
+# is the opponent. Return the same verdict as seen by the player of the move.
+proc ::tablebase::window::moverCategory {category} {
+    return [string map {win loss loss win cursed blessed blessed cursed} $category]
 }
 
 proc ::tablebase::window::displayResults {jsonData fen} {
@@ -750,7 +748,7 @@ proc ::tablebase::window::displayResults {jsonData fen} {
     
     # Extract the moves array
     set movesJson ""
-    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson]} {
+    if {[regexp {"moves"[ \t]*:[ \t]*\[(.*?)\]} $jsonData -> movesJson] && $movesJson ne ""} {
         # Parse individual moves manually using regex
         set moveMatches [regexp -all -inline {\{[^\}]+\}} $movesJson]
 
@@ -773,31 +771,35 @@ proc ::tablebase::window::displayResults {jsonData fen} {
             
             if {$san eq ""} { set san [::tablebase::uciToSan $uci $fen] }
             
+            set verdict [::tablebase::window::moverCategory $mcat]
+
             # Format display string
             set displayStr [format "%-8s DTZ: %-4s" $san [expr {$dtz ne "" ? abs($dtz) : "-"}]]
             if {$dtm ne ""} {
                 append displayStr [format " DTM: %-4s" [expr {abs($dtm)}]]
             }
             
-            # Classify by category (the Lichess API no longer includes a wdl field)
-            switch -glob $mcat {
-                "loss"  { lappend winMoves  [list $dtz $dtm $displayStr $san] }
-                "draw" { lappend drawMoves [list $dtz $dtm $displayStr $san] }
-                "win" { lappend lossMoves [list $dtz $dtm $displayStr $san] }
-                default { lappend drawMoves [list $dtz $dtm $displayStr $san] }
+            # The group heading says win, draw or loss; other verdicts are
+            # named on the row.
+            if {$verdict ni {win draw loss ""}} {
+                append displayStr " $verdict"
             }
+
+            # The API lists the best move first, so each group keeps its order.
+            switch $verdict {
+                win - syzygy-win - maybe-win    { set group winMoves }
+                loss - syzygy-loss - maybe-loss { set group lossMoves }
+                default                         { set group drawMoves }
+            }
+            lappend $group [list $displayStr $san]
         }
-        
-        set winMoves [lsort -command ::tablebase::window::compareWin $winMoves]
-        set drawMoves [lsort -command ::tablebase::window::compareLoss $drawMoves]
-        set lossMoves [lsort -command ::tablebase::window::compareLoss $lossMoves]
-        
+
         if {[llength $winMoves] > 0} {
             $t insert end " [tr TBWinMoves]\n" win_title
             foreach m $winMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 
                 # Make moves clickable
@@ -808,9 +810,9 @@ proc ::tablebase::window::displayResults {jsonData fen} {
         if {[llength $drawMoves] > 0} {
             $t insert end " [tr TBDrawMoves]\n" draw_title
             foreach m $drawMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
             }
@@ -819,9 +821,9 @@ proc ::tablebase::window::displayResults {jsonData fen} {
         if {[llength $lossMoves] > 0} {
             $t insert end " [tr TBLossMoves]\n" loss_title
             foreach m $lossMoves { 
-                set san [lindex $m 3]
+                set san [lindex $m 1]
                 $t insert end "  "
-                $t insert end "[lindex $m 2]" [list move $san]
+                $t insert end "[lindex $m 0]" [list move $san]
                 $t insert end "\n"
                 $t tag bind $san <ButtonPress-1> [list ::tablebase::window::addMove $san]
             }
