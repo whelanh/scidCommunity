@@ -579,6 +579,9 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	server.wait_until_ready();
 
 	httplib::Client cli("127.0.0.1", port);
+	// Each check gets its own connection: a keep-alive socket the server closes
+	// at its request limit can lose the next response on Windows.
+	cli.set_keep_alive(false);
 
 	// 1. Health endpoint works without token on loopback Host
 	auto health = cli.Get("/api/v1/health");
