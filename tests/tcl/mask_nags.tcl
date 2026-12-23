@@ -156,5 +156,14 @@ checkEq "a stored \"~\" is no move mark" [::tree::mask::moveMark "~"] "  "
 set menuText [extractProc $tree ::tree::mask::contextMenu]
 checkEq "the mask's menu does not offer it" [string first "~" $menuText] -1
 
+# The NAGs a "foreach nag [ list ... ]" menu in <text> offers.
+proc offered {text} {
+    if {![regexp {foreach nag \[ list (.*?) \[::tr "None"\]} $text -> items]} { return "" }
+    return [lmap nag $items { string trim $nag }]
+}
+set searchText [extractProc $tree ::tree::mask::searchMask]
+checkEq "the mask search offers what the menu stores, and \"~\"" \
+    [offered $searchText] [concat [offered $menuText] ~]
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails > 0}]

@@ -2725,8 +2725,11 @@ proc ::tree::mask::searchMask { baseNumber } {
   menu $w.f1.nagmenu
   ttk::menubutton $w.f1.nag -textvariable ::tree::mask::searchMask_nag -menu $w.f1.nagmenu -style pad0.TMenubutton
   set ::tree::mask::searchMask_nag  [::tr "None"]
-  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" " ~" [::tr "None"]  ] {
-    $w.f1.nagmenu add command -label $nag -command "set ::tree::mask::searchMask_nag $nag"
+  # The symbols the mask's menu stores, and "~", which older masks hold.
+  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} " ~" [::tr "None"]  ] {
+    set label [::board::_nagDisplay $nag]
+    $w.f1.nagmenu add command -label $label \
+        -command [list set ::tree::mask::searchMask_nag [string trim $label]]
   }
   grid $w.f1.nagl -column 0 -row 0 -sticky w -padx 10
   grid $w.f1.nag -column 0 -row 1 -sticky w -padx 10
