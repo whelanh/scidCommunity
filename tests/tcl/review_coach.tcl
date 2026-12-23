@@ -127,12 +127,12 @@ foreach {lo hi word} {
 }
 checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 
-# The LEVEL sentence names one thing that would have improved the weaker side's
-# play, and it must come from the facts rather than from the rule's own example:
-# the example was copied verbatim into a game where nothing was hanging.
-# The LEVEL sentence generalises about the weaker side's errors, so the facts
-# have to show more than one: a single "costliest error" fact turned the answer
-# into a recitation of that move, which the scoresheet already annotates.
+# The combined summary's common-error statement names one thing that would have
+# improved the weaker side's play, and it must come from the facts rather than
+# from the rule's own example: the example was copied verbatim into a game where
+# nothing was hanging. It generalises about the weaker side's errors, so the
+# facts have to show more than one: a single "costliest error" fact turned the
+# answer into a recitation of that move, which the scoresheet already annotates.
 check "the game facts list the weaker side's errors" \
     [expr {[string first "the errors by White" $gf] >= 0}] $gf
 check "each with the opponent's answer, named once in the heading" \
@@ -1395,7 +1395,20 @@ check "and all three carry the same shared phase rules" \
         && [string first [::reviewcoach::phaseRules] $ppe] > 0}]
 set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
-    [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+    [expr {[string first $doc $sp] > 0}]
+check "the summary asks for two labelled lines and no LEVEL line" \
+    [expr {[string first "Answer in exactly two lines" $sp] >= 0 \
+        && [string first "SUMMARY:" $sp] >= 0 && [string first "OPENING:" $sp] >= 0 \
+        && [string first "LEVEL:" $sp] < 0}] $sp
+check "and sets no sentence or word cap on the combined summary" \
+    [expr {[string first "at most three sentences" $sp] < 0 \
+        && [string first "sixty words" $sp] < 0 \
+        && [string first "one short paragraph" $sp] >= 0}] $sp
+check "the combined summary carries the levels and the common-error theme" \
+    [expr {[string first "how each side played" $sp] >= 0 \
+        && [string first "what most of the weaker side's errors had in common" $sp] >= 0 \
+        && [string first {never "White is a grandmaster"} $sp] >= 0 \
+        && [string first "do not use the words habit or pattern" $sp] >= 0}] $sp
 
 # The rules that could be read two ways are pinned by the wording that replaced
 # them. "Do not describe what a line shows beyond the moves printed in it" banned
@@ -1451,12 +1464,14 @@ check "the move block treats a better move as the punishment is treated" \
 check "and says whether the game played the punishment" \
     [expr {[string first "says whether the game played it" \
         [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
-# A model may put the three labels on one line; the values are still three, and
-# the parse must split on the labels rather than on newlines.
+# A model may put its labels on one line; the values are still read, and an old
+# LEVEL line is read past rather than folded into the summary.
 set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
 checkEq "the summary parses labels written on one line" \
-    [list [dict get $oneLine level] [dict get $oneLine opening]] \
-    [list "both played like club players." "French: Advance"]
+    [list [dict get $oneLine summary] [dict get $oneLine opening]] \
+    [list "the game turned on move 9." "French: Advance"]
+checkEq "and an old LEVEL line is not one of its blocks" \
+    [lsort [dict keys $oneLine]] {opening summary}
 # A label is split only where a label can be: at the start of a line, or after a
 # sentence end. Splitting on any " opening:" cut a summary sentence that said
 # "the opening: a Sicilian" into a fake OPENING line.
@@ -1467,18 +1482,26 @@ checkEq "a colon in the middle of a sentence is not a label" \
 # A Chinese or Japanese sentence end is followed by the next label with no space.
 set cjk [::reviewcoach::parseSummary "SUMMARY: \u767d\u65b9\u8f93\u4e86\u3002 LEVEL: \u90fd\u5f88\u5f3a\u3002OPENING: \u897f\u897f\u91cc"]
 checkEq "a label after a full-width full stop is still a label" \
-    [list [dict get $cjk level] [dict get $cjk opening]] \
-    [list "\u90fd\u5f88\u5f3a\u3002" "\u897f\u897f\u91cc"]
+    [list [dict get $cjk summary] [dict get $cjk opening]] \
+    [list "\u767d\u65b9\u8f93\u4e86\u3002" "\u897f\u897f\u91cc"]
 check "and the sentence that used the word stays whole" \
     [expr {[string first "opening: a quiet one" [dict get $midLabel summary]] >= 0}] \
     [dict get $midLabel summary]
+check "and the old LEVEL line does not land in the summary" \
+    [expr {[string first "both club players" [dict get $midLabel summary]] < 0 \
+        && [string first "LEVEL" [dict get $midLabel summary]] < 0}] \
+    [dict get $midLabel summary]
 
-check "a summary answer must carry all three labels" \
-    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+check "a summary answer carries its SUMMARY and OPENING labels" \
+    [expr {[::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French"] \
+        && ![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+check "and an old LEVEL line does not stop an answer fitting" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nLEVEL: club players.\nOPENING: French"]
 
-check "the summary question says its three labels are one answer" \
+check "the summary question says its two labels are one answer" \
     [expr {[string first "not separate answers" $sp] >= 0 \
-        && [string first "nothing is written before the first" $sp] >= 0}] $sp
+        && [string first "nothing is written before the first" $sp] >= 0 \
+        && [string first "All three" $sp] < 0}] $sp
 
 # FACTS-only. The synthetic move carries a deliberately unusual SAN - a
 # disambiguated knight move - and an engine line, so the prompt has something it
@@ -2128,23 +2151,25 @@ puts "\nthe summary reply"
 
 set sm [::reviewcoach::parseSummary "summary: one line.\nLevel: club.\nOPENING: NONE"]
 checkEq "the summary tag is read whatever its case" [dict get $sm summary] "one line."
-checkEq "and the level" [dict get $sm level] "club."
 checkEq "and NONE is no opening" [dict get $sm opening] ""
-checkEq "the blocks that come back are the three the writer wants" \
-    [lsort [dict keys $sm]] {level opening summary}
+checkEq "the blocks that come back are the two the writer wants" \
+    [lsort [dict keys $sm]] {opening summary}
+check "an unexpected LEVEL line is ignored, not written into the summary" \
+    [expr {[string first "club" [dict get $sm summary]] < 0}] [dict get $sm summary]
 
 # A reply missing a block comes back with that block empty, so the writer writes
 # no line for it; the reply is not read as if the block had been there.
 set half [::reviewcoach::parseSummary "SUMMARY: a story.\nLEVEL: club player"]
 checkEq "a reply missing a block keeps the blocks it has" [dict get $half summary] "a story."
 checkEq "and the missing block comes back empty" [dict get $half opening] ""
-checkEq "and the block it has is not the whole reply" [dict get $half level] "club player"
+check "and the old LEVEL line stays out of the summary" \
+    [expr {[string first "club player" [dict get $half summary]] < 0}] [dict get $half summary]
 
-# An extra block is not one of the three the writer has, so it cannot land in
-# one of them.
+# An extra block is not one of the two the writer has, so it cannot land in one
+# of them.
 set extra [::reviewcoach::parseSummary "SUMMARY: a story.\nLEVEL: club player\nOPENING: the Italian\nMOTIFS: a fork"]
 checkEq "a block the prompt never asked for is not invented" \
-    [lsort [dict keys $extra]] {level opening summary}
+    [lsort [dict keys $extra]] {opening summary}
 checkEq "and the blocks that were asked for still land" [dict get $extra opening] "the Italian"
 
 # An empty labelled line carries no value: it must neither wipe a block that a
@@ -2157,11 +2182,11 @@ set emptyLabel [::reviewcoach::parseSummary "SUMMARY:\nLEVEL: club"]
 checkEq "and an empty labelled line is not read as the whole reply" \
     [dict get $emptyLabel summary] ""
 
-# No labels at all: the prompt asks for three labelled lines, and a reply that
+# No labels at all: the prompt asks for two labelled lines, and a reply that
 # ignores the shape is still read, as one summary.
 set plain [::reviewcoach::parseSummary "A single line of prose."]
 checkEq "an unlabelled reply is read as the summary" [dict get $plain summary] "A single line of prose."
-checkEq "and it leaves the other blocks empty" [dict get $plain level] ""
+checkEq "and it leaves the other block empty" [dict get $plain opening] ""
 
 puts "\nthe game's identifying facts"
 
@@ -2386,7 +2411,7 @@ foreach {kind key prompt} {
 }
 set results {}
 dict set results [list summary 0 "the summary prompt"] \
-    "SUMMARY: The game turned on move 3.\nLEVEL: Club level.\nOPENING: Test Opening."
+    "SUMMARY: The game turned on move 3.\nOPENING: Test Opening."
 dict set results [list phase opening "the opening prompt"] "Both sides developed."
 dict set results [list phase middlegame "the middlegame prompt"] "Black lost the thread."
 dict set results [list moment 5 "the moment prompt"] "The bishop was never developed."
@@ -2396,7 +2421,7 @@ set ::reviewcoach::game 7
 ::reviewcoach::place {} {} $prompts $results
 check "the summary block is at the start of the game" \
     [expr {[dict get $::fakeComments 0] eq \
-        "[coachSpan {Summary: The game turned on move 3.}]\n[coachSpan {Level: Club level.}]\n[coachSpan {Opening: Test Opening.}]"}] \
+        "[coachSpan {Summary: The game turned on move 3.}]\n[coachSpan {Opening: Test Opening.}]"}] \
     [dict get $::fakeComments 0]
 check "the summary block carries the coach's colour" \
     [expr {[string first $::commentcolors::coachColor [dict get $::fakeComments 0]] >= 0}]
@@ -2416,15 +2441,23 @@ check "a move whose answer failed gets no coach block" \
 puts "\na second review replaces the first, it does not stack"
 
 set results2 {}
-dict set results2 [list summary 0 "the summary prompt"] "SUMMARY: Replaced.\nLEVEL: New level."
+dict set results2 [list summary 0 "the summary prompt"] \
+    "SUMMARY: Replaced.\nLEVEL: New level.\nOPENING: New opening."
 dict set results2 [list moment 5 "the moment prompt"] "A new note."
+# An old review's Level line sits above the new block: the re-review strips it
+# and writes none of its own.
+dict set ::fakeComments 0 "[dict get $::fakeComments 0]\n[coachSpan {Level: Old level.}]"
 set ::reviewcoach::game 7
 ::reviewcoach::place {} {} $prompts $results2
 checkEq "one coach note on the move, not two" \
     [string map {"\n" " | "} [dict get $::fakeComments 5]] \
     "\[Mistake\] \[%eval -2.10\] |  | [coachSpan {[Coach] A new note.}]"
 checkEq "one summary block, with the new text" [dict get $::fakeComments 0] \
-    "[coachSpan {Summary: Replaced.}]\n[coachSpan {Level: New level.}]"
+    "[coachSpan {Summary: Replaced.}]\n[coachSpan {Opening: New opening.}]"
+check "the old Level line is gone and no new one is written" \
+    [expr {[string first "Old level" [dict get $::fakeComments 0]] < 0 \
+        && [string first "New level" [dict get $::fakeComments 0]] < 0 \
+        && [string first "Level:" [dict get $::fakeComments 0]] < 0}] [dict get $::fakeComments 0]
 check "the old opening sentence is gone" \
     [expr {[string first "Both sides developed" [dict get $::fakeComments 4]] < 0}]
 # And the phase that answered nothing this time still shows its figures.
@@ -2902,9 +2935,11 @@ check "the move prompt carries it" \
 check "the phase prompt too" \
     [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $doc]] >= 0}]
 set ssp [::reviewcoach::summaryPrompt $doc]
-check "and the summary names it while keeping its three labels" \
+check "and the summary names it while keeping its two labels" \
     [expr {[string first "Spanish" $ssp] >= 0 && [string first "SUMMARY:" $ssp] >= 0 \
-        && [string first "LEVEL:" $ssp] >= 0 && [string first "OPENING:" $ssp] >= 0}]
+        && [string first "OPENING:" $ssp] >= 0 && [string first "LEVEL:" $ssp] < 0}] $ssp
+check "and the directive keeps those two labels" \
+    [expr {[string first "labels SUMMARY: and OPENING:" $ssp] >= 0}] $ssp
 # A game reviewed before the language changed keeps no stale header: the English
 # labels are stripped as well as the translated ones.
 checkEq "the header block is stripped in the window's language" \
@@ -3012,8 +3047,12 @@ puts "\nthe batch asks again for what it did not answer"
 
 # The shape check. The summary is the only question whose answer carries labels
 # of its own; a phase answer holding them is the summary in the wrong place.
-check "a summary answer carries its three lines" \
-    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French"]
+check "a summary answer carries its two lines" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French"]
+check "and an old LEVEL line is not required and does not refuse it" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nLEVEL: both played like club players.\nOPENING: French"]
+check "and an OPENING word inside a sentence is not the label" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: he played the opening: a quiet one, and White won a rook for it."]}]
 # Both of these are long enough to clear the word floor, so what refuses them is
 # the label rule itself and not the floor: remove that rule and these two go red.
 check "and one without SUMMARY: is not the answer that was asked for" \
@@ -3087,7 +3126,7 @@ foreach item $bprompts {
     set kind [dict get $item kind]
     set id [::reviewprose::itemId $item]
     if {$kind eq "summary"} {
-        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French: Advance.\n"
+        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nOPENING: French: Advance.\n"
     } elseif {$kind eq "phase"} {
         # The opening phase gets the summary's lines; the middlegame gets nothing.
         if {[dict get $item key] eq "opening"} {
@@ -3145,7 +3184,7 @@ set full ""
 foreach item $bprompts {
     set id [::reviewprose::itemId $item]
     if {[dict get $item kind] eq "summary"} {
-        append full "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French\n"
+        append full "\[$id\]: SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French\n"
     } else {
         append full "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
     }
@@ -3155,10 +3194,10 @@ checkEq "a complete reply is not asked again" [llength $::retryAsks] 0
 checkEq "and everything it carried is placed" [dict size $::placedResults] 4
 
 # The summary is the last question asked, so the answer a reply is still writing
-# when it is cut is the summary's: it carries SUMMARY: and not its other two
-# labels. That answer is asked again on its own, and if the re-ask is cut the
-# same way the review keeps the phases and the notes and says the summary is
-# missing, rather than writing a stub under a label it does not have.
+# when it is cut is the summary's: it carries SUMMARY: and not its OPENING line.
+# That answer is asked again on its own, and if the re-ask is cut the same way the
+# review keeps the phases and the notes and says the summary is missing, rather
+# than writing a stub under a label it does not have.
 set ::retryAsks {}
 set ::placedResults {}
 set ::placedDone 0
@@ -3177,7 +3216,7 @@ foreach item $orderPrompts {
     }
 }
 ::reviewcoach::batchReply {} {} $orderPrompts batchDone $cut
-checkEq "a summary cut before its other two labels is asked again, and only it" \
+checkEq "a summary cut before its OPENING line is asked again, and only it" \
     [llength $::retryAsks] 1
 set sumPrompt ""
 foreach item $orderPrompts {

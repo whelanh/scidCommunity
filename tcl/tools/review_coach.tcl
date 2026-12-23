@@ -1280,12 +1280,12 @@ proc ::reviewcoach::languageDirective {} {
     return "- Write the answer in $name. Keep SAN moves exactly as FACTS writes them; every other word belongs to that language.\n"
 }
 
-# The summary's shape is three English labels the parser reads back, so only the
+# The summary's shape is two English labels the parser reads back, so only the
 # text after them is translated.
 proc ::reviewcoach::summaryLanguageDirective {} {
     set name [answerLanguage]
     if {$name eq ""} { return "" }
-    return "- Write the text of each line in $name, but keep the labels SUMMARY:, LEVEL: and OPENING: exactly as written, and write NONE exactly as written when FACTS gives no opening name.\n"
+    return "- Write the text of each line in $name, but keep the labels SUMMARY: and OPENING: exactly as written, and write NONE exactly as written when FACTS gives no opening name.\n"
 }
 
 proc ::reviewcoach::banWords {label} {
@@ -1420,7 +1420,7 @@ proc ::reviewcoach::summaryRules {{hasTurn 1}} {
 - Prefer the consequence to the sequence: Black taking on e4 and losing the queen for a rook is a summary; naming each move in order is not. If FACTS gives the net exchange, put it in the first sentence.
 - What the error cost is what FACTS says the punishment did: the net material if FACTS gives it, otherwise what the punishment took. When FACTS says the punishment according to the engine ends in checkmate, the forced mate the move allowed is the cost, not the pawn the line happened to collect on the way. That line is the engine's, not necessarily the game's: say the move allowed a forced mate, and say the game ended in mate only if the moves FACTS says were played do. If FACTS calls the punishment a fork, the fork is how it happened."
     } else {
-        set turnRules "- FACTS names no move the game turned on and no punishment for one. Name none: never say a move turned the game, decided it, or cost either side anything, and open the summary with what the facts do show about how the sides played."
+        set turnRules "- FACTS names no move the game turned on and no punishment for one. Name none: never say a move turned the game, decided it, or cost either side anything, and open the summary with what the facts do show about the result and where the game stood."
     }
     return "You are a chess coach writing the closing note of a game review, for a club player who will read the scoresheet later.
 
@@ -1444,20 +1444,19 @@ $turnRules
 
 # The summary is the one answer with labels of its own, and the one a model
 # confuses with the answer labels: in a live run it wrote "[summary]: The game
-# turned on move 27 ..." followed by "LEVEL:" and "OPENING:", then corrected
-# itself mid-answer. Say that the three lines are inside this one answer, and
-# name them before describing them.
+# turned on move 27 ..." followed by "OPENING:", then corrected itself
+# mid-answer. Say that the lines are inside this one answer, and name them
+# before describing them.
 proc ::reviewcoach::summaryAsk {{hasTurn 1}} {
     # The first sentence's requirement is a condition on the facts: with no
     # turning move, asking for it names a move FACTS forbids.
     if {$hasTurn} {
         set openSentence "The first sentence must name the move the game turned on and what it cost: the net material if FACTS gives it, else the finish FACTS says the punishment forced - as in \"the game turned on move 9, when Black's queen took the pawn on e4 and was won for a rook\". When FACTS says the punishment according to the engine ends in checkmate, say that the move allowed a forced mate, not the material the line collected on the way. Never state material or a finish FACTS does not give."
     } else {
-        set openSentence "FACTS names no move the game turned on, so name none and give no cost: open with what the facts do show - the result, the levels of play, and what the game's turns say about where it stood - and never say a move turned the game or decided it."
+        set openSentence "FACTS names no move the game turned on, so name none and give no cost: open with what the facts do show about the result and where the game stood, and never say a move turned the game or decided it."
     }
-    return "[summaryLanguageDirective]Answer in exactly three lines, in this order, each beginning at the start of a line. All three are this one answer: SUMMARY:, LEVEL: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
-SUMMARY: at most three sentences, sixty words in total, and preferably two. $openSentence Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
-LEVEL: one sentence on how each side played this game. Take each level from the FACTS line \"the level this game's play showed\" and write it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither.
+    return "[summaryLanguageDirective]Answer in exactly two lines, in this order, each beginning at the start of a line. Both are this one answer: SUMMARY: and OPENING: are labels inside it, not separate answers, and nothing is written before the first of them.
+SUMMARY: one short paragraph giving the whole game overview. $openSentence Then say how each side played this game, taking each level from the FACTS line \"the level this game's play showed\" and writing it about the play - \"White played like a grandmaster in this game\", never \"White is a grandmaster\". Then say, in one general statement, what most of the weaker side's errors had in common, from the FACTS list of that side's errors and what answered each: the kind of mistake that came up more than once, and what correcting it would have changed. Do not name or recite a single error - each one is already annotated on the scoresheet - and do not use the words habit or pattern: one game shows neither. Do not explain the mechanism; the reader has the scoresheet. Do not mention an error that did not change the result.
 OPENING: the opening's name as a player writes it, and nothing else - no judgement, no moves, no events. If FACTS gives no name, write exactly NONE and nothing else about it."
 }
 
@@ -1469,11 +1468,13 @@ proc ::reviewcoach::summaryPrompt {doc} {
 }
 
 proc ::reviewcoach::parseSummary {text} {
-    set out [dict create summary "" level "" opening ""]
-    # A model that writes the three labels on one line is still giving three
-    # values - "SUMMARY: ... LEVEL: ... OPENING: ..." arrived from a live run.
-    # Break the line before LEVEL: and OPENING: wherever they sit, so the labels
-    # are read the same way however the model laid them out.
+    set out [dict create summary "" opening ""]
+    # A model that writes its labels on one line is still giving both values -
+    # "SUMMARY: ... OPENING: ..." arrived from a live run. Break the line
+    # before LEVEL: and OPENING: wherever they sit, so the labels are read the
+    # same way however the model laid them out. LEVEL: is no longer asked for:
+    # breaking it out keeps an old reply's level text from sitting inside the
+    # summary, and the line itself is read past.
     # Anchored: a label opens a line or follows a sentence end. Unanchored, the
     # first sentence of a summary that said "the opening: a Sicilian" was split at
     # "opening:" and the rest became a fake OPENING line.
@@ -1487,6 +1488,7 @@ proc ::reviewcoach::parseSummary {text} {
         foreach {tag key} {SUMMARY summary LEVEL level OPENING opening} {
             if {[string match -nocase "${tag}:*" $t]} {
                 set seen 1
+                if {$key eq "level"} continue
                 set value [string trim [string range $t [expr {[string length $tag] + 1}] end]]
                 # An empty labelled line is not a value: it must not wipe the
                 # block a previous line filled, nor be mistaken for no labels.
@@ -1872,11 +1874,13 @@ proc ::reviewcoach::strip {comment} {
     return [string trim $comment]
 }
 
-# The header block is three labelled lines. The report's own header lines are
+# The header block is labelled lines. The report's own header lines are
 # indented under [Game review] and say "White:", "Black:" and "Phases:", so a
-# label at the start of a line is this layer's and nobody else's.
+# label at the start of a line is this layer's and nobody else's. Summary and
+# Opening are written now; an older review's Level line is still stripped, so
+# its catalogue key stays.
 proc ::reviewcoach::stripHeader {comment} {
-    # The three labels are written in the window's language; every language's
+    # The labels are written in the window's language; every language's
     # own labels are stripped as well, so a game written before the language
     # changed does not keep its old header beside the new one.
     set alts {}
@@ -1957,7 +1961,7 @@ proc ::reviewcoach::stripAt {strippedVar loc} {
 
 # Put the answers where they belong, then hand control back to the driver.
 #
-#   summary  the three labelled lines at the start of the game's comment (ply 0)
+#   summary  the two labelled lines at the start of the game's comment (ply 0)
 #   phase    a line at the phase's last move: its figures, then the prose
 #   moment   "[Coach] ..." at the move the prompt was about
 #
@@ -2013,9 +2017,6 @@ proc ::reviewcoach::place {p moves prompts results} {
             set lines {}
             if {[dict get $sm summary] ne ""} {
                 lappend lines "[phrase ReviewCoachSummaryLabel Summary]: [dict get $sm summary]"
-            }
-            if {[dict get $sm level] ne ""} {
-                lappend lines "[phrase ReviewCoachLevelLabel Level]: [dict get $sm level]"
             }
             set opening [dict get $sm opening]
             if {$opening ne ""} {
@@ -2119,7 +2120,7 @@ proc ::reviewcoach::finish {p moves prompts cb results errors cancelled} {
     # path checks each answer as it parses; the queue and the re-ask did not, so a
     # model that answered "The opening was level." to a phase question put four
     # words on the scoresheet where a paragraph was asked for, and the same for a
-    # summary that named one of its three labels. Every path ends here, so the
+    # summary that named one of its own labels. Every path ends here, so the
     # rule is applied once, here, and a refused answer is reported as missing
     # rather than written or silently dropped.
     set shaped [dict create]
@@ -2309,8 +2310,8 @@ proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
 }
 
 # Whether an answer has the shape its question asked for. The summary is the one
-# question whose answer carries labels of its own (SUMMARY:, LEVEL:, OPENING:)
-# while every answer begins with a bracketed label, and that is the shape a model
+# question whose answer carries labels of its own (SUMMARY:, OPENING:) while
+# every answer begins with a bracketed label, and that is the shape a model
 # mixes up: in a real review the summary's LEVEL and OPENING lines were answered
 # under the opening phase's label and the middlegame question went unanswered. An
 # answer that contradicts its kind is treated as missing, so it is asked again.
@@ -2325,13 +2326,14 @@ proc ::reviewcoach::answerFits {kind text} {
     set floor [dict get {summary 10 phase 10 moment 7} $kind]
     if {[llength [regexp -all -inline {\S+} $t]] < $floor} { return 0 }
     if {$kind eq "summary"} {
-        # All three labels, wherever the model put them: a summary answer with
+        # Both labels, wherever the model put them: a summary answer with
         # only SUMMARY: is the shape a model produces when it runs the labels
-        # together with the next question's answer.
+        # together with the next question's answer. An old LEVEL line is not
+        # required and does not refuse an answer that has the two asked for.
+        # OPENING is anchored like parseSummary anchors it, so "the opening: a
+        # quiet one" in the summary's prose is not mistaken for the label.
         if {![regexp -line -nocase {^\s*\**\s*SUMMARY\s*:} $t]} { return 0 }
-        foreach tag {LEVEL OPENING} {
-            if {![regexp -nocase "\\m$tag\\s*:" $t]} { return 0 }
-        }
+        if {![regexp -nocase {(^|\n|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)\**[ \t]*OPENING\s*:} $t]} { return 0 }
         return 1
     }
     if {$kind eq "phase"} {

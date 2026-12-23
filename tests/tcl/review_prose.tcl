@@ -327,8 +327,9 @@ checkEq "with nothing queued behind it" [llength $::asked] 1
 
 puts "\nthe prose the model writes"
 
-# The summary answers in three labelled lines. Cleaning must not fold them
-# together, or LEVEL and OPENING become part of the summary.
+# The summary answers in labelled lines. Cleaning must not fold them together,
+# or OPENING becomes part of the summary; an older three-line reply is the
+# fixture.
 set three "SUMMARY: one.\nLEVEL: two.\nOPENING: three."
 checkEq "the summary keeps its labelled lines" [::reviewprose::clean $three] $three
 checkEq "a typographic dash becomes ascii" \
@@ -402,7 +403,7 @@ check "it carries the facts once, not once per question" \
 check "and states the answer contract" \
     [expr {[string first "in square brackets" $prompt] >= 0}]
 # The contract wraps questions that ask for their own shape (the summary wants
-# three labelled lines), so it must allow an answer to run on. Demanding "one
+# labelled lines), so it must allow an answer to run on. Demanding "one
 # line, one or two sentences" of every answer contradicted them, and a reasoning
 # model spends its time on the contradiction instead of the answer.
 check "and lets an answer run past one line" \
@@ -464,9 +465,10 @@ checkEq "a wrapped answer keeps its second line" \
     [dict get $answers "moment 5"] "3.Nf3 dropped\na pawn."
 checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
 
-# A summary answer is three labelled lines, and place's parseSummary reads them
-# one per line: joining continuation lines with a space turned a good answer into
-# one sentence that carried the three labels as prose.
+# A summary answer has labelled lines, and an older three-line reply is a good
+# fixture: place's parseSummary reads them one per line, so joining continuation
+# lines with a space turned a good answer into one sentence that carried the
+# labels as prose.
 set three "\[summary\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
 set answers [::reviewprose::parseBatch $three [list [dict create kind summary key 0 label summary prompt "s"]]]
 checkEq "a summary answer keeps its three lines" \
