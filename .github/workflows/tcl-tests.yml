@@ -723,6 +723,10 @@ jobs:
       #   The binary's own move-sequence search: the filter it leaves behind is
       #   what the game list opens at, so the ply is checked through sc_game.
       #
+      # tests/tcl/merge_transposition.tcl
+      #   A game merged where the two games list their pieces in another order,
+      #   then saved at once: the reloaded moves must be the merged ones.
+      #
       # tests/tcl/search_sets_app.tcl
       #   A refine over a set whose other sources would not open resolves to one
       #   database: it must still be a refine - the set's own filter, and a child
@@ -798,6 +802,10 @@ jobs:
       #   move column at 1 and 4 plies (rows shown, score colour, graph, Copy),
       #   and a move string longer than 25 characters, whose row is still
       #   coloured on its score, graphed and lined up with the others.
+      #
+      # tests/tcl/tree_mask_annotations_app.tcl
+      #   The Annotations option with a mask open: ticking, stepping and
+      #   unticking leave the mask's data and modified state alone.
       #
       # tests/tcl/tree_close_app.tcl
       #   The tab of a docked window with a menu (the Tree window): the gear

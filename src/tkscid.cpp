@@ -3913,6 +3913,8 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     if (mergeMove == nullptr) {
       break;
     }
+    // The merge game can list the pieces of this position in another order.
+    db->game->currentPos()->fillMove(*mergeMove);
     if (db->game->AddMove(*mergeMove) != OK) {
       break;
     }
