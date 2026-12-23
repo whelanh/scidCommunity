@@ -23,6 +23,14 @@ proc check {label cond {detail ""}} {
 proc checkEq {label got want} {
     check $label [expr {$got eq $want}] "got '$got' want '$want'"
 }
+# The one FACTS line that opens with a given prefix, so a check can pin the
+# whole line rather than a substring that a longer line would also match.
+proc factLine {facts prefix} {
+    foreach ln [split $facts "\n"] {
+        if {[string first $prefix $ln] == 0} { return $ln }
+    }
+    return ""
+}
 # The coach writes its blocks inside its colour span; the tests spell that out.
 proc coachSpan {text} { return [::commentcolors::wrapCoach $text] }
 
@@ -1092,43 +1100,51 @@ check "and forbid the word at the reader" \
         [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
     [::reviewcoach::phaseRules]
 
-# The paragraph was told to open with ONE sentence carrying both halves - who
-# stood better at the start, and whether it changed. A real review met that by
-# folding three clauses into one sentence with no subject at all ("White stood
-# level at the start of the middlegame and came out of it Black's clear superior
-# having lost ground badly"). The facts stay demanded; the sentence count is the
-# writer's, so the demand is gone and the choice is stated.
+# The phase paragraph is told to give the state of the phase, and the length is
+# the writer's: the sentence-count limit is gone, so the choice is not stated.
 set pr [::reviewcoach::phaseRules]
 check "the phase rules no longer demand one sentence for the state" \
     [expr {[string first "Open with one sentence on the state of the phase" $pr] < 0}] $pr
-check "and leave the number of sentences to the writing" \
-    [expr {[string first "One sentence or two" $pr] >= 0}] $pr
+check "and carry no sentence-count limit" \
+    [expr {[string first "One sentence or two" $pr] < 0 \
+        && [string first "Three to five sentences" $pr] < 0}] $pr
+check "and ask for plain prose alone" \
+    [expr {[string first "- Plain prose: no list, no heading, no preamble, no markdown." $pr] >= 0}] $pr
 check "while still asking who stood better and whether it changed" \
     [expr {[string first "who stood better when it began" $pr] >= 0 \
         && [string first "whether that changed by its end" $pr] >= 0}] $pr
-# The boundary is in FACTS and was not used: the opening's paragraph said only
-# "level when the opening began and level when it ended", though FACTS named
-# 10...b5 as the move that closed the phase. So the rules now ask for it, and
-# say that a phase which opens where the previous one ended needs no line of
-# its own.
-check "the rules ask for the boundary move FACTS names" \
-    [expr {[string first "the move the middlegame starts with" $pr] >= 0 \
-        && [string first "the move the endgame began with" $pr] >= 0}] $pr
-check "and say the opening, which starts with the game, has none" \
-    [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
-# The boundary sentence names a move without saying what it allowed, which the
-# "name a move only when you are stating what it allowed" rule otherwise forbids:
-# the exception has to be in the rule the model reads, or it has two instructions
-# and the sentence it was just asked for is the one they disagree about.
-check "and the naming rule excepts the boundary move it asks for" \
-    [expr {[string first "or when it is the boundary move the rule above asks you to name" $pr] >= 0}] $pr
+# The opening always starts level, so its FACTS carry no start-state line and
+# the rule says so: it has no earlier state to describe.
+check "and say the opening has no earlier state to describe" \
+    [expr {[string first "the opening starts from the initial position, so it has no earlier state" $pr] >= 0 \
+        && [string first "do not write about how the opening began" $pr] >= 0}] $pr
+# The boundary line states the reason the phase fell there, not the move: the
+# phase block already sits on that move in the scoresheet. The rule asks for the
+# reason in the sentence that opens the phase and forbids naming the move, and
+# leaves the opening out because FACTS gives it no boundary line.
+check "the rules ask for the reason the phase began where it did" \
+    [expr {[string first "When FACTS says why this phase began where it did, say what put it there in the sentence that opens the phase" $pr] >= 0}] $pr
+check "and forbid naming the boundary move in that sentence" \
+    [expr {[string first "Do not name the move that starts the phase" $pr] >= 0 \
+        && [string first "name it in the sentence that opens the phase" $pr] < 0}] $pr
+check "and say the opening, which starts with the game, has no boundary" \
+    [expr {[string first "the opening, which starts with the game" $pr] >= 0 \
+        && [string first "says nothing about a boundary" $pr] >= 0}] $pr
+# The naming rule needs no exception now: a boundary move is named only for what
+# it allowed or prevented, like any other move.
+check "and the naming rule names a move only for what it allowed or prevented" \
+    [expr {[string first "- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played." $pr] >= 0 \
+        && [string first "or when it is the boundary move the rule above asks you to name" $pr] < 0}] $pr
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
     [expr {[string first "phase: opening" $pf] >= 0 && [string first "accuracy:" $pf] >= 0}]
-check "and the state at its ends" \
-    [expr {[string first "state at the start of this phase:" $pf] >= 0 \
-        && [string first "state at the end of this phase:" $pf] >= 0}]
+check "and the opening states where it ended" \
+    [expr {[string first "state at the end of this phase:" $pf] >= 0}] $pf
+# The opening starts level, so stating where it began states the obvious: its
+# FACTS drop the start line the middlegame and endgame keep.
+check "but no state at the start of the opening" \
+    [expr {[string first "state at the start of this phase:" $pf] < 0}] $pf
 
 # A phase lists the moves the facts can say something about. The swing rule it
 # used before admitted quiet moves in a level opening and dropped the errors of
@@ -1563,86 +1579,85 @@ foreach item $prompts {
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
 
-# The phase boundary is named, with the signal that set it. FACTS used to say
-# only "moves in this phase: 1-4", which leaves a reader unable to tell where the
-# opening stopped - and leaves a model free to count moves and invent a boundary
-# of its own. Plies 9 and later carry a board with ten pieces beyond the pawns,
-# which is the count that ends the opening here.
+# The phase boundary states WHY it fell there, never the move that starts the
+# phase: the phase block sits on that move in the scoresheet already. Plies 9
+# and later carry a board with ten pieces beyond the pawns, which is the signal
+# that ends the opening here.
 set opf [::reviewcoach::phaseFacts $judged middlegame]
-check "the middlegame section says where it began" \
-    [expr {[string first "the middlegame begins with" $opf] >= 0}] $opf
-check "and which signal crossed, with the number it crossed at" \
-    [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
+checkEq "the middlegame section states the reason its boundary fell there" \
+    [factLine $opf "the middlegame begins"] \
+    "the middlegame begins when 10 or fewer pieces remained on the board"
+check "the middlegame states both where it began and where it ended" \
+    [expr {[string first "state at the start of this phase:" $opf] >= 0 \
+        && [string first "state at the end of this phase:" $opf] >= 0}] $opf
 # The boundary belongs to the phase that starts there: the opening's own section
 # says nothing about it, because the game's first move is not a boundary.
-# A phase whose moves are all quiet has no notable move to name, but its own
-# boundary line names one - so "none" must except it, or the phase's facts forbid
-# the sentence the rules demand of it.
-set quietMoves {}
-foreach qm $judged { lappend quietMoves [dict merge $qm [dict create classification excellent]] }
-set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
-check "a phase of quiet moves has nothing to name but its boundary" \
-    [expr {[string first "none besides the boundary move above" $qpf] >= 0}] $qpf
-check "and the boundary it may name is the one the rules ask for" \
-    [expr {[string first "the middlegame begins with" $qpf] >= 0}] $qpf
-check "an opening with nothing notable still says none, flatly" \
-    [string match "*moves you may name in this phase: none" \
-        [::reviewcoach::phaseFacts $quietMoves opening]]
-
 check "and the opening section names no boundary" \
-    [expr {[string first "phase ends after" [::reviewcoach::phaseFacts $judged opening]] < 0}]
-checkEq "the mixedness signal is named with its own measurement" \
-    [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
-    "the mixedness signal crossed 168"
-# Smyrnov's test is named, not described: its own rule counts a side with fewer
-# than two rooks as connected, and a captured minor leaves an empty home square
-# without having moved, so a sentence about the board would claim more than the
-# test establishes. The definition lives in docs/phase-definitions.md.
-checkEq "Smyrnov's test is named as the test it is" \
-    [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
-    "the Smyrnov test was satisfied"
-# A boundary move with no name asks for nothing: the line is dropped rather than
-# emitted with a hole in it ("the middlegame begins with , when ..."), and the
-# facts then allow no move at all, which "none" already says.
-set namelessMoves {}
-set bndPly 0
-catch { set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply] }
-foreach nm $judged {
-    if {$bndPly ne "" && [dict get $nm ply] == $bndPly} {
-        lappend namelessMoves [dict merge $nm [dict create san "" fen_before "" played ""]]
-    } else {
-        lappend namelessMoves $nm
-    }
-}
-set npf [::reviewcoach::phaseFacts $namelessMoves middlegame]
-check "a boundary move with no name gets no line" \
-    [expr {[string first "the middlegame begins with ," $npf] < 0}] $npf
-check "and the phase then names no move at all" \
-    [expr {[string first "moves you may name in this phase: none" $npf] >= 0}] $npf
+    [expr {[string first "begins when" [::reviewcoach::phaseFacts $judged opening]] < 0}]
 
-check "and the facts do not claim both sides had a rook pair" \
-    [expr {[string first "rooks were connected" \
-        [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]]] < 0}]
-# The move the boundary names is an index entry, not a description: given the
-# SAN the pass stores, the annotation carries the number a reader looks for -
-# and the number is the FEN's own fullmove, which is what ::facts::annotated
-# has always used, not a count from the start of the game.
-# The move the phase facts name has to be the one the split points at, not an
-# arbitrary entry: take the ply from openingEnd and read that move.
+# The boundary line no longer depends on the boundary move having a name, and
+# the phase's notable moves still name the move where it earned a section.
 set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
 set bm ""
 foreach cand $judged {
     if {[dict get $cand ply] == $bndPly} { set bm $cand ; break }
 }
 check "the boundary move is the one the split names" [expr {$bm ne ""}]
-check "and the facts name that move by its annotation" \
-    [expr {[string first "the middlegame begins with [::reviewcoach::annotationOf $bm], when" $opf] >= 0}] $opf
+set bndAnn [::reviewcoach::annotationOf $bm]
+check "and the boundary line carries no move name" \
+    [expr {$bndAnn ne "" \
+        && [string first $bndAnn [factLine $opf "the middlegame begins"]] < 0 \
+        && [string first "begins with" [factLine $opf "the middlegame begins"]] < 0}] \
+    "$bndAnn / [factLine $opf "the middlegame begins"]"
 
-# The endgame's edge is stated the same way, and the rules now ask for it too.
-# The split takes the first move after the opening's boundary whose board is
-# within the endgame total (26 points, kings excluded), so the fact names that
-# move and the total: both queens come off here (38 points to 20) and the
-# recapture is the move on which the count crosses; the rooks stay on the board.
+# A phase whose moves are all quiet still carries its boundary reason, and the
+# facts then allow no move at all - flatly, with no exception for a boundary.
+set quietMoves {}
+foreach qm $judged { lappend quietMoves [dict merge $qm [dict create classification excellent]] }
+set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
+check "a phase of quiet moves still states its boundary reason" \
+    [expr {[string first "the middlegame begins when 10 or fewer pieces remained on the board" $qpf] >= 0}] $qpf
+checkEq "and allows no move at all" \
+    [factLine $qpf "moves you may name in this phase:"] \
+    "moves you may name in this phase: none"
+checkEq "an opening with nothing notable says none, flatly" \
+    [factLine [::reviewcoach::phaseFacts $quietMoves opening] "moves you may name in this phase:"] \
+    "moves you may name in this phase: none"
+
+checkEq "the mixedness signal is stated as the entanglement it measured" \
+    [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
+    "the position became greatly entangled"
+checkEq "the piece count is stated with pawns left out of the count" \
+    [::reviewcoach::boundaryWords [dict create signal pieces value 10]] \
+    "10 or fewer pieces remained on the board"
+checkEq "Smyrnov's signal is stated as the board it tests for" \
+    [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
+    "every minor piece had left its home square and both sides' rooks were connected"
+# An unrecognised signal is a programming error: there is never a phase change
+# whose reason is unknown, so the call raises rather than inventing prose.
+check "an unknown boundary signal raises" \
+    [expr {[catch {::reviewcoach::boundaryWords [dict create signal bogus value 1]}] == 1}]
+
+# The boundary line stands without the move's name, so a boundary move whose
+# annotation the board cannot build loses nothing and leaves no hole.
+set namelessMoves {}
+foreach nm $judged {
+    if {[dict get $nm ply] == $bndPly} {
+        lappend namelessMoves [dict merge $nm [dict create san "" fen_before "" played ""]]
+    } else {
+        lappend namelessMoves $nm
+    }
+}
+set npf [::reviewcoach::phaseFacts $namelessMoves middlegame]
+checkEq "a boundary move with no annotation still gets the reason line" \
+    [factLine $npf "the middlegame begins"] \
+    "the middlegame begins when 10 or fewer pieces remained on the board"
+
+# The endgame's edge is stated the same way, cause only: the split takes the
+# first move after the opening's boundary whose board is within the endgame total
+# (26 points, kings excluded); both queens come off here (38 points to 20) and
+# the recapture is the move on which the count crosses. The threshold is the
+# rule's own, not the total this particular board happened to land on.
 set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {white d1d8 blunder 30 900}
     {black e8d8 best 900 900}
@@ -1654,10 +1669,26 @@ set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {black d8e8 best 900 900}
 }]
 set egf [::reviewcoach::phaseFacts $endGame endgame]
-check "the endgame section says which move began it" \
-    [expr {[string first "the endgame phase begins with" $egf] >= 0}] $egf
-check "and the material total that began it" \
-    [expr {[string first "when the material on the board fell to 20 points" $egf] >= 0}] $egf
+checkEq "the endgame section states the reason its boundary fell there" \
+    [factLine $egf "the endgame begins"] \
+    "the endgame begins when 26 points or fewer of material remained on the board"
+set egStart ""
+catch { set egStart [dict get [::reviewreport::phaseSplit $endGame] endgameStart] }
+set egm ""
+if {$egStart ne ""} {
+    foreach cand $endGame {
+        if {[dict get $cand ply] == [dict get $egStart ply]} { set egm $cand ; break }
+    }
+}
+check "the endgame boundary move is the one the split names" [expr {$egm ne ""}]
+set egAnn [::reviewcoach::annotationOf $egm]
+check "and the endgame boundary line carries no move name" \
+    [expr {$egAnn ne "" \
+        && [string first $egAnn [factLine $egf "the endgame begins"]] < 0}] \
+    "$egAnn / [factLine $egf "the endgame begins"]"
+check "the endgame states both where it began and where it ended" \
+    [expr {[string first "state at the start of this phase:" $egf] >= 0 \
+        && [string first "state at the end of this phase:" $egf] >= 0}] $egf
 
 # Each question travels in two halves so the batch can send the shared one once:
 # `ask` is what is particular to this question, `rules` is what every question of

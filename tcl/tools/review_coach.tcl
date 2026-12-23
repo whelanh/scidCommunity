@@ -1099,16 +1099,14 @@ proc ::reviewcoach::winDropOf {m} {
 
 proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
-        mixedness { return "the mixedness signal crossed [dict get $b value]" }
-        pieces    { return "the pieces beyond the pawns fell to [dict get $b value]" }
-        # The test, not a description of the board: its own rule counts a side
-        # with fewer than two rooks as connected, and a captured minor leaves an
-        # empty home square without ever having moved - so "both sides' rooks
-        # were connected" can be false about a position that satisfies the test.
-        # The definition lives in docs/phase-definitions.md.
-        smyrnov   { return "the Smyrnov test was satisfied" }
+        mixedness { return "the position became greatly entangled" }
+        pieces    { return "10 or fewer pieces remained on the board" }
+        smyrnov   { return "every minor piece had left its home square and both sides' rooks were connected" }
     }
-    return "the position was no longer an opening"
+    # Never reached: the split names one of the signals above for every phase
+    # change, so an unknown one is a programming error, not a phase whose reason
+    # needs words.
+    error "Unknown boundary signal \"[dict get $b signal]\""
 }
 
 proc ::reviewcoach::phaseFacts {moves phase} {
@@ -1117,51 +1115,31 @@ proc ::reviewcoach::phaseFacts {moves phase} {
     catch { set st [dict get $phases $phase] }
     if {$st eq ""} { return "" }
     set lines {}
-    # Whether the facts name where this phase began: the "moves you may name"
-    # line has to allow that one move when they do.
-    set boundary ""
     lappend lines "phase: $phase"
     set fromMove [expr {([dict get $st from] + 1) / 2}]
     set toMove [expr {([dict get $st to] + 1) / 2}]
     lappend lines "moves in this phase: $fromMove-$toMove"
-    # Where this phase's edge fell, and the signal that put it there. The
+    # Where this phase's edge fell, and the reason the split gives for it. The
     # boundary is the split's own decision, so it is read from the split rather
-    # than derived again; a phase section that only says "the opening" leaves a
-    # reader unable to tell which move closed it, and a model free to invent one.
+    # than derived again; the line states the cause and never the move's name,
+    # because the phase block sits on that move in the scoresheet already.
     # The boundary belongs to the phase that STARTS there, not to the one that ends
-    # there: a middlegame paragraph says where the middlegame began, an endgame
-    # paragraph where the endgame began, and an opening paragraph says nothing --
+    # there: a middlegame paragraph says why the middlegame began, an endgame
+    # paragraph why the endgame began, and an opening paragraph says nothing --
     # the game's first move is not a boundary worth a sentence.
     if {$phase eq "middlegame"} {
         set bnd ""
         catch { set bnd [dict get $phases openingEnd] }
         if {$bnd ne ""} {
-            set bm [moveAt $moves [dict get $bnd ply]]
-            # The move is not enough: the name has to exist too. annotationOf
-            # answers "" when there is no stored SAN and no phrase it can build,
-            # and a line reading "the middlegame begins with , when ..." asks the
-            # model to name a move that has no name.
-            set bmName ""
-            if {$bm ne ""} { catch { set bmName [annotationOf $bm] } }
-            if {$bmName ne ""} {
-                # The firing ply is the middlegame's first ply (phaseSplit sets
-                # midFrom to that move), so the phase begins WITH it - saying
-                # "after" would put the boundary one move late for the model.
-                lappend lines "the middlegame begins with $bmName, when [boundaryWords $bnd]"
-                set boundary $bmName
-            }
+            lappend lines "the middlegame begins when [boundaryWords $bnd]"
         }
     } elseif {$phase eq "endgame"} {
         set start ""
         catch { set start [dict get $phases endgameStart] }
         if {$start ne ""} {
-            set sm [moveAt $moves [dict get $start ply]]
-            set smName ""
-            if {$sm ne ""} { catch { set smName [annotationOf $sm] } }
-            if {$smName ne ""} {
-                lappend lines "the endgame phase begins with $smName, when the material on the board fell to [dict get $start points] points"
-                set boundary $smName
-            }
+            # The endgame rule's own figure, stated as the rule rather than as
+            # the total this board happened to land on.
+            lappend lines "the endgame begins when 26 points or fewer of material remained on the board"
         }
     }
     lappend lines "accuracy: White [format %.1f [dict get $st accW]], Black [format %.1f [dict get $st accB]]"
@@ -1183,7 +1161,11 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         if {[dict exists $lastM eval_after_white] && [dict get $lastM eval_after_white] ne ""} {
             set b1 [dict get $lastM eval_after_white]
         }
-        lappend lines "state at the start of this phase: [balanceWord $b0]"
+        # The opening starts level, so stating where it began states the obvious:
+        # the middlegame and endgame keep both ends, the opening only its own.
+        if {$phase in {middlegame endgame}} {
+            lappend lines "state at the start of this phase: [balanceWord $b0]"
+        }
         lappend lines "state at the end of this phase: [balanceWord $b1]"
     }
     set errs {}
@@ -1206,12 +1188,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         lappend lines "the moves that shaped this phase, in game order:"
         foreach n $notable { lappend lines "  $n" }
     } else {
-        # The boundary line above already names a move, and the rules ask for it
-        # by name; "none" has to leave that one out or the phase's own facts
-        # forbid the sentence its own rules demand.
-        lappend lines [expr {$boundary ne "" \
-            ? "moves you may name in this phase: none besides the boundary move above" \
-            : "moves you may name in this phase: none"}]
+        lappend lines "moves you may name in this phase: none"
     }
     return [join $lines "\n"]
 }
@@ -1389,11 +1366,11 @@ Rules:
 - Write about both sides by colour - \"White\" and \"Black\". Never address the reader as \"you\".
 - Use only the FACTS. Never name a piece, square or move that is not in FACTS.
 - FACTS states one measurement per line, in our words, not words to copy: put the facts that answer the question into your own sentence, and never repeat a fact's phrasing as a fixed construction - the same words in every note read as boilerplate.
-- Open with the state of the phase: who stood better when it began, and whether that changed by its end. One sentence or two, as reads best: give both facts, each in a sentence that stands on its own.
-- When FACTS says where this phase began - the move the middlegame starts with, or the move the endgame began with - and what put it there, name it in the sentence that opens the phase. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
+- Give the state of the phase: who stood better when it began, and whether that changed by its end. That applies to the middlegame and the endgame; the opening starts from the initial position, so it has no earlier state: say who stood better by its end, and do not write about how the opening began.
+- When FACTS says why this phase began where it did, say what put it there in the sentence that opens the phase. Do not name the move that starts the phase; its place in the scoresheet already shows when it began. A phase FACTS gives no such line for (the opening, which starts with the game) says nothing about a boundary.
 - Then say what changed it, one change at a time: what the move allowed or prevented, and what followed from it. Do not call a move or a stretch of play an \"event\": the word means nothing to a player reading a scoresheet.
 - Do not walk through the moves in order. That means no forward markers (\"first\", \"then\", \"next\", \"after that\", \"later\") and no backward ones (\"earlier\", \"before that\", \"finally\"): the scoresheet already lists the moves in order.
-- Name a move only when you are stating what it allowed or prevented - or when it is the boundary move the rule above asks you to name. Never simply report that a move was played.
+- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played.
 - Name every move you mention by its annotation, with its number - 9.b3, 9...a6. Never name a move without its number, and never describe the piece and the squares it moved between instead.
 - A move the game did not play is hypothetical, and written as one: what the side could have played, and the one consequence FACTS states for it. It carries its number like any other move, and is never written as a move that happened.
 - Whether a move is hypothetical is a question about that move alone, not about the line it sits in: a move the game played is a fact and is written as one, and a move it did not play stays hypothetical however close to it that line runs.
@@ -1406,7 +1383,7 @@ Rules:
 - If FACTS says there are no moves you may name, write about the phase as a whole and name no move.
 - Keep the sides distinct: never credit one side with the other's move.
 - FACTS lists every piece on the board and whether each side has castled. A piece it lists was not lost, and a side it lists as castled did not still have to castle: never tell a reader that a side lost something it still holds.
-- Three to five sentences of plain prose: no list, no heading, no preamble, no markdown.
+- Plain prose: no list, no heading, no preamble, no markdown.
 - End with one thing the side that fared worse should have done differently, stated in terms FACTS supports.
 "
 }
