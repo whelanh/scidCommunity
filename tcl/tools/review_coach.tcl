@@ -1161,7 +1161,7 @@ proc ::reviewcoach::phaseFacts {moves phase} {
         if {[dict exists $lastM eval_after_white] && [dict get $lastM eval_after_white] ne ""} {
             set b1 [dict get $lastM eval_after_white]
         }
-        # The opening has no earlier state for the paragraph to give: the rule
+        # The opening has no earlier state for the paragraph to give: its focus
         # asks only where it ended, so its start line is dropped while the
         # middlegame and endgame keep both ends.
         if {$phase in {middlegame endgame}} {
@@ -1387,12 +1387,9 @@ Rules:
 "
 }
 
-# What this phase's paragraph is asked, in that phase's own terms: the state of
-# the phase and the boundary reason are phase-conditional, so they live here
-# while the shared rules carry the invariants. The opening has no boundary reason
-# and no earlier state; the middlegame and endgame state the reason FACTS gives
-# for their boundary without naming the move that starts it, and neither recounts
-# the phase's error notes.
+# The phase paragraph's focus: the state of the phase and the boundary reason
+# are phase-conditional, so they live here while the shared rules hold the
+# invariants and the opening has neither.
 proc ::reviewcoach::phaseAsk {phase} {
     switch -- $phase {
         opening {

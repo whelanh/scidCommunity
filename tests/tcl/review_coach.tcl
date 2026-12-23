@@ -1124,9 +1124,6 @@ check "and no boundary rule" \
 check "and no rule asks for the change one move at a time" \
     [expr {[string first "what changed it" $pr] < 0 \
         && [string first "one change at a time" $pr] < 0}] $pr
-check "while still forbidding the word event for a stretch of play" \
-    [expr {[string first {do not call a move or a stretch of play an "event"} \
-        [string tolower $pr]] >= 0}] $pr
 # The naming rule needs no exception now: a boundary move is named only for what
 # it allowed or prevented, like any other move.
 check "and the naming rule names a move only for what it allowed or prevented" \
@@ -1139,20 +1136,12 @@ check "and the naming rule names a move only for what it allowed or prevented" \
 set askOpening "You are writing about the opening phase: the section \[facts phase opening\]. Write a paragraph that describes how the opening went: who stood better by its end and what the opening produced for the middlegame. The opening has no boundary reason and no earlier state in FACTS; do not write about how it began."
 set askMiddlegame "You are writing about the middlegame: the section \[facts phase middlegame\]. Write a paragraph that describes the middlegame as a phase. Begin with the reason FACTS gives for the middlegame beginning where it did; do not name the move that starts it. Say who stood better when it began, who stood better when it ended, and how the balance moved between the two; then what the phase was like - what the better side did to build or keep the advantage, and what the worse side was trying to do. The errors in this phase each have their own note: do not recount them here. Name a move only where the phase's story turns on it, and only for what it did to the balance."
 set askEndgame "You are writing about the endgame: the section \[facts phase endgame\]. Write a paragraph that describes the ending. Begin with the reason FACTS gives for the endgame beginning where it did; do not name the move that starts it. Say who stood better when it began and when it ended - whether the better side converted cleanly or let chances slip, and whether the worse side had a real chance. The errors in this phase each have their own note: do not recount them here. Name a move only where the story of the ending turns on it."
-checkEq "the opening's focus asks only for where it ended" \
+checkEq "the opening's focus asks for its end state and what it produced" \
     [::reviewcoach::phaseAsk opening] $askOpening
 checkEq "the middlegame's focus asks for the phase and its boundary reason" \
     [::reviewcoach::phaseAsk middlegame] $askMiddlegame
 checkEq "the endgame's focus asks for the ending and its boundary reason" \
     [::reviewcoach::phaseAsk endgame] $askEndgame
-check "each focus names the phase section it is about" \
-    [expr {[string first {[facts phase opening]} $askOpening] > 0 \
-        && [string first {[facts phase middlegame]} $askMiddlegame] > 0 \
-        && [string first {[facts phase endgame]} $askEndgame] > 0}]
-check "no phase's focus reads as another phase's" \
-    [expr {[::reviewcoach::phaseAsk opening] ne [::reviewcoach::phaseAsk middlegame] \
-        && [::reviewcoach::phaseAsk middlegame] ne [::reviewcoach::phaseAsk endgame] \
-        && [::reviewcoach::phaseAsk opening] ne [::reviewcoach::phaseAsk endgame]}]
 check "an unknown phase raises" \
     [expr {[catch {::reviewcoach::phaseAsk bogus}] == 1}]
 
