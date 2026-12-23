@@ -227,8 +227,37 @@ checkEq "with its total" [dict get $cjob coachTotal] 9
 checkEq "and the search count is not replaced" [dict get $cjob total] 10
 checkEq "a late prose count for another run is ignored" \
     [::reviewprogress::setProse other 1 2] 0
-::reviewprogress::finish $ctoken
-checkEq "and the run ends cleanly" [::reviewprogress::job] {}
+checkEq "and the run ends cleanly" [::reviewprogress::finish $ctoken] 1
+checkEq "no coach queue job remains after it ends" [::reviewprogress::job] {}
+
+puts "== the reply as it streams =="
+
+# The coach's live prose is a field like the counts: a chunk replaces the text
+# shown, and nothing in the pane looks anything up at draw time. A run the pane
+# has moved on from is refused, whatever it says.
+set stoken [::reviewprogress::begin [dict create source review engine E]]
+checkEq "no stream text before a request starts" [dict get [::reviewprogress::job] coachText] ""
+checkEq "the pane is not showing a reply" [dict get [::reviewprogress::job] coachLive] 0
+checkEq "a partial answer is recorded" [::reviewprogress::setProseText $stoken "The knight "] 1
+checkEq "verbatim" [dict get [::reviewprogress::job] coachText] "The knight "
+checkEq "and the view is live" [dict get [::reviewprogress::job] coachLive] 1
+checkEq "a chunk for another run is ignored" \
+    [::reviewprogress::setProseText other "from a run the pane has left"] 0
+checkEq "and changes nothing" [dict get [::reviewprogress::job] coachText] "The knight "
+::reviewprogress::setProseText $stoken "The knight goes to f3."
+checkEq "the next chunk grows it" \
+    [dict get [::reviewprogress::job] coachText] "The knight goes to f3."
+# Moving on to the next question: the finished answer goes, and the view is no
+# longer live until the next request opens it.
+::reviewprogress::setProse $stoken 1 3
+checkEq "the next question starts with an empty view" \
+    [dict get [::reviewprogress::job] coachText] ""
+checkEq "and no live view until a request opens it" \
+    [dict get [::reviewprogress::job] coachLive] 0
+checkEq "an opening request marks the view live" \
+    [::reviewprogress::setProseText $stoken ""] 1
+checkEq "with nothing in it yet" [dict get [::reviewprogress::job] coachText] ""
+checkEq "and the run ends cleanly" [::reviewprogress::finish $stoken] 1
 
 puts "== the progress bar's fraction comes from the driver's counts =="
 

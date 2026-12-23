@@ -210,7 +210,8 @@ proc ::reviewprogress::begin {fields} {
         source [expr {[dict exists $fields source] ? [dict get $fields source] : ""}] \
         fields $fields cancel $cancel \
         board "" fen "" ply "" done "" total "" game $game totalGames $total \
-        coachDone "" coachTotal "" lines {} lineFen ""]
+        coachDone "" coachTotal "" coachText "" coachThink "" coachLive 0 \
+        lines {} lineFen ""]
     ::reviewprogress::paint
     return $token
 }
@@ -218,7 +219,8 @@ proc ::reviewprogress::begin {fields} {
 # The coach's queue, after the search. Its counts are a second measure rather
 # than a replacement: the search bar is full by then, and the prose bar says how
 # much of the model work is left. A late reply for a run the pane has moved on
-# from is ignored, like every other feed.
+# from is ignored, like every other feed. The counts also close the view of the
+# answer that just landed: what arrives next is another question's.
 proc ::reviewprogress::setProse {token done total} {
     variable job
     if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
@@ -228,6 +230,27 @@ proc ::reviewprogress::setProse {token done total} {
     if {$total < 1} { return 0 }
     dict set job coachDone $done
     dict set job coachTotal $total
+    dict set job coachText ""
+    dict set job coachThink ""
+    dict set job coachLive 0
+    ::reviewprogress::paint
+    return 1
+}
+
+# ::reviewprogress::setProseText
+#   What a coach request is showing so far: the answer it has written (text) and
+#   the model's own thinking (thinking). Either may be "" - a fresh request, or
+#   the transport's failure call, which takes a half answer off the view - and
+#   the view is live either way, the pane showing its placeholder until the first
+#   piece arrives. The next question's counts, or the end of the run, take the
+#   view away. The token is checked like the counts: a chunk from a run the pane
+#   has left is dropped.
+proc ::reviewprogress::setProseText {token text {thinking ""}} {
+    variable job
+    if {![dict size $job] || [dict get $job token] ne $token} { return 0 }
+    dict set job coachText $text
+    dict set job coachThink $thinking
+    dict set job coachLive 1
     ::reviewprogress::paint
     return 1
 }

@@ -37,9 +37,9 @@ set ::asked {}
 set ::asks {}
 set ::cancelled {}
 set ::seq 0
-proc ::auto_comment::queryAsync {prompt {max 300} cb} {
+proc ::auto_comment::queryAsync {prompt {max 300} cb {timeout ""} {progress ""}} {
     lappend ::asked [list $prompt $max]
-    lappend ::asks [list $prompt $max $cb]
+    lappend ::asks [list $prompt $max $cb $progress]
     incr ::seq
     return "tok$::seq"
 }
@@ -53,6 +53,13 @@ proc answer {text} {
     {*}[lindex $ask 2] $text
 }
 proc answersQueued {} { return [llength $::asks] }
+# What the model has written so far on the oldest outstanding request, the way the
+# transport reports it: through the request's progress command.
+proc chunk {text} {
+    set ask [lindex $::asks 0]
+    set progress [lindex $ask 3]
+    if {$progress ne ""} { {*}$progress $text }
+}
 
 proc item {kind key prompt {max ""}} {
     set d [dict create kind $kind key $key prompt $prompt]
@@ -604,6 +611,60 @@ foreach spoken {
         [llength $::asked] 1
 }
 
+# A WinHTTP timeout before the request got out is not a model that was
+# answering: the connect/send phase failed, nothing reached the endpoint, and
+# it is asked again even after a wait longer than the quick-failure cut-off.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: the request could not be sent (WinHTTP error 12002: timed out)"
+check "a WinHTTP timeout while sending is asked again" \
+    [settleFor {[answersQueued] == 1}]
+checkEq "and the request was sent a second time" [llength $::asked] 2
+answer "The answer after the send timeout."
+settle
+check "the retry finishes the question" [expr {[dict size $::results] == 1}]
+set ::reviewprose::retryMaxSpent 60000
+
+# A WinHTTP timeout once the endpoint had the request (no answer received, or
+# the reply stopped arriving) is still a model that was working: not repeated.
+foreach spoken {
+    "ERROR: request failed: no answer was received (WinHTTP error 12002: timed out)"
+    "ERROR: request failed: the reply stopped arriving (WinHTTP error 12002: timed out)"
+    "ERROR: request failed: the reply could not be read (WinHTTP error 12002: timed out)"
+} {
+    set ::asked {}
+    ::reviewprose::clearCache
+    runIt [list $opener]
+    answer $spoken
+    settle
+    checkEq "a receive-phase WinHTTP timeout is not asked again: $spoken" [llength $::asked] 1
+}
+
+# An idle timeout is the one late failure that IS retried: nothing arrived for
+# minutes means the connection stopped answering, and the user's idle setting
+# decided how long to wait - the quick-failure cut-off is about a model that was
+# still generating.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: nothing arrived for 5 minutes"
+check "an idle timeout is asked again however long it waited" [settleFor {[answersQueued] == 1}]
+checkEq "and the request was sent a second time" [llength $::asked] 2
+answer "the answer after the idle timeout"
+settle
+check "and the retried request finishes the question" \
+    [expr {[dict size $::results] == 1}]
+set ::reviewprose::retryMaxSpent 60000
+
 # The two reasons the shared redirect rule writes: a chain that ran out of ceiling
 # between hops (the last hop answered 3xx, so the chain was working) and a refusal
 # to send the key down to http. Neither is worth a second request, and the ceiling
@@ -732,6 +793,71 @@ unset -nocomplain ::tick
 checkEq "a cancel during the backoff stops the retry that had not been sent" [llength $::asked] 1
 checkEq "and the run closes as cancelled" $::wasCancelled 1
 set ::reviewprose::retryDelays {2000 8000}
+
+puts "\nwhat the model is writing reaches the live view, and stops with the run"
+
+# The queue is the one seam the review gives a model question: the live view hangs
+# off the same request, so the text a reader sees while a question is being
+# answered is the queue's, bound to the run and the question it was asked for.
+set ::live {}
+set ::liveThink {}
+set ::done 0
+set ::results {}
+set ::asks {}
+::reviewprose::clearCache
+::reviewprose::run [list [item move 1 "move prompt"] [item phase opening "phase prompt"]] \
+    "" [list apply {{r e c} {set ::results $r ; set ::done 1}}] \
+    [list apply {{text {thinking ""}} {lappend ::live $text ; lappend ::liveThink $thinking}}]
+set prog [lindex [lindex $::asks 0] 3]
+check "a request carries a progress command when a view is watching" [expr {$prog ne ""}]
+{*}$prog "" ""
+{*}$prog "The knight " "checking the square"
+{*}$prog "The knight goes to f3." "checking the square done"
+checkEq "each piece reaches the view, in order" $::live \
+    [list "" "The knight " "The knight goes to f3."]
+checkEq "and the model's thinking reaches it in its own field" $::liveThink \
+    [list "" "checking the square" "checking the square done"]
+answer "The knight goes to f3."
+settle
+check "the next question has a progress command of its own" \
+    [expr {[llength $::asks] == 1 && [lindex [lindex $::asks 0] 3] ne ""}]
+# The second question is open: a chunk for the first one's request is dropped by
+# the transport, and one that does arrive is the second question's.
+set ::live {}
+set ::liveThink {}
+{*}[lindex [lindex $::asks 0] 3] "The opening " "thinking twice"
+checkEq "the second question's partial answer is shown" $::live [list "The opening "]
+checkEq "with the thinking that came with it" $::liveThink [list "thinking twice"]
+answer "The opening was level."
+settle
+checkEq "and the run finishes as before" $::done 1
+
+# Nobody watching: the request is asked with no progress command at all, so a
+# caller that does not want a live view pays nothing for the option.
+set ::asks {}
+::reviewprose::clearCache
+set ::done 0
+::reviewprose::run [list [item move 2 "quiet prompt"]] "" \
+    [list apply {{r e c} {set ::done 1}}]
+checkEq "a run with no view asks with no progress command" \
+    [lindex [lindex $::asks 0] 3] ""
+::reviewprose::cancel
+
+# Cancel: a chunk the transport still delivers for a cancelled run reaches no
+# view, exactly as its answer would not become prose.
+set ::live {}
+set ::done 0
+set ::asks {}
+::reviewprose::clearCache
+::reviewprose::run [list [item move 3 "cancelled prompt"]] "" \
+    [list apply {{r e c} {set ::done 1}}] \
+    [list apply {{text} {lappend ::live $text}}]
+set staleProg [lindex [lindex $::asks 0] 3]
+{*}$staleProg "half a sen"
+::reviewprose::cancel
+set ::live {}
+{*}$staleProg "half a sentence that arrived after the cancel"
+checkEq "a cancelled run shows nothing more" $::live {}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

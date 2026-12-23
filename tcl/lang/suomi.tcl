@@ -1308,9 +1308,71 @@ translate U ReviewWaitForDepth {Odotetaan syvyyttä %s}
 translate U ReviewFailed {Tarkastus epäonnistui: %s}
 translate U ReviewCoach {Valmentajan teksti}
 translate U ReviewCoachProgress {merkintä %s / %s · teksti %s / %s}
+# ====== TODO To be translated ======
+translate U ReviewCoachStreamWaiting {Waiting for the reply...}
 translate U ReviewWriting {Kirjoitetaan analyysia...}
 translate U ReviewCoachSettings {Valmentajan asetukset...}
-translate U ReviewCoachNoModel {Valmentajan teksti on päällä, mutta mallia ei ole määritetty. Avaa analyysin asetukset ja paina Valmentajan asetukset... valitaksesi palveluntarjoajan ja mallin.}
+# ====== TODO To be translated ======
+translate U ReviewTab {Review}
+# ====== TODO To be translated ======
+translate U ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate U CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate U CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate U CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate U CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate U CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate U CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate U CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate U CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate U CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate U CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate U CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate U CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate U CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate U CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate U CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate U CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate U CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate U CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate U CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate U CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate U CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate U CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate U CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate U CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate U CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate U CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate U CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate U CoachPresetSaveTitle {Save preset}
+translate U ReviewCoachNoModel {Valmentajan teksti on päällä, mutta mallia ei ole määritetty. Avaa analyysin asetukset ja valitse Coach-välilehti valitaksesi palveluntarjoajan ja mallin.}
 translate U ReviewCoachKept {Analyysi peruutettu: %s / %s valmentajan merkintää säilytettiin.}
 translate U ReviewCoachFailed {Valmentajan proosaa: %s / %s vastaukset epäonnistuivat; %s palasi proosan kanssa. Ensimmäinen epäonnistuminen oli: %s}
 translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti hylättiin: toinen peli avattiin mallin kirjoittaessa.}

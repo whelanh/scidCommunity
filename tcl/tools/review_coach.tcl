@@ -2210,7 +2210,11 @@ proc ::reviewcoach::clear {p results} {
 
 # Collect the facts, run the prompts and place the prose. Returns 1 when the
 # queue started, 0 when there is nothing to ask (no provider, no moves).
-proc ::reviewcoach::start {p results cb {onProgress ""}} {
+#   onText, when given, is the caller's live view of the answer being written:
+#   the coach carries it, unchanged, to whichever request asks the model (the
+#   whole-game batch or the per-question queue). It knows nothing of what the
+#   view shows.
+proc ::reviewcoach::start {p results cb {onProgress ""} {onText ""}} {
     if {[llength [info commands ::reviewprose::run]] == 0} { return 0 }
     if {[llength [info commands ::auto_comment::providerReady]] == 0} { return 0 }
     set why ""
@@ -2238,11 +2242,11 @@ proc ::reviewcoach::start {p results cb {onProgress ""}} {
     # round trips buy nothing but latency and five chances to fail. The per-item
     # queue is still there, and stays the path for a single question.
     if {[llength $prompts] > 1 && [llength [info commands ::auto_comment::queryAsync]] > 0} {
-        if {[::reviewcoach::startBatch $p $moves $prompts $cb]} { return 1 }
+        if {[::reviewcoach::startBatch $p $moves $prompts $cb $onText]} { return 1 }
     }
 
     set started [::reviewprose::run $prompts $onProgress \
-        [list ::reviewcoach::finish $p $moves $prompts $cb]]
+        [list ::reviewcoach::finish $p $moves $prompts $cb] $onText]
     if {!$started} { set ::reviewcoach::game "" }
     return $started
 }
@@ -2279,15 +2283,13 @@ proc ::reviewcoach::batchStop {} {
 #
 # A reply that failed is reported by ::reviewcoach::finish as a run whose answers
 # all failed, which is what it is - the message names the reason once.
-proc ::reviewcoach::startBatch {p moves prompts cb} {
+proc ::reviewcoach::startBatch {p moves prompts cb {onText ""}} {
     set batch ""
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return 0 }
-    # Fifteen minutes, not the per-question three: this one request carries the
-    # whole game's facts and asks for every answer. Measured on a 29-ply game
-    # against glm-5.3: a 16 KB batch had not answered after seven minutes, while
-    # the same model answered a 2 KB prompt in seconds, so the ceiling has to hold
-    # a long generation rather than a slow connection.
+    # The ceiling is the coach's Total time limit setting, passed by the
+    # transport itself: a whole-game request carries more than a single answer,
+    # and the setting's default lets a long generation run to its end.
     set token ""
     # Reset before the request, not after it: a transport that refuses returns no
     # token, and the scheduled ERROR callback was then swallowed by whatever the
@@ -2296,9 +2298,13 @@ proc ::reviewcoach::startBatch {p moves prompts cb} {
     set ::reviewcoach::batchAttempt 1
     set ::reviewcoach::batchStarted [clock milliseconds]
     set ::reviewcoach::batchTimer ""
+    # The transport appends the reply to its callback; the live view rides beside
+    # it so batchReply can carry the view to a retry.
+    set done [list apply {{p moves prompts cb onText text} {
+        ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
+    }} $p $moves $prompts $cb $onText]
     catch {
-        set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+        set token [::auto_comment::queryAsync $batch 0 $done "" $onText]
     }
     if {$token eq ""} {
         # The transport refused before it sent anything - no provider, no key, a
@@ -2345,8 +2351,10 @@ proc ::reviewcoach::answerFits {kind text} {
 }
 
 # Ask the same whole-game question again after its backoff. The attempt is counted
-# here, not in startBatch, so a retry cannot restart the count.
-proc ::reviewcoach::batchRetry {p moves prompts cb} {
+# here, not in startBatch, so a retry cannot restart the count. onText is the same
+# live view the failed attempt carried, so the retry's answer shows where the
+# first one was shown.
+proc ::reviewcoach::batchRetry {p moves prompts cb {onText ""}} {
     set ::reviewcoach::batchTimer ""
     if {$::reviewcoach::batchCancelled} { return }
     incr ::reviewcoach::batchAttempt
@@ -2355,15 +2363,19 @@ proc ::reviewcoach::batchRetry {p moves prompts cb} {
     catch { set batch [::reviewprose::batchPrompt $prompts] }
     if {$batch eq ""} { return }
     set token ""
+    set done [list apply {{p moves prompts cb onText text} {
+        ::reviewcoach::batchReply $p $moves $prompts $cb $text $onText
+    }} $p $moves $prompts $cb $onText]
     catch {
-        set token [::auto_comment::queryAsync $batch 0 \
-            [list ::reviewcoach::batchReply $p $moves $prompts $cb] 900]
+        set token [::auto_comment::queryAsync $batch 0 $done "" $onText]
     }
     set ::reviewcoach::batchToken $token
     return
 }
 
-proc ::reviewcoach::batchReply {p moves prompts cb text} {
+# The whole-game answer arrives here. onText, when given, is the live view the
+# request carried, so a retry of that request is asked with it too.
+proc ::reviewcoach::batchReply {p moves prompts cb text {onText ""}} {
     # The reader cancelled while this request was out: the answer is dropped,
     # and the run was closed by ::reviewdriver::cancel when it happened. Placing
     # it would write prose into a game the reader had already stopped the review
@@ -2383,7 +2395,7 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
             $::reviewcoach::batchAttempt $::reviewcoach::batchStarted]
         if {$delay ne "" && !$::reviewcoach::batchCancelled} {
             set ::reviewcoach::batchTimer [after $delay \
-                [list ::reviewcoach::batchRetry $p $moves $prompts $cb]]
+                [list ::reviewcoach::batchRetry $p $moves $prompts $cb $onText]]
             return
         }
         # One request failed, so every question in it went unanswered: the run
@@ -2456,7 +2468,7 @@ proc ::reviewcoach::batchReply {p moves prompts cb text} {
         ::reviewcoach::finish $p $moves $prompts $cb $all $errs $cancelled
     }} $p $moves $prompts $cb $results]
     set started 0
-    catch { set started [::reviewprose::run $missing "" $merge] }
+    catch { set started [::reviewprose::run $missing "" $merge $onText] }
     if {!$started} {
         # No queue to ask with, or one already running: say what arrived rather
         # than wait for a callback that will never come.

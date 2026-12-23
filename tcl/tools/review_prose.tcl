@@ -328,15 +328,19 @@ proc ::reviewprose::parseBatch {text items} {
 #   onProgress is called as {*}$cmd <done> <total> <kind> <key> <text> <error>
 #   - "0 of N" before the first request, so a caller that is counting has
 #   something to say while the model thinks.
+#   onText, when given, is called as {*}$cmd <answer so far> <thinking so far>
+#   for the question in flight: once with "" "" when its request opens, then with
+#   the partial answer and reasoning the transport reports, and stopped with the
+#   run. Nothing is called for it when it is empty.
 #   onDone is called as {*}$cmd <results> <errors> <cancelled>.
-proc ::reviewprose::run {prompts onProgress onDone} {
+proc ::reviewprose::run {prompts onProgress onDone {onText ""}} {
     variable job
     variable seq
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
         active 1 cancelled 0 token "" retried 0 attempt 0 started 0 max 0 timer "" \
-        retries 0 onProgress $onProgress onDone $onDone]
+        retries 0 onProgress $onProgress onDone $onDone onText $onText]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -389,7 +393,21 @@ proc ::reviewprose::ask {id item {max ""} {counts 1}} {
     set cb [list apply {{id item args} {
         ::reviewprose::reply $id $item {*}$args
     }} $id $item]
-    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
+    # The live view, when the caller gave one, is bound the same way: a piece of
+    # an answer the queue has moved on from is not shown for another question.
+    set onText ""
+    catch { set onText [dict get $job onText] }
+    set progress ""
+    if {$onText ne ""} {
+        # The transport hands both fields over: the answer and the model's
+        # thinking. The driver's view takes both, so a one-argument lambda here
+        # made every progress call raise wrong # args, which tellProgress caught
+        # and dropped - the view heard nothing at all until the final reply.
+        set progress [list apply {{id onText text {thinking ""}} {
+            ::reviewprose::partial $id $onText $text $thinking
+        }} $id $onText]
+    }
+    set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb "" $progress]
     dict set job token $token
     # What this attempt was asked with, so a retry of it is asked the same way: a
     # question that was deliberately capped is not re-sent uncapped, and one whose
@@ -419,17 +437,19 @@ proc ::reviewprose::ask {id item {max ""} {counts 1}} {
 #   * an HTTP answer is the endpoint's own reply - a refused key stays refused, a
 #     spent window is waited out, and a 5xx is the gateway's upstream failing
 #     before any model was asked (that one IS retried);
-#   * "still arriving when the ceiling ran out" and a total timeout mean the
-#     request was being answered: never retried;
-#   * a refusal, a name that does not resolve, a connection that died or a reply
-#     that stopped arriving mean nothing was being generated: retried.
+#   * "still arriving when the ceiling ran out", a total timeout, a reply that
+#     "stopped arriving" or "could not be read", and "no answer was received" all
+#     happened while the endpoint was answering, so they are never retried;
+#   * a refusal, a name that does not resolve and a connection that could not be
+#     sent (or was reset before any answer) mean no model was generating: they
+#     are retried.
 #
-# Anything unrecognised is retried, because its failure said nothing about who
-# was at fault. Every class that survives the lists above is then subject to the
-# caller's quick-failure test in ::reviewprose::again: a request that ran long was
-# doing work, whether or not its connection then died. That test is deliberately
-# the same for every class - a connection reset four minutes into a ten-minute
-# generation is not evidence that repeating the ten minutes is free.
+# The idle phrase ("nothing arrived for ...") and "the request could not be sent"
+# are retried by retryDelay however long they took: the first is a dead connection
+# after an idle window, and the second never reached the endpoint, so neither
+# re-pays a generation. Every other transient class is subject to the quick-
+# failure test in retryDelay (retryMaxSpent): a request that ran long was doing
+# work, whether or not its connection then died.
 proc ::reviewprose::transient {reason} {
     # A gateway's own 5xx: the service behind it did not answer, so no model was
     # asked. Measured against a hosted gateway: bursts of 502 "upstream_error",
@@ -446,7 +466,9 @@ proc ::reviewprose::transient {reason} {
         {ceiling ran out}
         {Timeout was reached}
         {Operation timed out after}
-        {WinHTTP error 12002}
+        {the reply stopped arriving}
+        {the reply could not be read}
+        {no answer was received}
     } {
         if {[string match -nocase "*$working*" $reason]} { return 0 }
     }
@@ -495,6 +517,19 @@ proc ::reviewprose::retryDelay {reason attempt started} {
     variable retryMaxSpent
     if {![::reviewprose::transient $reason]} { return "" }
     if {$attempt > [llength $retryDelays]} { return "" }
+    # An idle timeout means the connection stopped answering, not that a model
+    # was still generating: it is retried however long the request waited to be
+    # declared idle.
+    if {[string match "*nothing arrived for *" $reason]} {
+        return [lindex $retryDelays [expr {$attempt - 1}]]
+    }
+    # A request that could not be sent never reached the endpoint: no model was
+    # asked anything, so asking again costs a connection attempt, not a
+    # generation - however long the failed connect took (a TCP connect timeout
+    # outlasts the quick-failure cut-off).
+    if {[string match "*the request could not be sent*" $reason]} {
+        return [lindex $retryDelays [expr {$attempt - 1}]]
+    }
     if {$started > 0
             && [expr {[clock milliseconds] - $started}] > $retryMaxSpent} {
         return ""
@@ -518,6 +553,20 @@ proc ::reviewprose::again {id item reason} {
     dict set job timer [after $delay \
         [list ::reviewprose::ask $id $item [dict get $job max]]]
     return 1
+}
+
+# ::reviewprose::partial
+#   A piece of the answer and thinking the model is writing for the question in
+#   flight. Only the run that asked for it hears it: a cancelled run, or one the
+#   queue has moved on from, drops it - the same rule the finished answer obeys.
+proc ::reviewprose::partial {id onText text {thinking ""}} {
+    variable job
+    if {![dict size $job] || ![dict get $job active]} { return }
+    if {[dict get $job id] ne $id} { return }
+    if {[dict get $job cancelled]} { return }
+    if {$onText eq ""} { return }
+    catch { {*}$onText $text $thinking }
+    return
 }
 
 proc ::reviewprose::reply {id item args} {

@@ -59,9 +59,11 @@ array set ::EN {
     ReviewFailed            {Review failed: %s}
     ReviewCoach             {Coach prose}
     ReviewCoachProgress     {annotating %s of %s · prose %s of %s}
+    ReviewCoachStreamWaiting {Waiting for the reply...}
     ReviewWriting           {Writing the review...}
-    ReviewCoachSettings     {Coach settings...}
-    ReviewCoachNoModel      {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
+    ReviewTab               {Review}
+    ReviewCoachTab          {Coach}
+    ReviewCoachNoModel      {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
     ReviewCoachKept         {Review cancelled: %s of %s coach notes were kept.}
     ReviewCoachDiscarded    {The review is complete, but the coach prose was discarded: another game was opened while the model was writing.}
     ToolsWhatThreat         {What's the threat?}
@@ -83,16 +85,16 @@ proc tr {tag} {
     if {[info exists ::EN($tag)]} { return $::EN($tag) }
     return $tag
 }
-# The keys that must be in every language file: the ones above that Scid already
-# carried, and the review's own, which the assertion at the end of this file
-# checks in every catalogue.
+# The keys that must be in every maintained language file: the ones above that
+# Scid already carried, and the review's own, which the assertion at the end of
+# this file checks in every catalogue except the legacy ones.
 set ::NEWKEYS {
     ReviewGameButton ReviewGameButtonTooltip ReviewMoveButton
     ReviewMoveButtonTooltip ReviewSettings ReviewSettingsTooltip
     ReviewVarLines ReviewVarCp
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
-    ReviewCoach ReviewCoachProgress ReviewWriting ReviewCoachSettings
+    ReviewCoach ReviewCoachProgress ReviewCoachStreamWaiting ReviewWriting ReviewTab ReviewCoachTab
     ReviewCoachNoModel ReviewCoachKept ReviewCoachDiscarded
     ReviewCloudAdopted
     ToolsWhatThreat ToolsWhatThreatTooltip
@@ -493,7 +495,7 @@ foreach key {var_lines var_cp move_comment_wait diagram coach verifier} {
 }
 checkEq "an unknown row has no label" [::reviewui::settingLabel colour] ""
 
-puts "the keys every language file must carry"
+puts "the keys every maintained language file must carry"
 
 # Scid ships one file per language, and a string that reaches only English
 # leaves every other user with an English button in a translated window. The
@@ -509,6 +511,9 @@ foreach pair [languageCatalogues $root] {
 }
 # Not language files: the tools that maintain them.
 set langTools {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl}
+# The legacy catalogues take no new keys (docs/TESTING.md), so they are not
+# required to carry the review's.
+set langLegacy [legacyCatalogues]
 set langOnDisk {}
 foreach f [glob -nocomplain [file join $langDir *.tcl]] {
     if {[lsearch -exact $langTools [file tail $f]] >= 0} { continue }
@@ -527,6 +532,7 @@ proc langText {file} {
 
 set missingAll {}
 foreach file [lsort [dict keys $langCodes]] {
+    if {$file in $langLegacy} { continue }
     set code [dict get $langCodes $file]
     set text [langText [file join $langDir $file]]
     set missing {}

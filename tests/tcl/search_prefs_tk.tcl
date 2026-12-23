@@ -189,10 +189,14 @@ check "the catalogue reader needs the exact key, not a longer one it sits in" \
            [dict exists $probeKeys OptionsSearchCloseAfter] &&
            ![dict exists $probeKeys OptionsSearch]}] 1
 set missing {}
+source [file join $root tests tcl lang_registry.tcl]
+set langLegacy [legacyCatalogues]
 foreach f [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tcl]] {
     set name [file tail $f]
-    # serbian.tcl is legacy and is not maintained with new keys (docs/TESTING.md).
-    if {$name in {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl serbian.tcl}} {
+    # Not language files: the tools that maintain them; and the legacy catalogues
+    # take no new keys (docs/TESTING.md).
+    if {$name in {checklangs.tcl propagatelang.tcl removedeadlang.tcl removetoken.tcl} \
+        || $name in $langLegacy} {
         continue
     }
     set fh [open $f r]

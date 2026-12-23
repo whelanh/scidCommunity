@@ -258,9 +258,19 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** opens nine rows and the verifier engine. Lines, depth and the
-time cap are not among them: they are the engine preset's, and the note under the
-fields says which numbers the pass will use.
+**Review Settings** is a window with two tabs: **Review** opens nine rows and
+the verifier engine, and **Coach** holds the coach's model configuration (see
+"The coach's prose" below). Lines, depth and the time cap are not among the Review
+rows: they are the engine preset's, and the note under the fields says which
+numbers the pass will use. The window remembers where and at what size it was
+left, clamped to the screen, and holds no grab. It is one window across every
+engine window: opening Review Settings from another engine window raises the
+existing dialog rather than building a second editor over the shared settings.
+
+One OK/Cancel row serves both tabs: OK checks the coach fields, applies the
+review rows and writes the options file, staying open with the reason on its own
+line if anything is refused; Cancel closes and puts the coach values back as
+they were when the window opened, so neither tab's edit is kept.
 
 | Row | Setting | Range |
 | --- | --- | --- |
@@ -601,8 +611,43 @@ it.
   model, not the search, is what is still running. The coach row is hidden for a
   run with no model behind it. Autoscan's rapid job ends with its last answer or
   its commit, not at the next game.
-- **The board is as big as the pane allows, and the lines are beside or under
-  it.** A canvas in an unselected tab has no measured width to ask for, so the
+- **The reply shows while it is still arriving - the thinking first.** The
+  model's own reasoning and the answer it writes both go to the live view, which
+  is what the view is for: the progress command (`::auto_comment::queryAsync`)
+  is called as `{*}$progress <answer> <thinking>`, two fields that are never
+  mixed. The thinking comes from `delta.reasoning_content` (the field the Phoenix
+  Grove docs document, and DeepSeek's convention), Ollama's `message.thinking`
+  and Gemini's `thought:true` parts; the answer from `delta.content`,
+  `message.content` and the non-thought parts. Neither field ever reaches the
+  other: the answer written into the game is parsed from the answer alone, and
+  the thinking only ever reaches the view. The view is a bounded, wrapped,
+  read-only text area with a scrollbar, fed by
+  `::reviewprogress::setProseText <token> <answer> <thinking>`, throttled to
+  `::auto_comment::STREAM_TICK` or `STREAM_CHARS` of new text in either field,
+  and it follows the end of the text. A request opens the view with both fields
+  empty and the placeholder (`Waiting for the reply...`) until the first piece
+  of thinking or answer arrives; the thinking is shown, then the answer below
+  it. The finished reply is the view's last call (with the thinking it had); a
+  failed request takes both off the view, and the next question's counts
+  (`::reviewprogress::setProse`) or the end of the run take the view away
+  altogether. The view is a field in the job like the counts, so a tab reopened
+  mid-answer draws what has arrived. Both transports feed it: the curl pipe
+  reads the body from the child's stdout as it arrives, and `sc_httpPost`'s
+  worker reports each piece of the body it has read to a Tcl command on the
+  interpreter's thread (never the worker thread) - the native route, used
+  whenever that command is built. Both fields are read out of the body received
+  so far, at most once per tick and never on a chunk that has not moved either.
+  The parsing is incremental - each complete line is read once, when its newline
+  arrives (`::auto_comment::streamLineText`), never the whole body again per
+  tick - and the view shows only the newest `VIEW_CHARS` characters (6000) of
+  each field separately, so a long answer never pushes the thinking out of the
+  view: a reasoning model can write hundreds of thousands of
+  characters of thinking, and a wrapped `text` widget rewritten at that length
+  costs seconds per repaint on the Tk thread (measured: 24k chars ~1 s, 720k
+  ~27 s), which froze the app mid-request. A complete line arriving from the
+  native worker is reported at once rather than waiting for the next chunk.
+- **The board is as big as the pane allows, and the lines (and the live reply)
+  are beside or under it.** A canvas in an unselected tab has no measured width to ask for, so the
   board is *built* at an explicit `psize` (40); from the first `<Configure>` on,
   `::reviewprogress::ui::layout` measures the stage - the space left after the
   header, the counts, the bars and Cancel - and picks the largest piece size
@@ -616,7 +661,18 @@ it.
   lines are beside the board, its top when they are under it - with the slack on
   the far side of the pair, because a pane is read from its top left. A pane too
   small for any board keeps the one it has; resizing to nothing is not
-  maximising.
+  maximising. The live reply view sits in that same side column under the lines
+  - the lines' own placement, inside the stage, never a row of the pane - so
+  opening it never takes height from the stage and the board keeps its size; in
+  the under-the-board arrangement the plan reserves its room with the lines'.
+  Beside the board the column is the weighted one and takes all the width the
+  board leaves (not a column sized from the engine lines or capped at half the
+  pane), so the reply wraps in the whole remaining space; the column also spans
+  the stage's full height, and the live reply view is its weighted row under the
+  lines, so the view stretches down to the stage's bottom instead of stopping at
+  its seven-line requested height (that height is only the minimum). The engine
+  lines do not wrap: a PV wider than the column is clipped visually by it, and
+  the line text itself is never shortened.
 - **The lines are the search's own, published while it runs.** An engine reports
   one MultiPV set per ply, and the pane shows the set belonging to the position
   on its board: `::reviewdriver::publishLines` sends `{multipv depth score
@@ -1168,10 +1224,115 @@ and pastes the figures on the next line keeps both lines, where a `\s+` gap
 deleted the second one — and a full review saves that deletion even with the
 coach switched off.
 
-The coach's endpoint and model are the Game Comment provider settings; Review
-Settings carries the switch (`Coach prose`) and a `Coach settings…` button that
-opens them. Review Settings no longer holds a Tk grab, because that grab
-swallowed every event meant for the dialog it opens.
+The coach's endpoint and model are the Game Comment provider settings; the
+**Coach** tab of Review Settings holds them. The window is a notebook: **Review**
+holds the pass's rows above, **Coach** holds the model configuration. It keeps
+no Tk grab, because there is no second dialog any more.
+
+The **Coach** tab is the whole model configuration: a **Preset** row at the top
+(a set of the fields below; a preset records which key field its provider uses,
+never the key), then **LLM Provider**, then two time limits shared by
+every provider and named for the two different questions they answer: **Total
+time limit (seconds)** (1..3600, or *No limit* — the default) stops the whole
+request however long it has been running, even while the model is still
+answering; **Give up after no reply for (minutes)** (default 5, 0 turns it off)
+only fires when nothing at all has arrived for that many minutes. Every coach
+request — the whole-game batch, the per-question queue and a single-comment
+annotation — carries the chosen total limit; the transport drops `--max-time`
+(and sends WinHTTP / libcurl no total timeout) when it is *No limit*. The reply
+timeout fails a request that receives no bytes for the chosen number of minutes
+with "nothing arrived for N minutes", which the queue treats as transient and
+retries. The bound is a gap between bytes, not an average throughput: libcurl's
+progress callback counts the gap, the WinHTTP body loop checks the clock on
+one-second slices, the Linux curl-pipe fallback polls its child, and the Tcl
+curl fallback arms an event-loop timer that every read restarts. A trickle that
+keeps arriving is never mistaken for silence.
+A request that could not be sent (a connect or send timeout, a refused
+connection, a name that did not resolve) never reached the endpoint: it is
+retried even when the failed connection took longer than the quick-failure
+cut-off. On Windows the WinHTTP resolve/connect bound is 15 s, matching curl's
+`--connect-timeout 15`, also when the total ceiling is *No limit*; a timeout
+before the idle bound elapsed is reported as a failed connection rather than
+as the endpoint going silent. Cancel aborts the native request on the worker
+through `sc_httpPostCancel`, so a cancelled stream does not keep the serial
+worker busy for a request queued behind it. A redirect hop's 3xx body is never
+forwarded to the live progress command.
+Replies are streamed: OpenAI-compatible endpoints send `stream:true` and the
+answer is reassembled from `delta.content` (reasoning deltas are ignored for the
+answer but shown in the thinking view), Ollama from newline-delimited
+`message.content` (thinking is ignored for the answer but shown), Gemini from
+`streamGenerateContent?alt=sse` (thought parts are ignored for the answer but
+shown) and DeepSeek from SSE `delta.content`. The live view shows complete lines
+as they arrive; a partial line waits for its newline, which keeps the view's
+parsing bounded. A stream that ends before its end marker is a failed request;
+the partial text is discarded. Phoenix Grove requests carry `max_tokens: 32768`
+(the endpoint's documented ceiling) whenever no caller cap is set: leaving the
+field out lets a model's own small default output budget apply, and a thinking
+model can spend the whole budget on reasoning and return `finish_reason:
+"length"` with no answer at all. A reply that still ends at the limit is
+continued automatically by the transport instead of being handed over cut: when
+answer text arrived, a follow-up turn continues that assistant turn and the
+pieces are stitched; when no answer arrived but the model's thinking did, the
+thinking is handed back as the assistant turn and the model is asked for the
+answer only (Phoenix Grove sends `reasoning_effort: none` for continuation turns:
+its docs offer `none` where the model supports it, and the reasoning is already
+in the conversation). Continuation repeats while the endpoint keeps reporting
+the limit and each turn adds text; a set total time limit bounds the whole
+chain, every continuation turn keeps the provider, endpoint, model and key
+captured when the request started even if Review Settings is edited while it
+runs, and the live reply view keeps the earlier turns in front of the
+continuation. The continuation instruction asks the model for the boundary
+(mid-word or inter-word space) and the segments are concatenated as written,
+so a cut inside a word is not split by an inserted space. A cut with neither
+text nor thinking still reports the empty-reply error. The reasoning stream (OpenAI-compatible
+`delta.reasoning_content`, Ollama `message.thinking`, Gemini `thought:true`
+parts) is parsed beside the answer and reaches only the review progress pane's
+live reply view, which shows the thinking and then the answer as they arrive
+from the request's progress command and ends on the finished reply, so a model
+that is slow or thinking is visibly alive without the board waiting for it.
+
+**Phoenix Grove** is its own provider beside the OpenAI-compatible endpoint
+(`pgs`): fixed chat root `https://api.pgsgrove.com/v1/chat/completions`, its own
+key field (`pgsKey`, stored in `options.dat` like the other channels) and model
+(`pgsModel`, default `glm-5.3`), a docs link, and a model list fetched from the
+API's Ollama-compatible `/api/tags` with the `:latest` tag stripped (only chat
+models are offered; `/v1/models` also lists the speech and embedding ids). The
+generic OpenAI-compatible channel carries no Phoenix Grove-specific knowledge.
+
+Each provider section carries a **Reasoning effort** control that follows what
+that endpoint and model actually support: Ollama's `think` (values discovered
+from `/api/show`, hidden when the model has no thinking control, free text with
+true/false when `/api/show` cannot be read); Phoenix Grove's own channel sends
+the top-level `reasoning_effort` and offers its model reference's scale
+`none minimal low medium high xhigh max`, with a hint that says what the field
+does - sent as `reasoning_effort`, model default sends nothing, `none` turns
+thinking off where the model supports it, higher levels ask for more thinking -
+and a model-specific note for the models its reference names (the DeepSeek V4
+Flash family and `deepseek-v4.1-flash-1017` do not think by default; choose high
+or max; `deepseek-v4.1-flash-1214` and `hy4`/`hy4-flash` think by default: choose
+`none` for a fast, direct answer); the generic OpenAI-compatible endpoints
+(`openai`, `opencode`) take the unknown pair path - the top-level
+`reasoning_effort` with a short list of common names (`openaiCommonEfforts`) as
+suggestions and a hint saying the endpoint does not advertise its levels and the
+names are no guarantee; Gemini's `thinkingConfig`
+(per-model `thinkingLevel` for the Gemini 3 family — Pro takes LOW and HIGH, Flash takes
+MINIMAL, LOW, MEDIUM and HIGH, an unnamed 3.x model the conservative pair —
+`thinkingBudget` for Gemini 2.5, never both, hidden otherwise; `includeThoughts`
+is set so thought parts stream as bytes) and DeepSeek's `reasoning_effort`.
+*model default* is always the first choice and sends nothing. While an Ollama
+model's thinking controls are still being read, the saved effort is left as the
+user set it and a request sent in that window carries no `think`; once the
+answer is known, a value the model does not offer is neither sent nor kept in
+that model's effort field, and a Gemini level the model does not accept is
+never sent.
+
+The model list loads itself when the window opens and whenever the provider,
+endpoint or key changes: "Loading models..." shows while it runs, one fetch per
+endpoint is cached for the window's lifetime, and a failure (or an empty
+endpoint/key) is one inline line under the model field — no Load Models button
+and no modal box. Both that fetch and Ollama's `/api/show` lookup run off the
+window's event loop, so a slow or unreachable endpoint leaves the window
+responsive; the effort control appears when its answer lands.
 
 ### What a failure looks like
 
@@ -1180,7 +1341,7 @@ swallowed every event meant for the dialog it opens.
 | no provider configured, coach on | one message when the review ends; the review itself is complete |
 | a request fails (`ERROR: …`) | that move or phase has no prose; the labels, `[%eval]`s and marks are untouched. When every answer has landed, one message says how many questions failed and gives the first reason (`Coach prose: 3 of 12 answers failed…`) — a run that wrote no prose must not read as a coach with nothing to say |
 | nothing answers (`request failed: …`, or the gateway's own 502/503/504) | the question never reached the model, so it is asked again after 2 s and then after 8 s, three attempts in all, and the run spends at most three retries in total. A retry is never forced on a model that was answering: a ceiling that expired while the reply was still arriving (or between redirect hops), a total timeout, any HTTP answer other than the gateway's own 502/503/504, a redirect the chain refuses to follow down to http, and any failure that arrives late are recorded and not repeated — a retry re-pays the whole generation. Both the whole-game request and the per-question queue ask again on that rule — the whole-game one is the coach's usual path, so a gateway that blinks for a second costs a retry rather than the review's prose. A failure that survives its attempts ends the run, with every question the request carried reported as failed. When the attempts are spent the reason is reported with the count (`… (asked 3 times)`) |
-| the endpoint hangs | `curl --max-time` ends it; the same as a failed request |
+| the endpoint hangs | the give-up-after-no-reply timer (no bytes for N minutes) or the total time limit ends it; the same as a failed request, and a silent-connection timeout is retried as transient |
 | Cancel while waiting | the queue is dropped, the prose already written stays, and one message says how many notes were kept |
 | another game opened while the model wrote | the prose is discarded and one message says so; the review stays written |
 | a second review, coach on | the previous prose is replaced, not stacked |
@@ -1232,9 +1393,9 @@ plain-text form.
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tests/tcl/review_settings_dialog.tcl` | 72 checks: under Tk: the dialog builds, has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20, `Coach settings…` opens a window of its own from a dialog that holds no grab, and both traces are removed when the dialog closes |
+| `tests/tcl/review_settings_dialog.tcl` | 145 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review and Coach tabs; the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, a failed options write rolls the Review values back and keeps the dialog open, opening it from a second engine window raises the one dialog, an opening normalises a saved effort for display while Cancel restores its exact saved spelling, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
 | `tests/tcl/engine_review_options_tk.tcl` | 68 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
-| `tests/tcl/review_ui.tcl` | 239 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_ui.tcl` | 240 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
 | `tests/tcl/review_driver.tcl` | 722 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 1 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
@@ -1252,7 +1413,7 @@ plain-text form.
 | `tests/tcl/review_prose.tcl` | 63 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
 | `tests/tcl/review_threat.tcl` | 121 checks: the SAN and the words of a mating threat, a fork naming the piece it wins and not calling a defended piece hanging, a quiet move answered as "no immediate threat", the FACTS block and the prompt, the one short `Go` (depth 14, the review's cap, `MultiPV 1`) after a `NewGame` that carries the game's variant, the watchdog derived from that cap, the review's thread and hash budget on the probe's second process while the preset's non-resource options are kept, the connection closed exactly once in the reply and a late reply after it harmless, a non-UCI preset refused, the facts line landing in the move's comment with the reader's note and the cursor kept and a re-press replacing it, the comment window refreshed after a write, the coach's note on the same move surviving the strip, a late answer landing on the move it was asked about, a game that changed being refused, a different game at the same ply and FEN being refused, a terminal `(none)` reply, an illegal engine move and an unverifiable legal-move list each reported without a write, one sentence through the real prose queue appended to that line (and absent, failed, cancelled, busy and queue-less runs each leaving the facts line exactly as written), and the four refusals `ask` makes plus the whole press end to end |
 | `tests/tcl/review_diagram_scid.tcl` | 22 checks: in the built app, the review's marks against the real `sc_pos` - the six move marks come back as symbols and the diagram as `$201`, `::review::nags` decodes it, a second review of the same game keeps exactly one `D` (and `hasDiagram` sees it), a mark the layer does not own survives a clear-and-rewrite, and `$44`/`$147` round-trip because the table's symbols are ones `game_parseNag` accepts |
-| `tests/tcl/review_transport.tcl` | 37 checks: a stub `curl` on PATH sleeps for a second, `queryAsync` returns in under 500 ms and its callback then arrives with the text, the blocking path holds the caller for the whole sleep (the control), two requests in flight do not cross, a refused provider starts no process, a failed request is an `ERROR:` string, Cancel kills the child and drops its reply (with the Windows `taskkill` fallback pinned), and no request or reply file is left behind |
+| `tests/tcl/review_transport.tcl` | 36 checks: a stub `curl` on PATH sleeps for a second, `queryAsync` returns in under 500 ms and its callback then arrives with the text, no blocking query command exists, two requests in flight do not cross, a refused provider starts no process, a failed request is an `ERROR:` string, Cancel kills the child and drops its reply (with the Windows `taskkill` fallback pinned), and no request or reply file is left behind |
 
 ## Tests
 

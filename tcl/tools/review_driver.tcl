@@ -1735,6 +1735,23 @@ proc ::reviewdriver::proseProgress {done total args} {
     return
 }
 
+# ::reviewdriver::proseLive
+#   What the model is writing for the pass `token`, as the transport reports it
+#   through the progress command the coach was handed: the answer so far (text)
+#   and the model's thinking so far (thinking). Only the pass that is open
+#   publishes: a chunk that arrives after its run ended has no job left to draw
+#   on, and the pane's own token check would refuse it anyway. Nothing is shown
+#   on a pane that is not there; the job keeps the text for the next time the
+#   tab is opened.
+proc ::reviewdriver::proseLive {token text {thinking ""}} {
+    variable pass
+    if {![dict size $pass] || [dict get $pass token] ne $token} { return }
+    if {![dict exists $pass progressToken]} { return }
+    if {[llength [info commands ::reviewprogress::setProseText]] == 0} { return }
+    catch { ::reviewprogress::setProseText [dict get $pass progressToken] $text $thinking }
+    return
+}
+
 # Between searches a run reports progress only, and the caller's command hears
 # about it in its own vocabulary: {*}$cmd <done> <total>.
 proc ::reviewdriver::runProgress {done total ply lines} {
@@ -2049,7 +2066,8 @@ proc ::reviewdriver::writeRun {p results {corrections ""}} {
         catch {
             set started [::reviewcoach::start $p $results \
                 [list ::reviewdriver::proseDone [dict get $p token]] \
-                ::reviewdriver::proseProgress]
+                ::reviewdriver::proseProgress \
+                [list ::reviewdriver::proseLive [dict get $p token]]]
         }
         if {$started} {
             # The run stays open for the coach: redraw now, so the labels are on

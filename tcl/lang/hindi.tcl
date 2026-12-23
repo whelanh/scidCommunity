@@ -1269,9 +1269,71 @@ translate h ReviewWaitForDepth {गहराई %s की प्रतीक्�
 translate h ReviewFailed {समीक्षा विफल: %s}
 translate h ReviewCoach {कोच की टिप्पणी}
 translate h ReviewCoachProgress {%2$s में से %1$s पर टिप्पणी · पाठ %4$s में से %3$s}
+# ====== TODO To be translated ======
+translate h ReviewCoachStreamWaiting {Waiting for the reply...}
 translate h ReviewWriting {समीक्षा लिखी जा रही है...}
 translate h ReviewCoachSettings {कोच सेटिंग्स...}
-translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए कोच सेटिंग्स... दबाएँ।}
+# ====== TODO To be translated ======
+translate h ReviewTab {Review}
+# ====== TODO To be translated ======
+translate h ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate h CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate h CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate h CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate h CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate h CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate h CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate h CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate h CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate h CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate h CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate h CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate h CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate h CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate h CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate h CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate h CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate h CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate h CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate h CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate h CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate h CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate h CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate h CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate h CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate h CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate h CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate h CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate h CoachPresetSaveTitle {Save preset}
+translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए Coach टैब चुनें।}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
 translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}
 translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, लेकिन कोच की टिप्पणी हटा दी गई: मॉडल के लिखते समय दूसरा खेल खोला गया।}

@@ -1279,9 +1279,71 @@ translate O ReviewWaitForDepth {Venter på dybde %s}
 translate O ReviewFailed {Vurderingen mislyktes: %s}
 translate O ReviewCoach {Trenertekst}
 translate O ReviewCoachProgress {merker %s av %s · tekst %s av %s}
+# ====== TODO To be translated ======
+translate O ReviewCoachStreamWaiting {Waiting for the reply...}
 translate O ReviewWriting {Skriver gjennomgangen...}
 translate O ReviewCoachSettings {Trenerinnstillinger...}
-translate O ReviewCoachNoModel {Trenertekst er på, men ingen modell er satt opp. Åpne innstillingene for gjennomgangen og trykk Trenerinnstillinger... for å velge leverandør og modell.}
+# ====== TODO To be translated ======
+translate O ReviewTab {Review}
+# ====== TODO To be translated ======
+translate O ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate O CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate O CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate O CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate O CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate O CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate O CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate O CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate O CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate O CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate O CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate O CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate O CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate O CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate O CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate O CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate O CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate O CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate O CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate O CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate O CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate O CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate O CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate O CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate O CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate O CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate O CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate O CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate O CoachPresetSaveTitle {Save preset}
+translate O ReviewCoachNoModel {Trenertekst er på, men ingen modell er satt opp. Åpne innstillingene for gjennomgangen og velg Coach-fanen for å velge leverandør og modell.}
 translate O ReviewCoachKept {Gjennomgang avbrutt: %s av %s trenernotater ble beholdt.}
 translate O ReviewCoachFailed {Trenerprosa: %s av %s svar mislyktes; %s kom tilbake med prosa. Den første feilen var: %s}
 translate O ReviewCoachDiscarded {Gjennomgangen er ferdig, men trenerteksten ble forkastet: et annet parti ble åpnet mens modellen skrev.}

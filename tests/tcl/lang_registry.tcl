@@ -35,3 +35,10 @@ proc languageFiles {root} {
     }
     return [lsort $files]
 }
+
+# Catalogue files that ship but are not maintained with new keys (docs/TESTING.md:
+# serbian.tcl is legacy). A harness that demands a key in every catalogue skips
+# these.
+proc legacyCatalogues {} {
+    return [list serbian.tcl]
+}

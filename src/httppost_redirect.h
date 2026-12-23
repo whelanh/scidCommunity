@@ -173,18 +173,22 @@ struct Hop {
 };
 
 // Perform one request without following redirects. remainingSeconds is what is
-// left of the caller's ceiling.
+// left of the caller's ceiling (0 means there is none), and idleSeconds is the
+// per-read idle bound (0 turns it off).
 using Once = std::function<Hop(const std::string &url,
                                const std::vector<std::string> &headers,
-                               const std::string &body, long remainingSeconds)>;
+                               const std::string &body, long remainingSeconds,
+                               long idleSeconds)>;
 
 // POST, following up to five redirects, with the credentials stripped from any
 // hop that leaves the original origin. The whole chain is bounded by
-// timeoutSeconds, and the last hop's answer is what the caller gets.
+// timeoutSeconds (0 means no limit), and the last hop's answer is what the
+// caller gets. idleSeconds bounds each read: no bytes for that long fails the
+// request with the idle phrase.
 inline HttpPostReply httpPostFollow(const std::string &url,
                                     const std::vector<std::string> &headers,
                                     const std::string &body, long timeoutSeconds,
-                                    const Once &once) {
+                                    long idleSeconds, const Once &once) {
   const auto started = std::chrono::steady_clock::now();
   const bool startedSecure = isSecureUrl(url);
   std::string current = url;
@@ -192,21 +196,24 @@ inline HttpPostReply httpPostFollow(const std::string &url,
   bool credentialsAllowed = true;
   Hop hop;
   for (int n = 0; n <= 5; ++n) {
-    const long spent = static_cast<long>(std::chrono::duration_cast<std::chrono::seconds>(
-                                             std::chrono::steady_clock::now() - started)
-                                             .count());
-    const long remaining = timeoutSeconds - spent;
-    if (remaining <= 0) {
-      // The chain stopped before a final answer, so whatever the last hop
-      // carried is not the endpoint's reply: the usual shape here is a 3xx whose
-      // page is still in the body, because the chain spent the whole ceiling
-      // hopping. Reporting that 3xx would tell the caller the endpoint answered
-      // when nothing did, so the hop's answer goes and the ceiling is named.
-      hop.reply.status = 0;
-      hop.reply.body = "the " + std::to_string(timeoutSeconds) +
-                       " s ceiling ran out before the request was answered";
-      hop.location.clear();
-      return hop.reply;
+    long remaining = 0;
+    if (timeoutSeconds > 0) {
+      const long spent = static_cast<long>(std::chrono::duration_cast<std::chrono::seconds>(
+                                               std::chrono::steady_clock::now() - started)
+                                               .count());
+      remaining = timeoutSeconds - spent;
+      if (remaining <= 0) {
+        // The chain stopped before a final answer, so whatever the last hop
+        // carried is not the endpoint's reply: the usual shape here is a 3xx whose
+        // page is still in the body, because the chain spent the whole ceiling
+        // hopping. Reporting that 3xx would tell the caller the endpoint answered
+        // when nothing did, so the hop's answer goes and the ceiling is named.
+        hop.reply.status = 0;
+        hop.reply.body = "the " + std::to_string(timeoutSeconds) +
+                         " s ceiling ran out before the request was answered";
+        hop.location.clear();
+        return hop.reply;
+      }
     }
     // Once the chain has left the request's origin the credentials stay off, even
     // if a later hop comes back: the key was offered to a server the caller never
@@ -215,7 +222,7 @@ inline HttpPostReply httpPostFollow(const std::string &url,
       credentialsAllowed = false;
     }
     hop = once(current, credentialsAllowed ? headers : withoutCredentials(headers),
-               body, remaining);
+               body, remaining, idleSeconds);
     if (hop.reply.status < 300 || hop.reply.status >= 400 || hop.location.empty()) {
       return hop.reply;
     }

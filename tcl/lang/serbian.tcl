@@ -1333,7 +1333,22 @@ translate Y ReviewCoach {Tekst trenera}
 translate Y ReviewCoachProgress {obeležavanje %s od %s · tekst %s od %s}
 translate Y ReviewWriting {Upis pregleda...}
 translate Y ReviewCoachSettings {Podešavanja trenera...}
-translate Y ReviewCoachNoModel {Tekst trenera je uključen, ali model nije podešen. Otvorite podešavanja pregleda i pritisnite Podešavanja trenera... da izaberete dobavljača i model.}
+# ====== TODO To be translated ======
+translate Y ReviewTab {Review}
+# ====== TODO To be translated ======
+translate Y ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
+translate Y CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate Y CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate Y CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate Y CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate Y CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+translate Y ReviewCoachNoModel {Tekst trenera je uključen, ali model nije podešen. Otvorite podešavanja pregleda i izaberite karticu Coach da izaberete dobavljača i model.}
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}
 # ====== TODO To be translated ======

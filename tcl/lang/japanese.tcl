@@ -1310,9 +1310,71 @@ translate A ReviewWaitForDepth {深さ %s を待機中}
 translate A ReviewFailed {検討に失敗しました: %s}
 translate A ReviewCoach {コーチの解説}
 translate A ReviewCoachProgress {%s / %s を注記 · 解説 %s / %s}
+# ====== TODO To be translated ======
+translate A ReviewCoachStreamWaiting {Waiting for the reply...}
 translate A ReviewWriting {レビューを書き込み中...}
 translate A ReviewCoachSettings {コーチ設定...}
-translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「コーチ設定...」を押してプロバイダーとモデルを選んでください。}
+# ====== TODO To be translated ======
+translate A ReviewTab {Review}
+# ====== TODO To be translated ======
+translate A ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate A CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate A CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate A CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate A CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate A CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate A CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate A CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate A CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate A CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate A CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate A CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate A CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate A CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate A CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate A CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate A CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate A CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate A CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate A CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate A CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate A CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate A CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate A CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate A CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate A CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate A CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate A CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate A CoachPresetSaveTitle {Save preset}
+translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「Coach」タブを選択してプロバイダーとモデルを選んでください。}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
 translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}
 translate A ReviewCoachDiscarded {レビューは完了しましたが、コーチの解説は破棄されました: モデルが書いている間に別の対局が開かれました。}

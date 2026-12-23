@@ -460,7 +460,7 @@ set ::askedPrompts {}
 set ::askedMax ""
 set ::acMode answer
 set ::proseDone 0
-proc ::auto_comment::queryAsync {prompt max cb} {
+proc ::auto_comment::queryAsync {prompt max cb {timeout ""} {progress ""}} {
     lappend ::askedPrompts $prompt
     set ::askedMax $max
     switch -- $::acMode {

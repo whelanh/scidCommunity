@@ -171,7 +171,7 @@ proc setMenu {w m} {
 
 # Save the geometry of an undocked toplevel window.
 proc ::win::saveWinGeometry {w} {
-	lassign [::win::isDocked $w] docked_nb w
+	lassign [::win::isDocked $w] docked_nb
 	if {$docked_nb eq ""} {
 		update idletasks
 		if {[wm state $w] == "zoomed"} {
@@ -208,7 +208,7 @@ proc ::win::restoreWinGeometry {w} {
 #   use, and makes sure the window is at least as big as its content.
 proc ::win::applyStoredGeometry {w} {
 	# A docked window is a tab of the main window and has no place of its own.
-	lassign [::win::isDocked $w] docked_nb w
+	lassign [::win::isDocked $w] docked_nb
 	if {$docked_nb ne ""} { return 0 }
 	if {[info exists ::winGeometry($w)]} {
 		if {![::win::saneGeometry $::winGeometry($w)]} { return 0 }
@@ -299,8 +299,13 @@ proc ::win::resetAllGeometry {} {
 # - the name of the notebook containing the window ("" if undocked)
 # - the name of the top parent window
 proc ::win::isDocked {wnd} {
-	# Get the window at the top of the hierarchy (not the toplevel)
-	regexp {[.]\w*} "$wnd" wnd
+	# Get the window at the top of the hierarchy (not the toplevel). A toplevel
+	# is its own window: a dialog whose path is nested under another window's
+	# name - .engineWin1.reviewSettings - is not that window, even when the
+	# window it is named under is docked.
+	if {![winfo exists $wnd] || [winfo toplevel $wnd] ne $wnd} {
+		regexp {[.]\w*} "$wnd" wnd
+	}
 	set f ".fdock[string range $wnd 1 end]"
 	if {[winfo exists $f]} { set wnd $f }
 

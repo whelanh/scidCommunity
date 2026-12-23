@@ -1295,9 +1295,71 @@ translate K ReviewWaitForDepth {S'està esperant la profunditat %s}
 translate K ReviewFailed {La revisió ha fallat: %s}
 translate K ReviewCoach {Text de l'entrenador}
 translate K ReviewCoachProgress {anotació %s de %s · text %s de %s}
+# ====== TODO To be translated ======
+translate K ReviewCoachStreamWaiting {Waiting for the reply...}
 translate K ReviewWriting {S'està escrivint l'anàlisi...}
 translate K ReviewCoachSettings {Configuració de l'entrenador...}
-translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i premeu Configuració de l'entrenador... per triar un proveïdor i un model.}
+# ====== TODO To be translated ======
+translate K ReviewTab {Review}
+# ====== TODO To be translated ======
+translate K ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate K CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate K CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate K CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate K CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate K CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate K CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate K CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate K CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate K CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate K CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate K CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate K CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate K CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate K CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate K CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate K CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate K CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate K CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate K CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate K CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate K CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate K CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate K CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate K CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate K CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate K CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate K CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate K CoachPresetSaveTitle {Save preset}
+translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i trieu la pestanya Coach per triar un proveïdor i un model.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
 translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}
 translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'entrenador s'ha descartat: s'ha obert una altra partida mentre el model escrivia.}

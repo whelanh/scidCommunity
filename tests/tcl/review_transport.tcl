@@ -5,15 +5,13 @@
 #
 #   tclsh tests/tcl/review_transport.tcl
 #
-# ::auto_comment::query runs curl with exec, so every request stops Tk dead until
-# the model answers. The coach asks for up to fourteen answers per game, which on
-# a slow endpoint is minutes of a frozen board. ::auto_comment::queryAsync is the
-# same request with the reply read by fileevent instead.
+# The coach asks for up to fourteen answers per game, so every request must stay
+# off the Tk thread: ::auto_comment::queryAsync reads the reply by fileevent and
+# the old blocking transport is gone.
 #
 # The proof is a real child process: a `curl` script on PATH that sleeps before
 # it answers. A blocking implementation cannot pass this file - its caller does
-# not return until the sleep is over, and the control check below measures
-# exactly that through the blocking entry point, so the timer is known good.
+# not return until the sleep is over.
 
 set fails 0
 set checks 0
@@ -70,6 +68,8 @@ set ::env(TMPDIR) $tmproot
 
 # The stub: curl that takes its time. It answers --version immediately, because
 # post303Flag probes curl once and a slow probe is not the request under test.
+# The async transport streams: the reply is stdout, its HTTP head is written to
+# the file named after -D, the way curl writes it.
 set stub [file join $tmproot bin curl]
 set fh [open $stub w]
 fconfigure $fh -encoding utf-8
@@ -81,14 +81,20 @@ for a in "$@"; do
 done
 sleep "$STUB_CURL_SLEEP"
 out=""
+head=""
 prev=""
 for a in "$@"; do
   if [ "$prev" = "-o" ]; then out="$a"; fi
+  if [ "$prev" = "-D" ]; then head="$a"; fi
   prev="$a"
 done
 if [ -n "$out" ]; then printf '%s' "$STUB_CURL_BODY" > "$out"; fi
+if [ -n "$head" ]; then
+  printf 'HTTP/1.1 %s OK\r\nContent-Type: application/json\r\n\r\n' "$STUB_CURL_STATUS" > "$head"
+  printf '%s' "$STUB_CURL_BODY"
+fi
 if [ -n "$STUB_CURL_FAIL" ]; then echo "$STUB_CURL_FAIL" >&2; exit 7; fi
-printf '%s' "$STUB_CURL_STATUS"
+if [ -z "$head" ]; then printf '%s' "$STUB_CURL_STATUS"; fi
 }
 close $fh
 file attributes $stub -permissions 0755
@@ -138,16 +144,10 @@ checkEq "and the model's text arrives by callback" [waitFor ::got 8000] "stub sa
 check "the token is gone once the reply landed" \
     [expr {![info exists ::auto_comment::async($token)]}]
 
-puts "\nthe blocking entry point is the thing this replaces"
+puts "\nthe blocking entry point is gone"
 
-# The control: the same request, the same stub, through queryChat. If this is
-# fast, the stub is not sleeping and the measurement above proves nothing.
-set t0 [clock milliseconds]
-set reply [::auto_comment::queryChat "one prompt" 50]
-set blocking [expr {[clock milliseconds] - $t0}]
-checkEq "the blocking path still returns the text" $reply "stub says hi"
-check "and it holds the caller for the stub's whole sleep" [expr {$blocking >= 900}] \
-    "took ${blocking} ms; the stub slept 1000 ms"
+check "no blocking query command exists" \
+    [expr {[llength [info commands ::auto_comment::query]] == 0}]
 
 puts "\ntwo requests in flight do not cross"
 

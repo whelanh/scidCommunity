@@ -3028,10 +3028,36 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     <b>****D<lt>difficulty<gt> <lt>before<gt>-<gt><lt>after<gt></b> comment.
     Off by default.</li>
   <li><b>Coach prose</b>: asks the configured model for a sentence on each
-    judged move.</li>
+    judged move; the model is chosen on the Coach tab.</li>
   <li><b>Verifier engine</b>: Off, or a second preset that reviews the
     Brilliant and Great labels.</li>
   </ul>
+
+  <h3>The Coach tab</h3>
+  <p>
+  The window has two tabs: <b>Review</b> holds the rows above, and <b>Coach</b>
+  holds the model configuration: a <b>Preset</b> row at the top (a saved set of
+  the fields below; a preset records which key field its provider uses, never
+  the key), <b>LLM Provider</b>, the two time limits, and the provider's
+  endpoint, key, model, reasoning-effort and Get-key controls. One <b>OK</b> row
+  serves both tabs: OK checks the coach fields, applies the review rows and
+  writes the options file, staying open with the reason on its own line if
+  anything is refused; <b>Cancel</b> closes without keeping either tab's edit.
+  </p>
+  <p>
+  The two time limits answer different questions. <b>Total time limit
+  (seconds)</b> is the whole request: it is stopped after this long even while
+  the model is still answering, and <i>No limit</i> (the default) lets a slow
+  model finish however long it needs. <b>Give up after no reply for
+  (minutes)</b> only fires when nothing at all has arrived for that many minutes
+  (a dead connection); the total time limit above can still stop a reply that
+  is still arriving, and 0 turns the reply timeout off.
+  </p>
+  <p>
+  The model list loads itself when the window opens and whenever the provider,
+  endpoint or key changes; a failure is one line under the model field. The
+  window remembers where and at what size it was left.
+  </p>
 
   <h3>What is not in this dialog</h3>
   <p>

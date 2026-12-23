@@ -59,6 +59,7 @@ array set ::EN {
     ReviewProgressEngineWindow {Engine window %s}
     ReviewProgressRapid        {Rapid annotate}
     ReviewCoachProgress        {annotating %s of %s · prose %s of %s}
+    ReviewCoachStreamWaiting   {Waiting for the reply...}
     ReviewGameButton           {Game Review}
     ReviewMoveButton           {Move Comment}
     Annotate                   {Annotate}
@@ -292,6 +293,107 @@ checkEq "it names both measures" [$win.coach cget -text] \
 check "and its own bar has its own fraction" \
     [expr {abs([$win.coachbar cget -value] - (3.0 / 9.0)) < 0.001}]
 
+puts "== the reply shows while it streams =="
+
+# The live view sits under the coach's line and shows the answer as the model
+# writes it. It is there only while a request is open: a run with no prose
+# behind it leaves no empty box on the pane.
+check "no live view while no reply is arriving" \
+    [expr {[grid info $win.coachview] eq ""}]
+check "the view was built with the pane" [winfo exists $win.coachview.text]
+check "its text is never edited by the reader" \
+    [expr {[$win.coachview.text cget -state] eq "disabled"}]
+check "it is bounded, not as tall as the answer" \
+    [expr {[$win.coachview.text cget -height] > 0 \
+        && [$win.coachview.text cget -height] <= 10}] "[$win.coachview.text cget -height] lines"
+check "it wraps the prose" \
+    [expr {[$win.coachview.text cget -wrap] in {word char}}]
+check "and it has a scrollbar that drives its own yview" \
+    [expr {[winfo exists $win.coachview.scroll] \
+        && [string first yview [$win.coachview.scroll cget -command]] >= 0 \
+        && [$win.coachview.text cget -yscrollcommand] ne ""}]
+
+# A request opens: the pane shows the placeholder before the first word.
+::reviewprogress::setProseText $token ""
+settle
+check "a request opening shows the view" \
+    [expr {[grid info $win.coachview] ne ""}]
+checkEq "with a placeholder before the first word" \
+    [string trim [$win.coachview.text get 1.0 end]] {Waiting for the reply...}
+
+# The partial answer replaces it; a widget rewritten with the same text is a
+# repaint nobody asked for.
+::reviewprogress::setProseText $token "The knight "
+settle
+checkEq "the first piece replaces the placeholder" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight}
+set before [$win.coachview.text cget -state]
+::reviewprogress::setProseText $token "The knight goes to f3."
+settle
+checkEq "the answer grows in place" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
+checkEq "and the view stays read-only" [$win.coachview.text cget -state] $before
+
+# The view takes the height the side column has: it stretches with the stage
+# rather than stopping at its requested seven lines.
+::reviewprogress::ui::layout
+settle
+set cvBottom [expr {[winfo rooty $win.coachview] + [winfo height $win.coachview]}]
+set stageBottom [expr {[winfo rooty $win.stage] + [winfo height $win.stage]}]
+check "the live view stretches down to the stage's bottom" \
+    [expr {$cvBottom >= $stageBottom - 2}] \
+    "coachview bottom $cvBottom stage bottom $stageBottom"
+check "and the side column spans the stage's height" \
+    [expr {[winfo height $win.stage.side] >= [winfo height $win.stage] - 2}] \
+    "side [winfo height $win.stage.side] stage [winfo height $win.stage]"
+
+# A reasoning model's thinking can run to hundreds of thousands of characters.
+# The view keeps the newest characters of it (thinking, then the answer): the
+# head is dropped and the newest text - what the reader is watching - is shown,
+# so one repaint stays a few milliseconds instead of freezing the Tk thread.
+set bigThink "HEAD-OF-THINKING "
+for {set i 0} {$i < 4000} {incr i} { append bigThink "thinking line $i\n" }
+append bigThink "TAIL-OF-THINKING"
+::reviewprogress::setProseText $token "The answer." $bigThink
+settle
+set shown [string trim [$win.coachview.text get 1.0 end]]
+check "a long thinking stream keeps its newest text" \
+    [expr {[string first "TAIL-OF-THINKING" $shown] >= 0}] [string length $shown]
+check "and the answer after it" \
+    [expr {[string first "The answer." $shown] >= 0}] [string length $shown]
+check "the oldest thinking is dropped, not painted" \
+    [expr {[string first "HEAD-OF-THINKING" $shown] < 0}] [string length $shown]
+check "and the view holds at most the bounded tail" \
+    [expr {[string length [$win.coachview.text get 1.0 end]] \
+        <= $::reviewprogress::ui::VIEW_CHARS + 8}] \
+    "length [string length [$win.coachview.text get 1.0 end]] vs cap $::reviewprogress::ui::VIEW_CHARS"
+
+# Each stream is bounded separately: a long answer must not push the thinking
+# out of the view, and vice versa.
+set bigAnswer "HEAD-OF-ANSWER "
+for {set i 0} {$i < 4000} {incr i} { append bigAnswer "answer line $i\n" }
+append bigAnswer "TAIL-OF-ANSWER"
+::reviewprogress::setProseText $token $bigAnswer $bigThink
+settle
+set shownBoth [string trim [$win.coachview.text get 1.0 end]]
+check "a long answer leaves the thinking's newest text in view" \
+    [expr {[string first "TAIL-OF-THINKING" $shownBoth] >= 0}] [string length $shownBoth]
+check "and the answer's newest text in view" \
+    [expr {[string first "TAIL-OF-ANSWER" $shownBoth] >= 0}] [string length $shownBoth]
+check "with the oldest of both streams dropped" \
+    [expr {[string first "HEAD-OF-THINKING" $shownBoth] < 0 \
+        && [string first "HEAD-OF-ANSWER" $shownBoth] < 0}] [string length $shownBoth]
+check "the combined view holds at most the two bounded tails" \
+    [expr {[string length [$win.coachview.text get 1.0 end]] \
+        <= 2 * $::reviewprogress::ui::VIEW_CHARS + 12}] \
+    "length [string length [$win.coachview.text get 1.0 end]]"
+
+# Moving on to the next question: the finished answer leaves the view.
+::reviewprogress::setProse $token 4 9
+settle
+check "the next question closes the finished answer" \
+    [expr {[grid info $win.coachview] eq ""}]
+
 puts "== a hidden tab does not mean a paused run =="
 
 # A docked pane is hidden by not being the selected tab, not by wm withdraw.
@@ -322,6 +424,11 @@ checkEq "coming back redraws from the current position" \
     $::board::drawn($canvas) [::reviewprogress::positionToBoard $fen2]
 check "and that redraw is not animated" \
     [expr {[llength $::board::updates] && [lindex $::board::updates end 2] == 0}]
+
+# Text that arrives before the pane closes must survive the reopen: the job is
+# the state the rebuilt view restores from.
+::reviewprogress::setProseText $token "The knight goes to f3."
+settle
 
 puts "== closing cancels nothing; Cancel is the run's own =="
 
@@ -364,11 +471,18 @@ checkEq "the rebuilt header is the run's own field" \
 checkEq "the rebuilt board shows the run as it stands" \
     $::board::drawn($win.stage.board.bd) [::reviewprogress::positionToBoard $fen2]
 
+# A pane that was closed while a reply was streaming opens again showing what the
+# answer had written: the job is the only state the pane has, and no new text was
+# set after reopening.
+checkEq "a reopened pane shows the reply as it stands" \
+    [string trim [$win.coachview.text get 1.0 end]] {The knight goes to f3.}
+
 ::reviewprogress::finish $token
 settle
 checkEq "a finished run leaves the pane idle" \
     [$win.progress cget -text] {No review is running}
 check "and hides the coach's measure" [expr {[grid info $win.coach] eq ""}]
+check "and the live reply view" [expr {[grid info $win.coachview] eq ""}]
 check "and disables Cancel" [expr {[$win.cancel cget -state] eq "disabled"}]
 
 puts "== Cancel asks the run to stop =="
@@ -415,14 +529,27 @@ check "and it is a size the piece set has" \
 # after it, and the board is as tall as the stage allows. The slack goes outside
 # the pair - a stage that gave the board's cell all the spare width would leave
 # the lines against the far edge with a grey gulf between.
-checkEq "a wide pane puts the lines beside the board" \
-    [expr {[lindex [grid info $win.stage.lines] 3] == [lindex [grid info $win.stage.board] 3] + 1}] 1
+checkEq "a wide pane puts the side column (lines and live view) beside the board" \
+    [expr {[lindex [grid info $win.stage.side] 3] == [lindex [grid info $win.stage.board] 3] + 1}] 1
+checkEq "and the lines sit inside that column" \
+    [lindex [grid info $win.stage.lines] 1] $win.stage.side
 checkEq "and both sit in the same row" \
-    [lindex [grid info $win.stage.lines] 5] [lindex [grid info $win.stage.board] 5]
+    [lindex [grid info $win.stage.side] 5] [lindex [grid info $win.stage.board] 5]
 # The pane is read from its top left: the board clings to the left edge, with the
 # slack on the far side of the lines, not around the pair.
 checkEq "the board is flush with the stage's left edge" \
     [winfo x $win.stage.board] 0
+# The side column takes all the width the board leaves: it is the weighted
+# column, not one sized from the engine lines or capped at half the pane, so
+# the live reply wraps in the whole remaining space beside the board.
+check "the side column fills the space beside the board" \
+    [expr {[winfo width $win.stage.side] \
+        >= [winfo width $win.stage] - [winfo width $win.stage.board] - 10}] \
+    "stage [winfo width $win.stage] board [winfo width $win.stage.board] side [winfo width $win.stage.side]"
+check "and does not push past the stage's right edge" \
+    [expr {[winfo x $win.stage.side] + [winfo width $win.stage.side] \
+        <= [winfo width $win.stage]}] \
+    "side x [winfo x $win.stage.side] w [winfo width $win.stage.side] stage w [winfo width $win.stage]"
 
 # A tall, narrow pane has the other trade to make: the lines go under the board,
 # because a column of them would leave no board at all.
@@ -430,8 +557,8 @@ wm geometry . 460x900
 settle
 ::reviewprogress::ui::layout
 settle
-checkEq "a tall pane puts the lines under the board" \
-    [expr {[lindex [grid info $win.stage.lines] 5] == [lindex [grid info $win.stage.board] 5] + 1}] 1
+checkEq "a tall pane puts the side column under the board" \
+    [expr {[lindex [grid info $win.stage.side] 5] == [lindex [grid info $win.stage.board] 5] + 1}] 1
 checkEq "and the board is flush with the stage's top edge" \
     [winfo y $win.stage.board] 0
 check "and the board is still a readable size" \
@@ -484,6 +611,22 @@ checkEq "and the last lines stay on the pane" \
 ::reviewprogress::finish $lineToken
 settle
 checkEq "a finished run clears the lines" [string trim [$win.stage.lines get 1.0 end]] ""
+
+# A PV wider than the side column is clipped visually by the column, not
+# wrapped: the widget does not wrap, and the line text itself is never shortened.
+set clipToken [::reviewprogress::begin [dict create source review engine {E} \
+    origin {enginewin 1}]]
+::reviewprogress::setSpec $clipToken $lineSpec 0 40
+::reviewprogress::setLines $clipToken $lineSpec \
+    {{1 34 42 cp e4e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 c3d4 c6d4 d2d4 c7c5 d4d5}}
+settle
+checkEq "the lines do not wrap: a wide PV is clipped visually" [$win.stage.lines cget -wrap] none
+check "the PV text is all there, not truncated" \
+    [expr {[string first "d4d5" [$win.stage.lines get 1.0 end]] >= 0}] \
+    "[$win.stage.lines get 1.0 end]"
+check "and the lines stay inside the column" \
+    [expr {[winfo width $win.stage.lines] <= [winfo width $win.stage.side]}] \
+    "lines [winfo width $win.stage.lines] side [winfo width $win.stage.side]"
 
 puts ""
 puts "$checks checks, $fails failures"

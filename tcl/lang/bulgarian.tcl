@@ -1310,9 +1310,71 @@ translate g ReviewWaitForDepth {Изчакване на дълбочина %s}
 translate g ReviewFailed {Прегледът е неуспешен: %s}
 translate g ReviewCoach {Текст на треньора}
 translate g ReviewCoachProgress {отбелязване %s от %s · текст %s от %s}
+# ====== TODO To be translated ======
+translate g ReviewCoachStreamWaiting {Waiting for the reply...}
 translate g ReviewWriting {Записване на прегледа...}
 translate g ReviewCoachSettings {Настройки на треньора...}
-translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и натиснете Настройки на треньора..., за да изберете доставчик и модел.}
+# ====== TODO To be translated ======
+translate g ReviewTab {Review}
+# ====== TODO To be translated ======
+translate g ReviewCoachTab {Coach}
+# ====== TODO To be translated ======
+translate g CoachRequestCeilingLabel {Total time limit (seconds):}
+# ====== TODO To be translated ======
+translate g CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+# ====== TODO To be translated ======
+translate g CoachCeilingNoLimit {No limit}
+# ====== TODO To be translated ======
+translate g CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+# ====== TODO To be translated ======
+translate g CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+# ====== TODO To be translated ======
+translate g CoachEffortLabel {Reasoning effort:}
+# ====== TODO To be translated ======
+translate g CoachEffortOllamaHint {Ollama's think setting for this model.}
+# ====== TODO To be translated ======
+translate g CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+# ====== TODO To be translated ======
+translate g CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+# ====== TODO To be translated ======
+translate g CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+# ====== TODO To be translated ======
+translate g CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+# ====== TODO To be translated ======
+translate g CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+# ====== TODO To be translated ======
+translate g CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+# ====== TODO To be translated ======
+translate g CoachThinkingLevelLabel {Thinking level:}
+# ====== TODO To be translated ======
+translate g CoachThinkingBudgetLabel {Thinking budget:}
+# ====== TODO To be translated ======
+translate g CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+# ====== TODO To be translated ======
+translate g CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+# ====== TODO To be translated ======
+translate g CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+# ====== TODO To be translated ======
+translate g CoachModelsLoading {Loading models...}
+# ====== TODO To be translated ======
+translate g CoachModelsNeedKey {Enter an API key first to load the model list.}
+# ====== TODO To be translated ======
+translate g CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+# ====== TODO To be translated ======
+translate g CoachModelsFailed {Could not load the model list from}
+# ====== TODO To be translated ======
+translate g CoachPresetLabel {Preset:}
+# ====== TODO To be translated ======
+translate g CoachPresetSaveAs {Save as...}
+# ====== TODO To be translated ======
+translate g CoachPresetUpdate {Update}
+# ====== TODO To be translated ======
+translate g CoachPresetDelete {Delete}
+# ====== TODO To be translated ======
+translate g CoachPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate g CoachPresetSaveTitle {Save preset}
+translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и отворете раздела Coach, за да изберете доставчик и модел.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
 translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
 translate g ReviewCoachDiscarded {Прегледът е готов, но текстът на треньора бе изхвърлен: друга партия бе отворена, докато моделът пишеше.}

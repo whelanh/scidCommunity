@@ -1309,9 +1309,40 @@ translate E ReviewWaitForDepth {Waiting for depth %s}
 translate E ReviewFailed {Review failed: %s}
 translate E ReviewCoach {Coach prose}
 translate E ReviewCoachProgress {annotating %s of %s · prose %s of %s}
+translate E ReviewCoachStreamWaiting {Waiting for the reply...}
 translate E ReviewWriting {Writing the review...}
 translate E ReviewCoachSettings {Coach settings...}
-translate E ReviewCoachNoModel {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
+translate E ReviewTab {Review}
+translate E ReviewCoachTab {Coach}
+translate E CoachRequestCeilingLabel {Total time limit (seconds):}
+translate E CoachRequestCeilingHint {The whole request is stopped after this long, even while it is still answering. No limit lets a slow model finish however long it needs.}
+translate E CoachCeilingNoLimit {No limit}
+translate E CoachIdleTimeoutLabel {Give up after no reply for (minutes):}
+translate E CoachIdleTimeoutHint {If no data arrives for this many minutes the request is stopped and retried (0 turns it off). The total time limit above can still stop a reply that is still arriving.}
+translate E CoachEffortLabel {Reasoning effort:}
+translate E CoachEffortOllamaHint {Ollama's think setting for this model.}
+translate E CoachEffortOllamaUnreadHint {The model's thinking controls could not be read; true or false is sent as Ollama's think setting.}
+translate E CoachEffortOpenAIHint {Values this endpoint accepts for this model. A value it does not accept can fail the request.}
+translate E CoachEffortOpenAIUnknownHint {This endpoint does not advertise its reasoning levels; these are common names, not a guaranteed list.}
+translate E CoachEffortPGSHint {Sent as reasoning_effort. model default sends nothing; none turns thinking off where the model supports it, and higher levels ask for more thinking.}
+translate E CoachEffortPGSThinkOff {Documented for this model: it does not think by default; choose high or max to turn thinking on.}
+translate E CoachEffortPGSThinkOn {Documented for this model: it thinks by default; choose none for a fast, direct answer.}
+translate E CoachThinkingLevelLabel {Thinking level:}
+translate E CoachThinkingBudgetLabel {Thinking budget:}
+translate E CoachEffortGeminiLevelHint {How much the model may think before it answers.}
+translate E CoachEffortGeminiBudgetHint {Tokens the model may spend thinking, or 0 to turn thinking off where the model allows it.}
+translate E CoachEffortDeepSeekHint {DeepSeek's reasoning effort for this request.}
+translate E CoachModelsLoading {Loading models...}
+translate E CoachModelsNeedKey {Enter an API key first to load the model list.}
+translate E CoachModelsNeedEndpoint {Enter an endpoint first to load the model list.}
+translate E CoachModelsFailed {Could not load the model list from}
+translate E CoachPresetLabel {Preset:}
+translate E CoachPresetSaveAs {Save as...}
+translate E CoachPresetUpdate {Update}
+translate E CoachPresetDelete {Delete}
+translate E CoachPresetName {Preset name:}
+translate E CoachPresetSaveTitle {Save preset}
+translate E ReviewCoachNoModel {Coach prose is on, but no model is configured. Choose a provider and model on the Coach tab of Review Settings.}
 translate E ReviewCoachKept {Review cancelled: %s of %s coach notes were kept.}
 translate E ReviewCoachFailed {Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s}
 translate E ReviewCoachDiscarded {The review is complete, but the coach prose was discarded: another game was opened while the model was writing.}
