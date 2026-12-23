@@ -96,6 +96,40 @@ centerWindowHyprland .d
 checkEq "bottom right" [pos .d] "[expr {$sw - 300}] [expr {$sh - 200}]"
 destroy .d
 
+puts "\na dialog taller than the main window does not go above it"
+wm geometry . 400x100+40+30
+update
+dialog .d 200 300
+centerWindowHyprland .d
+checkEq "stops at the top of the main window" [pos .d] "140 30"
+destroy .d
+wm geometry . 400x100+40+[expr {$sh - 120}]
+update
+dialog .d 200 300
+centerWindowHyprland .d
+checkEq "unless it would run past the bottom" [pos .d] \
+    "140 [expr {$sh - 300}]"
+destroy .d
+
+puts "\ndialogs placed with placeDialog"
+wm geometry . 400x300+40+30
+update
+set ::env(HYPRLAND_INSTANCE_SIGNATURE) test
+dialog .d 200 100
+placeDialog .d pointer
+checkEq "go over the main window under Hyprland" [pos .d] "140 130"
+checkEq "and can be grabbed at once" [catch {grab .d}] 0
+destroy .d
+unset ::env(HYPRLAND_INSTANCE_SIGNATURE)
+rename ::tk::PlaceWindow ::tk::realPlaceWindow
+proc ::tk::PlaceWindow {args} { set ::placed $args }
+dialog .d 200 100
+placeDialog .d pointer
+checkEq "are left to Tk elsewhere" $::placed ".d pointer"
+destroy .d
+rename ::tk::PlaceWindow {}
+rename ::tk::realPlaceWindow ::tk::PlaceWindow
+
 puts "\na caller that sizes the window itself gives the size"
 wm geometry . 400x300+40+30
 update

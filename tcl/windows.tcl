@@ -147,9 +147,27 @@ proc centerWindowHyprland {w {placedOver ""} {size ""}} {
     set y [expr {[winfo rooty .tipsWin] + [winfo height .tipsWin] + $gap}]
     if {$y + $wh > $sh} { set y [expr {[winfo rooty .tipsWin] - $wh - $gap}] }
   }
+  # Not above the main window, where a desktop bar may be, unless the dialog
+  # would otherwise run past the bottom of the screen.
+  set top [expr {max(0, min($oy, $sh - $wh))}]
   set x [expr {max(0, min($x, $sw - $ww))}]
-  set y [expr {max(0, min($y, $sh - $wh))}]
+  set y [expr {max($top, min($y, $sh - $wh))}]
   catch { wm geometry $w +$x+$y }
+}
+
+# Places a dialog with ::tk::PlaceWindow, which takes the same arguments. Under
+# Hyprland it goes over the main window whatever they ask for: the pointer may
+# be against a screen edge, where a desktop bar covers the title bar, and the
+# screen's center may be between two monitors. Only for dialogs, not for popups
+# that belong at the pointer.
+proc placeDialog {w args} {
+  if {![isHyprlandSession]} {
+    ::tk::PlaceWindow $w {*}$args
+    return
+  }
+  # PlaceWindow still shows the window, so a grab right after works as before.
+  ::tk::PlaceWindow $w widget .
+  centerWindowHyprland $w
 }
 
 proc setWinSize {win} {
