@@ -12,6 +12,20 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.4.97 - 24 December 2026
+- **Stepping through a game no longer waits.** With a large database and an engine running, the board, notation and comment editor now follow each step at once, and the Tree, Book and position-filtered game lists catch up when you pause. — thanks to @TBergh98 ([#768](https://github.com/whelanh/scidCommunity/pull/768)).
+- **Merge Game can include variations and comments**, through a new checkbox that is on by default. A merged game also no longer saves wrong moves, or becomes unreadable, after a transposition. — thanks to @TBergh98 ([#761](https://github.com/whelanh/scidCommunity/pull/761), [#764](https://github.com/whelanh/scidCommunity/pull/764)).
+- **Tree masks keep your symbols.** The **Annotations** option only displays the database's symbols and no longer overwrites the mask's, the symbol column shows every move symbol, and `O-O` is no longer confused with `O-O-O`. — thanks to @TBergh98 ([#762](https://github.com/whelanh/scidCommunity/pull/762), [#763](https://github.com/whelanh/scidCommunity/pull/763)) and @whelanh ([#767](https://github.com/whelanh/scidCommunity/pull/767)).
+- **Tablebase results are right.** Wins and losses were swapped, other verdicts are now named from the mover's side, and the best move stays first. — thanks to @ukscid ([#757](https://github.com/whelanh/scidCommunity/pull/757), [#759](https://github.com/whelanh/scidCommunity/pull/759)) and @whelanh ([#758](https://github.com/whelanh/scidCommunity/pull/758)).
+- **Dock from the menubar.** An undocked window has a **⬓** entry in its menubar (a **Dock** menu on macOS) in place of the old docking popup. — thanks to @ukscid ([#771](https://github.com/whelanh/scidCommunity/pull/771)) and @whelanh ([#772](https://github.com/whelanh/scidCommunity/pull/772)).
+- **The Book window's settings are behind a gear**, leaving more room for the moves. — thanks to @TBergh98 ([#760](https://github.com/whelanh/scidCommunity/pull/760)).
+- **The PGN window keeps the current move in the middle** by default; turn off **Center Current Move** in its Display menu if you prefer the old way. — thanks to @TBergh98 ([#765](https://github.com/whelanh/scidCommunity/pull/765)).
+- **A dragged piece stays where you drop it** when the move is already in the game. — thanks to @TBergh98 ([#766](https://github.com/whelanh/scidCommunity/pull/766)).
+- **Dialogs on Hyprland** open over the main window instead of across two monitors. — thanks to @TBergh98 ([#769](https://github.com/whelanh/scidCommunity/pull/769)).
+- Updated translations.
+- Behind the scenes: updated Copr and Flatpak package data.
+
+---
 ## 5.1.4.96 - 23 December 2026
 - **Game Review's coach: settings in one place, and replies you can watch.** **Review Settings** now has a **Coach** tab with the provider, model, reasoning effort, saved presets and two time limits, and Phoenix Grove joins the providers. The model's thinking and answer appear beside the board as they arrive, and a reply cut off at the model's output limit is continued automatically. — thanks to @Triquetra ([#750](https://github.com/whelanh/scidCommunity/pull/750); see [docs/review-ui.md](docs/review-ui.md)).
 - **The variation window stays where you put it.** Once moved, it opens in the same place, also after a restart. On Linux it no longer closes when the pointer or focus leaves it. — thanks to @TBergh98 ([#752](https://github.com/whelanh/scidCommunity/pull/752)).
