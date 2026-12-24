@@ -85,7 +85,7 @@ update idletasks
 checkEq "the Comment Editor shows the comment of the new move" [editorText] "after e4"
 checkEq "without a search" $::searched {}
 check "which is due" [::notify::slowPending]
-::tree::selectCallback $base e4
+::tree::selectCallback $base e5
 checkEq "a click in the tree plays nothing meanwhile" [sc_pos location] 1
 settle
 checkEq "the search follows, once" $::searched 1
