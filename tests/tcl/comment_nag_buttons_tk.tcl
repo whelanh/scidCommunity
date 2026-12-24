@@ -63,6 +63,8 @@ proc sc_pos {cmd args} {
 
 source [file join $root tcl utils win.tcl]
 source [file join $root tcl windows comment.tcl]
+# The game stays at one move here.
+proc ::windows::commenteditor::where_ {} { return "" }
 
 # A background error would open Tk's modal dialog and hang the run.
 proc bgerror {msg} {

@@ -600,7 +600,7 @@ proc ::enginewin::onNewGame {id} {
         if { [info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id) } {
             set mainLine [::pgnviewer::getMainline $::enginewin::pgnviewer($id)]
         }
-        ::chart::clear $w.chart.canvas [expr {max(1, [llength $mainLine] - 1)}]
+        ::enginewin::clearChart_ $w.chart.canvas [expr {max(1, [llength $mainLine] - 1)}]
     }
 }
 
@@ -2140,14 +2140,34 @@ proc ::enginewin::updateChart {id {msgData ""}} {
             [list ::enginewin::chartCallback $id $::enginewin::pv_(pos,$id) $depth $seldepth]
     }
 
+    # Not for every line: it costs more than all the rest of the message, and
+    # after a step an engine sends a line for each of the first depths at once.
+    # The board would not be redrawn until all of them are answered.
     set canvas $w.chart.canvas
+    if {![info exists ::enginewin::accuracyDue($canvas)]} {
+        set ::enginewin::accuracyDue($canvas) [after 200 [list ::enginewin::updateAccuracy_ $canvas]]
+    }
+}
+
+# Empty the score graph, with the accuracy still due for the scores it had.
+proc ::enginewin::clearChart_ {canvas nPlies} {
+    if {[info exists ::enginewin::accuracyDue($canvas)]} {
+        after cancel $::enginewin::accuracyDue($canvas)
+        unset ::enginewin::accuracyDue($canvas)
+    }
+    ::chart::clear $canvas $nPlies
+}
+
+proc ::enginewin::updateAccuracy_ {canvas} {
+    unset ::enginewin::accuracyDue($canvas)
+    if {![winfo exists $canvas]} { return }
     set currentScores [::chart::getScores $canvas]
     if {[llength $currentScores] > 1} {
         lassign [::accuracy::calculate $currentScores] wAcc bAcc
         ::chart::setAccuracy $canvas $wAcc $bAcc
     }
-
 }
+
 proc ::enginewin::chartCallback {id uci_pos depth seldepth ply value} {
     if {$value eq "" } {
         # Navigate to the clicked ply in the main line
@@ -3729,7 +3749,7 @@ proc ::enginewin::sendPosition {id position plyInMainLine} {
             set w .pv$::enginewin::pgnviewer($id).engineWin$id
         }
         if {$oldMainLine eq ""} {
-            ::chart::clear $w.chart.canvas [expr {[llength $m_(mainLine,$id)] - 1}]
+            ::enginewin::clearChart_ $w.chart.canvas [expr {[llength $m_(mainLine,$id)] - 1}]
         }
         # Mirror disabled: the embedded engine window handles chart/display.
         # if {$::enginewin::pgnviewer($id)} {

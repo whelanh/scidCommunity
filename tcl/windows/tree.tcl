@@ -228,6 +228,16 @@ proc ::tree::selectCallback { baseNumber move } {
   }
 }
 
+# The position has changed: until ::tree::dorefresh the displayed moves belong
+# to the previous one and must not be played.
+proc ::tree::markStale {} {
+  foreach baseNumber [sc_base list] {
+    if {[winfo exists .treeWin$baseNumber] && $::tree(autorefresh$baseNumber)} {
+      set ::tree(stale$baseNumber) 1
+    }
+  }
+}
+
 ################################################################################
 # close the corresponding base if it is flagged as locked
 proc ::tree::closeTree {baseNumber} {

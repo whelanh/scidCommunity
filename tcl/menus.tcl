@@ -335,7 +335,7 @@ menu $m.language
   foreach l $::languages {
       $m.language add radiobutton -label $::langName($l) \
           -underline $::langUnderline($l) -variable language -value $l \
-          -command "setLanguage; ::notify::PosChanged pgnonly"
+          -command "setLanguage; ::notify::PosChanged pgnonly; ::notify::refreshSlowLater"
   }
 $m add cascade -label OptionsLanguage -menu $m.language
 menu $m.theme -tearoff 1

@@ -417,12 +417,12 @@ proc ::htext::spanTagFor {w tagName} {
 }
 
 # Drop any span tags left over from a previous display so they do not
-# accumulate across refreshes.
+# accumulate across refreshes. The counter behind their names goes on: all the
+# widgets share it, and ::htext::replace adds tags beside the ones in place.
 proc ::htext::resetSpanTags {w} {
   foreach tag [$w tag names] {
     if {[string match "span_*" $tag]} { $w tag delete $tag }
   }
-  set ::htext::spanCounter 0
 }
 
 # ::htext::clearBoards:
@@ -492,16 +492,53 @@ proc ::htext::drawBoard {w offset} {
   lappend ::htext::boards($w) $bw
 }
 
-proc ::htext::display {w helptext {section ""} {fixed 1} {showDiagramm 0} {m_callback "mTagProcess"} {c_callback "cTagProcess"}} {
+# ::htext::replace:
+#    Shows $str in place of the text between $from and $to, leaving the rest of
+#    the widget and its scroll position alone. The result is the same as showing
+#    the whole page again if $str is the part of it between two moves: a tag
+#    open on either side (a variation, an indent) goes on through the new text.
+proc ::htext::replace {w from to str} {
+  # The tag of the move before the text ends with it.
+  set openBefore [lsearch -all -inline -not -glob [$w tag names "$from - 1c"] "m_*"]
+  # Not with expr: it would read the index 1.20 as the number 1.2.
+  set after $to
+  if {[$w compare $to >= "end - 1c"]} { set after "end - 2c" }
+  set openAfter [$w tag names $after]
+  foreach tag [$w tag names] {
+    if {[string match "span_*" $tag] && [llength [$w tag nextrange $tag $from $to]]} {
+      $w tag delete $tag
+    }
+  }
+  $w configure -state normal
+  $w delete $from $to
+  # Text inserted between two characters takes the tags they share. An untagged
+  # one after the insert mark keeps the new text as plain as at the end.
+  $w insert $from " " {}
+  $w mark set insert $from
+  ::htext::display $w $str "" 1 0 "mTagProcess" "cTagProcess" [list $openBefore $openAfter]
+  $w configure -state normal
+  $w delete insert
+  $w configure -state disabled
+}
+
+proc ::htext::display {w helptext {section ""} {fixed 1} {showDiagramm 0} {m_callback "mTagProcess"} {c_callback "cTagProcess"} {inner ""}} {
   global helpWin
   # set start [clock clicks -milli]
   set helpWin(Indent) 0
 set ::htext::interrupt 0
 set ::htext::baseId ""
-  $w mark set insert 0.0
   $w configure -state normal
-  ::htext::resetSpanTags $w
-  ::htext::clearBoards $w
+  if {$inner eq ""} {
+    set at end
+    $w mark set insert 0.0
+    ::htext::resetSpanTags $w
+    ::htext::clearBoards $w
+  } else {
+    # Called by ::htext::replace, which has set the insert mark.
+    set at insert
+    lassign $inner openBefore openAfter
+    foreach tag $openBefore { set startIndex($tag) [$w index insert] }
+  }
   set linkName ""
   
   set count 0
@@ -683,12 +720,12 @@ set ::htext::baseId ""
         set tagName "span"
       }
       
-      if {$tagName == "h1"} {$w insert end "\n"}
+      if {$tagName == "h1"} {$w insert $at "\n"}
       
     }
     
     # Now insert the text up to the formatting tag:
-    $w insert end [string range $str 0 [expr {$startPos - 1}]]
+    $w insert $at [string range $str 0 [expr {$startPos - 1}]]
     
     # Check if it is a name tag matching the section we want:
     if {$section != ""  &&  [strIsPrefix "name " $tagName]} {
@@ -700,14 +737,14 @@ set ::htext::baseId ""
       # Get rid of initial "/" character:
       set tagName [string range $tagName 1 end]
       switch -- $tagName {
-        h1 - h2 - h3 - h4 - h5  {$w insert end "\n"}
+        h1 - h2 - h3 - h4 - h5  {$w insert $at "\n"}
       }
-      if {$tagName == "p"} {$w insert end "\n"}
-      #if {$tagName == "h1"} {$w insert end "\n"}
-      if {$tagName == "menu"} {$w insert end "\]"}
+      if {$tagName == "p"} {$w insert $at "\n"}
+      #if {$tagName == "h1"} {$w insert $at "\n"}
+      if {$tagName == "menu"} {$w insert $at "\]"}
       if {$tagName == "ul"} {
         incr helpWin(Indent) -4
-        $w insert end "\n"
+        $w insert $at "\n"
       }
       if {[info exists startIndex($tagName)]} {
         switch -- $tagName {
@@ -728,21 +765,21 @@ set ::htext::baseId ""
       switch -- $tagName {
         ul {incr helpWin(Indent) 4}
         li {
-          $w insert end "\n"
+          $w insert $at "\n"
           for {set space 0} {$space < $helpWin(Indent)} {incr space} {
-            $w insert end " "
+            $w insert $at " "
           }
         }
-        p  {$w insert end "\n"}
-        br {$w insert end "\n"}
-        q  {$w insert end "\""}
-        lt {$w insert end "<"}
-        gt {$w insert end ">"}
-        h2 - h3 - h4 - h5  {$w insert end "\n"}
+        p  {$w insert $at "\n"}
+        br {$w insert $at "\n"}
+        q  {$w insert $at "\""}
+        lt {$w insert $at "<"}
+        gt {$w insert $at ">"}
+        h2 - h3 - h4 - h5  {$w insert $at "\n"}
       }
       #Set the start index for this type of tag:
       set startIndex($tagName) [$w index insert]
-      if {$tagName == "menu"} {$w insert end "\["}
+      if {$tagName == "menu"} {$w insert $at "\["}
     }
     
     # Check if it is an image or button tag:
@@ -755,7 +792,7 @@ set ::htext::baseId ""
       set winName $w.[namespace tail $imgName]
       while {[winfo exists $winName]} { append winName a }
       if {![catch { ttk::label $winName -image $imgName -relief flat -borderwidth 0 }]} {
-        $w window create end -window $winName
+        $w window create $at -window $winName
       }
     }
     if {[strIsPrefix "button " $tagName]} {
@@ -771,12 +808,12 @@ set ::htext::baseId ""
       set winName $w.[namespace tail $imgName]
       while {[winfo exists $winName]} { append winName a }
       if {![catch { ttk::button $winName -image $imgName -command $cmd }]} {
-        $w window create end -window $winName
+        $w window create $at -window $winName
       }
     }
     if {[strIsPrefix "window " $tagName]} {
       set winName [string range $tagName 7 end]
-      $w window create end -window $winName
+      $w window create $at -window $winName
     }
     # A <board> marker asks for the position after the move it follows. With
     # the Diagram option off it is consumed silently, leaving the notation
@@ -799,7 +836,14 @@ set ::htext::baseId ""
   }
   
   # Now add any remaining text:
-  if {! $::htext::interrupt} { $w insert end $str }
+  if {! $::htext::interrupt} { $w insert $at $str }
+  if {$inner ne ""} {
+    foreach tag $openAfter {
+      if {[info exists startIndex($tag)]} {
+        $w tag add $tag $startIndex($tag) insert
+      }
+    }
+  }
   
   if {$seePoint != ""} { $w yview $seePoint }
   $w configure -state disabled

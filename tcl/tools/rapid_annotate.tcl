@@ -148,7 +148,9 @@ proc ::rapid_annotate::publishProgress {id} {
             cancel [list ::enginewin::stop $id]]]
     }
     set total 0
-    catch { set total [dict size [::rapid_annotate::mainLinePositions]] }
+    # As many as ::rapid_annotate::mainLinePositions has, without building them
+    # for every line the engine sends.
+    catch { set total [expr {max(0, [llength [sc_game UCI_mainLine]] - 1)}] }
     set done [::rapid_annotate::pending]
     # The engine searched a main-line position, not necessarily the one the
     # reader's cursor is on: use the Go position it is working from.
