@@ -517,8 +517,11 @@ proc ::engine::onMessages_ {id channel} {
         }
         if {[clock milliseconds] >= $sliceEnd} {
             # Not a readable event: the lines already read from the pipe would
-            # raise it at once, before the idle loop has drawn anything.
-            after 1 [list ::engine::nextSlice_ $id $channel]
+            # raise it at once, before the idle loop has drawn anything. And
+            # not a timer with a delay: Windows rounds it up to its clock tick,
+            # longer than the slice. The "after 0" keeps an "update idletasks"
+            # from reading the next slice.
+            after idle [list after 0 [list ::engine::nextSlice_ $id $channel]]
             return
         }
     }
