@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.4.97" date="2026-12-24">
+      <description>
+        <p>UI improvements</p>
+      </description>
+    </release>
  <release version="5.1.4.96" date="2026-12-23">
       <description>
         <p>Coach, theme, translations improvements and bug fixes</p>
