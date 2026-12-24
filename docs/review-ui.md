@@ -245,7 +245,8 @@ The answer comes from the position, not from a model:
   onto a move the answer was never about.
 
 Prose is an enrichment over those facts and can be absent. One sentence is asked
-of the review's own queue (`::reviewprose::run`), one item, `max` 160, keyed by
+of the review's own queue (`::reviewprose::run`), one item with no token cap
+(the sentence's length is asked for in the prompt), keyed by
 the move, so the press returns immediately and the sentence is added to the
 facts line when it arrives. With no provider, a queue that is already busy, a
 failed request or a cancelled run the facts line is exactly what was written and
@@ -1076,9 +1077,10 @@ both `level`, and the error's own section then carries no balance fact to point
 at.
 
 **The level the prose names is this game's play, not the player.** The summary's
-`LEVEL:` line starts from a FACTS line `the level this game's play showed: White
-<word>, Black <word>`, and the prompt requires the sentence to be about the play
-(`White played like a grandmaster in this game`), never about the player. Those
+level statement starts from a FACTS line `the level this game's play showed:
+White <word>, Black <word>`, and the prompt requires the statement to be about
+the play (`White played like a grandmaster in this game`), never about the
+player. Those
 words are read off the **performance rating** —
 `::reviewreport::sideSummary`'s `rating`, the same number the header prints — by
 `::reviewcoach::levelBand`, never off the PGN's `WhiteElo`/`BlackElo`. Repeating
@@ -1105,9 +1107,10 @@ labels, so it is written in the language `Options → Language` shows. Each prom
 ends with one directive naming that language (`- Write the answer in Spanish.`)
 and keeps SAN notation as FACTS writes it — a move is named the way the
 scoresheet names it, with its own number (`7...Nf3`, `8.Bb5`), and the fifty-move clock is
-stated in moves (`49 of 50`) — the summary prompt keeps the three
-labels `SUMMARY:`, `LEVEL:` and `OPENING:` because `parseSummary` reads them
-back, and translates only their text. English adds no directive — the prompt is
+stated in moves (`49 of 50`) — the summary prompt keeps the two
+labels `SUMMARY:` and `OPENING:` because `parseSummary` reads them
+back, and translates only their text; a `LEVEL:` line from an older reply is read
+past and ignored. English adds no directive — the prompt is
 already English — and a language with no name in the table gets none rather than
 a wrong one. The banned label words are also named in the chosen language
 (`::movelabels::text`), so a model is not told to avoid "mistake" and then free
@@ -1131,36 +1134,46 @@ question are built from the same document, so the rules and the ask cannot
 disagree about whether there is a turn.
 
 **A reply is read, not trusted.** `parseSummary` reads the model's answer back
-into the three blocks the writer places — `summary`, `level` and `opening` — and
-nothing else. A block the prompt never asked for is not invented as one; a block
-that is missing comes back empty, so the writer writes no line for it; `NONE` is
-the answer the prompt asks for when there is no opening name. The reply is also
-cleaned before it is stored (`::reviewprose::clean`): typographic dashes and
-quotes become ASCII, because scid reads comments in the host codepage and a
-UTF-8 em dash arrives as mojibake; square brackets are removed, so a model cannot
-close the block it is writing in or open a token of its own; the text is trimmed,
-and an answer past 1200 characters is cut — at a full stop, never mid-word,
-because half a sentence reads as a defect in the review. Its SAN case correction
-is undone for the notation FACTS wrote: the cleaner upper-cases a lower-case piece
-letter, and a b-file pawn capture is spelled exactly like a lower-case bishop
-capture, so `9.bxc6` copied from FACTS was saved as `9.Bxc6` — a different move
-from the one on the scoresheet. FACTS knows what it wrote, so a pawn capture is
-put back where the game holds no move written the same way; a game that also has
-a bishop capture on that square (`Bxc6`) leaves the answer exactly as the model
-wrote it, because the capital may be naming that real move. The move number and
-dots around the token are never touched.
+into the two blocks the writer places — `summary` and `opening` — and nothing
+else. A block the prompt never asked for is not invented as one (a `LEVEL:` line
+from an older reply is read past and ignored); a block that is missing comes back
+empty, so the writer writes no line for it; an unlabelled line after an
+`OPENING:` block that already holds a name is prose the model added and is
+ignored rather than folded into the name; `NONE` is the answer the prompt asks
+for when there is no opening name. The reply is also cleaned before it is
+stored (`::reviewprose::clean`): typographic dashes and quotes become ASCII,
+because scid reads comments in the host codepage and a UTF-8 em dash arrives as
+mojibake; square brackets are removed, so a model cannot close the block it is
+writing in or open a token of its own; the text is trimmed, and the cleaner
+never cuts an answer — there is no character cap on a review-prose answer,
+because a cut would take a labelled line (`OPENING:`) with it. Only a reply the
+transport reports as cut is trimmed, to its whole sentences. Its SAN case
+correction is undone for the notation FACTS wrote: the cleaner upper-cases a
+lower-case piece letter, and a b-file pawn capture is spelled exactly like a
+lower-case bishop capture, so `9.bxc6` copied from FACTS was saved as `9.Bxc6`
+— a different move from the one on the scoresheet. FACTS knows what it wrote, so
+a pawn capture is put back where the game holds no move written the same way; a
+game that also has a bishop capture on that square (`Bxc6`) leaves the answer
+exactly as the model wrote it, because the capital may be naming that real move.
+The move number and dots around the token are never touched.
 
-**A budget is spent on the model's thinking too.** Each item carries a `max`
-that is the request's `max_tokens` — 2400 for the summary's three labelled
-lines, 1200 for a phase paragraph, 800 for a move's note. It is not the answer's
-length: a model that reasons before it writes spends the same budget on the
-reasoning, and one that spends all of it answers with nothing (an empty reply at
-`finish_reason: "length"`) or with half a sentence. That is how a phase came out
-with its figures and no prose. The transport records that stop
-(`::auto_comment::noteCut`), and the queue asks the same question **once** more
-at twice the budget before it writes anything; a reply still cut at that point
-keeps only its whole sentences, and one that never reached a full stop is
-reported instead of written.
+**No token cap is sent.** A cap is on the whole completion, and a model that
+reasons before it writes spends it on the reasoning: a budget sized for the
+answer turns into a shorter answer, or when the thinking eats all of it into
+none at all (an empty reply at `finish_reason: "length"`), which is how a phase
+came out with its figures and no prose. So an item's `max` is 0, the answer's
+length is asked for in the prompt instead (where the model can see it), and the
+stored text is not cut by length, because a cut would drop the answer's own
+labels. With a budget of 0 the request body carries no `max_tokens` key:
+Phoenix Grove still sends its documented `max_tokens: 32768` ceiling, and Gemini
+and DeepSeek take no budget at all. When the transport still reports a reply
+ran out of room (`::auto_comment::noteCut`), the queue does not re-ask at a
+larger budget, because with no cap sent the endpoint's own limit cut it and
+asking again would buy the same cut: the reply keeps only its whole sentences,
+and one that never reached a full stop is reported instead of written. The
+budget-retry path (an item carrying its own `max` is re-asked once at twice the
+budget) exists and is tested, but nothing this layer writes sets a per-item
+budget.
 
 There is no per-sentence check against the FACTS block. A reply that names a
 move, a number or a phase outside its block is placed as written — the facts
@@ -1203,7 +1216,7 @@ Placement, each block on a line of its own:
 
 | Answer | Where it goes |
 | --- | --- |
-| `summary` | the three labelled lines at the start of the game's comment (ply 0): `Summary:`, `Level:`, `Opening:` — the labels are written in the window's language, English shown here |
+| `summary` | the two labelled lines at the start of the game's comment (ply 0): `Summary:` and `Opening:` — the labels are written in the window's language, English shown here. The `Summary:` line carries the whole game overview: the turning move and its cost, how each side played, and what most of the weaker side's errors had in common. A `Level:` line from an older review is stripped on re-review and no longer written |
 | `phase` | a line at the phase's last move: `[Opening phase] moves 1-10 - accuracy W 84.0% B 79.1%, ACPL W 34 B 41.` and then the prose. The label follows the window's language like the figures after it - a Spanish window reads `[Fase de medio juego] jugadas 11-30 - precisión…` - and a block written before the label changed (`[Phase …]`) is still replaced on a re-review. The line is recognised by the label **and** by that catalogue's whole figures string — the conversions matched as numbers, so a catalogue whose figures open with them (Korean, Turkish) works the same way — so a reader's sentence that merely names a phase (`1. e4 e5 [Opening phase] my own analysis`) is left alone |
 | `moment` | `[Coach] …` at the move the prompt was about, after the label and the score |
 
@@ -1355,7 +1368,7 @@ provenance colour, chosen by the writer and not by the shape of the text:
 | Writer | Colour | What it writes |
 | --- | --- | --- |
 | `::review` | green `#008000` | the move verdicts (`[Best] [%eval …]`, `[Book]`) and the `[Game review]` report block |
-| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Level:`/`Opening:` block, `[Opening phase]` / `[Middlegame phase]` / `[Endgame phase]` lines and `[Coach] …` moments |
+| `::reviewcoach` | blue `#3B82F6` | the coach's `Summary:`/`Opening:` block (an older `Level:` line is stripped), `[Opening phase]` / `[Middlegame phase]` / `[Endgame phase]` lines and `[Coach] …` moments |
 | the reader | `::pgnColor(Comment)` (default green `#008b00`) | text typed without a formatting span |
 
 `tcl/tools/comment_colors.tcl` writes the colour as the comment editor's own
@@ -1409,8 +1422,8 @@ plain-text form.
 | `tests/tcl/comment_infobar_tk.tcl` | 36 checks: under Tk: the palette follows the Lichess/ChessBase annotation format, the Format menu offers it as two columns of unlabelled squares with a custom-colour entry, the Info Bar prints a coloured comment rather than its span tags, an invalid span colour falls back to the comment colour, and unused colour tags are pruned |
 | `tests/tcl/game_info_comment.tcl` | 12 checks: the Game Info panel keeps the comment's spans for htext, normalizes a bare span, keeps the words after a width cut, decodes entities, and leaves a literal angle bracket to htext |
 | `tests/tcl/comment_facts.tcl` | 175 checks: the position core against the published perft counts, the exact block for a mating move, each rule line stated positively and negatively, the fifty-move clock stated in moves, a played move named by its annotation (`11.Bd3`, `11...c5`) with the description kept as the fallback when no converter can name it, a record's own SAN used as it stands, a set-up game at Black's 30th move named `30...e1=Q` with its punishment reply `31.Kf1`, a gain that survives the recapture (the owner's `7.h3 7...Bxf3`: the even exchange named by its square rather than piece for piece, nothing threatened, no fork) with a safe double attack still naming both targets, a target the survival filter rejected kept out of the threat list, a punishment piece taken back forking nothing, a Chess960 castling reply (the king onto its own rook) named as a punishment while the same encoding without the right names nothing, a Chess960 castle's landing square (`lands`: the king's own g or c file, with the castled king's attacks read from there rather than from the rook's square the encoding names), the engine's line as SAN numbered from the position's own fullmove — one conversion per line, a line that starts on Black, a mate score surviving it, the "no bare UCI" and "one number per move" invariants — that no fact recites a continuation of the engine's line or of the punishment, a punishment named by its annotation with what it does on the position it reaches, and a reply the position cannot play naming no punishment |
-| `tests/tcl/review_coach.tcl` | 436 checks: the move facts, the game-level facts, the turning move — the owner's own game (Hornet Open round 2) answered as `26.Ne3` rather than the last error of a lost position, before the ply the decisive lead starts, with the middlegame facts still naming 24.g6 and 26.Ne3, a collapse holding a genuine blunder still answers that blunder, an error that still left the loser at 36% not named, a recovery before the collapse not naming an obsolete error, a swing whose loser held a lead and gave it back naming the error that gave it back rather than the one that gave it away, a sealed game whose later error is not the turning move (the window ends where the turns fact seals it), a game whose only errors come after the seal naming no turn at all, whose error the line may name — a winner's own error never named as the turn while the loser's own error is, an unspecified result leaving the side to the final eval, a decisive result that disagrees with the eval neither changing the side nor silencing the line, an error made before a decisive lead the loser gave back named by neither the scan nor the summary's fallback while one made before a lead that held to the end is still the turn, and a drawn game still naming the move that threw the win with neither side called a winner or a loser — the punishment read where the exchange settles (a fixed six-ply window's answer pinned against the settled one, the window's own edge kept when the game ends on its last ply, a quiet punishment's balance line, a quiet fork walked through to the material it wins), the game's turns as one ordered list with a set-up game numbered from its own FEN, the phase facts (the middlegame's opening move with the signal that crossed at it, and the endgame's opening move with the total it crossed at), that the phase paragraph may carry the state at the start and the change by the end in one sentence or two, and that it names the boundary FACTS gives for the phase that starts there while the opening names none, a phase block labelled `[Opening phase]`/`[Middlegame phase]` with the old `[Phase …]` form still stripped, and a catalogue entry used the moment one exists, a reader's line that merely names a label left alone while the catalogue's own figures line goes, a label whose figures sit on the next line kept with them, that every language catalogue defines the three phase labels, the level band read from the report's own rating with each of its seven edges pinned, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, that the digits rule exempts a move's annotation, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply, a summary asked for no turning move when the facts carry none (and still asked for it when they do), the notation FACTS wrote surviving the reply cleaner's case correction (a pawn capture put back, a suffixed `Bxc6+`/`Bxc6#` left alone), the game's identifying facts, the punishment named by its annotation with no continuation printed, `11...c5` named as the scoresheet names it with no c6 square offered, a cost the better move shares reported as shared rather than as the error, a shared cost only for the same piece on the same square (a piece of the other colour, or another rook, is a different cost), a bad move's block stating the balance before, the balance after and the balance after the better move as three separate facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands with a note and a phase block sharing one move (and the phase block written above that note whatever the ask order), a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
-| `tests/tcl/review_prose.tcl` | 63 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, the cleaning of what a model writes, and the status a caller asks for |
+| `tests/tcl/review_coach.tcl` | 476 checks: the move facts, the game-level facts, the turning move — the owner's own game (Hornet Open round 2) answered as `26.Ne3` rather than the last error of a lost position, before the ply the decisive lead starts, with the middlegame facts still naming 24.g6 and 26.Ne3, a collapse holding a genuine blunder still answers that blunder, an error that still left the loser at 36% not named, a recovery before the collapse not naming an obsolete error, a swing whose loser held a lead and gave it back naming the error that gave it back rather than the one that gave it away, a sealed game whose later error is not the turning move (the window ends where the turns fact seals it), a game whose only errors come after the seal naming no turn at all, whose error the line may name — a winner's own error never named as the turn while the loser's own error is, an unspecified result leaving the side to the final eval, a decisive result that disagrees with the eval neither changing the side nor silencing the line, an error made before a decisive lead the loser gave back named by neither the scan nor the summary's fallback while one made before a lead that held to the end is still the turn, and a drawn game still naming the move that threw the win with neither side called a winner or a loser — the punishment read where the exchange settles (a fixed six-ply window's answer pinned against the settled one, the window's own edge kept when the game ends on its last ply, a quiet punishment's balance line, a quiet fork walked through to the material it wins), the game's turns as one ordered list with a set-up game numbered from its own FEN, the phase facts (the middlegame's boundary reason and the endgame's 26-point threshold, neither naming the move, the opening carrying no start-state line and no boundary, and an unknown boundary signal raising), the shared phase rules carrying the invariants only (no state rule, no boundary rule, no change-one-move-at-a-time rule, no sentence-count limit, the event ban kept), each phase's focus pinned apart (the opening's end-state ask and what it produced, the middlegame's phase description and boundary reason, the endgame's ending ask and boundary reason, each naming its own `[facts phase …]` section), every phase prompt carrying its own focus and the same shared rules block, and an unknown phase raising, a phase block labelled `[Opening phase]`/`[Middlegame phase]` with the old `[Phase …]` form still stripped, and a catalogue entry used the moment one exists, a reader's line that merely names a label left alone while the catalogue's own figures line goes, a label whose figures sit on the next line kept with them, that every language catalogue defines the three phase labels, the level band read from the report's own rating with each of its seven edges pinned, the prose markers, that the header block comes off without taking the report's header with it, what a prompt may name and what it may not, that the digits rule exempts a move's annotation, which prompts a results set has and in what order, that a brilliant key moment gets no prompt, that the same set gives the same prompts, the summary reply (the combined Summary line carrying the levels and the common-error theme, asked as two labelled lines with no LEVEL label and no sentence or word cap, an old three-line reply's Level line read past and ignored, a wrapped summary paragraph keeping its continuation line, an unlabelled line after OPENING: not joining the opening name while a name on the line after its label is read, an empty SUMMARY: line refused while a summary starting on the next line fits, and a re-review stripping an old Level line), a summary asked for no turning move when the facts carry none (and still asked for it when they do), the notation FACTS wrote surviving the reply cleaner's case correction (a pawn capture put back, a suffixed `Bxc6+`/`Bxc6#` left alone), the game's identifying facts, the punishment named by its annotation with no continuation printed, `11...c5` named as the scoresheet names it with no c6 square offered, a cost the better move shares reported as shared rather than as the error, a shared cost only for the same piece on the same square (a piece of the other colour, or another rook, is a different cost), a bad move's block stating the balance before, the balance after and the balance after the better move as three separate facts, and the prose layer: what a strip takes off and what a reader's own note keeps, where each answer lands with a note and a phase block sharing one move (and the phase block written above that note whatever the ask order), a second review replacing the first, a failed answer leaving no block, the coach off taking only its own prose, what a cancelled run reports, and the queue being wired to the prompts (including a queue that refuses to start) |
+| `tests/tcl/review_prose.tcl` | 156 checks: one prompt at a time in order, each item's own token budget, a reply the transport reports as cut asked once more at twice the budget and then trimmed to whole sentences (or reported when it has none), the cache answering a second run, a failed request dropped without failing the run, a reply for a question that is no longer outstanding ignored, a cancelled run's answer never landing in the next run, a long answer kept whole with no character cap and its labelled lines preserved, the cleaning of what a model writes, and the status a caller asks for |
 | `tests/tcl/review_threat.tcl` | 121 checks: the SAN and the words of a mating threat, a fork naming the piece it wins and not calling a defended piece hanging, a quiet move answered as "no immediate threat", the FACTS block and the prompt, the one short `Go` (depth 14, the review's cap, `MultiPV 1`) after a `NewGame` that carries the game's variant, the watchdog derived from that cap, the review's thread and hash budget on the probe's second process while the preset's non-resource options are kept, the connection closed exactly once in the reply and a late reply after it harmless, a non-UCI preset refused, the facts line landing in the move's comment with the reader's note and the cursor kept and a re-press replacing it, the comment window refreshed after a write, the coach's note on the same move surviving the strip, a late answer landing on the move it was asked about, a game that changed being refused, a different game at the same ply and FEN being refused, a terminal `(none)` reply, an illegal engine move and an unverifiable legal-move list each reported without a write, one sentence through the real prose queue appended to that line (and absent, failed, cancelled, busy and queue-less runs each leaving the facts line exactly as written), and the four refusals `ask` makes plus the whole press end to end |
 | `tests/tcl/review_diagram_scid.tcl` | 22 checks: in the built app, the review's marks against the real `sc_pos` - the six move marks come back as symbols and the diagram as `$201`, `::review::nags` decodes it, a second review of the same game keeps exactly one `D` (and `hasDiagram` sees it), a mark the layer does not own survives a clear-and-rewrite, and `$44`/`$147` round-trip because the table's symbols are ones `game_parseNag` accepts |
 | `tests/tcl/review_transport.tcl` | 36 checks: a stub `curl` on PATH sleeps for a second, `queryAsync` returns in under 500 ms and its callback then arrives with the text, no blocking query command exists, two requests in flight do not cross, a refused provider starts no process, a failed request is an `ERROR:` string, Cancel kills the child and drops its reply (with the Windows `taskkill` fallback pinned), and no request or reply file is left behind |
@@ -1495,7 +1508,8 @@ review layer that answers a question about a single position:
   search is refused with a message and writes nothing;
 - **one sentence, on the queue** — the real `::reviewprose` is driven over a stub
   provider: the facts are in the comment before the model is asked, exactly one
-  question goes to the queue (one sentence, `max` under 300, keyed by the move),
+  question goes to the queue (one sentence asked for in the prompt, no token cap
+  asked of the transport, keyed by the move),
   and the answer is added to that same line after the facts. No provider, a
   failed request, a cancelled run, a queue already busy and a build without the
   queue each leave the facts line exactly as written and show nothing;

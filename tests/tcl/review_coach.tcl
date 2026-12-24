@@ -23,6 +23,14 @@ proc check {label cond {detail ""}} {
 proc checkEq {label got want} {
     check $label [expr {$got eq $want}] "got '$got' want '$want'"
 }
+# The one FACTS line that opens with a given prefix, so a check can pin the
+# whole line rather than a substring that a longer line would also match.
+proc factLine {facts prefix} {
+    foreach ln [split $facts "\n"] {
+        if {[string first $prefix $ln] == 0} { return $ln }
+    }
+    return ""
+}
 # The coach writes its blocks inside its colour span; the tests spell that out.
 proc coachSpan {text} { return [::commentcolors::wrapCoach $text] }
 
@@ -119,12 +127,12 @@ foreach {lo hi word} {
 }
 checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 
-# The LEVEL sentence names one thing that would have improved the weaker side's
-# play, and it must come from the facts rather than from the rule's own example:
-# the example was copied verbatim into a game where nothing was hanging.
-# The LEVEL sentence generalises about the weaker side's errors, so the facts
-# have to show more than one: a single "costliest error" fact turned the answer
-# into a recitation of that move, which the scoresheet already annotates.
+# The combined summary's common-error statement names one thing that would have
+# improved the weaker side's play, and it must come from the facts rather than
+# from the rule's own example: the example was copied verbatim into a game where
+# nothing was hanging. It generalises about the weaker side's errors, so the
+# facts have to show more than one: a single "costliest error" fact turned the
+# answer into a recitation of that move, which the scoresheet already annotates.
 check "the game facts list the weaker side's errors" \
     [expr {[string first "the errors by White" $gf] >= 0}] $gf
 check "each with the opponent's answer, named once in the heading" \
@@ -1092,43 +1100,60 @@ check "and forbid the word at the reader" \
         [string tolower [::reviewcoach::phaseRules]]] >= 0}] \
     [::reviewcoach::phaseRules]
 
-# The paragraph was told to open with ONE sentence carrying both halves - who
-# stood better at the start, and whether it changed. A real review met that by
-# folding three clauses into one sentence with no subject at all ("White stood
-# level at the start of the middlegame and came out of it Black's clear superior
-# having lost ground badly"). The facts stay demanded; the sentence count is the
-# writer's, so the demand is gone and the choice is stated.
+# The shared phase rules hold the invariants only: the state rule and the
+# boundary rule are phase-conditional, so they live in the per-phase focus that
+# phaseAsk returns, and the shared block no longer asks for either. The length is
+# the writer's: the sentence-count limit is gone, so the choice is not stated.
 set pr [::reviewcoach::phaseRules]
 check "the phase rules no longer demand one sentence for the state" \
     [expr {[string first "Open with one sentence on the state of the phase" $pr] < 0}] $pr
-check "and leave the number of sentences to the writing" \
-    [expr {[string first "One sentence or two" $pr] >= 0}] $pr
-check "while still asking who stood better and whether it changed" \
-    [expr {[string first "who stood better when it began" $pr] >= 0 \
-        && [string first "whether that changed by its end" $pr] >= 0}] $pr
-# The boundary is in FACTS and was not used: the opening's paragraph said only
-# "level when the opening began and level when it ended", though FACTS named
-# 10...b5 as the move that closed the phase. So the rules now ask for it, and
-# say that a phase which opens where the previous one ended needs no line of
-# its own.
-check "the rules ask for the boundary move FACTS names" \
-    [expr {[string first "the move the middlegame starts with" $pr] >= 0 \
-        && [string first "the move the endgame began with" $pr] >= 0}] $pr
-check "and say the opening, which starts with the game, has none" \
-    [expr {[string first "the opening, which starts with the game" $pr] >= 0}] $pr
-# The boundary sentence names a move without saying what it allowed, which the
-# "name a move only when you are stating what it allowed" rule otherwise forbids:
-# the exception has to be in the rule the model reads, or it has two instructions
-# and the sentence it was just asked for is the one they disagree about.
-check "and the naming rule excepts the boundary move it asks for" \
-    [expr {[string first "or when it is the boundary move the rule above asks you to name" $pr] >= 0}] $pr
+check "and carry no sentence-count limit" \
+    [expr {[string first "One sentence or two" $pr] < 0 \
+        && [string first "Three to five sentences" $pr] < 0}] $pr
+check "and ask for plain prose alone" \
+    [expr {[string first "- Plain prose: no list, no heading, no preamble, no markdown." $pr] >= 0}] $pr
+check "the shared phase rules carry no state rule" \
+    [expr {[string first "who stood better when it began" $pr] < 0 \
+        && [string first "Give the state of the phase" $pr] < 0}] $pr
+check "and no boundary rule" \
+    [expr {[string first "When FACTS says why this phase began where it did" $pr] < 0 \
+        && [string first "Do not name the move that starts the phase" $pr] < 0 \
+        && [string first "says nothing about a boundary" $pr] < 0}] $pr
+# The rule that invited the model to retell each error's move notes is gone: the
+# per-phase focus asks for how the balance moved instead.
+check "and no rule asks for the change one move at a time" \
+    [expr {[string first "what changed it" $pr] < 0 \
+        && [string first "one change at a time" $pr] < 0}] $pr
+# The naming rule needs no exception now: a boundary move is named only for what
+# it allowed or prevented, like any other move.
+check "and the naming rule names a move only for what it allowed or prevented" \
+    [expr {[string first "- Name a move only when you are stating what it allowed or prevented. Never simply report that a move was played." $pr] >= 0 \
+        && [string first "or when it is the boundary move the rule above asks you to name" $pr] < 0}] $pr
+
+# Each phase's focus is its own instruction: the opening has no boundary or
+# earlier state, the middlegame and endgame state the reason their boundary fell
+# there without naming the move, and neither retells the phase's error notes.
+set askOpening "You are writing about the opening phase: the section \[facts phase opening\]. Write a paragraph that describes how the opening went: who stood better by its end and what the opening produced for the middlegame. The opening has no boundary reason and no earlier state in FACTS; do not write about how it began."
+set askMiddlegame "You are writing about the middlegame: the section \[facts phase middlegame\]. Write a paragraph that describes the middlegame as a phase. Begin with the reason FACTS gives for the middlegame beginning where it did; do not name the move that starts it. Say who stood better when it began, who stood better when it ended, and how the balance moved between the two; then what the phase was like - what the better side did to build or keep the advantage, and what the worse side was trying to do. The errors in this phase each have their own note: do not recount them here. Name a move only where the phase's story turns on it, and only for what it did to the balance."
+set askEndgame "You are writing about the endgame: the section \[facts phase endgame\]. Write a paragraph that describes the ending. Begin with the reason FACTS gives for the endgame beginning where it did; do not name the move that starts it. Say who stood better when it began and when it ended - whether the better side converted cleanly or let chances slip, and whether the worse side had a real chance. The errors in this phase each have their own note: do not recount them here. Name a move only where the story of the ending turns on it."
+checkEq "the opening's focus asks for its end state and what it produced" \
+    [::reviewcoach::phaseAsk opening] $askOpening
+checkEq "the middlegame's focus asks for the phase and its boundary reason" \
+    [::reviewcoach::phaseAsk middlegame] $askMiddlegame
+checkEq "the endgame's focus asks for the ending and its boundary reason" \
+    [::reviewcoach::phaseAsk endgame] $askEndgame
+check "an unknown phase raises" \
+    [expr {[catch {::reviewcoach::phaseAsk bogus}] == 1}]
 
 set pf [::reviewcoach::phaseFacts $moves opening]
 check "a phase has its figures" \
     [expr {[string first "phase: opening" $pf] >= 0 && [string first "accuracy:" $pf] >= 0}]
-check "and the state at its ends" \
-    [expr {[string first "state at the start of this phase:" $pf] >= 0 \
-        && [string first "state at the end of this phase:" $pf] >= 0}]
+check "and the opening states where it ended" \
+    [expr {[string first "state at the end of this phase:" $pf] >= 0}] $pf
+# The opening starts level, so stating where it began states the obvious: its
+# FACTS drop the start line the middlegame and endgame keep.
+check "but no state at the start of the opening" \
+    [expr {[string first "state at the start of this phase:" $pf] < 0}] $pf
 
 # A phase lists the moves the facts can say something about. The swing rule it
 # used before admitted quiet moves in a level opening and dropped the errors of
@@ -1353,9 +1378,37 @@ check "the phase prompt carries the facts" \
     [expr {[string first $doc $pp] > 0 && [string first "Never name a piece" $pp] > 0}]
 check "and names the phase section it is about" \
     [expr {[string first {[facts phase opening]} $pp] > 0}]
+check "and carries its own phase's focus" \
+    [expr {[string first $askOpening $pp] == 0}] $pp
+set ppm [::reviewcoach::phasePrompt middlegame $doc]
+check "the middlegame prompt carries its own focus, not the opening's" \
+    [expr {[string first $askMiddlegame $ppm] == 0 \
+        && [string first $askOpening $ppm] < 0}] $ppm
+set ppe [::reviewcoach::phasePrompt endgame $doc]
+check "the endgame prompt carries its own focus, not the middlegame's" \
+    [expr {[string first $askEndgame $ppe] == 0 \
+        && [string first $askMiddlegame $ppe] < 0}] $ppe
+# One shared rules block for all three, after the focus.
+check "and all three carry the same shared phase rules" \
+    [expr {[string first [::reviewcoach::phaseRules] $pp] > 0 \
+        && [string first [::reviewcoach::phaseRules] $ppm] > 0 \
+        && [string first [::reviewcoach::phaseRules] $ppe] > 0}]
 set sp [::reviewcoach::summaryPrompt $doc]
 check "the summary prompt carries the facts" \
-    [expr {[string first $doc $sp] > 0 && [string first "at most three sentences" $sp] > 0}]
+    [expr {[string first $doc $sp] > 0}]
+check "the summary asks for two labelled lines and no LEVEL line" \
+    [expr {[string first "Answer in exactly two lines" $sp] >= 0 \
+        && [string first "SUMMARY:" $sp] >= 0 && [string first "OPENING:" $sp] >= 0 \
+        && [string first "LEVEL:" $sp] < 0}] $sp
+check "and sets no sentence or word cap on the combined summary" \
+    [expr {[string first "at most three sentences" $sp] < 0 \
+        && [string first "sixty words" $sp] < 0 \
+        && [string first "one short paragraph" $sp] >= 0}] $sp
+check "the combined summary carries the levels and the common-error theme" \
+    [expr {[string first "how each side played" $sp] >= 0 \
+        && [string first "what most of the weaker side's errors had in common" $sp] >= 0 \
+        && [string first {never "White is a grandmaster"} $sp] >= 0 \
+        && [string first "do not use the words habit or pattern" $sp] >= 0}] $sp
 
 # The rules that could be read two ways are pinned by the wording that replaced
 # them. "Do not describe what a line shows beyond the moves printed in it" banned
@@ -1411,12 +1464,14 @@ check "the move block treats a better move as the punishment is treated" \
 check "and says whether the game played the punishment" \
     [expr {[string first "says whether the game played it" \
         [::reviewcoach::moveRules]] >= 0}] [::reviewcoach::moveRules]
-# A model may put the three labels on one line; the values are still three, and
-# the parse must split on the labels rather than on newlines.
+# A model may put its labels on one line; the values are still read, and an old
+# LEVEL line is read past rather than folded into the summary.
 set oneLine [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9. LEVEL: both played like club players. OPENING: French: Advance"]
 checkEq "the summary parses labels written on one line" \
-    [list [dict get $oneLine level] [dict get $oneLine opening]] \
-    [list "both played like club players." "French: Advance"]
+    [list [dict get $oneLine summary] [dict get $oneLine opening]] \
+    [list "the game turned on move 9." "French: Advance"]
+checkEq "and an old LEVEL line is not one of its blocks" \
+    [lsort [dict keys $oneLine]] {opening summary}
 # A label is split only where a label can be: at the start of a line, or after a
 # sentence end. Splitting on any " opening:" cut a summary sentence that said
 # "the opening: a Sicilian" into a fake OPENING line.
@@ -1427,18 +1482,26 @@ checkEq "a colon in the middle of a sentence is not a label" \
 # A Chinese or Japanese sentence end is followed by the next label with no space.
 set cjk [::reviewcoach::parseSummary "SUMMARY: \u767d\u65b9\u8f93\u4e86\u3002 LEVEL: \u90fd\u5f88\u5f3a\u3002OPENING: \u897f\u897f\u91cc"]
 checkEq "a label after a full-width full stop is still a label" \
-    [list [dict get $cjk level] [dict get $cjk opening]] \
-    [list "\u90fd\u5f88\u5f3a\u3002" "\u897f\u897f\u91cc"]
+    [list [dict get $cjk summary] [dict get $cjk opening]] \
+    [list "\u767d\u65b9\u8f93\u4e86\u3002" "\u897f\u897f\u91cc"]
 check "and the sentence that used the word stays whole" \
     [expr {[string first "opening: a quiet one" [dict get $midLabel summary]] >= 0}] \
     [dict get $midLabel summary]
+check "and the old LEVEL line does not land in the summary" \
+    [expr {[string first "both club players" [dict get $midLabel summary]] < 0 \
+        && [string first "LEVEL" [dict get $midLabel summary]] < 0}] \
+    [dict get $midLabel summary]
 
-check "a summary answer must carry all three labels" \
-    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+check "a summary answer carries its SUMMARY and OPENING labels" \
+    [expr {[::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French"] \
+        && ![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it."]}]
+check "and an old LEVEL line does not stop an answer fitting" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nLEVEL: club players.\nOPENING: French"]
 
-check "the summary question says its three labels are one answer" \
+check "the summary question says its two labels are one answer" \
     [expr {[string first "not separate answers" $sp] >= 0 \
-        && [string first "nothing is written before the first" $sp] >= 0}] $sp
+        && [string first "nothing is written before the first" $sp] >= 0 \
+        && [string first "All three" $sp] < 0}] $sp
 
 # FACTS-only. The synthetic move carries a deliberately unusual SAN - a
 # disambiguated knight move - and an engine line, so the prompt has something it
@@ -1563,86 +1626,96 @@ foreach item $prompts {
 }
 checkEq "and every prompt carries its own facts" $nofacts 0
 
-# The phase boundary is named, with the signal that set it. FACTS used to say
-# only "moves in this phase: 1-4", which leaves a reader unable to tell where the
-# opening stopped - and leaves a model free to count moves and invent a boundary
-# of its own. Plies 9 and later carry a board with ten pieces beyond the pawns,
-# which is the count that ends the opening here.
+# The rules stay one shared block for every phase question: the batch writes a
+# kind's rules once, keyed by the kind alone, so splitting them per phase would
+# send the first phase's rules for all three.
+set phaseRuleStrings {}
+foreach item $prompts {
+    if {[dict get $item kind] eq "phase"} { lappend phaseRuleStrings [dict get $item rules] }
+}
+checkEq "every phase question carries the same rules" \
+    [llength [lsort -unique $phaseRuleStrings]] 1
+checkEq "and they are the phase rules" \
+    [lindex $phaseRuleStrings 0] "[::reviewcoach::phaseRules][::reviewcoach::languageDirective]"
+
+# The phase boundary states WHY it fell there, never the move that starts the
+# phase: the phase block sits on that move in the scoresheet already. Plies 9
+# and later carry a board with ten pieces beyond the pawns, which is the signal
+# that ends the opening here.
 set opf [::reviewcoach::phaseFacts $judged middlegame]
-check "the middlegame section says where it began" \
-    [expr {[string first "the middlegame begins with" $opf] >= 0}] $opf
-check "and which signal crossed, with the number it crossed at" \
-    [expr {[string first "when the pieces beyond the pawns fell to 10" $opf] >= 0}] $opf
+checkEq "the middlegame section states the reason its boundary fell there" \
+    [factLine $opf "the middlegame begins"] \
+    "the middlegame begins when 10 or fewer pieces remained on the board"
+check "the middlegame states both where it began and where it ended" \
+    [expr {[string first "state at the start of this phase:" $opf] >= 0 \
+        && [string first "state at the end of this phase:" $opf] >= 0}] $opf
 # The boundary belongs to the phase that starts there: the opening's own section
 # says nothing about it, because the game's first move is not a boundary.
-# A phase whose moves are all quiet has no notable move to name, but its own
-# boundary line names one - so "none" must except it, or the phase's facts forbid
-# the sentence the rules demand of it.
+check "and the opening section names no boundary" \
+    [expr {[string first "begins when" [::reviewcoach::phaseFacts $judged opening]] < 0}]
+
+# The boundary line no longer depends on the boundary move having a name, and
+# the phase's notable moves still name the move where it earned a section.
+set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
+set bm [::reviewcoach::moveAt $judged $bndPly]
+check "the boundary move is the one the split names" [expr {$bm ne ""}]
+set bndAnn [::reviewcoach::annotationOf $bm]
+check "and the boundary line carries no move name" \
+    [expr {$bndAnn ne "" \
+        && [string first $bndAnn [factLine $opf "the middlegame begins"]] < 0 \
+        && [string first "begins with" [factLine $opf "the middlegame begins"]] < 0}] \
+    "$bndAnn / [factLine $opf "the middlegame begins"]"
+
+# A phase whose moves are all quiet still carries its boundary reason, and the
+# facts then allow no move at all - flatly, with no exception for a boundary.
 set quietMoves {}
 foreach qm $judged { lappend quietMoves [dict merge $qm [dict create classification excellent]] }
 set qpf [::reviewcoach::phaseFacts $quietMoves middlegame]
-check "a phase of quiet moves has nothing to name but its boundary" \
-    [expr {[string first "none besides the boundary move above" $qpf] >= 0}] $qpf
-check "and the boundary it may name is the one the rules ask for" \
-    [expr {[string first "the middlegame begins with" $qpf] >= 0}] $qpf
-check "an opening with nothing notable still says none, flatly" \
-    [string match "*moves you may name in this phase: none" \
-        [::reviewcoach::phaseFacts $quietMoves opening]]
+check "a phase of quiet moves still states its boundary reason" \
+    [expr {[string first "the middlegame begins when 10 or fewer pieces remained on the board" $qpf] >= 0}] $qpf
+checkEq "and allows no move at all" \
+    [factLine $qpf "moves you may name in this phase:"] \
+    "moves you may name in this phase: none"
+checkEq "an opening with nothing notable says none, flatly" \
+    [factLine [::reviewcoach::phaseFacts $quietMoves opening] "moves you may name in this phase:"] \
+    "moves you may name in this phase: none"
 
-check "and the opening section names no boundary" \
-    [expr {[string first "phase ends after" [::reviewcoach::phaseFacts $judged opening]] < 0}]
-checkEq "the mixedness signal is named with its own measurement" \
+checkEq "the mixedness signal is stated as the entanglement it measured" \
     [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
-    "the mixedness signal crossed 168"
-# Smyrnov's test is named, not described: its own rule counts a side with fewer
-# than two rooks as connected, and a captured minor leaves an empty home square
-# without having moved, so a sentence about the board would claim more than the
-# test establishes. The definition lives in docs/phase-definitions.md.
-checkEq "Smyrnov's test is named as the test it is" \
+    "the position became greatly entangled"
+# The wording is deliberate (pawns are not pieces); do not reword it to "pieces
+# beyond the pawns" or to a list of piece types - see ::reviewcoach::boundaryWords.
+checkEq "the piece count is stated in the owner's words, pawns not counted" \
+    [::reviewcoach::boundaryWords [dict create signal pieces value 10]] \
+    "10 or fewer pieces remained on the board"
+checkEq "Smyrnov's signal is stated as the development it measured" \
     [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
-    "the Smyrnov test was satisfied"
-# A boundary move with no name asks for nothing: the line is dropped rather than
-# emitted with a hole in it ("the middlegame begins with , when ..."), and the
-# facts then allow no move at all, which "none" already says.
+    "minor piece development was completed"
+# An unrecognised signal is a programming error: there is never a phase change
+# whose reason is unknown, so the call raises rather than inventing prose.
+check "an unknown boundary signal raises" \
+    [expr {[catch {::reviewcoach::boundaryWords [dict create signal bogus value 1]}] == 1}]
+
+# The boundary line stands without the move's name, so a boundary move whose
+# annotation the board cannot build loses nothing and leaves no hole.
 set namelessMoves {}
-set bndPly 0
-catch { set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply] }
 foreach nm $judged {
-    if {$bndPly ne "" && [dict get $nm ply] == $bndPly} {
+    if {[dict get $nm ply] == $bndPly} {
         lappend namelessMoves [dict merge $nm [dict create san "" fen_before "" played ""]]
     } else {
         lappend namelessMoves $nm
     }
 }
 set npf [::reviewcoach::phaseFacts $namelessMoves middlegame]
-check "a boundary move with no name gets no line" \
-    [expr {[string first "the middlegame begins with ," $npf] < 0}] $npf
-check "and the phase then names no move at all" \
-    [expr {[string first "moves you may name in this phase: none" $npf] >= 0}] $npf
+checkEq "a boundary move with no annotation still gets the reason line" \
+    [factLine $npf "the middlegame begins"] \
+    "the middlegame begins when 10 or fewer pieces remained on the board"
 
-check "and the facts do not claim both sides had a rook pair" \
-    [expr {[string first "rooks were connected" \
-        [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]]] < 0}]
-# The move the boundary names is an index entry, not a description: given the
-# SAN the pass stores, the annotation carries the number a reader looks for -
-# and the number is the FEN's own fullmove, which is what ::facts::annotated
-# has always used, not a count from the start of the game.
-# The move the phase facts name has to be the one the split points at, not an
-# arbitrary entry: take the ply from openingEnd and read that move.
-set bndPly [dict get [dict get [::reviewreport::phaseSplit $judged] openingEnd] ply]
-set bm ""
-foreach cand $judged {
-    if {[dict get $cand ply] == $bndPly} { set bm $cand ; break }
-}
-check "the boundary move is the one the split names" [expr {$bm ne ""}]
-check "and the facts name that move by its annotation" \
-    [expr {[string first "the middlegame begins with [::reviewcoach::annotationOf $bm], when" $opf] >= 0}] $opf
-
-# The endgame's edge is stated the same way, and the rules now ask for it too.
-# The split takes the first move after the opening's boundary whose board is
-# within the endgame total (26 points, kings excluded), so the fact names that
-# move and the total: both queens come off here (38 points to 20) and the
-# recapture is the move on which the count crosses; the rooks stay on the board.
+# The endgame's edge is stated the same way, cause only: the split takes the
+# first move after the opening's boundary whose board is within the endgame
+# rule's material total (kings excluded); both queens come off here (38 points
+# to 20) and the recapture is the move on which the count crosses. The threshold
+# is the rule's own, not the total this particular board happened to land on.
 set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {white d1d8 blunder 30 900}
     {black e8d8 best 900 900}
@@ -1654,10 +1727,22 @@ set endGame [walkedGame {r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 20} {
     {black d8e8 best 900 900}
 }]
 set egf [::reviewcoach::phaseFacts $endGame endgame]
-check "the endgame section says which move began it" \
-    [expr {[string first "the endgame phase begins with" $egf] >= 0}] $egf
-check "and the material total that began it" \
-    [expr {[string first "when the material on the board fell to 20 points" $egf] >= 0}] $egf
+checkEq "the endgame section states the reason its boundary fell there" \
+    [factLine $egf "the endgame begins"] \
+    "the endgame begins when 26 points or fewer of material remained on the board"
+set egStart ""
+catch { set egStart [dict get [::reviewreport::phaseSplit $endGame] endgameStart] }
+set egm ""
+if {$egStart ne ""} { set egm [::reviewcoach::moveAt $endGame [dict get $egStart ply]] }
+check "the endgame boundary move is the one the split names" [expr {$egm ne ""}]
+set egAnn [::reviewcoach::annotationOf $egm]
+check "and the endgame boundary line carries no move name" \
+    [expr {$egAnn ne "" \
+        && [string first $egAnn [factLine $egf "the endgame begins"]] < 0}] \
+    "$egAnn / [factLine $egf "the endgame begins"]"
+check "the endgame states both where it began and where it ended" \
+    [expr {[string first "state at the start of this phase:" $egf] >= 0 \
+        && [string first "state at the end of this phase:" $egf] >= 0}] $egf
 
 # Each question travels in two halves so the batch can send the shared one once:
 # `ask` is what is particular to this question, `rules` is what every question of
@@ -2068,24 +2153,54 @@ puts "\nthe summary reply"
 
 set sm [::reviewcoach::parseSummary "summary: one line.\nLevel: club.\nOPENING: NONE"]
 checkEq "the summary tag is read whatever its case" [dict get $sm summary] "one line."
-checkEq "and the level" [dict get $sm level] "club."
 checkEq "and NONE is no opening" [dict get $sm opening] ""
-checkEq "the blocks that come back are the three the writer wants" \
-    [lsort [dict keys $sm]] {level opening summary}
+checkEq "the blocks that come back are the two the writer wants" \
+    [lsort [dict keys $sm]] {opening summary}
+check "an unexpected LEVEL line is ignored, not written into the summary" \
+    [expr {[string first "club" [dict get $sm summary]] < 0}] [dict get $sm summary]
 
 # A reply missing a block comes back with that block empty, so the writer writes
 # no line for it; the reply is not read as if the block had been there.
 set half [::reviewcoach::parseSummary "SUMMARY: a story.\nLEVEL: club player"]
 checkEq "a reply missing a block keeps the blocks it has" [dict get $half summary] "a story."
 checkEq "and the missing block comes back empty" [dict get $half opening] ""
-checkEq "and the block it has is not the whole reply" [dict get $half level] "club player"
+check "and the old LEVEL line stays out of the summary" \
+    [expr {[string first "club player" [dict get $half summary]] < 0}] [dict get $half summary]
 
-# An extra block is not one of the three the writer has, so it cannot land in
-# one of them.
+# An extra block is not one of the two the writer has, so it cannot land in one
+# of them.
 set extra [::reviewcoach::parseSummary "SUMMARY: a story.\nLEVEL: club player\nOPENING: the Italian\nMOTIFS: a fork"]
 checkEq "a block the prompt never asked for is not invented" \
-    [lsort [dict keys $extra]] {level opening summary}
+    [lsort [dict keys $extra]] {opening summary}
 checkEq "and the blocks that were asked for still land" [dict get $extra opening] "the Italian"
+
+# A model that wraps the paragraph puts its continuation on the next line. The
+# block is written on one line, so the continuation belongs to the line it
+# follows rather than being dropped.
+set wrapped [::reviewcoach::parseSummary "SUMMARY: first line of the story\nand its continuation.\nOPENING: French"]
+checkEq "a wrapped summary paragraph keeps its continuation line" \
+    [dict get $wrapped summary] "first line of the story and its continuation."
+checkEq "and the opening after it still lands" [dict get $wrapped opening] "French"
+# Prose after the OPENING line is not part of the opening's name: an unlabelled
+# line once ran on into the value ("French: Advance A closing aside ...").
+set trailing [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French: Advance\nA closing aside the model added."]
+checkEq "an unlabelled line after OPENING does not join the opening name" \
+    [dict get $trailing opening] "French: Advance"
+checkEq "and the summary is left alone by it" \
+    [dict get $trailing summary] "the game turned on move 9, and White won a rook for it."
+# The opening's name may still start on the line after its label: the label
+# alone was the shape a wrapped value took, and only a line after a VALUE is
+# the model's added prose.
+set wrappedOpen [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING:\nFrench: Advance\nA closing aside the model added."]
+checkEq "an opening name on the line after its label is read" \
+    [dict get $wrappedOpen opening] "French: Advance"
+checkEq "and the summary is left alone by it" \
+    [dict get $wrappedOpen summary] "the game turned on move 9, and White won a rook for it."
+# A reply that is only an old LEVEL line counts as labelled, so it does not
+# fall back to dumping the label into the summary.
+set onlyLevel [::reviewcoach::parseSummary "LEVEL: both played like club players."]
+checkEq "a reply that is only an old LEVEL line has no summary" \
+    [list [dict get $onlyLevel summary] [dict get $onlyLevel opening]] [list "" ""]
 
 # An empty labelled line carries no value: it must neither wipe a block that a
 # previous line filled, nor pass for a reply with no labels at all (which would
@@ -2097,11 +2212,11 @@ set emptyLabel [::reviewcoach::parseSummary "SUMMARY:\nLEVEL: club"]
 checkEq "and an empty labelled line is not read as the whole reply" \
     [dict get $emptyLabel summary] ""
 
-# No labels at all: the prompt asks for three labelled lines, and a reply that
+# No labels at all: the prompt asks for two labelled lines, and a reply that
 # ignores the shape is still read, as one summary.
 set plain [::reviewcoach::parseSummary "A single line of prose."]
 checkEq "an unlabelled reply is read as the summary" [dict get $plain summary] "A single line of prose."
-checkEq "and it leaves the other blocks empty" [dict get $plain level] ""
+checkEq "and it leaves the other block empty" [dict get $plain opening] ""
 
 puts "\nthe game's identifying facts"
 
@@ -2326,7 +2441,7 @@ foreach {kind key prompt} {
 }
 set results {}
 dict set results [list summary 0 "the summary prompt"] \
-    "SUMMARY: The game turned on move 3.\nLEVEL: Club level.\nOPENING: Test Opening."
+    "SUMMARY: The game turned on move 3.\nOPENING: Test Opening."
 dict set results [list phase opening "the opening prompt"] "Both sides developed."
 dict set results [list phase middlegame "the middlegame prompt"] "Black lost the thread."
 dict set results [list moment 5 "the moment prompt"] "The bishop was never developed."
@@ -2336,7 +2451,7 @@ set ::reviewcoach::game 7
 ::reviewcoach::place {} {} $prompts $results
 check "the summary block is at the start of the game" \
     [expr {[dict get $::fakeComments 0] eq \
-        "[coachSpan {Summary: The game turned on move 3.}]\n[coachSpan {Level: Club level.}]\n[coachSpan {Opening: Test Opening.}]"}] \
+        "[coachSpan {Summary: The game turned on move 3.}]\n[coachSpan {Opening: Test Opening.}]"}] \
     [dict get $::fakeComments 0]
 check "the summary block carries the coach's colour" \
     [expr {[string first $::commentcolors::coachColor [dict get $::fakeComments 0]] >= 0}]
@@ -2356,15 +2471,23 @@ check "a move whose answer failed gets no coach block" \
 puts "\na second review replaces the first, it does not stack"
 
 set results2 {}
-dict set results2 [list summary 0 "the summary prompt"] "SUMMARY: Replaced.\nLEVEL: New level."
+dict set results2 [list summary 0 "the summary prompt"] \
+    "SUMMARY: Replaced.\nLEVEL: New level.\nOPENING: New opening."
 dict set results2 [list moment 5 "the moment prompt"] "A new note."
+# An old review's Level line sits above the new block: the re-review strips it
+# and writes none of its own.
+dict set ::fakeComments 0 "[dict get $::fakeComments 0]\n[coachSpan {Level: Old level.}]"
 set ::reviewcoach::game 7
 ::reviewcoach::place {} {} $prompts $results2
 checkEq "one coach note on the move, not two" \
     [string map {"\n" " | "} [dict get $::fakeComments 5]] \
     "\[Mistake\] \[%eval -2.10\] |  | [coachSpan {[Coach] A new note.}]"
 checkEq "one summary block, with the new text" [dict get $::fakeComments 0] \
-    "[coachSpan {Summary: Replaced.}]\n[coachSpan {Level: New level.}]"
+    "[coachSpan {Summary: Replaced.}]\n[coachSpan {Opening: New opening.}]"
+check "the old Level line is gone and no new one is written" \
+    [expr {[string first "Old level" [dict get $::fakeComments 0]] < 0 \
+        && [string first "New level" [dict get $::fakeComments 0]] < 0 \
+        && [string first "Level:" [dict get $::fakeComments 0]] < 0}] [dict get $::fakeComments 0]
 check "the old opening sentence is gone" \
     [expr {[string first "Both sides developed" [dict get $::fakeComments 4]] < 0}]
 # And the phase that answered nothing this time still shows its figures.
@@ -2842,9 +2965,11 @@ check "the move prompt carries it" \
 check "the phase prompt too" \
     [expr {[string first "Spanish" [::reviewcoach::phasePrompt opening $doc]] >= 0}]
 set ssp [::reviewcoach::summaryPrompt $doc]
-check "and the summary names it while keeping its three labels" \
+check "and the summary names it while keeping its two labels" \
     [expr {[string first "Spanish" $ssp] >= 0 && [string first "SUMMARY:" $ssp] >= 0 \
-        && [string first "LEVEL:" $ssp] >= 0 && [string first "OPENING:" $ssp] >= 0}]
+        && [string first "OPENING:" $ssp] >= 0 && [string first "LEVEL:" $ssp] < 0}] $ssp
+check "and the directive keeps those two labels" \
+    [expr {[string first "labels SUMMARY: and OPENING:" $ssp] >= 0}] $ssp
 # A game reviewed before the language changed keeps no stale header: the English
 # labels are stripped as well as the translated ones.
 checkEq "the header block is stripped in the window's language" \
@@ -2952,8 +3077,21 @@ puts "\nthe batch asks again for what it did not answer"
 
 # The shape check. The summary is the only question whose answer carries labels
 # of its own; a phase answer holding them is the summary in the wrong place.
-check "a summary answer carries its three lines" \
-    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French"]
+check "a summary answer carries its two lines" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French"]
+check "and an old LEVEL line is not required and does not refuse it" \
+    [::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\nLEVEL: both played like club players.\nOPENING: French"]
+check "and an OPENING word inside a sentence is not the label" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: he played the opening: a quiet one, and White won a rook for it."]}]
+check "and a label shape parseSummary cannot split is refused" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\n**OPENING:** French"]}]
+# A SUMMARY: line with nothing on it is the shape and none of the content: the
+# word floor is cleared by the OPENING value, and place would write an Opening
+# line with no summary beside it.
+check "and an empty SUMMARY line is refused" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY:\nOPENING: French: Advance, and the game turned on move 9 when White won a rook"]}]
+check "a summary whose text starts on the next line still fits" \
+    [::reviewcoach::answerFits summary "SUMMARY:\nthe game turned on move 9, and White won a rook for it.\nOPENING: French"]
 # Both of these are long enough to clear the word floor, so what refuses them is
 # the label rule itself and not the floor: remove that rule and these two go red.
 check "and one without SUMMARY: is not the answer that was asked for" \
@@ -3027,7 +3165,7 @@ foreach item $bprompts {
     set kind [dict get $item kind]
     set id [::reviewprose::itemId $item]
     if {$kind eq "summary"} {
-        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French: Advance.\n"
+        append reply "\[$id\]: SUMMARY: the game turned on move 9.\nOPENING: French: Advance.\n"
     } elseif {$kind eq "phase"} {
         # The opening phase gets the summary's lines; the middlegame gets nothing.
         if {[dict get $item key] eq "opening"} {
@@ -3085,7 +3223,7 @@ set full ""
 foreach item $bprompts {
     set id [::reviewprose::itemId $item]
     if {[dict get $item kind] eq "summary"} {
-        append full "\[$id\]: SUMMARY: the game turned on move 9.\nLEVEL: both played like club players.\nOPENING: French\n"
+        append full "\[$id\]: SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French\n"
     } else {
         append full "\[$id\]: The rook left the c-file and gave White the open file, which decided the middlegame.\n"
     }
@@ -3095,10 +3233,10 @@ checkEq "a complete reply is not asked again" [llength $::retryAsks] 0
 checkEq "and everything it carried is placed" [dict size $::placedResults] 4
 
 # The summary is the last question asked, so the answer a reply is still writing
-# when it is cut is the summary's: it carries SUMMARY: and not its other two
-# labels. That answer is asked again on its own, and if the re-ask is cut the
-# same way the review keeps the phases and the notes and says the summary is
-# missing, rather than writing a stub under a label it does not have.
+# when it is cut is the summary's: it carries SUMMARY: and not its OPENING line.
+# That answer is asked again on its own, and if the re-ask is cut the same way the
+# review keeps the phases and the notes and says the summary is missing, rather
+# than writing a stub under a label it does not have.
 set ::retryAsks {}
 set ::placedResults {}
 set ::placedDone 0
@@ -3117,7 +3255,7 @@ foreach item $orderPrompts {
     }
 }
 ::reviewcoach::batchReply {} {} $orderPrompts batchDone $cut
-checkEq "a summary cut before its other two labels is asked again, and only it" \
+checkEq "a summary cut before its OPENING line is asked again, and only it" \
     [llength $::retryAsks] 1
 set sumPrompt ""
 foreach item $orderPrompts {

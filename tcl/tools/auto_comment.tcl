@@ -615,7 +615,7 @@ proc ::auto_comment::geminiContentsJson {messages} {
 #   sized for the answer silently turns into a shorter answer or into none -
 #   `max_tokens` is a limit on the whole completion, thinking included. The
 #   answer's length is bounded where it belongs, in the prompt's own
-#   instructions, and the stored text is capped by ::reviewprose. Phoenix Grove
+#   instructions; the stored text is kept whole, with no character cap. Phoenix Grove
 #   is the exception: its docs clamp max_tokens to 32,768, so an uncapped
 #   request asks for that documented maximum instead of leaving the field out,
 #   because leaving it out lets the model's own small default output budget

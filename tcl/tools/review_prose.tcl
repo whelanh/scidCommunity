@@ -39,7 +39,9 @@ namespace eval ::reviewprose {
 
 # Clean what a model wrote before it is stored. auto_comment already normalises
 # markdown and SAN in finishReply/cleanupText; this adds the review's own rules:
-# one paragraph's worth of text, no surrounding quotes, no runaway length.
+# typographic punctuation to ASCII, no surrounding quotes, no brackets, and no
+# character cap - the question's own length is asked for in the prompt, and a
+# cut would take a labelled line (OPENING:, SUMMARY:) with it.
 proc ::reviewprose::clean {text} {
     if {[llength [info commands ::auto_comment::cleanupText]]} {
         catch { set text [::auto_comment::cleanupText $text] }
@@ -55,8 +57,8 @@ proc ::reviewprose::clean {text} {
     set text [string trim $text]
     regsub {^["'“”]+} $text "" text
     regsub {["'“”]+$} $text "" text
-    # Line structure is kept: the summary answers in three labelled lines, and
-    # flattening them would fold LEVEL and OPENING into the summary. Runs of
+    # Line structure is kept: the summary answers in labelled lines, and
+    # flattening them would fold a later label into the summary. Runs of
     # blank lines collapse to one line break, and each line is trimmed.
     regsub -all {[ \t]+} $text " " text
     regsub -all {\s*\n\s*} $text "\n" text
@@ -66,12 +68,6 @@ proc ::reviewprose::clean {text} {
     # open a token of its own.
     regsub -all {[\[\]]} $text "" text
     set text [string trim $text]
-    # A cap, not a target: a model that ignores the prompt's length must not
-    # put a page into the scoresheet, but a sentence cut in the middle of a
-    # word reads as a bug in the review, so the cap takes whole sentences.
-    if {[string length $text] > 1200} {
-        set text [wholeSentences [string range $text 0 1199]]
-    }
     return $text
 }
 
@@ -151,7 +147,7 @@ proc ::reviewprose::trimLines {text} {
 proc ::reviewprose::batchPrompt {items {intro ""}} {
     set n [llength $items]
     # The shape of each answer is its own question's business: the summary asks
-    # for three labelled lines, a phase for a paragraph. Only the envelope is
+    # for labelled lines, a phase for a paragraph. Only the envelope is
     # fixed here: a numbered question opens an answer, and the next one closes
     # it. The example is built from this run's own second question, so it can
     # never show an id the run does not carry.
@@ -300,9 +296,9 @@ proc ::reviewprose::parseBatch {text items} {
             set current ""
             continue
         }
-        # Continuation lines keep their line break: the summary's answer is three
+        # Continuation lines keep their line break: the summary's answer is two
         # labelled lines and parseSummary reads them one per line, so joining
-        # with a space turns three answers into one unparseable sentence. The
+        # with a space turns the lines into one unparseable sentence. The
         # phase and move blocks flatten their text when they are placed, so a
         # wrapped paragraph is unaffected.
         if {$current ne ""} {
@@ -624,10 +620,9 @@ proc ::reviewprose::reply {id item args} {
         }
     }
     if {$text eq ""} {
-        # clean() answers "" for a reply it could not keep: over the cap with no
-        # complete sentence in it, or nothing at all. Stored as a success, that is
-        # an answer the queue counts as written and the reader never sees - the
-        # review says it has prose and the comment is empty.
+        # clean() answers "" for a reply with no text in it at all. Stored as a
+        # success, that is an answer the queue counts as written and the reader
+        # never sees - the review says it has prose and the comment is empty.
         ::reviewprose::record $id $item "" \
             "the answer was not text the review could keep"
         return
