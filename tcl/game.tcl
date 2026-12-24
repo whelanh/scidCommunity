@@ -406,7 +406,7 @@ proc ::game::ConfirmDiscard {} {
   grid $w.backBtn     -row 4 -column 1 -sticky e -padx 10 -pady "14 4"
   grid columnconfigure $w 2 -weight 1
 
-  tk::PlaceWindow $w
+  placeDialog $w
   grab $w
   tkwait window $w
   return $::game::answer

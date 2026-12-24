@@ -29,6 +29,12 @@ proc ::tip::show {{n -1}} {
     bind $w <Key-Home> "$w.text yview moveto 0"
     bind $w <Key-End> "$w.text yview moveto 0.99"
     bind $w <Escape> "$w.b.close invoke"
+    # raise maps the window at once, and at startup the event loop, which runs
+    # the placement createDialog scheduled, is still seconds away.
+    if {[isHyprlandSession]} {
+      centerWindowHyprland $w
+      update idletasks
+    }
     raiseWin $w
     focus $w
   }

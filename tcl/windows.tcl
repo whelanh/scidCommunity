@@ -109,20 +109,65 @@ proc setWinLocation {win} {
 }
 
 # Hyprland (XWayland) does not center floating windows, so they appear at the
-# top-left of the screen, often partially off-screen. Center a toplevel on its
-# screen once its contents have been laid out. This is only used under
-# Hyprland, so KDE, GNOME, Windows and other desktops keep their native
-# window placement.
-proc centerWindowHyprland {w} {
+# top-left of the screen, often partially off-screen. Center a toplevel over the
+# main window once its contents have been laid out. Not over the screen: under
+# XWayland that is all the monitors together, so its center can be the edge
+# between two of them. The screen is the fallback while the main window is not
+# shown. This is only used under Hyprland, so KDE, GNOME, Windows and other
+# desktops keep their native window placement.
+#
+# placedOver is for the second look this proc schedules: at startup the
+# compositor may still move or tile the main window after a dialog was placed.
+# size, as {width height}, is for a caller that sizes the window itself; by
+# default it is the size the contents ask for.
+proc centerWindowHyprland {w {placedOver ""} {size ""}} {
   if {![winfo exists $w]} { return }
   update idletasks
-  set ww [winfo reqwidth $w]
-  set wh [winfo reqheight $w]
-  set x [expr {([winfo screenwidth $w] - $ww) / 2}]
-  set y [expr {([winfo screenheight $w] - $wh) / 2}]
-  if {$x < 0} { set x 0 }
-  if {$y < 0} { set y 0 }
+  set sw [winfo screenwidth $w]
+  set sh [winfo screenheight $w]
+  set over [list 0 0 $sw $sh]
+  if {$w ne "." && [winfo ismapped .]} {
+    set over [list [winfo rootx .] [winfo rooty .] [winfo width .] [winfo height .]]
+  }
+  if {$placedOver eq ""} {
+    after 500 [list centerWindowHyprland $w $over $size]
+  } elseif {$over eq $placedOver} {
+    return
+  }
+  lassign $over ox oy ow oh
+  if {$size eq ""} { set size [list [winfo reqwidth $w] [winfo reqheight $w]] }
+  lassign $size ww wh
+  set x [expr {$ox + ($ow - $ww) / 2}]
+  set y [expr {$oy + ($oh - $wh) / 2}]
+  # The update notice opens a few seconds after the startup tip, which stays on
+  # top: put it below the tip, or above it if there is no room, not under it.
+  if {$w eq ".updateDlg" && [winfo exists .tipsWin] && [winfo ismapped .tipsWin]} {
+    set gap 12
+    set x [expr {[winfo rootx .tipsWin] + ([winfo width .tipsWin] - $ww) / 2}]
+    set y [expr {[winfo rooty .tipsWin] + [winfo height .tipsWin] + $gap}]
+    if {$y + $wh > $sh} { set y [expr {[winfo rooty .tipsWin] - $wh - $gap}] }
+  }
+  # Not above the main window, where a desktop bar may be, unless the dialog
+  # would otherwise run past the bottom of the screen.
+  set top [expr {max(0, min($oy, $sh - $wh))}]
+  set x [expr {max(0, min($x, $sw - $ww))}]
+  set y [expr {max($top, min($y, $sh - $wh))}]
   catch { wm geometry $w +$x+$y }
+}
+
+# Places a dialog with ::tk::PlaceWindow, which takes the same arguments. Under
+# Hyprland it goes over the main window whatever they ask for: the pointer may
+# be against a screen edge, where a desktop bar covers the title bar, and the
+# screen's center may be between two monitors. Only for dialogs, not for popups
+# that belong at the pointer.
+proc placeDialog {w args} {
+  if {![isHyprlandSession]} {
+    ::tk::PlaceWindow $w {*}$args
+    return
+  }
+  # PlaceWindow still shows the window, so a grab right after works as before.
+  ::tk::PlaceWindow $w widget .
+  centerWindowHyprland $w
 }
 
 proc setWinSize {win} {

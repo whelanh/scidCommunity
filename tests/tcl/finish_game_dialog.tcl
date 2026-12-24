@@ -43,6 +43,8 @@ namespace eval ::enginecfg {}
 proc ::enginecfg::names {} { return [list "Stockfish Deep" "Stockfish Quick"] }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
+# The dialog is placed with placeDialog.
+source [file join $root tcl windows.tcl]
 source [file join $root tcl tools finish_game.tcl]
 
 wm withdraw .

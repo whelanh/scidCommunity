@@ -145,7 +145,7 @@ proc mergeGame {base gnum} {
   dialogbutton $w.b.cancel -text $::tr(Cancel) \
       -command "catch {grab release $w}; destroy $w"
   packbuttons right $w.b.cancel $w.b.ok
-  tk::PlaceWindow $w pointer
+  placeDialog $w pointer
   grab $w
   updateMergeGame $w [expr $merge(ply) / 2]
 }
