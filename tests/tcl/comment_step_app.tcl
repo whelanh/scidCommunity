@@ -320,5 +320,24 @@ foreach {label script changes} {
     checkShown $label
 }
 
+# The move after the comment starts at another column each time, one of them a
+# multiple of ten: the text index 1.20 is not the number 1.2.
+set ::pgn::indentVars 0
+set ::pgn::indentComments 0
+reset 4
+sc_var enter 0
+::notify::PosChanged
+settle
+set wrong {}
+for {set n 1} {$n <= 10} {incr n} {
+    sc_pos setComment [string repeat x $n]
+    ::notify::PosChanged pgnonly
+    settle
+    set got [shown]
+    ::pgn::Refresh 1
+    if {$got ne [shown]} { lappend wrong $n }
+}
+checkEq "at any column, the variation keeps its tags" $wrong {}
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

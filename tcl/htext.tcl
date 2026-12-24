@@ -500,7 +500,10 @@ proc ::htext::drawBoard {w offset} {
 proc ::htext::replace {w from to str} {
   # The tag of the move before the text ends with it.
   set openBefore [lsearch -all -inline -not -glob [$w tag names "$from - 1c"] "m_*"]
-  set openAfter [$w tag names [expr {[$w compare $to >= "end - 1c"] ? "end - 2c" : $to}]]
+  # Not with expr: it would read the index 1.20 as the number 1.2.
+  set after $to
+  if {[$w compare $to >= "end - 1c"]} { set after "end - 2c" }
+  set openAfter [$w tag names $after]
   foreach tag [$w tag names] {
     if {[string match "span_*" $tag] && [llength [$w tag nextrange $tag $from $to]]} {
       $w tag delete $tag
