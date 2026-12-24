@@ -132,19 +132,29 @@ settle
 checkEq "the summary asks for its own budget" [lindex $::asked 0 1] 800
 checkEq "and a move for its own" [lindex $::asked 1 1] 320
 
-puts "\na reply the cap cannot keep is a failure, not an empty answer"
+puts "\na long reply is kept whole, and a blank one is a failure"
 
-# clean() keeps whole sentences up to its cap. A reply that is over the cap and
-# holds no sentence end in its first 1200 characters leaves nothing to keep, and
-# an empty answer recorded as a success is prose the review says it has and the
-# reader never sees.
+# There is no character cap on a review-prose answer: a long reply is the
+# model's answer and clean() keeps it as written, since cutting it would drop
+# the labelled lines a summary ends with. A reply with no text at all is the
+# one clean() cannot keep, and an empty answer recorded as a success is prose
+# the review says it has and the reader never sees.
 set ::asked {}
 runIt [list [item moment 7 "runaway prompt"]]
+set runaway [string repeat "and then " 300]
+answer $runaway
+settle
+set keptLong ""
+catch { set keptLong [dict get $::results [list moment 7 "runaway prompt"]] }
+check "a reply over the old cap is kept whole" \
+    [expr {$keptLong eq [string trim $runaway]}] "kept [string length $keptLong] chars"
+set ::asked {}
+runIt [list [item moment 8 "blank prompt"]]
 set ::errors {}
 set ::results {}
-answer [string repeat "and then " 300]
+answer "   "
 settle
-checkEq "nothing is written for it" [dict size $::results] 0
+checkEq "nothing is written for a blank reply" [dict size $::results] 0
 checkEq "and the failure is reported" [dict size $::errors] 1
 check "with a reason about the answer, not about the run" \
     [expr {[string first "not text the review could keep" \
@@ -340,29 +350,24 @@ checkEq "brackets cannot open a token of ours" \
     [::reviewprose::clean "text \[Coach\] more"] "text Coach more"
 checkEq "surrounding quotes come off" \
     [::reviewprose::clean "\"a note\""] "a note"
-# The cap takes whole sentences, not the middle of a word: an answer over 1200
-# characters keeps everything up to a full stop inside it.
-# Forty sentences of this length come to about two thousand characters, so the cap
-# runs; at the 28-character sentence this fixture used to hold the whole thing
-# fitted under 1200 and nothing was ever cut.
+# There is no character cap: a long answer is kept in full, and the labelled
+# lines it ends with survive. clean() used to cut anything past 1200 characters
+# and the cut took a summary's OPENING: line with it.
 set long ""
 for {set i 0} {$i < 40} {incr i} {
     append long "Sentence number [expr {$i + 1}] is long enough to fill a line. "
 }
-check "the runaway answer is over the cap before it is cut" \
+check "the long answer is well over the old cap" \
     [expr {[string length [string trim $long]] > 1200}]
-set cut [::reviewprose::clean $long]
-check "a runaway answer is cut" [expr {[string length $cut] <= 1200}] $cut
-check "and what is kept ends on a sentence, not mid-word" \
-    [expr {[string index $cut end] eq "."}] $cut
-check "and at a sentence end, not mid-word" \
-    [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
-# The cap is 1200 characters even when the character just past it is a full stop.
-# The fixture puts a full stop exactly at index 1200, with one whole sentence
-# before the filler: what is kept is that sentence, not 1201 characters.
-set edge "One. [string repeat x 1195]."
-checkEq "a full stop just past the cap does not stretch it" \
-    [::reviewprose::clean $edge] "One."
+set keptLong [::reviewprose::clean $long]
+check "a long answer is not cut" \
+    [expr {$keptLong eq [string trim $long]}] "kept [string length $keptLong] of [string length [string trim $long]]"
+set longSum "SUMMARY: [string trim $long]\nOPENING: French: Advance"
+set keptSum [::reviewprose::clean $longSum]
+check "and a long summary keeps its labelled lines" \
+    [expr {$keptSum eq $longSum}] "kept [string length $keptSum] of [string length $longSum]"
+check "with the OPENING line still at its start" \
+    [expr {[string first "\nOPENING: French: Advance" $keptSum] >= 0}] $keptSum
 checkEq "the whole sentences are what is kept" \
     [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
 checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \

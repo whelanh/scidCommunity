@@ -1686,9 +1686,9 @@ checkEq "the mixedness signal is stated as the entanglement it measured" \
 checkEq "the piece count is stated in the owner's words, pawns not counted" \
     [::reviewcoach::boundaryWords [dict create signal pieces value 10]] \
     "10 or fewer pieces remained on the board"
-checkEq "Smyrnov's signal is stated as the board it tests for" \
+checkEq "Smyrnov's signal is stated as the development it measured" \
     [::reviewcoach::boundaryWords [dict create signal smyrnov value 1]] \
-    "every minor piece had left its home square and both sides' rooks were connected"
+    "minor piece development was completed"
 # An unrecognised signal is a programming error: there is never a phase change
 # whose reason is unknown, so the call raises rather than inventing prose.
 check "an unknown boundary signal raises" \
@@ -2179,6 +2179,13 @@ set wrapped [::reviewcoach::parseSummary "SUMMARY: first line of the story\nand 
 checkEq "a wrapped summary paragraph keeps its continuation line" \
     [dict get $wrapped summary] "first line of the story and its continuation."
 checkEq "and the opening after it still lands" [dict get $wrapped opening] "French"
+# Prose after the OPENING line is not part of the opening's name: an unlabelled
+# line once ran on into the value ("French: Advance A closing aside ...").
+set trailing [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING: French: Advance\nA closing aside the model added."]
+checkEq "an unlabelled line after OPENING does not join the opening name" \
+    [dict get $trailing opening] "French: Advance"
+checkEq "and the summary is left alone by it" \
+    [dict get $trailing summary] "the game turned on move 9, and White won a rook for it."
 # A reply that is only an old LEVEL line counts as labelled, so it does not
 # fall back to dumping the label into the summary.
 set onlyLevel [::reviewcoach::parseSummary "LEVEL: both played like club players."]
@@ -3068,6 +3075,13 @@ check "and an OPENING word inside a sentence is not the label" \
     [expr {![::reviewcoach::answerFits summary "SUMMARY: he played the opening: a quiet one, and White won a rook for it."]}]
 check "and a label shape parseSummary cannot split is refused" \
     [expr {![::reviewcoach::answerFits summary "SUMMARY: the game turned on move 9, and White won a rook for it.\n**OPENING:** French"]}]
+# A SUMMARY: line with nothing on it is the shape and none of the content: the
+# word floor is cleared by the OPENING value, and place would write an Opening
+# line with no summary beside it.
+check "and an empty SUMMARY line is refused" \
+    [expr {![::reviewcoach::answerFits summary "SUMMARY:\nOPENING: French: Advance, and the game turned on move 9 when White won a rook"]}]
+check "a summary whose text starts on the next line still fits" \
+    [::reviewcoach::answerFits summary "SUMMARY:\nthe game turned on move 9, and White won a rook for it.\nOPENING: French"]
 # Both of these are long enough to clear the word floor, so what refuses them is
 # the label rule itself and not the floor: remove that rule and these two go red.
 check "and one without SUMMARY: is not the answer that was asked for" \

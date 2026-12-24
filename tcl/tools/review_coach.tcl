@@ -1102,7 +1102,7 @@ proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
         mixedness { return "the position became greatly entangled" }
         pieces    { return "10 or fewer pieces remained on the board" }
-        smyrnov   { return "every minor piece had left its home square and both sides' rooks were connected" }
+        smyrnov   { return "minor piece development was completed" }
     }
     # Never reached: the split names one of the signals above for every phase
     # change, so an unknown one is a programming error, not a phase whose reason
@@ -1513,6 +1513,10 @@ proc ::reviewcoach::parseSummary {text} {
         if {$current eq ""} continue
         # A model's own label (MOTIFS:) is not a continuation of our block.
         if {[regexp {^[A-Z][A-Z0-9 ]*:} $t]} { set current "" ; continue }
+        # Only the summary wraps. The opening line is a name and nothing else,
+        # so an unlabelled line after OPENING: is prose the model added and is
+        # not folded into the name.
+        if {$current ne "summary"} continue
         if {[dict get $out $current] ne ""} {
             dict set out $current "[dict get $out $current] $t"
         } else {
@@ -1565,8 +1569,8 @@ proc ::reviewcoach::gameMeta {} {
 # it writes spends it on the reasoning: a budget sized for the answer turns into
 # a shorter answer, or - when the thinking eats all of it - into none at all,
 # which is how a phase came out with figures and no prose. The length is asked
-# for in the prompt instead, where the model can see it, and the stored text is
-# capped by ::reviewprose.
+# for in the prompt instead, where the model can see it; the stored text is not
+# cut by length, because a cut would drop the answer's own labels.
 proc ::reviewcoach::buildPrompts {moves game} {
     set prompts {}
     # The facts are built once, as one document, and sent once with the batch.
@@ -2355,6 +2359,11 @@ proc ::reviewcoach::answerFits {kind text} {
         # parser cannot split is refused rather than written as an empty block.
         if {![regexp -line -nocase {^\s*SUMMARY:} $t]} { return 0 }
         if {![regexp -nocase {(^|\n|[.!?][ \t]+|[\u3002\uff01\uff1f\u0964][ \t]*)[ \t]*OPENING:} $t]} { return 0 }
+        # A SUMMARY: line with no text on it (or anywhere after it) is the
+        # shape of an answer, not one: the parser is what says whether a
+        # summary was actually written, and an empty one would leave place
+        # with only the opening line and no retry.
+        if {[dict get [::reviewcoach::parseSummary $t] summary] eq ""} { return 0 }
         return 1
     }
     if {$kind eq "phase"} {
