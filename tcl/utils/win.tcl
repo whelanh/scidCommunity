@@ -354,17 +354,14 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 		#      sometimes the menu is not shown.
 		update idletasks
 		::setMenu $wmenu $menu
-        set mlabel "     "
 	} else {
         # the window has no menu, create one
         set menu $wnd.dockmenu
         menu $menu
 		$wmenu configure -menu $menu
-        #first menu entry, so no spaces needed
-        set mlabel ""
     }
 	# Add a "dock" menu entry at the end of the menu for re-docking
-    $menu add command -label $mlabel -compound right -command "[list ::win::dockWindow $wnd]" -image ::icon::tb_dock
+    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -image ::icon::tb_dock
 
 	# Remember the source notebook
 	set ::docking::notebook_name($wnd) $srctab
@@ -403,7 +400,7 @@ proc ::win::dockWindow {wnd} {
     if { $menu eq "" } {
         destroy $wnd.dockmenu 
     } else {
-        $menu delete end
+        $menu delete 0
     }
 
 	if {[winfo exists $::docking::notebook_name($wnd)]} {
