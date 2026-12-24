@@ -324,6 +324,22 @@ proc ::win::isDocked {wnd} {
 	return [list $docked_nb $wnd]
 }
 
+proc ::win::addDockMenu { wnd } {
+    set mwnd $wnd
+	if {[string equal -length 6 $wnd ".fdock"]} {
+		set mwnd [string replace $wnd 1 5]
+	}
+	lassign [::win::getMenu $wnd] menu wmenu
+	if {$menu eq ""} {
+        # the window has no menu, create one
+        set menu $mwnd.dockmenu
+        menu $menu
+		$wmenu configure -menu $menu
+    }
+	# Add a "dock" menu entry at the start of the menu for re-docking
+    # An icon is not possible because Windows does not show this in menubar. Use UTF8: ⬓ or ▣
+    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -label "⬓"
+}
 # Undock a toplevel window
 proc ::win::undockWindow { wnd srctab {title ""} } {
 	# The default widgets' bindtags is an empty list that's dynamically
@@ -354,15 +370,8 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 		#      sometimes the menu is not shown.
 		update idletasks
 		::setMenu $wmenu $menu
-	} else {
-        # the window has no menu, create one
-        set menu $wnd.dockmenu
-        menu $menu
-		$wmenu configure -menu $menu
-    }
-	# Add a "dock" menu entry at the start of the menu for re-docking
-    # An icon is not possible because Windows does not show this in menubar. Use UTF8: ⬓ or ▣
-    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -label "⬓"
+	}
+	after idle ::win::addDockMenu $wnd
 
 	# Remember the source notebook
 	set ::docking::notebook_name($wnd) $srctab
@@ -387,8 +396,10 @@ proc ::win::dockWindow {wnd} {
 
 	# Temporarily unbind <Destroy> on the embedded toplevel to prevent
 	# wm forget from cascading into window-specific destroy handlers
+    set mwnd $wnd
 	if {[string equal -length 6 $wnd ".fdock"]} {
 		set toplevel [string replace $wnd 1 5]
+		set mwnd [string replace $wnd 1 5]
 		if {[winfo exists $toplevel]} {
 			set savedDestroy [bind $toplevel <Destroy>]
 			bind $toplevel <Destroy> {}
@@ -399,7 +410,7 @@ proc ::win::dockWindow {wnd} {
 
 	# Remove menu point "dock" from menu
     if { $menu eq "" } {
-        destroy $wnd.dockmenu 
+        destroy $mwnd.dockmenu 
     } else {
         $menu delete 0
     }
