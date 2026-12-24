@@ -1513,10 +1513,11 @@ proc ::reviewcoach::parseSummary {text} {
         if {$current eq ""} continue
         # A model's own label (MOTIFS:) is not a continuation of our block.
         if {[regexp {^[A-Z][A-Z0-9 ]*:} $t]} { set current "" ; continue }
-        # Only the summary wraps. The opening line is a name and nothing else,
-        # so an unlabelled line after OPENING: is prose the model added and is
-        # not folded into the name.
-        if {$current ne "summary"} continue
+        # Only the summary wraps, and the opening's name may start on the line
+        # after its label. Once OPENING: already holds a value, an unlabelled
+        # line is prose the model added and is not folded into the name.
+        if {$current ne "summary" \
+                && !($current eq "opening" && [dict get $out opening] eq "")} continue
         if {[dict get $out $current] ne ""} {
             dict set out $current "[dict get $out $current] $t"
         } else {
@@ -2449,7 +2450,7 @@ proc ::reviewcoach::batchReply {p moves prompts cb text {onText ""}} {
         set txt ""
         catch { set txt [dict get $answers $id] }
         # A batch answer is written to the scoresheet like any other, so it is
-        # cleaned like any other: one paragraph, no brackets of its own, no page.
+        # cleaned like any other: no brackets of its own, no character cap.
         # A reply the transport says was cut at its budget loses the sentence the
         # model was still writing, as the queue's answers do.
         if {$txt ne ""} {

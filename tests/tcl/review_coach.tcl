@@ -2186,6 +2186,14 @@ checkEq "an unlabelled line after OPENING does not join the opening name" \
     [dict get $trailing opening] "French: Advance"
 checkEq "and the summary is left alone by it" \
     [dict get $trailing summary] "the game turned on move 9, and White won a rook for it."
+# The opening's name may still start on the line after its label: the label
+# alone was the shape a wrapped value took, and only a line after a VALUE is
+# the model's added prose.
+set wrappedOpen [::reviewcoach::parseSummary "SUMMARY: the game turned on move 9, and White won a rook for it.\nOPENING:\nFrench: Advance\nA closing aside the model added."]
+checkEq "an opening name on the line after its label is read" \
+    [dict get $wrappedOpen opening] "French: Advance"
+checkEq "and the summary is left alone by it" \
+    [dict get $wrappedOpen summary] "the game turned on move 9, and White won a rook for it."
 # A reply that is only an old LEVEL line counts as labelled, so it does not
 # fall back to dumping the label into the summary.
 set onlyLevel [::reviewcoach::parseSummary "LEVEL: both played like club players."]
