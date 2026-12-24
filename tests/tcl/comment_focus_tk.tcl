@@ -133,6 +133,7 @@ proc focusOn {w} {
 puts "\ndocked: Ctrl+E opens the window and focuses the comment"
 
 set ::windowsDock 1
+set ::macOS 0
 focusOn .main.board
 press .main.board e
 checkEq "the window is open" [winfo exists .commentWin] 1

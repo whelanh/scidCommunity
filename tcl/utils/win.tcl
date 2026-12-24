@@ -155,7 +155,58 @@ proc ::win::getMenu {w} {
 	return [list "" $w]
 }
 
-# if undocked window : sets the menu of the toplevel window.
+# The label of the entry that docks an undocked window back. It is text because
+# Windows does not show an image in a menubar.
+set ::win::dockLabel "\u2b13"
+
+# Whether the menubar $m starts with the entry that docks its window back.
+proc ::win::hasDockEntry {m} {
+	return [expr {![catch {$m entrycget 0 -label} label] && $label eq $::win::dockLabel}]
+}
+
+# Moves the ::MenuLabels records of the menubar $m by $by entries: they name an
+# entry by its index, and the dock entry comes and goes in front of the others.
+proc ::win::shiftMenuLabels {m by} {
+	set records [array get ::MenuLabels "$m,*"]
+	array unset ::MenuLabels "$m,*"
+	foreach {key label} $records {
+		set idx [expr {[lindex [split $key ","] 1] + $by}]
+		if {$idx >= 0} { set ::MenuLabels($m,$idx) $label }
+	}
+}
+
+# Puts the entry that docks $wnd back at the start of its menubar $m.
+proc ::win::addDockEntry {wnd m} {
+	if {[::win::hasDockEntry $m]} { return }
+	set cmd [list ::win::dockWindow $wnd]
+	if {$::macOS} {
+		# The menubar of macOS shows only the entries that open a menu.
+		menu $m.dock -tearoff 0
+		$m.dock add command -label [::tr Dock] -command $cmd
+		$m insert 0 cascade -label $::win::dockLabel -menu $m.dock
+	} else {
+		$m insert 0 command -label $::win::dockLabel -command $cmd
+	}
+	::win::shiftMenuLabels $m 1
+}
+
+proc ::win::removeDockEntry {m} {
+	if {![::win::hasDockEntry $m]} { return }
+	$m delete 0
+	destroy $m.dock
+	::win::shiftMenuLabels $m -1
+}
+
+# Adds the gear of an undocked window without a menu, if it has one, to the
+# menubar made for its dock entry.
+proc ::win::addGearEntry {wnd m} {
+	if {![info exists ::win::gearCommand_($wnd)]} { return }
+	if {$::macOS} { set m $m.dock }
+	$m add command -label "\u2699" -command $::win::gearCommand_($wnd)
+}
+
+# if undocked window : sets the menu of the toplevel window. A window undocked
+#                      with ::win::undockWindow also gets the dock entry in it.
 # if docked : displays a gear (menu) and a close icon in the tab.
 # param w: the window's name (without fdock)
 # TODO: ::win::setMenu
@@ -163,6 +214,11 @@ proc setMenu {w m} {
 	lassign [::win::isDocked $w] docked_nb wnd
 	if {$docked_nb ne ""} {
 		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
+	} elseif {[info exists ::docking::notebook_name($wnd)]} {
+		::win::addDockEntry $wnd $m
+		$w configure -menu $m
+		# A window that opens undocked had no menu yet when it was undocked.
+		destroy $w.dockmenu
 	} else {
 		$w configure -menu $m
 	}
@@ -170,13 +226,15 @@ proc setMenu {w m} {
 }
 
 # Gives a window without a menu the gear of the windows that have one: a click
-# on it runs $cmd. An undocked window has it in the strip that docks it back.
+# on it runs $cmd. An undocked window has it next to the dock entry.
 # param w: the window's name (without fdock)
 proc ::win::setGearCommand {w cmd} {
 	lassign [::win::isDocked $w] docked_nb wnd
 	set ::win::gearCommand_($wnd) $cmd
 	if {$docked_nb ne ""} {
 		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
+	} elseif {[winfo exists $w.dockmenu]} {
+		::win::addGearEntry $wnd $w.dockmenu
 	}
 }
 
@@ -348,6 +406,9 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 	wm title $wnd $title
 	wm protocol $wnd WM_DELETE_WINDOW "::win::closeWindow $wnd"
 
+	# Remember the source notebook. From here on ::setMenu adds the dock entry.
+	set ::docking::notebook_name($wnd) $srctab
+
 	lassign [::win::getMenu $wnd] menu wmenu
 	if {$menu ne ""} {
 		#HACK: In Linux (tk8.6.8) without "update idletasks"
@@ -355,17 +416,16 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 		update idletasks
 		::setMenu $wmenu $menu
 	} else {
-        # the window has no menu, create one
-        set menu $wnd.dockmenu
-        menu $menu
+		# The window has no menu, or not yet: make one for the dock entry. It is
+		# a child of $wmenu because $wnd may be a container, which cannot have
+		# children.
+		set menu $wmenu.dockmenu
+		destroy $menu
+		menu $menu -tearoff 0
+		::win::addDockEntry $wnd $menu
+		::win::addGearEntry $wnd $menu
 		$wmenu configure -menu $menu
-    }
-	# Add a "dock" menu entry at the start of the menu for re-docking
-    # An icon is not possible because Windows does not show this in menubar. Use UTF8: ⬓ or ▣
-    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -label "⬓"
-
-	# Remember the source notebook
-	set ::docking::notebook_name($wnd) $srctab
+	}
 
 	#HACK: In Linux (tk8.6.8) without "after idle after 1"
 	#      sometimes the geometry is not restored correctly.
@@ -397,12 +457,12 @@ proc ::win::dockWindow {wnd} {
 
 	wm forget $wnd
 
-	# Remove menu point "dock" from menu
-    if { $menu eq "" } {
-        destroy $wnd.dockmenu 
-    } else {
-        $menu delete 0
-    }
+	# Remove the dock entry added by undockWindow
+	if {$menu eq ""} {
+		destroy $wmenu.dockmenu
+	} else {
+		::win::removeDockEntry $menu
+	}
 
 	if {[winfo exists $::docking::notebook_name($wnd)]} {
 		set dsttab $::docking::notebook_name($wnd)
@@ -1311,7 +1371,7 @@ proc ::docking::layout_restore { slot } {
   }
   ::CreateMainBoard .main
 
-  # For undocked layouts, finish setup (dock tab, bindtags) now that all
+  # For undocked layouts, finish setup (dock entry, bindtags) now that all
   # children exist. wm manage is idempotent so the toplevel stays a toplevel.
   if {$_main_nb eq "undocked"} {
     ::win::undockWindow .main "" $::tr(Board)
