@@ -245,7 +245,8 @@ The answer comes from the position, not from a model:
   onto a move the answer was never about.
 
 Prose is an enrichment over those facts and can be absent. One sentence is asked
-of the review's own queue (`::reviewprose::run`), one item, `max` 160, keyed by
+of the review's own queue (`::reviewprose::run`), one item with no token cap
+(the sentence's length is asked for in the prompt), keyed by
 the move, so the press returns immediately and the sentence is added to the
 facts line when it arrives. With no provider, a queue that is already busy, a
 failed request or a cancelled run the facts line is exactly what was written and
@@ -1156,17 +1157,23 @@ game that also has a bishop capture on that square (`Bxc6`) leaves the answer
 exactly as the model wrote it, because the capital may be naming that real move.
 The move number and dots around the token are never touched.
 
-**A budget is spent on the model's thinking too.** Each item carries a `max`
-that is the request's `max_tokens` — 2400 for the summary's two labelled
-lines, 1200 for a phase paragraph, 800 for a move's note. It is not the answer's
-length: a model that reasons before it writes spends the same budget on the
-reasoning, and one that spends all of it answers with nothing (an empty reply at
-`finish_reason: "length"`) or with half a sentence. That is how a phase came out
-with its figures and no prose. The transport records that stop
-(`::auto_comment::noteCut`), and the queue asks the same question **once** more
-at twice the budget before it writes anything; a reply still cut at that point
-keeps only its whole sentences, and one that never reached a full stop is
-reported instead of written.
+**No token cap is sent.** A cap is on the whole completion, and a model that
+reasons before it writes spends it on the reasoning: a budget sized for the
+answer turns into a shorter answer, or when the thinking eats all of it into
+none at all (an empty reply at `finish_reason: "length"`), which is how a phase
+came out with its figures and no prose. So an item's `max` is 0, the answer's
+length is asked for in the prompt instead (where the model can see it), and the
+stored text is not cut by length, because a cut would drop the answer's own
+labels. With a budget of 0 the request body carries no `max_tokens` key:
+Phoenix Grove still sends its documented `max_tokens: 32768` ceiling, and Gemini
+and DeepSeek take no budget at all. When the transport still reports a reply
+ran out of room (`::auto_comment::noteCut`), the queue does not re-ask at a
+larger budget, because with no cap sent the endpoint's own limit cut it and
+asking again would buy the same cut: the reply keeps only its whole sentences,
+and one that never reached a full stop is reported instead of written. The
+budget-retry path (an item carrying its own `max` is re-asked once at twice the
+budget) exists and is tested, but nothing this layer writes sets a per-item
+budget.
 
 There is no per-sentence check against the FACTS block. A reply that names a
 move, a number or a phase outside its block is placed as written — the facts
@@ -1501,7 +1508,8 @@ review layer that answers a question about a single position:
   search is refused with a message and writes nothing;
 - **one sentence, on the queue** — the real `::reviewprose` is driven over a stub
   provider: the facts are in the comment before the model is asked, exactly one
-  question goes to the queue (one sentence, `max` under 300, keyed by the move),
+  question goes to the queue (one sentence asked for in the prompt, no token cap
+  asked of the transport, keyed by the move),
   and the answer is added to that same line after the facts. No provider, a
   failed request, a cancelled run, a queue already busy and a build without the
   queue each leave the facts line exactly as written and show nothing;
