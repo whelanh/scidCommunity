@@ -501,6 +501,10 @@ namespace eval ::notify {
       # and not when the refresh is due: it reads the main board's position.
       ::interruptTreeFilter
       refreshSlowLater
+
+      # Tree training answers a move, at the end of the pause. It must not
+      # answer it at a place the user has gone to in the meantime.
+      if {$pgn ne "-pgn"} { set ::tree::userMovePending 0 }
     }
   }
 

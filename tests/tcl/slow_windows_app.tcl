@@ -132,6 +132,15 @@ checkEq "the reply waits for the tree of the new position" [sc_pos location] 1
 settle
 settle
 checkEq "and comes" [list [sc_pos location] [sc_game info previousMoveNT]] {2 e5}
+sc_move start
+::notify::PosChanged
+settle
+addMoveUCI e2e4
+::move::Start
+settle
+settle
+checkEq "but not where the user has gone meanwhile" [sc_pos location] 0
+sc_move forward 2
 set ::tree(training$base) 0
 ::tree::toggleTraining $base
 settle
