@@ -1098,6 +1098,12 @@ proc ::reviewcoach::winDropOf {m} {
 # The signal that ended a phase, in words a reader can weigh against the board.
 # The line states the cause and never the move's name: the phase block already
 # sits on that move in the scoresheet.
+#
+# The `pieces` wording is deliberate: openingBoundary counts the knights,
+# bishops, rooks and queens of both sides, and pawns are not pieces - so the
+# line says "10 or fewer pieces remained on the board". Do not reword it to
+# "pieces beyond the pawns" or to a list of piece types: a review bot reads it
+# as a count of every unit on the board and flags it, and the wording stands.
 proc ::reviewcoach::boundaryWords {b} {
     switch -- [dict get $b signal] {
         mixedness { return "the position became greatly entangled" }

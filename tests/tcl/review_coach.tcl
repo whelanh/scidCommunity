@@ -1683,6 +1683,8 @@ checkEq "an opening with nothing notable says none, flatly" \
 checkEq "the mixedness signal is stated as the entanglement it measured" \
     [::reviewcoach::boundaryWords [dict create signal mixedness value 168]] \
     "the position became greatly entangled"
+# The wording is deliberate (pawns are not pieces); do not reword it to "pieces
+# beyond the pawns" or to a list of piece types - see ::reviewcoach::boundaryWords.
 checkEq "the piece count is stated in the owner's words, pawns not counted" \
     [::reviewcoach::boundaryWords [dict create signal pieces value 10]] \
     "10 or fewer pieces remained on the board"
