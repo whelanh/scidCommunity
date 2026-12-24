@@ -360,7 +360,7 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
         menu $menu
 		$wmenu configure -menu $menu
     }
-	# Add a "dock" menu entry at the end of the menu for re-docking
+	# Add a "dock" menu entry at the start of the menu for re-docking
     # An icon is not possible because Windows does not show this in menubar. Use UTF8: ⬓ or ▣
     $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -label "⬓"
 
