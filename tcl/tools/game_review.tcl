@@ -515,7 +515,8 @@ proc ::review::bookEnd {bookFile {slot 5} {allBook 0}} {
         while {![sc_pos isAt vend]} {
             lassign [sc_book moves $slot] bookmoves
             if {![string length $bookmoves]} { break }
-            ::move::Forward
+            # Not ::move::Forward: at variations it asks which line and stays put.
+            sc_move forward
             set played [sc_game info previousMoveNT]
             if {[lsearch -nocase -exact $bookmoves $played] < 0} {
                 # The game left the book here: the move is not a book ply.
