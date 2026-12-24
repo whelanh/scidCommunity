@@ -122,6 +122,9 @@ set ::macOS 1
 ::win::addDockEntry .t .t.menu
 check "macOS: the dock entry opens a menu" [.t.menu type 0] cascade
 check "macOS: it has the command" [.t.menu.dock entrycget 0 -command] {::win::dockWindow .t}
+.t.menu.dock entryconfigure 0 -label "another language"
+uplevel #0 [.t.menu.dock cget -postcommand]
+check "macOS: it opens in the current language" [.t.menu.dock entrycget 0 -label] [::tr Dock]
 ::win::removeDockEntry .t.menu
 check "macOS: removed with its menu" [list [winfo exists .t.menu.dock] [.t.menu index end]] {0 2}
 set ::macOS $macWas

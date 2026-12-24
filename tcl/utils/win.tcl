@@ -181,7 +181,9 @@ proc ::win::addDockEntry {wnd m} {
 	set cmd [list ::win::dockWindow $wnd]
 	if {$::macOS} {
 		# The menubar of macOS shows only the entries that open a menu.
-		menu $m.dock -tearoff 0
+		# Its label is set when it opens, in the language of that moment.
+		menu $m.dock -tearoff 0 \
+			-postcommand "[list $m.dock] entryconfigure 0 -label \[::tr Dock\]"
 		$m.dock add command -label [::tr Dock] -command $cmd
 		$m insert 0 cascade -label $::win::dockLabel -menu $m.dock
 	} else {

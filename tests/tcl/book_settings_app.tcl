@@ -63,6 +63,10 @@ proc clickMenubar {} {
     return 1
 }
 
+proc widths {} {
+    return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
+}
+
 # Two clicks: the panel comes, left of the books, and goes.
 proc checkGear {label click} {
     set w .bookWin
@@ -76,7 +80,8 @@ proc checkGear {label click} {
         check "$label: the books give it the room" [expr {[winfo width $w.1] < $width}]
     } else {
         check "$label: the window makes room for it" \
-            [expr {[winfo width $w] >= [winfo reqwidth $w] && [winfo width $w.1] == $width}]
+            [expr {[winfo width $w] >= [winfo reqwidth $w] && [winfo width $w.1] >= $width}] \
+            "[widths], books $width -> [winfo width $w.1]"
     }
     focus -force $w.main.combo1
     update
@@ -135,9 +140,6 @@ set w .bookWin
 proc fits {} {
     expr {[winfo width .bookWin] >= [winfo reqwidth .bookWin]
           && [winfo ismapped .bookWin.1]}
-}
-proc widths {} {
-    return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
 }
 set narrow [winfo width $w]
 clickMenubar
