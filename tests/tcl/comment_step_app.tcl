@@ -86,7 +86,7 @@ proc settle {} {
 }
 # The comments and symbols of the game, in PGN order, without the empty ones.
 proc notes {} {
-    set here [sc_pos pgnOffset]
+    set here [sc_move pgn]
     set out {}
     foreach tag [regexp -all -inline {<m_\d+>} [sc_game pgn -format color]] {
         set n [string range $tag 3 end-1]
@@ -227,6 +227,17 @@ settle
 checkEq "in a variation: notes" [notes] {{e5:after e5:!} Bc4:var:0}
 checkShown "in a variation"
 
+reset 3 $txt
+$txt insert end "late"
+sc_move start
+sc_move forward 4
+sc_var enter 0
+sc_move back
+::windows::commenteditor::Refresh
+checkEq "at the start of a variation: notes" [notes] {{e5:after e5:!} Nf3:late:0}
+checkEq "at the start of a variation: still there" \
+    [list [sc_var level] [sc_pos isAt vstart]] {1 1}
+
 puts "\nthe symbols field"
 reset 3 $nag
 key $nag exclam
@@ -338,6 +349,19 @@ for {set n 1} {$n <= 10} {incr n} {
     if {$got ne [shown]} { lappend wrong $n }
 }
 checkEq "at any column, the variation keeps its tags" $wrong {}
+
+# Other widgets show comments with a colour too, between two changes.
+reset 1
+sc_pos setComment "<span style=\"color:#c00000\">red</span>"
+::notify::PosChanged pgnonly
+settle
+text .other
+::htext::display .other "plain"
+sc_move forward 2
+sc_pos setComment "<span style=\"color:#0000c0\">blue</span>"
+::notify::PosChanged pgnonly
+settle
+checkShown "a second colour"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

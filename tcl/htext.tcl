@@ -417,12 +417,12 @@ proc ::htext::spanTagFor {w tagName} {
 }
 
 # Drop any span tags left over from a previous display so they do not
-# accumulate across refreshes.
+# accumulate across refreshes. The counter behind their names goes on: all the
+# widgets share it, and ::htext::replace adds tags beside the ones in place.
 proc ::htext::resetSpanTags {w} {
   foreach tag [$w tag names] {
     if {[string match "span_*" $tag]} { $w tag delete $tag }
   }
-  set ::htext::spanCounter 0
 }
 
 # ::htext::clearBoards:

@@ -71,8 +71,10 @@ namespace eval ::windows::commenteditor {
 	# moment after a step the game is at another move than the editor.
 	variable shownAt_ ""
 
+	# Not sc_pos pgnOffset: at the start of a variation it is the place of the
+	# move before, and going back to it would leave the variation.
 	proc where_ {} {
-		return [list [sc_base current] [sc_game number] [sc_pos pgnOffset] [sc_pos fen]]
+		return [list [sc_base current] [sc_game number] [sc_move pgn] [sc_pos fen]]
 	}
 
 	# What the editor holds belongs to the move it shows, never to the one the
