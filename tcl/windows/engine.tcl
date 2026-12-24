@@ -600,7 +600,7 @@ proc ::enginewin::onNewGame {id} {
         if { [info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id) } {
             set mainLine [::pgnviewer::getMainline $::enginewin::pgnviewer($id)]
         }
-        ::chart::clear $w.chart.canvas [expr {max(1, [llength $mainLine] - 1)}]
+        ::enginewin::clearChart_ $w.chart.canvas [expr {max(1, [llength $mainLine] - 1)}]
     }
 }
 
@@ -2147,6 +2147,15 @@ proc ::enginewin::updateChart {id {msgData ""}} {
     if {![info exists ::enginewin::accuracyDue($canvas)]} {
         set ::enginewin::accuracyDue($canvas) [after 200 [list ::enginewin::updateAccuracy_ $canvas]]
     }
+}
+
+# Empty the score graph, with the accuracy still due for the scores it had.
+proc ::enginewin::clearChart_ {canvas nPlies} {
+    if {[info exists ::enginewin::accuracyDue($canvas)]} {
+        after cancel $::enginewin::accuracyDue($canvas)
+        unset ::enginewin::accuracyDue($canvas)
+    }
+    ::chart::clear $canvas $nPlies
 }
 
 proc ::enginewin::updateAccuracy_ {canvas} {
@@ -3740,7 +3749,7 @@ proc ::enginewin::sendPosition {id position plyInMainLine} {
             set w .pv$::enginewin::pgnviewer($id).engineWin$id
         }
         if {$oldMainLine eq ""} {
-            ::chart::clear $w.chart.canvas [expr {[llength $m_(mainLine,$id)] - 1}]
+            ::enginewin::clearChart_ $w.chart.canvas [expr {[llength $m_(mainLine,$id)] - 1}]
         }
         # Mirror disabled: the embedded engine window handles chart/display.
         # if {$::enginewin::pgnviewer($id)} {

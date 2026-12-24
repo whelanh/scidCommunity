@@ -890,7 +890,7 @@ namespace eval book {
     } else {
       set row [llength $::book::bookTuningMoves]
       ttk::label $w.f.m$row -text [::trans $move]
-      bind $w.f.m$row <ButtonPress-1> " ::book::makeBookMove $move"
+      bind $w.f.m$row <ButtonPress-1> [list addSanMove $move]
       ttk::spinbox $w.f.sp$row -from 0 -to 100 -width 3
       $w.f.sp$row set 0
       grid $w.f.m$row -row $row -column 0 -sticky w
@@ -943,7 +943,7 @@ namespace eval book {
     for {set i 0} {$i<[llength $moves]} {incr i 2} {
       lappend ::book::bookTuningMoves [lindex $moves $i]
       ttk::label $w.f.m$row -text [::trans [lindex $moves $i]]
-      bind $w.f.m$row <ButtonPress-1> " ::book::makeBookMove [lindex $moves $i] "
+      bind $w.f.m$row <ButtonPress-1> [list addSanMove [lindex $moves $i]]
       ttk::spinbox $w.f.sp$row -from 0 -to 100 -width 3
       set pct [lindex $moves [expr $i+1] ]
       set value [string replace $pct end end ""]
