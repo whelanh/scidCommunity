@@ -534,7 +534,7 @@ proc ::finishgame::dialog {ownerId} {
     focus $w.buttons.ok
     bind $w <Escape> [list destroy $w]
     bind $w <Return> [list $w.buttons.ok invoke]
-    ::tk::PlaceWindow $w pointer
+    placeDialog $w pointer
     grab $w
     return $w
 }

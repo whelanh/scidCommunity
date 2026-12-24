@@ -456,7 +456,7 @@ proc ::preferences::internationalization { w } {
     global locale
 
     ttk::checkbutton $w.tp -variable ::translatePieces -text [tr OptionsMovesTranslatePieces] \
-        -command "setLanguage; ::notify::PosChanged pgnonly"
+        -command "setLanguage; ::notify::PosChanged pgnonly; ::notify::refreshSlowLater"
     set numList { }
     set pre ""
     foreach numeric {".,"   ". "   ",."   ", "   "."   ","} {

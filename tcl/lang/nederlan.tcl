@@ -851,6 +851,7 @@ translate N LoadGame {Partij laden}
 translate N PgnOpenInViewer {Openen in PGN-viewer}
 translate N MergeGame {Partij Samenvoegen}
 translate N MergeGames {Voeg Partijen Samen}
+translate N MergeIncludeVars {Voeg variaties en opmerkingen toe}
 translate N Preview {Proefbeeld}
 translate N Revert {Terugkeren}
 translate N Rename {Hernoemen}

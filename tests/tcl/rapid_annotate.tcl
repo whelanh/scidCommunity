@@ -94,7 +94,8 @@ unset -nocomplain ::enginewin_lastengine
 set ::enginewin_lastengine(1) {Stockfish Deep}
 set ::sc_fen {rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1}
 proc sc_pos {args} { return $::sc_fen }
-proc ::rapid_annotate::mainLinePositions {} { return {1 a 2 b 3 c 4 d} }
+# "position startpos moves" and four moves, as sc_game UCI_mainLine lists them.
+proc sc_game {args} { return {{position startpos moves} a b c d} }
 proc ::rapid_annotate::pending {} { return 2 }
 
 ::rapid_annotate::publishProgress 1

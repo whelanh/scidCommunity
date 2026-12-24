@@ -800,6 +800,7 @@ translate M LoadGame {Load Game}
 translate M PgnOpenInViewer {在 PGN 查看器中打开}
 translate M MergeGame {Merge Game}
 translate M MergeGames {Merge Games}
+translate M MergeIncludeVars {包括变化和评论}
 translate M Preview {Preview}
 translate M Revert {Revert}
 translate M Rename {重命名}

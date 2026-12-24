@@ -427,6 +427,7 @@ proc ::lichess_eval::lookupPosition {} {
     set x [expr {([winfo screenwidth $w] - $winWidth) / 2}]
     set y [expr {([winfo screenheight $w] - $winHeight) / 2}]
     wm geometry $w "+$x+$y"
+    if {[isHyprlandSession]} { centerWindowHyprland $w }
 }
 
 # ::lichess_eval::refresh

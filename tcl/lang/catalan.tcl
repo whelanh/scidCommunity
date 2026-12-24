@@ -845,6 +845,7 @@ translate K LoadGame {Cargar partida}
 translate K PgnOpenInViewer {Obre al PGN Viewer}
 translate K MergeGame {Incorporar partida}
 translate K MergeGames {Barrejar o fusionar partides}
+translate K MergeIncludeVars {Incloeu variacions i comentaris}
 translate K Preview {Vista prèvia}
 translate K Revert {Retrocedir}
 translate K Rename {Canvia el nom}

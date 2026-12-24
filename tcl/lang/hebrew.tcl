@@ -823,6 +823,7 @@ translate V LoadGame {טען משחק}
 translate V PgnOpenInViewer {פתח ב-PGN Viewer}
 translate V MergeGame {משחק מיזוג}
 translate V MergeGames {מיזוג משחקים}
+translate V MergeIncludeVars {כלול וריאציות והערות}
 translate V Preview {תצוגה מקדימה}
 translate V Revert {לַחֲזוֹר}
 translate V Rename {שנה שם}

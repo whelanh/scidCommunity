@@ -830,6 +830,7 @@ translate H LoadGame {Játszma betöltése}
 translate H PgnOpenInViewer {Megnyitás a PGN Viewerben}
 translate H MergeGame {Játszma beolvasztása}
 translate H MergeGames {Játszmák beolvasztása}
+translate H MergeIncludeVars {Tartalmazzon változatokat és megjegyzéseket}
 translate H Preview {Elõnézet}
 translate H Revert {Elvet}
 translate H Rename {Átnevezés}

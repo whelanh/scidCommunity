@@ -228,5 +228,43 @@ checkEq "and no InfoGo reply is attempted" $::seen ""
 set rc [catch {::engine::reply rp9 {InfoReady {}}} err]
 checkEq "a reply to a closed engine is a no-op" $rc 0 $err
 
+puts "\na burst of lines leaves room for the idle loop"
+
+# Each line takes longer than a slice, as a score graph redrawn for each does.
+proc engine_reply_slowLine {id line} {
+    after 15
+    lappend ::lines $line
+    return 0
+}
+set ::lines {}
+set ::drawnAfter ""
+newConn rp10 [list apply {{msg} {}}]
+chan configure $::engconn(channel_rp10) -blocking 0
+set ::engconn(parselinerp10) engine_reply_slowLine
+set ::engconn(logRecv_rp10) ""
+foreach n {1 2 3 4 5 6} { puts $::enginePeer(rp10) "info $n" }
+flush $::enginePeer(rp10)
+after 50
+after idle {set ::drawnAfter [llength $::lines]}
+chan event $::engconn(channel_rp10) readable [list ::engine::onMessages_ rp10 $::engconn(channel_rp10)]
+set deadline [after 5000 {set ::lines timeout}]
+while {[llength $::lines] < 6 && $::lines ne "timeout"} { vwait ::lines }
+after cancel $deadline
+check "a redraw comes before the last line" \
+    [expr {$::drawnAfter ne "" && $::drawnAfter < 6}] "after '$::drawnAfter' lines"
+checkEq "and every line is read, in order" $::lines \
+    {{info 1} {info 2} {info 3} {info 4} {info 5} {info 6}}
+# Closed with a slice still to come.
+set ::engconn(StopGorp10) [list engine_reply_noStop rp10]
+set ::bgerrors 0
+proc bgerror {msg} { incr ::bgerrors; puts "background error: $msg" }
+puts $::enginePeer(rp10) "info 7\ninfo 8"
+flush $::enginePeer(rp10)
+vwait ::lines
+::engine::close rp10
+after 50 {set ::tick 1}
+vwait ::tick
+checkEq "closing between two slices raises nothing" $::bgerrors 0
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

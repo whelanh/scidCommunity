@@ -2130,7 +2130,9 @@ proc ::board::drawPiece {w sq piece {tag_name ""}} {
 #   The display symbol for one token of the NAG list.  sc_pos getNags returns
 #   the suffix annotations (?, !?, ...) as symbols and every other NAG as
 #   $<number>, because a plain PGN may only spell those six, so the numbers
-#   have to be decoded before a badge can be chosen.
+#   have to be decoded before a badge can be chosen.  The tree window shows
+#   mask NAGs with it too.  Glyphs follow src/nagtext.h, as escapes: the
+#   harnesses source this file in the system encoding.
 #
 proc ::board::_nagDisplay {token} {
   if {![regexp {^\$([0-9]+)$} $token -> nag]} { return $token }
@@ -2141,7 +2143,10 @@ proc ::board::_nagDisplay {token} {
     4 { return "??" }
     5 { return "!?" }
     6 { return "?!" }
+    7 - 8 { return "\u25A1" }
     10 { return "=" }
+    12 { return "\u21B9" }
+    13 { return "~" }
     14 { return "+=" }
     15 { return "=+" }
     16 { return "+/-" }
@@ -2150,6 +2155,18 @@ proc ::board::_nagDisplay {token} {
     19 { return "-+" }
     20 { return "+--" }
     21 { return "--+" }
+    36 { return "\u2191" }
+    37 { return "\u2193" }
+    40 { return "\u2192" }
+    41 { return "\u2190" }
+    44 { return "=/&" }
+    142 { return "\u2313" }
+    143 { return "<" }
+    144 { return "R" }
+    145 { return "RR" }
+    146 { return "N" }
+    147 { return "\u00D7" }
+    201 { return "D" }
   }
   return $token
 }

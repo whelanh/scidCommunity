@@ -227,6 +227,11 @@ jobs:
       #   Discussion #486: the Tree Options checkbutton, the last used mask
       #   opening with the tree, and no modal error when that mask has gone.
       #
+      # tests/tcl/mask_nags.tcl
+      #   Comment Editor symbols filled into a mask: those judging the move
+      #   show in the Tree's NAG column, the others in the move comment, and
+      #   a refill repeats nothing.
+      #
       # tests/tcl/search_presets.tcl
       #   The Header search's presets: a save stores every field and both array
       #   fields, a load clears a field the preset does not carry, a delete takes
@@ -494,6 +499,11 @@ jobs:
       #   The Moves search window: the widgets build under real Tk and the Search
       #   button hands sc_search_moves the move list, side and mate flag in order.
       #
+      # tests/tcl/pgn_center_tk.tcl
+      #   The PGN window keeps the current move in the middle after steps and
+      #   resizes, holds still while a double click may be under way, and leaves
+      #   the text alone with the option off.
+      #
       # tests/tcl/board_animation_tk.tcl
       #   The two redraw promises the game-over dialogs rely on: waitForAnimation
       #   must force Tk's own update (not ::board::update), and a cancelled
@@ -714,6 +724,11 @@ jobs:
       #   the board) reads the wrong game - which is why Evaluate's last game did
       #   not show its new move until it was double-clicked.
       #
+      # tests/tcl/merge_variations.tcl
+      #   sc_game merge with and without the other game's variations: the bare
+      #   main line stays what the opening report expects, and the full merge
+      #   leaves no variation, comment or symbol behind, also after a save.
+      #
       # tests/tcl/engine_export_lines.tcl
       #   The engine window's "add lines" and click-to-add against the binary's
       #   own game: each line carries its score as a White-view [%eval], and
@@ -811,9 +826,21 @@ jobs:
       #   The tab of a docked window with a menu (the Tree window): the gear
       #   half opens the menu, the X half closes the window.
       #
+      # tests/tcl/drag_move_app.tcl
+      #   Dropping a piece to play a move the game already has must not animate it
+      #   from the square it left; a step to the same move still does.
+      #
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again.
+      # tests/tcl/slow_windows_app.tcl
+      #   A step in a game with the Tree window open: the search waits for the
+      #   end of a pause, quick steps share one, and a step stops a running one.
+      #
+      # tests/tcl/comment_step_app.tcl
+      #   A comment or symbol typed right before a step, a click, a new move,
+      #   another game or base is stored with its own move, and the PGN window
+      #   replaces only the text around it, with the result of a full redraw.
       #
 
   tcl9:

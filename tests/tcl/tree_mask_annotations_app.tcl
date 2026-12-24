@@ -46,14 +46,16 @@ foreach {move nag} {e4 ? e4 ? d4 {$146} c4 {}} {
 }
 checkEq "the base holds the games" [sc_base numGames $base] 4
 
-# A mask where e4 has the user's "!", d4 has none and Nf3 is in no game.
+# A mask where e4 has the user's "!", d4 only an evaluation, which the column
+# leaves out, and Nf3, with two symbols, is in no game.
 sc_game new
 set fen [::tree::mask::toShortFen [sc_pos fen]]
-set maskFile [file join [file dirname [file tempfile tmp]] tree_mask_annotations_[pid].stm]
+close [file tempfile tmp]
+set maskFile [file join [file dirname $tmp] tree_mask_annotations_[pid].stm]
 file delete $tmp
 set fh [open $maskFile w]
 puts $fh "set ::tree::mask::maskSerialized [list [list $fen [list {
-    {e4 ! white {} {} {}} {d4 {} white {} {} {}} {Nf3 !! white {} {} {}}} {}]]]"
+    {e4 ! white {} {} {}} {d4 {$14} white {} {} {}} {Nf3 {!! $144} white {} {} {}}} {}]]]"
 close $fh
 
 ::tree::make $base
@@ -90,6 +92,8 @@ checkEq "and does not mark it modified" $::tree::mask::dirty 0
 check "the user's symbol is shown" [regexp {!\s+1: e4} [line e4]] [line e4]
 check "a move without one shows the database's" [regexp {N\s+\d: d4|\$146\s+\d: d4} [line d4]] [line d4]
 checkEq "set apart, and only where the mask has none" [llength [dbNags]] 1
+check "a mask evaluation stays on the line" [string match {*+=*} [line d4]] [line d4]
+check "a move with two symbols shows both" [regexp {!!R\s+Nf3} [line Nf3]] [line Nf3]
 set cols [lmap m {e4 d4} { string first ":" [line $m] }]
 checkEq "the rows stay aligned" [lindex $cols 0] [lindex $cols 1]
 

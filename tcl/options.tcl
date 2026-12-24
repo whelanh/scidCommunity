@@ -270,8 +270,10 @@ set ::pgn::boldMainLine 1
 set ::pgn::columnFormat 0
 set ::pgn::stripMarks 0
 # keep the current move in the middle of the window instead of on the first or
-# last visible line, so the moves and comments around it stay in sight
-set ::pgn::centerMove 0
+# last visible line, so the moves and comments around it stay in sight.
+# Not to be renamed back to centerMove: profiles hold the old default under that
+# name, saved with all the other options whether or not the user chose it.
+set ::pgn::keepMoveCentred 1
 set ::pgn::showPhoto 1
 set ::pgn::showDiagram 0
 set ::pgn::figurine 0
@@ -767,7 +769,7 @@ proc options.write {{atExit 0}} {
     foreach i {boardSize boardStyle language ::pgn::showColor \
           ::pgn::indentVars ::pgn::indentComments ::pgn::showPhoto \
           ::pgn::showDiagram \
-          ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::centerMove ::pgn::figurine \
+          ::pgn::shortHeader ::pgn::boldMainLine ::pgn::stripMarks ::pgn::keepMoveCentred ::pgn::figurine \
           ::pgn::symbolicNags ::pgn::moveNumberSpaces ::pgn::columnFormat \
           ::pgn::repetitionAlert \
           tree(order) tree(moveDepth) optionsAutoSave ::tree::mask::recentMask \

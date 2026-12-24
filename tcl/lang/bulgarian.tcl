@@ -863,6 +863,7 @@ translate g LoadGame {Зареждане на играта}
 translate g PgnOpenInViewer {Отворете в PGN Viewer}
 translate g MergeGame {Игра за сливане}
 translate g MergeGames {Обединяване на игри}
+translate g MergeIncludeVars {Включете варианти и коментари}
 translate g Preview {Преглед}
 translate g Revert {Връщане}
 translate g Rename {Преименуване}

@@ -70,6 +70,8 @@ tcl-harnesses	tclsh	tests/tcl/auto_comment_provider.tcl	Provider layer
 tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save	
 tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	
 tcl-harnesses	tclsh	tests/tcl/mask_autoload.tcl	Tree mask auto-load	
+tcl-harnesses	tclsh	tests/tcl/mask_move_lookup.tcl	Tree mask move lookup	
+tcl-harnesses	tclsh	tests/tcl/mask_nags.tcl	Tree mask annotation symbols	
 tcl-harnesses	tclsh	tests/tcl/search_presets.tcl	Search presets	
 tcl-harnesses	tclsh	tests/tcl/searchsets.tcl	Search sets	
 tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download	
@@ -102,6 +104,7 @@ tk-dialogs	wish	tests/tcl/comment_nag_buttons_tk.tcl	Comment editor symbol butto
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
 tk-dialogs	wish	tests/tcl/comment_infobar_tk.tcl	Comment Info Bar and palette		
 tk-dialogs	wish	tests/tcl/comment_focus_tk.tcl	Comment editor focus keys		
+tk-dialogs	wish	tests/tcl/pgn_center_tk.tcl	PGN window centres the current move		
 tk-dialogs	wish	tests/tcl/repetition_notice_tk.tcl	Repetition notice		
 tk-dialogs	wish	tests/tcl/var_popup_tk.tcl	Variation window		
 tk-dialogs	wish	tests/tcl/htext_link_colors.tcl	Help text link colours		
@@ -109,6 +112,7 @@ tk-dialogs	wish	tests/tcl/htext_icons.tcl	Help text icons
 tk-dialogs	wish	tests/tcl/fixed_font.tcl	Fixed-width font guard		
 tk-dialogs	wish	tests/tcl/layout_windows.tcl	Window layout		
 tk-dialogs	wish	tests/tcl/hyprland_menus_tk.tcl	Menus under Hyprland		
+tk-dialogs	wish	tests/tcl/hyprland_center_tk.tcl	Dialog placement under Hyprland		
 tk-dialogs	wish	tests/tcl/menu_help_popup_tk.tcl	Menu help popup		
 tk-dialogs	wish	tests/tcl/search_presets_tk.tcl	Search presets menu		
 tk-dialogs	wish	tests/tcl/dbselect_tk.tcl	Database selector window		
@@ -143,6 +147,7 @@ startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and 
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/review_diagram_scid.tcl	Review diagram mark read-back		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
+startup-smoke	app	tests/tcl/merge_variations.tcl	Merge a game with its variations		
 startup-smoke	app	tests/tcl/engine_export_lines.tcl	Engine lines added with their scores, without copies		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
 startup-smoke	app	tests/tcl/merge_transposition.tcl	Merged moves keep their piece after a transposition		
@@ -170,4 +175,7 @@ startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the re
 startup-smoke	app	tests/tcl/tree_mask_annotations_app.tcl	Tree Annotations leaves the mask alone	
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
 startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
+startup-smoke	app	tests/tcl/drag_move_app.tcl	A dropped piece is not animated again		
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
+startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tree and Book windows		
+startup-smoke	app	tests/tcl/comment_step_app.tcl	A comment stays with the move it was written for		

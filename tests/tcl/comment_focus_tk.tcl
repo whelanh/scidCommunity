@@ -76,6 +76,8 @@ proc sc_pos {cmd args} {
 
 source [file join $root tcl utils win.tcl]
 source [file join $root tcl windows comment.tcl]
+# The game stays at one move here.
+proc ::windows::commenteditor::where_ {} { return "" }
 source [file join $root tcl keyboard.tcl]
 
 # A background error would open Tk's modal dialog and hang the run.
@@ -306,7 +308,7 @@ set ::windowsDock 1
 .pw.tb2 select .pgnWin
 text .pgnWin.text -width 40 -height 5 -takefocus 1
 pack .pgnWin.text -fill both -expand 1
-# The app's own line, from tcl/windows/pgn.tcl:193 - the fixture has to write it
+# The focus part of the binding ::pgn::OpenClose sets - the fixture has to write it
 # because it does not source the whole PGN window. Not -force: what is under test
 # is that a click puts the keyboard here, and forcing it would test the fixture.
 bind .pgnWin.text <ButtonPress-1> "focus %W"

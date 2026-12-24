@@ -228,6 +228,16 @@ proc ::tree::selectCallback { baseNumber move } {
   }
 }
 
+# The position has changed: until ::tree::dorefresh the displayed moves belong
+# to the previous one and must not be played.
+proc ::tree::markStale {} {
+  foreach baseNumber [sc_base list] {
+    if {[winfo exists .treeWin$baseNumber] && $::tree(autorefresh$baseNumber)} {
+      set ::tree(stale$baseNumber) 1
+    }
+  }
+}
+
 ################################################################################
 # close the corresponding base if it is flagged as locked
 proc ::tree::closeTree {baseNumber} {
@@ -298,20 +308,20 @@ proc ::tree::doTraining { { n 0 } } {
           if {[llength $moves] != 0} {
             set txt ""
             foreach elt $moves {
-              append txt "[::trans [lindex $elt 0]][lindex $elt 1] "
+              append txt "[::trans [lindex $elt 0]][::tree::mask::nagText [lindex $elt 1]] "
             }
             sc_pos setComment "[sc_pos getComment] Mask : $txt"
           }
         }
 
         # if move was bad, set a warning
-        set nag_played [::tree::mask::getNag $move_done $fen]
+        set nag_played [::tree::mask::moveMark [::tree::mask::getNag $move_done $fen]]
         set nag_order { "??" " ?" "?!" $::tree::mask::emptyNag "!?" " !" "!!"}
         set txt ""
         foreach elt $moves {
-          set n [lindex $elt 1]
+          set n [::tree::mask::moveMark [lindex $elt 1]]
           if { [lsearch $nag_order $nag_played] < [lsearch $nag_order $n]} {
-            append txt "[::trans [lindex $elt 0]][lindex $elt 1] "
+            append txt "[::trans [lindex $elt 0]][::tree::mask::nagText [lindex $elt 1]] "
           }
         }
         if {$txt != ""} {
@@ -920,15 +930,21 @@ proc ::tree::displayLines { baseNumber moves } {
   set autoNagImg "tb_empty"
   if { [lsearch [image names] "::icon::tb_empty"] != -1 } { set autoNagImg "::icon::tb_empty" }
 
-  # With a mask, the database annotation of the rows whose move has none in the
-  # mask, and the width of the NAG column that holds it.
+  # A move can carry several NAGs, so the mask's NAG column is as wide as the
+  # longest entry of this position: a mask move's symbols, or the database
+  # annotation shown on a row where the mask has no symbol for the column.
   set nagWidth 2
   array set dbNag {}
+  if { $maskFile != "" } {
+    foreach m [::tree::mask::getAllMoves] {
+      set nagWidth [expr { max($nagWidth, [string length [::tree::mask::nagText [lindex $m 1]]]) }]
+    }
+  }
   if { $maskFile != "" && $tree(nagsAutopopulate$baseNumber) == 1 } {
     for { set i 1 } { $i < [expr $len - 3 ] } { incr i } {
       set lookMove [lindex [::untrans [lindex $moves $i 1]] 0]
       if { [info exists ::tree::autoNag($baseNumber,$lookMove)]
-           && [::tree::mask::getNag $lookMove] eq $::tree::mask::emptyNag } {
+           && [::tree::mask::nagText [::tree::mask::getNag $lookMove]] eq "" } {
         set dbNag($i) [::board::_nagDisplay $::tree::autoNag($baseNumber,$lookMove)]
         set nagWidth [expr { max($nagWidth, [string length $dbNag($i)]) }]
       }
@@ -979,11 +995,12 @@ proc ::tree::displayLines { baseNumber moves } {
         if { [info exists dbNag($i)] } {
           $w.f.tl insert end [format %${nagWidth}s $dbNag($i)] dbnag
         } else {
-          $w.f.tl insert end [format %${nagWidth}s [::tree::mask::getNag $move]]
+          $w.f.tl insert end [::tree::mask::nagCell $move $nagWidth]
         }
       } else  {
         $w.f.tl image create end -image tb_empty -align center
         $w.f.tl image create end -image tb_empty -align center
+        $w.f.tl insert end "  [string repeat " " $nagWidth]"
       }
     } elseif { $showAutoNagCol } {
       $w.f.tl image create end -image $autoNagImg -align center
@@ -993,7 +1010,8 @@ proc ::tree::displayLines { baseNumber moves } {
       if { $i > 0 && $i < [expr $len - 3] && $move != "\[end\]" } {
         set lookMove [lindex [split $move " "] 0]
         if { [info exists ::tree::autoNag($baseNumber,$lookMove)] } {
-          set autoNag $::tree::autoNag($baseNumber,$lookMove)
+          # The Annotations column shows evaluations too.
+          set autoNag [join [::tree::mask::nagSymbols $::tree::autoNag($baseNumber,$lookMove)] ""]
         }
       }
       if { $autoNag == "" } {
@@ -1025,7 +1043,7 @@ proc ::tree::displayLines { baseNumber moves } {
       # Move comment
       set comment [::tree::mask::getComment $move]
       if {$comment != ""} {
-        set firstLine [ lindex [split $comment "\n"] 0 ]
+        set firstLine [::tree::mask::commentLine [::tree::mask::getNag $move] $comment]
         $w.f.tl insert end " $firstLine" tagtooltip$i
         ::utils::tooltip::Set $w.f.tl -tag tagtooltip$i $comment
         $w.f.tl tag bind tagtooltip$i <Double-Button-1> "::tree::mask::addComment $move"
@@ -1072,7 +1090,7 @@ proc ::tree::displayLines { baseNumber moves } {
         puts "ERROR scan index end [$w.f.tl index end]"
       }
       # move nag color move_anno
-      if {[lsearch $lMoves [lindex $m 0]] != -1 || [lindex $m 0] == "null"} {
+      if {[::tree::mask::moveIndex $lMoves [lindex $m 0]] != -1 || [lindex $m 0] == "null"} {
         continue
       }
 
@@ -1090,13 +1108,13 @@ proc ::tree::displayLines { baseNumber moves } {
       $w.f.tl tag configure color$idx -background [::tree::mask::shownColor [lindex $m 2]]
       $w.f.tl insert end "  " color$idx
       # NAG tag
-      $w.f.tl insert end [format %${nagWidth}s [::tree::mask::getNag [lindex $m 0]]]
+      $w.f.tl insert end [::tree::mask::nagCell [lindex $m 0] $nagWidth]
       # move
-      $w.f.tl insert end "[::trans [lindex $m 0] ]" bluefg
+      $w.f.tl insert end " [::trans [lindex $m 0] ]" bluefg
       # comment
       set comment [lindex $m 3]
-      if {$comment != ""} {
-        set firstLine [ lindex [split $comment "\n"] 0 ]
+      set firstLine [::tree::mask::commentLine [lindex $m 1] $comment]
+      if {$firstLine != ""} {
         $w.f.tl insert end " $firstLine" tagtooltip$idx
         ::utils::tooltip::Set $w.f.tl -tag tagtooltip$idx $comment
         $w.f.tl tag bind tagtooltip$idx <Double-Button-1> "::tree::mask::addComment [lindex $m 0]"
@@ -1796,6 +1814,8 @@ proc ::tree::mask::close {} {
 ################################################################################
 proc ::tree::mask::save {} {
   set f [ ::open $::tree::mask::maskFile w ]
+  # safeReadMaskFile reads UTF-8, whatever the system encoding is.
+  fconfigure $f -encoding utf-8
   puts $f "set ::tree::mask::maskSerialized [list [array get ::tree::mask::mask]]"
   ::close $f
   set ::tree::mask::dirty 0
@@ -1824,8 +1844,11 @@ proc ::tree::mask::contextMenu {win move x y xc yc} {
   menu $mctxt.nag
   $mctxt add cascade -label [tr Nag] -menu $mctxt.nag -state $state
 
-  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" " ~" [::tr "None"]  ] {
-    $mctxt.nag add command -label $nag -command "::tree::mask::setNag [list $move $nag]" -state $state
+  # The six move marks are stored as their symbol, the others as the "$n" a
+  # game gives.
+  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} [::tr "None"]  ] {
+    $mctxt.nag add command -label [::board::_nagDisplay $nag] \
+        -command "::tree::mask::setNag [list $move $nag]" -state $state
   }
 
   foreach j { 0 1 } {
@@ -1875,6 +1898,21 @@ proc ::tree::mask::contextMenu {win move x y xc yc} {
   $mctxt post [winfo pointerx .] [winfo pointery .]
 }
 ################################################################################
+# Index in <moves> of the entry for <move>, or -1. An entry is a move's name, or
+# a list that starts with it, as the mask stores it. The whole name must match:
+# "O-O" is not "O-O-O". A trailing "+" or "#" is ignored, since tree rows and
+# game moves can write one mating move differently.
+################################################################################
+proc ::tree::mask::moveIndex { moves move } {
+  set want [string trimright $move "+#"]
+  set idx 0
+  foreach entry $moves {
+    if {[string trimright [lindex $entry 0] "+#"] eq $want} { return $idx }
+    incr idx
+  }
+  return -1
+}
+################################################################################
 #
 ################################################################################
 proc ::tree::mask::addToMask { move {fen ""} } {
@@ -1885,9 +1923,9 @@ proc ::tree::mask::addToMask { move {fen ""} } {
   if {![info exists mask($fen)]} {
     set mask($fen) { {} {} }
   }
-  set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  if {[lsearch $moves $move] == -1} {
+  if {[::tree::mask::moveIndex $moves $move] == -1} {
+    set ::tree::mask::dirty 1
     lappend moves [list $move {} $::tree::mask::defaultColor {} {} {}]
     set newpos [lreplace $mask($fen) 0 0 $moves]
     set mask($fen) $newpos
@@ -1908,7 +1946,7 @@ proc ::tree::mask::removeFromMask { move {fen ""} } {
   set ::tree::mask::dirty 1
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm != -1} {
     set moves [lreplace $moves $idxm $idxm]
     lset mask($fen) 0 $moves
@@ -1932,7 +1970,7 @@ proc ::tree::mask::moveExists { move {fen ""} } {
     return 0
   }
   set moves [ lindex $mask($fen) 0 ]
-  if {[lsearch -regexp $moves "^$move *"] == -1} {
+  if {[::tree::mask::moveIndex $moves $move] == -1} {
     return 0
   }
   return 1
@@ -1961,7 +1999,7 @@ proc ::tree::mask::getColor { move {fen ""}} {
   }
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return $::tree::mask::defaultColor
   }
@@ -1995,7 +2033,7 @@ proc ::tree::mask::setColor { move color {fen ""}} {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2005,6 +2043,88 @@ proc ::tree::mask::setColor { move color {fen ""}} {
   set mask($fen) [ lreplace $mask($fen) 0 0 $moves ]
   ::tree::refresh
 }
+# A mask move keeps its NAGs in one string, separated by spaces, spelled as
+# sc_base getGame or the context menu gave them ("!", "$144"). This returns
+# them as a list.
+proc ::tree::mask::nagTokens { nag } {
+  return [regexp -all -inline {\S+} $nag]
+}
+
+# True for a NAG that judges the move rather than the position.
+proc ::tree::mask::isMoveNag { token } {
+  return [expr { [::nagCode $token] in {1 2 3 4 5 6 7 8 142 143 144 146} }]
+}
+
+# The symbols of a list of NAG tokens.
+proc ::tree::mask::nagSymbols { tokens } {
+  return [lmap token $tokens { ::board::_nagDisplay $token }]
+}
+
+# What a mask shows of a NAG string: the symbols that judge the move.
+proc ::tree::mask::nagText { nag } {
+  set tokens [lmap token [nagTokens $nag] {
+    if { ![isMoveNag $token] } { continue }
+    set token
+  }]
+  return [join [nagSymbols $tokens] ""]
+}
+
+# The first line of a move comment, behind the stored symbols that the NAG
+# column leaves out. Display only.
+proc ::tree::mask::commentLine { nag comment } {
+  set line [lindex [split $comment "\n"] 0]
+  set rest [lmap token [nagTokens $nag] {
+    if { [isMoveNag $token] } { continue }
+    set token
+  }]
+  if { ![llength $rest] } { return $line }
+  return [string trim "[join [nagSymbols $rest]] $line"]
+}
+
+# The NAG column of a move, right aligned in <width> characters.
+proc ::tree::mask::nagCell { move width } {
+  return [format %${width}s [nagText [getNag $move]]]
+}
+
+# The move mark (!, ??, ...) among the NAGs, padded to the two characters
+# training compares; emptyNag when there is none.
+proc ::tree::mask::moveMark { nag } {
+  foreach token [nagTokens $nag] {
+    set code [::nagCode $token]
+    if { $code ne "" && $code >= 1 && $code <= 6 } {
+      return [format %2s [::board::_nagDisplay $token]]
+    }
+  }
+  return $::tree::mask::emptyNag
+}
+
+# Adds the NAGs of a game move to the ones the mask move has. As Game::AddNag
+# does, a move mark (! to ?!) replaces a move mark.
+# Returns the new NAG string and the list of replaced NAGs.
+proc ::tree::mask::mergeNags { old new } {
+  set classOf { apply {{token} {
+    set code [::nagCode $token]
+    if { $code eq "" } { return $token }
+    if { $code >= 1 && $code <= 6 } { return move }
+    return $code
+  }} }
+  set merged [nagTokens $new]
+  set classes [lmap token $merged { {*}$classOf $token }]
+  set replaced {}
+  foreach token [nagTokens $old] {
+    set i [lsearch -exact $classes [{*}$classOf $token]]
+    if { $i < 0 } {
+      # A kept move mark stays in front, where the game would have it.
+      set at [expr { [{*}$classOf $token] eq "move" ? 0 : [llength $merged] }]
+      set merged [linsert $merged $at $token]
+      set classes [linsert $classes $at [{*}$classOf $token]]
+    } elseif { [::nagCode $token] ne [::nagCode [lindex $merged $i]] } {
+      lappend replaced $token
+    }
+  }
+  return [list [join $merged] $replaced]
+}
+
 ################################################################################
 # defaults to "  " (2 spaces)
 ################################################################################
@@ -2017,7 +2137,7 @@ proc ::tree::mask::getNag { move { fen "" }} {
     return $emptyNag
   }
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return $emptyNag
   }
@@ -2046,7 +2166,7 @@ proc ::tree::mask::setNag { move nag {fen ""} {refresh 1} } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2069,7 +2189,7 @@ proc ::tree::mask::getComment { move { fen "" } } {
   }
 
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return ""
   }
@@ -2095,7 +2215,7 @@ proc ::tree::mask::setComment { move comment { fen "" } } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2150,7 +2270,7 @@ proc ::tree::mask::setImage { move img nmr } {
   }
   set ::tree::mask::dirty 1
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     tk_messageBox -title "scidCommunity" -type ok -icon warning -message [ tr AddMoveToMaskFirst ]
     return
@@ -2173,7 +2293,7 @@ proc ::tree::mask::getImage { move nmr } {
     return tb_empty
   }
   set moves [ lindex $mask($fen) 0 ]
-  set idxm [lsearch -regexp $moves "^$move *"]
+  set idxm [::tree::mask::moveIndex $moves $move]
   if { $idxm == -1} {
     return tb_empty
   }
@@ -2302,7 +2422,6 @@ proc ::tree::mask::fillWithGame { {base ""} {gnum ""} {refresh 1} } {
 proc ::tree::mask::feedMask { fen move nag comment } {
   global ::tree::mask::mask
 
-  set stdNags { "!!" "!" "!?" "?!" "??" "~"}
   set fen [toShortFen $fen]
 
   if {$move == ""} {
@@ -2315,7 +2434,7 @@ proc ::tree::mask::feedMask { fen move nag comment } {
       set mask($fen) { {} {} }
     }
     set moves [ lindex $mask($fen) 0 ]
-    if {[lsearch $moves $move] == -1} {
+    if {[::tree::mask::moveIndex $moves $move] == -1} {
       lappend moves [list $move {} $::tree::mask::defaultColor {} {} {}]
       set newpos [lreplace $mask($fen) 0 0 $moves]
       set mask($fen) $newpos
@@ -2328,20 +2447,44 @@ proc ::tree::mask::feedMask { fen move nag comment } {
     return
   }
 
-  # NAG
+  # NAG: the ones that judge the move go in the NAG field, the others in the
+  # move comment, as symbols.
   if {$nag == 0} { set nag "" }
-  if {$nag != ""} {
-    # append the NAGs to comment if not standard
-    if {[lsearch $stdNags $nag ] == -1 } {
-      set comment "$nag $comment"
-      set nag ""
-    } else  {
-      set oldNag [getNag $move]
-      if {$oldNag != $::tree::mask::emptyNag && $oldNag != $nag} {
-        set comment "<$oldNag>(?!?) $comment"
-      }
-      setNag $move $nag $fen 0
+  set moveNags {}
+  set otherNags {}
+  foreach token [nagTokens $nag] {
+    if {[isMoveNag $token]} {
+      lappend moveNags $token
+    } else {
+      lappend otherNags $token
     }
+  }
+  # Not the ones the NAG field already holds: commentLine shows those.
+  set stored [nagSymbols [nagTokens [getNag $move $fen]]]
+  set otherNags [lmap token $otherNags {
+    if {[::board::_nagDisplay $token] in $stored} { continue }
+    set token
+  }]
+  if {[llength $otherNags]} {
+    # A refill must not repeat them, also where an older version wrote them
+    # as the "$n" the game gives.
+    set have "\n[getComment $move $fen]\n"
+    set body [string trim "[join [nagSymbols $otherNags]] $comment"]
+    set old [string trim "$nag $comment"]
+    set comment $body
+    foreach text [list $body $old] {
+      if {[string first "\n$text\n" $have] >= 0 ||
+          [string first "(?!?) $text\n" $have] >= 0} {
+        set comment ""
+      }
+    }
+  }
+  if {[llength $moveNags]} {
+    lassign [mergeNags [getNag $move $fen] [join $moveNags]] merged replaced
+    if {[llength $replaced]} {
+      set comment "<[nagText $replaced]>(?!?) $comment"
+    }
+    setNag $move $merged $fen 0
   }
 
   # append comment
@@ -2528,15 +2671,13 @@ proc ::tree::mask::populateDisplayMask { moves parent fen fenSeen posComment} {
 
     set nag ""
     if { $::tree::mask::displayMask_showNag } {
-      set nag [lindex $m 1]
+      set nag [::tree::mask::nagText [lindex $m 1]]
     }
 
-    if {[lindex $m 3] != "" && $::tree::mask::displayMask_showComment} {
-      set move_comment " [lindex $m 3]"
-      set move_comment [ trimToFirstLine $move_comment ]
-    } else  {
-      set move_comment ""
-    }
+    set move_comment [commentLine \
+        [expr { $::tree::mask::displayMask_showNag ? [lindex $m 1] : "" }] \
+        [expr { $::tree::mask::displayMask_showComment ? [lindex $m 3] : "" }]]
+    if { $move_comment != "" } { set move_comment " $move_comment" }
     if { ! $::tree::mask::displayMask_showComment} {
       set posComment ""
     }
@@ -2557,12 +2698,10 @@ proc ::tree::mask::populateDisplayMask { moves parent fen fenSeen posComment} {
         set newfen [toShortFen [sc_pos fen] ]
         if {[lsearch $fenSeen $newfen] != -1} { return }
         lappend fenSeen $newfen
-        if {[lindex $newmoves 0 3] != "" && $::tree::mask::displayMask_showComment } {
-          set move_comment " [lindex $newmoves 0 3]"
-          set move_comment [ trimToFirstLine $move_comment ]
-        } else  {
-          set move_comment ""
-        }
+        set move_comment [commentLine \
+            [expr { $::tree::mask::displayMask_showNag ? [lindex $newmoves 0 1] : "" }] \
+            [expr { $::tree::mask::displayMask_showComment ? [lindex $newmoves 0 3] : "" }]]
+        if { $move_comment != "" } { set move_comment " $move_comment" }
 
         if {[lindex $newmoves 1] != "" && $::tree::mask::displayMask_showComment } {
           set pos_comment " \[[lindex $newmoves 1]\]"
@@ -2572,7 +2711,7 @@ proc ::tree::mask::populateDisplayMask { moves parent fen fenSeen posComment} {
         }
         set nag ""
         if { $::tree::mask::displayMask_showNag } {
-          set nag [ lindex $newmoves { 0 1 }  ]
+          set nag [::tree::mask::nagText [ lindex $newmoves { 0 1 }  ]]
         }
         $tree item $id -text "[ $tree item $id -text ] $pos_comment[::trans [ lindex $newmoves { 0 0 }  ] ][ set nag  ]$move_comment"
         if { ! [info exists mask($newfen) ] } {
@@ -2611,8 +2750,11 @@ proc ::tree::mask::searchMask { baseNumber } {
   menu $w.f1.nagmenu
   ttk::menubutton $w.f1.nag -textvariable ::tree::mask::searchMask_nag -menu $w.f1.nagmenu -style pad0.TMenubutton
   set ::tree::mask::searchMask_nag  [::tr "None"]
-  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" " ~" [::tr "None"]  ] {
-    $w.f1.nagmenu add command -label $nag -command "set ::tree::mask::searchMask_nag $nag"
+  # The symbols the mask's menu stores, and "~", which older masks hold.
+  foreach nag [ list "!!" " !" "!?" "?!" " ?" "??" {$8} {$142} {$144} {$146} " ~" [::tr "None"]  ] {
+    set label [::board::_nagDisplay $nag]
+    $w.f1.nagmenu add command -label $label \
+        -command [list set ::tree::mask::searchMask_nag [string trim $label]]
   }
   grid $w.f1.nagl -column 0 -row 0 -sticky w -padx 10
   grid $w.f1.nag -column 0 -row 1 -sticky w -padx 10
@@ -2711,7 +2853,8 @@ proc  ::tree::mask::performSearch  { baseNumber } {
       if { $::tree::mask::searchMask_usenag } {
         set nag $::tree::mask::searchMask_nag
         if { $nag == [::tr "None"] } {  set nag ""  }
-        if { [ string trim [lindex $m 1] ] != $nag } {
+        set have [lmap token [::tree::mask::nagTokens [lindex $m 1]] { ::board::_nagDisplay $token }]
+        if { $nag eq "" ? [llength $have] : $nag ni $have } {
           continue
         }
       }

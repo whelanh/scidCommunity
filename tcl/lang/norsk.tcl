@@ -832,6 +832,7 @@ translate O LoadGame {Hent parti}
 translate O PgnOpenInViewer {Åpne i PGN Viewer}
 translate O MergeGame {Smelt parti}
 translate O MergeGames {Slå sammen spill}
+translate O MergeIncludeVars {Inkluder varianter og kommentarer}
 translate O Preview {Forhåndsvis}
 translate O Revert {Gjør om}
 translate O Rename {Gi nytt navn}

@@ -863,6 +863,7 @@ translate A LoadGame {ゲームをロードする}
 translate A PgnOpenInViewer {PGN ビューアで開く}
 translate A MergeGame {マージゲーム}
 translate A MergeGames {ゲームをマージする}
+translate A MergeIncludeVars {バリエーションやコメントを含める}
 translate A Preview {プレビュー}
 translate A Revert {元に戻す}
 translate A Rename {名前の変更}

@@ -107,7 +107,7 @@ namespace eval pgn {
                                                      .pgnWin.text configure -font font_Bold } \
                                                 else { .pgnWin.text configure -font font_Regular} }
     $w.menu.opt add checkbutton -label PgnOptCenter \
-        -variable ::pgn::centerMove -command {::pgn::update_current_move}
+        -variable ::pgn::keepMoveCentred -command {::pgn::update_current_move}
     $w.menu.opt add checkbutton -label GInfoPhotos \
         -variable ::pgn::showPhoto -command {::pgn::Refresh 1}
     $w.menu.opt add checkbutton -label [tr Diagram] \
@@ -190,7 +190,17 @@ namespace eval pgn {
     }
 
     # Take input focus even if -state is disabled
-    bind $w.text <ButtonPress-1> "focus %W"
+    # The move tags navigate on the button release, before that binding runs, so
+    # update_current_move can tell a click from the other ways to change move.
+    bind $w.text <ButtonPress-1> {
+      focus %W
+      set ::pgn::clicking 1
+      after cancel ::pgn::centerCurrentMove
+    }
+    bind $w.text <ButtonRelease-1> {set ::pgn::clicking 0}
+
+    # A new size changes the wrapping and the middle of the window
+    bind $w.text <Configure> ::pgn::centerCurrentMove
 
     # Bind right button to popup a contextual menu:
     bind $w.text <ButtonPress-$::MB3> "::pgn::contextMenu .pgnWin.text %X %Y"
@@ -343,6 +353,90 @@ namespace eval pgn {
     ::htext::updateRate $w 0
     ::pgn::Refresh 1
   }
+
+  # The title of the PGN window and its text, as ::pgn::Refresh last showed them.
+  # Empty when the game or its header data has changed (::notify::PosChanged).
+  variable shown {}
+
+  proc title_ {} { return [format $::tr(PgnWindowTitle) [sc_game number]] }
+
+  proc colorText_ {} {
+    # Always use the color format: its <m_N>/<c_N> tags are what give the PGN
+    # window click-to-navigate and current-move highlighting. ::pgn::showColor
+    # only controls whether the text is painted in the user's chosen colours.
+    # The width is without limit: the breaks of a very long game would all move
+    # with a change of one comment, and each shows as one space more.
+    return [sc_game pgn -width 0 -symbols $::pgn::symbolicNags \
+        -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
+        -space $::pgn::moveNumberSpaces -format color -column $::pgn::columnFormat \
+        -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine \
+        -showDiagram $::pgn::showDiagram]
+  }
+
+  # The number of characters that two strings have in common at the start, or
+  # at the end if $atEnd.
+  proc common_ {a b atEnd} {
+    set lo 0
+    set hi [expr {min([string length $a], [string length $b])}]
+    while {$lo < $hi} {
+      set mid [expr {($lo + $hi + 1) / 2}]
+      if {$atEnd} {
+        set same [string equal [string range $a end-[expr {$mid - 1}] end-$lo] \
+            [string range $b end-[expr {$mid - 1}] end-$lo]]
+      } else {
+        set same [string equal [string range $a $lo $mid-1] [string range $b $lo $mid-1]]
+      }
+      if {$same} { set lo $mid } else { set hi [expr {$mid - 1}] }
+    }
+    return $lo
+  }
+
+  # Shows a change of comments or symbols by replacing only the text between
+  # the moves around it: showing a long analysis again takes from a quarter of a
+  # second to seconds, in which no key is answered. Returns 0, with the window
+  # untouched, if anything else has changed: ::pgn::Refresh 1 is needed then.
+  proc updateComments {} {
+    variable shown
+    if {![winfo exists .pgnWin]} { return 1 }
+    lassign $shown title old
+    if {$title ne [title_]} { return 0 }
+    set new [colorText_]
+    if {$new eq $old} { return 1 }
+
+    # From the end of the last move before the first difference...
+    set same [common_ $old $new 0]
+    set from [string last "</m>" $old [expr {$same - 1}]]
+    if {$same == 0 || $from < 0} { return 0 }
+    set move [string range $old [string last "<m_" $old $from]+1 $from]
+    set move [lindex [split $move >] 0]
+    incr from 4
+    # ...to the first move after the last one, or to the end of the game
+    set grown [expr {[string length $new] - [string length $old]}]
+    set tail [expr {min([common_ $old $new 1],
+        [string length $old] - $from, [string length $new] - $from)}]
+    set to [string first "<m_" $old [expr {[string length $old] - $tail}]]
+    set toMove ""
+    if {$to < 0} {
+      set to [string length $old]
+    } else {
+      set toMove [string range $old $to+1 [string first ">" $old $to]-1]
+    }
+    set oldPart [string range $old $from $to-1]
+    set newPart [string range $new $from [expr {$to + $grown - 1}]]
+    if {[regexp -all -inline {<m_\d+>|<board>} $oldPart] ne
+        [regexp -all -inline {<m_\d+>|<board>} $newPart] ||
+        [string first "<board>" $newPart] >= 0} { return 0 }
+
+    set w .pgnWin.text
+    set fromIndex [lindex [$w tag nextrange $move 1.0] 1]
+    set toIndex "end - 1c"
+    if {$toMove ne ""} { set toIndex [lindex [$w tag nextrange $toMove 1.0] 0] }
+    if {$fromIndex eq "" || $toIndex eq ""} { return 0 }
+    ::htext::replace $w $fromIndex $toIndex $newPart
+    set shown [list $title $new]
+    return 1
+  }
+
   ################################################################################
   # ::pgn::Refresh
   #
@@ -355,16 +449,8 @@ namespace eval pgn {
 
     if {$pgnNeedsUpdate} {
       busyCursor .
-      # Always use the color format: its <m_N>/<c_N> tags are what give the PGN
-      # window click-to-navigate and current-move highlighting. ::pgn::showColor
-      # only controls whether the text is painted in the user's chosen colours.
-      set pgnStr [sc_game pgn -symbols $::pgn::symbolicNags \
-          -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
-          -space $::pgn::moveNumberSpaces -format color -column $::pgn::columnFormat \
-          -short $::pgn::shortHeader -markCodes $::pgn::stripMarks -unicode $::pgn::figurine \
-          -showDiagram $::pgn::showDiagram]
-
-      set windowTitle [format $::tr(PgnWindowTitle) [sc_game number]]
+      set ::pgn::shown [list [::pgn::title_] [::pgn::colorText_]]
+      lassign $::pgn::shown windowTitle pgnStr
       ::setTitle .pgnWin "$windowTitle"
       .pgnWin.text configure -state normal
       .pgnWin.text delete 1.0 end
@@ -393,6 +479,26 @@ namespace eval pgn {
     }
   }
 
+  # 1 while the left button is down in the PGN text
+  variable clicking 0
+
+  # Puts the current move in the middle of the window, if the user wants it
+  # there: after a jump the moves and comments that follow it would otherwise
+  # fall off the foot. The text is painted when idle, so the two scrolls show as
+  # one, and as none while the move stays on the same line.
+  proc centerCurrentMove {} {
+    set w .pgnWin.text
+    if {!$::pgn::keepMoveCentred || ![winfo exists $w]} { return }
+    set move [lindex [$w tag ranges Current] 0]
+    if {$move eq ""} { return }
+    $w see $move
+    set line [$w dlineinfo $move]
+    if {[llength $line] == 5} {
+      $w yview scroll \
+          [expr {[lindex $line 1] + [lindex $line 3] / 2 - [winfo height $w] / 2}] pixels
+    }
+  }
+
   proc update_current_move {} {
     if {[winfo exists .pgnWin]} {
       set offset [sc_pos pgnOffset]
@@ -400,15 +506,16 @@ namespace eval pgn {
       set moveRange [.pgnWin.text tag nextrange "m_$offset" 1.0]
       if {[llength $moveRange] == 2} {
         .pgnWin.text tag add Current [lindex $moveRange 0] [lindex $moveRange 1]
-        .pgnWin.text see [lindex $moveRange 1]
-        if {$::pgn::centerMove} {
-          # put the current move in the middle of the window: after a jump the
-          # moves and comments that follow it would otherwise fall off the foot
-          set line [.pgnWin.text dlineinfo [lindex $moveRange 0]]
-          if {[llength $line] == 5} {
-            .pgnWin.text yview scroll \
-                [expr {[lindex $line 1] + [lindex $line 3] / 2 - [winfo height .pgnWin.text] / 2}] pixels
-          }
+        if {!$::pgn::keepMoveCentred} {
+          .pgnWin.text see [lindex $moveRange 1]
+        } elseif {$::pgn::clicking} {
+          # Scrolling now would put another move under the pointer, and the
+          # second press of a double click would open that move's comment. Wait
+          # until Tk no longer takes a press for the second one.
+          after cancel ::pgn::centerCurrentMove
+          after 500 ::pgn::centerCurrentMove
+        } else {
+          ::pgn::centerCurrentMove
         }
       } else {
         .pgnWin.text yview moveto 0

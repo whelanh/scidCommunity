@@ -321,14 +321,25 @@ proc updateMainToolbar {} {
   set ::gameInfoBar(tb_BD_SelectMarker) "::selectMarker"
 }
 
+# Stop a running ::updateTreeFilter, which then restarts for the position it
+# finds. Return true if there was one.
+proc ::interruptTreeFilter {} {
+    if {![info exists ::treeFilterUpdating_]} { return 0 }
+    set ::treeFilterUpdating_ {}
+    ::progressBarCancel
+    return 1
+}
+
+proc ::restartTreeFilter_ {} {
+    unset ::treeFilterUpdating_
+    # After a step ::notify::refreshSlow does it, at the end of the pause.
+    if {![::notify::slowPending]} { ::updateTreeFilter }
+}
+
 # Update the "tree" filter of databases that have a view (gamelist or tree windows)
 # which depends on the current position.
 proc ::updateTreeFilter {{base ""}} {
-    if { [info exists ::treeFilterUpdating_] } {
-        set ::treeFilterUpdating_ {}
-        ::progressBarCancel
-        return
-    }
+    if {[::interruptTreeFilter]} { return }
 
     set ::treeFilterUpdating_ {}
     set ::treeFilterUpdatingBases_ [::windows::gamelist::listTreeBases $base]
@@ -352,20 +363,14 @@ proc ::updateTreeFilter {{base ""}} {
         }
         if { [llength $::treeFilterUpdating_] == 0 } {
             # Restart if the position changed before the update finished.
-            after idle {
-                unset ::treeFilterUpdating_
-                ::updateTreeFilter
-            }
+            after idle ::restartTreeFilter_
             return
         }
         ::notify::filter $base tree
         if { [llength $::treeFilterUpdating_] == 0 } {
             # The position changed while the move stats were running; the
             # tree window has kept its rows inert, so refresh again.
-            after idle {
-                unset ::treeFilterUpdating_
-                ::updateTreeFilter
-            }
+            after idle ::restartTreeFilter_
             return
         }
     }
@@ -1006,6 +1011,9 @@ proc editMyPlayerNames {} {
   # centerWindowHyprland.
   wm geometry $w ${gw}x${gh}+${x}+${y}
   after 1 [list wm geometry $w ${gw}x${gh}+${x}+${y}]
+  if {[isHyprlandSession]} {
+    after 1 [list centerWindowHyprland $w "" [list $gw $gh]]
+  }
   ::win::makeVisible $w
 }
 
@@ -1687,7 +1695,7 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
     # (see ::utils::sound::AnnounceForward): as a played move, not as a step.
     set ::utils::sound::playedMove 1
     try {
-        set followed [::move::Follow $moveUCI]
+        set followed [::move::Follow $moveUCI $animate]
     } finally {
         set ::utils::sound::playedMove 0
     }

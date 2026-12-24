@@ -863,6 +863,7 @@ translate J LoadGame {Лоад Гаме}
 translate J PgnOpenInViewer {Отворите у ПГН Виевер-у}
 translate J MergeGame {Игра спајања}
 translate J MergeGames {Мерге Гамес}
+translate J MergeIncludeVars {Укључите варијације и коментаре}
 translate J Preview {Преглед}
 translate J Revert {Врати}
 translate J Rename {Преименуј}

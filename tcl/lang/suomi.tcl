@@ -861,6 +861,7 @@ translate U LoadGame {Lataa peli}
 translate U PgnOpenInViewer {Avaa PGN Viewerissa}
 translate U MergeGame {Yhdistä peli}
 translate U MergeGames {Yhdistä pelit}
+translate U MergeIncludeVars {Sisällytä muunnelmia ja kommentteja}
 translate U Preview {Esikatselu}
 translate U Revert {Palauta}
 translate U Rename {Nimeä uudelleen}

@@ -856,6 +856,7 @@ translate D LoadGame {Partie laden}
 translate D PgnOpenInViewer {Im PGN Viewer öffnen}
 translate D MergeGame {Partie zusammenfügen}
 translate D MergeGames {Partien kombinieren}
+translate D MergeIncludeVars {Fügen Sie Variationen und Kommentare hinzu}
 translate D Preview {Vorschau} ;# Voransicht!? (KDE)
 translate D Revert {Invertieren}
 translate D Rename {Umbenennen}

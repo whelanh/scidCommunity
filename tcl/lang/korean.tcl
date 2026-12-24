@@ -863,6 +863,7 @@ translate k LoadGame {게임로드}
 translate k PgnOpenInViewer {PGN 뷰어에서 열기}
 translate k MergeGame {긴급 경기}
 translate k MergeGames {긴급 경기}
+translate k MergeIncludeVars {변형 및 의견 포함}
 translate k Preview {미리보기}
 translate k Revert {되돌리기}
 translate k Rename {이름이}

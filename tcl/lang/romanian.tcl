@@ -863,6 +863,7 @@ translate L LoadGame {Încărcați jocul}
 translate L PgnOpenInViewer {Deschideți în PGN Viewer}
 translate L MergeGame {Merge Game}
 translate L MergeGames {Jocuri de îmbinare}
+translate L MergeIncludeVars {Includeți variații și comentarii}
 translate L Preview {Previzualizare}
 translate L Revert {Reveni}
 translate L Rename {Redenumiți}
