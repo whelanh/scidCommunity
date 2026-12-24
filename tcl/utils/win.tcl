@@ -361,7 +361,8 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 		$wmenu configure -menu $menu
     }
 	# Add a "dock" menu entry at the end of the menu for re-docking
-    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -image ::icon::tb_dock
+    # An icon is not possible because Windows does not show this in menubar. Use UTF8: ⬓ or ▣
+    $menu insert 0 command -command "[list ::win::dockWindow $wnd]" -label "⬓"
 
 	# Remember the source notebook
 	set ::docking::notebook_name($wnd) $srctab
