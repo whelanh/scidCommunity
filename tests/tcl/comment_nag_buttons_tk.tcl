@@ -73,6 +73,7 @@ proc bgerror {msg} {
 }
 
 set ::windowsDock 0
+set ::macOS 0
 ::makeCommentWin
 update
 

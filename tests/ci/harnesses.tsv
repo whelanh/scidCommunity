@@ -175,6 +175,7 @@ startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the re
 startup-smoke	app	tests/tcl/tree_mask_annotations_app.tcl	Tree Annotations leaves the mask alone	
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
 startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
+startup-smoke	app	tests/tcl/dock_menu_app.tcl	Menubar entry that docks a window back		
 startup-smoke	app	tests/tcl/drag_move_app.tcl	A dropped piece is not animated again		
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
 startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tree and Book windows		

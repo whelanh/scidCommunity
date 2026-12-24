@@ -155,7 +155,60 @@ proc ::win::getMenu {w} {
 	return [list "" $w]
 }
 
-# if undocked window : sets the menu of the toplevel window.
+# The label of the entry that docks an undocked window back. It is text because
+# Windows does not show an image in a menubar.
+set ::win::dockLabel "\u2b13"
+
+# Whether the menubar $m starts with the entry that docks its window back.
+proc ::win::hasDockEntry {m} {
+	return [expr {![catch {$m entrycget 0 -label} label] && $label eq $::win::dockLabel}]
+}
+
+# Moves the ::MenuLabels records of the menubar $m by $by entries: they name an
+# entry by its index, and the dock entry comes and goes in front of the others.
+proc ::win::shiftMenuLabels {m by} {
+	set records [array get ::MenuLabels "$m,*"]
+	array unset ::MenuLabels "$m,*"
+	foreach {key label} $records {
+		set idx [expr {[lindex [split $key ","] 1] + $by}]
+		if {$idx >= 0} { set ::MenuLabels($m,$idx) $label }
+	}
+}
+
+# Puts the entry that docks $wnd back at the start of its menubar $m.
+proc ::win::addDockEntry {wnd m} {
+	if {[::win::hasDockEntry $m]} { return }
+	set cmd [list ::win::dockWindow $wnd]
+	if {$::macOS} {
+		# The menubar of macOS shows only the entries that open a menu.
+		# Its label is set when it opens, in the language of that moment.
+		menu $m.dock -tearoff 0 \
+			-postcommand "[list $m.dock] entryconfigure 0 -label \[::tr Dock\]"
+		$m.dock add command -label [::tr Dock] -command $cmd
+		$m insert 0 cascade -label $::win::dockLabel -menu $m.dock
+	} else {
+		$m insert 0 command -label $::win::dockLabel -command $cmd
+	}
+	::win::shiftMenuLabels $m 1
+}
+
+proc ::win::removeDockEntry {m} {
+	if {![::win::hasDockEntry $m]} { return }
+	$m delete 0
+	destroy $m.dock
+	::win::shiftMenuLabels $m -1
+}
+
+# Adds the gear of an undocked window without a menu, if it has one, to the
+# menubar made for its dock entry.
+proc ::win::addGearEntry {wnd m} {
+	if {![info exists ::win::gearCommand_($wnd)]} { return }
+	if {$::macOS} { set m $m.dock }
+	$m add command -label "\u2699" -command $::win::gearCommand_($wnd)
+}
+
+# if undocked window : sets the menu of the toplevel window. A window undocked
+#                      with ::win::undockWindow also gets the dock entry in it.
 # if docked : displays a gear (menu) and a close icon in the tab.
 # param w: the window's name (without fdock)
 # TODO: ::win::setMenu
@@ -163,6 +216,11 @@ proc setMenu {w m} {
 	lassign [::win::isDocked $w] docked_nb wnd
 	if {$docked_nb ne ""} {
 		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
+	} elseif {[info exists ::docking::notebook_name($wnd)]} {
+		::win::addDockEntry $wnd $m
+		$w configure -menu $m
+		# A window that opens undocked had no menu yet when it was undocked.
+		destroy $w.dockmenu
 	} else {
 		$w configure -menu $m
 	}
@@ -170,13 +228,15 @@ proc setMenu {w m} {
 }
 
 # Gives a window without a menu the gear of the windows that have one: a click
-# on it runs $cmd. An undocked window has it in the strip that docks it back.
+# on it runs $cmd. An undocked window has it next to the dock entry.
 # param w: the window's name (without fdock)
 proc ::win::setGearCommand {w cmd} {
 	lassign [::win::isDocked $w] docked_nb wnd
 	set ::win::gearCommand_($wnd) $cmd
 	if {$docked_nb ne ""} {
 		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
+	} elseif {[winfo exists $w.dockmenu]} {
+		::win::addGearEntry $wnd $w.dockmenu
 	}
 }
 
@@ -348,19 +408,26 @@ proc ::win::undockWindow { wnd srctab {title ""} } {
 	wm title $wnd $title
 	wm protocol $wnd WM_DELETE_WINDOW "::win::closeWindow $wnd"
 
+	# Remember the source notebook. From here on ::setMenu adds the dock entry.
+	set ::docking::notebook_name($wnd) $srctab
+
 	lassign [::win::getMenu $wnd] menu wmenu
 	if {$menu ne ""} {
 		#HACK: In Linux (tk8.6.8) without "update idletasks"
 		#      sometimes the menu is not shown.
 		update idletasks
 		::setMenu $wmenu $menu
+	} else {
+		# The window has no menu, or not yet: make one for the dock entry. It is
+		# a child of $wmenu because $wnd may be a container, which cannot have
+		# children.
+		set menu $wmenu.dockmenu
+		destroy $menu
+		menu $menu -tearoff 0
+		::win::addDockEntry $wnd $menu
+		::win::addGearEntry $wnd $menu
+		$wmenu configure -menu $menu
 	}
-
-	# Remember the source notebook
-	set ::docking::notebook_name($wnd) $srctab
-
-	# Add a dock tab at the top for right-click re-docking
-	::docking::_addDockTab $wnd
 
 	#HACK: In Linux (tk8.6.8) without "after idle after 1"
 	#      sometimes the geometry is not restored correctly.
@@ -392,8 +459,12 @@ proc ::win::dockWindow {wnd} {
 
 	wm forget $wnd
 
-	# Remove dock tab added by undockWindow
-	::docking::_removeDockTab $wnd
+	# Remove the dock entry added by undockWindow
+	if {$menu eq ""} {
+		destroy $wmenu.dockmenu
+	} else {
+		::win::removeDockEntry $menu
+	}
 
 	if {[winfo exists $::docking::notebook_name($wnd)]} {
 		set dsttab $::docking::notebook_name($wnd)
@@ -941,125 +1012,6 @@ proc ::docking::manage_rightclick_ {noteb x y localX localY} {
 	tk_popup $m $x $y
 }
 
-# Add a dock tab to an undocked window for right-click context menu
-proc ::docking::_addDockTab {wnd {deferred 0}} {
-	if {[string equal -length 6 $wnd ".fdock"]} {
-		set topwin [string replace $wnd 1 5]
-	} else {
-		set topwin $wnd
-	}
-	if {![winfo exists $topwin]} { return }
-
-	set packSlaves [pack slaves $topwin]
-	set gridSlaves [grid slaves $topwin]
-
-	# ::win::createWindow calls this before the window's own content has
-	# been created. Managing the tab now would fix the window to the pack
-	# geometry manager and break windows that lay out their content with
-	# grid (e.g. the engine window). Defer until the content exists so the
-	# tab can be inserted with the matching geometry manager.
-	if {!$deferred && [llength $packSlaves] == 0 && [llength $gridSlaves] == 0} {
-		after idle [list ::docking::_addDockTab $wnd 1]
-		return
-	}
-
-	set title [wm title $wnd]
-	if {[string equal -length 15 $title "scidCommunity: "]} {
-		set title [string range $title 15 end]
-	}
-
-	set tab ${topwin}.undocktab
-	if {[winfo exists $tab]} { destroy $tab }
-	ttk::frame $tab -relief raised -borderwidth 1
-	ttk::label $tab.label -text $title -image tb_close -compound left
-	pack $tab.label -side left -padx {5 0} -pady 1
-	if {[info exists ::win::gearCommand_($wnd)]} {
-		ttk::label $tab.gear -image ::icon::tb_tabgear
-		pack $tab.gear -side left -padx 5 -pady 1
-		bind $tab.gear <ButtonRelease-1> $::win::gearCommand_($wnd)
-	}
-
-	if {[llength $packSlaves] > 0} {
-		pack $tab -side top -fill x -before [lindex $packSlaves 0]
-	} elseif {[llength $gridSlaves] > 0} {
-		# Save row weights for later restore
-		set savedWeights {}
-		for {set r 0} {$r < 10} {incr r} {
-			if {![catch {grid rowconfigure $topwin $r -weight} w] && $w > 0} {
-				lappend savedWeights $r $w
-				grid rowconfigure $topwin $r -weight 0
-			}
-		}
-		set ::docking::tabWeights($topwin) $savedWeights
-
-		# Shift all existing grid children down by 1
-		foreach child $gridSlaves {
-			set info [grid info $child]
-			set row [dict get $info -row]
-			grid $child {*}$info -row [expr {$row + 1}]
-		}
-
-		# Restore shifted weights
-		foreach {r w} $savedWeights {
-			grid rowconfigure $topwin [expr {$r + 1}] -weight $w
-		}
-		grid rowconfigure $topwin 0 -weight 0
-
-		# Insert tab at row 0
-		grid $tab -row 0 -column 0 -sticky ew -columnspan 99
-	} else {
-		pack $tab -side top -fill x
-	}
-	bind $tab <ButtonRelease-$::MB3> [list ::docking::_dockTabMenu $wnd %X %Y]
-	bind $tab.label <Button-1> [list ::win::dockWindow $wnd]
-}
-
-# Remove the dock tab when re-docking
-proc ::docking::_removeDockTab {wnd} {
-	if {[string equal -length 6 $wnd ".fdock"]} {
-		set topwin [string replace $wnd 1 5]
-	} else {
-		set topwin $wnd
-	}
-	set tab ${topwin}.undocktab
-	if {![winfo exists $tab]} { return }
-
-	if {[lsearch [grid slaves $topwin] $tab] >= 0} {
-		destroy $tab
-		# Shift remaining grid children up by 1
-		foreach child [grid slaves $topwin] {
-			set info [grid info $child]
-			set row [dict get $info -row]
-			if {$row > 0} {
-				grid $child {*}$info -row [expr {$row - 1}]
-			}
-		}
-		# Restore original row weights
-		if {[info exists ::docking::tabWeights($topwin)]} {
-			foreach {r w} $::docking::tabWeights($topwin) {
-				grid rowconfigure $topwin $r -weight $w
-				grid rowconfigure $topwin [expr {$r + 1}] -weight 0
-			}
-			unset ::docking::tabWeights($topwin)
-		}
-	} else {
-		destroy $tab
-	}
-}
-
-# Right-click on the dock tab: show menu
-proc ::docking::_dockTabMenu {wnd x y} {
-	set m .docktabMenu
-	if {[winfo exists $m]} { destroy $m }
-	menu $m -tearoff 0
-	$m add command -label [::tr Dock] -command [list ::win::dockWindow $wnd]
-	if {$wnd ne ".fdockmain"} {
-		$m add command -label [::tr Close] -command [list ::win::closeWindow $wnd]
-	}
-	tk_popup $m $x $y
-}
-
-
 ################################################################################
 # Layout management
 ################################################################################
@@ -1421,7 +1373,7 @@ proc ::docking::layout_restore { slot } {
   }
   ::CreateMainBoard .main
 
-  # For undocked layouts, finish setup (dock tab, bindtags) now that all
+  # For undocked layouts, finish setup (dock entry, bindtags) now that all
   # children exist. wm manage is idempotent so the toplevel stays a toplevel.
   if {$_main_nb eq "undocked"} {
     ::win::undockWindow .main "" $::tr(Board)

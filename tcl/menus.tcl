@@ -629,9 +629,11 @@ proc menuUpdateThemes {} {
 
 # configMenuText:
 #    Reconfigures the main window menus. Called when the language is changed.
+#    entry is an index that does not count the dock entry of an undocked window.
 #
 proc configMenuText {menu entry tag lang} {
   global menuLabel menuUnder
+  if {[::win::hasDockEntry $menu]} { incr entry }
   if {[info exists menuLabel($lang,$tag)] && [info exists menuUnder($lang,$tag)]} {
     $menu entryconfig $entry -label $menuLabel($lang,$tag) -underline $menuUnder($lang,$tag)
   } else {

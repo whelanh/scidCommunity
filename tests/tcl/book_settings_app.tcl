@@ -8,8 +8,8 @@
 #   xvfb-run -a ./scidCommunity tests/tcl/book_settings_app.tcl
 #
 # The panel is hidden when the window opens, and the books have its room. The
-# gear is in the tab of the docked window, and in the strip at the top of the
-# undocked one; it must survive undocking and docking back.
+# gear is in the tab of the docked window, and in the menubar of the
+# undocked one, next to the dock entry; it must survive undocking and docking back.
 
 set fails 0
 set checks 0
@@ -54,12 +54,17 @@ proc clickTab {part} {
     return 0
 }
 
-proc clickStrip {} {
-    set gear .bookWin.undocktab.gear
-    if {![winfo exists $gear]} { return 0 }
-    event generate $gear <ButtonRelease-1> -x 2 -y 2
+# Runs the gear of the undocked window's menubar; 0 if it has none.
+proc clickMenubar {} {
+    set m [.bookWin cget -menu]
+    if {$m eq "" || [$m index end] != 1} { return 0 }
+    $m invoke 1
     settle
     return 1
+}
+
+proc widths {} {
+    return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
 }
 
 # Two clicks: the panel comes, left of the books, and goes.
@@ -71,7 +76,13 @@ proc checkGear {label click} {
     check "$label: a click shows the panel" [winfo ismapped $w.side]
     check "$label: it is left of the first book" \
         [expr {[winfo rootx $w.side] < [winfo rootx $w.1]}]
-    check "$label: the books give it the room" [expr {[winfo width $w.1] < $width}]
+    if {[lindex [::win::isDocked $w] 0] ne ""} {
+        check "$label: the books give it the room" [expr {[winfo width $w.1] < $width}]
+    } else {
+        check "$label: the window makes room for it" \
+            [expr {[winfo width $w] >= [winfo reqwidth $w] && [winfo width $w.1] >= $width}] \
+            "[widths], books $width -> [winfo width $w.1]"
+    }
     focus -force $w.main.combo1
     update
     {*}$click
@@ -90,9 +101,9 @@ checkGear "docked" {clickTab menu}
 
 ::win::toggleDocked .fdockbookWin
 settle
-checkGear "undocked" clickStrip
+checkGear "undocked" clickMenubar
 
-clickStrip
+clickMenubar
 ::win::toggleDocked .fdockbookWin
 settle
 check "docked again: an open panel stays open" [winfo ismapped .bookWin.side]
@@ -111,7 +122,7 @@ set ::windowsDock 0
 array unset ::winGeometry .fdockbookWin
 ::book::open
 settle
-checkGear "opened undocked" clickStrip
+checkGear "opened undocked" clickMenubar
 ::win::closeWindow .fdockbookWin
 settle
 
@@ -130,11 +141,8 @@ proc fits {} {
     expr {[winfo width .bookWin] >= [winfo reqwidth .bookWin]
           && [winfo ismapped .bookWin.1]}
 }
-proc widths {} {
-    return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
-}
 set narrow [winfo width $w]
-clickStrip
+clickMenubar
 check "reopened: the window makes room for the panel" [fits] [widths]
 set ::book::bookCount 3
 ::book::setBookCount
@@ -143,7 +151,7 @@ check "reopened: and for more books" [expr {[fits] && [winfo ismapped $w.3]}] [w
 set ::book::bookCount 1
 ::book::setBookCount
 settle
-clickStrip
+clickMenubar
 check "reopened: hiding the panel gives its room back" \
     [expr {[winfo width $w] == $narrow}] "$narrow -> [winfo width $w]"
 ::win::closeWindow .fdockbookWin
