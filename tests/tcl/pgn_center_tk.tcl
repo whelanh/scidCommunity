@@ -75,6 +75,8 @@ namespace eval ::utils::tooltip {}
 proc ::utils::tooltip::Set {args} {}
 namespace eval ::win {}
 proc ::win::createWindow {w title} { toplevel $w; wm geometry $w 400x500; return 1 }
+namespace eval ::keyboard {}
+proc ::keyboard::bindGameClipboard {w} {}
 namespace eval ::lichess_tournament {}
 proc ::lichess_tournament::stopGamePolling {} {}
 proc ::lichess_tournament::onGameOpened {} {}

@@ -990,6 +990,8 @@ translate E DuplicateGame {duplicate game}
 translate E DuplicateGames {duplicate games}
 translate E PgnErrorsWarnings {PGN errors/warnings:}
 translate E NoPgnErrorsWarnings {with no PGN errors or warnings.}
+translate E NoPgnGameFound {The text to paste contains no PGN game.}
+translate E AddGamesConfirm {Add %1$d games to the database "%2$s"?}
 
 # Standard error messages:
 translate E ErrNotOpen {This is not an open database.}

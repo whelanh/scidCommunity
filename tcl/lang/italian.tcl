@@ -958,6 +958,8 @@ translate I DuplicateGame {gioco duplicato}
 translate I DuplicateGames {giochi duplicati}
 translate I PgnErrorsWarnings {Errori/avvisi PGN:}
 translate I NoPgnErrorsWarnings {senza errori o avvisi PGN.}
+translate I NoPgnGameFound {Il testo da incollare non contiene partite PGN.}
+translate I AddGamesConfirm {Aggiungere %1$d partite al database "%2$s"?}
 
 # Standard error messages:
 translate I ErrNotOpen {Questo database non è aperto.}

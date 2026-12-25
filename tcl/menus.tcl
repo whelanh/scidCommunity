@@ -153,8 +153,8 @@ $m add separator
 $m add command -label EditSetup -accelerator "S" -command setupBoard
 $m add command -label EditCopyBoard -accelerator "Ctrl+Shift+C" -command copyFEN
 $m add command -label EditPasteBoard -accelerator "Ctrl+Shift+V" -command pasteFEN
-$m add command -label PgnFileCopy -command ::pgn::PgnClipboardCopy
-$m add command -label EditPastePGN -command importClipboardGame
+$m add command -label PgnFileCopy -accelerator "Ctrl+C" -command ::pgn::PgnClipboardCopy
+$m add command -label EditPastePGN -accelerator "Ctrl+V" -command importClipboardGame
 $m add separator
 $m add command -label EditNullMove -accelerator "Ctrl+Alt+0" -command { addMoveUCI 0000 }
 $m add separator

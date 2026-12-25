@@ -33,6 +33,21 @@ namespace eval pgn {
       selection get
   }
 
+  # Copy the games numbered <games> of <base>, as they are stored, as one PGN text.
+  proc CopyGames {base games} {
+      busyCursor .
+      update idletasks
+      set err [catch {
+        ::utils::setClipboardText [join [lmap g $games {
+          sc_game pgn -base $base -gameNumber $g -english 1 -width 75 \
+              -indentComments $::pgn::indentComments \
+              -indentVariations $::pgn::indentVars -space $::pgn::moveNumberSpaces
+        }] "\n"]
+      } msg]
+      unbusyCursor .
+      if {$err} { tk_messageBox -type ok -icon warning -title "scidCommunity" -message $msg }
+  }
+
   ################################################################################
   #
   ################################################################################
@@ -44,6 +59,8 @@ namespace eval pgn {
       ::win::closeWindow $w
       return
     }
+
+    ::keyboard::bindGameClipboard $w
 
     menu $w.menu
     ::setMenu $w $w.menu

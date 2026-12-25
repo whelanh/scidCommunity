@@ -492,6 +492,7 @@ proc ::windows::gamelist::createWin_ { {w} {base} {filter} } {
 		}
 	}} $w]
 	bind $w <Control-l> "::windows::gamelist::Open \$::gamelistBase($w)"
+	::keyboard::bindGameClipboard $w
 	lappend ::windows::gamelist::wins $w
 	::windows::gamelist::Refresh 1 $w
 }
@@ -1318,6 +1319,15 @@ proc glist.select_ {w {idx 0}} {
     set idx [expr int($idx - $::glistFirst($w) -1)]
   }
   $w selection set [lindex [$w children {}] $idx]
+  set ::glistMultiSel($w) [$w selection]
+}
+
+# Copy the selected games of the list <w>, also those on other pages, as PGN.
+proc glist.copySelected {w} {
+  set sel $::glistMultiSel($w)
+  if {[llength $sel] == 0} { set sel [$w selection] }
+  if {[llength $sel] == 0} { return }
+  ::pgn::CopyGames $::glistBase($w) [lmap item $sel { lindex [split $item "_"] 0 }]
 }
 
 proc glist.movesel_ {{w} {cmd} {scroll} {select}} {

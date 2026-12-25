@@ -694,6 +694,12 @@ jobs:
       #   An in-progress online game is updated in place when its finished PGN
       #   arrives, rather than adding a second copy.
       #
+      # tests/tcl/copy_paste_game_app.tcl
+      #   Ctrl+C and Ctrl+V copy and paste whole games on the board, in the
+      #   Notation and in the game lists, and do nothing elsewhere; several
+      #   games in one text (a Lichess study) are all kept, also by the import
+      #   window; no temporary file or database is left behind.
+      #
       # tests/tcl/pgn_column_export.tcl
       #   Column-style ("one move per line") PGN export must stay within the
       #   export format: a single blank line after the last tag pair, no tab
