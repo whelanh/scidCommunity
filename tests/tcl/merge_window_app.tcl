@@ -492,6 +492,21 @@ sc_base switch $src
 settle
 check "the target: the window closes" [expr {![winfo exists $w]}]
 checkEq "the current database stays" [sc_base current] $src
+set gone [sc_base create SCID5 [file join $dir merge_gone]]
+sc_base switch $gone
+foreach moves {"1.e4 e5" "1.d4 d5"} {
+    sc_game new
+    sc_game import "$moves *"
+    sc_game save 0 $gone
+}
+sc_base switch $src
+set before [list [sc_game number] [sc_game pgn] [sc_game altered]]
+openWindow $gone
+sc_base close $gone
+$w.b.ok invoke
+settle
+checkEq "the target, behind its back: OK merges nowhere" \
+    [list [sc_base current] [sc_game number] [sc_game pgn] [sc_game altered]] [list $src {*}$before]
 openWindow $none
 sc_base close $src
 sc_base switch $none

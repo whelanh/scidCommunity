@@ -1243,7 +1243,7 @@ proc glist.loadvalues_ {{w}} {
     }
     $w selection set $to_select
   } elseif {[llength $saved_multi] > 0} {
-    # No current game on this page — restore whichever saved items are visible.
+    # Restore whichever saved items are visible.
     set visible {}
     foreach item $saved_multi {
       if {[$w exists $item]} { lappend visible $item }

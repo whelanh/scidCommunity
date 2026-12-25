@@ -118,7 +118,8 @@ proc mergeGame {base gnum} {
 #   it also takes the last ply and whether to include the variations.
 #   <what> tells the user what is merged.
 #   Until OK nothing changes: the search has its own filter, and the preview
-#   puts back the database and the game it borrows.
+#   puts back the database and the game it borrows. Only the sort order is
+#   remembered for that database, as in every game list.
 #
 proc mergeInWindow {base cmd limits title what} {
   global merge
@@ -399,6 +400,8 @@ proc mergeInOK {w} {
   set previous [sc_base current]
   destroy $w
   ::file::SwitchToBase $base
+  # Closed without ::file::Close: the number is of no game of this database
+  if {[sc_base current] != $base} { return }
   if {$gnum != [sc_game number]} {
     ::game::Load $gnum
     if {$gnum != [sc_game number]} {
