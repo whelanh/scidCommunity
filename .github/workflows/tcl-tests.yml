@@ -756,6 +756,10 @@ jobs:
       #   descriptions and game counts of databases that are not open, one row
       #   per file, the summary line, opening what a search needs and the presets.
       #
+      # tests/tcl/game_list_search.tcl
+      #   A word typed in the search box of a game list is looked for in the
+      #   players, the event and the site; "player", "event"... narrow it.
+      #
       # tests/tcl/mergedlist.tcl
       #   The merged list's model: pages of the union of several databases, in the
       #   order the databases themselves use. The cursor has to advance by the
