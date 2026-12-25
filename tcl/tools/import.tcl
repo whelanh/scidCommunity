@@ -99,7 +99,7 @@ proc importPgnText {text base asCurrent {parent .}} {
   set prev [sc_base current]
   set tmp ""
   set fd [file tempfile fname scidCommunity.pgn]
-  # A database on disk, because sc_base cannot close a MEMORY one.
+  # The games are read into a temporary database first. Its files are deleted below.
   set tmpBase [file rootname $fname]
   try {
     fconfigure $fd -encoding utf-8 -translation lf
