@@ -180,3 +180,4 @@ startup-smoke	app	tests/tcl/drag_move_app.tcl	A dropped piece is not animated ag
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
 startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tree and Book windows		
 startup-smoke	app	tests/tcl/comment_step_app.tcl	A comment stays with the move it was written for		
+startup-smoke	app	tests/tcl/close_base_save_app.tcl	Save on closing another database		

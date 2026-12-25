@@ -842,6 +842,10 @@ jobs:
       #   another game or base is stored with its own move, and the PGN window
       #   replaces only the text around it, with the result of a full redraw.
       #
+      #
+      # tests/tcl/close_base_save_app.tcl
+      # Save on closing a database that is not the current one writes the game
+      # into that database, and the dialog names it.
 
   tcl9:
     name: Tcl 9.0

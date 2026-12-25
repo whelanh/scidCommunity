@@ -344,7 +344,9 @@ proc ::game::ConfirmDiscard {} {
   #Default value: cancel action
   set ::game::answer 0
 
-  set fname [::file::BaseName $::curr_db]
+  # The altered game belongs to sc_base's current database, which is not
+  # $::curr_db when ::file::Close asks about another one.
+  set fname [::file::BaseName [sc_base current]]
   set gnum [sc_game number]
   set players "[sc_game info white] - [sc_game info black]\n"
   if {[string equal " - \n" $players]} { set players "" }
@@ -373,7 +375,7 @@ proc ::game::ConfirmDiscard {} {
   ttk::button $w.saveBtn -text [tr SaveAndContinue] -image tb_BD_Save -compound left -command {
     set gnum [sc_game number]
     ::game::updateFlipTag
-    if {[catch {sc_game save $gnum $::curr_db}]} {
+    if {[catch {sc_game save $gnum}]} {
       ERROR::MessageBox
       set ::game::answer 0
     } else {
