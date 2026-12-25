@@ -1537,12 +1537,13 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
       $w.game_menu add cascade -label [tr CopyGames] -menu $w.game_menu.export
 
       foreach i [sc_base list] {
-        if { $i == $::glistBase($w) || [sc_base isReadOnly $i] } { continue }
+        if { [sc_base isReadOnly $i] } { continue }
         set fname [::file::BaseName $i]
         if {[llength $sel] == 1} {
           $w.game_menu.merge add command -label "$i $fname" \
             -command "::game::mergeInBase $::glistBase($w) $i $idx"
         }
+        if { $i == $::glistBase($w) } { continue }
         $w.game_menu.copy add command -label "$i $fname" \
           -command [list apply {{w sel_list base_i} {
               foreach s $sel_list {

@@ -2168,18 +2168,19 @@ set helpText(GameList) {<h1>The Game List window</h1>
   Different comments to the same move are joined, but of two engine evaluations
   the one in the current game is kept. Clock times are added only with the
   moves that are new, and what a Game Review wrote by itself (such as
-  <b>[Book]</b> and its report) is never added. When a move already has another symbol of the same kind
-  (such as <b>!</b> and <b>?</b>), the symbol of the selected game is written in
+  <b>[Book]</b> and its report) is never added. When a move already has another
+  symbol of the same kind (such as <b>!</b> and <b>?</b>), the symbol of the selected game is written in
   the comment, in round brackets.
   The number of moves limits the main line of the selected game; the variations
   to the moves it keeps are added whole. The option is on until you turn it off;
   scidCommunity remembers your choice.
   </p>
   <p>
-  <term>Merge game in</term> merges the selected game into a game of another
-  open database (one that is not read-only). Choose the database in the menu:
+  <term>Merge game in</term> merges the selected game into another game, of the
+  same database or of another open one (not read-only). Choose the database in the menu:
   a window shows its games, with the one open there already selected, and below
-  them a preview of the result. To merge into another game, select it with the
+  them a preview of the result. In the same database the selected game itself is
+  not in the list. To merge into another game, select it with the
   mouse or with the <b>Up</b> and <b>Down</b> keys. The search field finds games
   by player, year, event, ECO code or rating, for example
   <b>white carlsen 2013</b>; press <b>Enter</b> to search. Nothing changes until

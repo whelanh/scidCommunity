@@ -338,6 +338,56 @@ settle
 checkEq "the open game does not take the choice back" $merge(gnum) $first
 $w.b.cancel invoke
 
+puts "-- a game merged into another one of its database"
+::file::SwitchToBase $dst
+addGame $dst Same Base 2024.06.01 "1.e4 e5 2.Nf3 Nc6 3.d4 {Scotch}"
+set same [sc_base numGames $dst]
+proc inFilter {gnum} { expr {[sc_base gamelocation $::dst $::merge(filter) N+ $gnum] ne "none"} }
+proc openSame {} { ::game::mergeInBase $::dst $::dst $::same; settle }
+foreach {how setup} {
+    "open" {sc_game load $same}
+    "open and changed" {sc_game load $same; sc_pos setComment unsaved}
+    "not open" {sc_game load 5}
+} {
+    eval $setup
+    ::notify::GameChanged
+    set before [state]
+    openSame
+    check "$how: it is not in the list" [expr {![inFilter $same] && [inFilter 7]}]
+    if {$how eq "not open"} {
+        checkEq "$how: the open game is chosen" $merge(gnum) 5
+    } else {
+        check "$how: no game is chosen" [expr {$merge(gnum) eq "" && ![okEnabled]}]
+    }
+    search "same"
+    check "$how: a search does not find it" [expr {![inFilter $same] && $merge(gnum) eq ""}]
+    search ""
+    check "$how: nor does the reset" [expr {![inFilter $same] && [inFilter 7]}]
+    mergeInTarget $w 7
+    settle
+    check "$how: the preview" [string match "White7*3.d4*Scotch*" [preview]] [preview]
+    check "$how: OK can be used" [okEnabled]
+    checkEq "$how: nothing has changed" [state] $before
+    $w.b.cancel invoke
+}
+sc_game load $same
+openSame
+mergeInTarget $w 7
+settle
+$w.b.ok invoke
+settle
+checkEq "OK loads the chosen game" [list [sc_base current] [sc_game number]] [list $dst 7]
+check "and merges" [string match "*White7*3.d4*Scotch*" [sc_game pgn]] [sc_game pgn]
+undoFeature undo
+sc_game load $same
+sc_game new
+sc_game import "1.e4 e5 2.Nf3 Nc6 3.Bc4 {mine} *"
+openSame
+checkEq "a game never saved can be the target" $merge(gnum) 0
+check "with its preview" [string match "*mine*3.d4*" [string map {\n " "} [preview]]] [preview]
+$w.b.cancel invoke
+sc_game load 5
+
 puts "-- nothing to merge into"
 ::file::SwitchToBase $src
 openWindow $none
@@ -415,7 +465,7 @@ foreach reply {Bb5 Bc4 Nc3 c3 b3 g3} {
 addGame $dst Long Analysis 1950.01.02 $moves
 sc_base switch $src
 openWindow $dst
-search "gnum 62"
+search "gnum [sc_base numGames $dst]"
 event generate $find <Down>
 settle
 lassign [firstChange] line visible
@@ -491,6 +541,19 @@ $list.game_menu.merge invoke $entry
 settle
 check "a database opens the window" [string match "*merge_dst*" [label]] [label]
 $w.b.cancel invoke
+
+set own -1
+for {set i 0} {$i <= [$list.game_menu.merge index end]} {incr i} {
+    if {[string match "$src *" [$list.game_menu.merge entrycget $i -label]]} { set own $i }
+}
+check "the database of the list is there too" [expr {$own >= 0}]
+$list.game_menu.merge invoke $own
+settle
+check "and opens the window" [string match "*merge_src*" [label]] [label]
+$w.b.cancel invoke
+set copies {}
+for {set i 0} {$i <= [$list.game_menu.copy index end]} {incr i} { lappend copies [$list.game_menu.copy entrycget $i -label] }
+check "but not in the menu to copy a game" [expr {[lsearch -glob $copies "$src *"] < 0 && [lsearch -glob $copies "$dst *"] >= 0}] $copies
 
 puts "-- a database closed while the window is open"
 openWindow $dst

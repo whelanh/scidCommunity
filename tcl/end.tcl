@@ -116,12 +116,13 @@ proc mergeGame {base gnum} {
 #   Lets the user choose the game of <base> to merge into, starting from the one
 #   open there. <cmd> does the merge into the current game; if <limits> is true
 #   it also takes the last ply and whether to include the variations.
-#   <what> tells the user what is merged.
+#   <what> tells the user what is merged. <exclude> is the number of the game it
+#   comes from, if that is in <base> too: it is left out of the list.
 #   Until OK nothing changes: the search has its own filter, and the preview
 #   puts back the database and the game it borrows. Only the sort order is
 #   remembered for that database, as in every game list.
 #
-proc mergeInWindow {base cmd limits title what} {
+proc mergeInWindow {base cmd limits title what {exclude ""}} {
   global merge
 
   set w .mergeDialog
@@ -138,6 +139,7 @@ proc mergeInWindow {base cmd limits title what} {
   set gnum [sc_game number]
   if {$gnum == 0 && [sc_pos isAt vstart] && [sc_pos isAt vend]} { set gnum "" }
   sc_base switch $current
+  if {$gnum eq $exclude} { set gnum "" }
 
   mergeWidgets $w $base $gnum $cmd $limits [list mergeInOK $w]
   $w.f.text configure -height 12
@@ -145,6 +147,8 @@ proc mergeInWindow {base cmd limits title what} {
 
   set filter [sc_filter new $base]
   set merge(filter) $filter
+  set merge(exclude) $exclude
+  mergeInExclude
   bind $w <Destroy> [list apply {{w base filter destroyed} {
     if {$destroyed ne $w} { return }
     after cancel [list showMergePreview $w]
@@ -382,10 +386,19 @@ proc mergeInReveal {w} {
   after idle glist.loadvalues_ $glist
 }
 
+# Takes the game to merge out of the games that can be chosen.
+proc mergeInExclude {} {
+  global merge
+  if {$merge(exclude) ni {"" 0}} {
+    sc_filter remove $merge(base) $merge(filter) $merge(exclude)
+  }
+}
+
 proc mergeInSearch {w} {
   global merge
   after cancel [list showMergePreview $w]
   ::windows::gamelist::AweSearch $merge(base) $merge(filter) [$w.games.find.text get]
+  mergeInExclude
   grab $w ;# The progress window took it
   $w.games.find.text selection range 0 end
   glist.update $w.games $merge(base) $merge(filter)

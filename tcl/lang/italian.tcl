@@ -1618,7 +1618,7 @@ translate I GlistRemoveGameAndBelowFromFilter  {Rimuovi la partita (e le seguent
 translate I GlistDeleteGame {Elimina/recupera questa partita}
 translate I GlistDeleteAllGames {Elimina tutte le partite nel filtro}
 translate I GlistUndeleteAllGames {Recupera tutte le partite nel filtro}
-translate I GlistMergeGameInBase {Fondi la partita in un altro database}
+translate I GlistMergeGameInBase {Fondi la partita in}
 
 # Maintenance window:
 translate I DatabaseName {Nome del database:}
