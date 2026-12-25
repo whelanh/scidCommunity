@@ -725,6 +725,20 @@ check "no text: the game stays" [list [sc_game info white] \
 destroy .importWin
 check "leaves nothing behind" [leftovers] {{} 1}
 
+# macOS also has the Command keys, with the same action as the Control ones.
+foreach mac {0 1} {
+    set realMac $::macOS
+    set ::macOS $mac
+    set f [frame .macKeys]
+    ::keyboard::bindGameClipboard $f
+    set ::macOS $realMac
+    foreach key {c Lock-C v Lock-V} {
+        check "macOS $mac: Command-$key" [bind $f <Command-$key>] \
+            [expr {$mac ? [bind $f <Control-$key>] : ""}]
+    }
+    destroy $f
+}
+
 # The engine shortcut keys cannot be set to these two.
 foreach seq {Control-c Control-C Control-v Control-V} {
     check "engine key $seq is refused" [::enginecfg::setKey 1 $seq] false

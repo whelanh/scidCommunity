@@ -244,12 +244,18 @@ proc keyboardShortcuts {w} {
 # window, the board, the Notation and the game lists need them too: a window
 # opened undocked does not get the main window's keys.
 proc ::keyboard::bindGameClipboard {w} {
-	# Caps Lock turns Ctrl+C into Control-C, so the Lock forms are bound too.
-	foreach {seq action} {
-		<Control-c> copy <Control-Lock-C> copy
-		<Control-v> paste <Control-Lock-V> paste
-	} {
-		bind $w $seq "excludeTextWidget %W; ::keyboard::gameClipboard $action %W; break"
+	# macOS copies and pastes with Command; Control works there as well, like the
+	# other shortcuts. Elsewhere Tk reads Command as another modifier (Alt on X11).
+	set modifiers Control
+	if {$::macOS} { lappend modifiers Command }
+	foreach mod $modifiers {
+		# Caps Lock turns Ctrl+C into Control-C, so the Lock forms are bound too.
+		foreach {seq action} [list \
+			<$mod-c> copy <$mod-Lock-C> copy \
+			<$mod-v> paste <$mod-Lock-V> paste \
+		] {
+			bind $w $seq "excludeTextWidget %W; ::keyboard::gameClipboard $action %W; break"
+		}
 	}
 }
 
