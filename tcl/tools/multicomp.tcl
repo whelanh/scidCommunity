@@ -1246,15 +1246,13 @@ proc ::comp::compCheckAdjudication {game} {
 proc ::comp::compSaveGame {game} {
     global ::comp::_Data ::comp::cSGLock
 
-    set oldCurrent $_Data(database)
-    if { $_Data(database) ne $::curr_db } {
-        set oldCurrent $::curr_db
-        sc_base switch $_Data(database)
-    }
     while { $cSGLock } {
         catch { puts "wait for save" }
         vwait ::comp::cSGLock
     }
+    set oldCurrent [sc_base current]
+    # Before taking the lock: a failed switch must not leave it held.
+    sc_base switch $_Data(database)
     set cSGLock 1
     sc_game push
     sc_game new
@@ -1297,7 +1295,7 @@ proc ::comp::compSaveGame {game} {
         sc_game save [sc_game number]
     }
     sc_game pop
-    if { $oldCurrent ne $::curr_db } { sc_base switch $oldCurrent }
+    sc_base switch $oldCurrent
     set cSGLock 0
     ::windows::gamelist::Refresh
     if {[winfo exists $::crosstab::win]} { ::crosstab::Refresh }
