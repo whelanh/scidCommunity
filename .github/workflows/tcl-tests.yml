@@ -834,6 +834,10 @@ jobs:
       #   Dropping a piece to play a move the game already has must not animate it
       #   from the square it left; a step to the same move still does.
       #
+      # tests/tcl/review_book_end_app.tcl
+      #   The review walks the opening past moves with variations, with the variation
+      #   window and arrows on or off.
+      #
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again.
