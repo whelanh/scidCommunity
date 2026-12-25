@@ -10712,9 +10712,11 @@ int sc_var_copy(ClientData, Tcl_Interp *ti, int, const char **) {
 //    Merges the copied variation into the current game, adding only what it
 //    does not have. If <includeVars> is false only the moves of the variation
 //    are added, without its sub-variations, comments and NAGs.
+//    For <commentFilter> see sc_game_merge.
 int sc_var_paste(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
-  if (argc > 3) {
-    return errorResult(ti, "Usage: sc_var paste [<includeVars>]");
+  if (argc > 4) {
+    return errorResult(ti,
+                       "Usage: sc_var paste [<includeVars> [<commentFilter>]]");
   }
   if (!copiedVariation) {
     return errorResult(ti, "No variation has been copied.");
@@ -10723,11 +10725,11 @@ int sc_var_paste(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     return errorResult(ti, refusal);
   }
   std::unique_ptr<Game> variation(copiedVariation->clone());
-  if (argc == 3 && !strGetBoolean(argv[2]))
+  if (argc >= 3 && !strGetBoolean(argv[2]))
     variation->strip(true, true, true);
 
   if (mergeGame(*variation, *db->game, std::numeric_limits<uint>::max(), "",
-                false))
+                false, tclCommentFilter(ti, argc == 4 ? argv[3] : "")))
     db->gameAltered = true;
   return TCL_OK;
 }

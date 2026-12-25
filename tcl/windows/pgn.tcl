@@ -297,6 +297,12 @@ namespace eval pgn {
     $mctxt add command -label [tr EditDelete] -state $state -command "::pgn::deleteVar"
     $mctxt add command -label [tr EditFirst] -state $state -command "::pgn::firstVar"
     $mctxt add command -label [tr EditMain] -state $state -command "::pgn::mainVar"
+    menu $mctxt.merge
+    foreach i [sc_base list] {
+      if {[sc_base isReadOnly $i]} { continue }
+      $mctxt.merge add command -label "$i [::file::BaseName $i]" -command [list ::pgn::mergeVarIn $i]
+    }
+    $mctxt add cascade -label [tr MergeVariationIn] -state $state -menu $mctxt.merge
     $mctxt add separator
     $mctxt add command -label "[tr EditStrip]:[tr EditStripBegin]" -command {::game::TruncateBegin}
     $mctxt add command -label "[tr EditStrip]:[tr EditStripEnd]" -command {::game::Truncate}
@@ -337,6 +343,38 @@ namespace eval pgn {
     undoFeature save
     sc_var promote
     updateBoard -pgn
+  }
+
+  # Lets the user choose the game of <base> to merge the current variation into.
+  # The copy of the variation outlives the current game, which OK can replace.
+  proc mergeVarIn {base} {
+    if {[catch {sc_var copy} err]} {
+      tk_messageBox -title "scidCommunity" -type ok -icon info -message $err
+      return
+    }
+    set from "[sc_game info white] - [sc_game info black] ([sc_game info date])"
+    mergeInWindow $base {sc_var paste} vars $::tr(MergeVariation) \
+      "$::tr(MergeVariation): [varStart_]  \[$from\]" \
+      [expr {$base == [sc_base current] ? [sc_game number] : ""}]
+  }
+
+  # The first moves of the current variation, with their numbers.
+  proc varStart_ {} {
+    sc_game push copy
+    while {![sc_pos isAt vstart]} { sc_move back }
+    set res ""
+    for {set i 0} {$i < 6 && ![sc_pos isAt vend]} {incr i} {
+      if {[sc_pos side] eq "white"} {
+        append res "[sc_pos moveNumber]."
+      } elseif {$i == 0} {
+        append res "[sc_pos moveNumber]..."
+      }
+      append res "[sc_game info nextMove] "
+      sc_move forward
+    }
+    if {![sc_pos isAt vend]} { append res "..." }
+    sc_game pop
+    return [string trimright $res]
   }
   ################################################################################
   # ::pgn::ShowBoard:

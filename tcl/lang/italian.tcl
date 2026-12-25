@@ -829,6 +829,8 @@ translate I Index {Indice}
 translate I LoadGame {Carica partita}
 translate I PgnOpenInViewer {Apri nel Visualizzatore PGN}
 translate I MergeGame {Fondi partita}
+translate I MergeVariation {Fondi variante}
+translate I MergeVariationIn {Fondi la variante in}
 translate I MergeGames {Unisci partite}
 translate I MergeIncludeVars {Includi varianti e commenti}
 translate I MergeUpToMove {Fino alla mossa:}
