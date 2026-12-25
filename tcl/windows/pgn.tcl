@@ -31,6 +31,7 @@ namespace eval pgn {
       ::utils::setClipboardText $pgnStr
       selection own $wt
       selection get
+      ::pgn::showNotice [tr GameCopied]
   }
 
   # Copy the games numbered <games> of <base>, as they are stored, as one PGN text.
@@ -45,7 +46,12 @@ namespace eval pgn {
         }] "\n"]
       } msg]
       unbusyCursor .
-      if {$err} { tk_messageBox -type ok -icon warning -title "scidCommunity" -message $msg }
+      if {$err} {
+        tk_messageBox -type ok -icon warning -title "scidCommunity" -message $msg
+        return
+      }
+      set n [llength $games]
+      ::pgn::showNotice [expr {$n == 1 ? [tr GameCopied] : [format [tr GamesCopied] $n]}]
   }
 
   ################################################################################
@@ -770,13 +776,16 @@ proc ::pgn::noticeParent {} {
 proc ::pgn::showRepetitionNotice {msg} {
   ::pgn::hideRepetitionNotice
 
-  set parent [::pgn::noticeParent]
+  set w [::pgn::placeNotice [::pgn::noticeParent] repetitionNotice $msg ::pgn::hideRepetitionNotice]
+  set ::pgn::repNoticeWidget $w
+  set ::pgn::repNoticeKey [::pgn::positionKey]
+  set ::pgn::repNoticeAfter [after 4000 ::pgn::hideRepetitionNotice]
+}
 
-  if {$parent eq "."} {
-    set w .repetitionNotice
-  } else {
-    set w $parent.repetitionNotice
-  }
+# Put the notice <name> at the bottom of the window <parent> and return it.
+# A click on it runs <hide>.
+proc ::pgn::placeNotice {parent name msg hide} {
+  set w [string trimright $parent .].$name
   ttk::frame $w -padding {14 9} -relief solid -borderwidth 1
   ttk::label $w.msg -text $msg \
       -wraplength [expr {max(180, [winfo width $parent] - 80)}]
@@ -785,14 +794,29 @@ proc ::pgn::showRepetitionNotice {msg} {
   raise $w
   # The label covers the frame, so both need the dismiss binding.
   foreach widget [list $w $w.msg] {
-    bind $widget <Button-1> [list ::pgn::hideRepetitionNotice]
+    bind $widget <Button-1> $hide
     $widget configure -cursor hand2
   }
-
-  set ::pgn::repNoticeWidget $w
-  set ::pgn::repNoticeKey [::pgn::positionKey]
-  set ::pgn::repNoticeAfter [after 4000 ::pgn::hideRepetitionNotice]
+  return $w
 }
+
+# Say <msg> for two seconds in the window, docked or not, that has the focus.
+proc ::pgn::showNotice {msg} {
+  after cancel $::pgn::noticeHide
+  eval $::pgn::noticeHide
+  set focused [focus]
+  if {$focused eq ""} { set focused [focus -lastfor .] }
+  set parent [regexp -inline {^\.[^.]*} $focused]
+  set ::pgn::noticeHide [list destroy [string trimright $parent .].notice]
+  set w [::pgn::placeNotice $parent notice $msg $::pgn::noticeHide]
+  # The colours of a selected row, to be seen
+  $w configure -padding 0
+  $w.msg configure -padding {14 9} \
+      -background [ttk::style lookup Treeview -background selected] \
+      -foreground [ttk::style lookup Treeview -foreground selected]
+  after 2000 $::pgn::noticeHide
+}
+set ::pgn::noticeHide ""
 
 proc ::pgn::hideRepetitionNotice {} {
   if {[info exists ::pgn::repNoticeAfter]} {

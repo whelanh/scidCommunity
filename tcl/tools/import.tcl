@@ -181,12 +181,9 @@ proc importClipboardGame {{glist ""}} {
     }
     return
   }
-  # Show the new games in the list, or say it if its filter leaves them out.
+  # Show the new games in the list, unless its filter leaves them out.
   if {$glist ne "" && [sc_base gamelocation $base $::glistFilter($glist) \
-        $::glistSortStr($glist) $first] eq "none"} {
-    tk_messageBox -type ok -icon info -title "scidCommunity" \
-      -message "[tr Imported] $count [tr [expr {$count == 1 ? "game" : "games"}]]"
-  } elseif {$glist ne ""} {
+        $::glistSortStr($glist) $first] ne "none"} {
     set ::glistMultiSel($glist) {}
     for {set i 0} {$i < $count} {incr i} {
       lappend ::glistMultiSel($glist) "[expr {$first + $i}]_0"
@@ -194,6 +191,7 @@ proc importClipboardGame {{glist ""}} {
     glist.findcurrentgame_ $glist $first
     glist.loadvalues_ $glist
   }
+  ::pgn::showNotice [expr {$count == 1 ? [tr GamePasted] : [format [tr GamesPasted] $count]}]
   # The log window, because the warnings may be many.
   if {$msg ne ""} {
     importLogWindow .ipgnWin $::tr(ImportPGN)

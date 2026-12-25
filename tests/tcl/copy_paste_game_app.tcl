@@ -104,6 +104,12 @@ proc pgn {white moves {tags ""}} {
     return "\[Event \"Test\"\]\n\[White \"$white\"\]\n\[Result \"*\"\]\n$tags\n$moves *\n"
 }
 
+# The text of the notice in the window that holds <w>, if there is one.
+proc notice {w} {
+    set n [regexp -inline {^\.[^.]*} $w].notice.msg
+    return [expr {[winfo exists $n] ? [$n cget -text] : ""}]
+}
+
 set board .main.board
 set base [sc_base create SCID5 [file join $work target]]
 set other [sc_base create SCID5 [file join $work other]]
@@ -429,6 +435,7 @@ check "Ctrl+C copies the selected game, not the open one" [copyList] G2
 check "with Caps Lock" [copyList C 6] G2
 clickRow 5_0 4
 check "several selected games" [copyList] {G2 G4}
+check "a notice says how many" [notice $list] [format [tr GamesCopied] 2]
 glist.ybar_ $list moveto 1
 update
 check "the first ones are on another page" [$list exists 3_0] 0
@@ -440,6 +447,7 @@ set n0 [sc_base numGames $base]
 focus -force $glist
 settle
 press $glist v 4
+check "a notice says how many were pasted" [notice $glist] [format [tr GamesPasted] 3]
 check "copied games paste as separate games" \
     [list [games $base [expr {$n0 + 1}]] [llength [asked]]] {{G2 G4 G60} 1}
 
@@ -473,7 +481,7 @@ settle
 asked
 setClip [pgn Hidden "1. e4"]
 press $list v 4
-check "a new game that the list does not show is announced" [asked] [list "[tr Imported] 1 [tr game]"]
+check "a new game that the list does not show is announced" [notice $list] [tr GamePasted]
 sc_filter reset $other dbfilter full
 settle
 
@@ -598,6 +606,22 @@ check "board undocked: Ctrl+C copies the game" [copyOn $board] game
 ::win::toggleDocked .main
 settle
 check "board docked again: Ctrl+C copies the game" [copyOn $board] game
+
+puts "\nthe notice"
+copyOn $board
+check "the game of the board: one notice" [notice $board] [tr GameCopied]
+check "it does not take the focus" [focus] $board
+check "it can be seen" [winfo containing [expr {[winfo rootx .main.notice] + 5}] [expr {[winfo rooty .main.notice] + 5}]] .main.notice.msg
+after 2100 {set ::settled 1}
+vwait ::settled
+check "it goes away by itself" [notice $board] ""
+copyOn $board
+event generate .main.notice.msg <Button-1>
+check "or with a click" [notice $board] ""
+sc_game new
+setClip "no game here"
+press $board v 4
+check "nothing pasted: no notice" [list [notice $board] [llength [asked]]] {{} 1}
 
 puts "\nanywhere else"
 ::tree::make
