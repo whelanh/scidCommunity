@@ -246,20 +246,25 @@ namespace eval pgn {
     ::pgn::ResetColors
   }
 
-  ################################################################################
-  #
-  ################################################################################
+  # The menu of the move or comment at the screen position <x> <y>. It opens
+  # without leaving the current move: only choosing an entry goes there first.
   proc contextMenu {win x y} {
 
     update idletasks
 
     set mctxt $win.ctxtMenu
     if { [winfo exists $mctxt] } { destroy $mctxt }
+    set at @[expr {$x - [winfo rootx $win]}],[expr {$y - [winfo rooty $win]}]
+    set current [sc_move pgn]
+    set clicked $current
+    regexp {(?:^| )[mc]_(\d+)(?: |$)} [$win tag names $at] -> clicked
+    sc_move pgn $clicked
     if {[sc_var level] == 0} {
       set state disabled
     } else  {
       set state normal
     }
+    sc_move pgn $current
 
     menu $mctxt
     $mctxt add command -label [tr EditCopyBoard] -command ::copyFEN
@@ -302,6 +307,16 @@ namespace eval pgn {
     $mctxt add cascade -label "!  ?  ..." -menu $mctxt.evals1
     $mctxt add cascade -label "+-  +/-  ..." -menu $mctxt.evals2
     $mctxt add command -label "[tr WindowsComment]" -command {::makeCommentWin}
+
+    if {$clicked != $current} {
+      foreach m [list $mctxt {*}[winfo children $mctxt]] {
+        for {set i [$m index end]} {[string is integer -strict $i] && $i >= 0} {incr i -1} {
+          if {[$m type $i] ne "command"} { continue }
+          $m entryconfigure $i -command \
+              "sc_move pgn $clicked; updateBoard; [$m entrycget $i -command]"
+        }
+      }
+    }
 
     tk_popup $mctxt $x $y
   }
@@ -690,7 +705,8 @@ proc ::pgn::openInChessDB {} {
 
 proc ::pgn::getRepetitionCount {} {
   set currentFen [lrange [split [sc_pos fen]] 0 3]
-  set savedLoc [sc_pos pgnOffset]
+  # Not sc_pos pgnOffset, which cannot tell the start of a variation
+  set savedLoc [sc_move pgn]
   
   set count 1
   # Traverse back to the start of the current line, then back to the absolute start of the game

@@ -722,6 +722,10 @@ jobs:
       #   The binary's own repetition counter driving each presentation: the
       #   count that ends a finished game must be the count the notice uses.
       #
+      # tests/tcl/comment_right_click_app.tcl
+      #   The contextual menu of the Notation acts on the clicked move or comment,
+      #   and opening it changes nothing.
+      #
       # tests/tcl/nag_move_integration.tcl
       #   The binary's own AddNag behind the toolbar/menu read-back: a full move's
       #   correction is stored silently, a genuinely new symbol is refused and

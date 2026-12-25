@@ -368,8 +368,8 @@ checkEq "the PGN text has the focus" $::focusAsked .pgnWin.text
 set ::pgnMoves {}
 click m_3 3
 settle
-checkEq "a right click goes to the move" [lindex $::pgnMoves end] 3
-checkEq "and opens the context menu" $::pgnContextMenus 1
+checkEq "a right click does not go to the move" $::pgnMoves {}
+checkEq "it opens the context menu" $::pgnContextMenus 1
 checkEq "but not the comment" [winfo exists .commentWin] 0
 
 # The editor remembers the widget that HAD the focus so Esc can put it back, and

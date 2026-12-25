@@ -677,8 +677,6 @@ set ::htext::baseId ""
           # Bind middle button to popup a PGN board:
           $w tag bind $moveTag <ButtonPress-$::MB2> "::pgn::ShowBoard .pgnWin.text $moveTag %X %Y"
           $w tag bind $moveTag <ButtonRelease-$::MB2> "::pgn::HideBoard"
-          # invoking contextual menu in PGN window
-          $w tag bind $moveTag <ButtonPress-$::MB3> "sc_move pgn [string range $moveTag 2 end]; updateBoard; ::pgn::CheckRepetition"
           # Double-click on a move in the PGN window: the first click went to
           # the move, the second goes to its comment as Ctrl+E does. After
           # idle, because the text's own <ButtonPress-1> binding (pgn.tcl)
