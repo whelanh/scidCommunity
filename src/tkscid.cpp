@@ -4312,6 +4312,8 @@ int sc_game_push(ClientData, Tcl_Interp *, int argc, const char **argv) {
   db->deprecated_push_pop = {db->game, db->gameAltered, db->gameNumber};
   db->game = g;
   db->gameAltered = false;
+  if (!copy)
+    db->gameNumber = -1; // An empty game is not the one that was open.
 
   return TCL_OK;
 }

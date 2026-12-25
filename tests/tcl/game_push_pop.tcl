@@ -85,5 +85,12 @@ check "the unsaved game is still the game on the board" \
 check "and its moves are still there" \
     [expr {[boardMoves] eq "c4 e5"}] "moves=[boardMoves]"
 
+puts "-- an empty game has no number"
+sc_game load 1
+sc_game push
+check "sc_game number is 0" [expr {[sc_game number] == 0}] [sc_game number]
+sc_game pop
+check "and the reader's is back" [expr {[sc_game number] == 1}] [sc_game number]
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
