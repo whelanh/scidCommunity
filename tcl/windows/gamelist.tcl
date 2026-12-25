@@ -242,9 +242,11 @@ proc ::windows::gamelist::SetBase {{w} {base} {filter "dbfilter"}} {
 }
 
 #Examples
-# Search the games played by Carlsen: carlsen
-# Search the games played by Magnus Carlsen: carlsen,magnus
-# Search the games _not_ played by Carlsen: !carlsen
+# Search the games with Carlsen in the players, the event or the site: carlsen
+# Search the games with Carlsen in none of them: !carlsen
+# Search the games played by Carlsen: player carlsen
+# Search the games played by Magnus Carlsen: player carlsen,magnus
+# Search the games _not_ played by Carlsen: player !carlsen
 # Search only the games played as white: white carlsen
 # Search only the games played as black: black carlsen
 # Search games with players with elo above 2500: >2500
@@ -258,7 +260,7 @@ proc ::windows::gamelist::SetBase {{w} {base} {filter "dbfilter"}} {
 # Search games played after a specific year: >2013
 # Search games played in a specific period: 2012.09.01-2013.05.31
 # Search game number 2000: gnum 2000
-# Search games where Carlsen played as white against Kramnik: white carlsen kramnik
+# Search games where Carlsen played as white against Kramnik: white carlsen player kramnik
 # Search a specific game: carlsen kramnik 2013.06.13
 #
 # An empty search will reset the filter
