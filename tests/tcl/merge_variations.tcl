@@ -338,7 +338,48 @@ set before [moveText]
 check "a game is not merged into itself" [catch {sc_game merge $clip $gnum 500 1}]
 check "nor one that does not exist" [catch {sc_game merge $clip 99 500 1}]
 checkEq "and the current game stays as it was" [moveText] $before
-check "too many arguments" [catch {sc_game merge $clip $gnum 500 1 1}]
+check "too many arguments" [catch {sc_game merge $clip $gnum 500 1 {} 1}]
+
+puts "-- what a Game Review wrote is not added"
+set scidTclDir [file normalize [file join [file dirname [info script]] .. .. tcl]]
+foreach f {move_labels comment_colors review_report review_coach game_review} {
+    source -encoding utf-8 [file join $scidTclDir tools $f.tcl]
+}
+array set translations {E,MoveLabelBook Book E,MoveLabelBest Best E,MoveLabelInaccuracy Inaccuracy}
+# As the merge dialog does.
+proc checkReviewed {label target source want} {
+    checkEq $label [merged $target $source 500 1 ::review::stripGenerated] $want
+    sc_base switch $::mine
+    sc_game save 0 $::mine
+    sc_game load [sc_base numGames $::mine]
+    sc_game merge $::other [sc_base numGames $::other] 500 1 ::review::stripGenerated
+    checkEq "  and again: no change" [moveText] $want
+    check "  and the game is not altered" [expr {![sc_game altered]}]
+}
+proc verdict {text} { return [::commentcolors::wrapReview $text] }
+set book [verdict {[Book]}]
+set miss [verdict {[Inaccuracy] [%eval -0.35]}]
+checkReviewed "the verdict" "1.e4 e5" "1.e4 {$book} e5 {[verdict {[Best] [%eval 0.2]}]}" "1.e4 e5 {\[%eval 0.2\]}"
+checkReviewed "the user's text beside it arrives" "1.e4 a6" "1.e4 a6 {avevo pensato ad a6 $miss}" \
+    "1.e4 a6 {\[%eval -0.35\] avevo pensato ad a6}"
+checkReviewed "nor on the new moves" "1.e4" "1.e4 {$book} e5 {Mine $book}" \
+    "1.e4 e5 {Mine $who}"
+checkReviewed "other brackets are the user's" "1.e4 e5" \
+    "1.e4 {\[Source\] \[Book\]} e5 {Inaccuracy. h3 was best.}" \
+    "1.e4 {\[Source\]} 1...e5 {Inaccuracy. h3 was best.}"
+checkReviewed "a verdict does not hide a transposition" "1.d4 Nf6 2.c4" \
+    "1.c4 {$book} Nf6 {$book} 2.d4 e6" "1.d4 Nf6 2.c4 e6 {$who}"
+set report [::commentcolors::wrapReviewLines "\[Game review\]\n  White: 90% accuracy\n  Phases: opening"]
+set coach [::commentcolors::wrapCoachLines "Summary: a story.\nOpening: the Italian"]
+checkReviewed "the report before the game" "1.e4 e5" "{My intro\n$report\n\n$coach} 1.e4 e5" "{My intro} 1.e4 e5"
+checkReviewed "and nothing of it alone" "1.e4 e5" "{$report} 1.e4 e5" "1.e4 e5"
+checkReviewed "a coach's line" "1.e4 e5" \
+    "1.e4 {Mine $book\n[::commentcolors::wrapCoach {[Coach] The centre.}]} e5" "1.e4 {Mine} 1...e5"
+proc bgerror {msg} { set ::reported $msg }
+checkEq "a filter that fails leaves the comment" \
+    [merged "1.e4 e5" "1.e4 {Mine} e5" 500 1 {error oops}] "1.e4 {Mine} 1...e5"
+update
+checkEq "and its error is reported" $::reported "oops"
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

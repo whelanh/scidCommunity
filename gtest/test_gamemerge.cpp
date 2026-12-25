@@ -90,12 +90,41 @@ TEST(Test_GameMerge, mergeComments) {
       {"Mine", "Other", "Mine Other"},
       {"[%csl Gf3] Mine", "[%csl Gf3,Rd4]", "[%csl Gf3,Rd4] Mine"},
       {"[%eval 0.3]", "[%eval 0.5] Other", "[%eval 0.3] Other"},
-      {"Mine", "[%clk 0:01:00] [%eval 0.5]", "[%eval 0.5] Mine"},
+      {"Mine", "[%eval 0.5]", "[%eval 0.5] Mine"},
       {"Open [%csl Gf3", "[%csl Rd4]", "[%csl Rd4] Open [%csl Gf3"},
   };
   for (auto const &test : tests) {
     const auto res = mergeComments(test.target, test.source);
     EXPECT_EQ(test.want, res);
     EXPECT_EQ(res, mergeComments(res, test.source));
+  }
+}
+
+TEST(Test_GameMerge, commentFilter) {
+  const auto filter = [](std::string text) {
+    if (const auto pos = text.find("[Book]"); pos != text.npos)
+      text.erase(pos, 6);
+    return text.erase(0, text.find_first_not_of(' '));
+  };
+  // Not on the moves both games have, nor on the new ones.
+  const Merge tests[] = {
+      {"1.e4 *", "1.e4 {[%clk 0:01:00] [Book] Why} e5 {[Book] Yes} *",
+       "1.e4 {Why} 1...e5 {Yes}"},
+      {"1.e4 *", "1.e4 {[Book] [%eval 0.5]} *", "1.e4 {[%eval 0.5]}"},
+      {"1.e4 *", "1.e4 e5 {[%clk 0:01:00] [Book]} *",
+       "1.e4 e5 {[%clk 0:01:00]}"},
+      {"1.e4 {Why} *", "1.e4 {[Book]} *", "1.e4 {Why}"},
+      // It does not keep a transposition from being found.
+      {"1.d4 Nf6 2.c4 *", "1.c4 {[Book]} Nf6 2.d4 e6 *", "1.d4 Nf6 2.c4 e6"},
+  };
+  for (auto const &test : tests) {
+    Game src, dst;
+    parse(test.source, src);
+    parse(test.target, dst);
+    const auto before = moveText(dst);
+    EXPECT_EQ(before != test.want,
+              mergeGame(src, dst, 999, "", false, filter));
+    EXPECT_EQ(test.want, moveText(dst));
+    EXPECT_FALSE(mergeGame(src, dst, 999, "", false, filter)) << test.want;
   }
 }

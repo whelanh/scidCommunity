@@ -2169,7 +2169,8 @@ set helpText(GameList) {<h1>The Game List window</h1>
   players are then written only if the last move is new.
   Different comments to the same move are joined, but of two engine evaluations
   the one in the current game is kept. Clock times are added only with the
-  moves that are new. When a move already has another symbol of the same kind
+  moves that are new, and what a Game Review wrote by itself (such as
+  <b>[Book]</b> and its report) is never added. When a move already has another symbol of the same kind
   (such as <b>!</b> and <b>?</b>), the symbol of the selected game is written in
   the comment, in round brackets.
   The number of moves limits the main line of the selected game; the variations

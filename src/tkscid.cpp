@@ -3800,6 +3800,31 @@ int sc_game_load(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   return OK;
 }
 
+/// @return a filter that calls the Tcl command prefix @e cmd with the text of a
+/// comment. If the command fails the text is kept, and the error is reported
+/// in the background.
+static gamemerge::CommentFilter tclCommentFilter(Tcl_Interp *ti,
+                                                 std::string cmd) {
+  if (cmd.empty())
+    return {};
+  return [ti, cmd = std::move(cmd)](const std::string &text) {
+    Tcl_Obj *const call = Tcl_NewStringObj(cmd.c_str(), -1);
+    Tcl_IncrRefCount(call);
+    std::string res = text;
+    int code = Tcl_ListObjAppendElement(ti, call,
+                                        Tcl_NewStringObj(text.c_str(), -1));
+    if (code == TCL_OK)
+      code = Tcl_EvalObjEx(ti, call, TCL_EVAL_GLOBAL);
+    if (code == TCL_OK)
+      res = Tcl_GetStringResult(ti);
+    else
+      Tcl_BackgroundException(ti, code);
+    Tcl_ResetResult(ti);
+    Tcl_DecrRefCount(call);
+    return res;
+  };
+}
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_game_merge:
 //    Merge the specified game into the current game, adding only the moves
@@ -3808,10 +3833,14 @@ int sc_game_load(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //    <includeVars> is true its variations, comments and NAGs are added too.
 //    A comment with the players and the event is added to the last move of the
 //    main line; with <includeVars> only if the current game did not have it.
+//    <commentFilter> is a command prefix. It gets the text of a comment and
+//    returns the part to add to the current game. It must not use the sc_
+//    commands that change or load games.
 int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const char *usage =
-      "Usage: sc_game merge <baseNum> <gameNum> [<endPly> [<includeVars>]]";
-  if (argc < 4 || argc > 6) {
+      "Usage: sc_game merge <baseNum> <gameNum> "
+      "[<endPly> [<includeVars> [<commentFilter>]]]";
+  if (argc < 4 || argc > 7) {
     return errorResult(ti, usage);
   }
 
@@ -3824,7 +3853,7 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (argc >= 5) {
     endPly = strGetUnsigned(argv[4]);
   }
-  const bool includeVars = argc == 6 && strGetBoolean(argv[5]);
+  const bool includeVars = argc >= 6 && strGetBoolean(argv[5]);
 
   if (gnum < 1 || gnum > base->numGames()) {
     return errorResult(ti, "Invalid game number.");
@@ -3883,7 +3912,8 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   dstr.Append(", ", tags.site);
   dstr.Append(" ", ie->GetYear());
 
-  if (mergeGame(*merge, *db->game, endPly, dstr.Data(), !includeVars))
+  if (mergeGame(*merge, *db->game, endPly, dstr.Data(), !includeVars,
+                tclCommentFilter(ti, argc == 7 ? argv[6] : "")))
     db->gameAltered = true;
   return TCL_OK;
 }

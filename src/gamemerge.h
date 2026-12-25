@@ -12,6 +12,7 @@
 #include "scidbase.h"
 #include <algorithm>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <sstream>
 #include <string>
@@ -60,19 +61,42 @@ inline std::string withoutClocks(std::string comment) {
   return comment;
 }
 
-/// Join two comments to the same move without repeating what both say. The
-/// clocks of @e theirs are left out: they belong to the other game.
-/// @return @e mine unchanged if @e theirs has nothing to add.
+/// Removes from the text of a comment what a program wrote about the game.
+using CommentFilter = std::function<std::string(const std::string &)>;
+
+/// @return @e text without what @e filter, if there is one, removes.
+inline std::string filtered(const std::string &text,
+                            const CommentFilter &filter) {
+  return filter && !text.empty() ? filter(text) : text;
+}
+
+/// @return @e comment with its tags, but without the text @e filter removes.
+inline std::string filteredComment(const std::string &comment,
+                                   const CommentFilter &filter) {
+  const auto [tags, text] = splitComment(comment);
+  const auto newText = filtered(text, filter);
+  if (newText == text)
+    return comment;
+  std::string newTags;
+  for (auto const &tag : tags)
+    newTags += tag;
+  return newTags + (newTags.empty() || newText.empty() ? "" : " ") + newText;
+}
+
+/// Join two comments to the same move without repeating what both say.
+/// @param filter: what it removes from @e mine does not make a text different.
+/// @return @e mine unchanged if @e other has nothing to add.
 inline std::string mergeComments(const std::string &mine,
-                                 const std::string &theirs) {
-  const auto other = withoutClocks(theirs);
+                                 const std::string &other,
+                                 const CommentFilter &filter = {}) {
   if (mine.empty() || other.empty())
     return mine.empty() ? other : mine;
 
   const auto [myTags, myText] = splitComment(mine);
   const auto [otherTags, otherText] = splitComment(other);
   std::string res;
-  if (myText.find(otherText) != myText.npos) {
+  if (myText.find(otherText) != myText.npos ||
+      filtered(myText, filter).find(otherText) != myText.npos) {
     res = mine;
   } else if (otherText.find(myText) != otherText.npos) {
     for (auto const &tag : myTags)
@@ -138,24 +162,27 @@ inline std::string nagAsComment(byte nag) {
   return "(" + std::string(symbol) + ")";
 }
 
-/// @return true if @e other has no comment or NAG to add to @e move.
-inline bool holdsAnnotations(const moveT &move, const moveT &other) {
-  for (const byte *nag = other.nags; *nag; ++nag) {
+/// @return true if @e nags and @e comment have nothing to add to @e move.
+inline bool holdsAnnotations(const moveT &move, const byte *nags,
+                             const std::string &comment,
+                             const CommentFilter &filter) {
+  for (const byte *nag = nags; *nag; ++nag) {
     if (!std::strchr(reinterpret_cast<const char *>(move.nags), *nag) &&
         (hasRoomForNag(move, *nag) ||
          move.comment.find(nagAsComment(*nag)) == std::string::npos))
       return false;
   }
-  return mergeComments(move.comment, other.comment) == move.comment;
+  return mergeComments(move.comment, comment, filter) == move.comment;
 }
 
-/// Add to the last move of @e dst the comment and the NAGs of @e other that it
-/// does not have. At the start of a line it is the comment before it.
-inline void addAnnotations(const moveT &other, Game &dst) {
+/// Add to the last move of @e dst what it does not have of @e nags and
+/// @e other. At the start of a line it is the comment before it.
+inline void addAnnotations(const byte *nags, const std::string &other,
+                           const CommentFilter &filter, Game &dst) {
   const moveT &move = *dst.GetCurrentMoveNode()->prev;
   auto &comment = dst.accessMoveComment();
-  comment = mergeComments(comment, other.comment);
-  for (const byte *nag = other.nags; *nag; ++nag) {
+  comment = mergeComments(comment, other, filter);
+  for (const byte *nag = nags; *nag; ++nag) {
     if (std::strchr(reinterpret_cast<const char *>(move.nags), *nag))
       continue;
     if (hasRoomForNag(move, *nag))
@@ -204,6 +231,7 @@ inline Places findLines(const moveT &move, const Places &places) {
 class GameMerge {
   Game &dst_;
   const uint maxPly_; // How much of the main line is merged.
+  const CommentFilter &filter_;
   // Where the position after each ply of that line occurs in dst_. A position
   // the line has already been in is skipped: that is a repetition, and going
   // on from there would leave out the moves in between.
@@ -216,9 +244,9 @@ public:
   bool lastMoveIsNew = false; // The last main line move was added.
   const moveT *firstNewMove = nullptr; // The place where a move was added.
 
-  GameMerge(Game &src, Game &dst, uint maxPly)
+  GameMerge(Game &src, Game &dst, uint maxPly, const CommentFilter &filter)
       : dst_(dst), maxPly_(std::min<uint>(maxPly, src.GetNumHalfMoves())),
-        positions_(maxPly_ + 1) {
+        filter_(filter), positions_(maxPly_ + 1) {
     auto key = [](Game &game) {
       char board[36];
       game.GetCurrentPos()->PrintCompactStr(board);
@@ -243,19 +271,20 @@ public:
   /// Merge the main line that starts with @e start.
   /// @return the places of dst_ after its last move.
   Places mergeMainLine(const moveT &start) {
-    annotate(start, {dst_.movetree()});
+    annotate(start.nags, shared(start), {dst_.movetree()});
     return mergeLine(start.next, {dst_.movetree()->next}, maxPly_, true);
   }
 
-  /// Add the comment and the NAGs of @e other to the first of @e moves, unless
-  /// one of them has all.
-  void annotate(const moveT &other, const Places &moves) {
+  /// Add @e nags and @e comment to the first of @e moves, unless one of them
+  /// has all.
+  void annotate(const byte *nags, const std::string &comment,
+                const Places &moves) {
     if (std::any_of(moves.begin(), moves.end(), [&](auto move) {
-          return holdsAnnotations(*move, other);
+          return holdsAnnotations(*move, nags, comment, filter_);
         }))
       return;
     goTo(moves.front()->next);
-    addAnnotations(other, dst_);
+    addAnnotations(nags, comment, filter_, dst_);
     changed = true;
   }
 
@@ -277,11 +306,16 @@ public:
   }
 
 private:
+  /// @return the comment of @e move for a move that dst_ has too: the clocks
+  /// belong to the game that was played.
+  std::string shared(const moveT &move) const {
+    return filteredComment(withoutClocks(move.comment), filter_);
+  }
+
   /// @return true if the main line can go to a later position without @e move:
-  /// it has no variation, no NAG, and no comment except clocks and evals.
-  static bool canSkip(const moveT &move) {
-    return !move.varChild && !*move.nags &&
-           isAutomaticComment(withoutClocks(move.comment));
+  /// it has no variation, no NAG, and no comment except those of a program.
+  bool canSkip(const moveT &move) const {
+    return !move.varChild && !*move.nags && isAutomaticComment(shared(move));
   }
 
   /// @return how many of the next @e maxMoves moves of the main line have to be
@@ -322,7 +356,7 @@ private:
     simpleMoveT sm = move.moveData;
     dst_.currentPos()->fillMove(sm);
     dst_.AddMove(sm);
-    dst_.accessMoveComment() = move.comment; // With its clocks.
+    dst_.accessMoveComment() = filteredComment(move.comment, filter_);
     return dst_.GetCurrentMoveNode()->prev;
   }
 
@@ -351,8 +385,10 @@ private:
       if (lines.empty()) {
         lines.push_back(addMove(*move, places));
         canTranspose = false;
+        annotate(move->nags, filteredComment(move->comment, filter_), lines);
+      } else {
+        annotate(move->nags, shared(*move), lines);
       }
-      annotate(*move, lines);
       if (move->varChild)
         branches.emplace_back(move, std::move(places));
       places.clear();
@@ -380,7 +416,8 @@ private:
       if (line->prev->startMarker() && line->prev->prev)
         line = line->prev;
     }
-    if (lines.empty() && !withoutClocks(start.comment).empty()) {
+    const auto comment = shared(start);
+    if (lines.empty() && !comment.empty()) {
       // Only a comment.
       goTo(*std::find_if(places.begin(), places.end(),
                          [](auto place) { return !place->endMarker(); }));
@@ -389,7 +426,7 @@ private:
       lines.push_back(dst_.GetCurrentMoveNode()->prev);
     }
     if (!lines.empty())
-      annotate(start, lines);
+      annotate(start.nags, comment, lines);
   }
 };
 
@@ -400,19 +437,19 @@ private:
 /// The current location of @e dst becomes that of the first move added, if any.
 /// @param reference: a comment for the last move merged. It can be empty.
 /// @param always: add the reference also if @e dst already had that move.
+/// @param filter: what it removes from the comments of @e src is not copied.
 /// @return true if @e dst was changed.
 inline bool mergeGame(Game &src, Game &dst, uint maxPly,
-                      const std::string &reference, bool always) {
+                      const std::string &reference, bool always,
+                      const gamemerge::CommentFilter &filter = {}) {
   const auto location = dst.currentLocation();
-  gamemerge::GameMerge merge(src, dst, maxPly);
+  gamemerge::GameMerge merge(src, dst, maxPly, filter);
   auto lastMoves = merge.mergeMainLine(*src.movetree());
   for (auto &move : lastMoves)
     move = move->prev;
   if ((always || merge.lastMoveIsNew) && !lastMoves.front()->startMarker()) {
-    moveT comment;
-    comment.clear();
-    comment.comment = reference;
-    merge.annotate(comment, lastMoves);
+    const byte noNags[] = {0};
+    merge.annotate(noNags, reference, lastMoves);
   }
   if (merge.firstNewMove)
     merge.goTo(merge.firstNewMove);

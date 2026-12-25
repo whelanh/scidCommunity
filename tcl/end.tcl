@@ -137,7 +137,8 @@ proc mergeGame {base gnum} {
   pack $w.vars -side bottom -anchor w
   dialogbutton $w.b.ok -text "OK" -command {
     undoFeature save
-    sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars)
+    sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars) \
+      ::review::stripGenerated
     catch {grab release .mergeDialog}
     destroy .mergeDialog
     updateBoard -pgn
@@ -161,7 +162,8 @@ proc updateMergeGame {{w} {n_moves}} {
   set merge(ply) [expr {$n_moves * 2}];
 
   sc_game push copy
-  sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars)
+  sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars) \
+      ::review::stripGenerated
   set pgn [sc_game pgn -indentV 1 -short 1 -width 60]
   sc_game pop
   $w.f.text configure -state normal
