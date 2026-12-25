@@ -128,7 +128,8 @@ proc mergeInWindow {base cmd limits title what} {
   destroy $w
   win::createDialog $w
   wm title $w "scidCommunity: $title"
-  ttk::label $w.what -text "$what\n" -font font_Bold
+  set width [font measure font_Regular [string repeat 0 110]]
+  ttk::label $w.what -text "$what\n" -font font_Bold -wraplength $width
   pack $w.what -side top -fill x
 
   # The open game: 0 if it was never saved, "" if there is none.
@@ -160,7 +161,7 @@ proc mergeInWindow {base cmd limits title what} {
   }
   set ::glist_FindBar(merge) 1
   # The columns ask for more width than a dialog should have: they scroll.
-  ttk::frame $w.games -width [font measure font_Regular [string repeat 0 110]] \
+  ttk::frame $w.games -width $width \
     -height [expr {12 * [ttk::style lookup Gamelist.Treeview -rowheight {} 20]}]
   grid propagate $w.games 0
   glist.create $w.games merge

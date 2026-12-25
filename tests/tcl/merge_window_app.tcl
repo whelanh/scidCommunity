@@ -380,6 +380,14 @@ check "a source with another start position" \
     [expr {![okEnabled] && [string match "*non-standard start*" [preview]]}] [preview]
 $w.b.cancel invoke
 
+puts "-- very long names"
+addGame $src [string repeat "Longname " 25] [string repeat "Otherone " 25] 2024.05.03 "1.e4 c5"
+sc_base switch $src
+openWindow $dst [sc_base numGames $src]
+check "they do not make the window wider" \
+    [expr {[winfo reqwidth $w.what] <= [winfo reqwidth $w.games]}] "[winfo reqwidth $w.what] > [winfo reqwidth $w.games]"
+$w.b.cancel invoke
+
 puts "-- the place of the merged line"
 # The first line of the preview that the game did not have, and whether it is
 # in view.
