@@ -454,6 +454,29 @@ glist.findgame_ $find 1
 settle
 check "a game reached with the find bar" [copyList] G7
 
+# A key held at the end of the list must not go back to games already done.
+glist.ybar_ $list moveto 1
+settle
+set last [sc_base numGames $other]
+clickRow ${last}_0
+foreach - {1 2} { press $list Delete 0; settle }
+check "Delete repeated on the last game marks it once" [sc_base gameflag $other $last get del] 1
+sc_base gameflag $other $last unset del
+set n [sc_filter count $other dbfilter]
+clickRow ${last}_0
+foreach - {1 2 3} { press $list Delete 4; settle }
+check "Ctrl+Delete repeated there filters out one game" [expr {$n - [sc_filter count $other dbfilter]}] 1
+
+# The filter of the list may leave the new game out.
+sc_filter reset $other dbfilter empty
+settle
+asked
+setClip [pgn Hidden "1. e4"]
+press $list v 4
+check "a new game that the list does not show is announced" [asked] [list "[tr Imported] 1 [tr game]"]
+sc_filter reset $other dbfilter full
+settle
+
 # The open game is highlighted in its list: what is selected wins.
 ::file::SwitchToBase $other
 ::game::Load 2
@@ -596,6 +619,17 @@ foreach w [list .treeWin$base .statsWin] {
 }
 check "tree and statistics did nothing" [sc_base numGames $base] $n0
 
+puts "\ngames with next to nothing in them"
+set n0 [sc_base numGames $base]
+setClip "\[Annotator \"Me\"\]\n\[ChapterName \"Intro\"\]\n\n*\n\n[pgn A "1. e4"]\n\[White \"B\"\]\n\n1. d4"
+press $glist v 4
+check "tags alone are a game, also when the last one has no result" \
+    [list [expr {[sc_base numGames $base] - $n0}] [llength [asked]]] {3 1}
+setClip "\[Result \"1-0\"\]\n\[Date \"2020.01.01\"\]\n\n1-0\n\n\[White \"B\"\]\n\n1. d4"
+sc_game new
+press $board v 4
+check "a result alone too" [list [expr {[sc_base numGames $base] - $n0}] [llength [asked]]] {5 1}
+
 puts "\neditable text"
 entry .e
 ttk::entry .te
@@ -647,6 +681,15 @@ check "one game becomes the current game" [list [sc_game info white] [sc_base nu
     [list Window [expr {$n0 + 3}]]
 check "the result is shown" [string trim [.importWin.pane.err.text get 1.0 end]] \
     "[tr Imported] 1 [tr game] [tr NoPgnErrorsWarnings]"
+$t delete 1.0 end
+sc_game new
+$t insert end "\ufeff[pgn Marked "1. c4 c5"]"
+importOk
+check "a byte order mark does not empty the game" [list [sc_game info white] [moves]] {Marked {1.c4 c5 *}}
+sc_game new
+$t delete 1.0 end
+$t insert end [pgn Window "1. e4 e5"]
+importOk
 $t delete 1.0 end
 importOk
 check "no text: the game stays" [list [sc_game info white] \

@@ -95,6 +95,7 @@ proc importPgnGame {} {
 # than one. Returns {count message}: the message is for the user to read, and
 # count is 0 when nothing was changed (cancelled, if there is no message).
 proc importPgnText {text base asCurrent {parent .}} {
+  set text [string trimleft $text \ufeff]
   set prev [sc_base current]
   set tmp ""
   set fd [file tempfile fname scidCommunity.pgn]
@@ -112,17 +113,19 @@ proc importPgnText {text base asCurrent {parent .}} {
     }
     lassign [sc_base import $tmp $fname] total warnings
     closeProgressWindow true
+    # A last game without its result is complete all the same.
+    regsub -all -line {^.*Unexpected end of input.*\n} $warnings "" warnings
     if {$warnings ne ""} {
       # Text around the games is read as a game that has nothing in it: no
-      # moves, names, event, round, site, comments or start position.
+      # moves, names, event, round, site, comments or start position. The
+      # parser complains about it: without that, it is a game all the same.
       foreach {id line deleted} [sc_base gameslist $tmp 0 $total dbfilter N+] {
         set found [lmap i {3 5 8 9 10 18} { string trim [lindex $line $i] }]
-        if {[lindex $line 2] == 0 && [lindex $line 12] == 0 && [join $found ""] eq ""} {
+        if {[lindex $line 2] == 0 && [lindex $line 12] == 0 && [join $found ""] eq ""
+              && [string first "(game [lindex $line 0]," $warnings] >= 0} {
           sc_filter remove $tmp dbfilter [lindex $line 0]
         }
       }
-      # A last game without its result is complete all the same.
-      regsub -all -line {^.*Unexpected end of input.*\n} $warnings "" warnings
     }
     set count [sc_filter count $tmp dbfilter]
     if {$count == 0} { return [list 0 [tr NoPgnGameFound]] }
@@ -178,9 +181,12 @@ proc importClipboardGame {{glist ""}} {
     }
     return
   }
-  # Show the new games in the list, unless its filter leaves them out.
+  # Show the new games in the list, or say it if its filter leaves them out.
   if {$glist ne "" && [sc_base gamelocation $base $::glistFilter($glist) \
-        $::glistSortStr($glist) $first] ne "none"} {
+        $::glistSortStr($glist) $first] eq "none"} {
+    tk_messageBox -type ok -icon info -title "scidCommunity" \
+      -message "[tr Imported] $count [tr [expr {$count == 1 ? "game" : "games"}]]"
+  } elseif {$glist ne ""} {
     set ::glistMultiSel($glist) {}
     for {set i 0} {$i < $count} {incr i} {
       lappend ::glistMultiSel($glist) "[expr {$first + $i}]_0"
