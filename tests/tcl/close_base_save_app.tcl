@@ -72,6 +72,22 @@ checkEq "the dialog names the database being closed" \
 checkEq "the database on the board keeps its own game" [game1] close_shown/
 sc_base switch [sc_base open SCID5 [file join $dir close_other]]
 checkEq "the game is saved into the closed one" [game1] close_other/e4
+
+# "Load game" of the PGN viewer switches sc_base alone: the lists to refresh
+# are those of the database saved to.
+set other [sc_base current]
+::file::SwitchToBase $shown
+sc_base switch $other
+sc_move end
+sc_move addSan e5
+rename ::notify::DatabaseModified ::notify::modified
+proc ::notify::DatabaseModified {base} {
+    set ::notified $base
+    ::notify::modified $base
+}
+after 50 answer
+::game::Load 1
+checkEq "Save before loading refreshes the database saved to" $::notified $other
 file delete -force $dir
 
 puts "\n$checks checks, $fails failures"

@@ -8,7 +8,7 @@
 proc ::game::Clear {} {
   set confirm [::game::ConfirmDiscard]
   if {$confirm == 0} { return "cancel"}
-  if {$confirm == 1} { ::notify::DatabaseModified $::curr_db }
+  if {$confirm == 1} { ::notify::DatabaseModified [sc_base current] }
   if {$confirm == 2} { ::notify::DatabaseModified $::clipbase_db }
 
   sc_game new
@@ -305,7 +305,7 @@ proc ::game::mergeInBase { srcBase destBase gnum } {
 proc ::game::Load { selection {ply ""} } {
   set confirm [::game::ConfirmDiscard]
   if {$confirm == 0} { return 0}
-  if {$confirm == 1} { ::notify::DatabaseModified $::curr_db }
+  if {$confirm == 1} { ::notify::DatabaseModified [sc_base current] }
   if {$confirm == 2} { ::notify::DatabaseModified $::clipbase_db }
 
   if {[catch {sc_game load $selection}]} {

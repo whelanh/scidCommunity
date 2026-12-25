@@ -283,7 +283,7 @@ proc ::search::comments::Jump {} {
     }
     # ConfirmDiscard saved the altered game, to this database or to the
     # clipbase. ::game::Load announces that; loading the hit directly does not.
-    if {$answer == 1} { ::notify::DatabaseModified $::curr_db }
+    if {$answer == 1} { ::notify::DatabaseModified [sc_base current] }
     if {$answer == 2} { ::notify::DatabaseModified $::clipbase_db }
     # A database can renumber its games - clearing the clipbase and refilling
     # it is the easy way - so the slot may hold another game by now, or none at
