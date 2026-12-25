@@ -826,6 +826,10 @@ jobs:
       #   The tab of a docked window with a menu (the Tree window): the gear
       #   half opens the menu, the X half closes the window.
       #
+      # tests/tcl/close_base_save_app.tcl
+      #   Save on closing a database that is not the current one writes the game
+      #   into that database, and the dialog names it.
+      #
       # tests/tcl/drag_move_app.tcl
       #   Dropping a piece to play a move the game already has must not animate it
       #   from the square it left; a step to the same move still does.
