@@ -72,7 +72,7 @@ checkEq "several games merged one after the other" \
     "$knights (4...e5 5.Nxe5 $who) (4...e6 5.Ng5 $who) (4...c5 5.Nb5 $who)"
 checkEq "the current game ends there" \
     [mergedAndSaved "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3" [list "$knightsSwapped e5 7.Nxe5"]] \
-    "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 (4.Nc3 e5 5.Nxe5 $who)"
+    "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 e5 5.Nxe5 $who"
 
 set rooks "1.a4 Nf6 2.h4 Ng8 3.Ra2 Nf6 4.Ra3 Ng8 5.Rhh3 d5"
 checkEq "the rooks swapped" \

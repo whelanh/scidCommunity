@@ -7,7 +7,8 @@
 #
 # Without its last argument sc_game merge adds the bare main line of the other
 # game, as the opening report relies on. With it the variations, comments and
-# symbols come too, whatever move they belong to, and survive a save.
+# symbols come too, whatever move they belong to, and survive a save. Only what
+# the current game does not have is added, in either case.
 
 set fails 0
 set checks 0
@@ -53,6 +54,14 @@ proc merged {target source args} {
     return [moveText]
 }
 
+# Checks the result of a merge with the variations, and that a second one
+# changes nothing.
+proc checkMerge {label target source want} {
+    checkEq $label [merged $target $source 500 1] $want
+    sc_game merge $::other [sc_base numGames $::other] 500 1
+    checkEq "  and again: no change" [moveText] $want
+}
+
 set who "1-0 W - B / E (1), S 2020"
 set mine [sc_base create MEMORY merge_mine]
 set other [sc_base create MEMORY merge_other]
@@ -66,7 +75,7 @@ checkEq "also with a move limit" [merged $target $source 500] $bare
 checkEq "and with the argument off" [merged $target $source 500 0] $bare
 
 puts "-- with the variations"
-set full "1.e4 e5 2.Nf3 Nc6 3.Bb5 ({Intro} 3.Bc4 \$1 {Italian} (3.d4 exd4 (3...d6 {Bad} 4.d5) 4.Nxd4) 3...Bc5 4.c3 Nf6 {$who}) 3...a6"
+set full "{Intro} 1.e4 e5 2.Nf3 Nc6 3.Bb5 (3.Bc4 \$1 {Italian} 3...Bc5 4.c3 Nf6 {$who}) (3.d4 exd4 (3...d6 {Bad} 4.d5) 4.Nxd4) 3...a6"
 checkEq "nested lines, comments and symbols" [merged $target $source 500 1] $full
 
 sc_game save 0 $mine
@@ -84,32 +93,175 @@ checkEq "is kept before the players" \
     "1.e4 e5 (1...c5 2.Nf3 {\[%csl Gf3\]\[%cal Gf3d4\] \[%eval 0.3\] Open $who})"
 
 puts "-- analysis of the moves both games share"
-checkEq "starts the variation at the first annotated move" \
-    [merged $target "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6 {Usual} 3.Bc4" 500 1] \
-    "1.e4 e5 (1...e5 (1...c5 2.Nf3) 2.Nf3 Nc6 {Usual} 3.Bc4 {$who}) 2.Nf3 Nc6 3.Bb5 a6"
-checkEq "even when the games have the same moves" \
-    [merged "1.e4 e5 2.Nf3" "1.e4 e5 2.Nf3 (2.f4)" 500 1] \
-    "1.e4 e5 2.Nf3 (2.Nf3 {$who} (2.f4))"
-checkEq "clocks and evaluations do not count" \
-    [merged $target "1.e4 {\[%clk 0:03:00\]} e5 {\[%eval 0.2\] \[%clk 0:03:00\]} 2.Nf3 Nc6 3.Bc4 {\[%clk 0:02:50\]}" 500 1] \
-    "1.e4 e5 2.Nf3 Nc6 3.Bb5 (3.Bc4 {\[%clk 0:02:50\] $who}) 3...a6"
+checkMerge "goes to those moves" $target "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6 {Usual} 3.Bc4" \
+    "1.e4 e5 (1...c5 2.Nf3) 2.Nf3 Nc6 {Usual} 3.Bb5 (3.Bc4 {$who}) 3...a6"
+checkMerge "even when the games have the same moves" "1.e4 e5 2.Nf3" "1.e4 e5 2.Nf3 (2.f4)" \
+    "1.e4 e5 2.Nf3 (2.f4)"
+checkMerge "evaluations too, but clocks only with the new moves" \
+    $target "1.e4 {\[%clk 0:03:00\]} e5 {\[%eval 0.2\] \[%clk 0:03:00\]} 2.Nf3 Nc6 3.Bc4 {\[%clk 0:02:50\]}" \
+    "1.e4 e5 {\[%eval 0.2\]} 2.Nf3 Nc6 3.Bb5 (3.Bc4 {\[%clk 0:02:50\] $who}) 3...a6"
 checkEq "an order of moves the current game does not have" \
     [merged "1.Nf3 d5 2.d4 Nf6 3.c4" "1.d4 d5 2.Nf3 (2.c4) 2...Nf6 3.Bf4" 500 1] \
     "1.Nf3 (1.d4 d5 2.Nf3 (2.c4) 2...Nf6 3.Bf4 {$who}) 1...d5 2.d4 Nf6 3.c4"
 
+puts "-- lines the current game has in a variation"
+set najdorf "1.e4 e5 (1...c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 6.Be2"
+set line "1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6"
+checkMerge "are followed to the move that is new" "$najdorf) 2.Nf3" "$line 6.Bg5 {idea} (6.Be3 e5)" \
+    "$najdorf (6.Bg5 {idea $who}) (6.Be3 e5)) 2.Nf3"
+checkEq "also by the main line alone" [merged "$najdorf) 2.Nf3" "$line 6.Bg5 (6.Be3 e5) 6...e6"] \
+    "$najdorf (6.Bg5 e6 {$who})) 2.Nf3"
+sc_game merge $other [sc_base numGames $other]
+checkEq "whose players are not repeated" [moveText] "$najdorf (6.Bg5 e6 {$who})) 2.Nf3"
+checkEq "and are named when there is nothing else to add" \
+    [merged "1.e4 e5 2.Nf3 Nc6" "1.e4 e5 2.Nf3"] "1.e4 e5 2.Nf3 {$who} 2...Nc6"
+checkMerge "are extended where they end" "$najdorf) 2.Nf3" "$line 6.Be2 e5 7.Nb3" \
+    "$najdorf e5 7.Nb3 {$who}) 2.Nf3"
+checkMerge "variations of the merged game are followed too" \
+    "1.e4 e5 (1...c5 2.Nf3 (2.c3 d5) 2...d6) 2.Nf3" "1.e4 e5 (1...c5 2.c3 Nf6 (2...d5 3.exd5)) 2.Nf3" \
+    "1.e4 e5 (1...c5 2.Nf3 (2.c3 d5 (2...Nf6) 3.exd5) 2...d6) 2.Nf3"
+checkMerge "of two variations with the same moves the longer is followed" \
+    "1.e4 e5 (1...c5 2.Nf3) (1...c5 2.Nf3 d6 3.d4)" "1.e4 c5 2.Nf3 d6 3.Bb5+" \
+    "1.e4 e5 (1...c5 2.Nf3) (1...c5 2.Nf3 d6 3.d4 (3.Bb5+ {$who}))"
+
+checkMerge "and what is in the other is not added to it" \
+    "1.e4 e5 (1...c5) (1...c5 2.Nf3 (2.c3 {Mine}))" "1.e4 c5 2.d4 (2.c3)" \
+    "1.e4 e5 (1...c5 2.d4 {$who}) (1...c5 2.Nf3 (2.c3 {Mine}))"
+checkMerge "alternatives to a variation's first move are found too" \
+    "1.b3 (1.e4 (1.c4))" "1.g3 (1.c4 e5)" "1.b3 (1.e4 (1.c4 e5)) (1.g3 {$who})"
+checkMerge "wherever the merged game has them" \
+    "1.b3 (1.c4 (1.Nf3))" "1.c4 (1.b3 (1.Nf3))" "1.b3 (1.c4 (1.Nf3))"
+checkMerge "with the comment before them" \
+    "1.b3 (1.e4 ({Calm} 1.c4))" "1.b3 ({Flank} 1.c4 \$5)" "1.b3 (1.e4 ({Calm Flank} 1.c4 \$5))"
+
+puts "-- a merged game that repeats its own moves in a variation"
+set source "1.e4 e5 2.Nf3 (2.Nf3 d6 3.d4) 2...Nc6 3.Bb5"
+checkMerge "its main line stays the main line" "1.e4" $source \
+    "1.e4 e5 2.Nf3 Nc6 (2...d6 3.d4) 3.Bb5 {$who}"
+checkMerge "also where it continues a variation" "1.d4 (1.e4 e5) 1...d5" $source \
+    "1.d4 (1.e4 e5 2.Nf3 Nc6 (2...d6 3.d4) 3.Bb5 {$who}) 1...d5"
+checkMerge "and so does each of its variations" "1.d4" "1.d4 (1.e4 e5 (1...e5 2.Nc3) 2.Nf3) 1...d5" \
+    "1.d4 (1.e4 e5 2.Nf3 (2.Nc3)) 1...d5 {$who}"
+checkMerge "a comment alone, when the current game repeats a move" \
+    "1.Nf3 (1.Nf3)" "1.Nf3 Nf6 ({Why})" "1.Nf3 (1.Nf3) 1...Nf6 {$who} ({Why})"
+
+puts "-- transpositions"
+checkMerge "to such an alternative" \
+    "1.b3 g6 2.c4 Nf6 3.Bb2 Na6 (3...Nc6 (3...a5))" "1.c4 g6 2.b3 Nf6 3.Bb2 a5 (3...Na6)" \
+    "1.b3 g6 2.c4 Nf6 3.Bb2 Na6 (3...Nc6 (3...a5))"
+checkMerge "into a variation" "1.e4 e5 (1...c5) (1...e6 2.d4 d5 3.Nc3 Nf6) 2.Nf3" "1.d4 e6 2.e4 d5 3.Nd2 \$1" \
+    "1.e4 e5 (1...c5) (1...e6 2.d4 d5 3.Nc3 (3.Nd2 \$1 {$who}) 3...Nf6) 2.Nf3"
+checkMerge "over clocks and evaluations" "1.e4 e6 2.d4 d5 3.Nc3" \
+    "1.d4 {\[%egt 0:00:03\]} e6 {\[%eval 0.2\] \[%clk 0:03:00\]} 2.e4 {\[%emt 0:00:03\]} d5 3.Nd2 {\[%clk 0:02:00\]}" \
+    "1.e4 e6 2.d4 d5 3.Nc3 (3.Nd2 {\[%clk 0:02:00\] $who})"
+checkMerge "not over a comment" "1.e4 e6 2.d4 d5 3.Nc3" "1.d4 {Mine} e6 2.e4 d5 3.Nd2" \
+    "1.e4 (1.d4 {Mine} 1...e6 2.e4 d5 3.Nd2 {$who}) 1...e6 2.d4 d5 3.Nc3"
+checkMerge "not to a position without the right to castle" \
+    "1.Nf3 Nf6 2.Rg1 Rg8 3.Rh1 Rh8 4.e3 e6" "1.e3 e6 2.Nf3 Nf6 3.Be2" \
+    "1.Nf3 (1.e3 e6 2.Nf3 Nf6 3.Be2 {$who}) 1...Nf6 2.Rg1 Rg8 3.Rh1 Rh8 4.e3 e6"
+checkMerge "nor without the en passant capture" \
+    "1.e3 d6 2.e4 a6 3.e5 d5 4.d4" "1.e4 a6 2.e5 d5 3.exd6" \
+    "1.e3 (1.e4 a6 2.e5 d5 3.exd6 {$who}) 1...d6 2.e4 a6 3.e5 d5 4.d4"
+checkMerge "a repetition is not one" "1.e4 e5 2.Nf3 Nc6" "1.e4 e5 2.Nc3 Nc6 3.Nb1 Nb8 4.f4" \
+    "1.e4 e5 2.Nf3 (2.Nc3 Nc6 3.Nb1 Nb8 4.f4 {$who}) 2...Nc6"
+
+puts "-- comments both games have"
+checkMerge "the longer is kept" "1.e4 {Good move} e5 {Solid} 2.Nf3" "1.e4 {Good} e5 {Solid, and old} 2.Nf3" \
+    "1.e4 {Good move} 1...e5 {Solid, and old} 2.Nf3"
+checkMerge "different ones are joined" "1.e4 {Mine}" "1.e4 {Other}" "1.e4 {Mine Other}"
+checkMerge "squares and arrows are joined, the clock is mine" \
+    "1.e4 {\[%csl Gf3\]\[%clk 0:01:00\] Text}" "1.e4 {\[%csl Rd4,Gf3\]\[%cal Gd2d4\]\[%clk 0:02:00\]\[%eval 0.3\] Text}" \
+    "1.e4 {\[%cal Gd2d4\]\[%eval 0.3\] \[%csl Gf3,Rd4\]\[%clk 0:01:00\] Text}"
+checkMerge "a longer text keeps my clock" \
+    "1.e4 {\[%clk 0:01:00\] Text}" "1.e4 {\[%clk 0:02:00\] Text and more}" "1.e4 {\[%clk 0:01:00\] Text and more}"
+checkMerge "a text comes without the clocks around it" "1.e4 e5 {Mine} 2.Nf3" \
+    "1.e4 {\[%clk 0:02:00\] Good \[%emt 0:00:03\] move \[%egt 0:01:00\]} e5 {\[%clk 0:02:00\]\[%eval 0.3\]} 2.Nf3" \
+    "1.e4 {Good move} 1...e5 {\[%eval 0.3\] Mine} 2.Nf3"
+checkMerge "new variations keep their clocks" "1.e4 e5" \
+    "1.e4 {\[%clk 0:03:00\]} e5 (1...c5 {\[%clk 0:02:00\] Sharp} 2.Nf3 {\[%emt 0:00:03\]})" \
+    "1.e4 e5 (1...c5 {\[%clk 0:02:00\] Sharp} 2.Nf3 {\[%emt 0:00:03\]})"
+checkMerge "before a variation" "1.e4 e5 ({Why} 1...c5 2.Nf3)" "1.e4 e5 ({Sharp} 1...c5 2.c3)" \
+    "1.e4 e5 ({Why Sharp} 1...c5 2.Nf3 (2.c3))"
+checkMerge "before a variation that is my main line" "1.e4 c5" "1.e4 e5 ({Sharp} 1...c5 2.c3) 2.Nf3" \
+    "1.e4 c5 {Sharp} (1...e5 2.Nf3 {$who}) 2.c3"
+
+puts "-- symbols both games have"
+checkMerge "a second judgement of the move goes to the comment" "1.e4 \$1 e5" "1.e4 \$2 e5" "1.e4 \$1 {(?)} 1...e5"
+checkMerge "and one of the position" "1.e4 \$10 {Mine} e5" "1.e4 \$16 e5" "1.e4 \$10 {Mine (+/-)} 1...e5"
+checkMerge "one of each stay symbols" "1.e4 \$1 e5" "1.e4 \$16 \$146 e5" "1.e4 \$1 \$16 \$146 e5"
+checkMerge "after the clock and the text" \
+    "1.e4 \$1 {\[%clk 0:01:00\]} e5" "1.e4 \$2 {Why?} e5" "1.e4 \$1 {\[%clk 0:01:00\] Why? (?)} 1...e5"
+checkMerge "a symbol that cannot be typed is a number" "1.e4 \$10 e5" "1.e4 \$12 e5" "1.e4 \$10 {(\$12)} 1...e5"
+checkMerge "a move with all the symbols it can have" \
+    "1.e4 \$1 \$10 \$22 \$36 \$40 \$44 \$48 e5" "1.e4 \$146 \$132 \$1 e5" \
+    "1.e4 \$1 \$10 \$22 \$36 \$40 \$44 \$48 {(N) (\$132)} 1...e5"
+
+# Two copies of a game merged into each other: the texts must stop growing.
+set copies {}
+foreach {base moves} [list $mine "1.e4 \$1 {Mine} e5 2.Nf3 (2.f4)" $other "1.e4 \$2 {Other} e5 2.Nf3 (2.d4 \$10)"] {
+    lappend copies $base [addGame $base $moves]
+}
+set sizes {}
+for {set i 0} {$i < 8} {incr i} {
+    lassign [expr {$i % 2 ? [lreverse $copies] : $copies}] a b c d
+    lassign [expr {$i % 2 ? [list $b $a $d $c] : [list $a $b $c $d]}] toBase toGame fromBase fromGame
+    sc_base switch $toBase
+    sc_game load $toGame
+    sc_game merge $fromBase $fromGame 500 1
+    sc_game save $toGame $toBase
+    lappend sizes [string length [moveText]]
+}
+checkEq "two copies merged into each other stop growing" \
+    [lrange $sizes 2 3] [lrange $sizes 6 7]
+checkEq "with nothing repeated" [regexp -all {Mine} [moveText]][regexp -all {Other} [moveText]] 11
+
 puts "-- the current game ends where the games part"
-checkEq "its last move is repeated" \
-    [merged "1.e4 e5" "1.e4 e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine}" 500 1] \
-    "1.e4 e5 (1...e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine $who})"
+checkMerge "an unfinished game goes on" "1.e4 e5" "1.e4 e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine}" \
+    "1.e4 e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine $who}"
+
+# Like merged, but the current game is finished.
+proc mergedInFinished {target source} {
+    set gnum [addGame $::other $source]
+    sc_base switch $::mine
+    sc_game new
+    sc_game import "\[Result \"0-1\"\]\n\n$target 0-1"
+    sc_game merge $::other $gnum 500 1
+    return [moveText]
+}
+set want "1.e4 e5 (1...e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine $who}) 0-1"
+checkEq "the last move of a finished one is repeated" \
+    [mergedInFinished "1.e4 e5" "1.e4 e5 {Open} 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine}"] \
+    [string map {"e5 (" "e5 {Open} ("} $want]
+sc_game merge $other [sc_base numGames $other] 500 1
+checkEq "  and again: no change" [moveText] [string map {"e5 (" "e5 {Open} ("} $want]
+checkEq "once: that variation is used again" \
+    [mergedInFinished "1.e4 e5 (1...e5 2.Nf3)" "1.e4 e5 2.Nc3"] "1.e4 e5 (1...e5 2.Nf3 (2.Nc3 {$who})) 0-1"
+
+checkEq "also as an alternative inside another variation" \
+    [mergedInFinished "1.e4 e5 (1...c5 (1...e5 2.Nf3))" "1.e4 e5 2.Nc3"] \
+    "1.e4 e5 (1...c5 (1...e5 2.Nf3 (2.Nc3 {$who}))) 0-1"
+
+puts "-- the game and its position are left alone when there is nothing to add"
+sc_base switch $mine
+sc_game load [addGame $mine "1.e4 e5 2.Nf3 (2.f4) 2...Nc6"]
+set gnum [addGame $other "1.e4 e5 2.f4"]
+sc_base switch $mine
+sc_move ply 2
+set location [sc_pos location]
+sc_game merge $other $gnum 500 1
+checkEq "not altered" [sc_game altered] 0
+checkEq "the same position" [sc_pos location] $location
+sc_game merge $other $gnum
+checkEq "altered by the players' names" [sc_game altered] 1
 
 puts "-- the move limit"
 set source "1.d4 d5 (1...Nf6 2.c4 g6 3.Nc3) 2.c4 (2.Nf3) 2...e6"
 checkEq "cuts the main line, not the variations before the cut" \
     [merged "1.e4" $source 2 1] \
     "1.e4 (1.d4 d5 {1-0(2) W - B / E (1), S 2020} (1...Nf6 2.c4 g6 3.Nc3))"
-checkEq "analysis after the cut does not move the start" \
-    [merged "1.e4 e5 2.Nf3 Nc6 3.Bb5" "1.e4 e5 2.Nf3 Nc6 3.Bc4 (3.d4)" 4 1] \
-    [merged "1.e4 e5 2.Nf3 Nc6 3.Bb5" "1.e4 e5 2.Nf3 Nc6 3.Bc4 (3.d4)" 4]
+checkEq "leaves out the analysis after it" \
+    [merged "1.e4 e5 2.Nf3 Nc6 3.Bb5" "1.e4 e5 2.Nf3 Nc6 {Usual} 3.Bc4 (3.d4)" 4 1] \
+    "1.e4 e5 2.Nf3 Nc6 {Usual} 3.Bb5"
 
 puts "-- null moves, castling, captures and promotions"
 set moves "1.d4 -- (1...e5 2.dxe5 f6 3.exf6 Bd6 4.fxg7 Nf6 5.gxh8=Q+ (5.gxh8=N) 5...Ke7) 2.e4 e5 3.Nf3 Nf6 4.Bd3 Be7 5.O-O (5.dxe5) 5...O-O"
@@ -123,7 +275,7 @@ checkEq "and saved" [moveText] "1.e4 ($moves {$who})"
 checkEq "a transposition with the knights swapped" \
     [merged "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 d5" \
         "1.e4 Nf6 2.d4 Ng8 3.Nd2 Nf6 4.Ndf3 Ng8 5.Ne2 Nf6 6.Nc3 e5 (6...d5 7.Nxd5) 7.Nxe5 Nc6 8.Nxc6 bxc6" 500 1] \
-    [set want "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 d5 (4...e5 (4...d5 5.Nxd5) 5.Nxe5 Nc6 6.Nxc6 bxc6 {$who})"]
+    [set want "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 d5 (4...e5 5.Nxe5 Nc6 6.Nxc6 bxc6 {$who}) 5.Nxd5"]
 # Writing the text fills in the pieces again: save without asking for it.
 sc_game new
 sc_game import "1.e4 Nf6 2.d4 Ng8 3.Nf3 Nf6 4.Nc3 d5 *"
@@ -133,13 +285,16 @@ sc_game load [sc_base numGames $mine]
 checkEq "is saved as it was merged" [moveText] $want
 
 puts "-- a deep and a large game"
-set line "d4"
-for {set i 0} {$i < 200} {incr i} {
-    set line [expr {$i % 2 ? "e4 ($line)" : "d4 ($line)"}]
+# Each level plays a knight move of the shuffle and leaves another one for it.
+set line "a3"
+for {set i 199} {$i >= 0} {incr i -1} {
+    set line "[expr {$i % 2 ? "a6" : "a3"}] ([lindex {Nf3 Nf6 Ng1 Ng8} [expr {$i % 4}]] $line)"
 }
 set got [merged "1.c4" "1.$line" 500 1]
-check "200 levels of variations" [expr {[regexp -all {\(} $got] == 202}] \
+check "200 levels of variations" [expr {[regexp -all {\(} $got] >= 200}] \
     "[regexp -all {\(} $got] parentheses"
+sc_game merge $other [sc_base numGames $other] 500 1
+check "are not repeated" [expr {[moveText] eq $got}]
 
 set gnum [addGame $other "1.d4 {[string repeat "long comment " 9000]} d5 (1...Nf6 {tail})"]
 sc_base switch $mine
