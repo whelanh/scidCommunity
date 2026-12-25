@@ -960,6 +960,7 @@ translate I PgnErrorsWarnings {Errori/avvisi PGN:}
 translate I NoPgnErrorsWarnings {senza errori o avvisi PGN.}
 translate I NoPgnGameFound {Il testo da incollare non contiene partite PGN.}
 translate I AddGamesConfirm {Aggiungere %1$d partite al database "%2$s"?}
+translate I NoGameSelected {Nessuna partita è selezionata nell'elenco}
 translate I GameCopied {Partita copiata negli appunti}
 translate I GamesCopied {%d partite copiate negli appunti}
 translate I GamePasted {Partita incollata dagli appunti}

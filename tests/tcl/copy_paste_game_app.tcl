@@ -494,6 +494,10 @@ glist.loadvalues_ $list
 check "nothing selected: the highlighted open game" [copyList] G1
 clickRow 4_0
 check "another game selected: only that one" [copyList] G3
+set ::glistMultiSel($list) {}
+$list selection set {}
+check "nothing selected at all: a notice, the clipboard stays" \
+    [list [copyList] [clip] [notice $list]] [list {} untouched [tr NoGameSelected]]
 ::file::SwitchToBase $base
 settle
 

@@ -1325,7 +1325,11 @@ proc glist.select_ {w {idx 0}} {
 proc glist.copySelected {w} {
   set sel $::glistMultiSel($w)
   if {[llength $sel] == 0} { set sel [$w selection] }
-  if {[llength $sel] == 0} { return }
+  if {[llength $sel] == 0} {
+    # Not silently: at start-up the list can have the focus without a selection.
+    ::pgn::showNotice [tr NoGameSelected]
+    return
+  }
   ::pgn::CopyGames $::glistBase($w) [lmap item $sel { lindex [split $item "_"] 0 }]
 }
 
