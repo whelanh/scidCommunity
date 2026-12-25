@@ -142,6 +142,7 @@ startup-smoke	app	tests/tcl/pgn_column_export.tcl	Column PGN export conforms to 
 startup-smoke	app	tests/tcl/cb2_import.tcl	Import ChessBase databases		
 startup-smoke	app	tests/tcl/cb2_export.tcl	Export to a ChessBase database		
 startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move		
+startup-smoke	app	tests/tcl/review_book_end_app.tcl	Review book end with variations		
 startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in a small window		
 startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice		
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
@@ -180,4 +181,3 @@ startup-smoke	app	tests/tcl/drag_move_app.tcl	A dropped piece is not animated ag
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
 startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tree and Book windows		
 startup-smoke	app	tests/tcl/comment_step_app.tcl	A comment stays with the move it was written for		
-startup-smoke	app	tests/tcl/review_book_end_app.tcl	Review book end with variations		
