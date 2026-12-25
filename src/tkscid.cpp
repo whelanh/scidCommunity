@@ -3825,6 +3825,69 @@ static gamemerge::CommentFilter tclCommentFilter(Tcl_Interp *ti,
   };
 }
 
+/// @return why nothing can be merged into @e game, or nullptr if it can.
+static const char *mergeRefusal(const Game &game) {
+  if (game.AtStart() && game.AtEnd())
+    return "The current game has no moves.";
+  if (game.HasNonStandardStart())
+    return "The current game has a non-standard start position.";
+  return nullptr;
+}
+
+/// Give the last move of @e dst the comment and the NAGs of @e move.
+/// At the start of a line it is the comment before it.
+static void copyAnnotations(const moveT &move, Game &dst) {
+  dst.accessMoveComment() = move.comment;
+  for (const byte *nag = move.nags; *nag; ++nag)
+    dst.AddNag(*nag);
+}
+
+/// Add to @e dst the rest of the line @e src is in, exactly as it is: with its
+/// annotations and variations. Both games are left at the end of the line.
+static void copyLine(Game &src, Game &dst) {
+  while (!src.AtVarEnd()) {
+    dst.AddMove(*src.GetCurrentMove());
+    for (uint i = 0; src.MoveIntoVariation(i) == OK; ++i) {
+      dst.AddVariation();
+      copyAnnotations(*src.GetCurrentMoveNode()->prev, dst);
+      copyLine(src, dst);
+      src.MoveExitVariation();
+      dst.MoveExitVariation();
+      dst.MoveForward();
+    }
+    src.MoveForward();
+    copyAnnotations(*src.GetCurrentMoveNode()->prev, dst);
+  }
+}
+
+/// @return a game made of the variation @e game is in, whole, after the bare
+/// moves that lead to it. The location in @e game does not change.
+static std::unique_ptr<Game> copyVariation(Game &game) {
+  const auto location = game.currentLocation();
+  while (game.MoveBackup() == OK) {
+  }
+  const moveT &start = *game.GetCurrentMoveNode()->prev;
+  std::vector<const moveT *> before;
+  for (auto m = start.getPrevMove(); m; m = m->getPrevMove())
+    before.push_back(m);
+
+  auto res = std::make_unique<Game>();
+  for (auto it = before.rbegin(); it != before.rend(); ++it)
+    res->AddMove((*it)->moveData);
+  copyLine(game, *res);
+  game.restoreLocation(location);
+
+  if (!start.comment.empty() || *start.nags) {
+    // Only a variation has a place for what precedes its first move: add one
+    // with that move alone, which mergeGame() does not repeat.
+    res->MoveToPly(static_cast<int>(before.size()) + 1);
+    res->AddVariation();
+    copyAnnotations(start, *res);
+    res->AddMove(start.next->moveData);
+  }
+  return res;
+}
+
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_game_merge:
 //    Merge the specified game into the current game, adding only the moves
@@ -3865,12 +3928,8 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (base == db && (int)gnum == db->gameNumber) {
     return errorResult(ti, "This game cannot be merged into itself.");
   }
-  if (db->game->AtStart() && db->game->AtEnd()) {
-    return errorResult(ti, "The current game has no moves.");
-  }
-  if (db->game->HasNonStandardStart()) {
-    return errorResult(ti,
-                       "The current game has a non-standard start position.");
+  if (auto refusal = mergeRefusal(*db->game)) {
+    return errorResult(ti, refusal);
   }
 
   // Load the merge game:
@@ -10548,10 +10607,11 @@ int sc_search_header(ClientData, Tcl_Interp *ti, scidBaseT *base,
 //  VARIATION creation/deletion/navigation functions.
 
 int sc_var(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
-  static const char *options[] = {"count", "number",   "create",  "delete",
-                                  "enter", "exit",     "first",   "level",
-                                  "list",  "moveInto", "promote", nullptr};
+  static const char *options[] = {
+      "copy",  "count", "number", "create",   "delete", "enter",   "exit",
+      "first", "level", "list",   "moveInto", "paste",  "promote", nullptr};
   enum {
+    VAR_COPY,
     VAR_COUNT,
     VAR_NUMBER,
     VAR_CREATE,
@@ -10562,6 +10622,7 @@ int sc_var(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     VAR_LEVEL,
     VAR_LIST,
     VAR_MOVEINTO,
+    VAR_PASTE,
     VAR_PROMOTE
   };
   int index = -1;
@@ -10571,6 +10632,9 @@ int sc_var(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
   }
 
   switch (index) {
+  case VAR_COPY:
+    return sc_var_copy(cd, ti, argc, argv);
+
   case VAR_COUNT:
     return setUintResult(ti, db->game->GetNumVariations());
 
@@ -10607,6 +10671,9 @@ int sc_var(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
   case VAR_MOVEINTO:
     return sc_var_enter(cd, ti, argc, argv);
 
+  case VAR_PASTE:
+    return sc_var_paste(cd, ti, argc, argv);
+
   case VAR_PROMOTE:
     db->gameAltered = true;
     return UI_Result(ti, db->game->MainVariation());
@@ -10615,6 +10682,53 @@ int sc_var(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
     return InvalidCommand(ti, "sc_var", options);
   }
 
+  return TCL_OK;
+}
+
+/// The variation that sc_var copy keeps for sc_var paste.
+static std::unique_ptr<Game> copiedVariation;
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_var_copy:
+//    Keeps a copy of the variation that contains the current move, whole and
+//    annotated, until another one is copied. The current game does not change.
+int sc_var_copy(ClientData, Tcl_Interp *ti, int, const char **) {
+  if (db->game->GetVarLevel() == 0) {
+    return errorResult(ti, "The current move is not in a variation.");
+  }
+  if (db->game->AtEmptyVar()) {
+    return errorResult(ti, "The variation has no moves.");
+  }
+  if (db->game->HasNonStandardStart()) {
+    return errorResult(ti,
+                       "The current game has a non-standard start position.");
+  }
+  copiedVariation = copyVariation(*db->game);
+  return TCL_OK;
+}
+
+//~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// sc_var_paste:
+//    Merges the copied variation into the current game, adding only what it
+//    does not have. If <includeVars> is false only the moves of the variation
+//    are added, without its sub-variations, comments and NAGs.
+int sc_var_paste(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
+  if (argc > 3) {
+    return errorResult(ti, "Usage: sc_var paste [<includeVars>]");
+  }
+  if (!copiedVariation) {
+    return errorResult(ti, "No variation has been copied.");
+  }
+  if (auto refusal = mergeRefusal(*db->game)) {
+    return errorResult(ti, refusal);
+  }
+  std::unique_ptr<Game> variation(copiedVariation->clone());
+  if (argc == 3 && !strGetBoolean(argv[2]))
+    variation->strip(true, true, true);
+
+  if (mergeGame(*variation, *db->game, std::numeric_limits<uint>::max(), "",
+                false))
+    db->gameAltered = true;
   return TCL_OK;
 }
 

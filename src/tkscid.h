@@ -82,10 +82,12 @@ int sc_tree_cachesize (TCL_ARGS);
 int sc_tree_cacheinfo (TCL_ARGS);
 int sc_tree_nags      (TCL_ARGS);
 
+int sc_var_copy       (TCL_ARGS);
 int sc_var_delete     (TCL_ARGS);
 int sc_var_enter      (TCL_ARGS);
 int sc_var_first      (TCL_ARGS);
 int sc_var_list       (TCL_ARGS);
+int sc_var_paste      (TCL_ARGS);
 
 errorT search_index(const scidBaseT* base, HFilter& filter, int argc, const char ** argv, const Progress& progress);
 int sc_search_board   (Tcl_Interp* ti, const scidBaseT* dbase, HFilter filter, int argc, const char** argv);
