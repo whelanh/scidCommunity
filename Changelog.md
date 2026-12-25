@@ -12,6 +12,14 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.4.98 - 25 December 2026
+- **Games are saved into the right database.** Closing a database other than the current one and choosing **Save** wrote the changed game over the game with the same number in the current database; it now goes into the database being closed, which the dialog names. An engine tournament that saves a game also no longer changes the current database, so a later save cannot overwrite the wrong game. — thanks to @TBergh98 ([#774](https://github.com/whelanh/scidCommunity/pull/774), [#775](https://github.com/whelanh/scidCommunity/pull/775)).
+- **Game Review's coach writes clearer overviews.** Each phase paragraph says why the phase began and describes how it went instead of retelling the move notes, and the game's summary is one paragraph that includes the level of play, without a separate **Level** line. Long answers are no longer cut short. — thanks to @Triquetra ([#770](https://github.com/whelanh/scidCommunity/pull/770); see [docs/review-ui.md](docs/review-ui.md)).
+- **Game Review follows the opening book past variations.** Book moves after a move with variations are now marked as book instead of being judged by the engine. — thanks to @TBergh98 ([#777](https://github.com/whelanh/scidCommunity/pull/777)).
+- **No more error when Game Review cannot start**, for example with an engine that is not UCI; the status line alone says why. — thanks to @TBergh98 ([#778](https://github.com/whelanh/scidCommunity/pull/778)).
+- Behind the scenes: a stricter comment editor test — thanks to @TBergh98 ([#776](https://github.com/whelanh/scidCommunity/pull/776)); and updated Copr and Flatpak package data.
+
+---
 ## 5.1.4.97 - 24 December 2026
 - **Stepping through a game no longer waits.** With a large database and an engine running, the board, notation and comment editor now follow each step at once, and the Tree, Book and position-filtered game lists catch up when you pause. — thanks to @TBergh98 ([#768](https://github.com/whelanh/scidCommunity/pull/768)).
 - **Merge Game can include variations and comments**, through a new checkbox that is on by default. A merged game also no longer saves wrong moves, or becomes unreadable, after a transposition. — thanks to @TBergh98 ([#761](https://github.com/whelanh/scidCommunity/pull/761), [#764](https://github.com/whelanh/scidCommunity/pull/764)).
