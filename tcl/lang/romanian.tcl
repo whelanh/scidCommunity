@@ -991,6 +991,13 @@ translate L DuplicateGame {joc duplicat}
 translate L DuplicateGames {jocuri duplicate}
 translate L PgnErrorsWarnings {Erori/avertismente PGN:}
 translate L NoPgnErrorsWarnings {fără erori sau avertismente PGN.}
+translate L NoPgnGameFound {Textul de lipit nu conține niciun joc PGN.}
+translate L AddGamesConfirm {Adăuga %1$d jocuri la baza de date "%2$s"?}
+translate L NoGameSelected {Niciun joc nu este selectat în listă}
+translate L GameCopied {Jocul a fost copiat în clipboard}
+translate L GamesCopied {%d jocuri copiate în clipboard}
+translate L GamePasted {Jocul a fost lipit din clipboard}
+translate L GamesPasted {%d jocuri lipite din clipboard}
 
 # Standard error messages:
 translate L ErrNotOpen {Aceasta nu este o bază de date deschisă.}

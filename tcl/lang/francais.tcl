@@ -962,6 +962,13 @@ translate F DuplicateGame {partie en double}
 translate F DuplicateGames {parties en double}
 translate F PgnErrorsWarnings {Erreurs/avertissements PGN :}
 translate F NoPgnErrorsWarnings {sans erreurs ni avertissements PGN.}
+translate F NoPgnGameFound {Le texte à coller ne contient aucun jeu PGN.}
+translate F AddGamesConfirm {Ajouter des jeux %1$d à la base de données "%2$s" ?}
+translate F NoGameSelected {Aucun jeu n'est sélectionné dans la liste}
+translate F GameCopied {Jeu copié dans le presse-papier}
+translate F GamesCopied {%d jeux copiés dans le presse-papiers}
+translate F GamePasted {Jeu collé depuis le presse-papier}
+translate F GamesPasted {%d jeux collés depuis le presse-papiers}
 
 # Standard error messages:
 translate F ErrNotOpen {Ceci n'est pas une base ouverte.}

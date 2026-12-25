@@ -991,6 +991,13 @@ translate J DuplicateGame {дупликат игре}
 translate J DuplicateGames {дупликате игара}
 translate J PgnErrorsWarnings {ПГН грешке/упозорења:}
 translate J NoPgnErrorsWarnings {без ПГН грешака или упозорења.}
+translate J NoPgnGameFound {Текст за лепљење не садржи ПГН игру.}
+translate J AddGamesConfirm {Додај %1$d игре у базу података "%2$s"?}
+translate J NoGameSelected {Ниједна игра није изабрана на листи}
+translate J GameCopied {Игра је копирана у међуспремник}
+translate J GamesCopied {%d игре копиране у међуспремник}
+translate J GamePasted {Игра је налепљена из међуспремника}
+translate J GamesPasted {%d игре налепљене из међуспремника}
 
 # Standard error messages:
 translate J ErrNotOpen {Ово није отворена база података.}

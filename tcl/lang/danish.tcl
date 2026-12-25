@@ -886,6 +886,13 @@ translate d DuplicateGame {dublet}
 translate d DuplicateGames {dubletter}
 translate d PgnErrorsWarnings {PGN-fejl og -advarsler:}
 translate d NoPgnErrorsWarnings {uden PGN-fejl eller -advarsler.}
+translate d NoPgnGameFound {Teksten, der skal indsættes, indeholder intet PGN-spil.}
+translate d AddGamesConfirm {Tilføje %1$d spil til databasen "%2$s"?}
+translate d NoGameSelected {Der er ikke valgt noget spil på listen}
+translate d GameCopied {Spil kopieret til udklipsholderen}
+translate d GamesCopied {%d spil kopieret til udklipsholderen}
+translate d GamePasted {Spil indsat fra udklipsholderen}
+translate d GamesPasted {%d spil indsat fra udklipsholderen}
 
 # Standard error messages:
 translate d ErrNotOpen {Databasen er ikke åben.}

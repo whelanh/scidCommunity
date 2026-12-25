@@ -957,6 +957,13 @@ translate R DuplicateGame {дубликат игры}
 translate R DuplicateGames {дубликаты игр}
 translate R PgnErrorsWarnings {Ошибки/предупреждения PGN:}
 translate R NoPgnErrorsWarnings {без ошибок или предупреждений PGN.}
+translate R NoPgnGameFound {Текст для вставки не содержит игры PGN.}
+translate R AddGamesConfirm {Добавить %1$d игры в базу данных "%2$s"?}
+translate R NoGameSelected {В списке не выбрана ни одна игра}
+translate R GameCopied {Игра скопирована в буфер обмена}
+translate R GamesCopied {%d игры скопированы в буфер обмена}
+translate R GamePasted {Игра вставлена ​​из буфера обмена}
+translate R GamesPasted {%d игры, вставленные из буфера обмена}
 
 # Standard error messages:
 translate R ErrNotOpen {Эта база данных не открыта.}

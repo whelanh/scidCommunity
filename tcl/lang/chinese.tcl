@@ -928,6 +928,13 @@ translate M DuplicateGame {重复游戏}
 translate M DuplicateGames {重复游戏}
 translate M PgnErrorsWarnings {PGN 错误/警告：}
 translate M NoPgnErrorsWarnings {没有 PGN 错误或警告。}
+translate M NoPgnGameFound {要粘贴的文本不包含 PGN 游戏。}
+translate M AddGamesConfirm {将%1$d游戏添加到数据库“%2$s”？}
+translate M NoGameSelected {列表中未选择任何游戏}
+translate M GameCopied {游戏已复制到剪贴板}
+translate M GamesCopied {%d 游戏已复制到剪贴板}
+translate M GamePasted {从剪贴板粘贴的游戏}
+translate M GamesPasted {%d 从剪贴板粘贴的游戏}
 
 # Standard error messages:
 translate M ErrNotOpen {This is not an open database.}

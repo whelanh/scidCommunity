@@ -950,6 +950,13 @@ translate Z DuplicateGame {mchezo wa kurudia}
 translate Z DuplicateGames {michezo ya nakala}
 translate Z PgnErrorsWarnings {Makosa/maonyo ya PGN:}
 translate Z NoPgnErrorsWarnings {bila makosa au maonyo ya PGN.}
+translate Z NoPgnGameFound {Maandishi ya kubandika hayana mchezo wa PGN.}
+translate Z AddGamesConfirm {Ongeza %1$d michezo kwenye hifadhidata"%2$s"?}
+translate Z NoGameSelected {Hakuna mchezo uliochaguliwa kwenye orodha}
+translate Z GameCopied {Mchezo umenakiliwa kwenye ubao wa kunakili}
+translate Z GamesCopied {%d michezo imenakiliwa kwenye ubao wa kunakili}
+translate Z GamePasted {Mchezo umebandikwa kutoka kwenye ubao wa kunakili}
+translate Z GamesPasted {%d michezo iliyobandikwa kutoka kwenye ubao wa kunakili}
 
 # Standard error messages:
 translate Z ErrNotOpen {Hii si hifadhidata iliyo wazi.}

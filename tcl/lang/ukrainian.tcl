@@ -951,6 +951,13 @@ translate Q DuplicateGame {дублююча гра}
 translate Q DuplicateGames {дубльовані ігри}
 translate Q PgnErrorsWarnings {Помилки/попередження PGN:}
 translate Q NoPgnErrorsWarnings {без помилок або попереджень PGN.}
+translate Q NoPgnGameFound {Текст, який потрібно вставити, не містить гри PGN.}
+translate Q AddGamesConfirm {Додати %1$d ігор до бази даних "%2$s"?}
+translate Q NoGameSelected {У списку не вибрано жодної гри}
+translate Q GameCopied {Гра скопійована в буфер обміну}
+translate Q GamesCopied {%d ігор скопійовано в буфер обміну}
+translate Q GamePasted {Гра вставлена ​​з буфера обміну}
+translate Q GamesPasted {%d ігор, вставлених із буфера обміну}
 
 # Standard error messages:
 translate Q ErrNotOpen {Це не відкрита база даних.}

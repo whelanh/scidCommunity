@@ -979,6 +979,13 @@ translate N DuplicateGame {duplicaat spel}
 translate N DuplicateGames {dubbele spellen}
 translate N PgnErrorsWarnings {PGN-fouten/waarschuwingen:}
 translate N NoPgnErrorsWarnings {zonder PGN-fouten of waarschuwingen.}
+translate N NoPgnGameFound {De te plakken tekst bevat geen PGN-spel.}
+translate N AddGamesConfirm {%1$d partijen toevoegen aan de database "%2$s"?}
+translate N NoGameSelected {Er is geen spel geselecteerd in de lijst}
+translate N GameCopied {Spel gekopieerd naar het klembord}
+translate N GamesCopied {%d games gekopieerd naar het klembord}
+translate N GamePasted {Spel geplakt vanaf het klembord}
+translate N GamesPasted {%d games geplakt vanaf het klembord}
 
 # Standard error messages:
 translate N ErrNotOpen {Deze database is niet geopend.} ;

@@ -990,6 +990,13 @@ translate P DuplicateGame {duplikat partii}
 translate P DuplicateGames {duplikaty partii}
 translate P PgnErrorsWarnings {Błędy/ostrzeżenia PGN:}
 translate P NoPgnErrorsWarnings {bez błędów i ostrzeżeń PGN.}
+translate P NoPgnGameFound {Tekst do wklejenia nie zawiera gry PGN.}
+translate P AddGamesConfirm {Dodać %1$d gry do bazy danych „%2$s”?}
+translate P NoGameSelected {Na liście nie wybrano żadnej gry}
+translate P GameCopied {Gra skopiowana do schowka}
+translate P GamesCopied {%d gry skopiowane do schowka}
+translate P GamePasted {Gra wklejona ze schowka}
+translate P GamesPasted {%d gry wklejone ze schowka}
 
 # Standard error messages:
 translate P ErrNotOpen {Ta baza danych nie jest otwarta.}

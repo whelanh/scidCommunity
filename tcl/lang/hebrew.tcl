@@ -951,6 +951,13 @@ translate V DuplicateGame {משחק משוכפל}
 translate V DuplicateGames {משחקים כפולים}
 translate V PgnErrorsWarnings {שגיאות/אזהרות PGN:}
 translate V NoPgnErrorsWarnings {ללא שגיאות או אזהרות PGN.}
+translate V NoPgnGameFound {הטקסט להדבקה אינו מכיל משחק PGN.}
+translate V AddGamesConfirm {האם להוסיף %1$d משחקים למסד הנתונים "%2$s"?}
+translate V NoGameSelected {לא נבחר משחק ברשימה}
+translate V GameCopied {המשחק הועתק ללוח}
+translate V GamesCopied {%d משחקים הועתקו ללוח}
+translate V GamePasted {המשחק הודבק מהלוח}
+translate V GamesPasted {%d משחקים הודבקו מהלוח}
 
 # Standard error messages:
 translate V ErrNotOpen {זה לא מסד נתונים פתוח.}

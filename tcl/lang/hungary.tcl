@@ -958,6 +958,13 @@ translate H DuplicateGame {duplikált játék}
 translate H DuplicateGames {duplikált játékok}
 translate H PgnErrorsWarnings {PGN hibák/figyelmeztetések:}
 translate H NoPgnErrorsWarnings {PGN hibák vagy figyelmeztetések nélkül.}
+translate H NoPgnGameFound {A beillesztendő szöveg nem tartalmaz PGN játékot.}
+translate H AddGamesConfirm {Hozzáadás %1$d játékok az adatbázisba "%2$s"?}
+translate H NoGameSelected {Nincs játék kiválasztva a listában}
+translate H GameCopied {A játék a vágólapra másolva}
+translate H GamesCopied {%d vágólapra másolt játékok}
+translate H GamePasted {A játék beillesztve a vágólapról}
+translate H GamesPasted {%d a vágólapról beillesztett játékok}
 
 # Standard error messages:
 translate H ErrNotOpen {Ez az adatbázis nincs megnyitva.}

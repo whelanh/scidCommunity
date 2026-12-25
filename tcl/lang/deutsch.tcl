@@ -984,6 +984,13 @@ translate D DuplicateGame {Spiel duplizieren}
 translate D DuplicateGames {doppelte Spiele}
 translate D PgnErrorsWarnings {PGN-Fehler/Warnungen:}
 translate D NoPgnErrorsWarnings {ohne PGN-Fehler oder Warnungen.}
+translate D NoPgnGameFound {Der einzufügende Text enthält kein PGN-Spiel.}
+translate D AddGamesConfirm {%1$d Spiele zur Datenbank „%2$s“ hinzufügen?}
+translate D NoGameSelected {In der Liste ist kein Spiel ausgewählt}
+translate D GameCopied {Spiel in die Zwischenablage kopiert}
+translate D GamesCopied {%d Spiele in die Zwischenablage kopiert}
+translate D GamePasted {Spiel aus der Zwischenablage eingefügt}
+translate D GamesPasted {%d Spiele aus der Zwischenablage eingefügt}
 
 # Standard error messages:
 translate D ErrNotOpen {Dies ist keine geöffnete Datenbank.}

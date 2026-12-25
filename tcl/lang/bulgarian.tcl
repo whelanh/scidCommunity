@@ -991,6 +991,13 @@ translate g DuplicateGame {дублирана игра}
 translate g DuplicateGames {дублирани игри}
 translate g PgnErrorsWarnings {PGN грешки/предупреждения:}
 translate g NoPgnErrorsWarnings {без PGN грешки или предупреждения.}
+translate g NoPgnGameFound {Текстът за поставяне не съдържа PGN игра.}
+translate g AddGamesConfirm {Добавяне на %1$d игри към базата данни „%2$s“?}
+translate g NoGameSelected {Няма избрана игра в списъка}
+translate g GameCopied {Играта е копирана в клипборда}
+translate g GamesCopied {%d игри са копирани в клипборда}
+translate g GamePasted {Играта е поставена от клипборда}
+translate g GamesPasted {%d игри, поставени от клипборда}
 
 # Standard error messages:
 translate g ErrNotOpen {Това не е отворена база данни.}

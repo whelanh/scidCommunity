@@ -991,6 +991,13 @@ translate A DuplicateGame {重複したゲーム}
 translate A DuplicateGames {重複したゲーム}
 translate A PgnErrorsWarnings {PGN エラー/警告:}
 translate A NoPgnErrorsWarnings {PGN エラーや警告はありません。}
+translate A NoPgnGameFound {貼り付けるテキストには PGN ゲームが含まれていません。}
+translate A AddGamesConfirm {%1$d ゲームをデータベース「%2$s」に追加しますか?}
+translate A NoGameSelected {リストでゲームが選択されていません}
+translate A GameCopied {ゲームがクリップボードにコピーされました}
+translate A GamesCopied {%d ゲームがクリップボードにコピーされました}
+translate A GamePasted {クリップボードから貼り付けられたゲーム}
+translate A GamesPasted {%d ゲームをクリップボードから貼り付けました}
 
 # Standard error messages:
 translate A ErrNotOpen {これはオープンなデータベースではありません。}

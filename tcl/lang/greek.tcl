@@ -982,6 +982,13 @@ translate G DuplicateGame {διπλό παιχνίδι}
 translate G DuplicateGames {διπλά παιχνίδια}
 translate G PgnErrorsWarnings {Σφάλματα/προειδοποιήσεις PGN:}
 translate G NoPgnErrorsWarnings {χωρίς σφάλματα ή προειδοποιήσεις PGN.}
+translate G NoPgnGameFound {Το κείμενο προς επικόλληση δεν περιέχει παιχνίδι PGN.}
+translate G AddGamesConfirm {Προσθήκη %1$d παιχνίδια στη βάση δεδομένων "%2$s";}
+translate G NoGameSelected {Δεν έχει επιλεγεί παιχνίδι στη λίστα}
+translate G GameCopied {Το παιχνίδι αντιγράφηκε στο πρόχειρο}
+translate G GamesCopied {%d παιχνίδια αντιγράφηκαν στο πρόχειρο}
+translate G GamePasted {Το παιχνίδι επικολλήθηκε από το πρόχειρο}
+translate G GamesPasted {%d παιχνίδια επικολλήθηκαν από το πρόχειρο}
 
 # Standard error messages:
 translate G ErrNotOpen {Αυτή η βάση δεδομένων δεν είναι ανοικτή.}

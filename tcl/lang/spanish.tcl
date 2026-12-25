@@ -991,6 +991,13 @@ translate S DuplicateGame {juego duplicado}
 translate S DuplicateGames {juegos duplicados}
 translate S PgnErrorsWarnings {Errores/advertencias de PGN:}
 translate S NoPgnErrorsWarnings {sin errores ni advertencias de PGN.}
+translate S NoPgnGameFound {El texto a pegar no contiene ningún juego PGN.}
+translate S AddGamesConfirm {¿Agregar juegos %1$d a la base de datos "%2$s"?}
+translate S NoGameSelected {No hay ningún juego seleccionado en la lista.}
+translate S GameCopied {Juego copiado al portapapeles.}
+translate S GamesCopied {%d juegos copiados al portapapeles}
+translate S GamePasted {Juego pegado desde el portapapeles.}
+translate S GamesPasted {%d juegos pegados desde el portapapeles}
 
 # Standard error messages:
 translate S ErrNotOpen {Esta base de datos no está abierta.}

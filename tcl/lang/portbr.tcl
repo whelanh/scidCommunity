@@ -959,6 +959,13 @@ translate B DuplicateGame {jogo duplicado}
 translate B DuplicateGames {jogos duplicados}
 translate B PgnErrorsWarnings {Erros/avisos de PGN:}
 translate B NoPgnErrorsWarnings {sem erros ou avisos de PGN.}
+translate B NoPgnGameFound {O texto a ser colado não contém nenhum jogo PGN.}
+translate B AddGamesConfirm {Adicionar jogos %1$d ao banco de dados "%2$s"?}
+translate B NoGameSelected {Nenhum jogo está selecionado na lista}
+translate B GameCopied {Jogo copiado para a área de transferência}
+translate B GamesCopied {%d jogos copiados para a área de transferência}
+translate B GamePasted {Jogo colado da área de transferência}
+translate B GamesPasted {%d jogos colados da área de transferência}
 
 # Standard error messages:
 translate B ErrNotOpen {Esta base não está aberta.} 

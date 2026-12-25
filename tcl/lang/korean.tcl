@@ -991,6 +991,13 @@ translate k DuplicateGame {중복 게임}
 translate k DuplicateGames {중복 게임}
 translate k PgnErrorsWarnings {PGN 오류/경고:}
 translate k NoPgnErrorsWarnings {PGN 오류나 경고가 없습니다.}
+translate k NoPgnGameFound {붙여넣을 텍스트에는 PGN 게임이 포함되어 있지 않습니다.}
+translate k AddGamesConfirm {%1$d 게임을 "%2$s" 데이터베이스에 추가하시겠습니까?}
+translate k NoGameSelected {목록에서 선택된 게임이 없습니다.}
+translate k GameCopied {게임이 클립보드에 복사되었습니다.}
+translate k GamesCopied {%d 게임이 클립보드에 복사되었습니다.}
+translate k GamePasted {클립보드에서 붙여넣은 게임}
+translate k GamesPasted {%d 게임을 클립보드에서 붙여넣었습니다.}
 
 # Standard error messages:
 translate k ErrNotOpen {이는 공개 데이터베이스가 아닙니다.}

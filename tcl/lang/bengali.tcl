@@ -950,6 +950,13 @@ translate b DuplicateGame {ডুপ্লিকেট খেলা}
 translate b DuplicateGames {ডুপ্লিকেট গেম}
 translate b PgnErrorsWarnings {PGN ত্রুটি/সতর্কতা:}
 translate b NoPgnErrorsWarnings {কোন PGN ত্রুটি বা সতর্কতা ছাড়া.}
+translate b NoPgnGameFound {পেস্ট করা পাঠ্যটিতে কোনো PGN গেম নেই।}
+translate b AddGamesConfirm {ডাটাবেস "%2$s" এ %1$d গেম যোগ করবেন?}
+translate b NoGameSelected {তালিকায় কোনো খেলা নির্বাচিত নেই}
+translate b GameCopied {গেমটি ক্লিপবোর্ডে অনুলিপি করা হয়েছে}
+translate b GamesCopied {%d গেম ক্লিপবোর্ডে কপি করা হয়েছে}
+translate b GamePasted {ক্লিপবোর্ড থেকে খেলা আটকানো হয়েছে}
+translate b GamesPasted {ক্লিপবোর্ড থেকে %d গেম আটকানো হয়েছে}
 
 # Standard error messages:
 translate b ErrNotOpen {এটি একটি খোলা ডাটাবেস নয়।}

@@ -960,6 +960,13 @@ translate O DuplicateGame {duplikatspill}
 translate O DuplicateGames {dupliserte spill}
 translate O PgnErrorsWarnings {PGN-feil/advarsler:}
 translate O NoPgnErrorsWarnings {uten PGN-feil eller advarsler.}
+translate O NoPgnGameFound {Teksten som skal limes inn inneholder ingen PGN-spill.}
+translate O AddGamesConfirm {Vil du legge til %1$d spill i databasen "%2$s"?}
+translate O NoGameSelected {Ingen spill er valgt i listen}
+translate O GameCopied {Spillet er kopiert til utklippstavlen}
+translate O GamesCopied {%d spill kopiert til utklippstavlen}
+translate O GamePasted {Spill limt inn fra utklippstavlen}
+translate O GamesPasted {%d spill limt inn fra utklippstavlen}
 
 # Standard error messages:
 translate O ErrNotOpen {This is not an open database.} ;# ***

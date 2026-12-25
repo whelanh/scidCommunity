@@ -954,6 +954,13 @@ translate C DuplicateGame {duplicitní hra}
 translate C DuplicateGames {duplicitní hry}
 translate C PgnErrorsWarnings {Chyby/varování PGN:}
 translate C NoPgnErrorsWarnings {bez chyb nebo varování PGN.}
+translate C NoPgnGameFound {Text ke vložení neobsahuje žádnou hru PGN.}
+translate C AddGamesConfirm {Přidat %1$d hry do databáze „%2$s“?}
+translate C NoGameSelected {V seznamu není vybrána žádná hra}
+translate C GameCopied {Hra byla zkopírována do schránky}
+translate C GamesCopied {%d hry zkopírovány do schránky}
+translate C GamePasted {Hra vložená ze schránky}
+translate C GamesPasted {%d hry vložené ze schránky}
 
 # Standard error messages:
 translate C ErrNotOpen {To nen oteven databze.}

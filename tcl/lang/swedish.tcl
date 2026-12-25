@@ -961,6 +961,13 @@ translate W DuplicateGame {dubblettspel}
 translate W DuplicateGames {dubbletter av spel}
 translate W PgnErrorsWarnings {PGN-fel/varningar:}
 translate W NoPgnErrorsWarnings {utan PGN-fel eller varningar.}
+translate W NoPgnGameFound {Texten att klistra in innehåller inget PGN-spel.}
+translate W AddGamesConfirm {Lägg till %1$d spel till databasen "%2$s"?}
+translate W NoGameSelected {Inget spel är valt i listan}
+translate W GameCopied {Spelet har kopierats till urklippet}
+translate W GamesCopied {%d spel har kopierats till urklipp}
+translate W GamePasted {Spelet klistrat in från urklippet}
+translate W GamesPasted {%d spel klistrade in från urklippet}
 
 # Standard error messages:
 translate W ErrNotOpen {Databasen är inte öppen.}

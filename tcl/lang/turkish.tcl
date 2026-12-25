@@ -954,6 +954,13 @@ translate T DuplicateGame {yinelenen oyun}
 translate T DuplicateGames {yinelenen oyunlar}
 translate T PgnErrorsWarnings {PGN hataları/uyarıları:}
 translate T NoPgnErrorsWarnings {PGN hatası veya uyarısı olmadan.}
+translate T NoPgnGameFound {Yapıştırılacak metinde PGN oyunu bulunmuyor.}
+translate T AddGamesConfirm {"%2$s" veritabanına %1$d oyunlar eklensin mi?}
+translate T NoGameSelected {Listede oyun seçilmedi}
+translate T GameCopied {Oyun panoya kopyalandı}
+translate T GamesCopied {%d oyun panoya kopyalandı}
+translate T GamePasted {Oyun panodan yapıştırıldı}
+translate T GamesPasted {Panodan yapıştırılan %d oyun}
 
 # Standard error messages:
 translate T ErrNotOpen {Bu açık bir veritabanı değil.}

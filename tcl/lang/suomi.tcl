@@ -989,6 +989,13 @@ translate U DuplicateGame {kaksoispeli}
 translate U DuplicateGames {päällekkäisiä pelejä}
 translate U PgnErrorsWarnings {PGN-virheet/varoitukset:}
 translate U NoPgnErrorsWarnings {ilman PGN-virheitä tai varoituksia.}
+translate U NoPgnGameFound {Liitettävä teksti ei sisällä PGN-peliä.}
+translate U AddGamesConfirm {Lisätä %1$d pelit tietokantaan"%2$s"?}
+translate U NoGameSelected {Yhtään peliä ei ole valittu luettelosta}
+translate U GameCopied {Peli kopioitu leikepöydälle}
+translate U GamesCopied {%d pelit kopioitu leikepöydälle}
+translate U GamePasted {Peli liitetty leikepöydältä}
+translate U GamesPasted {%d pelit liitetty leikepöydältä}
 
 # Standard error messages:
 translate U ErrNotOpen {Tämä ei ole avoin tietokanta.}

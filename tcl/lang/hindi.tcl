@@ -950,6 +950,13 @@ translate h DuplicateGame {डुप्लिकेट गेम}
 translate h DuplicateGames {डुप्लिकेट गेम}
 translate h PgnErrorsWarnings {पीजीएन त्रुटियाँ/चेतावनियाँ:}
 translate h NoPgnErrorsWarnings {बिना पीजीएन त्रुटियों या चेतावनियों के।}
+translate h NoPgnGameFound {चिपकाने वाले टेक्स्ट में कोई पीजीएन गेम नहीं है।}
+translate h AddGamesConfirm {%1$d गेम को डेटाबेस "%2$s" में जोड़ें?}
+translate h NoGameSelected {सूची में कोई खेल नहीं चुना गया है}
+translate h GameCopied {गेम को क्लिपबोर्ड पर कॉपी किया गया}
+translate h GamesCopied {%d गेम को क्लिपबोर्ड पर कॉपी किया गया}
+translate h GamePasted {गेम को क्लिपबोर्ड से पेस्ट किया गया}
+translate h GamesPasted {%d गेम क्लिपबोर्ड से चिपकाए गए}
 
 # Standard error messages:
 translate h ErrNotOpen {यह एक खुला डेटाबेस नहीं है.}

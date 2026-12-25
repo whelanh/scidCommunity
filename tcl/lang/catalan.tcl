@@ -973,6 +973,13 @@ translate K DuplicateGame {joc duplicat}
 translate K DuplicateGames {jocs duplicats}
 translate K PgnErrorsWarnings {Errors/avisos PGN:}
 translate K NoPgnErrorsWarnings {sense errors ni avisos PGN.}
+translate K NoPgnGameFound {El text per enganxar no conté cap joc PGN.}
+translate K AddGamesConfirm {Afegeix %1$d jocs a la base de dades"%2$s"?}
+translate K NoGameSelected {No hi ha cap joc seleccionat a la llista}
+translate K GameCopied {El joc s'ha copiat al porta-retalls}
+translate K GamesCopied {%d jocs copiats al porta-retalls}
+translate K GamePasted {Joc enganxat del porta-retalls}
+translate K GamesPasted {%d jocs enganxats del porta-retalls}
 
 # Standard error messages:
 translate K ErrNotOpen {La base de dades no está oberta.}
