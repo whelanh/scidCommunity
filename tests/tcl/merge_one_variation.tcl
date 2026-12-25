@@ -115,6 +115,12 @@ checkEq "is not lost over a transposition" \
     [pasted "1.d4 Nf6 2.c4" "1.e4 ({Queen} 1.c4 Nf6 2.d4 e6)" c4] \
     "1.d4 ({Queen} 1.c4 Nf6 2.d4 e6) 1...Nf6 2.c4"
 
+puts "-- the comment filter"
+proc noBook {comment} { return [string trim [string map {{[Book]} ""} $comment]] }
+checkEq "what it removes does not arrive" \
+    [pasted "1.e4 e5 2.Nf3 (2.f4 d6)" "1.e4 e5 2.Nf3 (2.f4 {\[Book\] Mine} exf4 {\[Book\]})" f4 1 noBook] \
+    "1.e4 e5 2.Nf3 (2.f4 {Mine} 2...d6 (2...exf4))"
+
 puts "-- the source game"
 newGame $source
 goTo f4
@@ -192,7 +198,7 @@ sc_game import "\[SetUp \"1\"\]\n\[FEN \"4k3/8/8/8/8/8/4P3/4K3 w - - 0 1\"\]\n\n
 check "a game from a set-up position" [catch {sc_var paste} err] $err
 goTo Kd7
 check "nor is a variation copied from one" [catch {sc_var copy} err] $err
-check "too many arguments" [catch {sc_var paste 1 1}]
+check "too many arguments" [catch {sc_var paste 1 {} 1}]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

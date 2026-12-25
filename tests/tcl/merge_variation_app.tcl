@@ -112,7 +112,7 @@ set dir [file join [expr {[info exists env(TMPDIR)] ? $env(TMPDIR) : "/tmp"}] me
 file mkdir $dir
 set games [sc_base create SCID5 [file join $dir tournament]]
 set book [sc_base create SCID5 [file join $dir openings]]
-addGame $games Luca Rossi 2026.05.01 "1.e4 {My game} e5 2.Nf3 Nc6 3.Bb5 (3.Nc3 Nf6) ({Quiet} 3.Bc4 \$1 Bc5 {Usual} (3...Nf6 {Two knights} 4.Ng5 d5) 4.c3 Nf6 5.d3 a6 6.O-O) 3...a6 4.Ba4 {Played}"
+addGame $games Luca Rossi 2026.05.01 "1.e4 {My game} e5 2.Nf3 Nc6 3.Bb5 (3.Nc3 Nf6) ({Quiet} 3.Bc4 \$1 {\[$::tr(MoveLabelBook)\]} Bc5 {Usual} (3...Nf6 {Two knights} 4.Ng5 d5) 4.c3 Nf6 5.d3 a6 6.O-O) 3...a6 4.Ba4 {Played}"
 addGame $games Luca Verdi 2026.05.02 "1.d4 d5"
 addGame $games Set Up 2026.05.03 "1.e4 (1.e3 Kd7) 1...Ke7" \
     "\[SetUp \"1\"\]\n\[FEN \"4k3/8/8/8/8/8/4P3/4K3 w - - 0 1\"\]\n"

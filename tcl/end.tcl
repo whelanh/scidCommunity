@@ -116,8 +116,8 @@ proc mergeGame {base gnum} {
 #   Lets the user choose the game of <base> to merge into, starting from the one
 #   open there. <cmd> does the merge into the current game. <limits> lists what
 #   the user can choose, which <cmd> takes as arguments in that order: "ply", the
-#   last ply, and "vars", whether to include the variations. A comment filter
-#   follows them.
+#   last ply, and "vars", whether to include the variations, which a filter for
+#   the comments follows.
 #   <what> tells the user what is merged. <exclude> is the number of the game it
 #   comes from, if that is in <base> too: it is left out of the list.
 #   Until OK nothing changes: the search has its own filter, and the preview
@@ -266,7 +266,8 @@ proc mergeCommand {} {
   global merge
   set cmd $merge(cmd)
   foreach limit $merge(limits) { lappend cmd $merge($limit) }
-  return [lappend cmd ::review::stripGenerated]
+  if {"vars" in $merge(limits)} { lappend cmd ::review::stripGenerated }
+  return $cmd
 }
 
 # Merges into the current game.
