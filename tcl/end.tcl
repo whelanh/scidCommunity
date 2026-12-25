@@ -262,7 +262,8 @@ proc mergeApply {cmd} {
   updateBoard -pgn
 }
 
-# Returns the PGN of the game merge(gnum) of merge(base) after the merge.
+# Returns the PGN of the game merge(gnum) of merge(base) before and after the
+# merge. It is an error if they are the same: there is nothing to merge.
 # The one open there is used as it is, with its unsaved changes; 0 is the open
 # game when it was never saved.
 proc mergePreview {} {
@@ -282,42 +283,51 @@ proc mergePreview {} {
     }
     set failed [catch {
       if {$pgn ne ""} { sc_game import $pgn }
+      set before [sc_game pgn -indentV 1 -short 1 -width 60]
       {*}[mergeCommand]
       sc_game pgn -indentV 1 -short 1 -width 60
     } result]
     sc_game pop
     if {$failed} { error $result }
+    if {$result eq $before} { error $::tr(MergeNothingNew) }
   } error]
   sc_base switch $current
   if {$err} { error $error }
-  return $result
+  return [list $before $result]
 }
 
 proc showMergePreview {w} {
   if {! [winfo exists $w]} { return }
 
-  set err [catch {mergePreview} pgn]
+  set err [catch {mergePreview} result]
   $w.b.ok state [expr {$err ? "disabled" : "!disabled"}]
   $w.f.text configure -state normal
   $w.f.text tag configure red -foreground Red
   $w.f.text tag configure blue -foreground [::htext::linkColor $w.f.text]
   $w.f.text delete 1.0 end
   if {$err} {
-    $w.f.text insert end $pgn
+    $w.f.text insert end $result
     $w.f.text configure -state disabled
     return
   }
+  lassign $result before pgn
+  set text {}
   foreach line [split $pgn "\n"] {
-    if {[string index $line 0] == " "} {
-      $w.f.text insert end $line blue
-    } else {
-      $w.f.text insert end $line
-    }
-    $w.f.text insert end "\n"
+    lappend text "$line\n" [expr {[string index $line 0] eq " " ? "blue" : ""}]
   }
+  $w.f.text insert end {*}$text
   $w.f.text tag add red 1.0 4.0
   #$w.f.text insert end $pgn
   $w.f.text configure -state disabled
+
+  # Show where the merge changed the game, with some of what follows.
+  set changed 1
+  foreach old [split $before "\n"] new [split $pgn "\n"] {
+    if {$old ne $new} { break }
+    incr changed
+  }
+  $w.f.text see [expr {$changed + 5}].0
+  $w.f.text see $changed.0
 }
 
 # The names of the players and the date of a game, from the index.

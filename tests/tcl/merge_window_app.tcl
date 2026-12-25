@@ -131,7 +131,8 @@ check "and visible" [expr {[$glist bbox [$glist selection]] ne ""}]
 check "the list has every game" [string match "* 61" [$w.games.find.size cget -text]] \
     [$w.games.find.size cget -text]
 check "the preview has the unsaved changes" [string match "*unsaved note*" [preview]] [preview]
-check "and the merged moves with the variation" [string match "*Solid*Bb5+*" [preview]] [preview]
+check "and the merged moves with the variation" \
+    [expr {[string match "*Solid*" [preview]] && [string match "*Bb5+*" [preview]]}] [preview]
 check "OK can be used" [okEnabled]
 checkEq "the search field has the focus" [focus -lastfor $w] $find
 checkEq "nothing has changed" [state] $before
@@ -376,6 +377,63 @@ $w.b.cancel invoke
 openWindow $dst 2
 check "a source with another start position" \
     [expr {![okEnabled] && [string match "*non-standard start*" [preview]]}] [preview]
+$w.b.cancel invoke
+
+puts "-- the place of the merged line"
+# The first line of the preview that the game did not have, and whether it is
+# in view.
+proc firstChange {} {
+    global merge
+    set current [sc_base current]
+    sc_base switch $merge(base)
+    sc_game push
+    sc_game import [sc_game pgn -base $merge(base) -gameNumber $merge(gnum) -english 1]
+    set before [split [sc_game pgn -indentV 1 -short 1 -width 60] "\n"]
+    sc_game pop
+    sc_base switch $current
+    set n 0
+    while {[$::w.f.text get [incr n].0 $n.end] eq [lindex $before $n-1]} {}
+    return [list $n [expr {[$::w.f.text dlineinfo $n.0] ne ""}]]
+}
+set moves "1.e4"
+foreach reply {e5 e6 c6 d6 g6 b6 a6 Nf6 Nc6 d5} {
+    append moves " (1.d4 $reply 2.c4 {[string repeat {A long comment. } 30]})"
+}
+append moves " c5 2.Nf3 Nc6 "
+foreach reply {Bb5 Bc4 Nc3 c3 b3 g3} {
+    append moves [expr {$reply eq "Bb5" ? "3.d4" : ""}] " (3.$reply {[string repeat {Another one. } 30]})"
+}
+addGame $dst Long Analysis 1950.01.02 $moves
+sc_base switch $src
+openWindow $dst
+search "gnum 62"
+event generate $find <Down>
+settle
+lassign [firstChange] line visible
+check "is far from the start" [expr {$line > 30}] $line
+check "and in view" $visible "line $line, view [$w.f.text yview]"
+$w.b.m5 invoke
+$w.b.m20 invoke
+check "also after changing the limits" [lindex [firstChange] 1]
+search "gnum 5"
+event generate $find <Down>
+settle
+check "a short game is shown from the top" [expr {[$w.f.text dlineinfo 1.0] ne ""}]
+$w.b.cancel invoke
+sc_base switch $dst
+sc_game load 62
+mergeGame $src 1
+settle
+set merge(base) $dst
+set merge(gnum) 62
+check "Merge Game shows it too" [lindex [firstChange] 1] "view [$w.f.text yview]"
+$w.b.cancel invoke
+sc_game load 5
+sc_base switch $src
+mergeInWindow $dst [list sc_game number] 0 "A title" "Nothing"
+settle
+checkEq "without new moves the window says so" [preview] $::tr(MergeNothingNew)
+check "and OK cannot be used" [expr {![okEnabled]}]
 $w.b.cancel invoke
 
 puts "-- another command, without the limits"

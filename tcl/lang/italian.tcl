@@ -834,6 +834,7 @@ translate I MergeIncludeVars {Includi varianti e commenti}
 translate I MergeUpToMove {Fino alla mossa:}
 translate I MergeUnsavedGame {la partita aperta, non ancora salvata}
 translate I MergeChooseGame {Scegli nell'elenco la partita in cui fondere.}
+translate I MergeNothingNew {Questa partita ha già tutte queste mosse.}
 translate I Preview {Anteprima}
 translate I Revert {Rovescia}
 translate I Rename {Rinominare}
