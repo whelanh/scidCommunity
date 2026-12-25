@@ -337,8 +337,8 @@ proc ::windows::gamelist::AweInit {} {
 		lappend awe_guess [list [lindex $guess 0] "$prefix$r$suffix"]
 	}
 
-	#default
-	lappend awe_guess [list "-player" \
+	#default: a name of the player, the event or the site
+	lappend awe_guess [list "-name" \
 	  {^(?:(.*?)\s+)??([!]?[_,%"[:alnum:]]+)(?:\s+(.*))?$} \
 	]
 }
@@ -361,7 +361,7 @@ proc ::windows::gamelist::AweGuess {{txt}} {
 	set extra(0) "$txt"
 	for {set np 1} {
 	  [regexp \
-	    {^(?:(.*?)\s+)??(gnum|white|black|welo|belo|elo|eco|date|event|site|variant)\s+(.+?)(?:\s+(.*))?$} \
+	    {^(?:(.*?)\s+)??(gnum|player|white|black|welo|belo|elo|eco|date|event|site|variant)\s+(.+?)(?:\s+(.*))?$} \
 	    $extra([expr $np -1]) -> extra([expr $np -1]) param($np) val($np) extra($np) \
 	  ]
 	} {incr np} {}
@@ -403,10 +403,15 @@ proc ::windows::gamelist::AweParse {{txt}} {
 			regsub {^>} $value "$awe_max($param) " value
 			regsub {(\w*?\d+)-(\w*?\d+)} $value {\1 \2} value
 		}
-		if {[regsub {^!} $value {} value]} {
-			append param "!"
+		set not ""
+		if {[regsub {^!} $value {} value]} { set not "!" }
+		if {$param eq "-name"} {
+			# In one of the three, or with ! in none of them
+			set or [expr {$not eq "" ? "|" : "!"}]
+			lappend res -player$not $value -event$or $value -site$or $value
+		} else {
+			lappend res $param$not $value
 		}
-		lappend res $param $value
 	}
 
 	return $res
