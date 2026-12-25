@@ -831,6 +831,9 @@ translate I PgnOpenInViewer {Apri nel Visualizzatore PGN}
 translate I MergeGame {Fondi partita}
 translate I MergeGames {Unisci partite}
 translate I MergeIncludeVars {Includi varianti e commenti}
+translate I MergeUpToMove {Fino alla mossa:}
+translate I MergeUnsavedGame {la partita aperta, non ancora salvata}
+translate I MergeChooseGame {Scegli nell'elenco la partita in cui fondere.}
 translate I Preview {Anteprima}
 translate I Revert {Rovescia}
 translate I Rename {Rinominare}

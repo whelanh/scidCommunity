@@ -743,6 +743,11 @@ jobs:
       #   main line stays what the opening report expects, and the full merge
       #   leaves no variation, comment or symbol behind, also after a save.
       #
+      # tests/tcl/merge_window_app.tcl
+      #   "Merge Game in" shows the games of the other database to choose the
+      #   one to merge into. Until OK nothing may change: current database,
+      #   open games with their unsaved changes and undo history, filters.
+      #
       # tests/tcl/engine_export_lines.tcl
       #   The engine window's "add lines" and click-to-add against the binary's
       #   own game: each line carries its score as a White-view [%eval], and

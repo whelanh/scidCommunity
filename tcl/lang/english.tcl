@@ -863,6 +863,9 @@ translate E PgnOpenInViewer {Open in PGN Viewer}
 translate E MergeGame {Merge Game}
 translate E MergeGames {Merge Games}
 translate E MergeIncludeVars {Include variations and comments}
+translate E MergeUpToMove {Up to move:}
+translate E MergeUnsavedGame {the open game, not saved yet}
+translate E MergeChooseGame {Choose the game to merge into in the list.}
 translate E Preview {Preview}
 translate E Revert {Revert}
 translate E Rename {Rename}

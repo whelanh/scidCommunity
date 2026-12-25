@@ -280,12 +280,12 @@ proc ::game::GotoMoveNumber {} {
 }
 
 ################################################################################
-# merge game gnum in base srcBase in current game in base destBase
+# merge game gnum in base srcBase in a game of base destBase chosen by the user
 # then switch to destbase
 ################################################################################
 proc ::game::mergeInBase { srcBase destBase gnum } {
-  ::file::SwitchToBase $destBase
-  mergeGame $srcBase $gnum
+  mergeInWindow $destBase [list sc_game merge $srcBase $gnum] 1 $::tr(MergeGame) \
+    "$::tr(MergeGame): [mergeGameName $srcBase $gnum]"
 }
 
 

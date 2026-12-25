@@ -2156,9 +2156,7 @@ set helpText(GameList) {<h1>The Game List window</h1>
   point where the two games differ. If a line of the current game ends there,
   it is continued; the main line only while the game has no result, otherwise a
   variation repeats its last move. The players of the selected game are
-  written after its last move. The selected game can also be merged
-  with the current game of another opened base (this base must not be set read only).
-  You can change the number
+  written after its last move. You can change the number
   of moves of the selected game to be shown, depending on whether you
   are interested in adding the whole game or just its opening phase.
   </p>
@@ -2177,8 +2175,20 @@ set helpText(GameList) {<h1>The Game List window</h1>
   to the moves it keeps are added whole. The option is on until you turn it off;
   scidCommunity remembers your choice.
   </p>
+  <p>
+  <term>Merge game in</term> merges the selected game into a game of another
+  open database (one that is not read-only). Choose the database in the menu:
+  a window shows its games, with the one open there already selected, and below
+  them a preview of the result. To merge into another game, select it with the
+  mouse or with the <b>Up</b> and <b>Down</b> keys. The search field finds games
+  by player, year, event, ECO code or rating, for example
+  <b>white carlsen 2013</b>; press <b>Enter</b> to search. Nothing changes until
+  you press <b>OK</b>: then scidCommunity switches to that database, loads the
+  chosen game and merges. As with any other change, the game is not saved until
+  you save it.
+  </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 
