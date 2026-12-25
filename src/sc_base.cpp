@@ -92,7 +92,8 @@ static UI_res_t doOpenBase(UI_handle_t ti, const char* codec, fileModeT fMode,
  * sc_base_close() - close a database
  */
 UI_res_t sc_base_close(scidBaseT* dbase, UI_handle_t ti, int, const char**) {
-	if (dbase->getFileName() == "<clipbase>") {
+	// Every in-memory database has the file name of the clipbase.
+	if (dbase == DBasePool::getBase(DBasePool::getClipBase())) {
 		return UI_Result(ti, ERROR_BadArg, "Cannot close clipbase.");
 	}
 	if (dbase->isBusy()) {

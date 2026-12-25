@@ -704,6 +704,10 @@ jobs:
       #   2027 layout, and classic CBH): the binary picks the reader by the
       #   extension.
       #
+      # tests/tcl/close_memory_database.tcl
+      #   An in-memory database can be closed; the clipbase, which has the same
+      #   file name, cannot.
+      #
       # tests/tcl/book_remove_play.tcl
       #   Book Tuning's Remove Move + Save: the move must be gone from the book
       #   after a save and a re-read, not rewritten at full weight.

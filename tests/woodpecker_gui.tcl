@@ -251,6 +251,7 @@ proc ::wpgui::run {} {
     check "the board is free again" [expr {![info exists ::playMode]}]
     checkEq "the game that was open is back" [sc_pos fen] $openFen
     checkEq "the open database is back" [sc_base current] $::clipbase_db
+    checkEq "the database of the session is closed" [sc_base list] $::clipbase_db
     checkEq "and so are its player names" "$::gamePlayers(nameW) / $::gamePlayers(nameB)" "Alice / Bob"
     checkEq "the summary stays in the focus layout" [lsort [::win::getWindows]] [lsort {.main .fdockwoodpeckerWin}]
     check "a finished cycle offers no more exercises" [expr {![winfo ismapped .woodpeckerWin.sum.b.more]}]

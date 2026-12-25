@@ -141,6 +141,7 @@ startup-smoke	app	tests/tcl/import_nodup_loose.tcl	Import matches TWIC copies of
 startup-smoke	app	tests/tcl/pgn_column_export.tcl	Column PGN export conforms to the export format		
 startup-smoke	app	tests/tcl/cb2_import.tcl	Import ChessBase databases		
 startup-smoke	app	tests/tcl/cb2_export.tcl	Export to a ChessBase database		
+startup-smoke	app	tests/tcl/close_memory_database.tcl	An in-memory database can be closed		
 startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move		
 startup-smoke	app	tests/tcl/review_book_end_app.tcl	Review book end with variations		
 startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in a small window		
