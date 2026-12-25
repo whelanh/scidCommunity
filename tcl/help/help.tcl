@@ -670,8 +670,13 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <term>FEN notation</term> to the system clipboard.</li>
   <li><menu>Paste Board from FEN</menu>: Sets the start board from the current
   text selection (clipboard). This selection must be a valid <term>FEN</term> notation.</li>
-  <li><menu>Copy Game as PGN</menu>: Copies the current game as <a PGN>PGN</a> to clipboard.</li>
-  <li><menu>Paste Game from Clipboard</menu>: Pastes a game from clipboard in <a PGN>PGN format</a>.</li>
+  <li><menu>Copy Game as PGN</menu>: Copies the current game as <a PGN>PGN</a> to clipboard,
+  with its unsaved changes. The shortcut is <b>Ctrl+C</b> on the board or in the <a PGN>PGN window</a>; if
+  text is selected there, that text is copied instead.</li>
+  <li><menu>Paste Game from Clipboard</menu>: Pastes a game from clipboard in <a PGN>PGN format</a> as the
+  current game, not yet saved. The shortcut is <b>Ctrl+V</b> on the board or in the <a PGN>PGN window</a>.
+  If the clipboard has several games, such as a Lichess study, scidCommunity offers to add them to the current
+  database. In a <a GameList Clipboard>game list</a> the same keys copy and paste the games of the list.</li>
   <li><menu>Null Move</menu>: Inserts a null move (a pass), skipping a move
   for the side to move. The shortcut is <b>Ctrl+Alt+0</b>.</li>
   <br>
@@ -2104,6 +2109,16 @@ set helpText(GameList) {<h1>The Game List window</h1>
   the database until you <a Compact>compact</a> it.
   </p>
   
+  <h3><name Clipboard>Copying and pasting games</name></h3>
+  <p>
+  <b>Ctrl+C</b> copies the selected games, one or many, to the clipboard as
+  <a PGN>PGN</a> text, as they are saved in the database.
+  <b>Ctrl+V</b> adds every game of the clipboard to the database of the
+  list, and asks first if there is more than one. The text can come from
+  scidCommunity or from another program or web site: a Lichess study
+  gives one game for each chapter.
+  </p>
+  
   <h3>Configuring the game list</h3>
   <p>
   Click the left or right mouse button on a column title to configure the
@@ -2172,6 +2187,11 @@ set helpText(Import) {<h1>The Import window</h1>
   The large white frame in the window is where you type or paste
   the text of the game in <a PGN>PGN</a> format, and the gray frame below it
   provides feedback of any errors or warnings.
+  The shortcut to open it is <b>Ctrl+Shift+I</b>.
+  </p>
+  <p>
+  A single game becomes the current game. If the text contains several
+  games, scidCommunity offers to add them to the current database.
   </p>
   
   <h3>Editing the current game with the Import window</h3>

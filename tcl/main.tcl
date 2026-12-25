@@ -2162,6 +2162,7 @@ proc toggleGameInfo {} {
 
 proc CreateMainBoard { {w} } {
   ::win::createWindow $w [ ::tr "Board" ]
+  ::keyboard::bindGameClipboard $w
 
   CreateGameInfo
 

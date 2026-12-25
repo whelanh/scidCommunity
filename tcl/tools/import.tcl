@@ -56,17 +56,16 @@ proc importPgnGame {} {
     .importWin.pane.err.text configure -state disabled
   }
   ttk::button $w.b.ok -text "$::tr(Import) (Alt-I)" -command {
-    if {[::game::Clear] eq "cancel"} { return }
-    set err [catch {sc_game import \
-          [.importWin.pane.edit.text get 1.0 end]} result]
+    lassign [importPgnText [.importWin.pane.edit.text get 1.0 end] \
+      [sc_base current] 1 .importWin] n result
+    if {$n == 0 && $result eq ""} { return }
+    if {$result eq ""} {
+      set result "[tr Imported] $n [tr [expr {$n == 1 ? "game" : "games"}]] [tr NoPgnErrorsWarnings]"
+    }
     .importWin.pane.err.text configure -state normal
     .importWin.pane.err.text delete 1.0 end
     .importWin.pane.err.text insert end $result
     .importWin.pane.err.text configure -state disabled
-    if {! $err} {
-      flipBoardForPlayerNames
-      ::notify::GameChanged
-    }
   }
   ttk::button $w.b.cancel -textvar ::tr(Close) -command {
     destroy .importWin; focus .
@@ -90,18 +89,115 @@ proc importPgnGame {} {
 }
 
 
-proc importClipboardGame {} {
-  importPgnGame
-  set w .importWin.pane.edit.text
-  catch {event generate $w <<Paste>>}
-  # Paste the current selected text automatically if no data was pasted from clipboard:
-  # Tk's own paste only asks for the STRING target, which Wayland clipboard
-  # owners may refuse, so fall back to the target-aware helper.
-  if { [ $w get 1.0 end ] == "\n" } {
-    set clipText [::utils::getClipboardText]
-    if {$clipText ne ""} {
-      $w insert end $clipText
+# Read the games of the PGN <text> with the program's own parser. With <asCurrent>
+# a single game becomes the current game, not saved; in every other case the
+# games are added to the database <base>, after a question when there are more
+# than one. Returns {count message}: the message is for the user to read, and
+# count is 0 when nothing was changed (cancelled, if there is no message).
+proc importPgnText {text base asCurrent {parent .}} {
+  set text [string trimleft $text \ufeff]
+  set prev [sc_base current]
+  set tmp ""
+  set fd [file tempfile fname scidCommunity.pgn]
+  # The games are read into a temporary database first. Its files are deleted below.
+  set tmpBase [file rootname $fname]
+  try {
+    fconfigure $fd -encoding utf-8 -translation lf
+    puts -nonewline $fd $text
+    close $fd
+    set tmp [sc_base create SCID5 $tmpBase.si5]
+    sc_base switch $prev
+    # A shorter text is read before the window could be seen.
+    if {[string length $text] > 3000000} {
+      progressWindow "scidCommunity" "$::tr(ImportPGN)..." $::tr(Cancel)
     }
+    lassign [sc_base import $tmp $fname] total warnings
+    closeProgressWindow true
+    # A last game without its result is complete all the same.
+    regsub -all -line {^.*Unexpected end of input.*\n} $warnings "" warnings
+    if {$warnings ne ""} {
+      # Text around the games is read as a game that has nothing in it: no
+      # moves, names, event, round, site, comments or start position. The
+      # parser complains about it: without that, it is a game all the same.
+      foreach {id line deleted} [sc_base gameslist $tmp 0 $total dbfilter N+] {
+        set found [lmap i {3 5 8 9 10 18} { string trim [lindex $line $i] }]
+        if {[lindex $line 2] == 0 && [lindex $line 12] == 0 && [join $found ""] eq ""
+              && [string first "(game [lindex $line 0]," $warnings] >= 0} {
+          sc_filter remove $tmp dbfilter [lindex $line 0]
+        }
+      }
+    }
+    set count [sc_filter count $tmp dbfilter]
+    if {$count == 0} { return [list 0 [tr NoPgnGameFound]] }
+    if {$warnings ne ""} { set warnings "[tr PgnErrorsWarnings]\n$warnings" }
+
+    set adding [expr {$count > 1 || !$asCurrent}]
+    if {$adding} {
+      set name [::file::BaseName $base]
+      if {[sc_base isReadOnly $base]} { return [list 0 "$name\n\n[tr ErrReadOnly]"] }
+      if {$count > 1 && [tk_messageBox -parent $parent -type okcancel -icon question \
+            -title "scidCommunity" -message [format [tr AddGamesConfirm] $count $name]] ne "ok"} {
+        return {0 ""}
+      }
+      sc_base copygames $tmp dbfilter $base
+    } elseif {$total > 1} {
+      set gnum [lindex [sc_base gameslist $tmp 0 1 dbfilter N+] 1 0]
+      set text [sc_game pgn -base $tmp -gameNumber $gnum -english 1]
+    }
+  } on error {msg} {
+    if {$::errorCode == $::ERROR::UserCancel} { return {0 ""} }
+    # Some games may have been added before the error.
+    after idle [list ::notify::DatabaseModified $base]
+    return [list 0 [importErrorText $msg]]
+  } finally {
+    closeProgressWindow true
+    catch { close $fd }
+    if {$tmp ne ""} { sc_base close $tmp }
+    file delete $fname $tmpBase.si5 $tmpBase.sg5 $tmpBase.sn5
+  }
+
+  # Only now: a window refreshed earlier would list the temporary database.
+  if {$adding} {
+    ::notify::DatabaseModified $base
+    return [list $count $warnings]
+  }
+  if {[::game::Clear] eq "cancel"} { return {0 ""} }
+  sc_game import $text
+  sc_move start
+  flipBoardForPlayerNames
+  ::notify::GameChanged
+  return [list 1 $warnings]
+}
+
+# Paste the games on the clipboard: into the database of the game list <glist>,
+# or else on the board.
+proc importClipboardGame {{glist ""}} {
+  set base [expr {$glist eq "" ? [sc_base current] : $::glistBase($glist)}]
+  set first [expr {[sc_base numGames $base] + 1}]
+  lassign [importPgnText [::utils::getClipboardText] $base [expr {$glist eq ""}]] count msg
+  if {$count == 0} {
+    if {$msg ne ""} {
+      tk_messageBox -type ok -icon info -title "scidCommunity" -message $msg
+    }
+    return
+  }
+  # Show the new games in the list, unless its filter leaves them out.
+  if {$glist ne "" && [sc_base gamelocation $base $::glistFilter($glist) \
+        $::glistSortStr($glist) $first] ne "none"} {
+    set ::glistMultiSel($glist) {}
+    for {set i 0} {$i < $count} {incr i} {
+      lappend ::glistMultiSel($glist) "[expr {$first + $i}]_0"
+    }
+    glist.findcurrentgame_ $glist $first
+    glist.loadvalues_ $glist
+  }
+  ::pgn::showNotice [expr {$count == 1 ? [tr GamePasted] : [format [tr GamesPasted] $count]}]
+  # The log window, because the warnings may be many.
+  if {$msg ne ""} {
+    importLogWindow .ipgnWin $::tr(ImportPGN)
+    .ipgnWin.text configure -state normal
+    .ipgnWin.text insert end $msg
+    importLogDone .ipgnWin
   }
 }
 

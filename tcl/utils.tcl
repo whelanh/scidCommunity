@@ -10,16 +10,15 @@
 #   Tk's "selection get" asks the clipboard owner for the STRING target by
 #   default, and its man page warns that it never asks for UTF8_STRING
 #   unless told to. On Wayland desktops the clipboard is usually owned by
-#   the compositor or a clipboard manager through XWayland, and those
-#   owners commonly offer UTF8_STRING only and refuse STRING, so a plain
-#   "selection get -selection CLIPBOARD" fails there. Asking for both
-#   targets keeps paste working on those systems. Windows and macOS have a
-#   single native clipboard that answers any target, so STRING is always
-#   tried first and the extra attempt changes nothing there.
+#   the compositor or a clipboard manager through XWayland. Those owners may
+#   refuse STRING, or answer it with UTF-8 bytes that Tk reads as Latin-1
+#   (wl-copy does), which garbles every name that is not ASCII. So
+#   UTF8_STRING comes first; STRING is for owners that offer nothing else and
+#   for a platform whose clipboard does not know the other target.
 #
 proc ::utils::getClipboardText {{varName ""}} {
   foreach selection {CLIPBOARD PRIMARY} {
-    foreach type {STRING UTF8_STRING} {
+    foreach type {UTF8_STRING STRING} {
       if {![catch {selection get -selection $selection -type $type} text]
             && $text ne ""} {
         set text [string trim $text]

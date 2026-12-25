@@ -41,6 +41,7 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 
 # ------------------------------------------------------------------ stubs --
 proc tr {tag args} { return $tag }
+set ::macOS 0
 set ::MB2 2
 set ::MB3 3
 image create photo tb_close -width 8 -height 8
@@ -133,7 +134,6 @@ proc focusOn {w} {
 puts "\ndocked: Ctrl+E opens the window and focuses the comment"
 
 set ::windowsDock 1
-set ::macOS 0
 focusOn .main.board
 press .main.board e
 checkEq "the window is open" [winfo exists .commentWin] 1

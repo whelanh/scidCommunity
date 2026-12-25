@@ -990,6 +990,13 @@ translate E DuplicateGame {duplicate game}
 translate E DuplicateGames {duplicate games}
 translate E PgnErrorsWarnings {PGN errors/warnings:}
 translate E NoPgnErrorsWarnings {with no PGN errors or warnings.}
+translate E NoPgnGameFound {The text to paste contains no PGN game.}
+translate E AddGamesConfirm {Add %1$d games to the database "%2$s"?}
+translate E NoGameSelected {No game is selected in the list}
+translate E GameCopied {Game copied to the clipboard}
+translate E GamesCopied {%d games copied to the clipboard}
+translate E GamePasted {Game pasted from the clipboard}
+translate E GamesPasted {%d games pasted from the clipboard}
 
 # Standard error messages:
 translate E ErrNotOpen {This is not an open database.}

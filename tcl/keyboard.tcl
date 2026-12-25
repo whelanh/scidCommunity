@@ -221,8 +221,11 @@ proc keyboardShortcuts {w} {
 	bind $w <Control-H> ::search::header
 	bind $w <Control-M> ::search::material
 
-	bind $w <Control-C> ::copyFEN
-	bind $w <Control-V> ::pasteFEN
+	::keyboard::bindGameClipboard $w
+	# The position. Shift is named explicitly, as for Ctrl+Shift+A above, and
+	# with Caps Lock it gives the lower-case keysym.
+	foreach seq {<Control-Shift-C> <Control-Shift-c>} { bind $w $seq ::copyFEN }
+	foreach seq {<Control-Shift-V> <Control-Shift-v>} { bind $w $seq ::pasteFEN }
 	bind $w <Control-I> importPgnGame
 	bind $w <Control-D> {sc_move ply [sc_eco game ply]; updateBoard}
 	bind $w <Control-G> tools::graphs::filter::Open
@@ -235,6 +238,57 @@ proc keyboardShortcuts {w} {
 	# F6, F12, the Control combinations) so a saved key cannot be installed here
 	# and then replaced by one of them. F2/F3 are only the defaults.
 	::keyboard::bindEngineShortcuts
+}
+
+# Bind Ctrl+C and Ctrl+V for whole games on the window <w>. Besides the main
+# window, the board, the Notation and the game lists need them too: a window
+# opened undocked does not get the main window's keys.
+proc ::keyboard::bindGameClipboard {w} {
+	# macOS copies and pastes with Command; Control works there as well, like the
+	# other shortcuts. Elsewhere Tk reads Command as another modifier (Alt on X11).
+	set modifiers Control
+	if {$::macOS} { lappend modifiers Command }
+	foreach mod $modifiers {
+		# Caps Lock turns Ctrl+C into Control-C, so the Lock forms are bound too.
+		foreach {seq action} [list \
+			<$mod-c> copy <$mod-Lock-C> copy \
+			<$mod-v> paste <$mod-Lock-V> paste \
+		] {
+			bind $w $seq "excludeTextWidget %W; ::keyboard::gameClipboard $action %W; break"
+		}
+	}
+}
+
+# Ctrl+C or Ctrl+V pressed on <w>: the games selected in a game list, or the
+# current game on the board and in the Notation. Anywhere else nothing happens,
+# as it would not be clear which game is meant.
+proc ::keyboard::gameClipboard {action w} {
+	# A click on a tab may leave the focus on the notebook.
+	if {[winfo class $w] eq "TNotebook"} { set w [$w select] }
+	set top [regexp -inline {^\.[^.]*} $w]
+	set list [expr {[info exists ::gamelistBase($top)] ? "$top.games.glist" : ""}]
+
+	if {$action eq "copy"} {
+		# Selected text is copied as text, also when only the selection is there:
+		# on X11 a click does not focus a read-only text. The Notation does take
+		# the focus, so there a selection left behind does not hide the game.
+		set texts [list $w]
+		set owner [selection own]
+		if {$list eq "" && $owner ne ".pgnWin.text"} { lappend texts $owner }
+		foreach t $texts {
+			if {[winfo exists $t] && [winfo class $t] eq "Text" && [winfo viewable $t]
+					&& [$t cget -state] eq "disabled" && [llength [$t tag ranges sel]]} {
+				tk_textCopy $t
+				return
+			}
+		}
+	}
+
+	if {$list ne ""} {
+		if {$action eq "copy"} { glist.copySelected $list } else { importClipboardGame $list }
+	} elseif {$top in {. .main .pgnWin}} {
+		if {$action eq "copy"} { ::pgn::PgnClipboardCopy } else { importClipboardGame }
+	}
 }
 
 proc excludeTextWidget {w} {

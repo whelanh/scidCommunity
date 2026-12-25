@@ -499,6 +499,7 @@ proc ::windows::gamelist::createWin_ { {w} {base} {filter} } {
 		}
 	}} $w]
 	bind $w <Control-l> "::windows::gamelist::Open \$::gamelistBase($w)"
+	::keyboard::bindGameClipboard $w
 	lappend ::windows::gamelist::wins $w
 	::windows::gamelist::Refresh 1 $w
 }
@@ -929,7 +930,7 @@ proc glist.create {{w} {layout} {reset_layout false}} {
   bind $w.glist <Destroy> "glist.destroy_ $w.glist"
 
   # Persistent multi-selection store: game item IDs survive virtual scroll reloads.
-  # Updated explicitly in glist.release_ and glist.movesel_ after user interactions.
+  # Whatever changes the selection for the user updates it too.
   set ::glistMultiSel($w.glist) {}
 
   set i 0
@@ -1315,7 +1316,7 @@ proc glist.findgame_ {{w_parent} {dir}} {
       set ::glistFirst($w) $r
       glist.ybar_ $w scroll
     }
-    after idle glist.select_ $w [expr $r +1]
+    after idle "glist.select_ $w [expr $r +1]; set ::glistMultiSel($w) \[$w selection\]"
   }
   unbusyCursor $w_parent
 }
@@ -1325,6 +1326,18 @@ proc glist.select_ {w {idx 0}} {
     set idx [expr int($idx - $::glistFirst($w) -1)]
   }
   $w selection set [lindex [$w children {}] $idx]
+}
+
+# Copy the selected games of the list <w>, also those on other pages, as PGN.
+proc glist.copySelected {w} {
+  set sel $::glistMultiSel($w)
+  if {[llength $sel] == 0} { set sel [$w selection] }
+  if {[llength $sel] == 0} {
+    # Not silently: at start-up the list can have the focus without a selection.
+    ::pgn::showNotice [tr NoGameSelected]
+    return
+  }
+  ::pgn::CopyGames $::glistBase($w) [lmap item $sel { lindex [split $item "_"] 0 }]
 }
 
 proc glist.movesel_ {{w} {cmd} {scroll} {select}} {

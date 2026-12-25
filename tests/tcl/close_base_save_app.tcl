@@ -31,7 +31,7 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
 }
 update idletasks
 
-# On disk: a memory database cannot be closed.
+# A database on disk, in a directory of its own.
 close [file tempfile dir]
 file delete $dir
 file mkdir $dir
