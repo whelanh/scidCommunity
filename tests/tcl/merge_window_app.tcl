@@ -52,7 +52,7 @@ file mkdir $dir
 set src [sc_base create SCID5 [file join $dir merge_src]]
 set dst [sc_base create SCID5 [file join $dir merge_dst]]
 set none [sc_base create MEMORY merge_none]
-addGame $src Luca Rossi 2024.05.01 "1.e4 c5 (1...c6 {Solid}) 2.Nf3 d6 3.Bb5+ {Check}"
+addGame $src Luca Rossi 2024.05.01 "1.e4 c5 (1...c6 {Solid}) 2.Nf3 d6 3.Bb5+! {Check}"
 addGame $src Odd Start 2024.05.02 "1.Kd2" "\[SetUp \"1\"\]\n\[FEN \"4k3/8/8/8/8/8/8/4K3 w - - 0 1\"\]\n"
 for {set i 1} {$i <= 60} {incr i} {
     addGame $dst White$i Black$i [expr {2061 - $i - 50}].01.01 "1.e4 e5 2.Nf3 Nc6"
@@ -133,6 +133,7 @@ check "the list has every game" [string match "* 61" [$w.games.find.size cget -t
 check "the preview has the unsaved changes" [string match "*unsaved note*" [preview]] [preview]
 check "and the merged moves with the variation" \
     [expr {[string match "*Solid*" [preview]] && [string match "*Bb5+*" [preview]]}] [preview]
+check "with symbols, not their numbers" [string match "*Bb5+!*" [preview]] [preview]
 check "OK can be used" [okEnabled]
 checkEq "the search field has the focus" [focus -lastfor $w] $find
 checkEq "nothing has changed" [state] $before
@@ -286,7 +287,7 @@ settle
 check "the window closes" [expr {![winfo exists $w]}]
 checkEq "the database is the other one" [list [sc_base current] $::curr_db] [list $dst $dst]
 checkEq "with the same game" [sc_game number] 40
-checkEq "merged as in the preview" [string trim [sc_game pgn -indentV 1 -short 1 -width 60]] \
+checkEq "merged as in the preview" [string trim [sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60]] \
     [string trim $shown]
 check "and not saved" [sc_game altered]
 undoFeature undo
@@ -388,7 +389,7 @@ proc firstChange {} {
     sc_base switch $merge(base)
     sc_game push
     sc_game import [sc_game pgn -base $merge(base) -gameNumber $merge(gnum) -english 1]
-    set before [split [sc_game pgn -indentV 1 -short 1 -width 60] "\n"]
+    set before [split [sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60] "\n"]
     sc_game pop
     sc_base switch $current
     set n 0

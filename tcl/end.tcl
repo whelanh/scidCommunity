@@ -284,9 +284,9 @@ proc mergePreview {} {
     }
     set failed [catch {
       if {$pgn ne ""} { sc_game import $pgn }
-      set before [sc_game pgn -indentV 1 -short 1 -width 60]
+      set before [sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60]
       {*}[mergeCommand]
-      sc_game pgn -indentV 1 -short 1 -width 60
+      sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60
     } result]
     sc_game pop
     if {$failed} { error $result }
