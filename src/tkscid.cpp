@@ -10699,9 +10699,8 @@ int sc_var_copy(ClientData, Tcl_Interp *ti, int, const char **) {
   if (db->game->AtEmptyVar()) {
     return errorResult(ti, "The variation has no moves.");
   }
-  if (db->game->HasNonStandardStart()) {
-    return errorResult(ti,
-                       "The current game has a non-standard start position.");
+  if (auto refusal = mergeRefusal(*db->game)) {
+    return errorResult(ti, refusal);
   }
   copiedVariation = copyVariation(*db->game);
   return TCL_OK;
