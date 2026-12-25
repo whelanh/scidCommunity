@@ -846,6 +846,10 @@ jobs:
       #   another game or base is stored with its own move, and the PGN window
       #   replaces only the text around it, with the result of a full redraw.
       #
+      #
+      # tests/tcl/comp_save_app.tcl
+      # A tournament game is saved into the tournament database and the current
+      # database stays the one the user is looking at.
 
   tcl9:
     name: Tcl 9.0
