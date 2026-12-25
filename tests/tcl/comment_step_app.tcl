@@ -290,6 +290,14 @@ foreach {label script} {
         checkEq "$label, $how: its own notes only" [notes] $want
         sc_move start
         checkEq "$label, $how: none before the first move" [sc_pos getComment] ""
+        # The game it was typed into is still open in the other base: only what
+        # was typed there before the switch may be before its first move.
+        if {$label eq "another base"} {
+            ::file::SwitchToBase $base 0
+            sc_move start
+            checkEq "$label, $how: the game left behind" [sc_pos getComment] \
+                [expr {$how eq "typed" ? "x" : ""}]
+        }
         bind . <<TestLoad>> {}
     }
 }
