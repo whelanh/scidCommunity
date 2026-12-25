@@ -2298,6 +2298,8 @@ checkEq "a second window's press starts nothing" \
     [::enginewin::reviewStart 2 [::enginewin::reviewRunState 2]] ""
 checkEq "the second window is told why" \
     [regexp {already running a pass} $::enginewin::reviewstatus(2)] 1
+checkEq "and a refused press of its button raises no error" \
+    [catch {::enginewin::reviewGame 2}] 0
 checkEq "the window that started the pass still owns it" $::enginewin::reviewowner 1
 checkEq "so its Cancel is still live" [::enginewin::reviewPass 1] searching
 checkEq "and the second window cannot cancel another window's pass" \

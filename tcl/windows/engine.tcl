@@ -1565,7 +1565,7 @@ proc ::enginewin::reviewGame {id} {
     # reader hunting for a menu. Open the pane on a successful start; a refused
     # start (no engine, no game) leaves the layout alone.
     set started [::enginewin::reviewStart $id [::enginewin::reviewRunState $id]]
-    if {$started} { catch { ::reviewprogress::ui::open } }
+    if {$started eq 1} { catch { ::reviewprogress::ui::open } }
 }
 
 # What's the threat? uses this window's preset, so the answer comes from the
