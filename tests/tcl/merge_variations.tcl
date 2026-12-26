@@ -213,7 +213,8 @@ for {set i 0} {$i < 8} {incr i} {
 }
 checkEq "two copies merged into each other stop growing" \
     [lrange $sizes 2 3] [lrange $sizes 6 7]
-checkEq "with nothing repeated" [regexp -all {Mine} [moveText]][regexp -all {Other} [moveText]] 11
+checkEq "with nothing repeated" \
+    [list [regexp -all {Mine} [moveText]] [regexp -all {Other} [moveText]]] {1 1}
 
 puts "-- the current game ends where the games part"
 checkMerge "an unfinished game goes on" "1.e4 e5" "1.e4 e5 2.Nf3 (2.f4 exf4) 2...Nc6 {Fine}" \
