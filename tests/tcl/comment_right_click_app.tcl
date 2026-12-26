@@ -44,7 +44,7 @@ proc rightClick {what} {
     set index [$text search -- $what 1.0]
     $text see $index
     settle
-    set ::before [place]
+    set ::before [whereNow]
     lassign [$text bbox $index] x y width height
     set at [list -x [expr {$x + 1}] -y [expr {$y + $height / 2}]]
     event generate $text <Motion> {*}$at
@@ -54,7 +54,7 @@ proc rightClick {what} {
 }
 set menu .pgnWin.text.ctxtMenu
 proc deleteState {} { return [$::menu entrycget [tr EditDelete] -state] }
-proc place {} { return [list [sc_move pgn] [sc_var level] [.pgnWin.text yview]] }
+proc whereNow {} { return [list [sc_move pgn] [sc_var level] [.pgnWin.text yview]] }
 proc has {args} { return [lmap text $args { string match "*$text*" [sc_game pgn] }] }
 
 sc_base switch [sc_base create MEMORY comment_right_click]
@@ -79,7 +79,7 @@ foreach {what label state} {
 .pgnWin.text yview moveto 0
 settle
 rightClick Usual
-checkEq "the menu alone goes nowhere and scrolls nothing" [place] $before
+checkEq "the menu alone goes nowhere and scrolls nothing" [whereNow] $before
 
 sc_move end
 updateBoard
@@ -87,7 +87,7 @@ settle
 .pgnWin.text yview moveto 0
 settle
 rightClick Steinitz
-checkEq "nor when the current move is out of view" [place] $before
+checkEq "nor when the current move is out of view" [whereNow] $before
 
 # The current move is in another variation.
 rightClick Knights
@@ -106,9 +106,18 @@ checkEq "Make Main Line promotes the one clicked" \
 
 sc_move start
 sc_move forward 4
+# It plays the first move of the variation too.
 sc_var moveInto 0
+sc_move back
+set start [sc_move pgn]
 ::pgn::CheckRepetition
-checkEq "looking for repetitions does not leave the start of a variation" [sc_var level] 1
+checkEq "looking for repetitions does not leave the start of a variation" \
+    [list [sc_move pgn] [sc_var level]] [list $start 1]
+sc_move pgn $start
+::pgn::ShowBoard .pgnWin.text m_2 0 0
+::pgn::HideBoard
+checkEq "nor does the board of the middle button" \
+    [list [sc_move pgn] [sc_var level]] [list $start 1]
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

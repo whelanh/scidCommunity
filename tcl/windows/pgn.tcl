@@ -345,11 +345,12 @@ namespace eval pgn {
   #
   ################################################################################
   proc ShowBoard {win moveTag xc yc} {
-    set offSet [sc_pos pgnOffset]
+    # Not sc_pos pgnOffset, which cannot tell the start of a variation
+    set savedLoc [sc_move pgn]
     sc_move pgn [string range $moveTag 2 end]
     set bd [sc_pos board]
     if {[::board::isFlipped .main.board]} {set bd [string reverse [lindex $bd 0]]}
-    sc_move pgn $offSet
+    sc_move pgn $savedLoc
 
     ::board::popup .pgnPopup $bd $xc $yc
   }
@@ -730,8 +731,9 @@ proc ::pgn::getRepetitionCount {} {
   return $count
 }
 
-# The node a repetition count belongs to. pgnOffset is unique within a game,
-# and the FEN catches a position whose earlier moves have been edited.
+# The node a repetition count belongs to. The start of a variation shares its
+# pgnOffset with the move before it, but also the position and so the count. The
+# FEN catches a position whose earlier moves have been edited.
 proc ::pgn::positionKey {} {
   if {[llength [info commands sc_pos]] == 0} { return "" }
   return [list [sc_base current] [sc_game number] [sc_pos pgnOffset] \
