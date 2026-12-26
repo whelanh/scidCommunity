@@ -377,6 +377,11 @@ checkReviewed "and nothing of it alone" "1.e4 e5" "{$report} 1.e4 e5" "1.e4 e5"
 checkReviewed "the coach's summary without a report" "1.e4 e5" "{My intro\n\n$coach} 1.e4 e5" "{My intro} 1.e4 e5"
 checkReviewed "but not a line of the user like it" "1.e4 e5" \
     "{007\nOpening: my notes\n$coach} 1.e4 e5" "{007 Opening: my notes} 1.e4 e5"
+checkReviewed "nor with a report" "1.e4 e5" \
+    "{Opening: my notes\n$report\n\n$coach} 1.e4 e5" "{Opening: my notes} 1.e4 e5"
+checkReviewed "a review without its colours" "1.e4 e5" \
+    "{My intro\n\[Game review\]\n  White: 90% accuracy\n\nSummary: a story.\nOpening: the Italian} 1.e4 e5" \
+    "{My intro} 1.e4 e5"
 checkReviewed "a coach's line" "1.e4 e5" \
     "1.e4 {Mine $book\n[::commentcolors::wrapCoach {[Coach] The centre.}]} e5" "1.e4 {Mine} 1...e5"
 proc bgerror {msg} { set ::reported $msg }

@@ -1650,17 +1650,19 @@ proc ::review::stripGenerated {comment} {
     set out [stripLabels $comment]
     if {!$hasCoach && [string first "\[" $out] < 0} { return $out }
     set noReport [::reviewreport::stripHeader $out]
-    if {$noReport ne $out} {
-        set out [::reviewcoach::stripHeader $noReport]
-    } elseif {$hasCoach} {
-        # Without the report, a line such as "Opening: ..." is the coach's only
-        # in its colour: otherwise it is the reader's.
+    if {[string first "<span style=\"color:" $comment] >= 0} {
+        # A line such as "Opening: ..." is the coach's only in its colour:
+        # otherwise it is the reader's.
         set lines {}
-        foreach line [split $out "\n"] {
+        foreach line [split $noReport "\n"] {
             if {[string first $coach $line] == 0} { set line [::reviewcoach::stripHeader $line] }
             lappend lines $line
         }
         set out [join $lines "\n"]
+    } elseif {$noReport ne $out} {
+        # An exported game has lost the colours: only the report tells that the
+        # coach's lines can be there.
+        set out [::reviewcoach::stripHeader $noReport]
     }
     return [::commentcolors::stripEmpty [::reviewcoach::strip $out]]
 }
