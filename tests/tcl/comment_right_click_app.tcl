@@ -37,11 +37,14 @@ proc settle {} {
         update
     }
 }
+# Leaves in ::before the place before the click: bringing the text into view can
+# scroll the window.
 proc rightClick {what} {
     set text .pgnWin.text
     set index [$text search -- $what 1.0]
     $text see $index
-    update
+    settle
+    set ::before [place]
     lassign [$text bbox $index] x y width height
     set at [list -x [expr {$x + 1}] -y [expr {$y + $height / 2}]]
     event generate $text <Motion> {*}$at
@@ -63,7 +66,6 @@ sc_move start
 updateBoard -pgn
 settle
 
-set before [place]
 foreach {what label state} {
     Ng5 "a move of an inner variation" normal
     Usual "a comment of a variation" normal
@@ -76,7 +78,6 @@ foreach {what label state} {
 }
 .pgnWin.text yview moveto 0
 settle
-set before [place]
 rightClick Usual
 checkEq "the menu alone goes nowhere and scrolls nothing" [place] $before
 
@@ -85,7 +86,6 @@ updateBoard
 settle
 .pgnWin.text yview moveto 0
 settle
-set before [place]
 rightClick Steinitz
 checkEq "nor when the current move is out of view" [place] $before
 
