@@ -12,6 +12,14 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.4.99 - 26 December 2026
+- **Ctrl+C and Ctrl+V copy and paste whole games** as PGN (Cmd on macOS), so games move between scidCommunity, Lichess and ChessBase. On the board they act on the current game, in a game list on the selected games, and a text with several games can be added all at once. **Edit > Paste Game from Clipboard** now pastes directly; the import window is still at Ctrl+Shift+I. — thanks to @TBergh98 ([#781](https://github.com/whelanh/scidCommunity/pull/781)) and @whelanh.
+- **The game list's search box finds events and sites too**, not only players. Type `player Carlsen` to search the names alone. — thanks to @TBergh98 ([#780](https://github.com/whelanh/scidCommunity/pull/780)).
+- **Woodpecker sessions no longer leave databases open.** In-memory databases can now be closed. — thanks to @TBergh98 ([#779](https://github.com/whelanh/scidCommunity/pull/779)).
+- Updated translations.
+- Behind the scenes: updated Copr and Flatpak package data.
+
+---
 ## 5.1.4.98 - 25 December 2026
 - **Games are saved into the right database.** Closing a database other than the current one and choosing **Save** wrote the changed game over the game with the same number in the current database; it now goes into the database being closed, which the dialog names. An engine tournament that saves a game also no longer changes the current database, so a later save cannot overwrite the wrong game. — thanks to @TBergh98 ([#774](https://github.com/whelanh/scidCommunity/pull/774), [#775](https://github.com/whelanh/scidCommunity/pull/775)).
 - **Game Review's coach writes clearer overviews.** Each phase paragraph says why the phase began and describes how it went instead of retelling the move notes, and the game's summary is one paragraph that includes the level of play, without a separate **Level** line. Long answers are no longer cut short. — thanks to @Triquetra ([#770](https://github.com/whelanh/scidCommunity/pull/770); see [docs/review-ui.md](docs/review-ui.md)).
