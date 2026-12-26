@@ -1621,7 +1621,11 @@ proc ::review::labelWords {} {
 }
 
 proc ::review::stripReviewTokens {comment} {
-    set out [regsub -all {\[%eval\s+[^\]]*\]} $comment ""]
+    return [stripLabels [regsub -all {\[%eval\s+[^\]]*\]} $comment ""]]
+}
+
+# The part of stripReviewTokens that leaves the evaluations.
+proc ::review::stripLabels {out} {
     foreach word [labelWords] {
         set out [string map [list "\[$word\]" ""] $out]
     }
@@ -1631,6 +1635,36 @@ proc ::review::stripReviewTokens {comment} {
     # Collapse the gap the tokens left, but not the line breaks of a comment
     # the user wrote themselves.
     return [string trim [regsub -all {[ \t]{2,}} $out " "]]
+}
+
+# A comment without all that a review and its coach wrote by themselves: the
+# verdict, the report before the game and the coach's lines. sc_game merge calls
+# it, because they are about the game that was reviewed.
+proc ::review::stripGenerated {comment} {
+    # All of it has a word in brackets, or the coach's colour. Looking for more
+    # than a verdict is slow: the coach's lines are known by the words of every
+    # language.
+    set coach "<span style=\"color:$::commentcolors::coachColor\">"
+    set hasCoach [expr {[string first $coach $comment] >= 0}]
+    if {!$hasCoach && [string first "\[" $comment] < 0} { return $comment }
+    set out [stripLabels $comment]
+    if {!$hasCoach && [string first "\[" $out] < 0} { return $out }
+    set noReport [::reviewreport::stripHeader $out]
+    if {[string first "<span style=\"color:" $comment] >= 0} {
+        # A line such as "Opening: ..." is the coach's only in its colour:
+        # otherwise it is the reader's.
+        set lines {}
+        foreach line [split $noReport "\n"] {
+            if {[string first $coach $line] == 0} { set line [::reviewcoach::stripHeader $line] }
+            lappend lines $line
+        }
+        set out [join $lines "\n"]
+    } elseif {$noReport ne $out} {
+        # An exported game has lost the colours: only the report tells that the
+        # coach's lines can be there.
+        set out [::reviewcoach::stripHeader $noReport]
+    }
+    return [::commentcolors::stripEmpty [::reviewcoach::strip $out]]
 }
 
 # Mark the variation the cursor is on as the engine's. The comment is plain

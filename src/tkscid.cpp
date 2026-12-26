@@ -34,6 +34,7 @@
 #include "dstring.h"
 #include "engine.h"
 #include "game.h"
+#include "gamemerge.h"
 #include "optable.h"
 #include "pbook.h"
 #include "epdbook.h"
@@ -3799,65 +3800,47 @@ int sc_game_load(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   return OK;
 }
 
-/// @return the number of main line moves played before the first one that has
-/// a variation, a NAG or a comment of its own (not only clocks and evals).
-static uint pliesBeforeAnalysis(Game &game) {
-  uint ply = 0;
-  game.MoveToStart();
-  while (!game.GetCurrentMoveNode()->varChild && game.MoveForward() == OK) {
-    if (*game.GetNags() || !isAutomaticComment(game.GetMoveComment()))
-      break;
-    ++ply;
-  }
-  return ply;
-}
-
-/// Add the comment and the NAGs of @e src's last move to @e dst's last move.
-/// At the start of a variation it is the comment before its first move.
-static void copyAnnotations(Game &src, Game &dst) {
-  dst.SetMoveComment(src.GetMoveComment());
-  for (const byte *nag = src.GetNags(); *nag; ++nag) {
-    dst.AddNag(*nag);
-  }
-}
-
-/// Add to @e dst the next moves of the line @e src is in, up to @e maxMoves,
-/// with their annotations and the whole variations to each of them.
-/// Both games must be at the same position; they are left after the last move.
-/// @return the number of moves added.
-static uint copyLine(Game &src, Game &dst, uint maxMoves) {
-  uint nMoves = 0;
-  for (; nMoves < maxMoves && src.GetCurrentMove(); ++nMoves) {
-    // The two games can have reached the position with different piece lists.
-    simpleMoveT sm = *src.GetCurrentMove();
-    dst.currentPos()->fillMove(sm);
-    dst.AddMove(sm);
-    for (uint i = 0; src.MoveIntoVariation(i) == OK; ++i) {
-      dst.AddVariation();
-      copyAnnotations(src, dst);
-      copyLine(src, dst, std::numeric_limits<uint>::max());
-      src.MoveExitVariation();
-      dst.MoveExitVariation();
-      dst.MoveForward();
-    }
-    src.MoveForward();
-    copyAnnotations(src, dst);
-  }
-  return nMoves;
+/// @return a filter that calls the Tcl command prefix @e cmd with the text of a
+/// comment. If the command fails the text is kept, and the error is reported
+/// in the background.
+static gamemerge::CommentFilter tclCommentFilter(Tcl_Interp *ti,
+                                                 std::string cmd) {
+  if (cmd.empty())
+    return {};
+  return [ti, cmd = std::move(cmd)](const std::string &text) {
+    Tcl_Obj *const call = Tcl_NewStringObj(cmd.c_str(), -1);
+    Tcl_IncrRefCount(call);
+    std::string res = text;
+    int code = Tcl_ListObjAppendElement(ti, call,
+                                        Tcl_NewStringObj(text.c_str(), -1));
+    if (code == TCL_OK)
+      code = Tcl_EvalObjEx(ti, call, TCL_EVAL_GLOBAL);
+    if (code == TCL_OK)
+      res = Tcl_GetStringResult(ti);
+    else
+      Tcl_BackgroundException(ti, code);
+    Tcl_ResetResult(ti);
+    Tcl_DecrRefCount(call);
+    return res;
+  };
 }
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_game_merge:
-//    Merge the specified game into a variation from the current
-//    game position.
+//    Merge the specified game into the current game, adding only the moves
+//    that the current game does not have, in its main line or in a variation.
 //    By default only the moves of its main line are added. If
 //    <includeVars> is true its variations, comments and NAGs are added too.
-//    The merged variation then starts early enough to hold all of them, so
-//    it repeats the moves the two games share after the first annotated one.
+//    A comment with the players and the event is added to the last move of the
+//    main line; with <includeVars> only if the current game did not have it.
+//    <commentFilter> is a command prefix. It gets the text of a comment and
+//    returns the part to add to the current game. It must not use the sc_
+//    commands that change or load games.
 int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   const char *usage =
-      "Usage: sc_game merge <baseNum> <gameNum> [<endPly> [<includeVars>]]";
-  if (argc < 4 || argc > 6) {
+      "Usage: sc_game merge <baseNum> <gameNum> "
+      "[<endPly> [<includeVars> [<commentFilter>]]]";
+  if (argc < 4 || argc > 7) {
     return errorResult(ti, usage);
   }
 
@@ -3870,7 +3853,7 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (argc >= 5) {
     endPly = strGetUnsigned(argv[4]);
   }
-  const bool includeVars = argc == 6 && strGetBoolean(argv[5]);
+  const bool includeVars = argc >= 6 && strGetBoolean(argv[5]);
 
   if (gnum < 1 || gnum > base->numGames()) {
     return errorResult(ti, "Invalid game number.");
@@ -3903,106 +3886,16 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   if (merge->HasNonStandardStart()) {
     return errorResult(ti, "The merge game has a non-standard start position.");
   }
+  if (!includeVars)
+    merge->strip(true, true, true);
 
-  // Set up an array of all the game positions in the merge game:
-  uint nMergePos = merge->GetNumHalfMoves() + 1;
-  if (includeVars) {
-    // Do not match a position after the first annotated move: what precedes
-    // the matched position is not added.
-    const uint ply = pliesBeforeAnalysis(*merge);
-    if (ply < endPly)
-      nMergePos = std::min(nMergePos, ply + 1);
-  }
-  typedef char compactBoardStr[36];
-  compactBoardStr *mergeBoards = new compactBoardStr[nMergePos];
-  merge->MoveToStart();
-  for (uint i = 0; i < nMergePos; i++) {
-    merge->GetCurrentPos()->PrintCompactStr(mergeBoards[i]);
-    merge->MoveForward();
-  }
-
-  // Now find the deepest position in the current game that occurs
-  // in the merge game:
-  db->game->MoveToStart();
-  uint matchPly = 0;
-  uint mergePly = 0;
-  uint ply = 0;
-  bool done = false;
-  while (!done) {
-    if (db->game->MoveForward() != OK) {
-      done = true;
-    }
-    ply++;
-    compactBoardStr currentBoard;
-    db->game->GetCurrentPos()->PrintCompactStr(currentBoard);
-    for (uint n = 0; n < nMergePos; n++) {
-      if (strEqual(currentBoard, mergeBoards[n])) {
-        matchPly = ply;
-        mergePly = n;
-      }
-    }
-  }
-
-  delete[] mergeBoards;
-
-  // Now the games match at the locations matchPly in the current
-  // game and mergePly in the merge game.
-  // Create a new variation and add merge-game moves to it:
-  db->game->MoveToPly(matchPly);
-  bool atLastMove = db->game->AtEnd();
-  simpleMoveT *sm = nullptr;
-  if (atLastMove) {
-    // At end of game, so remember final game move for replicating
-    // at the start of the variation:
-    db->game->MoveBackup();
-    sm = db->game->GetCurrentMove();
-    ASSERT(sm);
-    db->game->MoveForward();
-  }
-  db->game->MoveForward();
-  db->game->AddVariation();
-  db->gameAltered = true;
-  if (includeVars) {
-    // The comment before the merge game's first move.
-    merge->MoveToStart();
-    copyAnnotations(*merge, *db->game);
-  }
-  if (sm) {
-    // We need to replicate the last move of the current game.
-    db->game->AddMove(*sm);
-  }
-  merge->MoveToPly(mergePly);
-  ply = mergePly;
-  if (includeVars && ply < endPly) {
-    ply += copyLine(*merge, *db->game, endPly - ply);
-  }
-  while (!includeVars && ply < endPly) {
-    simpleMoveT *mergeMove = merge->GetCurrentMove();
-    if (merge->MoveForward() != OK) {
-      break;
-    }
-    if (mergeMove == nullptr) {
-      break;
-    }
-    // The merge game can list the pieces of this position in another order.
-    db->game->currentPos()->fillMove(*mergeMove);
-    if (db->game->AddMove(*mergeMove) != OK) {
-      break;
-    }
-    ply++;
-  }
-
-  // Finally, add a comment describing the merge-game details:
+  // A comment describing the merge-game details:
   const auto tags = base->tagRoster(*ie);
   const auto welo = ie->GetWhiteElo();
   const auto belo = ie->GetBlackElo();
   auto dstr = DString();
-  if (includeVars && *db->game->GetMoveComment()) {
-    // Keep the comment copied from the merge game.
-    dstr.Append(db->game->GetMoveComment(), " ");
-  }
   dstr.Append(RESULT_LONGSTR[ie->GetResult()]);
-  if (ply < merge->GetNumHalfMoves()) {
+  if (endPly < merge->GetNumHalfMoves()) {
     dstr.Append("(", (merge->GetNumHalfMoves() + 1) / 2, ")");
   }
   dstr.Append(" ", tags.white);
@@ -4018,10 +3911,10 @@ int sc_game_merge(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   dstr.Append(" (", tags.round, ")");
   dstr.Append(", ", tags.site);
   dstr.Append(" ", ie->GetYear());
-  db->game->SetMoveComment(dstr.Data());
 
-  // And exit the new variation:
-  db->game->MoveExitVariation();
+  if (mergeGame(*merge, *db->game, endPly, dstr.Data(), !includeVars,
+                tclCommentFilter(ti, argc == 7 ? argv[6] : "")))
+    db->gameAltered = true;
   return TCL_OK;
 }
 

@@ -2150,10 +2150,13 @@ set helpText(GameList) {<h1>The Game List window</h1>
   </p>
   <p>
   The <term>Merge game</term> feature provides a way to include the
-  selected game as a variation of the current game. scidCommunity finds the
-  deepest point where the selected game differs from the current
-  game (taking transpositions into account) and adds a variation
-  for the selected game at that position. The selected game can also be merged
+  selected game in the current game. scidCommunity follows the moves the
+  current game already has, in its main line or in a variation (taking
+  transpositions into account), and adds only the new ones at the deepest
+  point where the two games differ. If a line of the current game ends there,
+  it is continued; the main line only while the game has no result, otherwise a
+  variation repeats its last move. The players of the selected game are
+  written after its last move. The selected game can also be merged
   with the current game of another opened base (this base must not be set read only).
   You can change the number
   of moves of the selected game to be shown, depending on whether you
@@ -2161,10 +2164,15 @@ set helpText(GameList) {<h1>The Game List window</h1>
   </p>
   <p>
   With <term>Include variations and comments</term> the variations, comments
-  and annotation symbols of the selected game are added too. If some of them
-  belong to moves that both games share, the new variation starts at the first
-  of those moves and repeats the shared ones, so that nothing is left out.
-  Only clock times and engine evaluations before that point are not copied.
+  and annotation symbols of the selected game are added too, each to the move it
+  belongs to, and those the current game already has are not repeated. The
+  players are then written only if the last move is new.
+  Different comments to the same move are joined, but of two engine evaluations
+  the one in the current game is kept. Clock times are added only with the
+  moves that are new, and what a Game Review wrote by itself (such as
+  <b>[Book]</b> and its report) is never added. When a move already has another symbol of the same kind
+  (such as <b>!</b> and <b>?</b>), the symbol of the selected game is written in
+  the comment, in round brackets.
   The number of moves limits the main line of the selected game; the variations
   to the moves it keeps are added whole. The option is on until you turn it off;
   scidCommunity remembers your choice.
@@ -4387,9 +4395,10 @@ set helpText(Reports) {<h1>Reports</h1>
   </p>
   <p>
   Choosing <term>Merge Games</term> will merge the games from the
-  opening report into the currently displayed game. This merges in
-  the whole games as variations to the game, including the full
-  reference.
+  opening report into the currently displayed game. This adds the moves
+  that the game does not have yet, with the full reference of each game:
+  as variations or, where the main line of a game without a result ends, as its
+  continuation.
   </p>
   
   <h4>Favorites</h4>
