@@ -246,20 +246,25 @@ namespace eval pgn {
     ::pgn::ResetColors
   }
 
-  ################################################################################
-  #
-  ################################################################################
+  # The menu of the move or comment at the screen position <x> <y>. It opens
+  # without leaving the current move: only choosing an entry goes there first.
   proc contextMenu {win x y} {
 
     update idletasks
 
     set mctxt $win.ctxtMenu
     if { [winfo exists $mctxt] } { destroy $mctxt }
+    set at @[expr {$x - [winfo rootx $win]}],[expr {$y - [winfo rooty $win]}]
+    set current [sc_move pgn]
+    set clicked $current
+    regexp {(?:^| )[mc]_(\d+)(?: |$)} [$win tag names $at] -> clicked
+    sc_move pgn $clicked
     if {[sc_var level] == 0} {
       set state disabled
     } else  {
       set state normal
     }
+    sc_move pgn $current
 
     menu $mctxt
     $mctxt add command -label [tr EditCopyBoard] -command ::copyFEN
@@ -303,6 +308,16 @@ namespace eval pgn {
     $mctxt add cascade -label "+-  +/-  ..." -menu $mctxt.evals2
     $mctxt add command -label "[tr WindowsComment]" -command {::makeCommentWin}
 
+    if {$clicked != $current} {
+      foreach m [list $mctxt {*}[winfo children $mctxt]] {
+        for {set i [$m index end]} {[string is integer -strict $i] && $i >= 0} {incr i -1} {
+          if {[$m type $i] ne "command"} { continue }
+          $m entryconfigure $i -command \
+              "sc_move pgn $clicked; updateBoard; [$m entrycget $i -command]"
+        }
+      }
+    }
+
     tk_popup $mctxt $x $y
   }
 
@@ -330,11 +345,12 @@ namespace eval pgn {
   #
   ################################################################################
   proc ShowBoard {win moveTag xc yc} {
-    set offSet [sc_pos pgnOffset]
+    # Not sc_pos pgnOffset, which cannot tell the start of a variation
+    set savedLoc [sc_move pgn]
     sc_move pgn [string range $moveTag 2 end]
     set bd [sc_pos board]
     if {[::board::isFlipped .main.board]} {set bd [string reverse [lindex $bd 0]]}
-    sc_move pgn $offSet
+    sc_move pgn $savedLoc
 
     ::board::popup .pgnPopup $bd $xc $yc
   }
@@ -690,7 +706,8 @@ proc ::pgn::openInChessDB {} {
 
 proc ::pgn::getRepetitionCount {} {
   set currentFen [lrange [split [sc_pos fen]] 0 3]
-  set savedLoc [sc_pos pgnOffset]
+  # Not sc_pos pgnOffset, which cannot tell the start of a variation
+  set savedLoc [sc_move pgn]
   
   set count 1
   # Traverse back to the start of the current line, then back to the absolute start of the game
@@ -714,8 +731,9 @@ proc ::pgn::getRepetitionCount {} {
   return $count
 }
 
-# The node a repetition count belongs to. pgnOffset is unique within a game,
-# and the FEN catches a position whose earlier moves have been edited.
+# The node a repetition count belongs to. The start of a variation shares its
+# pgnOffset with the move before it, but also the position and so the count. The
+# FEN catches a position whose earlier moves have been edited.
 proc ::pgn::positionKey {} {
   if {[llength [info commands sc_pos]] == 0} { return "" }
   return [list [sc_base current] [sc_game number] [sc_pos pgnOffset] \

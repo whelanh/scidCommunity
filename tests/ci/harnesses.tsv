@@ -147,6 +147,7 @@ startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move
 startup-smoke	app	tests/tcl/review_book_end_app.tcl	Review book end with variations		
 startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in a small window		
 startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice		
+startup-smoke	app	tests/tcl/comment_right_click_app.tcl	The Notation menu acts on what was clicked		
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
 startup-smoke	app	tests/tcl/review_diagram_scid.tcl	Review diagram mark read-back		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
