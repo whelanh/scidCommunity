@@ -1641,15 +1641,26 @@ proc ::review::stripLabels {out} {
 # verdict, the report before the game and the coach's lines. sc_game merge calls
 # it, because they are about the game that was reviewed.
 proc ::review::stripGenerated {comment} {
-    # All of it has a word in brackets. Looking for more than a verdict is slow:
-    # the coach's lines are known by the words of every language.
-    if {[string first "\[" $comment] < 0} { return $comment }
+    # All of it has a word in brackets, or the coach's colour. Looking for more
+    # than a verdict is slow: the coach's lines are known by the words of every
+    # language.
+    set coach "<span style=\"color:$::commentcolors::coachColor\">"
+    set hasCoach [expr {[string first $coach $comment] >= 0}]
+    if {!$hasCoach && [string first "\[" $comment] < 0} { return $comment }
     set out [stripLabels $comment]
-    if {[string first "\[" $out] < 0} { return $out }
+    if {!$hasCoach && [string first "\[" $out] < 0} { return $out }
     set noReport [::reviewreport::stripHeader $out]
     if {$noReport ne $out} {
-        # Elsewhere a line such as "Opening: ..." is the reader's.
         set out [::reviewcoach::stripHeader $noReport]
+    } elseif {$hasCoach} {
+        # Without the report, a line such as "Opening: ..." is the coach's only
+        # in its colour: otherwise it is the reader's.
+        set lines {}
+        foreach line [split $out "\n"] {
+            if {[string first $coach $line] == 0} { set line [::reviewcoach::stripHeader $line] }
+            lappend lines $line
+        }
+        set out [join $lines "\n"]
     }
     return [::commentcolors::stripEmpty [::reviewcoach::strip $out]]
 }

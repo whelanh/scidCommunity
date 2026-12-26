@@ -373,6 +373,9 @@ set report [::commentcolors::wrapReviewLines "\[Game review\]\n  White: 90% accu
 set coach [::commentcolors::wrapCoachLines "Summary: a story.\nOpening: the Italian"]
 checkReviewed "the report before the game" "1.e4 e5" "{My intro\n$report\n\n$coach} 1.e4 e5" "{My intro} 1.e4 e5"
 checkReviewed "and nothing of it alone" "1.e4 e5" "{$report} 1.e4 e5" "1.e4 e5"
+checkReviewed "the coach's summary without a report" "1.e4 e5" "{My intro\n\n$coach} 1.e4 e5" "{My intro} 1.e4 e5"
+checkReviewed "but not a line of the user like it" "1.e4 e5" \
+    "{007\nOpening: my notes\n$coach} 1.e4 e5" "{007 Opening: my notes} 1.e4 e5"
 checkReviewed "a coach's line" "1.e4 e5" \
     "1.e4 {Mine $book\n[::commentcolors::wrapCoach {[Coach] The centre.}]} e5" "1.e4 {Mine} 1...e5"
 proc bgerror {msg} { set ::reported $msg }
