@@ -831,6 +831,10 @@ translate I PgnOpenInViewer {Apri nel Visualizzatore PGN}
 translate I MergeGame {Fondi partita}
 translate I MergeGames {Unisci partite}
 translate I MergeIncludeVars {Includi varianti e commenti}
+translate I MergeUpToMove {Fino alla mossa:}
+translate I MergeUnsavedGame {la partita aperta, non ancora salvata}
+translate I MergeChooseGame {Scegli nell'elenco la partita in cui fondere.}
+translate I MergeNothingNew {Questa partita ha già tutte queste mosse.}
 translate I Preview {Anteprima}
 translate I Revert {Rovescia}
 translate I Rename {Rinominare}
@@ -1614,7 +1618,7 @@ translate I GlistRemoveGameAndBelowFromFilter  {Rimuovi la partita (e le seguent
 translate I GlistDeleteGame {Elimina/recupera questa partita}
 translate I GlistDeleteAllGames {Elimina tutte le partite nel filtro}
 translate I GlistUndeleteAllGames {Recupera tutte le partite nel filtro}
-translate I GlistMergeGameInBase {Fondi la partita in un altro database}
+translate I GlistMergeGameInBase {Fondi la partita in}
 
 # Maintenance window:
 translate I DatabaseName {Nome del database:}

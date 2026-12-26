@@ -91,8 +91,6 @@ set merge(ply) 40
 #   the current game.
 #
 proc mergeGame {base gnum} {
-  global merge
-
   sc_game push copy
   set err [catch {sc_game merge $base $gnum} result]
   sc_game pop
@@ -101,11 +99,115 @@ proc mergeGame {base gnum} {
         -message "Unable to merge the selected game:\n$result"
     return
   }
-  set merge(base) $base
-  set merge(gnum) $gnum
   set w .mergeDialog
   win::createDialog $w
   wm title $w "scidCommunity: $::tr(MergeGame)"
+  mergeWidgets $w [sc_base current] [sc_game number] [list sc_game merge $base $gnum] 1 {
+    set cmd [mergeCommand]
+    destroy .mergeDialog
+    mergeApply $cmd
+  }
+  placeDialog $w pointer
+  grab $w
+  showMergePreview $w
+}
+
+# mergeInWindow:
+#   Lets the user choose the game of <base> to merge into, starting from the one
+#   open there. <cmd> does the merge into the current game; if <limits> is true
+#   it also takes the last ply and whether to include the variations.
+#   <what> tells the user what is merged. <exclude> is the number of the game it
+#   comes from, if that is in <base> too: it is left out of the list.
+#   Until OK nothing changes: the search has its own filter, and the preview
+#   puts back the database and the game it borrows. Only the sort order is
+#   remembered for that database, as in every game list.
+#
+proc mergeInWindow {base cmd limits title what {exclude ""}} {
+  global merge
+
+  set w .mergeDialog
+  destroy $w
+  win::createDialog $w
+  wm title $w "scidCommunity: $title"
+  set width [font measure font_Regular [string repeat 0 110]]
+  ttk::label $w.what -text "$what\n" -font font_Bold -wraplength $width
+  pack $w.what -side top -fill x
+
+  # The open game: 0 if it was never saved, "" if there is none.
+  set current [sc_base current]
+  sc_base switch $base
+  set gnum [sc_game number]
+  if {$gnum == 0 && [sc_pos isAt vstart] && [sc_pos isAt vend]} { set gnum "" }
+  sc_base switch $current
+  if {$gnum eq $exclude} { set gnum "" }
+
+  mergeWidgets $w $base $gnum $cmd $limits [list mergeInOK $w]
+  $w.f.text configure -height 12
+  set merge(what) $what
+
+  set filter [sc_filter new $base]
+  set merge(filter) $filter
+  set merge(exclude) $exclude
+  mergeInExclude
+  bind $w <Destroy> [list apply {{w base filter destroyed} {
+    if {$destroyed ne $w} { return }
+    after cancel [list showMergePreview $w]
+    catch { sc_filter release $base $filter }
+  }} $w $base $filter %W]
+  # A search shows its progress from the event loop: it must not lose its filter.
+  wm protocol $w WM_DELETE_WINDOW "if {!\$::progressPumping} { $w.b.cancel invoke }"
+
+  # Sorted as the database was last time
+  set ::glist_Sort(merge) {0 +}
+  if {[info exists ::recentSort]} {
+    set idx [lsearch -exact $::recentSort [sc_base filename $base]]
+    if {$idx != -1} { set ::glist_Sort(merge) [lindex $::recentSort $idx+1] }
+  }
+  set ::glist_FindBar(merge) 1
+  # The columns ask for more width than a dialog should have: they scroll.
+  ttk::frame $w.games -width $width \
+    -height [expr {12 * [ttk::style lookup Gamelist.Treeview -rowheight {} 20]}]
+  grid propagate $w.games 0
+  glist.create $w.games merge
+  pack $w.games -side top -fill both -expand yes -before $w.title
+
+  # This list only selects one game: it does not load, delete or filter them.
+  set glist $w.games.glist
+  $glist configure -selectmode browse
+  foreach event {<2> <3> <Return> <Delete> <Control-Delete> <Control-x> <Control-X>} {
+    bind $glist $event break
+  }
+  bind $glist [expr {$::windowsOS ? "<App>" : "<Menu>"}] break
+  bind $glist <Double-ButtonRelease-1> {}
+  bind $glist <<TreeviewSelect>> [list mergeInSelected $w]
+  # A click on a heading sorts the list
+  bind $glist <ButtonRelease-1> "+mergeInReveal $w"
+  # How many games fit is known only now
+  bind $glist <Map> [list after idle [list mergeInReveal $w]]
+
+  set find $w.games.find
+  grid remove $find.advanced
+  $find.filter configure -command [list mergeInSearch $w]
+  bind $find.text <Escape> "$w.b.cancel invoke; break"
+  bind $find.text <Up> "glist.movesel_ $glist prev -1 0; break"
+  bind $find.text <Down> "glist.movesel_ $glist next +1 end; break"
+
+  glist.update $w.games $base $filter
+  mergeInTarget $w $gnum
+  placeDialog $w widget .
+  grab $w
+  focus $find.text
+}
+
+# The text widget, the buttons and the state shared by the merge dialogs.
+# See mergeInWindow for <cmd> and <limits>; <okCmd> is the script of the OK
+# button. <gnum> is the game of <base> to merge into: see mergePreview.
+proc mergeWidgets {w base gnum cmd limits okCmd} {
+  global merge
+  set merge(base) $base
+  set merge(gnum) $gnum
+  set merge(cmd) $cmd
+  set merge(limits) $limits
   bind $w <Escape> "$w.b.cancel invoke"
   bind $w <F1> {helpWindow GameList Browsing}
   ttk::label $w.title -text $::tr(Preview:) -font font_Bold -anchor center
@@ -117,70 +219,212 @@ proc mergeGame {base gnum} {
   autoscrollBars y $w.f $w.f.text
   event generate $w.f.text <ButtonRelease-1>
   pack $w.f -fill both -expand yes
-  set small font_Small
-  ttk::label $w.b.label -text "Up to move:" -font $small
-  pack $w.b.label -side left
-  foreach i {5 10 15 20 25 30 35 40 500} {
-    if {$i != 500} {
-      set label $i
-      set label_width 3
-    } else {
-      set label [::utils::string::Capital $::tr(all)]
-      set label_width [string length $label]
+  if {$limits} {
+    set small font_Small
+    ttk::label $w.b.label -text $::tr(MergeUpToMove) -font $small
+    pack $w.b.label -side left
+    foreach i {5 10 15 20 25 30 35 40 500} {
+      if {$i != 500} {
+        set label $i
+        set label_width 3
+      } else {
+        set label [::utils::string::Capital $::tr(all)]
+        set label_width [string length $label]
+      }
+      ttk::button $w.b.m$i -text $label -width $label_width -padding 0 \
+        -command "updateMergeGame $w $i"
+      pack $w.b.m$i -side left
     }
-    ttk::button $w.b.m$i -text $label -width $label_width -padding 0 \
-      -command "updateMergeGame $w $i"
-    pack $w.b.m$i -side left
+    $w.b.m[expr {$merge(ply) / 2}] state pressed
+    ttk::checkbutton $w.vars -textvar ::tr(MergeIncludeVars) -variable ::merge(vars) \
+      -command "showMergePreview $w"
+    pack $w.vars -side bottom -anchor w
   }
-  ttk::checkbutton $w.vars -textvar ::tr(MergeIncludeVars) -variable ::merge(vars) \
-    -command "updateMergeGame $w \[expr {\$::merge(ply) / 2}\]"
-  pack $w.vars -side bottom -anchor w
-  dialogbutton $w.b.ok -text "OK" -command {
-    undoFeature save
-    sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars) \
-      ::review::stripGenerated
-    catch {grab release .mergeDialog}
-    destroy .mergeDialog
-    updateBoard -pgn
-  }
+  dialogbutton $w.b.ok -text "OK" -command $okCmd
   dialogbutton $w.b.cancel -text $::tr(Cancel) \
       -command "catch {grab release $w}; destroy $w"
   packbuttons right $w.b.cancel $w.b.ok
-  placeDialog $w pointer
-  grab $w
-  updateMergeGame $w [expr $merge(ply) / 2]
 }
 
 proc updateMergeGame {{w} {n_moves}} {
   global merge
+  $w.b.m[expr {$merge(ply) / 2}] state !pressed
+  $w.b.m$n_moves state pressed
+  set merge(ply) [expr {$n_moves * 2}]
+  showMergePreview $w
+}
+
+# The command that merges into the current game, with the limits chosen.
+proc mergeCommand {} {
+  global merge
+  if {! $merge(limits)} { return $merge(cmd) }
+  return [concat $merge(cmd) $merge(ply) $merge(vars) ::review::stripGenerated]
+}
+
+# Merges into the current game.
+proc mergeApply {cmd} {
+  undoFeature save
+  if {[catch $cmd]} { ERROR::MessageBox }
+  updateBoard -pgn
+}
+
+# Returns the PGN of the game merge(gnum) of merge(base) before and after the
+# merge. It is an error if they are the same: there is nothing to merge.
+# The one open there is used as it is, with its unsaved changes; 0 is the open
+# game when it was never saved.
+proc mergePreview {} {
+  global merge
+  if {$merge(gnum) eq ""} { error $::tr(MergeChooseGame) }
+  set current [sc_base current]
+  sc_base switch $merge(base)
+  set err [catch {
+    if {$merge(gnum) == [sc_game number]} {
+      set pgn ""
+      sc_game push copy
+    } else {
+      # Not "sc_game load": it forgets the undo history of the open game,
+      # which "sc_game pop" does not bring back.
+      set pgn [sc_game pgn -gameNumber $merge(gnum) -english 1]
+      sc_game push
+    }
+    set failed [catch {
+      if {$pgn ne ""} { sc_game import $pgn }
+      set before [sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60]
+      {*}[mergeCommand]
+      sc_game pgn -indentV 1 -short 1 -symbols 1 -width 60
+    } result]
+    sc_game pop
+    if {$failed} { error $result }
+    if {$result eq $before} { error $::tr(MergeNothingNew) }
+  } error]
+  sc_base switch $current
+  if {$err} { error $error }
+  return [list $before $result]
+}
+
+proc showMergePreview {w} {
   if {! [winfo exists $w]} { return }
 
-  # Update widgets
-  set widget [expr $merge(ply) / 2]
-  $w.b.m$widget state !pressed
-  $w.b.m$n_moves state pressed
-  set merge(ply) [expr {$n_moves * 2}];
-
-  sc_game push copy
-  sc_game merge $merge(base) $merge(gnum) $merge(ply) $merge(vars) \
-      ::review::stripGenerated
-  set pgn [sc_game pgn -indentV 1 -short 1 -width 60]
-  sc_game pop
+  set err [catch {mergePreview} result]
+  $w.b.ok state [expr {$err ? "disabled" : "!disabled"}]
   $w.f.text configure -state normal
   $w.f.text tag configure red -foreground Red
-  $w.f.text tag configure blue -foreground Blue
+  $w.f.text tag configure blue -foreground [::htext::linkColor $w.f.text]
   $w.f.text delete 1.0 end
-  foreach line [split $pgn "\n"] {
-    if {[string index $line 0] == " "} {
-      $w.f.text insert end $line blue
-    } else {
-      $w.f.text insert end $line
-    }
-    $w.f.text insert end "\n"
+  if {$err} {
+    $w.f.text insert end $result
+    $w.f.text configure -state disabled
+    return
   }
+  lassign $result before pgn
+  set text {}
+  foreach line [split $pgn "\n"] {
+    lappend text "$line\n" [expr {[string index $line 0] eq " " ? "blue" : ""}]
+  }
+  $w.f.text insert end {*}$text
   $w.f.text tag add red 1.0 4.0
   #$w.f.text insert end $pgn
   $w.f.text configure -state disabled
+
+  # Show where the merge changed the game, with some of what follows.
+  set changed 1
+  foreach old [split $before "\n"] new [split $pgn "\n"] {
+    if {$old ne $new} { break }
+    incr changed
+  }
+  $w.f.text see [expr {$changed + 5}].0
+  $w.f.text see $changed.0
+}
+
+# The names of the players and the date of a game, from the index.
+proc mergeGameName {base gnum} {
+  set row [lindex [sc_base gameslist $base [expr {$gnum - 1}] 1 all N+] 1]
+  return "[lindex $row 3] - [lindex $row 5] ([lindex $row 7])"
+}
+
+# Makes <gnum> the game to merge into ("" for none).
+proc mergeInTarget {w gnum} {
+  global merge
+  set merge(gnum) $gnum
+  set into "$::tr(Into) [::file::BaseName $merge(base)]"
+  if {$gnum eq "0"} {
+    append into ": $::tr(MergeUnsavedGame)"
+  } elseif {$gnum ne ""} {
+    append into ": $::tr(game) $gnum, [mergeGameName $merge(base) $gnum]"
+  }
+  $w.what configure -text "$merge(what)\n$into"
+  after cancel [list showMergePreview $w]
+  after idle [list showMergePreview $w]
+}
+
+proc mergeInSelected {w} {
+  # Empty while the chosen game is scrolled out of the list
+  set item [$w.games.glist selection]
+  if {$item eq ""} { return }
+  set ::glistMultiSel($w.games.glist) $item
+  set gnum [lindex [split $item "_"] 0]
+  if {$gnum ne $::merge(gnum)} { mergeInTarget $w $gnum }
+}
+
+# Selects the game to merge into again, and scrolls to it, after the list was
+# filled anew. If the search left it out no game is chosen.
+proc mergeInReveal {w} {
+  global merge
+  if {![winfo exists $w]} { return }
+  set glist $w.games.glist
+  if {$merge(gnum) in {"" 0} || $::glistMultiSel($glist) ne ""} { return }
+  lassign [list $merge(base) $merge(filter) $::glistSortStr($glist)] base filter sort
+  set pos [sc_base gamelocation $base $filter $sort $merge(gnum)]
+  if {$pos eq "none"} {
+    mergeInTarget $w ""
+    return
+  }
+  set ::glistMultiSel($glist) [lindex [sc_base gameslist $base $pos 1 $filter $sort] 0]
+  glist.yscroll_ $glist {*}[$glist yview] ;# counts the rows that fit
+  glist.findcurrentgame_ $glist $merge(gnum)
+  after cancel glist.loadvalues_ $glist
+  after idle glist.loadvalues_ $glist
+}
+
+# Takes the game to merge out of the games that can be chosen.
+proc mergeInExclude {} {
+  global merge
+  if {$merge(exclude) ni {"" 0}} {
+    sc_filter remove $merge(base) $merge(filter) $merge(exclude)
+  }
+}
+
+proc mergeInSearch {w} {
+  global merge
+  after cancel [list showMergePreview $w]
+  ::windows::gamelist::AweSearch $merge(base) $merge(filter) [$w.games.find.text get]
+  mergeInExclude
+  grab $w ;# The progress window took it
+  $w.games.find.text selection range 0 end
+  glist.update $w.games $merge(base) $merge(filter)
+  mergeInTarget $w $merge(gnum)
+  mergeInReveal $w
+}
+
+proc mergeInOK {w} {
+  global merge
+  set cmd [mergeCommand]
+  set base $merge(base)
+  set gnum $merge(gnum)
+  set previous [sc_base current]
+  destroy $w
+  ::file::SwitchToBase $base
+  # Closed without ::file::Close: the number is of no game of this database
+  if {[sc_base current] != $base} { return }
+  if {$gnum != [sc_game number]} {
+    ::game::Load $gnum
+    if {$gnum != [sc_game number]} {
+      # Not loaded, or the user went back to save the changes of the open one
+      ::file::SwitchToBase $previous
+      return
+    }
+  }
+  mergeApply $cmd
 }
 
 # setExportText:

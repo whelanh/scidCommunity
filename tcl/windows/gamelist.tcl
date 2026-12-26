@@ -269,20 +269,25 @@ proc ::windows::gamelist::Awesome {{w} {txt}} {
 	if {[lsearch -exact $::windows::gamelist::wins $w] == -1} { return }
 
 	set filter [sc_filter compose $::gamelistBase($w) $::gamelistFilter($w) ""]
+	::windows::gamelist::AweSearch $::gamelistBase($w) $filter $txt
+	::notify::filter $::gamelistBase($w) $filter
+}
+
+# Leaves in the filter the games that match txt, without telling the windows
+proc ::windows::gamelist::AweSearch {{base} {filter} {txt}} {
 	if {$txt == ""} {
 		# Quick way to reset the filter: search an empty string
-		sc_filter reset "$::gamelistBase($w)" $filter full
+		sc_filter reset $base $filter full
 	} else {
-		sc_filter reset "$::gamelistBase($w)" $filter empty
+		sc_filter reset $base $filter empty
 		#Split the string using " + "
 		foreach {dummy sub} [regexp -all -inline {(.+?)(?:\s\+\s|$)} $txt] {
-			set cmd [list sc_filter search $::gamelistBase($w) $filter header -filter OR]
+			set cmd [list sc_filter search $base $filter header -filter OR]
 			progressWindow "scidCommunity" "$::tr(HeaderSearch)..." $::tr(Cancel)
 			set res [{*}$cmd {*}[AweParse $sub]]
 			closeProgressWindow
 		}
 	}
-	::notify::filter $::gamelistBase($w) $filter
 }
 
 proc ::windows::gamelist::AweInit {} {
@@ -1227,7 +1232,8 @@ proc glist.loadvalues_ {{w}} {
   set ::glistLoaded($w) $i
 
   # Restore whichever saved selections are visible on this page.
-  if {$current_item != ""} {
+  if {$current_item != "" && [$w cget -selectmode] ne "browse"} {
+    # (a list that selects a single game keeps the one that was chosen)
     # Current game is on this page — keep it selected plus any saved items also visible.
     set to_select [list $current_item]
     foreach item $saved_multi {
@@ -1237,7 +1243,7 @@ proc glist.loadvalues_ {{w}} {
     }
     $w selection set $to_select
   } elseif {[llength $saved_multi] > 0} {
-    # No current game on this page — restore whichever saved items are visible.
+    # Restore whichever saved items are visible.
     set visible {}
     foreach item $saved_multi {
       if {[$w exists $item]} { lappend visible $item }
@@ -1531,12 +1537,13 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
       $w.game_menu add cascade -label [tr CopyGames] -menu $w.game_menu.export
 
       foreach i [sc_base list] {
-        if { $i == $::glistBase($w) || [sc_base isReadOnly $i] } { continue }
+        if { [sc_base isReadOnly $i] } { continue }
         set fname [::file::BaseName $i]
         if {[llength $sel] == 1} {
           $w.game_menu.merge add command -label "$i $fname" \
             -command "::game::mergeInBase $::glistBase($w) $i $idx"
         }
+        if { $i == $::glistBase($w) } { continue }
         $w.game_menu.copy add command -label "$i $fname" \
           -command [list apply {{w sel_list base_i} {
               foreach s $sel_list {
