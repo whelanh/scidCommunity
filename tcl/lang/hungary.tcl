@@ -831,6 +831,10 @@ translate H PgnOpenInViewer {Megnyitás a PGN Viewerben}
 translate H MergeGame {Játszma beolvasztása}
 translate H MergeGames {Játszmák beolvasztása}
 translate H MergeIncludeVars {Tartalmazzon változatokat és megjegyzéseket}
+translate H MergeUpToMove {Mozgásig:}
+translate H MergeUnsavedGame {a nyitott játék, még nincs mentve}
+translate H MergeChooseGame {Válassza ki a listából azt a játékot, amelybe bele szeretne kapcsolódni.}
+translate H MergeNothingNew {Ebben a játékban már megvannak ezek a lépések.}
 translate H Preview {Elõnézet}
 translate H Revert {Elvet}
 translate H Rename {Átnevezés}

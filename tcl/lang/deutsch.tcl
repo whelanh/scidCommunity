@@ -857,6 +857,10 @@ translate D PgnOpenInViewer {Im PGN Viewer öffnen}
 translate D MergeGame {Partie zusammenfügen}
 translate D MergeGames {Partien kombinieren}
 translate D MergeIncludeVars {Fügen Sie Variationen und Kommentare hinzu}
+translate D MergeUpToMove {Bis zum Umzug:}
+translate D MergeUnsavedGame {das offene Spiel, noch nicht gespeichert}
+translate D MergeChooseGame {Wählen Sie in der Liste das Spiel aus, mit dem Sie zusammenführen möchten.}
+translate D MergeNothingNew {Dieses Spiel hat bereits alle diese Züge.}
 translate D Preview {Vorschau} ;# Voransicht!? (KDE)
 translate D Revert {Invertieren}
 translate D Rename {Umbenennen}

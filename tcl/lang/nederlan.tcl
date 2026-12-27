@@ -852,6 +852,10 @@ translate N PgnOpenInViewer {Openen in PGN-viewer}
 translate N MergeGame {Partij Samenvoegen}
 translate N MergeGames {Voeg Partijen Samen}
 translate N MergeIncludeVars {Voeg variaties en opmerkingen toe}
+translate N MergeUpToMove {Tot verplaatsen:}
+translate N MergeUnsavedGame {het open spel, nog niet opgeslagen}
+translate N MergeChooseGame {Kies het spel waarin u wilt samenvoegen in de lijst.}
+translate N MergeNothingNew {Dit spel heeft al deze zetten al.}
 translate N Preview {Proefbeeld}
 translate N Revert {Terugkeren}
 translate N Rename {Hernoemen}

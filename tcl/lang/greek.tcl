@@ -855,6 +855,10 @@ translate G PgnOpenInViewer {Άνοιγμα στο PGN Viewer}
 translate G MergeGame {Συνένωση παρτίδας}
 translate G MergeGames {Συνένωση παρτίδων}
 translate G MergeIncludeVars {Συμπεριλάβετε παραλλαγές και σχόλια}
+translate G MergeUpToMove {Μέχρι να μετακινηθείτε:}
+translate G MergeUnsavedGame {το ανοιχτό παιχνίδι, δεν έχει αποθηκευτεί ακόμα}
+translate G MergeChooseGame {Επιλέξτε το παιχνίδι για συγχώνευση στη λίστα.}
+translate G MergeNothingNew {Αυτό το παιχνίδι έχει ήδη όλες αυτές τις κινήσεις.}
 translate G Preview {Προεπισκόπηση}
 translate G Revert {Επαναφορά}
 translate G Rename {Μετονομασία}

@@ -824,6 +824,10 @@ translate V PgnOpenInViewer {פתח ב-PGN Viewer}
 translate V MergeGame {משחק מיזוג}
 translate V MergeGames {מיזוג משחקים}
 translate V MergeIncludeVars {כלול וריאציות והערות}
+translate V MergeUpToMove {עד לזוז:}
+translate V MergeUnsavedGame {המשחק הפתוח, עדיין לא נשמר}
+translate V MergeChooseGame {בחר את המשחק שאליו אתה מתמזג ברשימה.}
+translate V MergeNothingNew {במשחק הזה כבר יש את כל המהלכים האלה.}
 translate V Preview {תצוגה מקדימה}
 translate V Revert {לַחֲזוֹר}
 translate V Rename {שנה שם}

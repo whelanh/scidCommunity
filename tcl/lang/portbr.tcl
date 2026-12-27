@@ -832,6 +832,10 @@ translate B PgnOpenInViewer {Abrir no visualizador PGN}
 translate B MergeGame {Fazer fusão do jogo}
 translate B MergeGames {Fusão dos jogos}
 translate B MergeIncludeVars {Incluir variações e comentários}
+translate B MergeUpToMove {Até mover:}
+translate B MergeUnsavedGame {o jogo aberto, ainda não salvo}
+translate B MergeChooseGame {Escolha o jogo ao qual deseja se fundir na lista.}
+translate B MergeNothingNew {Este jogo já tem todos esses movimentos.}
 translate B Preview {Visualização}
 translate B Revert {Reverter}
 translate B Rename {Renomear}

@@ -823,6 +823,10 @@ translate b PgnOpenInViewer {PGN ভিউয়ারে খুলুন}
 translate b MergeGame {গেম মার্জ করুন}
 translate b MergeGames {গেম মার্জ করুন}
 translate b MergeIncludeVars {বৈচিত্র এবং মন্তব্য অন্তর্ভুক্ত করুন}
+translate b MergeUpToMove {সরানো পর্যন্ত:}
+translate b MergeUnsavedGame {খোলা খেলা, এখনও সংরক্ষিত না}
+translate b MergeChooseGame {তালিকায় একত্রিত করতে গেমটি বেছে নিন।}
+translate b MergeNothingNew {এই গেমটি ইতিমধ্যে এই সমস্ত চাল আছে.}
 translate b Preview {পূর্বরূপ}
 translate b Revert {প্রত্যাবর্তন}
 translate b Rename {নাম পরিবর্তন করুন}

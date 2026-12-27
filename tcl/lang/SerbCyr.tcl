@@ -864,6 +864,10 @@ translate J PgnOpenInViewer {Отворите у ПГН Виевер-у}
 translate J MergeGame {Игра спајања}
 translate J MergeGames {Мерге Гамес}
 translate J MergeIncludeVars {Укључите варијације и коментаре}
+translate J MergeUpToMove {До померања:}
+translate J MergeUnsavedGame {отворена игра, још није сачувана}
+translate J MergeChooseGame {Изаберите игру у коју желите да се спојите на листи.}
+translate J MergeNothingNew {Ова игра већ има све ове потезе.}
 translate J Preview {Преглед}
 translate J Revert {Врати}
 translate J Rename {Преименуј}

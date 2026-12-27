@@ -863,6 +863,10 @@ translate P PgnOpenInViewer {Otwórz w przeglądarce PGN}
 translate P MergeGame {Scal partię}
 translate P MergeGames {Scal partie}
 translate P MergeIncludeVars {Dołącz odmiany i komentarze}
+translate P MergeUpToMove {Do przeniesienia:}
+translate P MergeUnsavedGame {otwarta gra, jeszcze nie zapisana}
+translate P MergeChooseGame {Wybierz grę, z którą chcesz się połączyć, z listy.}
+translate P MergeNothingNew {Ta gra ma już wszystkie te ruchy.}
 translate P Preview {Podgląd}
 translate P Revert {Przywróć}
 translate P Rename {Zmień nazwę}

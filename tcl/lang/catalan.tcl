@@ -846,6 +846,10 @@ translate K PgnOpenInViewer {Obre al PGN Viewer}
 translate K MergeGame {Incorporar partida}
 translate K MergeGames {Barrejar o fusionar partides}
 translate K MergeIncludeVars {Incloeu variacions i comentaris}
+translate K MergeUpToMove {Fins a moure's:}
+translate K MergeUnsavedGame {el joc obert, encara no desat}
+translate K MergeChooseGame {Trieu el joc amb el qual voleu combinar-vos a la llista.}
+translate K MergeNothingNew {Aquest joc ja té tots aquests moviments.}
 translate K Preview {Vista prèvia}
 translate K Revert {Retrocedir}
 translate K Rename {Canvia el nom}

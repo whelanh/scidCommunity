@@ -864,6 +864,10 @@ translate A PgnOpenInViewer {PGN ビューアで開く}
 translate A MergeGame {マージゲーム}
 translate A MergeGames {ゲームをマージする}
 translate A MergeIncludeVars {バリエーションやコメントを含める}
+translate A MergeUpToMove {移動まで:}
+translate A MergeUnsavedGame {開いているゲーム、まだ保存されていません}
+translate A MergeChooseGame {リストからマージするゲームを選択します。}
+translate A MergeNothingNew {このゲームにはすでにこれらすべての動きがあります。}
 translate A Preview {プレビュー}
 translate A Revert {元に戻す}
 translate A Rename {名前の変更}

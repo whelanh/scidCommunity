@@ -834,6 +834,10 @@ translate W PgnOpenInViewer {Öppna i PGN Viewer}
 translate W MergeGame {Slå samman parti}
 translate W MergeGames {Slå samman partier}
 translate W MergeIncludeVars {Inkludera varianter och kommentarer}
+translate W MergeUpToMove {Upp för att flytta:}
+translate W MergeUnsavedGame {det öppna spelet, inte sparat ännu}
+translate W MergeChooseGame {Välj spelet att slås samman i i listan.}
+translate W MergeNothingNew {Det här spelet har redan alla dessa drag.}
 translate W Preview {Förhandsgranska}
 translate W Revert {Ångra inmatning}
 translate W Rename {Döpa om}

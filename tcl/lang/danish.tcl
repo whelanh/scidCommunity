@@ -759,6 +759,10 @@ translate d PgnOpenInViewer {Åbn i PGN-viseren}
 translate d MergeGame {Flet parti}
 translate d MergeGames {Flet partier}
 translate d MergeIncludeVars {Medtag variationer og kommentarer}
+translate d MergeUpToMove {Op at flytte:}
+translate d MergeUnsavedGame {det åbne spil, ikke gemt endnu}
+translate d MergeChooseGame {Vælg det spil, du vil flette ind i, på listen.}
+translate d MergeNothingNew {Dette spil har allerede alle disse træk.}
 translate d Preview {Forhåndsvisning}
 translate d Revert {Gendan}
 translate d Rename {Omdøb}

@@ -835,6 +835,10 @@ translate F PgnOpenInViewer {Ouvrir dans le visionneur PGN}
 translate F MergeGame {Fusionner la partie comme variante}
 translate F MergeGames {Fusionner les parties}
 translate F MergeIncludeVars {Inclure des variantes et des commentaires}
+translate F MergeUpToMove {Jusqu'à bouger :}
+translate F MergeUnsavedGame {le jeu ouvert, pas encore sauvegardé}
+translate F MergeChooseGame {Choisissez le jeu dans lequel fusionner dans la liste.}
+translate F MergeNothingNew {Ce jeu a déjà tous ces mouvements.}
 translate F Preview {Prévisualiser}
 translate F Revert {Rétablir}
 translate F Rename {Renommer}

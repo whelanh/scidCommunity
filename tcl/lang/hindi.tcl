@@ -823,6 +823,10 @@ translate h PgnOpenInViewer {पीजीएन व्यूअर में ख
 translate h MergeGame {मर्ज गेम}
 translate h MergeGames {खेलों को मर्ज करें}
 translate h MergeIncludeVars {विविधताएँ और टिप्पणियाँ शामिल करें}
+translate h MergeUpToMove {स्थानांतरित करने के लिए ऊपर:}
+translate h MergeUnsavedGame {खुला खेल, अभी तक सहेजा नहीं गया}
+translate h MergeChooseGame {सूची में शामिल होने के लिए गेम चुनें.}
+translate h MergeNothingNew {इस गेम में ये सभी चालें पहले से ही मौजूद हैं।}
 translate h Preview {पूर्व दर्शन}
 translate h Revert {फिर लौट आना}
 translate h Rename {नाम बदलें}

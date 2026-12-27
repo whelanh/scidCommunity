@@ -827,6 +827,10 @@ translate C PgnOpenInViewer {Otevřít v prohlížeči PGN}
 translate C MergeGame {Pipojit partii}
 translate C MergeGames {Pipojit partie}
 translate C MergeIncludeVars {Zahrňte variace a komentáře}
+translate C MergeUpToMove {Nahoru k pohybu:}
+translate C MergeUnsavedGame {otevřená hra, dosud neuložená}
+translate C MergeChooseGame {V seznamu vyberte hru, do které se chcete sloučit.}
+translate C MergeNothingNew {Tato hra již obsahuje všechny tyto pohyby.}
 translate C Preview {Nhled}
 translate C Revert {Vrtit se}
 translate C Rename {Přejmenovat}

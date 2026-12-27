@@ -830,6 +830,10 @@ translate R PgnOpenInViewer {Открыть в программе просмот
 translate R MergeGame {Объединение партий}
 translate R MergeGames {Объединение партий}
 translate R MergeIncludeVars {Включите варианты и комментарии}
+translate R MergeUpToMove {Готов двигаться:}
+translate R MergeUnsavedGame {открытая игра, еще не сохраненная}
+translate R MergeChooseGame {Выберите игру, в которую хотите объединиться, из списка.}
+translate R MergeNothingNew {В этой игре уже есть все эти ходы.}
 translate R Preview {Предварительный просмотр}
 translate R Revert {Возвратиться}
 translate R Rename {Переименовать}

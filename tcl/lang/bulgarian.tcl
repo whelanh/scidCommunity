@@ -864,6 +864,10 @@ translate g PgnOpenInViewer {Отворете в PGN Viewer}
 translate g MergeGame {Игра за сливане}
 translate g MergeGames {Обединяване на игри}
 translate g MergeIncludeVars {Включете варианти и коментари}
+translate g MergeUpToMove {До преместване:}
+translate g MergeUnsavedGame {отворената игра, все още не е запазена}
+translate g MergeChooseGame {Изберете играта, в която да се слеете от списъка.}
+translate g MergeNothingNew {Тази игра вече има всички тези движения.}
 translate g Preview {Преглед}
 translate g Revert {Връщане}
 translate g Rename {Преименуване}

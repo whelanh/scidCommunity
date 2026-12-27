@@ -824,6 +824,10 @@ translate Q PgnOpenInViewer {Відкрити в PGN Viewer}
 translate Q MergeGame {Гра «Злиття».}
 translate Q MergeGames {Злиття ігор}
 translate Q MergeIncludeVars {Додайте варіації та коментарі}
+translate Q MergeUpToMove {До переміщення:}
+translate Q MergeUnsavedGame {відкрита гра, ще не збережена}
+translate Q MergeChooseGame {Виберіть зі списку гру, до якої потрібно приєднатися.}
+translate Q MergeNothingNew {У цій грі вже є всі ці рухи.}
 translate Q Preview {Попередній перегляд}
 translate Q Revert {Повернути}
 translate Q Rename {Перейменувати}

@@ -823,6 +823,10 @@ translate Z PgnOpenInViewer {Fungua katika Kitazamaji cha PGN}
 translate Z MergeGame {Unganisha Mchezo}
 translate Z MergeGames {Unganisha Michezo}
 translate Z MergeIncludeVars {Jumuisha tofauti na maoni}
+translate Z MergeUpToMove {Juu ya kusonga:}
+translate Z MergeUnsavedGame {mchezo wazi, bado haujahifadhiwa}
+translate Z MergeChooseGame {Chagua mchezo wa kuunganisha katika orodha.}
+translate Z MergeNothingNew {Mchezo huu tayari una hatua hizi zote.}
 translate Z Preview {Hakiki}
 translate Z Revert {Rudisha}
 translate Z Rename {Badilisha jina}

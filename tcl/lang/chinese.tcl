@@ -801,6 +801,10 @@ translate M PgnOpenInViewer {在 PGN 查看器中打开}
 translate M MergeGame {Merge Game}
 translate M MergeGames {Merge Games}
 translate M MergeIncludeVars {包括变化和评论}
+translate M MergeUpToMove {最多移动：}
+translate M MergeUnsavedGame {打开游戏，尚未保存}
+translate M MergeChooseGame {在列表中选择要合并到的游戏。}
+translate M MergeNothingNew {这个游戏已经有了所有这些动作。}
 translate M Preview {Preview}
 translate M Revert {Revert}
 translate M Rename {重命名}

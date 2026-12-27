@@ -862,6 +862,10 @@ translate U PgnOpenInViewer {Avaa PGN Viewerissa}
 translate U MergeGame {Yhdistä peli}
 translate U MergeGames {Yhdistä pelit}
 translate U MergeIncludeVars {Sisällytä muunnelmia ja kommentteja}
+translate U MergeUpToMove {Liikkumaan asti:}
+translate U MergeUnsavedGame {avoin peli, ei vielä tallennettu}
+translate U MergeChooseGame {Valitse luettelosta peli, johon yhdistetään.}
+translate U MergeNothingNew {Tässä pelissä on jo kaikki nämä liikkeet.}
 translate U Preview {Esikatselu}
 translate U Revert {Palauta}
 translate U Rename {Nimeä uudelleen}

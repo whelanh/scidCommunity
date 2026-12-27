@@ -827,6 +827,10 @@ translate T PgnOpenInViewer {PGN Görüntüleyicide Aç}
 translate T MergeGame {Oyunu Birleştir}
 translate T MergeGames {Oyunları Birleştir}
 translate T MergeIncludeVars {Varyasyonları ve yorumları dahil edin}
+translate T MergeUpToMove {Harekete geçin:}
+translate T MergeUnsavedGame {açık oyun, henüz kaydedilmedi}
+translate T MergeChooseGame {Listeden birleştirilecek oyunu seçin.}
+translate T MergeNothingNew {Bu oyunda zaten tüm bu hamleler var.}
 translate T Preview {Önizleme}
 translate T Revert {Geri al}
 translate T Rename {Yeniden isimlendirmek}

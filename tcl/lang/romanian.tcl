@@ -864,6 +864,10 @@ translate L PgnOpenInViewer {Deschideți în PGN Viewer}
 translate L MergeGame {Merge Game}
 translate L MergeGames {Jocuri de îmbinare}
 translate L MergeIncludeVars {Includeți variații și comentarii}
+translate L MergeUpToMove {Până la mutare:}
+translate L MergeUnsavedGame {jocul deschis, încă nesalvat}
+translate L MergeChooseGame {Alegeți jocul în care să vă îmbinați în listă.}
+translate L MergeNothingNew {Acest joc are deja toate aceste mișcări.}
 translate L Preview {Previzualizare}
 translate L Revert {Reveni}
 translate L Rename {Redenumiți}
