@@ -861,6 +861,8 @@ translate E Index {Index}
 translate E LoadGame {Load Game}
 translate E PgnOpenInViewer {Open in PGN Viewer}
 translate E MergeGame {Merge Game}
+translate E MergeVariation {Merge Variation}
+translate E MergeVariationIn {Merge Variation in}
 translate E MergeGames {Merge Games}
 translate E MergeIncludeVars {Include variations and comments}
 translate E MergeUpToMove {Up to move:}

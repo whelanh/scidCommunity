@@ -517,14 +517,14 @@ check "Merge Game shows it too" [lindex [firstChange] 1] "view [$w.f.text yview]
 $w.b.cancel invoke
 sc_game load 5
 sc_base switch $src
-mergeInWindow $dst [list sc_game number] 0 "A title" "Nothing"
+mergeInWindow $dst [list sc_game number] {} "A title" "Nothing"
 settle
 checkEq "without new moves the window says so" [preview] $::tr(MergeNothingNew)
 check "and OK cannot be used" [expr {![okEnabled]}]
 $w.b.cancel invoke
 
 puts "-- another command, without the limits"
-mergeInWindow $dst [list sc_game merge $src 1 4] 0 "A title" "A line"
+mergeInWindow $dst [list sc_game merge $src 1 4] {} "A title" "A line"
 settle
 checkEq "the title is the caller's" [wm title $w] "scidCommunity: A title"
 check "no controls for the limits" [expr {![winfo exists $w.vars] && ![winfo exists $w.b.m20]}]

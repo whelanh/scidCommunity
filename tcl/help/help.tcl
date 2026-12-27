@@ -2606,6 +2606,19 @@ set helpText(PGN) {<h1>The <a PGN>PGN</a> window</h1>
      Promotes the current variation to the mainline and demotes the
      current mainline to a variation.
      </li>
+     <li><term>Merge Variation in:</term>
+     Adds the current variation, and nothing else of its game, to a game of an
+     open database (one that is not read-only). Choose the database in the
+     submenu, then the game in the window that opens, which works like the one
+     of <b>Merge game in</b> (see the <a GameList Browsing>Game List</a> window).
+     To merge into another game of the same database, choose that database:
+     no game is selected at first, and the one the variation comes from is not
+     in the list. The variation goes where the moves of the two games part, with
+     its own variations, comments and symbols if <b>Include variations and
+     comments</b> is on. It is always added whole, whichever of its moves you
+     click;
+     inside a nested variation only the nested one is added.
+     </li>
      <li><term>Strip:Moves from the beginning</term>
      </li>
      <li><term>Strip:Moves to the End</term>
@@ -2659,7 +2672,7 @@ set helpText(PGN) {<h1>The <a PGN>PGN</a> window</h1>
   See the individual help topics for each button for more details.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 ####################

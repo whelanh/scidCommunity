@@ -284,7 +284,7 @@ proc ::game::GotoMoveNumber {} {
 # then switch to destbase
 ################################################################################
 proc ::game::mergeInBase { srcBase destBase gnum } {
-  mergeInWindow $destBase [list sc_game merge $srcBase $gnum] 1 $::tr(MergeGame) \
+  mergeInWindow $destBase [list sc_game merge $srcBase $gnum] {ply vars} $::tr(MergeGame) \
     "$::tr(MergeGame): [mergeGameName $srcBase $gnum]" \
     [expr {$srcBase == $destBase ? $gnum : ""}]
 }

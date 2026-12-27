@@ -748,6 +748,15 @@ jobs:
       #   one to merge into. Until OK nothing may change: current database,
       #   open games with their unsaved changes and undo history, filters.
       #
+      # tests/tcl/merge_one_variation.tcl
+      #   sc_var copy and sc_var paste: the whole variation of the current move
+      #   arrives, nothing else of its game does, and pasting it where it came
+      #   from changes nothing.
+      #
+      # tests/tcl/merge_variation_app.tcl
+      #   "Merge Variation in" of the Notation window, from the right click to
+      #   the game saved and loaded again.
+      #
       # tests/tcl/engine_export_lines.tcl
       #   The engine window's "add lines" and click-to-add against the binary's
       #   own game: each line carries its score as a White-view [%eval], and

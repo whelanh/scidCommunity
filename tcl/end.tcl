@@ -102,7 +102,7 @@ proc mergeGame {base gnum} {
   set w .mergeDialog
   win::createDialog $w
   wm title $w "scidCommunity: $::tr(MergeGame)"
-  mergeWidgets $w [sc_base current] [sc_game number] [list sc_game merge $base $gnum] 1 {
+  mergeWidgets $w [sc_base current] [sc_game number] [list sc_game merge $base $gnum] {ply vars} {
     set cmd [mergeCommand]
     destroy .mergeDialog
     mergeApply $cmd
@@ -114,8 +114,10 @@ proc mergeGame {base gnum} {
 
 # mergeInWindow:
 #   Lets the user choose the game of <base> to merge into, starting from the one
-#   open there. <cmd> does the merge into the current game; if <limits> is true
-#   it also takes the last ply and whether to include the variations.
+#   open there. <cmd> does the merge into the current game. <limits> lists what
+#   the user can choose, which <cmd> takes as arguments in that order: "ply", the
+#   last ply, and "vars", whether to include the variations, which a filter for
+#   the comments follows.
 #   <what> tells the user what is merged. <exclude> is the number of the game it
 #   comes from, if that is in <base> too: it is left out of the list.
 #   Until OK nothing changes: the search has its own filter, and the preview
@@ -175,6 +177,8 @@ proc mergeInWindow {base cmd limits title what {exclude ""}} {
   # This list only selects one game: it does not load, delete or filter them.
   set glist $w.games.glist
   $glist configure -selectmode browse
+  # The mark of the open game would look like a choice.
+  $glist tag configure current -background {}
   foreach event {<2> <3> <Return> <Delete> <Control-Delete> <Control-x> <Control-X>} {
     bind $glist $event break
   }
@@ -220,7 +224,7 @@ proc mergeWidgets {w base gnum cmd limits okCmd} {
   autoscrollBars y $w.f $w.f.text
   event generate $w.f.text <ButtonRelease-1>
   pack $w.f -fill both -expand yes
-  if {$limits} {
+  if {"ply" in $limits} {
     set small font_Small
     ttk::label $w.b.label -text $::tr(MergeUpToMove) -font $small
     pack $w.b.label -side left
@@ -237,6 +241,8 @@ proc mergeWidgets {w base gnum cmd limits okCmd} {
       pack $w.b.m$i -side left
     }
     $w.b.m[expr {$merge(ply) / 2}] state pressed
+  }
+  if {"vars" in $limits} {
     ttk::checkbutton $w.vars -textvar ::tr(MergeIncludeVars) -variable ::merge(vars) \
       -command "showMergePreview $w"
     pack $w.vars -side bottom -anchor w
@@ -258,8 +264,10 @@ proc updateMergeGame {{w} {n_moves}} {
 # The command that merges into the current game, with the limits chosen.
 proc mergeCommand {} {
   global merge
-  if {! $merge(limits)} { return $merge(cmd) }
-  return [concat $merge(cmd) $merge(ply) $merge(vars) ::review::stripGenerated]
+  set cmd $merge(cmd)
+  foreach limit $merge(limits) { lappend cmd $merge($limit) }
+  if {"vars" in $merge(limits)} { lappend cmd ::review::stripGenerated }
+  return $cmd
 }
 
 # Merges into the current game.
