@@ -411,14 +411,12 @@ and select the same option. To disable automatic loading at startup, simply unti
   <a Searches Filter>filter</a>.
   </p>
   
-  <h4>Every time I enter a move where one already exists, I get a
-  "Replace move?" dialog box. How do I avoid that?</h4>
+  <h4>When I enter a move where one already exists, it is added as a
+  variation. How do I replace the old move instead?</h4>
   <p>
-  Turn it off with the <b>Ask before replacing moves</b> option in the
-  <menu>Options: Moves</menu> menu.
-  Or, get into the habit of taking back moves using the right-mouse button,
-  which actually removes the move from the game if you are at the last move of
-  the game.
+  Click the <b>New Variation</b> message that appears below the board, and
+  choose <b>Replace move</b>. See
+  <a Moves Replacing>Replacing old moves</a>.
   </p>
   
   <h4>How do I change column widths in the Game List window?</h4>
@@ -468,7 +466,7 @@ and select the same option. To disable automatic loading at startup, simply unti
   the <term>File</term> menu.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 
@@ -907,9 +905,8 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   and release it over the other square.
   </p>
   <p>
-  If you want to enter a variation without being asked for a
-  confirmation, use the middle mouse button of the mouse to enter the
-  move.
+  To enter a variation, go to the position where it starts and enter its
+  first move: the move already there is kept.
   </p>
   <p>
   Depending on <menu>Options / Moves / Highlight last moves</menu> and
@@ -924,15 +921,13 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   without deleting anything, press the <b>Left</b> arrow key.
   </p>
   
-  <h4>Replacing old moves</h4>
+  <h4><name Replacing>Replacing old moves</name></h4>
   <p>
-  When you enter a move at a point in the game where a move already exists,
-  scidCommunity will present a dialog box asking if you really want to replace the
-  old move (the old move and all moves after it will be lost), or want
-  to add the new move as a variation instead. Some people may find this
-  dialog box annoying and always want to replace old moves, so it can be
-  turned off with the <menu>Options: Moves</menu> menu option
-  "<i>Ask before replacing moves</i>".
+  When you enter a different move at a point in the game where a move already
+  exists, scidCommunity adds the new move as a variation, without asking.
+  The message <b>New Variation</b> appears below the board: click it to undo
+  the new move, to make it the new main line, or to replace the old move
+  (the old move and all moves after it will be lost).
   </p>
 
   <h4>Marking fields and directions</h4>
