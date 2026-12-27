@@ -502,7 +502,8 @@ jobs:
       # tests/tcl/pgn_center_tk.tcl
       #   The PGN window keeps the current move in the middle after steps and
       #   resizes, holds still while a double click may be under way, and leaves
-      #   the text alone with the option off.
+      #   the text alone with the option off or when a key cannot move in the
+      #   game.
       #
       # tests/tcl/board_animation_tk.tcl
       #   The two redraw promises the game-over dialogs rely on: waitForAnimation
