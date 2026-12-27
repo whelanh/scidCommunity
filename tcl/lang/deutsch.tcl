@@ -791,7 +791,7 @@ translate D LichessStudyLoading {Laden Sie Ihr Studium...}
 translate D LichessStudyAccountStatus {Konto %s: %s Studien. Wählen Sie eines aus und klicken Sie auf „Veröffentlichen“.}
 translate D LichessStudyTokenInvalid {Das Token enthält ungültige Zeichen: Kopieren Sie es erneut von Lichess.}
 translate D LichessStudySaveTokenFirst {Speichern Sie zuerst Ihren Lichess-Token.}
-translate D LichessStudyChecking {Studie wird geprüft %s...}
+translate D LichessStudyChecking {Studie wird analysiert %s...}
 translate D LichessStudyPickStudy {Wählen Sie zunächst eine Studie aus der Liste aus.}
 translate D LichessStudyAddLinkPrompt {Fügen Sie den Link einer Studie ein, z.B. https://lichess.org/study/AbCd1234}
 translate D LichessStudyNameLength {Der Studienname muss 2 bis 100 Zeichen lang sein.}
@@ -1291,16 +1291,16 @@ translate D MoveLabelForced {Erzwungen}
 translate D MoveLabelBook {Theorie}
 translate D GameComment {Partie Kritik}
 translate D GameCommentTooltip {Durchsuchen Sie das Spiel nach kommentierten Zügen und erstellen Sie eine KI-Zusammenfassung}
-translate D ReviewGameButton {Partie prüfen}
-translate D ReviewGameButtonTooltip {Züge der aktuellen Variante bewerten und eintragen}
+translate D ReviewGameButton {Partie kommentieren}
+translate D ReviewGameButtonTooltip {Alle Züge der aktuellen Partie bewerten und kommentieren}
 translate D ReviewMoveButton {Zugkommentar}
 translate D ReviewMoveButtonTooltip {Aktuellen Zug bewerten und eintragen}
-translate D ReviewSettings {Einstellungen der Prüfung}
+translate D ReviewSettings {Einstellungen der Kommentierung}
 translate D ReviewSettingsTooltip {Bewertungsvorgaben konfigurieren}
 translate D ToolsWhatThreat {Was droht?}
-translate D ToolsWhatThreatTooltip {Frage die Engine, was die Seite am Zug droht}
+translate D ToolsWhatThreatTooltip {Frage die Engine, was der Seite am Zug droht}
 translate D WhatThreatRunning {Eine Drohungsanalyse läuft bereits.}
-translate D WhatThreatNoEngine {Keine Engine ist eingerichtet. Wähle eine unter Werkzeuge -> Engine konfigurieren oder öffne zuerst ein Engine-Fenster.}
+translate D WhatThreatNoEngine {Keine Engine eingerichtet. Wähle unter Werkzeuge -> Engine konfigurieren oder öffne zuerst ein Engine-Fenster.}
 translate D WhatThreatNoPosition {Es gibt keine Stellung zum Ansehen.}
 translate D WhatThreatNoMove {Hier gibt es keinen Zug zum Kommentieren. Gehe zuerst zu einem Zug in der Partie.}
 translate D WhatThreatFailed {Die Drohungsanalyse konnte nicht laufen: %s}
@@ -1316,7 +1316,7 @@ translate D ReviewCloudEval {Cloud pre-pass}
 translate D ReviewEstimatedRating {Leistungswertung (aus dieser Partie)}
 translate D ReviewOpeningMoves {Eröffnungszüge}
 translate D ReviewFromPreset {%s (aus dem Motorprofil)}
-translate D ReviewProgress {Position %s von %s wird geprüft}
+translate D ReviewProgress {Position %s von %s wird analysiert}
 translate D ReviewWaitForDepth {Warte auf Tiefe %s}
 translate D ReviewFailed {Prüfung fehlgeschlagen: %s}
 translate D ReviewCoach {Trainertext}
@@ -2790,13 +2790,13 @@ translate D RtfImportSuccessMulti {%d Spiele wurden erfolgreich in die Zwischena
 # Review progress pane (#422 item 3).
 # Keep this block before the CQL entries: the language files carry it there,
 # and tcl/lang/propagatelang.tcl compares entry positions.
-translate D ReviewProgressTitle {Überprüfen Sie den Fortschritt}
-translate D ReviewProgressIdle {Es läuft keine Rezension}
-translate D ReviewProgressGameOf {Spiel %s von %s}
-translate D ReviewProgressEngineWindow {Motorfenster %s}
+translate D ReviewProgressTitle {Partie kommentieren}
+translate D ReviewProgressIdle {Es läuft keine Partiekommentierung}
+translate D ReviewProgressGameOf {Partie %s von %s}
+translate D ReviewProgressEngineWindow {Enginefenster %s}
 translate D ReviewProgressRapid {Schnelles Kommentieren}
-translate D FinishGameGameChanged {das Spiel hat sich geändert, während „Spiel beenden“ lief; nichts wurde geschrieben}
-translate D FinishGameAtEnd {Das Finish-Spiel beginnt am Ende der Hauptlinie. Gehe zuerst bis zum Ende des Spiels}
+translate D FinishGameGameChanged {die Partie hat sich geändert, während „Spiel beenden“ lief; es wurde nichts gespeichert}
+translate D FinishGameAtEnd {Finish-Partie beginnt am Ende der Hauptvariante. Gehe zuerst bis zum Ende des Spiels}
 # CQL search:
 translate D CQLQuery {CQL-Abfrage}
 translate D CQLQueryHint {CQL-Abfrage, z. B. cql() mate oder cql(:gamenumber 1 10) K. Strg+Enter sucht.}
@@ -2805,7 +2805,7 @@ translate D CQLSearchFailed {Die CQL-Suche ist fehlgeschlagen:}
 translate D CQLUnreadableGames {%d Partie(n) konnten nicht gelesen werden}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
-translate D NagLimitReached {This move already carries the maximum number of annotation symbols}
+translate D NagLimitReached {Dieser Zug enthält bereits die maximale Anzahl an Anmerkungssymbolen.}
 
 translate D StackTitle {Stapel bearbeiten}
 translate D StackEdit {Stapel bearbeiten}
