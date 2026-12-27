@@ -40,11 +40,16 @@ author to do work. Do not merge unless asked.
    Every new test file needs a row in `tests/ci/harnesses.tsv`, or CI never
    runs it - check that for any PR that adds one, ours or a contributor's.
 6. Run the relevant tests: the commands are the rows in `tests/ci/harnesses.tsv`
-   (`xvfb-run -a wish …` for the dialogs, the built binary for the app
+   (`xvfb-run … wish …` for the dialogs, the built binary for the app
    harnesses). App/GUI harnesses (e.g.
    `tests/woodpecker_gui.sh build/scidCommunity`) need a build:
    `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j`.
    CI's Tcl workflow may not run on fork PRs, so local runs matter.
+   Give every `xvfb-run` its own display number and CI's screen size:
+   `xvfb-run -n 201 -s "-screen 0 1280x1024x24" build/scidCommunity tests/tcl/X.tcl`.
+   Parallel `xvfb-run -a` calls race for the same display and fail with X
+   errors, and some distributions default to 640x480, where layout checks fail
+   falsely. Runs in parallel also need a `HOME` and a `TMPDIR` each.
 7. Commit on the PR branch (one focused commit per concern is fine) and
    `git push` to the contributor's branch (`gh pr checkout` sets the remote).
 8. Name the findings each commit addresses in its message, and the ones
