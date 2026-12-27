@@ -835,6 +835,7 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   <p>
   Les cases et flèches colorés peuvent être saisis directement sur le tableau
   sans l'utilisation de l'<a Comment>Éditeur de commentaires</a>. Faire un clic-droit sur une case pour colorer une case et un clic-droit puis glisser la souris vers une autre case pour les flèches colorées. La couleur est celle de la palette du marquer, alternativement on peut utiliser:
+  <ul>
   <li>Clic-droit: la couleur de la palette (vert par défaut)</li>
   <li>Ctrl + clic-droit: rouge</li>
   <li>Maj + clic-droit: jaune</li>
@@ -844,6 +845,7 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   <li>Alt + clic-gauche: vert</li>
   <li>Ctrl + Alt + clic-gauche: jaune</li>
   <li>Maj + Alt + clic-gauche: rouge</li>
+  </ul>
   <p>Les combinaisons Clic-droit avec Ctrl+Maj ou Ctrl+Maj+Alt sont volontairement non assignées.</p>
   
   <h3><name Mistakes>Corriger les erreurs</name></h3>
