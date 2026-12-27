@@ -284,8 +284,12 @@ proc ::windows::gamelist::AweSearch {{base} {filter} {txt}} {
 		foreach {dummy sub} [regexp -all -inline {(.+?)(?:\s\+\s|$)} $txt] {
 			set cmd [list sc_filter search $base $filter header -filter OR]
 			progressWindow "scidCommunity" "$::tr(HeaderSearch)..." $::tr(Cancel)
-			set res [{*}$cmd {*}[AweParse $sub]]
+			set err [catch {{*}$cmd {*}[AweParse $sub]}]
 			closeProgressWindow
+			if {$err} {
+				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
+				break
+			}
 		}
 	}
 }

@@ -239,6 +239,25 @@ search "event event"
 checkEq "a game found again stays chosen" $merge(gnum) $chosen
 search "2009.01.01-2010.12.31"
 check "years" [string match "2 / 61" [$w.games.find.size cget -text]] [$w.games.find.size cget -text]
+# Cancel makes the search command fail with this code
+rename sc_filter sc_filter_orig
+proc sc_filter {args} {
+    if {[lindex $args 0] eq "search"} {
+        incr ::searches
+        return -code error -errorcode $::ERROR::UserCancel ""
+    }
+    uplevel 1 [list sc_filter_orig {*}$args]
+}
+set searches 0
+set messages {}
+search "white1 + white2"
+rename sc_filter ""
+rename sc_filter_orig sc_filter
+check "a cancelled search closes its progress window" [expr {![winfo exists .progressWin]}]
+closeProgressWindow true
+checkEq "and gives the grab back" [grab current $w] $w
+checkEq "without searching the rest" $searches 1
+checkEq "or a message" $messages {}
 search "nobody"
 event generate $find <Down>
 settle
