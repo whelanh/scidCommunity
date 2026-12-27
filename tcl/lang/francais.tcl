@@ -86,7 +86,7 @@ menuText F EditPaste "Coller depuis la Clipbase" 19 \
   {Copier la partie contenue dans la base Clipbase à cet emplacement}
 menuText F EditPastePGN "Coller le presse-papier comme partie PGN..." 1 \
   {Interpréter le texte du presse-papier comme de la notation PGN et le coller comme partie active}
-menuText F EditNullMove "Déplacement nul" 0 {Insérer un coup nul (sauter un coup)}
+menuText F EditNullMove "Coup nul" 0 {Insérer un coup nul (sauter un coup)}
 menuText F EditSetup "Définir la position de départ" 0 \
   {Choisir une position de départ pour cette partie}
 menuText F EditCopyBoard "Copier la position" 10 \
@@ -466,7 +466,7 @@ translate F LichessLoadGameTitle {Charger la partie}
 translate F LichessFetchGameFailed {Échec de la récupération de la partie %s :\n%s}
 translate F LichessGameNotFound {Partie %s introuvable sur Lichess.}
 translate F LichessImportFailed {Échec de l'importation de la partie :\n%s}
-translate F LichessGameLoaded {Partie chargée avec succès dans clipbase.}
+translate F LichessGameLoaded {Partie chargée avec succès dans la clipbase.}
 
 # Lichess Puzzles
 translate F LichessPuzzlesTitle {Tactiques de Lichess}
@@ -1061,8 +1061,8 @@ menuText F TreeSortFreq "Fréquence" 0
 menuText F TreeSortScore "Score" 0
 menuText F TreeOpt "Options" 0
 menuText F TreeOptSlowmode "Mode lent" 0 {Mode lent pour rafraichissement (précis)}
-menuText F TreeOptFastmode "Mode rapide" 0 {Mode rapide pour rafraichissement (pas de transpositions)}
-menuText F TreeOptFastAndSlowmode "Mode rapide puis lent" 0 {Mode rapide puis lent pour rafraichissement}
+menuText F TreeOptFastmode "Mode rapide" 0 {Mode rapide pour rafraîchissement (pas de transpositions)}
+menuText F TreeOptFastAndSlowmode "Mode rapide puis lent" 0 {Mode rapide puis lent pour rafraîchissement}
 menuText F TreeOptStartStop "Rafraîchissement auto" 0 {Rafraîchissement automatique de la fenêtre}
 menuText F TreeOptLock "Verrouiller" 0 {Dé/verrouiller l'arbre à la base en cours}
 menuText F TreeOptAutoLoadMask "Chargement automatique du dernier masque" 0 \
