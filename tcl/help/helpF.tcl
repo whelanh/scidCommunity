@@ -839,12 +839,12 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   <li>Ctrl + clic-droit: rouge</li>
   <li>Maj + clic-droit: jaune</li>
   <li>Alt + clic-droit: bleu</li>
-  <li>Ctrl + Maj + clic-droit: orange</li>
-  <li>Shift + Alt + right-click: cyan</li>
-  <li>Maj + clic-gauche: vert</li>
-  <li>Ctrl + Alt + left-click: yellow</li>
-  <li>Maj + Alt + clic-gauche: red</li>
-  <p>Les combinaisons Clic-droit avec Ctrl+Maj ou Ctrl+Mak+Alt sont volontairement non assignées.</p>
+  <li>Ctrl + Alt + clic-droit: orange</li>
+  <li>Maj + Alt + clic-droit : cyan</li>
+  <li>Alt + clic-gauche: vert</li>
+  <li>Ctrl + Alt + clic-gauche: jaune</li>
+  <li>Maj + Alt + clic-gauche: rouge</li>
+  <p>Les combinaisons Clic-droit avec Ctrl+Maj ou Ctrl+Maj+Alt sont volontairement non assignées.</p>
   
   <h3><name Mistakes>Corriger les erreurs</name></h3>
   <p>
