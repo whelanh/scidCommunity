@@ -794,8 +794,8 @@ set helpText(F,Menus) {<h1>Menus de scidCommunity</h1>
 }
 
 
-set helpTitle(F,Moves) "Saisir des coups"
-set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
+set helpTitle(F,Moves) "Entrer des coups"
+set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   <p>
   Dans scidCommunity, vous pouvez saisir les coups d'une partie en utilisant
   la souris ou le clavier. Lorsque vous déplacez la souris sur une case,
@@ -820,43 +820,41 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   
   <h4>Annuler un coup</h4>
   <p>
-  Pour reprendre un coup, appuyez sur le bouton droit de la souris, Ctrl + Suppr.
-  ou Contrôle + Retour arrière. Cela recule d'un coup et supprime le
-  bouger si c'est le dernier de la partie ou de la variante.
+  Pour reprendre un coup, appuyez <b>Ctrl + Z</b> (<menu>Édition: Annuler </menu>). Pour reculer d'un coup sans rien supprimer, appuyer sur la <b>Flèche gauche</b>.
   </p>
   
   <h4>Remplacer les anciens coups</h4>
   <p>
   Lorsque vous entrez un coup à un moment de la partie où un coup existe déjà,
   scidCommunity présentera une boîte de dialogue vous demandant si vous souhaitez vraiment remplacer l'ancien coup (l'ancien coup et tous les coups suivants seront perdus),
-  ou si vous voulez ajouter le nouveau coup comme variante. Cette boite de dialogue peut être désactivée dans la fenêtre <menu>Préférence:coups</menu> option de menu
+  ou si vous voulez ajouter le nouveau coup comme variante. Cette boite de dialogue peut être désactivée dans la fenêtre <menu>Préférence:Coups</menu> dans le menu des options
   "<i>Demander avant de remplacer les coups</i>".
   </p>
 
   <h4>Marquage des champs et des directions</h4>
   <p>
-  les cases et flèches colorés peuvent être saisis directement sur le tableau
-  sans l'utilisation du <a Comment>Éditeur de commentaires</a> en utilisant la souris
-  boutons. Pour les cases colorés, on peut faire un Shift-clic sur la case dans
-  question. Le bouton Maj-Gauche marque la case en vert, le milieu
-  bouton en jaune, le bouton droit en rouge. Pour dessiner des flèches, on peut
-  Ctrl-clic sur les cases source et cible. Le bouton gauche de la souris
-  donne à nouveau un vert, le milieu un jaune et le bouton droit de la souris
-  bouton dans une flèche rouge.
-  </p>
+  Les cases et flèches colorés peuvent être saisis directement sur le tableau
+  sans l'utilisation de l'<a Comment>Éditeur de commentaires</a>. Faire un clic-droit sur une case pour colorer une case et un clic-droit puis glisser la souris vers une autre case pour les flèches colorées. La couleur est celle de la palette du marquer, altenrativement on peut utiliser:
+  <li>Clic-droit: la couleur de la palette (vert par défaut)</li>
+  <li>Ctrl + clic-droit: rouge</li>
+  <li>Maj + clic-droit: jaune</li>
+  <li>Alt + clicl-droit: bleu</li>
+  <li>Ctrl + Maj + clic-droit: orange</li>
+  <li>Shift + Alt + right-click: cyan</li>
+  <li>Maj + clic-gauche: vert</li>
+  <li>Ctrl + Alt + left-click: yellow</li>
+  <li>Maj + Alt + clic-gauche: red</li>
+  <p>Les combinaisons Clic-droit avec Ctrl+Maj ou Ctrl+Mak+Alt sont volontairement non assignées.</p>
   
   <h3><name Mistakes>Corriger les erreurs</name></h3>
   <p>
-  Si vous entrez dans une partie et voyez soudainement un coup incorrect plusieurs fois
-  bouge plus tôt, il est possible de le corriger sans perdre le surplus
-  coups que vous avez ajoutés. La seule façon est de modifier le <a PGN>PGN</a> représentation
-  de la partie : ouvrez le <a Import>Importer</a> fenêtre, sélectionnez "Coller la partie courante", corrigez le coup incorrect, puis sélectionnez "Importer".
+  Si vous entrez une partie et remarquez un coup incorrect plusieurs coups avant, il est possible de le corriger sans perdre les coups que vous avez ajoutés depuis. La seule façon est de modifier la représentation <a PGN>PGN</a>
+  de la partie : ouvrez la fenêtre <a Import>Importer</a>, sélectionnez "Coller la partie courante", corrigez le coup incorrect, puis sélectionnez "Importer".
   </p>
   
   <h3>Entrée des coups au clavier</h3>
   <p>
-  Pour saisir des coups au clavier, appuyez simplement sur la lettre et le chiffre
-  clés. Notez que les coups acceptés doivent être en <term>Notation SAN</term>,
+  Pour saisir des coups au clavier, appuyez simplement sur la touche de la lettre et du chiffre. Notez que les coups acceptés doivent être en <term>Notation SAN</term>,
   <i>sans</i> le symbole de capture (x) ou le symbole de promotion (=).
   Les coups ne respectent pas la casse, vous pouvez donc taper
   [n][f][3] au lieu de Nf3, par exemple -- mais voir la note ci-dessous
@@ -870,23 +868,27 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
   Lorsque vous entrez un coup, la barre d'état affichera la liste des coups correspondants.
   Vous pouvez appuyer sur la barre [espace] à tout moment pour choisir le premier
-  coup correspondant dans la liste et ajoutez-le à la partie.
+  coup correspondant dans la liste et l'ajouter à la partie.
   Pour supprimer un caractère, appuyez sur [Retour arrière] ou [Supprimer].
   </p>
+  <p>Si aucun coup n’est actuellement en train d’être rempli, appuyer sur la barre [espace]
+  joue le meilleur coup du moteur actuellement associé à la barre d’évaluation ou sinon
+  une fenêtre de moteur en cours (style Lichess). Avec MultiPV d’activé, la première
+  ligne est jouée. Le même raccourci fonctionne dans la fenêtre <a Engine>Moteurs</a>.</p>
   <p>
-  <b>Note</b> qu'une lettre minuscule correspond d'abord à un pion, donc un
+  <b>Noter</b> qu'une lettre minuscule correspond d'abord à un pion, donc un
   [b] peut correspondre à un pion ou à un fou, mais s'il y a un conflit
-  vous devez utiliser un [B] majuscule pour le coup Bishop.
+  vous devez utiliser un [B] majuscule pour le coup du fou.
   </p>
   
-  <h4>Complétion automatique</h4>
+  <h4>Auto-complétion</h4>
   <p>
-  Dans le menu Options, vous pouvez activer ou désactiver la <term>Complétion automatique</term>
+  Dans le menu Options, vous pouvez activer ou désactiver l'<term>Auto-complétion</term>
   des coups.
-  Avec la saisie semi-automatique, un déplacement est effectué dès que vous avez suffisamment tapé
+  Avec l'auto-complétion', un déplacement est effectué dès que vous avez suffisamment tapé
   pour le distinguer de tout autre coup légal. Par exemple, avec
-  saisie semi-automatique, il vous suffira de taper [n][f] à la place
-  de [n][f][3] pour <b>Cf3</b> depuis position de départ.
+  l'auto-complétion, il vous suffira de taper [n][f] à la place
+  de [n][f][3] pour <b>Cf3</b> depuis la position de départ.
   </p>
   
   <h3><name Null>Saisir des coups nuls</name></h3>
@@ -894,41 +896,25 @@ set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   Les coups <a Annotating Null>nuls</a> (vides) peuvent être utiles dans les variantes, où
   vous voulez sauter un coup d'un côté. Vous pouvez saisir un coup nul avec le
   souris en capturant un roi avec l'autre roi, ou avec le clavier en
-  en tapant "<b>--</b>" (c'est-à-dire en appuyant deux fois sur la touche moins).
+  en tapant "<b>--</b>" (c'est-à-dire en appuyant deux fois sur la touche moins), ou en apputant sur <b>Ctrl+Alt+0</b> (<menu>Édition: Coup nul</menu>).
   </p>
   
   <h3><name Informant>Saisir des symboles d'annotation courants</h3>
-  <p>
-  Vous pouvez également ajouter des <a NAGs>symboles d'annotation</a> en utilisant le clavier
-  dans la fenêtre principale, sans avoir besoin d'utiliser la fenêtre <a Comment>Éditeur de commentaires</a>. La liste suivante indique les symboles que vous pouvez ajouter et leurs
-  raccourcis clavier :
-  <ul>
-  <li> !  : [!][Retour] </li>
-  <li> ?  : [?][Retour] </li>
-  <li> !? : [!][?][Retour] </li>
-  <li> ?! : [?][!][Retour] </li>
-  <li> !! : [!][!][Retour] </li>
-  <li> ?? : [?][?][Retour] </li>
-  <li> </li>
-  <li> +- : [+][-] </li>
-  <li> +/- : [+][/] </li>
-  <li> += : [+][=] </li>
-  <li> = : [=][Retour] </li>
-  <li> -+ : [-][+] </li>
-  <li> -/+ : [-][/] </li>
-  <li> =+ : [=][+] </li>
-  </ul>
-  <b>Note</b> scidCommunity utilise certains de ces symboles pour des opérations automatiques.
-  des annotations également. A cet effet, ces symboles doivent être associés
+  <p>Pour ajouter un <a NAGs>symbole d’annotation</a> comme !, ?! ou += au coup actuel,
+  utilisez les boutons de la fenêtre <a Comment>Éditeur de commentaires</a>
+  (<b>Ctrl+E</b>), ou faites un clicc-droit sur le coup dans la fenêtre <a PGN>PGN</a>
+  et choisissez le symbole depuis le menu.</p>
+  
+  <p><b>Noter</b> que scidCommunity utilise également certains de ces symboles pour les annotations automatiques. A cet effet, ces symboles doivent être associés
   avec une certaine valeur de pion. Ces valeurs de pion peuvent être définies via Options
-  / Informations sur la partie / Configurer les valeurs des informateurs. Notez que depuis
+  / Informations sur la partie / Configurer les valeurs des annotations. Notez que depuis
   scidCommunity 4.0, de nombreux NAG peuvent être affichés symboliquement si votre système
   prend en charge correctement UTF-8. La connexion entre une valeur numérique NAG
   et sa représentation symbolique au sein de scidCommunity est donnée sur la page <a
   NAGs>Valeurs NAG standard</a> auquel on peut accéder par ex. par Ctrl-N
-  de la <a Comment>Éditeur de commentaires</a>
+  depuis l'<a Comment>Éditeur de commentaires.</a></p>
   
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
+  <p><footer>(Mise à jour : scidCommunity, Décembre 2026)</footer></p>
 
 }
 
