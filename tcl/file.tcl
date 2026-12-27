@@ -348,6 +348,8 @@ proc ::file::Close {{base -1}} {
   if {[winfo exists .treeWin$base]} { destroy .treeWin$base }
 
   ::search::CloseAll
+  # A merge being prepared may be from or into this base
+  destroy .mergeDialog
 
   # If base to close was the current one, reset to clipbase
   if { $current == $base } { set current 9 }
