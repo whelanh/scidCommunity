@@ -130,7 +130,8 @@ proc mergeInWindow {base cmd limits title what {exclude ""}} {
   win::createDialog $w
   wm title $w "scidCommunity: $title"
   set width [font measure font_Regular [string repeat 0 110]]
-  ttk::label $w.what -text "$what\n" -font font_Bold -wraplength $width
+  ttk::label $w.what -text "$what\n" -font font_Bold \
+    -wraplength [expr {$width - 10}] ;# leaves room for the padding
   pack $w.what -side top -fill x
 
   # The open game: 0 if it was never saved, "" if there is none.
