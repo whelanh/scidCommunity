@@ -833,8 +833,9 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
 
   <h4>Marquage des champs et des directions</h4>
   <p>
-  Les cases et flèches colorés peuvent être saisis directement sur le tableau
+  Les cases et flèches colorés peuvent être saisis directement sur l'échiquier
   sans l'utilisation de l'<a Comment>Éditeur de commentaires</a>. Faire un clic-droit sur une case pour colorer une case et un clic-droit puis glisser la souris vers une autre case pour les flèches colorées. La couleur est celle de la palette du marquer, alternativement on peut utiliser:
+  </p>
   <ul>
   <li>Clic-droit: la couleur de la palette (vert par défaut)</li>
   <li>Ctrl + clic-droit: rouge</li>

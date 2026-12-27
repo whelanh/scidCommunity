@@ -937,7 +937,7 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
 
   <h4>Marking fields and directions</h4>
   <p>
-  colored squares and arrows can be entered directly on the board
+  Colored squares and arrows can be entered directly on the board
   without the use of the <a Comment>Comment editor</a>.
   Right-click a square to mark it, or right-click and drag from one
   square to another to draw an arrow. The color is taken from the
