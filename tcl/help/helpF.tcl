@@ -355,7 +355,7 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <li> <b>scid mybase games.pgn.gz</b> </li>
   </ul>
   va charger la base de données scidCommunity <b>mybase</b> et charger également le
-  fichier <a PGN>PGN</a> compressé <b>games.pgn.gz</b>.
+  fichier <a PGN>PGN</a> compressé <b>games.pgn.gz</b>. Une autre option est de cocher l'option <menu>Base: Charger au démarrage</menu> pour charger automatiquement la base actuellement au démarrage. Vous pouvez aussi faire un clic-droit sur l'icône de la base dans la fenêtre Changer de base et sélectionner la même option. Pour désactiver le chargement automatique au démarrage, désélectionner simplement cette option. 
   </p>
   
   <h4>Je m'entraîne en regardant une partie, donc je ne veux pas que scidCommunity
@@ -553,8 +553,8 @@ set helpText(F,Menus) {<h1>Menus de scidCommunity</h1>
   <li><menu>Explorer</menu>: Ouvre <a Finder>l’explorateur de fichier</a>.</li>
   <li><menu>Signets</menu>: Gestion des <a Bookmarks>signets</a>.</li>
   <br>
-  <li><menu>Ouvrir base comme arbree</menu>: Ouvre la fenêtre pour la base selectionnée</li>
-  <li><menu>Ouvrir base récente comme arbree</menu>: Propose une liste de bases
+  <li><menu>Ouvrir base comme arbre</menu>: Ouvre la fenêtre pour la base sélectionnée</li>
+  <li><menu>Ouvrir base récente comme arbre</menu>: Propose une liste de bases
   récemment ouvertes pour en ouvrir les fenêtres arbre.</li>
   <br>
   <li><menu>Ouvrir Tournoi LIchess</menu>: Télécharger et ouvrir des tournois Lichess diffusés en temps réel.</li>
@@ -834,11 +834,11 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   <h4>Marquage des champs et des directions</h4>
   <p>
   Les cases et flèches colorés peuvent être saisis directement sur le tableau
-  sans l'utilisation de l'<a Comment>Éditeur de commentaires</a>. Faire un clic-droit sur une case pour colorer une case et un clic-droit puis glisser la souris vers une autre case pour les flèches colorées. La couleur est celle de la palette du marquer, altenrativement on peut utiliser:
+  sans l'utilisation de l'<a Comment>Éditeur de commentaires</a>. Faire un clic-droit sur une case pour colorer une case et un clic-droit puis glisser la souris vers une autre case pour les flèches colorées. La couleur est celle de la palette du marquer, alternativement on peut utiliser:
   <li>Clic-droit: la couleur de la palette (vert par défaut)</li>
   <li>Ctrl + clic-droit: rouge</li>
   <li>Maj + clic-droit: jaune</li>
-  <li>Alt + clicl-droit: bleu</li>
+  <li>Alt + clic-droit: bleu</li>
   <li>Ctrl + Maj + clic-droit: orange</li>
   <li>Shift + Alt + right-click: cyan</li>
   <li>Maj + clic-gauche: vert</li>
@@ -896,13 +896,13 @@ set helpText(F,Moves) {<h1>Entrer des coups d'échecs</h1>
   Les coups <a Annotating Null>nuls</a> (vides) peuvent être utiles dans les variantes, où
   vous voulez sauter un coup d'un côté. Vous pouvez saisir un coup nul avec le
   souris en capturant un roi avec l'autre roi, ou avec le clavier en
-  en tapant "<b>--</b>" (c'est-à-dire en appuyant deux fois sur la touche moins), ou en apputant sur <b>Ctrl+Alt+0</b> (<menu>Édition: Coup nul</menu>).
+  en tapant "<b>--</b>" (c'est-à-dire en appuyant deux fois sur la touche moins), ou en appuyant sur <b>Ctrl+Alt+0</b> (<menu>Édition: Coup nul</menu>).
   </p>
   
   <h3><name Informant>Saisir des symboles d'annotation courants</h3>
   <p>Pour ajouter un <a NAGs>symbole d’annotation</a> comme !, ?! ou += au coup actuel,
   utilisez les boutons de la fenêtre <a Comment>Éditeur de commentaires</a>
-  (<b>Ctrl+E</b>), ou faites un clicc-droit sur le coup dans la fenêtre <a PGN>PGN</a>
+  (<b>Ctrl+E</b>), ou faites un clic-droit sur le coup dans la fenêtre <a PGN>PGN</a>
   et choisissez le symbole depuis le menu.</p>
   
   <p><b>Noter</b> que scidCommunity utilise également certains de ces symboles pour les annotations automatiques. A cet effet, ces symboles doivent être associés
@@ -930,7 +930,7 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   <li><b>3)</b> par informations d'en-tête telles que les joueurs, le résultat, la date, et </li>
   <li><b>4)</b> par texte dans les commentaires de position, et</li>
   <li><b>5)</b> par des suites spécifiques de coups.</li>
-  <p>Une sixième manière, pour les motifs que les quatre choix précédents ne peuvent pas
+  <p>Une sixième manière, pour les motifs que les choix précédents ne peuvent pas
   trouver est le <a CQL><b>Chess Query Language (CQL)</b></a> : on peut construire une
   requête depuis des blocs pré-construits ou entrer la position ou le coup que l’on
   recherche dans la fenêtre CQL (<b>Search, CQL...</b>)</p>
@@ -1297,7 +1297,7 @@ set helpText(F,Searches) {<h1>Recherches dans scidCommunity</h1>
   </p>
   <p>
   Vous pouvez effectuer des recherches par caractères génériques sensibles à la casse
-  pour les champs Blanc, Noir, Événement, Site et Roude (avec <b>?</b> représentant un
+  pour les champs Blanc, Noir, Événement, Site et Ronde (avec <b>?</b> représentant un
   caractère et <b>*</b> représentant zéro ou plusieurs caractères) en mettant le texte
   recherché entre guillemets doubles. Par exemple une recherche du site <b>USA</b>
   trouvera des villes américaines et aussi <b>Lausanne SUI</b>, ce qui est probablement
