@@ -248,7 +248,7 @@ menuText D ToolsTimeAnalysis "Zeitanalyse" 0 {Uhrzeitdiagramm für das aktuelle 
 menuText D ToolsBookTuning "Buch abstimmen" 0 {Buch abstimmen}
 menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein ChessBase-CTG-Buch in ein OpenBook Rich-Buch (.obr).}
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
-menuText D ToolsDownloadTWIC "TWIC-Partien herunter laden" 0 {Laden Sie die neueste The Week In Chess (TWIC)-Datei herunter}
+menuText D ToolsDownloadTWIC "TWIC-Partien herunterladen" 0 {Laden Sie die neueste The Week In Chess (TWIC)-Datei herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
 
 menuText D ToolsPInfo "Spielerinformation"  0 \
@@ -281,7 +281,7 @@ menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
-menuText D ToolsImportExportFolder "Ordner mit Datenbanken konvertrieren..." 0 \
+menuText D ToolsImportExportFolder "Ordner mit Datenbanken konvertieren..." 0 \
   {Verwandeln Sie jede PGN- und ChessBase-Datei in einem Ordner in eine Scid-Datenbank oder jede Scid-Datenbank in eine ChessBase-Datenbank}
 menuText D DbImportLumbra "Lumbra Gigabase importieren" 7 {Importieren Sie die Gigabase von Lumbra in eine neue oder offene Datenbank und überspringen Sie dabei bereits vorhandene Spiele}
 menuText D DbImportAjedrezCorr "Ajedrez-Korrespondenz importieren" 8 {Laden Sie die Ajedrez Data-Korrespondenzspiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
@@ -2582,7 +2582,7 @@ translate D AllInOneFolderHelp {Jede Datenbank wird direkt in den Zielordner ver
 translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben unverändert.}
 translate D FolderImport {Import: PGN- und ChessBase-Dateien werden zu Scid-Datenbanken}
 translate D FolderExport {Export: Scid-Datenbanken werden zu ChessBase-Datenbanken (2CBH)}
-translate D ExportFolderNote {Jede Scid-Datenbank (.si5), inklusive Unterordner, wird zu einer neuen ChessBase-Datenbank (.2cbh). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührtunverändert.}
+translate D ExportFolderNote {Jede Scid-Datenbank (.si5), inklusive Unterordner, wird zu einer neuen ChessBase-Datenbank (.2cbh). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unverändert.}
 translate D Convert {Konvertieren}
 translate D ChooseBothFolders {Wählen Sie einen vorhandenen Quellordner und einen vorhandenen Zielordner.}
 translate D AlreadyExistsSkipped {übersprungen, existiert bereits}
