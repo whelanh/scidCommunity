@@ -757,6 +757,8 @@ translate d Index {Stikordsregister}
 translate d LoadGame {Hent parti}
 translate d PgnOpenInViewer {Åbn i PGN-viseren}
 translate d MergeGame {Flet parti}
+translate d MergeVariation {Flet variation}
+translate d MergeVariationIn {Flet variation ind}
 translate d MergeGames {Flet partier}
 translate d MergeIncludeVars {Medtag variationer og kommentarer}
 translate d MergeUpToMove {Op at flytte:}

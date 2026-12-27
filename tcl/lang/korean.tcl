@@ -862,6 +862,8 @@ translate k Index {색깔}
 translate k LoadGame {게임로드}
 translate k PgnOpenInViewer {PGN 뷰어에서 열기}
 translate k MergeGame {긴급 경기}
+translate k MergeVariation {변형 병합}
+translate k MergeVariationIn {변형 병합}
 translate k MergeGames {긴급 경기}
 translate k MergeIncludeVars {변형 및 의견 포함}
 translate k MergeUpToMove {이동까지:}

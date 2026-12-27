@@ -821,6 +821,8 @@ translate b Index {সূচক}
 translate b LoadGame {লোড গেম}
 translate b PgnOpenInViewer {PGN ভিউয়ারে খুলুন}
 translate b MergeGame {গেম মার্জ করুন}
+translate b MergeVariation {একত্রীকরণ বৈচিত্র}
+translate b MergeVariationIn {এর মধ্যে বৈচিত্র একত্রিত করুন}
 translate b MergeGames {গেম মার্জ করুন}
 translate b MergeIncludeVars {বৈচিত্র এবং মন্তব্য অন্তর্ভুক্ত করুন}
 translate b MergeUpToMove {সরানো পর্যন্ত:}

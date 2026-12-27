@@ -822,6 +822,8 @@ translate V Index {מַדָד}
 translate V LoadGame {טען משחק}
 translate V PgnOpenInViewer {פתח ב-PGN Viewer}
 translate V MergeGame {משחק מיזוג}
+translate V MergeVariation {מיזוג וריאציה}
+translate V MergeVariationIn {מיזוג וריאציה ב}
 translate V MergeGames {מיזוג משחקים}
 translate V MergeIncludeVars {כלול וריאציות והערות}
 translate V MergeUpToMove {עד לזוז:}

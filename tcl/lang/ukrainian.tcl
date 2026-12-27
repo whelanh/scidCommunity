@@ -822,6 +822,8 @@ translate Q Index {Індекс}
 translate Q LoadGame {Завантажити гру}
 translate Q PgnOpenInViewer {Відкрити в PGN Viewer}
 translate Q MergeGame {Гра «Злиття».}
+translate Q MergeVariation {Варіація злиття}
+translate Q MergeVariationIn {Варіація злиття в}
 translate Q MergeGames {Злиття ігор}
 translate Q MergeIncludeVars {Додайте варіації та коментарі}
 translate Q MergeUpToMove {До переміщення:}

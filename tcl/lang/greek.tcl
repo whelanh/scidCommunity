@@ -853,6 +853,8 @@ translate G Index {Κατάλογος}
 translate G LoadGame {Φώρτωση παρτίδας}
 translate G PgnOpenInViewer {Άνοιγμα στο PGN Viewer}
 translate G MergeGame {Συνένωση παρτίδας}
+translate G MergeVariation {Παραλλαγή συγχώνευσης}
+translate G MergeVariationIn {Συγχώνευση παραλλαγής σε}
 translate G MergeGames {Συνένωση παρτίδων}
 translate G MergeIncludeVars {Συμπεριλάβετε παραλλαγές και σχόλια}
 translate G MergeUpToMove {Μέχρι να μετακινηθείτε:}

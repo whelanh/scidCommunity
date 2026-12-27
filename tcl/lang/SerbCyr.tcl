@@ -862,6 +862,8 @@ translate J Index {Индекс}
 translate J LoadGame {Лоад Гаме}
 translate J PgnOpenInViewer {Отворите у ПГН Виевер-у}
 translate J MergeGame {Игра спајања}
+translate J MergeVariation {Варијација спајања}
+translate J MergeVariationIn {Споји варијацију у}
 translate J MergeGames {Мерге Гамес}
 translate J MergeIncludeVars {Укључите варијације и коментаре}
 translate J MergeUpToMove {До померања:}

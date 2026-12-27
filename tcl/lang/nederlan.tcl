@@ -850,6 +850,8 @@ translate N Index {Index}
 translate N LoadGame {Partij laden}
 translate N PgnOpenInViewer {Openen in PGN-viewer}
 translate N MergeGame {Partij Samenvoegen}
+translate N MergeVariation {Variatie samenvoegen}
+translate N MergeVariationIn {Variatie samenvoegen}
 translate N MergeGames {Voeg Partijen Samen}
 translate N MergeIncludeVars {Voeg variaties en opmerkingen toe}
 translate N MergeUpToMove {Tot verplaatsen:}

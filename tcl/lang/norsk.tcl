@@ -831,6 +831,8 @@ translate O Index {Innhold}
 translate O LoadGame {Hent parti}
 translate O PgnOpenInViewer {Åpne i PGN Viewer}
 translate O MergeGame {Smelt parti}
+translate O MergeVariation {Slå sammen variant}
+translate O MergeVariationIn {Slå sammen Variasjon inn}
 translate O MergeGames {Slå sammen spill}
 translate O MergeIncludeVars {Inkluder varianter og kommentarer}
 translate O MergeUpToMove {Opp for å flytte:}

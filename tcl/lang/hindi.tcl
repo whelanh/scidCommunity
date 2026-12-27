@@ -821,6 +821,8 @@ translate h Index {अनुक्रमणिका}
 translate h LoadGame {खेल लोड करें}
 translate h PgnOpenInViewer {पीजीएन व्यूअर में खोलें}
 translate h MergeGame {मर्ज गेम}
+translate h MergeVariation {मर्ज वेरिएशन}
+translate h MergeVariationIn {वेरिएशन को इसमें मर्ज करें}
 translate h MergeGames {खेलों को मर्ज करें}
 translate h MergeIncludeVars {विविधताएँ और टिप्पणियाँ शामिल करें}
 translate h MergeUpToMove {स्थानांतरित करने के लिए ऊपर:}

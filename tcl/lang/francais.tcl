@@ -833,6 +833,8 @@ translate F Index {Index}
 translate F LoadGame {Charger cette partie}
 translate F PgnOpenInViewer {Ouvrir dans le visionneur PGN}
 translate F MergeGame {Fusionner la partie comme variante}
+translate F MergeVariation {Variation de fusion}
+translate F MergeVariationIn {Fusionner la variation dans}
 translate F MergeGames {Fusionner les parties}
 translate F MergeIncludeVars {Inclure des variantes et des commentaires}
 translate F MergeUpToMove {Jusqu'à bouger :}

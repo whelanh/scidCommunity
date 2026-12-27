@@ -862,6 +862,8 @@ translate A Index {索引}
 translate A LoadGame {ゲームをロードする}
 translate A PgnOpenInViewer {PGN ビューアで開く}
 translate A MergeGame {マージゲーム}
+translate A MergeVariation {マージバリエーション}
+translate A MergeVariationIn {バリエーションをマージ}
 translate A MergeGames {ゲームをマージする}
 translate A MergeIncludeVars {バリエーションやコメントを含める}
 translate A MergeUpToMove {移動まで:}

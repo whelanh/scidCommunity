@@ -830,6 +830,8 @@ translate B Index {Índice}
 translate B LoadGame {Carrega jogo}
 translate B PgnOpenInViewer {Abrir no visualizador PGN}
 translate B MergeGame {Fazer fusão do jogo}
+translate B MergeVariation {Mesclar Variação}
+translate B MergeVariationIn {Mesclar variação em}
 translate B MergeGames {Fusão dos jogos}
 translate B MergeIncludeVars {Incluir variações e comentários}
 translate B MergeUpToMove {Até mover:}

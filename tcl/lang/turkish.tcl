@@ -825,6 +825,8 @@ translate T Index {Dizin}
 translate T LoadGame {Oyunu Yükle}
 translate T PgnOpenInViewer {PGN Görüntüleyicide Aç}
 translate T MergeGame {Oyunu Birleştir}
+translate T MergeVariation {Varyasyonu Birleştir}
+translate T MergeVariationIn {Varyasyonu Birleştir}
 translate T MergeGames {Oyunları Birleştir}
 translate T MergeIncludeVars {Varyasyonları ve yorumları dahil edin}
 translate T MergeUpToMove {Harekete geçin:}

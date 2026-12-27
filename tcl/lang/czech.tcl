@@ -825,6 +825,8 @@ translate C Index {Index}
 translate C LoadGame {Nathnout partii}
 translate C PgnOpenInViewer {Otevřít v prohlížeči PGN}
 translate C MergeGame {Pipojit partii}
+translate C MergeVariation {Sloučit variace}
+translate C MergeVariationIn {Sloučit variaci v}
 translate C MergeGames {Pipojit partie}
 translate C MergeIncludeVars {Zahrňte variace a komentáře}
 translate C MergeUpToMove {Nahoru k pohybu:}

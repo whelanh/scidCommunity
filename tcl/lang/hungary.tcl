@@ -829,6 +829,8 @@ translate H Index {Tárgymutató}
 translate H LoadGame {Játszma betöltése}
 translate H PgnOpenInViewer {Megnyitás a PGN Viewerben}
 translate H MergeGame {Játszma beolvasztása}
+translate H MergeVariation {Változat egyesítése}
+translate H MergeVariationIn {Változat egyesítése}
 translate H MergeGames {Játszmák beolvasztása}
 translate H MergeIncludeVars {Tartalmazzon változatokat és megjegyzéseket}
 translate H MergeUpToMove {Mozgásig:}

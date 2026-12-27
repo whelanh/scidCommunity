@@ -828,6 +828,8 @@ translate R Index {Индекс}
 translate R LoadGame {Загрузка партии}
 translate R PgnOpenInViewer {Открыть в программе просмотра PGN}
 translate R MergeGame {Объединение партий}
+translate R MergeVariation {Объединить вариант}
+translate R MergeVariationIn {Объединить вариацию в}
 translate R MergeGames {Объединение партий}
 translate R MergeIncludeVars {Включите варианты и комментарии}
 translate R MergeUpToMove {Готов двигаться:}

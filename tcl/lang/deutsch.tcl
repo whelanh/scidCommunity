@@ -855,6 +855,8 @@ translate D Index {Index}
 translate D LoadGame {Partie laden}
 translate D PgnOpenInViewer {Im PGN Viewer öffnen}
 translate D MergeGame {Partie zusammenfügen}
+translate D MergeVariation {Variation zusammenführen}
+translate D MergeVariationIn {Variation in zusammenführen}
 translate D MergeGames {Partien kombinieren}
 translate D MergeIncludeVars {Fügen Sie Variationen und Kommentare hinzu}
 translate D MergeUpToMove {Bis zum Zug:}

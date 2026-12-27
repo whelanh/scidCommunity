@@ -862,6 +862,8 @@ translate g Index {Индекс}
 translate g LoadGame {Зареждане на играта}
 translate g PgnOpenInViewer {Отворете в PGN Viewer}
 translate g MergeGame {Игра за сливане}
+translate g MergeVariation {Вариация на сливане}
+translate g MergeVariationIn {Сливане на вариация в}
 translate g MergeGames {Обединяване на игри}
 translate g MergeIncludeVars {Включете варианти и коментари}
 translate g MergeUpToMove {До преместване:}

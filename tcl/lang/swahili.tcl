@@ -821,6 +821,8 @@ translate Z Index {Kielezo}
 translate Z LoadGame {Mchezo wa Kupakia}
 translate Z PgnOpenInViewer {Fungua katika Kitazamaji cha PGN}
 translate Z MergeGame {Unganisha Mchezo}
+translate Z MergeVariation {Unganisha Tofauti}
+translate Z MergeVariationIn {Unganisha Tofauti katika}
 translate Z MergeGames {Unganisha Michezo}
 translate Z MergeIncludeVars {Jumuisha tofauti na maoni}
 translate Z MergeUpToMove {Juu ya kusonga:}

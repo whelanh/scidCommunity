@@ -844,6 +844,8 @@ translate K Index {Ïndex}
 translate K LoadGame {Cargar partida}
 translate K PgnOpenInViewer {Obre al PGN Viewer}
 translate K MergeGame {Incorporar partida}
+translate K MergeVariation {Variació de combinació}
+translate K MergeVariationIn {Combina la variació a}
 translate K MergeGames {Barrejar o fusionar partides}
 translate K MergeIncludeVars {Incloeu variacions i comentaris}
 translate K MergeUpToMove {Fins a moure's:}

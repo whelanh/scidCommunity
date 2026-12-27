@@ -862,6 +862,8 @@ translate L Index {Index}
 translate L LoadGame {Încărcați jocul}
 translate L PgnOpenInViewer {Deschideți în PGN Viewer}
 translate L MergeGame {Merge Game}
+translate L MergeVariation {Merge Variation}
+translate L MergeVariationIn {Merge Variation in}
 translate L MergeGames {Jocuri de îmbinare}
 translate L MergeIncludeVars {Includeți variații și comentarii}
 translate L MergeUpToMove {Până la mutare:}

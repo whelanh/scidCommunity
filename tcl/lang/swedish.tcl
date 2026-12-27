@@ -832,6 +832,8 @@ translate W Index {Index}
 translate W LoadGame {Ladda parti}
 translate W PgnOpenInViewer {Öppna i PGN Viewer}
 translate W MergeGame {Slå samman parti}
+translate W MergeVariation {Sammanfoga variant}
+translate W MergeVariationIn {Slå samman Variation in}
 translate W MergeGames {Slå samman partier}
 translate W MergeIncludeVars {Inkludera varianter och kommentarer}
 translate W MergeUpToMove {Upp för att flytta:}

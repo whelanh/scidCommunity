@@ -862,6 +862,8 @@ translate S Index {Índice}
 translate S LoadGame {Cargar partida}
 translate S PgnOpenInViewer {Abrir en Visor PGN}
 translate S MergeGame {Incorporar partida}
+translate S MergeVariation {Fusionar variación}
+translate S MergeVariationIn {Fusionar variación en}
 translate S MergeGames {Mezclar o fusionar partidas}
 translate S MergeIncludeVars {Incluir variaciones y comentarios.}
 translate S MergeUpToMove {Hasta moverse:}

@@ -799,6 +799,8 @@ translate M Index {索引}
 translate M LoadGame {Load Game}
 translate M PgnOpenInViewer {在 PGN 查看器中打开}
 translate M MergeGame {Merge Game}
+translate M MergeVariation {合并变体}
+translate M MergeVariationIn {合并变体}
 translate M MergeGames {Merge Games}
 translate M MergeIncludeVars {包括变化和评论}
 translate M MergeUpToMove {最多移动：}

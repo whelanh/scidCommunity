@@ -860,6 +860,8 @@ translate U Index {Hakemisto}
 translate U LoadGame {Lataa peli}
 translate U PgnOpenInViewer {Avaa PGN Viewerissa}
 translate U MergeGame {Yhdistä peli}
+translate U MergeVariation {Yhdistä muunnelma}
+translate U MergeVariationIn {Yhdistä variaatio}
 translate U MergeGames {Yhdistä pelit}
 translate U MergeIncludeVars {Sisällytä muunnelmia ja kommentteja}
 translate U MergeUpToMove {Liikkumaan asti:}
