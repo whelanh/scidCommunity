@@ -178,10 +178,10 @@ menuText D WindowsBook "Buchfenster" 0 {Buchfenster öffnen/schließen}
 menuText D WindowsCorrChess "Fernschachfenster" 0 {Öffnet/schließt das Fernschachfenster}
 menuText D WindowsGraph "Analysediagramm" 0 {Öffnen Sie das Diagrammfenster mit den Zugzeiten und -bewertungen}
 menuText D WindowsWebInterface "Webinterface" 0 {Starten Sie das Webinterface und öffnen Sie es in Ihrem Webbrowser (es dient Ihrem Basisordner und den zuletzt verwendeten Datenbanken).}
-menuText D WindowsWebStop "Stoppen Sie die Webschnittstelle" 1 {Stoppen Sie die Weboberfläche}
-menuText D WindowsPresentationBoard "Präsentationstafel" 0 {Öffnen/schließen Sie ein reines Brett-Fenster, das sich an das Hauptbrett anschließt, für einen Projektor oder einen zweiten Bildschirm}
-menuText D WindowsPresentationFreeze "Präsentationstafel einfrieren" 0 {Stoppen Sie die Präsentationstafel bzw. setzen Sie sie fort, damit Sie durch das Spiel navigieren können, ohne dass das Publikum es sieht}
-translate D PresentationFrozen {Eingefroren – die Präsentationstafel folgt nicht}
+menuText D WindowsWebStop "Webschnittstelle beenden" 1 {Den Server für die Weboberfläche beenden}
+menuText D WindowsPresentationBoard "Präsentationsbrett" 0 {Öffnen/Schließen Sie ein reines Brett-Fenster, dass das Hauptbrett spiegelt (für einen Projektor oder einen zweiten Bildschirm)}
+menuText D WindowsPresentationFreeze "Präsentationsbrett fixieren" 0 {Präsentationsbrett in aktueller Stellung fixieren/lösen.}
+translate D PresentationFrozen {Fixiert – das Präsentationsbrett folgt nicht dem Hauptbrett}
 
 menuText D WindowsEPD "EPD-Fenster..." 0 {Öffnen Sie ein EPD-Editorfenster (Positionsdatei).}
 
@@ -248,7 +248,7 @@ menuText D ToolsTimeAnalysis "Zeitanalyse" 0 {Uhrzeitdiagramm für das aktuelle 
 menuText D ToolsBookTuning "Buch abstimmen" 0 {Buch abstimmen}
 menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein ChessBase-CTG-Buch in ein OpenBook Rich-Buch (.obr).}
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
-menuText D ToolsDownloadTWIC "Laden Sie TWIC-Spiele herunter" 0 {Laden Sie die neuesten The Week In Chess (TWIC)-Spiele herunter}
+menuText D ToolsDownloadTWIC "TWIC-Partien herunterladen" 0 {Laden Sie die neueste The Week In Chess (TWIC)-Datei herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
 
 menuText D ToolsPInfo "Spielerinformation"  0 \
@@ -281,7 +281,7 @@ menuText D ToolsImportOne "Eine PGN-Partie importieren..." 16 \
   {Eine Partie im PGN-Format eingeben oder einfügen}
 menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
-menuText D ToolsImportExportFolder "Einen Ordner mit Datenbanken importieren/exportieren..." 0 \
+menuText D ToolsImportExportFolder "Ordner mit Datenbanken konvertieren..." 0 \
   {Verwandeln Sie jede PGN- und ChessBase-Datei in einem Ordner in eine Scid-Datenbank oder jede Scid-Datenbank in eine ChessBase-Datenbank}
 menuText D DbImportLumbra "Lumbra Gigabase importieren" 7 {Importieren Sie die Gigabase von Lumbra in eine neue oder offene Datenbank und überspringen Sie dabei bereits vorhandene Spiele}
 menuText D DbImportAjedrezCorr "Ajedrez-Korrespondenz importieren" 8 {Laden Sie die Ajedrez Data-Korrespondenzspiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
@@ -333,7 +333,7 @@ menuText D OptionsMovesHighlightLastMoveArrow "Pfeil anzeigen" 0 {mit einem Pfei
 menuText D OptionsMovesHighlightLastMoveNag "Zugbewertung anzeigen" 0
 menuText D OptionsMovesHighlightLastMoveEval "Stellungsbewertung anzeigen" 0
 menuText D OptionsMoves "Züge" 0 {Zugeingabeoptionen}
-menuText D OptionsGamelist "Spieleliste" 0 {Optionen für die Spielliste}
+menuText D OptionsGamelist "Partieliste" 0 {Optionen für die Partieliste}
 menuText D OptionsMovesAnimate "Animation" 0 \
   {Zeit für Zuganimation einstellen}
 menuText D OptionsMovesDelay "Autom. Vorspielen..." 7 \
@@ -357,7 +357,7 @@ menuText D OptionsMovesKey "Autom. Zugergänzung" 10 \
 menuText D OptionsMovesShowVarArrows "Pfeile für Varianten anzeigen" 0 {Zeige Pfeile in Varianten an: ja/nein}
 menuText D OptionsMovesShowEngineVariationArrows "Engine-Varianten-Pfeile" 0 {Schaltet die mehrfarbigen drei Variantenpfeile im multiPV Modus aus}
 menuText D OptionsMovesGlossOfDanger "Bedrohte Figuren einfärben" 0 {Markieren von gefärdeten Figuren ein/ausschalten}
-translate D OptionsGlistWheelRows {Reihen pro Radkerbe}
+translate D OptionsGlistWheelRows {Zeilen pro Mausrad-Bewegung}
 translate D OptionsMovesTreeDepth {Standardmäßige Verschiebetiefe des Baumfensters}
 translate D OptionsMovesEnginePvLength {Länge der Motor-PV-Anzeige}
 translate D OptionsMovesEngineHistory {Suchverlauf der Suchmaschine anzeigen}
@@ -369,7 +369,7 @@ menuText D OptionsResources "Ressourcen..." 0 {Standard Dateien und Verzeichniss
 menuText D OptionsWindowsDock "Fenster anheften" 0 {Fenster in der Hauptanwendung öffnen}
 menuText D OptionsWindowsSaveLayout "Layout speichern" 0 {Speichern des aktuellen Fensterlayout}
 menuText D OptionsWindowsRestoreLayout "Layout laden" 0 {Gespeichertes Fensterlayout wieder herstellen}
-menuText D OptionsResetGeometry "Fenstergeometrie zurücksetzen" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
+menuText D OptionsResetGeometry "Fenstergeometrie zurücksetzen" 0 "Alle gespeicherten Fensterpositionen und -größen auf Standardwerte zurücksetzten"
 menuText D OptionsLayoutDefault "1 (Standard)" 0
 menuText D OptionsWindowsShowGameInfo "Partieinformationen" 0 {Partieinformation anzeigen}
 menuText D OptionsWindowsAutoLoadLayout "Automatisch laden: 1. Layout" 0 {Lädt das erste definierte Layout automatisch beim Programmstart}
@@ -791,7 +791,7 @@ translate D LichessStudyLoading {Laden Sie Ihr Studium...}
 translate D LichessStudyAccountStatus {Konto %s: %s Studien. Wählen Sie eines aus und klicken Sie auf „Veröffentlichen“.}
 translate D LichessStudyTokenInvalid {Das Token enthält ungültige Zeichen: Kopieren Sie es erneut von Lichess.}
 translate D LichessStudySaveTokenFirst {Speichern Sie zuerst Ihren Lichess-Token.}
-translate D LichessStudyChecking {Studie wird geprüft %s...}
+translate D LichessStudyChecking {Studie wird analysiert %s...}
 translate D LichessStudyPickStudy {Wählen Sie zunächst eine Studie aus der Liste aus.}
 translate D LichessStudyAddLinkPrompt {Fügen Sie den Link einer Studie ein, z.B. https://lichess.org/study/AbCd1234}
 translate D LichessStudyNameLength {Der Studienname muss 2 bis 100 Zeichen lang sein.}
@@ -857,7 +857,7 @@ translate D PgnOpenInViewer {Im PGN Viewer öffnen}
 translate D MergeGame {Partie zusammenfügen}
 translate D MergeGames {Partien kombinieren}
 translate D MergeIncludeVars {Fügen Sie Variationen und Kommentare hinzu}
-translate D MergeUpToMove {Bis zum Umzug:}
+translate D MergeUpToMove {Bis zum Zug:}
 translate D MergeUnsavedGame {das offene Spiel, noch nicht gespeichert}
 translate D MergeChooseGame {Wählen Sie in der Liste das Spiel aus, mit dem Sie zusammenführen möchten.}
 translate D MergeNothingNew {Dieses Spiel hat bereits alle diese Züge.}
@@ -1291,16 +1291,16 @@ translate D MoveLabelForced {Erzwungen}
 translate D MoveLabelBook {Theorie}
 translate D GameComment {Partie Kritik}
 translate D GameCommentTooltip {Durchsuchen Sie das Spiel nach kommentierten Zügen und erstellen Sie eine KI-Zusammenfassung}
-translate D ReviewGameButton {Partie prüfen}
-translate D ReviewGameButtonTooltip {Züge der aktuellen Variante bewerten und eintragen}
+translate D ReviewGameButton {Partie kommentieren}
+translate D ReviewGameButtonTooltip {Alle Züge der aktuellen Partie bewerten und kommentieren}
 translate D ReviewMoveButton {Zugkommentar}
 translate D ReviewMoveButtonTooltip {Aktuellen Zug bewerten und eintragen}
-translate D ReviewSettings {Einstellungen der Prüfung}
+translate D ReviewSettings {Einstellungen der Kommentierung}
 translate D ReviewSettingsTooltip {Bewertungsvorgaben konfigurieren}
 translate D ToolsWhatThreat {Was droht?}
-translate D ToolsWhatThreatTooltip {Frage die Engine, was die Seite am Zug droht}
+translate D ToolsWhatThreatTooltip {Frage die Engine, was der Seite am Zug droht}
 translate D WhatThreatRunning {Eine Drohungsanalyse läuft bereits.}
-translate D WhatThreatNoEngine {Keine Engine ist eingerichtet. Wähle eine unter Werkzeuge -> Engine konfigurieren oder öffne zuerst ein Engine-Fenster.}
+translate D WhatThreatNoEngine {Keine Engine eingerichtet. Wähle unter Werkzeuge -> Engine konfigurieren oder öffne zuerst ein Engine-Fenster.}
 translate D WhatThreatNoPosition {Es gibt keine Stellung zum Ansehen.}
 translate D WhatThreatNoMove {Hier gibt es keinen Zug zum Kommentieren. Gehe zuerst zu einem Zug in der Partie.}
 translate D WhatThreatFailed {Die Drohungsanalyse konnte nicht laufen: %s}
@@ -1316,7 +1316,7 @@ translate D ReviewCloudEval {Cloud pre-pass}
 translate D ReviewEstimatedRating {Leistungswertung (aus dieser Partie)}
 translate D ReviewOpeningMoves {Eröffnungszüge}
 translate D ReviewFromPreset {%s (aus dem Motorprofil)}
-translate D ReviewProgress {Position %s von %s wird geprüft}
+translate D ReviewProgress {Position %s von %s wird analysiert}
 translate D ReviewWaitForDepth {Warte auf Tiefe %s}
 translate D ReviewFailed {Prüfung fehlgeschlagen: %s}
 translate D ReviewCoach {Trainertext}
@@ -1440,7 +1440,7 @@ translate D EngineShortcut {Abkürzung}
 translate D EngineShortcutNone {Keiner}
 translate D EngineShortcutWindow {Fenster %s (%s)}
 translate D EngineShortcutKeys {Tastenkombinationen}
-translate D EngineShortcutKeysHelp {Wählen Sie den Schlüssel, der jedes Engine-Fenster startet. Drücken Sie Ändern... und dann die gewünschte Tastenkombination. Ein Schlüssel, der bereits von einem anderen Befehl verwendet wurde, wird abgelehnt.}
+translate D EngineShortcutKeysHelp {Wählen Sie die Taste aus, mit der das jeweilige Enginefenster geöffnet wird. Klicken Sie auf „Ändern…“ und geben Sie dann die gewünschte Tastenkombination ein. Eine bereits verwendete Taste wird nicht akzeptiert.}
 translate D EngineShortcutChange {Ändern...}
 translate D EngineShortcutReset {Zurücksetzen auf F2 und F3}
 translate D EngineShortcutPress {Drücken Sie die neue Tastenkombination für Engine Window %s.\nEscape bricht ab.}
@@ -1782,7 +1782,7 @@ translate D WhiteAttack {Weiß hat den Angriff}
 translate D BlackAttack {Schwarz hat den Angriff}
 translate D BetterIs {Besser ist}
 translate D WorseMove {Schlimmer noch}
-translate D EquivalentMove {Gleichwertiger Umzug}
+translate D EquivalentMove {Gleichwertiger Zug}
 
 # Board search:
 translate D BoardSearch {Brettsuche}
@@ -2158,7 +2158,7 @@ translate D ExportSymbolStyle {Symbolische Notation }
 translate D ExportStripMarks \
   {Felder-/Pfeilemarkierzeichen\naus den Kommentaren entfernen}
 translate D OptionsExportEol {Zeilenenden:}
-translate D OptionsExportEolNative {Einheimisch}
+translate D OptionsExportEolNative {Nativ}
 translate D OptionsPGNExport {PGN-Export}
 translate D OptionsTagOrderIntro {Reihenfolge der verbleibenden PGN-Tags beim Schreiben eines Spiels. Der Seven Tag Roster wird gemäß dem PGN-Standard immer zuerst geschrieben.}
 translate D OptionsTagOrderStr {Sieben-Tag-Liste (fest): Ereignis, Ort, Datum, Runde, Weiß, Schwarz, Ergebnis}
@@ -2298,7 +2298,7 @@ translate D white {Weiß}
 translate D black {Schwarz}
 translate D both {beide}
 translate D configurePlayEngine {Spielen gegen Engine}
-translate D UseChessClock {Benutze eine Schachuhr}
+translate D UseChessClock {Mit Schachuhr spielen}
 translate D Play {Spielen}
 translate D Noblunder {Kein Fehler}
 translate D blunder {Fehler}
@@ -2367,19 +2367,19 @@ translate D ChooseTrainingBase {Trainingsdatenbank auswählen}
 translate D Thinking {Denke...}
 translate D AnalyzeDone {Analyse beendet}
 translate D WinWonGame {Gewinne gewonnene Partie}
-translate D TacticsEngineStartFail {Der Taktik-Motor konnte nicht gestartet werden: %s}
-translate D TacticsEngineGone {Der Taktik-Motor wurde beendet: %s}
-translate D TacticsNoAssessment {Der Motor hat für diese Stellung keine Bewertung geliefert}
+translate D TacticsEngineStartFail {Die Taktik-Engine konnte nicht gestartet werden: %s}
+translate D TacticsEngineGone {Die Taktik-Engine wurde beendet: %s}
+translate D TacticsNoAssessment {Die Engine hat für diese Stellung keine Bewertung geliefert}
 translate D Lines {Variantenzahl}
 translate D ConfigureUCIengine {UCI Engine konfigurieren}
 translate D SpecificOpening {Ausgewählte Eröffnung}
 translate D StartNewGame {Neue Partie}
 translate D Opening {Eröffnung}
 translate D StartFromCurrentPosition {Von aktueller Position starten}
-translate D ShowDigitalClock {Show digital clock}
-translate D ClockFromGame {Start from the time recorded in the game}
-translate D ClocksContinued {Clocks continued from the game}
-translate D ClocksRestarted {Clocks restarted}
+translate D ShowDigitalClock {Digitaluhr anzeigen}
+translate D ClockFromGame {Mit der in der Partie gespeicherten Zeit starten}
+translate D ClocksContinued {Uhr aus der Partie übernehmen}
+translate D ClocksRestarted {Uhren zurücksetzen}
 translate D FixedDepth {Feste Tiefe}
 translate D Nodes {Knoten} 
 translate D Depth {Tiefe}
@@ -2399,7 +2399,7 @@ translate D Hash {Hash Speicher}
 translate D OwnBook {Engine Buch verwenden}
 translate D BookFile {Eröffnungsbuch}
 translate D AddScoreToShortAnnotations {Bewertung hinzufügen}
-translate D AddScoreToAllMoves {Fügen Sie allen Zügen Punkte hinzu}
+translate D AddScoreToAllMoves {Alle Züge bewerten}
 translate D Export {Export}
 translate D BookPartiallyLoaded {Buch teilweise geladen}
 # Opening names used in tacgame.tcl
@@ -2502,7 +2502,7 @@ translate D FICSRegisteredPlayer {Nur registrierte Spieler}
 translate D FICSFreePlayer {Nur freie Spieler}
 translate D FICSNetError {Netzwerkfehler\nKeine Verbindung zu }
 translate D OptionsFICS {FICS}
-translate D FICSTerminalColor {Terminalfarbe}
+translate D FICSTerminalColor {Hintergrundfarbe}
 translate D FICSTextColor {Textfarbe}
 
 # Game review
@@ -2579,10 +2579,10 @@ translate D KeepFolderStructure {Behalten Sie die Ordnerstruktur bei}
 translate D KeepFolderStructureHelp {Jeder Unterordner der Quelle erhält denselben Unterordner im Ziel.}
 translate D AllInOneFolder {Alles in einem Ordner}
 translate D AllInOneFolderHelp {Jede Datenbank wird direkt in den Zielordner verschoben. Wiederholte Namen erhalten _2, _3...}
-translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
+translate D ConvertFolderNote {Jede .pgn-, .2cbh- und .cbh-Datei, einschließlich Unterordnern, wird zu einer neuen Scid-Datenbank (.si5). Datenbanken, die sich bereits im Ziel befinden, bleiben unverändert.}
 translate D FolderImport {Import: PGN- und ChessBase-Dateien werden zu Scid-Datenbanken}
 translate D FolderExport {Export: Scid-Datenbanken werden zu ChessBase-Datenbanken (2CBH)}
-translate D ExportFolderNote {Jede Scid-Datenbank (.si5), inklusive Unterordner, wird zu einer neuen ChessBase-Datenbank (.2cbh). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unberührt.}
+translate D ExportFolderNote {Jede Scid-Datenbank (.si5), inklusive Unterordner, wird zu einer neuen ChessBase-Datenbank (.2cbh). Datenbanken, die sich bereits im Ziel befinden, bleiben davon unverändert.}
 translate D Convert {Konvertieren}
 translate D ChooseBothFolders {Wählen Sie einen vorhandenen Quellordner und einen vorhandenen Zielordner.}
 translate D AlreadyExistsSkipped {übersprungen, existiert bereits}
@@ -2649,7 +2649,7 @@ translate D BatchCompleted {Beendet}
 translate D BatchGames {Spiele}
 translate D BatchProcessed {verarbeitet}
 translate D BatchUnscoredPlies {Halbzüge ohne Urteil: %s}
-translate D TablebaseWindow {Endspieltabellen-Fenster}
+translate D TablebaseWindow {Endspieltabellen}
 translate D TBWinMoves {--- Gewinnzüge ---}
 translate D TBDrawMoves {--- Remiszüge ---}
 translate D TBLossMoves {--- Verlustzüge ---}
@@ -2712,7 +2712,7 @@ translate D ICCFOpponent {Gegner}
 translate D ICCFEvent {Ereignis}
 translate D ICCFLastMove {Letzter Zug}
 translate D ICCFSent {Gesendet}
-translate D ICCFYourMove {Ihr Umzug}
+translate D ICCFYourMove {Ihr Zug}
 translate D ICCFOfferDraw {Remis anbieten}
 translate D ICCFResign {Zurücktreten}
 translate D ICCFWaiting {Warten}
@@ -2757,7 +2757,7 @@ translate D LSSBlackElo {BElo}
 translate D LSSEvent {Ereignis}
 translate D LSSLastMove {Letzter Zug}
 translate D LSSSent {Gesendet}
-translate D LSSYourMove {Ihr Umzug}
+translate D LSSYourMove {Ihr Zug}
 translate D LSSOfferDraw {Angebotsverlosung}
 translate D LSSResign {Zurücktreten}
 translate D LSSWaiting {Warten}
@@ -2790,13 +2790,13 @@ translate D RtfImportSuccessMulti {%d Spiele wurden erfolgreich in die Zwischena
 # Review progress pane (#422 item 3).
 # Keep this block before the CQL entries: the language files carry it there,
 # and tcl/lang/propagatelang.tcl compares entry positions.
-translate D ReviewProgressTitle {Überprüfen Sie den Fortschritt}
-translate D ReviewProgressIdle {Es läuft keine Rezension}
-translate D ReviewProgressGameOf {Spiel %s von %s}
-translate D ReviewProgressEngineWindow {Motorfenster %s}
+translate D ReviewProgressTitle {Partie kommentieren}
+translate D ReviewProgressIdle {Es läuft keine Partiekommentierung}
+translate D ReviewProgressGameOf {Partie %s von %s}
+translate D ReviewProgressEngineWindow {Enginefenster %s}
 translate D ReviewProgressRapid {Schnelles Kommentieren}
-translate D FinishGameGameChanged {das Spiel hat sich geändert, während „Spiel beenden“ lief; nichts wurde geschrieben}
-translate D FinishGameAtEnd {Das Finish-Spiel beginnt am Ende der Hauptlinie. Gehe zuerst bis zum Ende des Spiels}
+translate D FinishGameGameChanged {die Partie hat sich geändert, während „Spiel beenden“ lief; es wurde nichts gespeichert}
+translate D FinishGameAtEnd {Finish-Partie beginnt am Ende der Hauptvariante. Gehe zuerst bis zum Ende des Spiels}
 # CQL search:
 translate D CQLQuery {CQL-Abfrage}
 translate D CQLQueryHint {CQL-Abfrage, z. B. cql() mate oder cql(:gamenumber 1 10) K. Strg+Enter sucht.}
@@ -2805,7 +2805,7 @@ translate D CQLSearchFailed {Die CQL-Suche ist fehlgeschlagen:}
 translate D CQLUnreadableGames {%d Partie(n) konnten nicht gelesen werden}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
-translate D NagLimitReached {This move already carries the maximum number of annotation symbols}
+translate D NagLimitReached {Dieser Zug enthält bereits die maximale Anzahl an Anmerkungssymbolen.}
 
 translate D StackTitle {Stapel bearbeiten}
 translate D StackEdit {Stapel bearbeiten}
