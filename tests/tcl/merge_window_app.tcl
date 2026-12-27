@@ -289,6 +289,13 @@ check "Cancel closes" [expr {![winfo exists $w]}]
 checkEq "no grab is left" [grab current .] ""
 checkEq "nothing has changed" [state] $before
 
+openWindow $dst
+glist.ybar_ $glist moveto 0.5
+$w.b.cancel invoke
+check "closing cancels a pending reload of the list" \
+    [expr {[lsearch -glob [lmap id [after info] {after info $id}] "*glist.loadvalues_ $glist*"] < 0}]
+settle
+
 puts "-- the window opened twice"
 openWindow $dst
 set filter $merge(filter)
@@ -499,11 +506,13 @@ settle
 check "a short game is shown from the top" [expr {[$w.f.text dlineinfo 1.0] ne ""}]
 $w.b.cancel invoke
 sc_base switch $dst
-sc_game load 62
+set long [sc_base numGames $dst]
+sc_game load $long
 mergeGame $src 1
 settle
 set merge(base) $dst
-set merge(gnum) 62
+set merge(gnum) $long
+check "it is the long game" [expr {[lindex [firstChange] 0] > 30}] [firstChange]
 check "Merge Game shows it too" [lindex [firstChange] 1] "view [$w.f.text yview]"
 $w.b.cancel invoke
 sc_game load 5

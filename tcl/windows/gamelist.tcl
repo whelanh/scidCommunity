@@ -1160,6 +1160,7 @@ set glist_SortShortcuts { "N" "r" "m" "w" "W"
                     "y" "R" "i" "???" }
 
 proc glist.destroy_ {{w}} {
+  after cancel "glist.loadvalues_ $w"
   if {[info exists ::glistSortCache($w)]} {
     catch { sc_base sortcache $::glistBase($w) release $::glistSortCache($w) }
     unset ::glistSortCache($w)
