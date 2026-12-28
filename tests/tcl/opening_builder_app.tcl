@@ -26,7 +26,8 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 foreach f {utils/chessboard.tcl tools/move_labels.tcl tools/lichess_eval.tcl tools/review_cloud.tcl
-           windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
+           windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl
+           tools/opening_builder_ui.tcl} {
     source -encoding utf-8 [file join $root tcl $f]
 }
 
@@ -162,6 +163,25 @@ check "a Polyglot book answers at the root, with a numeric weight" \
 checkEq "... as a .bin book" [dict get $e4 kind] bin
 check "... with the FEN after the move" [string match "*4P3*" [dict get $e4 fen]]
 ::obuilder::tree::finish
+
+# The books the dialog offers; it starts from the first.
+set scidShareDir $root
+set scidBooksDir [file join [pwd] obuilder-books]
+file mkdir $scidBooksDir
+checkEq "without a book of one's own, the one that comes with the program" \
+    [lmap f [::obuilder::ui::books] { file tail $f }] Elo2400.bin
+foreach f {mine.obr a.bin} { close [::open [file join $scidBooksDir $f] w] }
+checkEq "... after an OBR, which judges the moves" \
+    [lmap f [::obuilder::ui::books] { file tail $f }] {mine.obr Elo2400.bin a.bin}
+set ::book::currentBook1 gone.obr
+checkEq "... but not one the Book window had and is no longer there" \
+    [file tail [lindex [::obuilder::ui::books] 0]] mine.obr
+unset ::book::currentBook1
+file delete -force $scidBooksDir
+set scidBooksDir [file join $root books]
+checkEq "... and once, when it is in the books folder too" \
+    [llength [lsearch -all [::obuilder::ui::books] *Elo2400.bin]] 1
+unset scidShareDir scidBooksDir
 
 # An OBR book through the real provider code, with sc_book's answer
 # recorded: 1.e4 green (0x80), 1.d4 !? (blue), 1.f3 red (0x40).
@@ -302,6 +322,141 @@ checkEq "the tree goes on from the root" [bodyWith $res] {1.e4 e5 2.Nf3 Nc6 3.Bb
 # year), the most recent date wins the tie: W9 played on 2024.01.09.
 set rootP [dict get [dict get [dict get $res nodes] 0] games]
 checkEq "the root counts only the games that reach it" $rootP 14
+
+# ----------------------------------------------------------- the open game --
+puts "the open game"
+# The dialog's part that writes, on the real game commands; only what
+# redraws the windows is left out.
+namespace eval ::notify { proc PosChanged {args} {} }
+proc updateMainGame {} {}
+proc tr {key} { return $key }
+proc undoFeature {action} {
+    if {$action eq "save"} { sc_game undoPoint } else { sc_game undo }
+}
+proc place {} { return [list [sc_game moves] [sc_var level] [sc_pos fen]] }
+proc startGame {pgn} {
+    sc_game new
+    sc_game import $pgn
+    sc_move start
+}
+set line {W9 2500 - B9 2400, 2024 1-0 (3)}
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
+
+# In a variation the user played: 2.d4 is the choice, the build goes below it.
+startGame "\[White \"Me\"\]\n\n1.e4 e5 (1...c5 2.Nc3 \$1 {Mine} Nc6) 2.Bc4 Nf6 *"
+sc_move forward 1
+sc_var moveInto 0
+set at [place]
+set before [body]
+set res [::obuilder::tree::run $b $p]
+check "it is written" [::obuilder::ui::addToGame $res {}]
+checkEq "in a variation, its moves become variations of what is there" [body] \
+    {1.e4 e5 ( 1...c5 2.Nc3 $1 {Mine} ( 2.Nf3 d6 3.d4 cxd4 ) 2...Nc6 ) 2.Bc4 Nf6 *}
+checkEq "the current position stays" [place] $at
+checkEq "a game with a header keeps it" [list [sc_game tags get White] [sc_game tags get Event]] {Me {}}
+set after [body]
+::obuilder::ui::addToGame $res {}
+checkEq "a second time adds nothing" [body] $after
+sc_game undo
+sc_game undo
+checkEq "one Undo takes a build back" [body] $before
+sc_game redo
+checkEq "... and Redo gives it back" [body] $after
+
+# The build does not look at the moves after the position.
+startGame "1.e4 e5 (1...a6 2.a3) 2.Bc4 (2.f4 exf4) 2...Nf6 *"
+set full [::obuilder::tree::run $b $p]
+sc_game new
+checkEq "a full game and an empty one give the same build" $full [::obuilder::tree::run $b $p]
+
+# Known moves are followed, also into a variation, and keep their notes.
+startGame "1.d4 (1.e4 \$6 {My note} e5 2.Nf3) 1...d5 *"
+::obuilder::tree::writeGame $full
+checkEq "the moves there are followed, the missing ones added" [body] \
+    "1.d4 ( 1.e4 \$6 {My note} 1...e5 ( 1...c5 2.Nf3 d6 3.d4 cxd4 ) 2.Nf3 Nc6 3.Bb5 a6 {$line} ) 1...d5 *"
+# A comment goes after the user's, a symbol only where there is none.
+startGame "1.e4 {My note} e5 \$2 *"
+sc_move forward 2
+foreach {op arg} {comment Theirs nag 14 comment Theirs} { ::obuilder::tree::sink $op $arg }
+sc_move back
+::obuilder::tree::sink comment Theirs
+::obuilder::tree::sink nag 14
+checkEq "notes and symbols of the user stay" [body] {1.e4 $14 {My note; Theirs} 1...e5 $2 {Theirs} *}
+
+# A line that transposes into the game is still written where it was built.
+startGame "1.e4 (1.Nf3 c5) 1...c5 2.Nf3 d6 *"
+sc_var moveInto 0
+sc_move forward 1
+::obuilder::tree::writeGame [::obuilder::tree::run $b $p]
+checkEq "a line that transposes stays where it was built" [body] \
+    {1.e4 ( 1.Nf3 c5 2.e4 d6 3.d4 cxd4 {W23 2400 - B23 2400, 2022 1-0 (3)} ) 1...c5 2.Nf3 d6 *}
+
+# A game that starts from a set-up position.
+sc_game new
+sc_game startBoard "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+set res [::obuilder::tree::run $b $p]
+::obuilder::tree::writeGame $res
+checkEq "a set-up position" [body] "2.Nf3 Nc6 3.Bb5 a6 {$line} *"
+
+# A game without a header gets the build's.
+sc_game new
+sc_move addSan e4
+::obuilder::ui::addToGame [::obuilder::tree::run $b $p] {}
+checkEq "a game without a header is named" [list [sc_game tags get Event] [sc_game tags get Black] \
+    [sc_game tags get Extra]] [list "White/Main lines/Tournament" "1.e4" "Annotator \"Opening Builder\"\n"]
+sc_game undo
+checkEq "... and Undo takes that back too" [sc_game tags get Event] ""
+
+# A build that cannot be written leaves the game as it was.
+sc_game new
+sc_move addSan e4
+set res [::obuilder::tree::run $b $p]
+set before [body]
+proc tk_messageBox {args} { set ::shown $args }
+rename ::obuilder::ui::nameGame nameGame_real
+proc ::obuilder::ui::nameGame {params} { error "no room" }
+checkEq "an error is reported" [::obuilder::ui::addToGame $res {}] 0
+check "... in a message" [string match "*no room*" $::shown] $::shown
+checkEq "... and nothing stays in the game" [body] $before
+rename ::obuilder::ui::nameGame {}
+rename nameGame_real ::obuilder::ui::nameGame
+
+# The whole of Build: the dialog is gone before the search starts, and what
+# came of it is said over the board.
+sc_game new
+sc_move addSan e4
+toplevel $::obuilder::ui::W
+set shown ""
+set during ""
+proc progressWindow {args} { set ::during [winfo exists $::obuilder::ui::W] }
+proc closeProgressWindow {args} { set ::focused {} }
+rename focus focusReal
+proc focus {args} { set ::focused $args }
+proc changeProgressWindow {args} {}
+proc progressCallBack {args} { return $::goOn }
+namespace eval ::pgn { proc showNotice {msg {ms 0}} { set ::shown $msg } }
+array set ::progressCanvas {cancel 0}
+set goOn 1
+array set ::obuilder::ui::opt [list base $b cloudEval 0 color w book ""]
+::obuilder::ui::loadPreset tournament
+set ::obuilder::ui::opt(minGames) 2
+set ::obuilder::ui::opt(minGamesMine) 2
+::obuilder::ui::run
+checkEq "the dialog closes when the build starts" $during 0
+checkEq "the outcome is shown" $shown ObuilderSummary
+# At times no window had the keyboard then, and Ctrl+Z did nothing.
+checkEq "the board gets the keyboard" $focused {-force .main.board}
+check "... and the lines are in the game" [string match "*2.Nf3*" [body]] [body]
+sc_game undo
+set before [body]
+set ::progressCanvas(cancel) 1
+::obuilder::ui::run
+checkEq "Cancel is said too" $shown ObuilderCancelled
+checkEq "... and adds nothing" [body] $before
+set ::progressCanvas(cancel) 0
+rename focus {}
+rename focusReal focus
+foreach name {progressWindow closeProgressWindow changeProgressWindow progressCallBack} { rename $name {} }
 
 # A search pumps events while it runs, and a window may borrow the game then.
 sc_game new
