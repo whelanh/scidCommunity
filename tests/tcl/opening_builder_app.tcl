@@ -484,6 +484,27 @@ set res [::obuilder::tree::run $b $p {apply {{d} { return 0 }}}]
 checkEq "cancel" [dict get $res status] cancelled
 check "nothing is left held after cancel" [expr {![::obuilder::tree::isOpen]}]
 
+# Cancel while the build is being set up, at each of its searches: every
+# filter goes back.
+rename sc_filter sc_filterReal
+proc sc_filter {op args} {
+    if {$op eq "search" && [incr ::searches] == $::stopAt} { error "cancelled" }
+    set res [sc_filterReal $op {*}$args]
+    if {$op eq "new"} { incr ::held }
+    if {$op eq "release"} { incr ::held -1 }
+    return $res
+}
+set left {}
+foreach stopAt {1 2 3 4 5} {
+    set searches 0
+    set held 0
+    catch { ::obuilder::tree::run $b $p }
+    lappend left $held
+}
+rename sc_filter {}
+rename sc_filterReal sc_filter
+checkEq "a cancelled start holds no filter" $left {0 0 0 0 0}
+
 sc_base close $b
 file delete -force $tmp
 puts "\n$checks checks, $fails failures"

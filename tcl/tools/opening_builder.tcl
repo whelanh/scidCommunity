@@ -67,18 +67,19 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     set evQueue {}
     if {$today eq ""} { set today [clock format [clock seconds] -format %Y] }
     set f [sc_filter new $base]
-    searchPosition $f {}
+    # Held before it is searched, like the sets: finish releases it if the
+    # search is cancelled.
     set S(f,) $f
+    searchPosition $f {}
     set side [dict get $params color]
     set elo [::obuilder::myElo $params]
-    set tf [headerFilter [list -[expr {$side eq "w" ? "welo" : "belo"}] "$elo 4000"]]
-    dict set S(sets) theory $tf
+    set tf [headerFilter theory [list -[expr {$side eq "w" ? "welo" : "belo"}] "$elo 4000"]]
     set years [expr {[dict exists $params trendYears] ? [dict get $params trendYears] : 5}]
     set rf [sc_filter new $base]
+    dict set S(sets) recent $rf
     sc_filter copy $base $rf $tf
     set dates [list -date "[expr {$today - $years + 1}].01.01 $today.12.31"]
     sc_filter search $base $rf header -filter AND {*}$dates
-    dict set S(sets) recent $rf
     # The replies are weighed on what opponents of about oppElo play now;
     # oppElo 0 is every opponent, unrated ones included.
     set crit $dates
@@ -88,8 +89,8 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
         set span [dict get $params oppSpan]
         lappend crit -$opp "[expr {max(1, $elo - $span)}] [expr {$elo + $span}]"
     }
-    dict set S(sets) current [headerFilter $crit]
-    dict set S(sets) strong [headerFilter [list -$opp "[dict get $params strongElo] 4000"]]
+    headerFilter current $crit
+    headerFilter strong [list -$opp "[dict get $params strongElo] 4000"]
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }
@@ -264,10 +265,11 @@ proc ::obuilder::tree::book {path} {
     return $out
 }
 
-# A new filter of the games that match header criteria `crit`.
-proc ::obuilder::tree::headerFilter {crit} {
+# The set `name`: a new filter of the games that match header criteria `crit`.
+proc ::obuilder::tree::headerFilter {name crit} {
     variable S
     set f [sc_filter new $S(base)]
+    dict set S(sets) $name $f
     sc_filter search $S(base) $f header -filter RESET {*}$crit
     return $f
 }
