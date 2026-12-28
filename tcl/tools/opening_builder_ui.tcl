@@ -400,7 +400,8 @@ proc ::obuilder::ui::openingName {} {
         while {1} {
             set name [sc_game info ECO]
             if {$name ne "" || [sc_pos isAt start]} break
-            sc_move back
+            # At the start of a variation "sc_move back" stays where it is.
+            if {[sc_pos isAt vstart]} { sc_var exit } else { sc_move back }
         }
     }
     sc_game pop

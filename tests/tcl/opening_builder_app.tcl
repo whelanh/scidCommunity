@@ -407,6 +407,31 @@ checkEq "a game without a header is named" [list [sc_game tags get Event] [sc_ga
 sc_game undo
 checkEq "... and Undo takes that back too" [sc_game tags get Event] ""
 
+# The opening's name from inside a variation without a named position: the
+# search goes on along the line the variation leaves. The limit on sc_move
+# makes a search that never ends fail instead of hanging.
+sc_eco read [file join $root scid.eco]
+sc_game new
+foreach m {e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3} { sc_move addSan $m }
+set named [sc_game info ECO]
+foreach m {Na5 Bc2 c5 a3 h6 a4 g6 Na3 Kg7 Kh1 Rb8} { sc_move addSan $m }
+sc_move back
+sc_var create
+sc_move addSan Ra7
+set place [sc_pos location]
+rename sc_move sc_moveReal
+set steps 0
+proc sc_move {args} {
+    if {[incr ::steps] > 100} { error "no end" }
+    return [sc_moveReal {*}$args]
+}
+set found [::obuilder::ui::openingName]
+rename sc_move {}
+rename sc_moveReal sc_move
+check "the line has a named position" [expr {$named ne ""}]
+check "the opening is found from a variation" [expr {$found ne "" && $steps <= 100}] "'$found' after $steps steps"
+checkEq "... and the game stays where it was" [sc_pos location] $place
+
 # The fractions of Advanced: 5 for 5 % would leave the file empty.
 checkEq "a share above 1 cannot be typed" [lmap v {"" . .5 0.05 1 1.5 5} { ::obuilder::ui::validNumber $v real }] \
     {1 1 1 1 1 0 0}
