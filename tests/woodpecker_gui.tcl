@@ -592,6 +592,19 @@ proc ::wpgui::run {} {
     checkEq "both options can be turned off again" \
         [list $::woodpecker::ui::autoPause $::woodpecker::ui::noIdlePause] {0 0}
 
+    # The first session of a new cycle: the panel's bars show today's count, so
+    # the notice must not repeat it (it would stay at the count of the start).
+    rename ::tk_messageBox ::wpgui::messageBox
+    proc ::tk_messageBox {args} { return yes }
+    ::woodpecker::ui::train $dir
+    rename ::tk_messageBox {}
+    rename ::wpgui::messageBox ::tk_messageBox
+    wait 500
+    checkEq "a new cycle starts" $::woodpecker::ui::run(cycle) 2
+    checkEq "without a notice" $::woodpecker::ui::txt(notice) ""
+    ::woodpecker::ui::exitSession
+    wait 800
+
     # The inner circle with Open Puzzle Database: a puzzle deleted while the
     # dialog is open must not reach the circle it writes.
     set dir5 [::woodpecker::set::newDir "GUI test five"]

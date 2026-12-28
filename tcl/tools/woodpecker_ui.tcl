@@ -2028,7 +2028,9 @@ proc ::woodpecker::ui::train {{dir ""}} {
     showPage sess
     $w.sess.b.pause configure -text [tr WoodpeckerPause]
     pack $w.sess.b.pause -side left
-    set notes [lrange [dict get $dp lines] 2 end]
+    # Only what the panel does not show already: not the end of the last cycle
+    # (a first line there when a new cycle starts), the cycle and today's target.
+    set notes [lrange [dict get $dp lines] [expr {[dict get $dp rest] ne "" ? 3 : 2}] end]
     set unrated 0
     dict for {ex e} $exs { if {![dict exists $run(table) $ex]} { incr unrated } }
     if {$unrated} { lappend notes [T WoodpeckerUnratedShort $unrated] }
