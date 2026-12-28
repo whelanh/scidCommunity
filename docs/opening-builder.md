@@ -264,7 +264,7 @@ that holds names the reply:
    best line gives me at least `errorCp` (200) **and** either
    - the win is quick and not obvious: I am `quickGain` (2) points of
      material up within `quickPlies` (6) plies of the best line, or it
-     mates, and the first move neither takes a piece left hanging
+     mates within them, and the first move neither takes a piece left hanging
      (`::facts::hangingPieces`, tools/comment_facts.tcl) nor is already
      the answer played most with a score of 70% or more; or
    - the position stays sharp after the refutation: another only move two

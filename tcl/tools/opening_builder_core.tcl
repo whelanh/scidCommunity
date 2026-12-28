@@ -672,8 +672,18 @@ proc ::obuilder::gainOverOthers {m moves floor} {
     return [expr {[dict get $m perf] - [dict get $m elo] - $sum / $n}]
 }
 
-# A score in centipawns for side `stm`, written in pawns from White's view.
+# The moves to mate a score in centipawns stands for (::movelabels::mateToCp),
+# negative when the side to move is mated; 0 when it is no mate.
+proc ::obuilder::mateIn {cp} {
+    if {abs($cp) < 10000} { return 0 }
+    return [expr {($cp > 0 ? 1 : -1) * (100000 - abs($cp)) / 100}]
+}
+
+# A score in centipawns for side `stm`, written in pawns from White's view, a
+# mate as #3 or #-3.
 proc ::obuilder::evalText {cp stm} {
+    set mate [mateIn $cp]
+    if {$mate} { return "#[expr {$stm eq "w" ? $mate : -$mate}]" }
     return [format %+.1f [expr {($stm eq "w" ? $cp : -$cp) / 100.0}]]
 }
 
@@ -961,7 +971,10 @@ proc ::obuilder::quickWin {fen ucis} {
     variable T
     set me [dict get $P color]
     set ev [evalAt $fen]
-    if {$ev ne "" && abs([lindex [dict get $ev pvs] 0 1]) >= 10000} { return 1 }
+    if {$ev ne ""} {
+        set mate [mateIn [lindex [dict get $ev pvs] 0 1]]
+        if {$mate > 0 && 2 * $mate - 1 <= [dict get $P quickPlies]} { return [expr {2 * $mate - 1}] }
+    }
     if {[catch { lassign [::chessboard::material [::chessboard::fromFen $fen]] w0 b0 }]} { return "" }
     set base [expr {$me eq "w" ? $w0 - $b0 : $b0 - $w0}]
     set cur $fen

@@ -875,6 +875,18 @@ set DB(eval,[::obuilder::fenKey $XFEN]) {{a2a3 300 {a2a3 a7a6 b2b4}} {g1f3 280}}
 set DB(play,b2b4) [list b4 "rnbqkbnr/1ppppppp/p7/8/1P6/P7/2PPPPPP/RNBQKBNR b KQkq - 0 2"]
 set r [build $cover]
 checkEq "a slow advantage is left out" [kidsSan $r e4] {e5 c5}
+# A mate is quick only within quickPlies: in 2 the line runs to it, in 20 it
+# is a slow advantage like any other.
+errorBase
+set DB(eval,[::obuilder::fenKey $XFEN]) {{a2a3 99800 {a2a3 a7a6 b2b3}} {g1f3 99000}}
+set r [build $cover]
+checkEq "a quick mate is worth punishing" [critComment $r] {Mistake: punish it (#2)}
+checkEq "... down to the mate" [kidsSan $r {e4 X a3 a6}] b3
+errorBase
+set DB(eval,[::obuilder::fenKey $XFEN]) {{a2a3 98000 {a2a3 a7a6 b2b4}} {g1f3 97900}}
+set DB(play,b2b4) [list b4 "rnbqkbnr/1ppppppp/p7/8/1P6/P7/2PPPPPP/RNBQKBNR b KQkq - 0 2"]
+checkEq "a mate in 20 is not quick" [kidsSan [build $cover] e4] {e5 c5}
+checkEq "a mate for Black, from White's view" [::obuilder::evalText 99700 b] "#-3"
 # A trivial one: the queen on h4 hangs to the knight.
 set HFEN "rnb1kbnr/pppppppp/8/8/7q/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 1"
 critBase [list X 50 10 10 30 $HFEN 1500 1500]
