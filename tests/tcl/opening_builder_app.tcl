@@ -166,7 +166,7 @@ check "... with the FEN after the move" [string match "*4P3*" [dict get $e4 fen]
 
 # The books the dialog offers; it starts from the first.
 set scidShareDir $root
-set scidBooksDir [file join [pwd] obuilder-books]
+set scidBooksDir [file join $tmp obuilder-books]
 file mkdir $scidBooksDir
 checkEq "without a book of one's own, the one that comes with the program" \
     [lmap f [::obuilder::ui::books] { file tail $f }] Elo2400.bin
