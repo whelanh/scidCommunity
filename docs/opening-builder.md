@@ -154,7 +154,7 @@ while others still grow, so that few are missing when the tree is complete.
 A style picks only my moves; the opponent's replies always follow the
 probabilities. Every style keeps to the candidates with `minGamesMine`
 games and a score of at least `minScore` (the mover's), and never takes a
-move a book marks red or `?` / `?!`. Where no candidate has that score, the
+move a book marks red or `?` / `?!`. Where no candidate passes both tests, the
 score no longer counts; where the book marks every one of them as bad, neither
 does the book, so that the line still has a move of mine. Where a style finds
 no candidate, the node falls back to Main lines and the dialog says in how
@@ -505,7 +505,8 @@ from there, in another style, and the user promotes what they prefer.
 - A game without `White`, `Black` and `Event` gets `Event "White/Main
   lines/Tournament"` (colour / style / level), `White` the opening's name at
   the root (ECO book), `Black` the moves to the root, the `Date` and, if it has
-  no other tags, `Annotator "Opening Builder"`.
+  no tags beyond the standard ones (`sc_game tags get Extra` is empty),
+  `Annotator "Opening Builder"`.
 - The most probable reply is written first, then the others in order of their
   weight at the position.
 - **Shares of the replies** (`replyStats`, on by default, a checkbox beside
