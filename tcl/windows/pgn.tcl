@@ -222,6 +222,13 @@ namespace eval pgn {
     }
     bind $w.text <ButtonRelease-1> {set ::pgn::clicking 0}
 
+    # The keys that walk through the game also move the text's own cursor, which
+    # is not shown, and Tk scrolls to it. Where the game cannot follow, as at the
+    # end of a variation, nothing else would bring the current move back.
+    foreach key {Left Right Up Down Home End} {
+      bind $w.text <$key> {after idle ::pgn::update_current_move}
+    }
+
     # A new size changes the wrapping and the middle of the window
     bind $w.text <Configure> ::pgn::centerCurrentMove
 
@@ -856,8 +863,9 @@ proc ::pgn::placeNotice {parent name msg hide} {
   return $w
 }
 
-# Say <msg> for two seconds in the window, docked or not, that has the focus.
-proc ::pgn::showNotice {msg} {
+# Say <msg> for <ms> milliseconds in the window, docked or not, that has the
+# focus.
+proc ::pgn::showNotice {msg {ms 2000}} {
   after cancel $::pgn::noticeHide
   eval $::pgn::noticeHide
   set focused [focus]
@@ -870,7 +878,7 @@ proc ::pgn::showNotice {msg} {
   $w.msg configure -padding {14 9} \
       -background [ttk::style lookup Treeview -background selected] \
       -foreground [ttk::style lookup Treeview -foreground selected]
-  after 2000 $::pgn::noticeHide
+  after $ms $::pgn::noticeHide
 }
 set ::pgn::noticeHide ""
 

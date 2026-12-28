@@ -12,6 +12,8 @@
 # again. A click leaves the text where it is until a second click can no longer
 # make a double one, so a double click opens the comment of the move clicked.
 # With the option off the text moves only when the move is out of sight.
+# With or without it, a key that walks through the game leaves the text on the
+# current move where the game cannot follow, as at the end of a variation.
 #
 # The real PGN window (tcl/windows/pgn.tcl) and the real text renderer
 # (tcl/htext.tcl) are used; the game and the rest of the application are
@@ -199,6 +201,28 @@ wait 700
 checkEq "a click that changes no move does not bring the view back" \
     [list $::here [$t index @0,0]] [list $clicked $top]
 
+# ------------------------------------------------------------------- keys --
+# Only the text sees the keys here: the game stays on its move, as it does at
+# the end of a variation. Tk's cursor in the text is on the header.
+puts "\nkeys that cannot move in the game"
+proc pressAll {} {
+    set moved {}
+    set top [$::t index @0,0]
+    foreach key {Left Right Up Down Home End} {
+        $::t mark set insert 1.0
+        update
+        set ::painted {}
+        event generate $::t <$key>
+        update
+        if {[$::t index @0,0] ne $top || [llength $::painted]} { lappend moved $key }
+    }
+    return $moved
+}
+focus -force $t
+update
+step 210
+checkEq "the current move stays in the middle" [pressAll] {}
+
 # ------------------------------------------------------------- option off --
 puts "\noption off"
 step 210
@@ -208,6 +232,7 @@ step 212
 checkEq "a move in sight does not scroll the text" [$t index @0,0] $top
 step 350
 check "a move out of sight is brought into it" [expr {[offCentre] ne "out of sight"}]
+checkEq "a key that cannot move in the game does not scroll it either" [pressAll] {}
 wm geometry .pgnWin 400x450
 wait 100
 check "a resize does not centre" [expr {[offCentre] ne "0"}]

@@ -132,6 +132,10 @@ jobs:
       #   Woodpecker trainer: scoring, the single attempt, the puzzle marks, the cycle
       #   schedule (quota, moved deadline) and the record files.
       #
+      # tests/tcl/opening_builder_core.tcl
+      #   Opening Builder: the probability cutoff, best-first expansion under the
+      #   line cap, transpositions and the order the moves are written in.
+      #
       # tests/tcl/repetition_alert.tcl
       #   Repetition presentation: off/banner/dialog must not change the count,
       #   and the Finish Game and autoplay passes must stay silent.
@@ -502,7 +506,8 @@ jobs:
       # tests/tcl/pgn_center_tk.tcl
       #   The PGN window keeps the current move in the middle after steps and
       #   resizes, holds still while a double click may be under way, and leaves
-      #   the text alone with the option off.
+      #   the text alone with the option off or when a key cannot move in the
+      #   game.
       #
       # tests/tcl/board_animation_tk.tcl
       #   The two redraw promises the game-over dialogs rely on: waitForAnimation
@@ -531,7 +536,8 @@ jobs:
       #
       # tests/tcl/book_click_tk.tcl
       #   A move clicked in the Book window is played, also the one the game goes
-      #   on with when it has variations, for Polyglot and .obr books.
+      #   on with when it has variations, for Polyglot and .obr books. The wheel
+      #   over a move's results bar scrolls the list.
       #
 
   startup-smoke:
@@ -731,6 +737,12 @@ jobs:
       #   correction is stored silently, a genuinely new symbol is refused and
       #   said on the info line.
       #
+      # tests/tcl/opening_builder_app.tcl
+      #   Opening Builder's tree provider on a generated base: node filters that
+      #   shrink down the line, the theory and recent sets, a transposition the
+      #   base really has, and the lines added to the open game: what is there
+      #   stays, nothing is repeated, and one Undo takes them back.
+      #
       # tests/tcl/game_push_pop.tcl
       #   sc_game push/pop is how a pass writes a game the reader is not looking
       #   at. The game's number has to come back with the game, or the next
@@ -872,7 +884,8 @@ jobs:
       #
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
-      #   docked, undocked and docked again.
+      #   docked, undocked and docked again. The mouse wheel scrolls the moves
+      #   and does not step through the game.
       # tests/tcl/slow_windows_app.tcl
       #   A step in a game with the Tree window open: the search waits for the
       #   end of a pause, quick steps share one, and a step stops a running one.

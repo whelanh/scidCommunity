@@ -208,6 +208,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <h3>O</h3>
   <ul>
   <li><a ECO>Opening classification (ECO)</a></li>
+  <li><a OpeningBuilder>Opening Builder</a></li>
   <li><a Reports Opening>Opening report</a> window</li>
   <li><a OpeningTrainer>Training: Openings</a></li>
   <li><a Options>Options</a></li>
@@ -6450,4 +6451,104 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   </ul>
 
   <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
+}
+
+set helpTitle(OpeningBuilder) "Opening Builder"
+set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
+  <p>
+  <b>Tools: Opening Builder</b> adds to the open game, from the board
+  position, the essential lines of a repertoire, in the spirit of
+  ChessBase's opening surveys. Use it on the position where your opening
+  starts to branch, in a new game or in one that has moves already.
+  </p>
+  <h3>How the lines are chosen</h3>
+  <ul>
+  <li>Your moves are the ones played most in the games where your side is
+  rated at least <b>your opponents' Elo</b> (2400 if that is higher).</li>
+  <li>An opponent's reply enters when the share of games from the
+  starting position that reaches it (counting only the opponent's
+  choices, as your opponents play now) is at least the <b>probability
+  threshold</b>, and it was played in at least the <b>minimum games</b>.</li>
+  <li>The threshold decides where the file branches: below it a line goes
+  on for a while with the most played reply, the shorter the rarer it is
+  (<b>Continue lines</b>).</li>
+  <li>The most probable positions are grown first, so the <b>maximum
+  lines</b> cap cuts the rarest lines.</li>
+  <li>Every line ends with your move and, where there is one, with a
+  <b>model game</b> won by your side: recent and between strong players.</li>
+  <li>A move order that reaches a position already in the file stops
+  with a comment such as <b>-> 7.Bb2 Nc6</b>, the line it joins.</li>
+  </ul>
+  <h3>The dialog</h3>
+  <p>
+  Choose your colour, the <b>coverage</b> (how many of the opponent's
+  replies enter, from a few short lines for a Quick prep to an Encyclopedic
+  file; it fills in the Advanced fields and does not choose your moves) and the
+  <b>style</b> of your moves. The reference database is the one of an
+  open <a Tree>Tree window</a> if there is one: all the moves and percentages
+  come from its games. The best <b>book</b> is a ChessBase .ctg one, which also
+  says which moves are good or bad (<b>Tools: Convert CTG to OBR</b>). Without
+  one the dialog proposes Elo2400.bin, which comes with the program: where the
+  database has no games, a line ends with what players over 2400 chose.
+  </p>
+  <p>
+  <b>Your opponents' average Elo</b> says whom you prepare for: write the average
+  you expect, in one event or over your last year. The replies come
+  from the recent games of opponents within 200 points of it; the fewer these
+  are, the more the whole database counts. A move that
+  only weaker players choose enters the file if you meet them, and stays
+  out if you do not. Your own moves come from players of at least that Elo;
+  <b>Minimum Elo for my moves</b> (Advanced) sets another. 0 counts every opponent.
+  </p>
+  <p>
+  <b>Write how often each reply is played</b> adds a comment where the
+  opponent has more than one reply in the file, such as
+  <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the
+  <a Tree>Tree window</a> on the day the file is built; the first reply is the
+  one your opponents are most likely to play today, and one that has overtaken
+  a reply played more in the past says <i>recently ahead of</i> it. Turn it off for a cleaner notation.
+  </p>
+  <p>
+  Each field in
+  <b>Advanced</b> has a line of explanation and a tooltip; changing one
+  shows "Custom".
+  </p>
+  <p>
+  <b>Build</b> closes the dialog and writes the lines at the board position, in
+  the main line or in a variation. It does not look at the moves the game has after it: those
+  stay, equal moves are not repeated and different ones become variations.
+  <b>Edit: Undo</b> takes the whole build back. If you do not like one of the
+  moves it chose for you, play yours and build again from there, perhaps in
+  another style; then promote the variation you prefer. Save the game as
+  usual.
+  </p>
+  <p>
+  <b>Lichess cloud evaluation</b> (on by default) sends the positions
+  (FEN) to lichess.org. It judges the moves of the Sidelines and Gambits
+  styles, adds an evaluation symbol at the end of each line and gives your
+  last move where the database has none. Without a network the file is
+  built anyway.
+  </p>
+  <p>
+  With <b>Add rare but dangerous replies</b> (on by default) traps, replies
+  where your natural answer fails, replies with only one good answer and
+  mistakes worth punishing enter with a short line and a comment even when
+  they are rare.
+  </p>
+  <p>
+  Where the style chose a move other than the main one, a comment says so
+  (<i>Style: Gambits</i>) and one-move variations follow: the main move,
+  a move whose players score clearly above their rating, and the engine's
+  best when a deep evaluation puts it well ahead.
+  </p>
+  <p>
+  An opponent's reply that players of 2400 and more avoid (they choose it
+  at most a tenth as often as everybody does) gets the symbol for a worse
+  move: look for the way to exploit it.
+  </p>
+  <p>
+  The full description, the formulas and how the levels were tuned are in
+  <b>docs/opening-builder.md</b> in the source tree.
+  </p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }

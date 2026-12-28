@@ -256,6 +256,7 @@ menuText E ToolsEngineTournament "Engine tournament"  0 {Start a tournament betw
 menuText E ToolsTimeAnalysis "Time Analysis" 0 {Show clock time graph for the current game}
 menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
 menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
+menuText E ToolsOpeningBuilder "Opening Builder..." 0 {Add to the open game, from the board position, the repertoire lines to study}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
 menuText E ToolsConnectHardware "Connect Hardware..." 8 {How to connect an electronic chess board (e-board)}
@@ -531,6 +532,126 @@ translate E LichessPuzzlesClock {Clock}
 translate E LichessPuzzlesRated {Rated}
 translate E LichessPuzzlesGame {Game}
 translate E LichessPuzzlesNoNew {No new puzzles found for these settings.\n\nTry changing the theme, difficulty, or puzzle color.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate E ObuilderTitle {Opening Builder}
+translate E ObuilderIntro {Adds to the open game, from the board position, the essential lines to study. A database of games gives the moves: yours are the ones strong players choose, the opponent's the ones you are likely to meet. The engine evaluations of the Lichess cloud check them and judge where each line ends. The moves already in the game stay.}
+translate E ObuilderRepertoire {Repertoire}
+translate E ObuilderLevel {Coverage}
+translate E ObuilderLevelTip {How many of the opponent's replies the file covers. It does not choose your moves: Your opponents' average Elo and the style do. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each choice fills in the Advanced fields.}
+translate E ObuilderLevelDesc_quick {Only the main replies, to look over before a game: up to %s lines, %s moves deep}
+translate E ObuilderLevelDesc_club {The replies you will meet most often: up to %s lines, %s moves deep}
+translate E ObuilderLevelDesc_tournament {Also the less common replies, so that few opponents can surprise you: up to %s lines, %s moves deep}
+translate E ObuilderLevelDesc_encyclopedic {Nearly everything that is played, rare replies too: up to %s lines, %s moves deep}
+translate E ObuilderLevel_quick {Quick prep}
+translate E ObuilderLevel_club {Club}
+translate E ObuilderLevel_tournament {Tournament}
+translate E ObuilderLevel_encyclopedic {Encyclopedic}
+translate E ObuilderCustom {Custom}
+translate E ObuilderOppElo {Your opponents' average Elo}
+translate E ObuilderOppEloHelp {Will you meet stronger players too? Raise the Coverage, not the Elo.}
+translate E ObuilderOppEloTip {The average rating of the opponents you expect: for one event, that event's; otherwise that of the opponents of your last year. It decides both sides. Their replies are weighed on the recent games of opponents within 200 points of it; the fewer these are, the more the whole database counts. Your moves are the ones chosen by players of at least this rating (from 2400 up: of at least 2400, above that the games are too few). The file holds against stronger opponents too: they leave it less often than average ones. 0 = every opponent.}
+translate E ObuilderStyle {Style of your moves}
+translate E ObuilderStyle_main {Main lines}
+translate E ObuilderStyleDesc_main {The moves strong players play most}
+translate E ObuilderStyleTip_main {At each of your moves, the one played most often in the games where your side is rated at least your opponents' Elo (Advanced: Minimum Elo for my moves).}
+translate E ObuilderStyle_trending {Trending}
+translate E ObuilderStyleDesc_trending {What strong players choose most in recent years}
+translate E ObuilderStyleTip_trending {The move with the highest share among the strong players' games of the last years (Advanced: Recent years).}
+translate E ObuilderStyle_sidelines {Sidelines}
+translate E ObuilderStyleDesc_sidelines {Less played but sound moves: they surprise the opponent}
+translate E ObuilderStyleTip_sidelines {A move with 2-15 % of the games that is at least as good as the main move: by the cloud evaluation (within 0.3 of the best) when there is one, else a green or ! / !? book move, else a score corrected for the number of games and a performance as high.}
+translate E ObuilderStyle_sharp {Sharp}
+translate E ObuilderStyleDesc_sharp {Complex positions and decisive results}
+translate E ObuilderStyleTip_sharp {Few draws and a score of at least 45 %; kings castled on opposite wings count in its favour.}
+translate E ObuilderStyle_gambits {Gambits}
+translate E ObuilderStyleDesc_gambits {Material given for initiative and development}
+translate E ObuilderStyleTip_gambits {Along the most played continuation your side is at least a pawn down within a few half-moves; it must still score at least 42 % and, with the cloud evaluation, not be worse than about -0.7.}
+translate E ObuilderStyle_solid {Solid}
+translate E ObuilderStyleDesc_solid {Quiet positions, exchanges and little risk}
+translate E ObuilderStyleTip_solid {Many draws, a score of at least 48 % and pieces exchanged within a few half-moves.}
+translate E ObuilderStyleFallback {In %s positions the style found no move: Main lines was used there.}
+translate E ObuilderSources {Sources}
+translate E ObuilderDatabase {Reference database}
+translate E ObuilderDatabaseTip {The games the statistics come from. The database of an open Tree window is chosen first.}
+translate E ObuilderDatabaseHelp {Essential: every move and percentage comes from its games. The bigger and more recent, the better.}
+translate E ObuilderBook {Book}
+translate E ObuilderBookTip {An OpenBook Rich (.obr) book judges the moves: red and ? / ?! ones are never chosen, green and ! / !? ones count as sound for Sidelines. Any book, Polyglot (.bin) too, gives your last move of a line where the database has no games.}
+translate E ObuilderNoBook {No book}
+translate E ObuilderOtherBook {Other...}
+translate E ObuilderNoBookHint {The games and the cloud evaluation decide alone. Best is a ChessBase .ctg book, which marks good and bad moves (Tools: Convert CTG to OBR); without one, Elo2400.bin comes with the program.}
+translate E ObuilderObrHint {The moves it marks as bad are never chosen, those it marks as good count as sound sidelines.}
+translate E ObuilderBinHint {Ends a line where the database has no games: Elo2400.bin with what players over 2400 chose. Best is a ChessBase .ctg book, which also marks good and bad moves: Tools: Convert CTG to OBR.}
+translate E ObuilderBookMove {book}
+translate E ObuilderCloudEval {Lichess cloud evaluation}
+translate E ObuilderCloudEvalHelp {An engine's opinion on Sidelines, Gambits and the end of each line. The positions (FEN) are sent to lichess.org.}
+translate E ObuilderCloudEvalTip {Free and without an account. Used for the quality of Sidelines and Gambits, an evaluation symbol at the end of each line, and your last move where the database has no games. Deep positions are often missing; without a network the file is built anyway.}
+translate E ObuilderEvalDown {Lichess did not answer: the file was built without the cloud evaluation.}
+translate E ObuilderEvalMove {cloud evaluation}
+translate E ObuilderReplyStats {Write how often each reply is played}
+translate E ObuilderReplyStatsHelp {Only where the opponent has more than one reply, for example: 3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
+translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance how often each is played. The numbers are those of the whole database on the day of the build, as in the Tree window; the order is that of the lines, first the replies most likely today from your opponents (see their Elo): one that has overtaken a reply played more in the past says "recently ahead of" it. Turn it off for a cleaner notation, for example if the file will go into a mask.}
+translate E ObuilderAdvanced {Advanced}
+translate E ObuilderOpt_pCutoff {Probability threshold}
+translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
+translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. Quick prep's value gives a few short lines, Tournament's a tournament player's file.}
+translate E ObuilderOpt_minGames {Minimum games}
+translate E ObuilderOptHelp_minGames {A reply played in fewer games does not enter: too few to tell a habit from chance.}
+translate E ObuilderOptTip_minGames {Counted in the whole reference database. The most played reply is the exception: the line goes on with it down to the minimum games for your moves.}
+translate E ObuilderOpt_minGamesMine {Minimum games for your moves}
+translate E ObuilderOptHelp_minGamesMine {One of your moves is a candidate only if strong players have played it at least this many times. With fewer games a line stops.}
+translate E ObuilderOptTip_minGamesMine {If no move reaches it among the strong players' games, all the games of the database are used.}
+translate E ObuilderOpt_maxPly {Maximum depth}
+translate E ObuilderOptHelp_maxPly {Half-moves beyond the starting position.}
+translate E ObuilderOptTip_maxPly {A line that stops on your turn still gets your move at the end.}
+translate E ObuilderOpt_maxLines {Maximum lines}
+translate E ObuilderOptHelp_maxLines {A cap on the number of lines: the most probable ones are kept.}
+translate E ObuilderOptTip_maxLines {The lines are grown from the most probable position first, so the cap cuts the rarest ones wherever they are.}
+translate E ObuilderOpt_maxReplies {Replies per position}
+translate E ObuilderOptHelp_maxReplies {How many opponent replies at most for each position.}
+translate E ObuilderOptTip_maxReplies {The most played replies come first.}
+translate E ObuilderOpt_myAlternatives {Your alternatives}
+translate E ObuilderOptHelp_myAlternatives {Second choices for your side, next to your main move.}
+translate E ObuilderOptTip_myAlternatives {0 = one move only. An alternative starts with its probability multiplied by the weight below, so its lines are shorter.}
+translate E ObuilderOpt_altFactor {Weight of the alternatives}
+translate E ObuilderOptHelp_altFactor {Between 0 and 1: the lower, the shorter the lines of your second choices.}
+translate E ObuilderOptTip_altFactor {An alternative's probability is the position's probability times this weight.}
+translate E ObuilderOpt_theoryElo {Minimum Elo for my moves}
+translate E ObuilderOptHelp_theoryElo {Your moves are picked from the games of players rated at least this. 0 = your opponents' Elo.}
+translate E ObuilderOptTip_theoryElo {With 0 it follows Your opponents' average Elo, up to 2400. Write a number to learn from stronger players than the ones you meet.}
+translate E ObuilderOpt_trendYears {Recent years}
+translate E ObuilderOptHelp_trendYears {How many recent years count as current, for the opponent's replies and for the Trending style.}
+translate E ObuilderOptTip_trendYears {Counted back from the current year. Fashions change: a reply common twenty years ago may hardly be met today.}
+translate E ObuilderOpt_modelGames {Model games}
+translate E ObuilderOptHelp_modelGames {Ends every line with a game to learn from, won by your side (a draw where no win is worth much).}
+translate E ObuilderOptTip_modelGames {Preferred are strong players, above all on your side and against an opponent not much weaker, and recent years. A lost game is never shown.}
+translate E ObuilderOpt_extendMain {Continue lines}
+translate E ObuilderOptHelp_extendMain {Below the threshold a line goes on with the most played reply instead of stopping.}
+translate E ObuilderOpt_extendFloor {How far lines continue}
+translate E ObuilderOptHelp_extendFloor {A line goes on below the threshold while its probability is at least this share of the threshold.}
+translate E ObuilderOptTip_extendFloor {Rare lines start closer to it and end sooner than the main ones. Higher = shorter lines; 0 = up to the maximum depth.}
+translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on for a while, the more the more probable they are.}
+translate E ObuilderCriticals {Add rare but dangerous replies}
+translate E ObuilderCriticalsHelp {Traps, moves your natural answer does not handle, mistakes to punish: a short line, marked "Tricky" or "Mistake"}
+translate E ObuilderCriticalsTip {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
+translate E ObuilderCritTrap {Tricky: its players score %s Elo above their rating}
+translate E ObuilderCritNatural {Tricky: the natural %s scores %s%%, %s %s%%}
+translate E ObuilderCritOnly {Tricky: only %s holds}
+translate E ObuilderCritError {Mistake: punish it (%s)}
+translate E ObuilderRareLevel {Rare at your level: %s%% of recent games at %s-%s, %s%% of all games}
+translate E ObuilderRareNow {Now rare: %s%% of recent games, %s%% of all games}
+translate E ObuilderStyled {Style: %s}
+translate E ObuilderRefMain {Main lines: %s%%, %s games}
+translate E ObuilderRefBest {Engine's best: %s, %s ahead of the next move at depth %s}
+translate E ObuilderRefOtb {Best over the board: scores %s%% more than the players' ratings predict, compared with the other moves (%s games)}
+translate E ObuilderBuild {Build}
+translate E ObuilderSearching {Searching the database...}
+translate E ObuilderProgress {Positions: %s, lines: %s}
+translate E ObuilderCancelled {Cancelled: nothing was added to the game}
+translate E ObuilderMoved {The board changed during the build: nothing was added to the game}
+translate E ObuilderSummary {Now in the game: %s lines, %s moves, %s half-moves deep}
+translate E ObuilderFromStart {From the starting position}
+translate E ObuilderGames {%s games}
+translate E ObuilderAhead {recently ahead of %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate E WoodpeckerTitle {Woodpecker Method}
 translate E WoodpeckerColName {Set}
@@ -676,6 +797,7 @@ translate E WoodpeckerRestAsk {The rest days end on %s. Start cycle %d anyway?}
 translate E WoodpeckerUnratedShort {%d exercises are not evaluated: there only the line counts.}
 translate E WoodpeckerRes1 {solved}
 translate E WoodpeckerRes2 {failed}
+translate E WoodpeckerPaceHead {Average}
 translate E WoodpeckerPacePer {per exercise}
 translate E WoodpeckerPaceTarget {target %s s}
 translate E WoodpeckerCardStreak {Streak}
