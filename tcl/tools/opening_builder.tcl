@@ -40,11 +40,13 @@ namespace eval ::obuilder::tree {
     variable EVAL_GAP_MS 250
     # EV(<key>) the answer for a FEN key: {pvs ...}, "" (Lichess has none)
     # or down; kept across builds, except down. evQueue: FENs to fetch;
-    # evBusy: a request is in flight; evDown: the service did not answer
+    # evBusy: a request is in flight; evResting: the pause after an answer is
+    # not over; evDown: the service did not answer
     # in this build, so nothing more is asked.
     variable EV
     variable evQueue {}
     variable evBusy 0
+    variable evResting 0
     variable evDown 0
     variable evTick 0
 }
@@ -108,12 +110,14 @@ proc ::obuilder::tree::prefetch {fen} {
     pump
 }
 
-# Sends the next queued request when none is in flight.
+# Sends the next queued request, unless one is in flight or has just been
+# answered: ::obuilder::tree::rested then sends it.
 proc ::obuilder::tree::pump {} {
     variable evQueue
     variable evBusy
+    variable evResting
     variable EVAL_MPV
-    if {$evBusy || ![llength $evQueue]} { return }
+    if {$evBusy || $evResting || ![llength $evQueue]} { return }
     set fen [lindex $evQueue 0]
     set evQueue [lrange $evQueue 1 end]
     set evBusy 1
@@ -135,8 +139,11 @@ proc ::obuilder::tree::arrived {fen ok data {err ""}} {
     variable evDown
     variable evQueue
     variable evTick
+    variable evResting
     variable EVAL_GAP_MS
     set evBusy 0
+    set evResting 1
+    after $EVAL_GAP_MS ::obuilder::tree::rested
     set key [::obuilder::fenKey $fen]
     set kind [expr {$ok ? [::reviewcloud::classify $data] : "bad"}]
     switch -- $kind {
@@ -149,7 +156,12 @@ proc ::obuilder::tree::arrived {fen ok data {err ""}} {
         }
     }
     incr evTick
-    if {!$evDown} { after $EVAL_GAP_MS ::obuilder::tree::pump }
+}
+
+# The pause after an answer is over.
+proc ::obuilder::tree::rested {} {
+    variable evResting 0
+    pump
 }
 
 # A parsed reply (::reviewcloud::parse: White's view) as the core's

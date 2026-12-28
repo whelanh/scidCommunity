@@ -247,6 +247,19 @@ checkEq "answers are cached by position" [llength $::cloudAsked] $n
 checkEq "a UCI move is played as SAN" [::obuilder::tree::play $f3 f1b5] \
     {Bb5 {r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3}}
 checkEq "an illegal one is refused" [::obuilder::tree::play $f3 e1e5] ""
+# Waits until the provider can send a request at once.
+proc cloudIdle {} {
+    while {$::obuilder::tree::evBusy} { vwait ::obuilder::tree::evBusy }
+    while {$::obuilder::tree::evResting} { vwait ::obuilder::tree::evResting }
+}
+# The pause between requests holds also when each is waited for in turn.
+cloudIdle
+set t0 [clock milliseconds]
+foreach k {q r} { ::obuilder::tree::evalFen "8/8/8/8/8/3${k}4/8/K7 w - - 0 1" }
+set took [expr {[clock milliseconds] - $t0}]
+check "two evaluations in turn keep the pause between them" \
+    [expr {$took >= $::obuilder::tree::EVAL_GAP_MS}] "$took ms"
+cloudIdle
 # A prefetch in flight fails while another position waits in the queue: the
 # wait ends with it, not at the timeout.
 set ::cloudMode offline
@@ -264,9 +277,9 @@ set body [bodyWith $res]
 check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2.Nf3 $14 *} $body] $body
 
 # The build is over, by Cancel or not: what is still queued is not asked for.
-# The build above may have left a request in flight, which would hold back the
-# first one here.
-while {$::obuilder::tree::evBusy} { vwait ::obuilder::tree::evBusy }
+# The build above may have left a request in flight or its pause running, which
+# would hold back the first one here.
+cloudIdle
 set ::cloudAsked {}
 sc_game new
 ::obuilder::tree::begin $b [sc_pos fen] $p
