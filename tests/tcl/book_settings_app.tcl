@@ -82,9 +82,14 @@ proc checkWheel {label} {
     foreach san {e4 e5 Nf3} { sc_move addSan $san }
     sc_move back 1
     set ply [sc_pos location]
-    foreach {way button} {down 5 up 4} {
+    foreach {way button delta} {down 5 -120 up 4 120} {
         set top [lindex [$txt yview] 0]
-        event generate $txt <Button-$button> -x 5 -y 5
+        # Tk 9 reports the wheel as <MouseWheel> on X11 too.
+        if {[package vsatisfies $::tk_version 9-]} {
+            event generate $txt <MouseWheel> -delta $delta
+        } else {
+            event generate $txt <Button-$button>
+        }
         update
         check "$label: the wheel $way scrolls the moves" \
             [expr {[lindex [$txt yview] 0] != $top}] "still at $top"
