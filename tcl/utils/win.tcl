@@ -23,6 +23,9 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 		return 0
 	}
 
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	set _timingT0 [clock milliseconds]
+
 	# Set default width and height values, if they do not exists
 	if {![info exists ::winGeometry($w)]} {
 		set ::winGeometry($w) $default_geometry
@@ -30,6 +33,8 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 
 	# Create the window
 	frame $w
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	::win::timingProbeStart $w $_timingT0
 	::win::manageWindow $w $title
 
 	# Remember where the window is while it is open, so it comes back there
@@ -38,7 +43,52 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 	# window has a position of its own; a docked one is a tab.
 	bind $w <Configure> [list ::win::rememberGeometry $w]
 
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	::win::timingProbeBuilt $w
 	return 1
+}
+
+# TEMP: window-open timing probe, development only - remove before the PR.
+# Times click -> window built -> toplevel mapped -> first idle draw done and
+# appends one line per open to $scidLogDir/win-timing.log, e.g.
+#   .main build=12ms show=3401ms draw=118ms
+# Development-only instrumentation: no option, preference or translation key,
+# unconditionally on while this probe is on the branch.
+proc ::win::timingProbeStart {w t0} {
+	set ::win::timing_($w) [list $t0 "" "" ""]
+	bind $w <Map> [list ::win::timingProbeMapped $w %W]
+}
+# TEMP: records how long creating the window took.
+proc ::win::timingProbeBuilt {w} {
+	if {![info exists ::win::timing_($w)]} { return }
+	if {[lindex $::win::timing_($w) 1] ne ""} { return }
+	lset ::win::timing_($w) 1 [expr {[clock milliseconds] - [lindex $::win::timing_($w) 0]}]
+}
+# TEMP: records when the toplevel itself mapped (a child's Map event reaches
+# this binding too through its bindtags).
+proc ::win::timingProbeMapped {w eventW} {
+	if {$eventW ne $w} { return }
+	if {![winfo exists $w]} { return }
+	if {![info exists ::win::timing_($w)]} { return }
+	if {[lindex $::win::timing_($w) 2] ne ""} { return }
+	lset ::win::timing_($w) 2 [clock milliseconds]
+	after idle [list ::win::timingProbeDrawn $w]
+}
+# TEMP: records the first idle pass after the map and writes the log line.
+proc ::win::timingProbeDrawn {w} {
+	if {![info exists ::win::timing_($w)]} { return }
+	lassign $::win::timing_($w) t0 tbuild tmap tdraw
+	if {$tdraw ne "" || $tmap eq ""} { return }
+	set now [clock milliseconds]
+	set name [string trimleft $w .]
+	if {$name eq ""} { set name "." }
+	set build [expr {$tbuild ne "" ? $tbuild : $now - $t0}]
+	catch {
+		set fh [open [file join $::scidLogDir win-timing.log] a]
+		puts $fh "$name build=${build}ms show=[expr {$tmap - $t0}]ms draw=[expr {$now - $tmap}]ms"
+		close $fh
+	}
+	unset ::win::timing_($w)
 }
 
 # ::win::rememberGeometry w
@@ -537,7 +587,10 @@ proc ::win::manageWindow {wnd title} {
 proc ::win::createDialog {w {y 10} args} {
 	array set o {-remember 0}
 	array set o $args
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	set _timingT0 [clock milliseconds]
 	toplevel $w -padx 10 -pady $y
+	::win::timingProbeStart $w $_timingT0
 	::applyThemeColor_background $w
 
 	# Give window managers enough metadata to handle Scid dialogs as dialogs.
@@ -558,6 +611,8 @@ proc ::win::createDialog {w {y 10} args} {
 	if {[isHyprlandSession]} {
 		after idle [list centerWindowHyprland $w]
 	}
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	::win::timingProbeBuilt $w
 }
 
 # Make sure that a window is visible
