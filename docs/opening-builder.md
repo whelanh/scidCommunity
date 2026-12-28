@@ -338,7 +338,7 @@ it and does not follow it ("Which games count"); nor does
 | Weight of the alternatives | `altFactor` | See above. |
 | Minimum Elo for my moves | `theoryElo` | My moves are picked from the games of players rated at least this; 0 = `oppElo`, up to 2400. |
 | Recent years | `trendYears` | How many recent years count as current, for the opponent's replies and for the Trending style. |
-| Model games | `modelGames` | Ends every line with a game to learn from, won by my side (a draw if there is no win). |
+| Model games | `modelGames` | Ends every line with a game to learn from, won by my side (a draw where no win is worth much). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
 

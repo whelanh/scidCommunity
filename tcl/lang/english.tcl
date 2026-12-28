@@ -622,7 +622,7 @@ translate E ObuilderOpt_trendYears {Recent years}
 translate E ObuilderOptHelp_trendYears {How many recent years count as current, for the opponent's replies and for the Trending style.}
 translate E ObuilderOptTip_trendYears {Counted back from the current year. Fashions change: a reply common twenty years ago may hardly be met today.}
 translate E ObuilderOpt_modelGames {Model games}
-translate E ObuilderOptHelp_modelGames {Ends every line with a game to learn from, won by your side (a draw if there is no win).}
+translate E ObuilderOptHelp_modelGames {Ends every line with a game to learn from, won by your side (a draw where no win is worth much).}
 translate E ObuilderOptTip_modelGames {Preferred are strong players, above all on your side and against an opponent not much weaker, and recent years. A lost game is never shown.}
 translate E ObuilderOpt_extendMain {Continue lines}
 translate E ObuilderOptHelp_extendMain {Below the threshold a line goes on with the most played reply instead of stopping.}

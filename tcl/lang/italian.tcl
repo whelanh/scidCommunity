@@ -590,7 +590,7 @@ translate I ObuilderOpt_trendYears {Anni recenti}
 translate I ObuilderOptHelp_trendYears {Quanti anni contano come attuali, per le risposte avversarie e per lo stile Di tendenza.}
 translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso. Le mode cambiano: una risposta comune vent'anni fa oggi può non capitare quasi mai.}
 translate I ObuilderOpt_modelGames {Partite modello}
-translate I ObuilderOptHelp_modelGames {Chiude ogni linea con una partita da cui imparare, vinta dal tuo colore (una patta se non c'è una vittoria).}
+translate I ObuilderOptHelp_modelGames {Chiude ogni linea con una partita da cui imparare, vinta dal tuo colore (una patta dove nessuna vittoria vale molto).}
 translate I ObuilderOptTip_modelGames {Si preferiscono giocatori forti, soprattutto dalla tua parte e contro un avversario non molto più debole, e anni recenti. Una partita persa non compare mai.}
 translate I ObuilderOpt_extendMain {Prosegui le linee}
 translate I ObuilderOptHelp_extendMain {Sotto la soglia una linea prosegue con la risposta più giocata invece di fermarsi.}
