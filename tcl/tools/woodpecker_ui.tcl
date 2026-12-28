@@ -303,9 +303,12 @@ proc ::woodpecker::ui::buildSession {} {
     pack $p.head.clock.now $p.head.clock.ex -side top
     # The pace sits next to the clock: the average per exercise and the target.
     ttk::frame $p.head.pace
+    ttk::label $p.head.pace.head -text [string toupper [tr WoodpeckerPaceHead]] -font woodpeckerSmall \
+        -foreground [color muted]
     ttk::label $p.head.pace.now -textvariable ${v}::txt(paceNow) -font woodpeckerMove -foreground [color muted]
     ttk::label $p.head.pace.sub -textvariable ${v}::txt(paceSub) -font woodpeckerSmall -foreground [color muted]
-    pack $p.head.pace.now $p.head.pace.sub -side top -anchor w
+    ttk::label $p.head.pace.target -textvariable ${v}::txt(paceTarget) -font woodpeckerSmall -foreground [color muted]
+    pack $p.head.pace.head $p.head.pace.now $p.head.pace.sub -side top -anchor w
     pack $p.head.verdict -side left
     pack $p.head.clock -side left -padx 14
     pack $p.head.pace -side left
@@ -2157,11 +2160,18 @@ proc ::woodpecker::ui::statsLine {} {
     set txt(points.sub) [tr WoodpeckerPointsSub]
     if {$done} {
         set txt(paceNow) [format "%.0f s" [expr {[sumMs] / 1000.0 / $done}]]
-        set target [targetPace]
-        if {$target ne ""} { set txt(paceSub) "[tr WoodpeckerPacePer] \u00b7 [T WoodpeckerPaceTarget [format %.0f $target]]" }
         set txt(points.now) [num $run(points)]
         set txt(points.unit) " / [num $run(max)]"
         set txt(points.sub) [pct [expr {$run(max) > 0 ? 100.0 * $run(points) / $run(max) : 0.0}]]
+    }
+    # The first cycle has no target: no empty line for it.
+    set target [targetPace]
+    set l $w.sess.head.pace.target
+    if {$target eq ""} {
+        pack forget $l
+    } else {
+        set txt(paceTarget) [T WoodpeckerPaceTarget [format %.0f $target]]
+        pack $l -side top -anchor w
     }
     set txt(streak.sub) [tr WoodpeckerStreakSub]
     # The deadline as the days left, with the date under it; amber in the last three.

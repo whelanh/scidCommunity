@@ -644,6 +644,7 @@ translate I WoodpeckerRestAsk {Il riposo finisce il %s. Iniziare comunque il cic
 translate I WoodpeckerUnratedShort {%d esercizi non sono valutati: lì conta solo la linea.}
 translate I WoodpeckerRes1 {risolti}
 translate I WoodpeckerRes2 {falliti}
+translate I WoodpeckerPaceHead {Media}
 translate I WoodpeckerPacePer {per esercizio}
 translate I WoodpeckerPaceTarget {obiettivo %s s}
 translate I WoodpeckerCardStreak {Serie}

@@ -130,6 +130,7 @@ proc ::wpgui::run {} {
     ::docking::layout_save auto
     checkEq "an options save in a session keeps the user's layout as auto" \
         $::docking::layout_list(auto) $::docking::layout_list(woodpecker_user)
+    check "the first cycle has no target pace" [expr {![winfo ismapped .woodpeckerWin.sess.head.pace.target]}]
     checkEq "exercise 1 is on the board" [sc_pos fen] [dict get [::woodpecker::readExercises $dir] 1 fen]
     check "the session board does not show the open game's player names" \
         [expr {$::gamePlayers(nameW) eq "" && $::gamePlayers(nameB) eq ""
@@ -652,6 +653,8 @@ proc ::wpgui::run {} {
     rename ::wpgui::messageBox ::tk_messageBox
     wait 500
     checkEq "a new cycle starts" $::woodpecker::ui::run(cycle) 2
+    check "with a target pace" [expr {[winfo ismapped .woodpeckerWin.sess.head.pace.target]
+        && [string match "*\[0-9\]*" $::woodpecker::ui::txt(paceTarget)]}]
     checkEq "without a notice" $::woodpecker::ui::txt(notice) ""
     ::woodpecker::ui::exitSession
     wait 800
