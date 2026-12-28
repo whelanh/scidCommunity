@@ -524,7 +524,7 @@ translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}
 translate I ObuilderStyleTip_main {A ogni tua mossa, quella giocata più spesso nelle partite in cui il tuo colore ha almeno l'Elo dei tuoi avversari (Avanzate: Elo minimo per le mie mosse).}
 translate I ObuilderStyle_trending {Di tendenza}
 translate I ObuilderStyleDesc_trending {Le scelte più frequenti dei forti negli ultimi anni}
-translate I ObuilderStyleTip_trending {La mossa con la quota più alta tra le partite dei giocatori forti degli ultimi anni (Avanzate: Anni per Di tendenza).}
+translate I ObuilderStyleTip_trending {La mossa con la quota più alta tra le partite dei giocatori forti degli ultimi anni (Avanzate: Anni recenti).}
 translate I ObuilderStyle_sidelines {Linee secondarie}
 translate I ObuilderStyleDesc_sidelines {Mosse meno giocate ma solide: sorprendono l'avversario}
 translate I ObuilderStyleTip_sidelines {Una mossa con il 2-15 % delle partite e almeno buona quanto la principale: secondo la cloud eval (entro 0,3 dalla migliore) se c'è, altrimenti una mossa verde o ! / !? del libro, altrimenti un punteggio corretto per il numero di partite e una performance pari.}

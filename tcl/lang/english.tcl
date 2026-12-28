@@ -556,7 +556,7 @@ translate E ObuilderStyleDesc_main {The moves strong players play most}
 translate E ObuilderStyleTip_main {At each of your moves, the one played most often in the games where your side is rated at least your opponents' Elo (Advanced: Minimum Elo for my moves).}
 translate E ObuilderStyle_trending {Trending}
 translate E ObuilderStyleDesc_trending {What strong players choose most in recent years}
-translate E ObuilderStyleTip_trending {The move with the highest share among the strong players' games of the last years (Advanced: Years for Trending).}
+translate E ObuilderStyleTip_trending {The move with the highest share among the strong players' games of the last years (Advanced: Recent years).}
 translate E ObuilderStyle_sidelines {Sidelines}
 translate E ObuilderStyleDesc_sidelines {Less played but sound moves: they surprise the opponent}
 translate E ObuilderStyleTip_sidelines {A move with 2-15 % of the games that is at least as good as the main move: by the cloud evaluation (within 0.3 of the best) when there is one, else a green or ! / !? book move, else a score corrected for the number of games and a performance as high.}
