@@ -848,6 +848,10 @@ proc showVars {} {
         bind $w <Right>           {event generate %W <Return> -when tail}
         bind $w <ButtonRelease-1> {event generate %W <Return> -when tail}
     }
+    # The list has the keyboard, and the keys of the main window do not reach it.
+    foreach {key action} {z undo y redo} {
+        bind $w <Control-$key> "giveBackVarsFocus; destroy $w; undoFeature $action"
+    }
 }
 
 # Give the focus back to the widget the variation window was opened from, unless

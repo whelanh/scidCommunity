@@ -102,6 +102,7 @@ proc ::notify::PosChanged {args} {
     set ::ply 1
 }
 proc ::utils::sound::AnnounceForward {args} {}
+proc undoFeature {action} { lappend ::undone $action }
 proc ::pgn::CheckRepetition {} {}
 set ::showVarPopup 1
 set ::macOS 0
@@ -191,6 +192,21 @@ foreach os {x11 windows} {
     check "Escape closes the window" [expr {![winfo exists .variations]}]
     checkEq "  without a move" $::entered {}
     checkEq "  and gives the focus back" [focus] .main.board
+}
+
+# The list has the keyboard, and the main window's keys do not reach it: this
+# window ignored Ctrl+Z.
+puts "\n== undo and redo while the window is open =="
+foreach {key action} {z undo y redo} {
+    reset
+    showVars
+    settle
+    set ::undone {}
+    event generate .variations.lbVar <Control-$key>
+    settle
+    checkEq "Ctrl+$key reaches the game" $::undone $action
+    check "  and closes the window" [expr {![winfo exists .variations]}]
+    checkEq "  the board has the keyboard again" [focus -lastfor .] .main.board
 }
 
 if {[tk windowingsystem] eq "x11"} {
