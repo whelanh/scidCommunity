@@ -195,8 +195,16 @@ proc ::wpgui::run {} {
 
     # Exercise 2: a wrong first move.
     set bad [wrongMove b8c7]
+    # 95 seconds ago, 20 of them in a pause and 10 in the one still on.
+    set now [clock milliseconds]
+    array set ::woodpecker::ui::run [list exT0 [expr {$now - 95000}] exPaused 20000 paused 1 pauseT [expr {$now - 10000}]]
+    wait 600
+    checkEq "the exercise's time leaves out the pauses" $::woodpecker::ui::txt(exClock) 1:05
+    ::woodpecker::ui::pause
+    incr ::woodpecker::ui::run(exT0) -60000
     addMoveUCI $bad
     wait 500
+    checkEq "and ends at the time of the last move" $::woodpecker::ui::txt(exClock) 2:05
     checkEq "after the error the solution is shown" $::woodpecker::ui::run(wait) solution
     check "the solution is in the game" [expr {[sc_pos isAt start] && ![sc_pos isAt end]}]
     check "and can be stepped through" [expr {[::woodpecker::ui::callback moveForward] == 1}]
@@ -235,9 +243,27 @@ proc ::wpgui::run {} {
     check "resuming brings the Continue button back" \
         [winfo ismapped .woodpeckerWin.sess.line.cont]
     checkEq "with the solution's line" $::woodpecker::ui::txt(status) [tr WoodpeckerSolutionShown]
+    # The exercise is over: any move can be tried from the solution, as a
+    # variation of the session's own game, and the next exercise starts clean.
+    set exTime $::woodpecker::ui::txt(exClock)
+    set setFiles [lsort [glob [file join $dir set.*]]]
+    set setBytes [lmap f $setFiles { set h [open $f rb]; set d [read $h]; close $h; set d }]
+    ::woodpecker::ui::gotoPly 2
+    set own [wrongMove [sc_game info nextMoveUCI]]
+    checkEq "a move of one's own can be tried after the exercise" [addMoveUCI $own] 1
+    checkEq "as a variation" [sc_var level] 1
+    checkEq "with no move of the card highlighted" [.woodpeckerWin.sess.card.t tag ranges cur] {}
+    checkEq "and the clock still running" $::woodpecker::ui::run(paused) 0
+    wait 700
+    checkEq "the exercise's time stays as it ended" $::woodpecker::ui::txt(exClock) $exTime
+    ::woodpecker::ui::gotoPly 3
+    checkEq "a click on the card goes back to the solution" [list [sc_var level] [sc_pos location]] {0 3}
     ::woodpecker::ui::keyContinue
     wait 300
 
+    checkEq "the moves tried are gone" [llength [sc_game UCI_mainLine]] 1
+    checkEq "the set's database is as it was" \
+        [lmap f $setFiles { set h [open $f rb]; set d [read $h]; close $h; set d }] $setBytes
     # Exercise 3: h7g8, reply, c2h7 mate. Both moves dragged (no animation of
     # their own), the second one while the reply is still moving: a trainee
     # who knows the line must not have to wait for the animation.
@@ -556,8 +582,23 @@ proc ::wpgui::run {} {
     set before [::woodpecker::ui::elapsedMs]
     wait 1200
     check "the review time is not counted" [expr {[::woodpecker::ui::elapsedMs] - $before <= 5}]
+    # An engine opened on the solution (a stand-in: CI has none) must not
+    # follow the board into the next exercise; it comes back at its end.
+    frame .engineWin98
+    set ::enginewin::engState(98) follow.run
+    foreach {cmd state} {start follow.run stop paused.run} {
+        rename ::enginewin::$cmd ::wpgui::$cmd
+        proc ::enginewin::$cmd {id args} "set ::enginewin::engState(\$id) $state; return 1"
+    }
+    # Its tab in front of the panel, where Scid docks it.
+    lassign [::win::isDocked .woodpeckerWin] nb panel
+    $nb add [frame $nb.engine] -text Engine
+    $nb select $nb.engine
     ::woodpecker::ui::keyContinue
     wait 300
+    checkEq "the next exercise brings the panel back in front" [$nb select] $panel
+    destroy $nb.engine
+    checkEq "an open engine stops for the next exercise" $::enginewin::engState(98) paused.run
     checkEq "Continue starts the next exercise" [sc_pos fen] [dict get [::woodpecker::readExercises $dir4] 2 fen]
     checkEq "and resumes the clock" $::woodpecker::ui::run(paused) 0
     check "the pause button returns on the next exercise" [winfo ismapped .woodpeckerWin.sess.b.pause]
@@ -566,6 +607,13 @@ proc ::wpgui::run {} {
     # is in the game so the whole line can be stepped through.
     addMoveUCI e7e5
     wait 600
+    checkEq "and starts again when it is over" $::enginewin::engState(98) follow.run
+    foreach cmd {start stop} {
+        rename ::enginewin::$cmd {}
+        rename ::wpgui::$cmd ::enginewin::$cmd
+    }
+    unset ::enginewin::engState(98)
+    destroy .engineWin98
     checkEq "a solved exercise pauses too" [list $::woodpecker::ui::run(wait) $::woodpecker::ui::run(paused)] {solution 1}
     check "Continue stays for a solved exercise" [winfo ismapped .woodpeckerWin.sess.line.cont]
     check "the solved pause hides the pause button too" [expr {![winfo ismapped .woodpeckerWin.sess.b.pause]}]
@@ -580,6 +628,8 @@ proc ::wpgui::run {} {
     ::woodpecker::ui::gotoPly 1
     wait 100
     checkEq "and back to the trainee's move" [sc_pos location] 1
+    checkEq "a move can be tried after a solved exercise too" [addMoveUCI [wrongMove g1f3]] 1
+    checkEq "which leaves the clock stopped" $::woodpecker::ui::run(paused) 1
     set before [::woodpecker::ui::elapsedMs]
     wait 1200
     check "the solved review time is not counted either" [expr {[::woodpecker::ui::elapsedMs] - $before <= 5}]

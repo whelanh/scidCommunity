@@ -2218,6 +2218,12 @@ proc ::woodpecker::ui::nextExercise {{force 1}} {
         finish cycle
         return
     }
+    # An engine opened on the last exercise would show this one's solution: it
+    # starts again when this exercise is over. Its tab, running or stopped by
+    # hand, covers the panel.
+    lappend run(engines) {*}[pauseEngines]
+    lassign [::win::isDocked $w] nb tab
+    if {$nb ne ""} { $nb select $tab }
     set ex $run(next)
     set pos [expr {$run(doneCycle) + 1}]
     set e [dict get $run(exs) $ex]
@@ -2273,9 +2279,12 @@ proc ::woodpecker::ui::clearArrows {} {
     if {[winfo exists .main.board.bd]} { catch { .main.board.bd delete woodpeckerLast } }
 }
 
-# A move is about to be played: is it the solution's?
+# A move is about to be played: is it the solution's? Once the exercise is over
+# any move may be tried: it goes into the session's own game, which the next
+# exercise replaces, never into the set's database.
 proc ::woodpecker::ui::premove {uci} {
     variable run
+    if {$run(on) && $run(wait) eq "solution"} { return 0 }
     if {!$run(on) || $run(wait) ne "ask"} { return 1 }
     if {[catch {sc_game SANtoUCI $uci}]} { return 1 }
     set run(lastInput) [clock milliseconds]
@@ -2304,6 +2313,7 @@ proc ::woodpecker::ui::premove {uci} {
 # The trainee's right move is on the board: the reply, or the end.
 proc ::woodpecker::ui::postmove {} {
     variable run
+    if {$run(on) && $run(wait) eq "solution"} { markCur }
     if {!$run(on) || $run(wait) ne "move"} { return }
     incr run(played)
     verdict ok
@@ -2431,6 +2441,8 @@ proc ::woodpecker::ui::markCur {} {
     set t [cardText]
     if {$t eq "" || ![winfo exists $t]} { return }
     $t tag remove cur 1.0 end
+    # A move the trainee tried is not on the card.
+    if {[sc_var level]} { return }
     foreach {a b} [$t tag ranges ply[sc_pos location]] { $t tag add cur $a $b }
 }
 
@@ -2477,6 +2489,7 @@ proc ::woodpecker::ui::exerciseDone {result} {
         completeSolution
         markCur
         pauseForResult
+        enginesBack
         return
     }
     set run(wait) next
@@ -2521,6 +2534,7 @@ proc ::woodpecker::ui::showSolution {} {
     set run(wait) solution
     markCur
     status [tr WoodpeckerSolutionShown] 1
+    enginesBack
 }
 
 # A solved exercise ends on the trainee's last move. If the solution has a
@@ -2727,20 +2741,30 @@ proc ::woodpecker::ui::stop {} {
     catch { ::woodpecker::eval::flushPending }
 }
 
-# Stop the engine windows that follow the board; returns their ids.
+# Stop the engine windows that follow the board; returns their ids. An
+# electronic board is one of them to Scid, but it only plays the moves.
 proc ::woodpecker::ui::pauseEngines {} {
     set out {}
     if {![array exists ::enginewin::engState]} { return $out }
     foreach id [array names ::enginewin::engState] {
         set following 0
-        catch { set following [::enginewin::stateFollow $id] }
+        catch { set following [expr {[::enginewin::stateFollow $id] && ![::enginewin::isEboard $id]}] }
         if {$following && ![catch { ::enginewin::stop $id } stopped] && $stopped} { lappend out $id }
     }
     return $out
 }
 
 proc ::woodpecker::ui::resumeEngines {ids} {
-    foreach id $ids { catch { ::enginewin::start $id } }
+    foreach id $ids {
+        # Starting an engine whose window was closed would open it again.
+        catch { if {[winfo exists [::enginewin::winPath $id]]} { ::enginewin::start $id } }
+    }
+}
+
+proc ::woodpecker::ui::enginesBack {} {
+    variable run
+    resumeEngines $run(engines)
+    set run(engines) {}
 }
 
 # What the application asks a game driver (see ::setPlayMode).
