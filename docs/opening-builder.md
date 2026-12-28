@@ -154,8 +154,11 @@ while others still grow, so that few are missing when the tree is complete.
 A style picks only my moves; the opponent's replies always follow the
 probabilities. Every style keeps to the candidates with `minGamesMine`
 games and a score of at least `minScore` (the mover's), and never takes a
-move a book marks red or `?` / `?!`. Where a style finds no candidate, the
-node falls back to Main lines and the dialog says in how many positions.
+move a book marks red or `?` / `?!`. Where no candidate has that score, the
+score no longer counts; where the book marks every one of them as bad, neither
+does the book, so that the line still has a move of mine. Where a style finds
+no candidate, the node falls back to Main lines and the dialog says in how
+many positions.
 
 | Style | Card text | How it is computed |
 | --- | --- | --- |
@@ -164,7 +167,7 @@ node falls back to Main lines and the dialog says in how many positions.
 | Sidelines | Less played but sound moves | a share between `sideMin` and `sideMax` and a quality at least the main move's: cloud evaluation within ~0.3 of the best; else a green, `!` or `!?` book move; else a bayesian score (shrunk by `bayesK` games towards the node's average) and a performance as high |
 | Sharp | Complex positions and decisive results | the fewest draws among the `styleCands` most played, with a score of at least `sharpScore`; kings on opposite wings after `lookPlies` half-moves add 0.1 |
 | Gambits | Material given for initiative | the most played of the `styleCands` after which, along the most played continuation, my material balance drops by at least a pawn within `lookPlies` half-moves; a score of at least `gambitScore` and, with the cloud evaluation, not worse than about -0.7 |
-| Solid | Quiet positions, exchanges, little risk | among the `styleCands` most played with a score of at least `solidScore`, the most draws, where at least a minor piece each was exchanged within `lookPlies` half-moves |
+| Solid | Quiet positions, exchanges, little risk | among the `styleCands` most played with a score of at least `solidScore`, the most draws, where at least 6 points of material in all (a minor piece each) left the board within `lookPlies` half-moves |
 
 Without a book all styles still work: each has a proxy computed from the
 tree (and from the cloud evaluation when it is on).
@@ -271,12 +274,13 @@ that holds names the reply:
      plies down the best line, or at most `sharpGames` (30) games with at
      least `sharpDecisive` (70%) decisive results.
 
-   The line follows the best line up to the clear advantage, ending on my
-   move. Comment `Mistake: punish it (+2.5)` (from White's view) and the
+   A quick win follows the best line up to the clear advantage, ending on my
+   move; a sharp position shows the refutation alone. Comment `Mistake: punish it (+2.5)` (from White's view) and the
    NAG `$143` (worse move).
 
 A trivial punishment (a hanging queen taken) stays out. Critical lines are
-not grown further.
+not grown further. The count of lines shown during the build leaves the marked
+replies out, the one at the end has them.
 
 ## Common, but not among your opponents
 
