@@ -296,7 +296,11 @@ proc ::woodpecker::ui::buildSession {} {
     ttk::frame $p.head
     label $p.head.verdict -textvariable ${v}::txt(verdict) -font woodpeckerClock -width 2 \
         -background [color bg] -foreground white -padx 6
-    ttk::label $p.head.clock -textvariable ${v}::txt(clock) -font woodpeckerClock
+    # The session's time, and small under it the current exercise's.
+    ttk::frame $p.head.clock
+    ttk::label $p.head.clock.now -textvariable ${v}::txt(clock) -font woodpeckerClock
+    ttk::label $p.head.clock.ex -textvariable ${v}::txt(exClock) -foreground [color muted]
+    pack $p.head.clock.now $p.head.clock.ex -side top
     # The pace sits next to the clock: the average per exercise and the target.
     ttk::frame $p.head.pace
     ttk::label $p.head.pace.now -textvariable ${v}::txt(paceNow) -font woodpeckerMove -foreground [color muted]
@@ -2055,13 +2059,27 @@ proc ::woodpecker::ui::elapsedMs {} {
     return [expr {$now - $run(t0) - $idle}]
 }
 
+# The time spent on the exercise on the board, without the pauses.
+proc ::woodpecker::ui::exerciseMs {} {
+    variable run
+    set now [clock milliseconds]
+    set idle [expr {$run(exPaused) + ($run(paused) ? $now - $run(pauseT) : 0)}]
+    return [expr {max(0, $now - $run(exT0) - $idle)}]
+}
+
+proc ::woodpecker::ui::clockText {ms} {
+    set s [expr {$ms / 1000}]
+    return [format "%d:%02d" [expr {$s / 60}] [expr {$s % 60}]]
+}
+
 proc ::woodpecker::ui::tick {} {
     variable run
     variable txt
     variable w
     if {!$run(on) || ![winfo exists $w]} { return }
-    set e [expr {[elapsedMs] / 1000}]
-    set txt(clock) [format "%d:%02d" [expr {$e / 60}] [expr {$e % 60}]]
+    set txt(clock) [clockText [elapsedMs]]
+    # Once the exercise is over its time stays at what the log got.
+    if {$run(wait) in {ask move reply}} { set txt(exClock) [clockText [exerciseMs]] }
     if {!$run(noIdlePause) && $run(wait) eq "ask" && !$run(paused) \
             && [clock milliseconds] - $run(lastInput) > $::woodpecker::P(idleMs)} {
         pause 1
@@ -2226,6 +2244,7 @@ proc ::woodpecker::ui::nextExercise {{force 1}} {
     set run(exT0) [clock milliseconds]
     set run(lastInput) $run(exT0)
     set run(exPaused) 0
+    set txt(exClock) [clockText 0]
     set run(wait) ask
     set rating [dict get $e rating]
     # The how-many-th of the cycle (done + 1): when the order changed
@@ -2421,10 +2440,12 @@ proc ::woodpecker::ui::markCur {} {
 # One exercise is over: score it, write it down, then the next one.
 proc ::woodpecker::ui::exerciseDone {result} {
     variable run
+    variable txt
     if {!$run(on)} { return }
     set ex $run(ex)
     set pos [expr {$run(doneCycle) + 1}]
-    set ms [expr {max(0, [clock milliseconds] - $run(exT0) - $run(exPaused))}]
+    set ms [exerciseMs]
+    set txt(exClock) [clockText $ms]
     set found [::woodpecker::foundString $run(state)]
     set e [dict get $run(exs) $ex]
     set marks {}

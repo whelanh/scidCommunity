@@ -191,6 +191,7 @@ proc ::wpgui::run {} {
     wait 300
     checkEq "Enter goes on after a paused failure" [sc_pos fen] [dict get [::woodpecker::readExercises $dir] 2 fen]
     check "and the next exercise is not left paused" [expr {!$::woodpecker::ui::run(paused)}]
+    checkEq "its own time starts from zero" $::woodpecker::ui::txt(exClock) 0:00
 
     # Exercise 2: a wrong first move.
     set bad [wrongMove b8c7]

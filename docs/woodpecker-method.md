@@ -464,7 +464,8 @@ click):
 - the panel: result tile and session clock, pace (average per exercise against
   the target, the previous cycle's time halved), streak, points, days left,
   rounded bars for today's target and the cycle, and one coloured tile per
-  exercise of the session;
+  exercise of the session. The time of the exercise on the board is under the
+  session clock, small and grey;
 - two minutes without input pause the session, and that time does not count;
   the Session option **Don't pause when idle** turns this off, and then a long
   think counts in the clock;
