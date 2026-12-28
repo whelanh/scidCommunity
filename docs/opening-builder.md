@@ -43,10 +43,10 @@ No count of games or `p` tells where a single survey line ends
 Master surveys made for calibration end above half of their threshold.
 
 My move is the one played most in the "theory" games, those where my side is
-rated at least as high as the opponents I prepare for (`oppElo`), and at
-most `theoryMax` (2400): above it too few games are left. `theoryElo`, 0 by
-default, sets another minimum. When no move there has `minGamesMine` games,
-all the games of the database decide. The minimum has no upper end: in 216
+rated at least as high as the opponents I prepare for (`oppElo`). That
+minimum is never set above `theoryMax` (2400), where too few games are left.
+`theoryElo`, 0 by default, sets another minimum. When no move there has
+`minGamesMine` games, all the games of the database decide. The minimum has no upper end: in 216
 positions of the Italian and the French on a 12.6-million-game base, half
 had fewer than 22 games of players rated 1600-1800, and 477 of players
 rated 1600 and more. So a low `oppElo` changes my moves little: at 1600 in
@@ -167,7 +167,7 @@ many positions.
 | Sidelines | Less played but sound moves | a share between `sideMin` and `sideMax` and a quality at least the main move's: cloud evaluation within ~0.3 of the best; else a green, `!` or `!?` book move; else a bayesian score (shrunk by `bayesK` games towards the node's average) and a performance as high |
 | Sharp | Complex positions and decisive results | the fewest draws among the `styleCands` most played, with a score of at least `sharpScore`; kings on opposite wings after `lookPlies` half-moves add 0.1 |
 | Gambits | Material given for initiative | the most played of the `styleCands` after which, along the most played continuation, my material balance drops by at least a pawn within `lookPlies` half-moves; a score of at least `gambitScore` and, with the cloud evaluation, not worse than about -0.7 |
-| Solid | Quiet positions, exchanges, little risk | among the `styleCands` most played with a score of at least `solidScore`, the most draws, where at least 6 points of material in all (a minor piece each) left the board within `lookPlies` half-moves |
+| Solid | Quiet positions, exchanges, little risk | among the `styleCands` most played with a score of at least `solidScore`, the most draws, where at least 6 points of material, both sides together, left the board within `lookPlies` half-moves |
 
 Without a book all styles still work: each has a proxy computed from the
 tree (and from the cloud evaluation when it is on).
@@ -517,7 +517,8 @@ from there, in another style, and the user promotes what they prefer.
   share says why, `c5 40% (recently ahead of e5), e5 60%`. The
   Club file of the Italian has 10 such comments. They are a snapshot of the day
   of the build.
-- **Model game** (`modelGames`, on by default) at the end of every line, from
+- **Model game** (`modelGames`, on by default) at the end of every line that
+  does not end in a pointer to a transposition, from
   the games of the line's last node ("Model games"). Written "Carlsen 2837 - So
   2745, 2025 1-0 (75)".
 - The comments are plain text, like the user's own: a merge of games keeps

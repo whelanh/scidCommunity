@@ -107,7 +107,6 @@ namespace eval ::obuilder {
     # NAGs a book uses against a move (? ?? ?!) and for it (! !! !?).
     variable BAD_NAGS {2 4 6}
     variable GOOD_NAGS {1 3 5}
-    # Names written into the Event tag, the way ChessBase spells its surveys.
     # The comments written as {say <key> <arg> ...}: the format of the key in
     # the caller's labels, else this English one.
     variable SAY {
@@ -124,6 +123,7 @@ namespace eval ::obuilder {
         refBest {Engine's best: %s, %s ahead of the next move at depth %s}
         refOtb {Best over the board: scores %s%% more than the players' ratings predict, compared with the other moves (%s games)}
     }
+    # Names written into the Event tag, the way ChessBase spells its surveys.
     variable LEVEL_NAMES {quick {Quick prep} club Club tournament Tournament encyclopedic Encyclopedic}
     variable STYLE_NAMES {
         main {Main lines} trending Trending sidelines Sidelines
@@ -535,7 +535,8 @@ proc ::obuilder::chooseMine {id cands} {
                 set sw [dict get $m swing]
                 if {$sw eq ""} continue
                 lassign $sw my0 th0 my1 th1
-                # Exchanges: at least a minor piece each side left the board.
+                # Exchanges: the material of two minor pieces left the board,
+                # whichever side lost it.
                 if {($my0 + $th0) - ($my1 + $th1) < 6} continue
                 if {[dict get $m draws] > $best} { set best [dict get $m draws] ; set pick $m }
             }
