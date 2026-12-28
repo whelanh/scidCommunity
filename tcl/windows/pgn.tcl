@@ -222,6 +222,13 @@ namespace eval pgn {
     }
     bind $w.text <ButtonRelease-1> {set ::pgn::clicking 0}
 
+    # The keys that walk through the game also move the text's own cursor, which
+    # is not shown, and Tk scrolls to it. Where the game cannot follow, as at the
+    # end of a variation, nothing else would bring the current move back.
+    foreach key {Left Right Up Down Home End} {
+      bind $w.text <$key> {after idle ::pgn::update_current_move}
+    }
+
     # A new size changes the wrapping and the middle of the window
     bind $w.text <Configure> ::pgn::centerCurrentMove
 
