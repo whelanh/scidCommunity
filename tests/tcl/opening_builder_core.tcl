@@ -901,6 +901,28 @@ set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQk
 set r [build [dict merge $cover {pCutoff 0.05}]]
 checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] Mistake
 
+# ----------------------------------------------- moves the book marks as bad ----
+# Never my move where another will do: as first choice, as an alternative, as
+# the last move of a line.
+set over {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 3 cloudEval 0 book x.obr}
+reset
+row all {} {{e4 600 100 100 400} {d4 300 50 50 200}}
+row book {} {{e4 4 red 1}}
+checkEq "a low score does not bring a bad move back" [kidsSan [build $over] {}] d4
+row all {} {{d4 600 300 200 100} {e4 300 150 100 50}}
+checkEq "nor do the alternatives" [kidsSan [build [dict merge $over {myAlternatives 1}]] {}] d4
+reset
+row all {} {{e4 900 400 300 200}}
+row all e4 {{e5 900 300 300 300}}
+row all {e4 e5} {{Nf3 600 300 200 100} {Bc4 300 150 100 50} {a3 1 1 0 0}}
+set over [dict merge $over {maxPly 2}]
+row book {e4 e5} {{Nf3 4 red 1}}
+checkEq "nor does the last move of a line" [kidsSan [build $over] {e4 e5}] Bc4
+row book {e4 e5} {{Nf3 4 red 1} {Bc4 4 red 1} {d4 0 green 1}}
+checkEq "... which is the book's before one played once" [kidsSan [build $over] {e4 e5}] d4
+row book {e4 e5} {{Nf3 4 red 1} {Bc4 4 red 1}}
+checkEq "with nothing else the most played one ends the line" [kidsSan [build $over] {e4 e5}] Nf3
+
 # ------------------------------------------------- common, but not for you ----
 # X is 8 % of all the games and 1 of 400 of these opponents' recent ones.
 proc rareBase {{x 1}} {

@@ -472,6 +472,7 @@ proc ::obuilder::chooseMine {id cands} {
     foreach m $cands { incr total [dict get $m games] }
     set cands [lmap m $cands { withFacts $id $m $total }]
     set ok [lmap m $cands { expr {[acceptable $m] ? $m : [continue]} }]
+    if {![llength $ok]} { set ok [lmap m $cands { expr {[refused $m] ? [continue] : $m} }] }
     if {![llength $ok]} { set ok $cands }
     set main [lindex $ok 0]
     set pick ""
@@ -581,6 +582,7 @@ proc ::obuilder::expandMine {id} {
             addChild $id $m $p 1.0 normal
         } else {
             if {$i > [dict get $P myAlternatives]} break
+            if {[refused $m]} continue
             set f [dict get $P altFactor]
             if {$p * $f < [dict get $P pCutoff] || $lines >= [dict get $P maxLines]} break
             addChild $id $m [expr {$p * $f}] $f normal
@@ -1291,11 +1293,20 @@ proc ::obuilder::finishLines {} {
 
 # My closing move at a leaf: the most played in the theory set, else in the
 # reference set, else the book's best move (green first, then by weight)
-# that it does not mark against, else the cloud evaluation's best move.
+# that it does not mark against, else the cloud evaluation's best move. A move
+# the book marks against ends a line only when there is nothing else; one that
+# takes its place needs minGamesMine games.
 proc ::obuilder::finalMove {id} {
+    variable P
+    set bk [bookAt $id]
+    set most ""
     foreach set {theory all} {
-        set ms [lsort -integer -decreasing -command ::obuilder::byGames [movesOf $id $set]]
-        if {[llength $ms]} { return [lindex $ms 0] }
+        foreach m [lsort -integer -decreasing -command ::obuilder::byGames [movesOf $id $set]] {
+            set san [dict get $m san]
+            set bad [expr {[dict exists $bk $san] && [refused [dict create book [dict get $bk $san]]]}]
+            if {!$bad && ($most eq "" || [dict get $m games] >= [dict get $P minGamesMine])} { return $m }
+            if {$most eq ""} { set most $m }
+        }
     }
     set best ""
     set bestKey ""
@@ -1309,7 +1320,11 @@ proc ::obuilder::finalMove {id} {
             set bestKey $key
         }
     }
-    if {$best eq ""} { return [evalMove $id] }
+    if {$best eq ""} {
+        set m [evalMove $id]
+        if {$m eq ""} { set m $most }
+        return $m
+    }
     return [dict create san [dict get $best san] uci "" fen [dict get $best fen] \
         games 0 w 0 d 0 l 0 elo 0 perf 0 source book]
 }
