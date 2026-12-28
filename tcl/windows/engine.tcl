@@ -1077,11 +1077,10 @@ proc ::enginewin::onLichessResult {id fen result} {
 }
 
 # ::enginewin::Style
-#   The autorun button's marker style, written once per theme: at load, from
-#   ::configure_style on a theme change, and from createButtonsBar for a theme
-#   switched another way. Configuring a style while windows are on screen makes
-#   ttk invalidate every widget and repaint the app; the call returns at once
-#   when this theme has already been written.
+#   The autorun button's marker style, written once per theme: on load and
+#   again on a theme change, guarded on the theme already written so a window
+#   open never reconfigures it. Configuring a style while windows are on screen
+#   makes ttk invalidate every widget and repaint the app.
 proc ::enginewin::Style {} {
     set theme ""
     catch { set theme [ttk::style theme use] }
@@ -1186,7 +1185,7 @@ proc ::enginewin::createButtonsBar {id btn display} {
         $btn.menus.autorun add radiobutton -variable ::enginewin_autorun($id) \
             -label "$ms ms" -value [list [list movetime $ms]]
     }
-    ::enginewin::Style
+    catch { ::enginewin::Style }
     ttk::menubutton $btn.autorun -text "\u601D" \
         -style EnginewinAuto.Toolbutton -direction above -menu $btn.menus.autorun
 

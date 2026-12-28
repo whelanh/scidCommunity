@@ -516,11 +516,10 @@ proc ::windows::switcher::rememberPgnType {baseNum type} {
 }
 
 # ::windows::switcher::Style
-#   The Change Icon tree's row height, written once per theme: at load, from
-#   ::configure_style on a theme change, and from changeBaseType for a theme
-#   switched another way. Configuring a style while windows are on screen makes
-#   ttk invalidate every widget and repaint the app; the call returns at once
-#   when this theme has already been written.
+#   The Change Icon tree's row height, written once per theme: on load and
+#   again on a theme change, guarded on the theme already written so a window
+#   open never reconfigures it. Configuring a style while windows are on screen
+#   makes ttk invalidate every widget and repaint the app.
 proc ::windows::switcher::Style {} {
   set theme ""
   catch { set theme [ttk::style theme use] }

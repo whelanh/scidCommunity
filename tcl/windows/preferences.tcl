@@ -11,11 +11,10 @@
 namespace eval ::preferences {}
 
 # ::preferences::Style
-#   The highlight-last-move sample label's font, written once per theme: at
-#   load, from ::configure_style on a theme change, and from moves for a theme
-#   switched another way. Configuring a style while windows are on screen makes
-#   ttk invalidate every widget and repaint the app; the call returns at once
-#   when this theme has already been written.
+#   The highlight-last-move sample label's font, written once per theme: on
+#   load and again on a theme change, guarded on the theme already written so a
+#   window open never reconfigures it. Configuring a style while windows are on
+#   screen makes ttk invalidate every widget and repaint the app.
 proc ::preferences::Style {} {
   set theme ""
   catch { set theme [ttk::style theme use] }
@@ -26,7 +25,7 @@ proc ::preferences::Style {} {
   catch {ttk::style configure HighlightLastMove.TLabel -font ::preferences::hlFont}
   set ::preferences::styled_ $theme
 }
-::preferences::Style
+catch { ::preferences::Style }
 
 # Fixed font for the numbers combobox popdown in ::preferences::internationalization.
 # The popdown is a Listbox, or a Menu on macOS with Tk 9.

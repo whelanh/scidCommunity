@@ -776,6 +776,7 @@ proc ::board::updateFlag { w name col} {
 #
 # The styles are written once per theme, not per bar: configuring a style while
 # windows are on screen makes ttk invalidate every widget and repaint the app.
+# A style's settings belong to the theme, so a theme change writes them again.
 proc ::board::configurePlayerBarStyles {} {
   set theme ""
   catch { set theme [ttk::style theme use] }

@@ -51,12 +51,17 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 # TEMP: window-open timing probe, development only - remove before the PR.
 # Times click -> window built -> toplevel mapped -> first idle draw done and
 # appends one line per open to $scidLogDir/win-timing.log, e.g.
-#   .main build=12ms show=3401ms draw=118ms
+#   main build=12ms show=3401ms draw=118ms
 # Development-only instrumentation: no option, preference or translation key,
 # unconditionally on while this probe is on the branch.
 proc ::win::timingProbeStart {w t0} {
 	set ::win::timing_($w) [list $t0 "" "" ""]
 	bind $w <Map> [list ::win::timingProbeMapped $w %W]
+	bind $w <Destroy> [list ::win::timingProbeForget $w %W]
+}
+# TEMP: forgets a window's timing when it is destroyed before it maps.
+proc ::win::timingProbeForget {w eventW} {
+	if {$eventW eq $w} { unset -nocomplain ::win::timing_($w) }
 }
 # TEMP: records how long creating the window took.
 proc ::win::timingProbeBuilt {w} {

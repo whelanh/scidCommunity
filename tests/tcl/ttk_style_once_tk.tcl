@@ -14,8 +14,9 @@
 # theme change), so opening the window again in the same theme must write
 # nothing. This counts the real ttk::style write calls every module makes while
 # driving its real open path: the Change Icon dialog, the Preferences Moves
-# page and its highlight label, the board's player name bars and the scroll
-# panels.
+# page and its highlight label, the board's player name bars, the scroll panels
+# and the engine window's style, with the engine window's button builder read
+# from its source because engine.tcl cannot be built here without the app.
 #
 # The application shell is stubbed; nothing here opens a database, an engine
 # or the network.
@@ -57,6 +58,23 @@ proc ::ttk::style {sub args} {
 }
 proc styleReset {} { set ::styleWrites {} }
 proc styleCount {} { return [llength $::styleWrites] }
+proc styleConfigures {style} {
+    set n 0
+    foreach w $::styleWrites {
+        if {[lindex $w 0] eq "configure" && [lindex $w 1] eq $style} { incr n }
+    }
+    return $n
+}
+proc extractProc {lines name} {
+    set start [lsearch -regexp $lines "^proc $name ."]
+    if {$start < 0} { return "" }
+    set text ""
+    for {set i $start} {$i < [llength $lines]} {incr i} {
+        append text [lindex $lines $i] "\n"
+        if {[info complete $text]} break
+    }
+    return $text
+}
 
 # --------------------------------------------------------------- environment --
 proc tr {tag args} { return $tag }
@@ -96,16 +114,16 @@ check "the first scroll panel writes its scrollbar style" [expr {$firstPanel > 0
 checkEq "a second panel in the same theme writes nothing" [styleCount] $firstPanel
 checkEq "and takes the thin scrollbar style" [.sp2.sb cget -style] Thin.Vertical.TScrollbar
 
-# A theme change re-runs ::scrollPanelStyle (its <<ThemeChanged>> binding);
-# the first panel pays for the rewrite and the rest reuse it.
-ttk::style theme use alt
+# A theme change re-runs ::scrollPanelStyle through its <<ThemeChanged>>
+# binding on both canvases; only the first pays for the rewrite.
 styleReset
-::scrollPanelStyle .sp1 .sp1.sb
+ttk::style theme use alt
+update
 set afterTheme [styleCount]
 check "a theme change rewrites the scrollbar style" [expr {$afterTheme > 0}] \
     "writes=$afterTheme"
-::scrollPanelStyle .sp2 .sp2.sb
-checkEq "only one panel pays for the rewrite" [styleCount] $afterTheme
+checkEq "only one panel pays for the rewrite" \
+    [styleConfigures Thin.Vertical.TScrollbar] 1
 checkEq "and the canvas takes the new theme colour" \
     [.sp1 cget -background] [ttk::style lookup TFrame -background]
 
@@ -251,6 +269,14 @@ checkEq "opening Preferences again in that theme writes nothing" [styleCount] $p
 puts "\n== engine window: the autorun style is written once per theme =="
 source [file join $root tcl tools accuracy.tcl]
 source [file join $root tcl windows engine.tcl]
+set fh [open [file join $root tcl windows engine.tcl] r]
+set engLines [split [read $fh] "\n"]
+close $fh
+set btnBody [extractProc $engLines ::enginewin::createButtonsBar]
+check "the engine window's button builder was read from engine.tcl" [expr {$btnBody ne ""}] 1
+check "and builds its autorun button through the guarded style, not a style write" \
+    [expr {[string first "::enginewin::Style" $btnBody] >= 0 \
+        && ![regexp {ttk::style (configure|map|layout|element create)} $btnBody]}] 1
 styleReset
 ::enginewin::Style
 checkEq "styling the engine window in the loaded theme writes nothing" [styleCount] 0
