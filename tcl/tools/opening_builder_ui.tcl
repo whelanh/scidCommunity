@@ -344,7 +344,8 @@ proc ::obuilder::ui::toggleAdvanced {a} {
 proc ::obuilder::ui::validNumber {v kind} {
     if {$v eq ""} { return 1 }
     if {$kind eq "int"} { return [string is digit $v] }
-    return [regexp {^[0-9]*[.]?[0-9]*$} $v]
+    # The real fields are all shares, 0 to 1.
+    return [expr {[regexp {^[0-9]*[.]?[0-9]*$} $v] && ($v eq "." || $v <= 1)}]
 }
 
 proc ::obuilder::ui::levelPicked {cb} {

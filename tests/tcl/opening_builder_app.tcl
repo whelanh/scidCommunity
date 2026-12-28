@@ -407,6 +407,10 @@ checkEq "a game without a header is named" [list [sc_game tags get Event] [sc_ga
 sc_game undo
 checkEq "... and Undo takes that back too" [sc_game tags get Event] ""
 
+# The fractions of Advanced: 5 for 5 % would leave the file empty.
+checkEq "a share above 1 cannot be typed" [lmap v {"" . .5 0.05 1 1.5 5} { ::obuilder::ui::validNumber $v real }] \
+    {1 1 1 1 1 0 0}
+
 # A build that cannot be written leaves the game as it was.
 sc_game new
 sc_move addSan e4
