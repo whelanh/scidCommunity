@@ -797,6 +797,7 @@ translate E WoodpeckerRestAsk {The rest days end on %s. Start cycle %d anyway?}
 translate E WoodpeckerUnratedShort {%d exercises are not evaluated: there only the line counts.}
 translate E WoodpeckerRes1 {solved}
 translate E WoodpeckerRes2 {failed}
+translate E WoodpeckerPaceHead {Average}
 translate E WoodpeckerPacePer {per exercise}
 translate E WoodpeckerPaceTarget {target %s s}
 translate E WoodpeckerCardStreak {Streak}

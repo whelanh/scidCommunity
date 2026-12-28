@@ -461,10 +461,18 @@ click):
   leave the opponent to move, and the board refusing the next piece, for
   `animateDelay`. On the last move any mate is accepted
   (`::woodpecker::isMateMove`), as on Lichess;
+- once an exercise is over and its solution is shown, any move can be tried on
+  the board. The session clock treats them like reading the solution: it runs,
+  unless **Auto-pause** (below) stopped it. The moves are variations of the
+  session's own game: the next exercise replaces it, and the set's database is
+  never written. An engine opened there (its shortcut or the Tools
+  menu) stops when the next exercise starts, or it would show the solution, and
+  starts again when that exercise is over;
 - the panel: result tile and session clock, pace (average per exercise against
   the target, the previous cycle's time halved), streak, points, days left,
   rounded bars for today's target and the cycle, and one coloured tile per
-  exercise of the session;
+  exercise of the session. The time of the exercise on the board is under the
+  session clock, small and grey;
 - two minutes without input pause the session, and that time does not count;
   the Session option **Don't pause when idle** turns this off, and then a long
   think counts in the clock;
@@ -597,7 +605,7 @@ Reset, Restore and Delete form a *Danger zone* under the everyday buttons.
 | `tests/tcl/lichess_puzzles.tcl` | `tclsh`, CI | the Difficulty menu, colour filter and User-Agent against a fake Lichess |
 | `tests/woodpecker_app.tcl` | in the built app | sets from the bundled puzzles (with their marks as the first version and as NAGs), from Lichess and from PGN, exercises moved to a new set or given back, a real Stockfish evaluation |
 | `tests/woodpecker_eval_parallel.tcl` | in the built app, Stockfish (`WP_ENGINE`) | the same set graded on 1, 2, 4 and 7 engines: time, and marks that differ from one engine's (fails above 20%) |
-| `tests/woodpecker_gui.sh` (+ `.tcl`) | GUI, Xvfb | real sessions: focus layout, hidden solution, abandon, restored layout, card clicks and arrows, auto-pause and review of a solved line, idle pause on/off, scrolling sets page, inner circle, reset and restore next to database edits; `WOODPECKER_GUI_UNDOCKED=1` repeats with a floating window |
+| `tests/woodpecker_gui.sh` (+ `.tcl`) | GUI, Xvfb | real sessions: focus layout, hidden solution, abandon, restored layout, card clicks and arrows, auto-pause and review of a solved line, moves tried after an exercise, engine stopped for the next one, idle pause on/off, scrolling sets page, inner circle, reset and restore next to database edits; `WOODPECKER_GUI_UNDOCKED=1` repeats with a floating window |
 
 `scripts/woodpecker/` holds the calibration probe (needs Stockfish and network
 access, not run in CI); its README has the commands.

@@ -296,12 +296,19 @@ proc ::woodpecker::ui::buildSession {} {
     ttk::frame $p.head
     label $p.head.verdict -textvariable ${v}::txt(verdict) -font woodpeckerClock -width 2 \
         -background [color bg] -foreground white -padx 6
-    ttk::label $p.head.clock -textvariable ${v}::txt(clock) -font woodpeckerClock
+    # The session's time, and small under it the current exercise's.
+    ttk::frame $p.head.clock
+    ttk::label $p.head.clock.now -textvariable ${v}::txt(clock) -font woodpeckerClock
+    ttk::label $p.head.clock.ex -textvariable ${v}::txt(exClock) -foreground [color muted]
+    pack $p.head.clock.now $p.head.clock.ex -side top
     # The pace sits next to the clock: the average per exercise and the target.
     ttk::frame $p.head.pace
+    ttk::label $p.head.pace.head -text [string toupper [tr WoodpeckerPaceHead]] -font woodpeckerSmall \
+        -foreground [color muted]
     ttk::label $p.head.pace.now -textvariable ${v}::txt(paceNow) -font woodpeckerMove -foreground [color muted]
     ttk::label $p.head.pace.sub -textvariable ${v}::txt(paceSub) -font woodpeckerSmall -foreground [color muted]
-    pack $p.head.pace.now $p.head.pace.sub -side top -anchor w
+    ttk::label $p.head.pace.target -textvariable ${v}::txt(paceTarget) -font woodpeckerSmall -foreground [color muted]
+    pack $p.head.pace.head $p.head.pace.now $p.head.pace.sub -side top -anchor w
     pack $p.head.verdict -side left
     pack $p.head.clock -side left -padx 14
     pack $p.head.pace -side left
@@ -2028,7 +2035,9 @@ proc ::woodpecker::ui::train {{dir ""}} {
     showPage sess
     $w.sess.b.pause configure -text [tr WoodpeckerPause]
     pack $w.sess.b.pause -side left
-    set notes [lrange [dict get $dp lines] 2 end]
+    # Only what the panel does not show already: not the end of the last cycle
+    # (a first line there when a new cycle starts), the cycle and today's target.
+    set notes [lrange [dict get $dp lines] [expr {[dict get $dp rest] ne "" ? 3 : 2}] end]
     set unrated 0
     dict for {ex e} $exs { if {![dict exists $run(table) $ex]} { incr unrated } }
     if {$unrated} { lappend notes [T WoodpeckerUnratedShort $unrated] }
@@ -2053,13 +2062,27 @@ proc ::woodpecker::ui::elapsedMs {} {
     return [expr {$now - $run(t0) - $idle}]
 }
 
+# The time spent on the exercise on the board, without the pauses.
+proc ::woodpecker::ui::exerciseMs {} {
+    variable run
+    set now [clock milliseconds]
+    set idle [expr {$run(exPaused) + ($run(paused) ? $now - $run(pauseT) : 0)}]
+    return [expr {max(0, $now - $run(exT0) - $idle)}]
+}
+
+proc ::woodpecker::ui::clockText {ms} {
+    set s [expr {$ms / 1000}]
+    return [format "%d:%02d" [expr {$s / 60}] [expr {$s % 60}]]
+}
+
 proc ::woodpecker::ui::tick {} {
     variable run
     variable txt
     variable w
     if {!$run(on) || ![winfo exists $w]} { return }
-    set e [expr {[elapsedMs] / 1000}]
-    set txt(clock) [format "%d:%02d" [expr {$e / 60}] [expr {$e % 60}]]
+    set txt(clock) [clockText [elapsedMs]]
+    # Once the exercise is over its time stays at what the log got.
+    if {$run(wait) in {ask move reply}} { set txt(exClock) [clockText [exerciseMs]] }
     if {!$run(noIdlePause) && $run(wait) eq "ask" && !$run(paused) \
             && [clock milliseconds] - $run(lastInput) > $::woodpecker::P(idleMs)} {
         pause 1
@@ -2137,11 +2160,18 @@ proc ::woodpecker::ui::statsLine {} {
     set txt(points.sub) [tr WoodpeckerPointsSub]
     if {$done} {
         set txt(paceNow) [format "%.0f s" [expr {[sumMs] / 1000.0 / $done}]]
-        set target [targetPace]
-        if {$target ne ""} { set txt(paceSub) "[tr WoodpeckerPacePer] \u00b7 [T WoodpeckerPaceTarget [format %.0f $target]]" }
         set txt(points.now) [num $run(points)]
         set txt(points.unit) " / [num $run(max)]"
         set txt(points.sub) [pct [expr {$run(max) > 0 ? 100.0 * $run(points) / $run(max) : 0.0}]]
+    }
+    # The first cycle has no target: no empty line for it.
+    set target [targetPace]
+    set l $w.sess.head.pace.target
+    if {$target eq ""} {
+        pack forget $l
+    } else {
+        set txt(paceTarget) [T WoodpeckerPaceTarget [format %.0f $target]]
+        pack $l -side top -anchor w
     }
     set txt(streak.sub) [tr WoodpeckerStreakSub]
     # The deadline as the days left, with the date under it; amber in the last three.
@@ -2198,6 +2228,12 @@ proc ::woodpecker::ui::nextExercise {{force 1}} {
         finish cycle
         return
     }
+    # An engine opened on the last exercise would show this one's solution: it
+    # starts again when this exercise is over. Its tab, running or stopped by
+    # hand, covers the panel.
+    lappend run(engines) {*}[pauseEngines]
+    lassign [::win::isDocked $w] nb tab
+    if {$nb ne ""} { $nb select $tab }
     set ex $run(next)
     set pos [expr {$run(doneCycle) + 1}]
     set e [dict get $run(exs) $ex]
@@ -2224,6 +2260,7 @@ proc ::woodpecker::ui::nextExercise {{force 1}} {
     set run(exT0) [clock milliseconds]
     set run(lastInput) $run(exT0)
     set run(exPaused) 0
+    set txt(exClock) [clockText 0]
     set run(wait) ask
     set rating [dict get $e rating]
     # The how-many-th of the cycle (done + 1): when the order changed
@@ -2252,9 +2289,12 @@ proc ::woodpecker::ui::clearArrows {} {
     if {[winfo exists .main.board.bd]} { catch { .main.board.bd delete woodpeckerLast } }
 }
 
-# A move is about to be played: is it the solution's?
+# A move is about to be played: is it the solution's? Once the exercise is over
+# any move may be tried: it goes into the session's own game, which the next
+# exercise replaces, never into the set's database.
 proc ::woodpecker::ui::premove {uci} {
     variable run
+    if {$run(on) && $run(wait) eq "solution"} { return 0 }
     if {!$run(on) || $run(wait) ne "ask"} { return 1 }
     if {[catch {sc_game SANtoUCI $uci}]} { return 1 }
     set run(lastInput) [clock milliseconds]
@@ -2283,6 +2323,7 @@ proc ::woodpecker::ui::premove {uci} {
 # The trainee's right move is on the board: the reply, or the end.
 proc ::woodpecker::ui::postmove {} {
     variable run
+    if {$run(on) && $run(wait) eq "solution"} { markCur }
     if {!$run(on) || $run(wait) ne "move"} { return }
     incr run(played)
     verdict ok
@@ -2410,6 +2451,8 @@ proc ::woodpecker::ui::markCur {} {
     set t [cardText]
     if {$t eq "" || ![winfo exists $t]} { return }
     $t tag remove cur 1.0 end
+    # A move the trainee tried is not on the card.
+    if {[sc_var level]} { return }
     foreach {a b} [$t tag ranges ply[sc_pos location]] { $t tag add cur $a $b }
 }
 
@@ -2419,10 +2462,12 @@ proc ::woodpecker::ui::markCur {} {
 # One exercise is over: score it, write it down, then the next one.
 proc ::woodpecker::ui::exerciseDone {result} {
     variable run
+    variable txt
     if {!$run(on)} { return }
     set ex $run(ex)
     set pos [expr {$run(doneCycle) + 1}]
-    set ms [expr {max(0, [clock milliseconds] - $run(exT0) - $run(exPaused))}]
+    set ms [exerciseMs]
+    set txt(exClock) [clockText $ms]
     set found [::woodpecker::foundString $run(state)]
     set e [dict get $run(exs) $ex]
     set marks {}
@@ -2454,6 +2499,7 @@ proc ::woodpecker::ui::exerciseDone {result} {
         completeSolution
         markCur
         pauseForResult
+        enginesBack
         return
     }
     set run(wait) next
@@ -2498,6 +2544,7 @@ proc ::woodpecker::ui::showSolution {} {
     set run(wait) solution
     markCur
     status [tr WoodpeckerSolutionShown] 1
+    enginesBack
 }
 
 # A solved exercise ends on the trainee's last move. If the solution has a
@@ -2704,20 +2751,32 @@ proc ::woodpecker::ui::stop {} {
     catch { ::woodpecker::eval::flushPending }
 }
 
-# Stop the engine windows that follow the board; returns their ids.
+# Stop the engine windows that follow the board; returns their ids. An
+# electronic board is one of them to Scid, but it only plays the moves. The
+# engine of a PGN viewer follows the viewer's game, not the board.
 proc ::woodpecker::ui::pauseEngines {} {
     set out {}
     if {![array exists ::enginewin::engState]} { return $out }
     foreach id [array names ::enginewin::engState] {
+        if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} { continue }
         set following 0
-        catch { set following [::enginewin::stateFollow $id] }
+        catch { set following [expr {[::enginewin::stateFollow $id] && ![::enginewin::isEboard $id]}] }
         if {$following && ![catch { ::enginewin::stop $id } stopped] && $stopped} { lappend out $id }
     }
     return $out
 }
 
 proc ::woodpecker::ui::resumeEngines {ids} {
-    foreach id $ids { catch { ::enginewin::start $id } }
+    foreach id $ids {
+        # Starting an engine whose window was closed would open it again.
+        catch { if {[winfo exists [::enginewin::winPath $id]]} { ::enginewin::start $id } }
+    }
+}
+
+proc ::woodpecker::ui::enginesBack {} {
+    variable run
+    resumeEngines $run(engines)
+    set run(engines) {}
 }
 
 # What the application asks a game driver (see ::setPlayMode).
