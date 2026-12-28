@@ -551,6 +551,8 @@ proc ::obuilder::tree::sink {op {arg ""}} {
         }
         comment {
             set old [sc_pos getComment]
+            # Contained in the note counts as written, as when games are merged
+            # (src/gamemerge.h, mergeComments).
             if {[string first $arg $old] >= 0} { return }
             if {$old ne ""} { set arg "$old; $arg" }
             sc_pos setComment $arg
