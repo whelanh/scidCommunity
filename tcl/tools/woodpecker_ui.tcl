@@ -2752,11 +2752,13 @@ proc ::woodpecker::ui::stop {} {
 }
 
 # Stop the engine windows that follow the board; returns their ids. An
-# electronic board is one of them to Scid, but it only plays the moves.
+# electronic board is one of them to Scid, but it only plays the moves. The
+# engine of a PGN viewer follows the viewer's game, not the board.
 proc ::woodpecker::ui::pauseEngines {} {
     set out {}
     if {![array exists ::enginewin::engState]} { return $out }
     foreach id [array names ::enginewin::engState] {
+        if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} { continue }
         set following 0
         catch { set following [expr {[::enginewin::stateFollow $id] && ![::enginewin::isEboard $id]}] }
         if {$following && ![catch { ::enginewin::stop $id } stopped] && $stopped} { lappend out $id }

@@ -591,6 +591,12 @@ proc ::wpgui::run {} {
         rename ::enginewin::$cmd ::wpgui::$cmd
         proc ::enginewin::$cmd {id args} "set ::enginewin::engState(\$id) $state; return 1"
     }
+    # The engine of a PGN viewer shows another game: it goes on.
+    set ::enginewin::engState(97) follow.run
+    set ::enginewin::pgnviewer(97) 1
+    checkEq "only the engines on the board are stopped" [::woodpecker::ui::pauseEngines] 98
+    unset ::enginewin::engState(97) ::enginewin::pgnviewer(97)
+    set ::enginewin::engState(98) follow.run
     # Its tab in front of the panel, where Scid docks it.
     lassign [::win::isDocked .woodpeckerWin] nb panel
     $nb add [frame $nb.engine] -text Engine
