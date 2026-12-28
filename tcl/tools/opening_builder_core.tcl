@@ -1428,7 +1428,8 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     }
     set seen [dict create]
     settle 0 seen
-    if {$status eq "done" && ![addEvalNags]} { set status cancelled }
+    # Asked once more: Cancel may come during the last wait.
+    if {$status eq "done" && (![addEvalNags] || [cancelled 1])} { set status cancelled }
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
     set notes {}

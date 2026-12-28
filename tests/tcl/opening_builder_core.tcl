@@ -184,9 +184,9 @@ checkEq "every line ends with my move" [list [kidsSan $r {e4 e5}] [kidsSan $r {e
 checkEq "a line ends where the replies stop" [kidsSan $r {e4 e5 Nf3}] {}
 checkEq "the build ran to the end" [dict get $r status] done
 checkEq "summary" [::obuilder::summary $r] {lines 3 nodes 7 depth 3}
-check "the bar starts at 0 and leaves room for the evaluations of the 3 lines" {
-    [lindex $shares 0] == 0 && [near [lindex $shares end-2] 0.7] &&
-    [near [lindex $shares end-1] 0.8] && [near [lindex $shares end] 0.9]}
+check "the bar goes from 0 to the end and leaves room for the evaluations of the 3 lines" {
+    [lindex $shares 0] == 0 && [near [lindex $shares end-3] 0.7] &&
+    [near [lindex $shares end-2] 0.8] && [near [lindex $shares end-1] 0.9] && [near [lindex $shares end] 1]}
 check "a position is given back once its replies are expanded" {
     [lsearch $asked "forget e4"] > [lsearch $asked "moves e4 e6"] &&
     [lsearch $asked "moves e4 e6"] > [lsearch $asked "moves e4 c5"]}
@@ -1028,6 +1028,12 @@ set r [build {pCutoff 0.1 minGames 5}]
 set keepGoing 1
 checkEq "cancel stops the build" [dict get $r status] cancelled
 checkEq "nothing was asked of the database" $calls(moves) 0
+# Pressed while the last evaluation is awaited: nobody asks after that one.
+trace add execution ::obuilder::addEvalNags leave {apply {{args} { set ::keepGoing 0 }}}
+set r [build {pCutoff 0.1 minGames 5}]
+trace remove execution ::obuilder::addEvalNags leave {apply {{args} { set ::keepGoing 0 }}}
+set keepGoing 1
+checkEq "... also at the very end" [dict get $r status] cancelled
 
 puts "$checks checks, $fails failures"
 exit [expr {$fails > 0}]
