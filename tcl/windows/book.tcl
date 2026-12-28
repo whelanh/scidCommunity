@@ -153,8 +153,6 @@ namespace eval book {
     setWinLocation $w
 
     bind $w <F1> {helpWindow Book}
-    bind $w <Button-4> ::move::Back
-    bind $w <Button-5> ::move::Forward
 
     # load book names
     set ::book::bookPath $::scidBooksDir
@@ -677,6 +675,11 @@ namespace eval book {
         bind $bar <ButtonPress-1> $click
         bind $bar <Enter> $enter
         bind $bar <Leave> $leave
+        # the wheel over the bar scrolls the moves, as over the text around it
+        foreach ev {<Button-4> <Button-5>} {
+          bind $bar $ev [list event generate $txt $ev]
+        }
+        bind $bar <MouseWheel> [list event generate $txt <MouseWheel> -delta %D]
         $txt insert end $tail $tags
       } elseif {$hasStats} {
         $txt insert end "[string repeat " " 14]$tail" $tags
