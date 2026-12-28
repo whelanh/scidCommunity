@@ -675,11 +675,12 @@ namespace eval book {
         bind $bar <ButtonPress-1> $click
         bind $bar <Enter> $enter
         bind $bar <Leave> $leave
-        # the wheel over the bar scrolls the moves, as over the text around it
+        # the wheel over the bar scrolls the moves, as over the text around it,
+        # sideways with Shift (%s)
         foreach ev {<Button-4> <Button-5>} {
-          bind $bar $ev [list event generate $txt $ev]
+          bind $bar $ev [list event generate $txt $ev -state %s]
         }
-        bind $bar <MouseWheel> [list event generate $txt <MouseWheel> -delta %D]
+        bind $bar <MouseWheel> [list event generate $txt <MouseWheel> -delta %D -state %s]
         $txt insert end $tail $tags
       } elseif {$hasStats} {
         $txt insert end "[string repeat " " 14]$tail" $tags
