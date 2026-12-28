@@ -209,6 +209,8 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
     ::tree::refresh $baseNumber
   }
   set ::tree::cachesize($baseNumber) [lindex [sc_tree cacheinfo $baseNumber] 0]
+  # TEMP: window-open timing probe (development only; remove before the PR).
+  catch { ::win::timingProbeMark $w open }
 }
 ################################################################################
 proc ::tree::hideCtxtMenu { baseNumber } {

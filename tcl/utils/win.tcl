@@ -49,13 +49,22 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 }
 
 # TEMP: window-open timing probe, development only - remove before the PR.
-# Times click -> window built -> toplevel mapped -> first idle draw done and
-# appends one line per open to $scidLogDir/win-timing.log, e.g.
-#   main build=12ms show=3401ms draw=118ms
+# Times click -> window built -> toplevel mapped -> first idle after the map ->
+# next idle turn, and appends lines to $scidLogDir/win-timing.log, e.g.
+#   bookWin build=4ms show=4ms draw=827ms idle=2
+#   bookWin pending={...}
+#   bookWin post=12ms
+#   bookWin mark open=831ms
+# `mark` lines come from the marks an open path records with
+# ::win::timingProbeMark (elapsed from the open started); `idle` is how many
+# after-idle handlers were already queued when the window mapped (they run
+# ahead of the first paint); `post` is the next idle turn, where a rescheduling
+# idle chain (a list loading the next page of rows) shows up.
 # Development-only instrumentation: no option, preference or translation key,
 # unconditionally on while this probe is on the branch.
 proc ::win::timingProbeStart {w t0} {
-	set ::win::timing_($w) [list $t0 "" "" ""]
+	set ::win::timing_($w) [dict create t0 $t0 built "" map "" drawn "" pending {}]
+	set ::win::timing_t0($w) $t0
 	# The probe listens on a bind tag of its own rather than on the widget-path
 	# <Map> binding: a window that binds <Map> itself later (the stack dialog,
 	# the review progress pane) replaces the widget-path binding, while the tag
@@ -69,36 +78,91 @@ proc ::win::timingProbeStart {w t0} {
 		bindtags $w [linsert [bindtags $w] 0 $tag]
 	}
 }
-# TEMP: forgets a window's timing when it is destroyed before it maps.
+# TEMP: forgets a window's timing when it is destroyed.
 proc ::win::timingProbeForget {w} {
 	unset -nocomplain ::win::timing_($w)
+	unset -nocomplain ::win::timing_t0($w)
 }
 # TEMP: records how long creating the window took.
 proc ::win::timingProbeBuilt {w} {
 	if {![info exists ::win::timing_($w)]} { return }
-	if {[lindex $::win::timing_($w) 1] ne ""} { return }
-	lset ::win::timing_($w) 1 [expr {[clock milliseconds] - [lindex $::win::timing_($w) 0]}]
+	if {[dict get $::win::timing_($w) built] ne ""} { return }
+	dict set ::win::timing_($w) built [clock milliseconds]
+}
+# TEMP: records a timestamp mark in the window's open path as its own log line.
+# Logged at once, and from the open's own start time rather than from the map,
+# because an open path that runs `update` can drain the idle queue (and the
+# probe's draw line) before the mark is reached.
+proc ::win::timingProbeMark {w phase} {
+	if {![info exists ::win::timing_t0($w)]} { return }
+	set name [string trimleft $w .]
+	if {$name eq ""} { set name "." }
+	set ms [expr {[clock milliseconds] - $::win::timing_t0($w)}]
+	catch {
+		set fh [open [file join $::scidLogDir win-timing.log] a]
+		puts $fh "$name mark $phase=${ms}ms"
+		close $fh
+	}
 }
 # TEMP: records when the toplevel itself mapped.
 proc ::win::timingProbeMapped {w} {
 	if {![winfo exists $w]} { return }
 	if {![info exists ::win::timing_($w)]} { return }
-	if {[lindex $::win::timing_($w) 2] ne ""} { return }
-	lset ::win::timing_($w) 2 [clock milliseconds]
+	set d $::win::timing_($w)
+	if {[dict get $d map] ne ""} { return }
+	set pending {}
+	catch {
+		foreach id [after info] {
+			set what [after info $id]
+			if {[lindex $what 1] ne "idle"} { continue }
+			set script [lindex $what 0]
+			if {[string first timingProbe $script] >= 0} { continue }
+			regsub -all {\s+} $script " " script
+			if {[string length $script] > 70} {
+				set script "[string range $script 0 67]..."
+			}
+			lappend pending $script
+		}
+	}
+	dict set d map [clock milliseconds]
+	dict set d pending $pending
+	set ::win::timing_($w) $d
 	after idle [list ::win::timingProbeDrawn $w]
 }
 # TEMP: records the first idle pass after the map and writes the log line.
 proc ::win::timingProbeDrawn {w} {
 	if {![info exists ::win::timing_($w)]} { return }
-	lassign $::win::timing_($w) t0 tbuild tmap tdraw
-	if {$tdraw ne "" || $tmap eq ""} { return }
+	set d $::win::timing_($w)
+	if {[dict get $d drawn] ne "" || [dict get $d map] eq ""} { return }
 	set now [clock milliseconds]
+	dict set d drawn $now
+	set ::win::timing_($w) $d
+	set t0 [dict get $d t0]
+	set tmap [dict get $d map]
 	set name [string trimleft $w .]
 	if {$name eq ""} { set name "." }
-	set build [expr {$tbuild ne "" ? $tbuild : $now - $t0}]
+	set tbuild [dict get $d built]
+	set build [expr {$tbuild ne "" ? $tbuild - $t0 : $now - $t0}]
+	set pending [dict get $d pending]
 	catch {
 		set fh [open [file join $::scidLogDir win-timing.log] a]
-		puts $fh "$name build=${build}ms show=[expr {$tmap - $t0}]ms draw=[expr {$now - $tmap}]ms"
+		puts $fh "$name build=${build}ms show=[expr {$tmap - $t0}]ms draw=[expr {$now - $tmap}]ms idle=[llength $pending]"
+		if {[llength $pending]} {
+			puts $fh "$name pending={$pending}"
+		}
+		close $fh
+	}
+	after idle [list ::win::timingProbePost $w $now]
+}
+# TEMP: records the next idle turn after the first and closes the window's timing.
+proc ::win::timingProbePost {w tfirst} {
+	if {![info exists ::win::timing_($w)]} { return }
+	set name [string trimleft $w .]
+	if {$name eq ""} { set name "." }
+	set post [expr {[clock milliseconds] - $tfirst}]
+	catch {
+		set fh [open [file join $::scidLogDir win-timing.log] a]
+		puts $fh "$name post=${post}ms"
 		close $fh
 	}
 	unset ::win::timing_($w)

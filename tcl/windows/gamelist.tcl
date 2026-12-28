@@ -511,6 +511,8 @@ proc ::windows::gamelist::createWin_ { {w} {base} {filter} } {
 	::keyboard::bindGameClipboard $w
 	lappend ::windows::gamelist::wins $w
 	::windows::gamelist::Refresh 1 $w
+	# TEMP: window-open timing probe (development only; remove before the PR).
+	catch { ::win::timingProbeMark $w open }
 }
 
 proc ::windows::gamelist::createMenu_ {w} {

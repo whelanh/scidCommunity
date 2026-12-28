@@ -910,6 +910,8 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
     if {$enginename ne ""} {
         ::enginewin::toggleConfigPane $id hide
     }
+    # TEMP: window-open timing probe (development only; remove before the PR).
+    catch { ::win::timingProbeMark $w open }
     return $id
 }
 

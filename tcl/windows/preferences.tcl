@@ -362,6 +362,8 @@ proc ::preferences::Open { {toggle ""} } {
   unset -nocomplain ::preferences::aktConfig
   $w.options.list selection set 0
   focus $w.options
+  # TEMP: window-open timing probe (development only; remove before the PR).
+  catch { ::win::timingProbeMark $w open }
 }
 
 ### wrapper function: checking for valid file or directory and changed value then calling the setter function

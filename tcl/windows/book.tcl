@@ -266,6 +266,8 @@ namespace eval book {
     bind $w <Right> { excludeTextWidget %W; ::move::Forward }
 
     ::book::setBookCount
+    # TEMP: window-open timing probe (development only; remove before the PR).
+    catch { ::win::timingProbeMark $w open }
   }
 
   ################################################################################

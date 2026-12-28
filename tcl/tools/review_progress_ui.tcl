@@ -386,6 +386,8 @@ proc ::reviewprogress::ui::open {} {
     }
     catch { ::win::makeVisible $win }
     ::reviewprogress::ui::redraw
+    # TEMP: window-open timing probe (development only; remove before the PR).
+    catch { ::win::timingProbeMark $win open }
     return $win
 }
 

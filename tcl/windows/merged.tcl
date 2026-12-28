@@ -1357,6 +1357,8 @@ proc ::merged::Recreate {win} {
     set ::merged::state($win) [::mergedlist::Create $::merged::sources($win) \
         $crit $::merged::page($win)]
     ::merged::Show $win page
+    # TEMP: window-open timing probe (development only; remove before the PR).
+    catch { ::win::timingProbeMark $win open }
 }
 
 # ::merged::Bases ?win?
