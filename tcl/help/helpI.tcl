@@ -203,6 +203,7 @@ set helpText(I,Index) {<h1>scidIndice degli argomenti della guida della communit
   <h3>O</h3>
   <ul>
   <li><a ECO>Classificazione di apertura (ECO)</a></li>
+  <li><a OpeningBuilder>Costruttore di aperture</a></li>
   <li><a Reports Opening>Finestra rapporto di apertura</a></li>
   <li><a OpeningTrainer>Formazione: Aperture</a></li>
   <li><a Options>Opzioni</a></li>
@@ -4871,3 +4872,109 @@ set helpText(I,Metadata) {<h1>Metadati del centro di Dublino</h1>
   <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
 }
 
+set helpTitle(I,OpeningBuilder) "Costruttore di aperture"
+set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
+  <p>
+  <b>Strumenti: Costruttore di aperture</b> aggiunge alla partita aperta,
+  dalla posizione sulla scacchiera, le linee essenziali di un repertorio,
+  sul modello degli Opening survey di ChessBase. Usalo sulla posizione in
+  cui la tua apertura comincia a ramificarsi, in una partita nuova o in una
+  che ha già delle mosse.
+  </p>
+  <h3>Come si scelgono le linee</h3>
+  <ul>
+  <li>Le tue mosse sono le più giocate nelle partite in cui il tuo colore
+  ha almeno l'<b>Elo dei tuoi avversari</b> (2400 se quello è più alto).</li>
+  <li>Una risposta avversaria entra se la quota di partite dalla
+  posizione di partenza che la raggiunge (contando solo le scelte
+  dell'avversario, come giocano oggi quelli che incontri) è almeno la <b>soglia
+  di probabilità</b>, e se è stata giocata in almeno le <b>partite
+  minime</b>.</li>
+  <li>La soglia decide dove il file si ramifica: sotto di essa una linea
+  prosegue ancora un po' con la risposta più giocata, tanto meno quanto
+  più è rara (<b>Prosegui le linee</b>).</li>
+  <li>Le posizioni più probabili crescono per prime, così il tetto delle
+  <b>linee massime</b> taglia le linee più rare.</li>
+  <li>Ogni linea finisce con una tua mossa e, dove c'è, con una <b>partita
+  modello</b> vinta dal tuo colore: recente e tra giocatori forti.</li>
+  <li>Un ordine di mosse che arriva a una posizione già nel file si ferma
+  con un commento come <b>-> 7.Bb2 Nc6</b>, la linea a cui si unisce.</li>
+  </ul>
+  <h3>Il dialogo</h3>
+  <p>
+  Scegli il colore, la <b>copertura</b> (quante risposte dell'avversario
+  entrano, dalle poche linee corte della Preparazione lampo a un file
+  Enciclopedico; riempie i campi Avanzate e non sceglie le tue mosse) e lo
+  <b>stile</b> delle tue mosse. Il database di riferimento è quello di una
+  <a Tree>finestra Albero</a> aperta, se c'è: tutte le mosse e le percentuali
+  vengono dalle sue partite. Il <b>libro</b> migliore è un .ctg di
+  ChessBase, che dice anche quali mosse sono buone o cattive (<b>Strumenti:
+  Converti CTG in OBR</b>). Se non ne hai, il dialogo propone Elo2400.bin,
+  incluso nel programma: dove il database non ha partite, una linea finisce con
+  quello che ha scelto chi supera 2400.
+  </p>
+  <p>
+  L'<b>Elo medio dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
+  che ti aspetti, in un torneo o nel tuo ultimo anno. Le risposte
+  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo;
+  meno sono, più conta tutto il database.
+  Una mossa scelta solo dai più deboli entra nel file se li incontri, e
+  resta fuori se non li incontri. Le tue mosse vengono da chi ha almeno
+  quell'Elo; <b>Elo minimo per le mie mosse</b> (Avanzate) ne fissa un altro.
+  0 conta ogni avversario.
+  </p>
+  <p>
+  <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
+  dove l'avversario ha più di una risposta nel file, come
+  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli della
+  <a Tree>finestra Albero</a> il giorno in cui costruisci il file; la prima
+  risposta è quella che oggi i tuoi avversari giocano più probabilmente, e una
+  che ne ha superata un'altra più giocata in passato dice <i>di recente davanti
+  a</i> quella. Toglilo per una notazione più
+  pulita.
+  </p>
+  <p>
+  Ogni campo delle
+  <b>Avanzate</b> ha una riga di spiegazione e un tooltip; se ne cambi
+  uno compare "Personalizzato".
+  </p>
+  <p>
+  <b>Costruisci</b> chiude il dialogo e scrive le linee dalla posizione sulla
+  scacchiera, nella linea principale o in una variante. Non guarda le mosse che la partita ha
+  dopo: quelle restano, le mosse uguali non si ripetono e quelle diverse
+  diventano varianti. <b>Modifica: Annulla</b> toglie l'intera costruzione. Se
+  una mossa scelta per te non ti piace, gioca la tua e costruisci di nuovo da
+  lì, magari con un altro stile; poi promuovi la variante che preferisci.
+  Salva la partita come al solito.
+  </p>
+  <p>
+  La <b>cloud eval di Lichess</b> (attiva di default) invia le posizioni
+  (FEN) a lichess.org. Giudica le mosse degli stili Linee secondarie e
+  Gambetti, aggiunge un simbolo di valutazione in fondo a ogni linea e dà
+  la tua ultima mossa dove il database non ne ha. Senza rete il file si
+  costruisce comunque.
+  </p>
+  <p>
+  Con <b>Aggiungi le risposte rare ma pericolose</b> (attiva di default) trappole,
+  risposte dove la tua mossa naturale fallisce, risposte con una sola buona
+  replica ed errori che vale la pena punire entrano con una linea corta e
+  un commento anche quando sono rare.
+  </p>
+  <p>
+  Dove lo stile ha scelto una mossa diversa da quella principale, un
+  commento lo dice (<i>Stile: Gambetti</i>) e seguono varianti di una
+  mossa: la mossa principale, una mossa con cui chi la gioca rende
+  chiaramente sopra il proprio Elo, e la migliore per il motore quando
+  una valutazione profonda la mette ben avanti.
+  </p>
+  <p>
+  Una risposta avversaria che i giocatori da 2400 in su evitano (la
+  scelgono al massimo un decimo delle volte rispetto a tutti gli altri)
+  riceve il simbolo di mossa inferiore: cerca il modo di sfruttarla.
+  </p>
+  <p>
+  La descrizione completa, le formule e la taratura dei livelli sono in
+  <b>docs/opening-builder.md</b> nei sorgenti.
+  </p>
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
+}

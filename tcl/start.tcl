@@ -1630,6 +1630,9 @@ tools/woodpecker_core.tcl
 tools/woodpecker_set.tcl
 tools/woodpecker_eval.tcl
 tools/woodpecker_ui.tcl
+tools/opening_builder_core.tcl
+tools/opening_builder.tcl
+tools/opening_builder_ui.tcl
 updatecheck.tcl
 end.tcl
 }

@@ -132,6 +132,10 @@ jobs:
       #   Woodpecker trainer: scoring, the single attempt, the puzzle marks, the cycle
       #   schedule (quota, moved deadline) and the record files.
       #
+      # tests/tcl/opening_builder_core.tcl
+      #   Opening Builder: the probability cutoff, best-first expansion under the
+      #   line cap, transpositions and the order the moves are written in.
+      #
       # tests/tcl/repetition_alert.tcl
       #   Repetition presentation: off/banner/dialog must not change the count,
       #   and the Finish Game and autoplay passes must stay silent.
@@ -732,6 +736,12 @@ jobs:
       #   The binary's own AddNag behind the toolbar/menu read-back: a full move's
       #   correction is stored silently, a genuinely new symbol is refused and
       #   said on the info line.
+      #
+      # tests/tcl/opening_builder_app.tcl
+      #   Opening Builder's tree provider on a generated base: node filters that
+      #   shrink down the line, the theory and recent sets, a transposition the
+      #   base really has, and the lines added to the open game: what is there
+      #   stays, nothing is repeated, and one Undo takes them back.
       #
       # tests/tcl/game_push_pop.tcl
       #   sc_game push/pop is how a pass writes a game the reader is not looking
