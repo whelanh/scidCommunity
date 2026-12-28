@@ -332,7 +332,7 @@ it and does not follow it ("Which games count"); nor does
 | Minimum games | `minGames` | A reply played in fewer games does not enter, unless it is the most played one. |
 | Minimum games for my moves | `minGamesMine` | One of my moves is a candidate only if strong players played it at least this many times. With fewer games a line stops. |
 | Maximum depth | `maxPly` | Half-moves beyond the root. |
-| Maximum lines | `maxLines` | A cap on the number of lines (leaves): the most probable ones stay. |
+| Maximum lines | `maxLines` | A cap on the number of lines (leaves): the most probable ones stay. The short marked ones (critical replies, those rare among your opponents) come on top. |
 | Replies per position | `maxReplies` | How many opponent replies at most for each position. |
 | My alternatives | `myAlternatives` | Second choices for my side; each starts at `p × altFactor`, so its lines are shorter. |
 | Weight of the alternatives | `altFactor` | See above. |
