@@ -532,7 +532,8 @@ jobs:
       #
       # tests/tcl/book_click_tk.tcl
       #   A move clicked in the Book window is played, also the one the game goes
-      #   on with when it has variations, for Polyglot and .obr books.
+      #   on with when it has variations, for Polyglot and .obr books. The wheel
+      #   over a move's results bar scrolls the list.
       #
 
   startup-smoke:
@@ -873,7 +874,8 @@ jobs:
       #
       # tests/tcl/book_settings_app.tcl
       #   The gear of the Book window shows and hides its settings panel,
-      #   docked, undocked and docked again.
+      #   docked, undocked and docked again. The mouse wheel scrolls the moves
+      #   and does not step through the game.
       # tests/tcl/slow_windows_app.tcl
       #   A step in a game with the Tree window open: the search waits for the
       #   end of a pause, quick steps share one, and a step stops a running one.

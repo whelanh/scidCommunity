@@ -10,6 +10,8 @@
 # window (or only draws the arrows) and plays nothing, although the click had
 # chosen the move; the other moves of the book were played at once.
 #
+# The mouse wheel over a move's results bar scrolls the list.
+#
 # This runs the real ::book::renderBook and ::book::renderObrBook on a stubbed
 # panel and clicks their rows with the mouse.
 
@@ -99,6 +101,28 @@ checkEq "each move has its results bar" [llength $bars] 2
 set ::done {}
 foreach bar [lsort $bars] { event generate $bar <ButtonPress-1> -x 3 -y 3 }
 checkEq "a click on the bar plays the move too" [lsort $::done] {{play Bb5} {play Bc4}}
+# The bar covers a part of the list: the wheel over it scrolls the list.
+$txt configure -height 1
+update
+set bar [lindex [lsort $bars] 0]
+# Tk 9 reports the wheel as <MouseWheel> on X11 too.
+proc wheelDown {w {state 0}} {
+    if {[package vsatisfies $::tk_version 9-]} {
+        event generate $w <MouseWheel> -delta -120 -state $state
+    } else {
+        event generate $w <Button-5> -state $state
+    }
+    update
+}
+wheelDown $bar
+checkEq "the wheel over the bar scrolls the moves" [expr {[lindex [$txt yview] 0] > 0}] 1
+# With Shift (state 1) the text scrolls sideways, so the bar does too.
+$txt configure -width 5 -wrap none
+$txt yview moveto 0
+update
+wheelDown $bar 1
+checkEq "Shift and the wheel over the bar scroll sideways" \
+    [list [expr {[lindex [$txt xview] 0] > 0}] [lindex [$txt yview] 0]] {1 0.0}
 
 checkEq "no background errors" $::bgerrors 0
 puts "\n$checks checks, $fails failures"

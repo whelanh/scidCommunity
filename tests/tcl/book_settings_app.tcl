@@ -10,6 +10,9 @@
 # The panel is hidden when the window opens, and the books have its room. The
 # gear is in the tab of the docked window, and in the menubar of the
 # undocked one, next to the dock entry; it must survive undocking and docking back.
+#
+# The mouse wheel over the books scrolls them. It also stepped through the game,
+# and where the game has variations it opened the variation window.
 
 set fails 0
 set checks 0
@@ -67,6 +70,34 @@ proc widths {} {
     return "[winfo width .bookWin], asks for [winfo reqwidth .bookWin]"
 }
 
+# One notch down and one up over the list of moves.
+proc checkWheel {label} {
+    set txt .bookWin.1.booktext
+    $txt configure -state normal
+    $txt delete 1.0 end
+    $txt insert end [string repeat "e4\n" 300]
+    $txt configure -state disabled
+    update
+    sc_game new
+    foreach san {e4 e5 Nf3} { sc_move addSan $san }
+    sc_move back 1
+    set ply [sc_pos location]
+    foreach {way button delta} {down 5 -120 up 4 120} {
+        set top [lindex [$txt yview] 0]
+        # Tk 9 reports the wheel as <MouseWheel> on X11 too.
+        if {[package vsatisfies $::tk_version 9-]} {
+            event generate $txt <MouseWheel> -delta $delta
+        } else {
+            event generate $txt <Button-$button>
+        }
+        update
+        check "$label: the wheel $way scrolls the moves" \
+            [expr {[lindex [$txt yview] 0] != $top}] "still at $top"
+        check "$label: the wheel $way leaves the game where it is" \
+            [expr {[sc_pos location] == $ply}] "from $ply to [sc_pos location]"
+    }
+}
+
 # Two clicks: the panel comes, left of the books, and goes.
 proc checkGear {label click} {
     set w .bookWin
@@ -98,10 +129,12 @@ wm geometry . 1000x700
 ::book::open
 settle
 checkGear "docked" {clickTab menu}
+checkWheel "docked"
 
 ::win::toggleDocked .fdockbookWin
 settle
 checkGear "undocked" clickMenubar
+checkWheel "undocked"
 
 clickMenubar
 ::win::toggleDocked .fdockbookWin
