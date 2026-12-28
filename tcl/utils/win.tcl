@@ -56,12 +56,22 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 # unconditionally on while this probe is on the branch.
 proc ::win::timingProbeStart {w t0} {
 	set ::win::timing_($w) [list $t0 "" "" ""]
-	bind $w <Map> [list ::win::timingProbeMapped $w %W]
-	bind $w <Destroy> [list ::win::timingProbeForget $w %W]
+	# The probe listens on a bind tag of its own rather than on the widget-path
+	# <Map> binding: a window that binds <Map> itself later (the stack dialog,
+	# the review progress pane) replaces the widget-path binding, while the tag
+	# stays in the widget's bindtags and still delivers the map.
+	set tag WinTimingProbe
+	if {[bind $tag <Map>] eq ""} {
+		bind $tag <Map> [list ::win::timingProbeMapped %W]
+		bind $tag <Destroy> [list ::win::timingProbeForget %W]
+	}
+	if {[lsearch -exact [bindtags $w] $tag] < 0} {
+		bindtags $w [linsert [bindtags $w] 0 $tag]
+	}
 }
 # TEMP: forgets a window's timing when it is destroyed before it maps.
-proc ::win::timingProbeForget {w eventW} {
-	if {$eventW eq $w} { unset -nocomplain ::win::timing_($w) }
+proc ::win::timingProbeForget {w} {
+	unset -nocomplain ::win::timing_($w)
 }
 # TEMP: records how long creating the window took.
 proc ::win::timingProbeBuilt {w} {
@@ -69,10 +79,8 @@ proc ::win::timingProbeBuilt {w} {
 	if {[lindex $::win::timing_($w) 1] ne ""} { return }
 	lset ::win::timing_($w) 1 [expr {[clock milliseconds] - [lindex $::win::timing_($w) 0]}]
 }
-# TEMP: records when the toplevel itself mapped (a child's Map event reaches
-# this binding too through its bindtags).
-proc ::win::timingProbeMapped {w eventW} {
-	if {$eventW ne $w} { return }
+# TEMP: records when the toplevel itself mapped.
+proc ::win::timingProbeMapped {w} {
 	if {![winfo exists $w]} { return }
 	if {![info exists ::win::timing_($w)]} { return }
 	if {[lindex $::win::timing_($w) 2] ne ""} { return }

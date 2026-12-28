@@ -183,9 +183,11 @@ proc scrollPanelTag {cv w} {
 # The style itself is written once per theme and colour set: configuring a ttk
 # style while windows are on screen makes ttk invalidate every widget and
 # repaint the app, so a second panel in the same theme only takes the style.
-# The theme name is part of the key because a theme can be re-made under the
-# same name with other colours; the <<ThemeChanged>> binding still calls this
-# to refresh on a theme change.
+# The theme name is part of the key because ttk style settings are per-theme:
+# another theme with the same colours still needs its own copy of the style.
+# The colours are in the key because a theme can be re-made under the same name
+# with other colours. The <<ThemeChanged>> binding still calls this to refresh
+# on a theme change.
 proc scrollPanelStyle {cv sb} {
   set o [string totitle [$sb cget -orient]]
   set style Thin.$o.TScrollbar
