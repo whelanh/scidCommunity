@@ -132,6 +132,10 @@ jobs:
       #   Woodpecker trainer: scoring, the single attempt, the puzzle marks, the cycle
       #   schedule (quota, moved deadline) and the record files.
       #
+      # tests/tcl/opening_builder_core.tcl
+      #   Opening Builder: the probability cutoff, best-first expansion under the
+      #   line cap, transpositions and the order the moves are written in.
+      #
       # tests/tcl/repetition_alert.tcl
       #   Repetition presentation: off/banner/dialog must not change the count,
       #   and the Finish Game and autoplay passes must stay silent.
