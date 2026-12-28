@@ -735,6 +735,12 @@ jobs:
       #   correction is stored silently, a genuinely new symbol is refused and
       #   said on the info line.
       #
+      # tests/tcl/opening_builder_app.tcl
+      #   Opening Builder's tree provider on a generated base: node filters that
+      #   shrink down the line, the theory and recent sets, a transposition the
+      #   base really has, and the lines added to the open game: what is there
+      #   stays, nothing is repeated, and one Undo takes them back.
+      #
       # tests/tcl/game_push_pop.tcl
       #   sc_game push/pop is how a pass writes a game the reader is not looking
       #   at. The game's number has to come back with the game, or the next

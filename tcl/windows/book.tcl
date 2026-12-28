@@ -30,6 +30,7 @@ namespace eval book {
   ### Book slots must be unique to avoid conflicts. Other book slots in use are:
   #   bookTuningSlot   2 (this file, sergame.tcl, batch_annotate.tcl)
   #   bookSlot1..3     0, 3, 4 (this file)
+  #   BOOK_SLOT        6 (tools/opening_builder.tcl)
 
   ################################################################################
   # open a book, closing any previously opened one (called by annotation analysis)
