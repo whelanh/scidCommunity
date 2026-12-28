@@ -264,6 +264,9 @@ set body [bodyWith $res]
 check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2.Nf3 $14 *} $body] $body
 
 # The build is over, by Cancel or not: what is still queued is not asked for.
+# The build above may have left a request in flight, which would hold back the
+# first one here.
+while {$::obuilder::tree::evBusy} { vwait ::obuilder::tree::evBusy }
 set ::cloudAsked {}
 sc_game new
 ::obuilder::tree::begin $b [sc_pos fen] $p
