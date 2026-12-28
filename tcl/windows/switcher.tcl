@@ -515,6 +515,22 @@ proc ::windows::switcher::rememberPgnType {baseNum type} {
   set ::pgnBaseType([::file::pgnIconKey $fname]) $type
 }
 
+# ::windows::switcher::Style
+#   The Change Icon tree's row height, written once per theme: at load, from
+#   ::configure_style on a theme change, and from changeBaseType for a theme
+#   switched another way. Configuring a style while windows are on screen makes
+#   ttk invalidate every widget and repaint the app; the call returns at once
+#   when this theme has already been written.
+proc ::windows::switcher::Style {} {
+  set theme ""
+  catch { set theme [ttk::style theme use] }
+  if {[info exists ::windows::switcher::styled_] && $::windows::switcher::styled_ eq $theme} {
+    return
+  }
+  ttk::style configure btypeWin.Treeview -rowheight 36
+  set ::windows::switcher::styled_ $theme
+}
+
 proc changeBaseType {baseNum} {
   global temp_dbtype ::windows::switcher::base_types numBaseTypeIcons
   if {![sc_base inUse $baseNum]} { return }
@@ -524,7 +540,7 @@ proc changeBaseType {baseNum} {
   win::createDialog $w
   wm title $w "scidCommunity: $::tr(ChangeIcon)"
 
-  ttk::style configure btypeWin.Treeview -rowheight 36
+  catch { ::windows::switcher::Style }
   ttk::treeview $w.t -columns {} -show tree -selectmode browse \
         -yscrollcommand "$w.yscroll set" -style btypeWin.Treeview
   bind $w.t <<TreeviewSelect>> "selectBaseType \[$w.t selection\]"
@@ -1211,3 +1227,7 @@ proc ::windows::switcher::Layout_ {w} {
   if {$numColumns < 1} { set numColumns 1 }
   ::windows::switcher::Draw $w $numColumns $iconWidth $iconHeight
 }
+
+# Write the Change Icon tree's style before any window exists; ::configure_style
+# and changeBaseType keep it in step with the theme.
+catch { ::windows::switcher::Style }

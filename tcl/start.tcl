@@ -1188,6 +1188,15 @@ proc configure_style {} {
   if {[llength [info commands ::stackedit::Style]]} {
     ::stackedit::Style
   }
+  if {[llength [info commands ::enginewin::Style]]} {
+    ::enginewin::Style
+  }
+  if {[llength [info commands ::windows::switcher::Style]]} {
+    ::windows::switcher::Style
+  }
+  if {[llength [info commands ::preferences::Style]]} {
+    ::preferences::Style
+  }
 
   ttk::style configure Switch.Toolbutton -padding 0
 

@@ -773,9 +773,18 @@ proc ::board::updateFlag { w name col} {
 # dark text, Black's bar is black with light text.  Each bar then contrasts
 # with the enemy pieces drawn on it (black pieces on White's bar, white pieces
 # on Black's bar), so the captured pieces need no chip or theme lookup.
+#
+# The styles are written once per theme, not per bar: configuring a style while
+# windows are on screen makes ttk invalidate every widget and repaint the app.
 proc ::board::configurePlayerBarStyles {} {
+  set theme ""
+  catch { set theme [ttk::style theme use] }
+  if {[info exists ::board::playerBarStyle_] && $::board::playerBarStyle_ eq $theme} {
+    return
+  }
   ttk::style configure BoardPlayerW.TLabel -background #EAE0C8 -foreground #1a1a1a
   ttk::style configure BoardPlayerB.TLabel -background black -foreground #f2f2f2
+  set ::board::playerBarStyle_ $theme
 }
 
 proc ::board::addNamesBar {w {varname}} {
@@ -3766,6 +3775,9 @@ proc InitBoard {} {
   setPieceFont "$::boardStyle"
 }
 InitBoard
+# Write the player bar styles before any window exists; ::configure_style and
+# addNamesBar keep them in step with the theme.
+::board::configurePlayerBarStyles
 
 
 ###

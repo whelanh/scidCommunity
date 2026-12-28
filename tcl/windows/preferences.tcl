@@ -10,6 +10,24 @@
 
 namespace eval ::preferences {}
 
+# ::preferences::Style
+#   The highlight-last-move sample label's font, written once per theme: at
+#   load, from ::configure_style on a theme change, and from moves for a theme
+#   switched another way. Configuring a style while windows are on screen makes
+#   ttk invalidate every widget and repaint the app; the call returns at once
+#   when this theme has already been written.
+proc ::preferences::Style {} {
+  set theme ""
+  catch { set theme [ttk::style theme use] }
+  if {[info exists ::preferences::styled_] && $::preferences::styled_ eq $theme} {
+    return
+  }
+  catch {font create ::preferences::hlFont -size 14 -weight bold}
+  catch {ttk::style configure HighlightLastMove.TLabel -font ::preferences::hlFont}
+  set ::preferences::styled_ $theme
+}
+::preferences::Style
+
 # Fixed font for the numbers combobox popdown in ::preferences::internationalization.
 # The popdown is a Listbox, or a Menu on macOS with Tk 9.
 # Priority 100 (above the default "interactive") keeps these specific rules from
@@ -32,8 +50,7 @@ proc ::preferences::replaceConfig { nr w } {
 proc ::preferences::moves { t } {
     global autoplayDelay tempdelay
 
-    catch {font create ::preferences::hlFont -size 14 -weight bold}
-    catch {ttk::style configure HighlightLastMove.TLabel -font ::preferences::hlFont}
+    catch { ::preferences::Style }
 
     set tempdelay [expr {int($autoplayDelay / 1000.0)}]
     ttk::frame $t.ani

@@ -86,6 +86,7 @@ tcl-harnesses	tclsh	tests/tcl/study_download.tcl	Lichess and Listudy study downl
 tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs		
 tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys		
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
+tk-dialogs	wish	tests/tcl/ttk_style_once_tk.tcl	Windows open without configuring ttk styles		
 tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab		
 tk-dialogs	wish	tests/tcl/search_stack_tk.tcl	Stack strip and Edit stack dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog		
