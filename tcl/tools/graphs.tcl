@@ -782,7 +782,7 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
   set white [sc_game info white]
   set black [sc_game info black]
   set whiteColor red
-  set blackColor blue
+  set blackColor green
   set lwidth 2
   set psize 2
 
@@ -819,7 +819,7 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
         -command "::tools::graphs::rating::Refresh"
     }
     $w.menu.options add separator
-    foreach i {1900 1980 1985 1990 1995 2000 2005 2010 2015 } {
+    foreach i {1900 1980 1985 1990 1995 2000 2005 2010 2015 2020 2025 } {
       $w.menu.options add radiobutton -label "Since $i" \
           -variable ::tools::graphs::rating::year -value $i \
           -command "::tools::graphs::rating::Refresh"
@@ -827,11 +827,13 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
 
     canvas $w.c -width 500 -height 300 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
     $w.c create text 25 10 -tag text -justify center -width 1 \
-        -font font_Regular -anchor n
+        -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
     pack $w.c -side top -expand yes -fill both
     bind $w <F1> {helpWindow Graphs Rating}
     bind $w <Configure> {
-      .rgraph.c itemconfigure text -width [expr {[winfo width .rgraph.c] - 50} ]
+      set ww [winfo width .rgraph.c]
+      if {$ww < 50} { set ww 50}
+      .rgraph.c itemconfigure text -width [expr {$ww - 50} ]
       .rgraph.c coords text [expr {[winfo width .rgraph.c] / 2} ] 10
       ::utils::graph::configure ratings -height [expr {[winfo height .rgraph.c] - 70} ]
       ::utils::graph::configure ratings -width [expr {[winfo width .rgraph.c] - 100} ]
@@ -844,14 +846,16 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
     ::tools::graphs::rating::ConfigMenus
   }
 
-  $w.c itemconfigure text -width [expr {[winfo width $w.c] - 50} ]
+  set ww [winfo width $w.c]
+  if {$ww < 50} { set ww 50}
+  $w.c itemconfigure text -width [expr {$ww - 50} ]
   $w.c coords text [expr {[winfo width $w.c] / 2} ] 10
   set height [expr {[winfo height $w.c] - 70} ]
   set width [expr {[winfo width $w.c] - 100} ]
   ::utils::graph::create ratings -width $width -height $height -xtop 50 -ytop 35 \
-      -ytick 50 -xtick 1 -font font_Small -canvas $w.c -textcolor black \
-      -hline {{gray80 1 each 25} {steelBlue 1 each 100}} \
-      -vline {{gray80 1 each 1} {steelBlue 1 each 5}}
+      -ytick 50 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground]  \
+      -hline {{gray40 1 each 25} {steelBlue 1 each 100}} \
+      -vline {{gray40 1 each 1} {steelBlue 1 each 5}}
   ::utils::graph::redraw ratings
   busyCursor $w
   update
