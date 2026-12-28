@@ -270,19 +270,21 @@ proc tools::graphs::filter::Open {} {
   pack $w.b -side top -fill x
   ttk::label $w.b.status -width 1 -font font_Small -anchor w
 
-  canvas $w.c -width 600 -height 400
+  canvas $w.c -width 600 -height 400 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
   $w.c create text 25 5 -tag title -justify center -width 1 \
-      -font font_Small -anchor n
+      -font font_Small -anchor n -fill [ttk::style lookup . -foreground]
   $w.c create text 250 295 -tag type -justify center -width 1 \
-      -font font_Small -anchor s
+      -font font_Small -anchor s -fill [ttk::style lookup . -foreground]
   pack $w.c -side top -expand yes -fill both
   ::utils::graph::create filter
 
   bind $w <F1> {helpWindow Graphs Filter}
   bind $w <Configure> {
-    .fgraph.c itemconfigure title -width [expr {[winfo width .fgraph.c] - 50}]
+    set ww [winfo width .fgraph.c]
+    if {$ww < 50} { set ww 50}
+    .fgraph.c itemconfigure title -width [expr {$ww - 50}]
     .fgraph.c coords title [expr {[winfo width .fgraph.c] / 2}] 10
-    .fgraph.c itemconfigure type -width [expr {[winfo width .fgraph.c] - 50}]
+    .fgraph.c itemconfigure type -width [expr {$ww - 50}]
     .fgraph.c coords type [expr {[winfo width .fgraph.c] / 2}] \
         [expr {[winfo height .fgraph.c] - 10}]
     ::utils::graph::configure filter -height [expr {[winfo height .fgraph.c] - 80}]
@@ -324,9 +326,11 @@ proc ::tools::graphs::filter::Refresh {} {
   set w .fgraph
   if {! [winfo exists $w]} { return }
 
-  $w.c itemconfigure title -width [expr {[winfo width $w.c] - 50}]
+  set ww [winfo width $w.c]
+  if {$ww < 50} { set ww 50}
+  $w.c itemconfigure title -width [expr {$ww - 50} ]
   $w.c coords title [expr {[winfo width $w.c] / 2}] 10
-  $w.c itemconfigure type -width [expr {[winfo width $w.c] - 50}]
+  $w.c itemconfigure type -width [expr {$ww - 50}]
   $w.c coords type [expr {[winfo width $w.c] / 2}] \
       [expr {[winfo height $w.c] - 10}]
   set height [expr {[winfo height $w.c] - 80}]
@@ -360,8 +364,8 @@ proc ::tools::graphs::filter::Refresh {} {
   }
 
   ::utils::graph::create filter -width $width -height $height -xtop 40 -ytop 35 \
-      -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor black \
-      -vline $vlines -background lightYellow -tickcolor black -xmin 0 -xmax 1
+      -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
+      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040" -xmin 0 -xmax 1
   ::utils::graph::redraw filter
   busyCursor .
   update
@@ -517,7 +521,7 @@ proc ::tools::graphs::filter::Refresh {} {
   } else {
     set ytick 1
   }
-  set hlines [list [list gray80 1 each $ytick]]
+  set hlines [list [list gray40 1 each $ytick]]
 
   # Add mean horizontal line in red:
   # The mean represents overall popularity: total games at position as percentage of games across all ranges
@@ -532,8 +536,8 @@ proc ::tools::graphs::filter::Refresh {} {
   # Create fake dataset with bounds so we see 0.0::
   #::utils::graph::data decade bounds -points 0 -lines 0 -bars 0 -coords {1 0.0 1 0.0}
 
-  ::utils::graph::data filter data -color darkBlue -points 1 -lines 1 -bars 0 \
-      -linewidth 2 -radius 4 -outline darkBlue -coords $dlist
+  ::utils::graph::data filter data -color green -points 1 -lines 1 -bars 0 \
+      -linewidth 2 -radius 4 -outline green -coords $dlist
   ::utils::graph::configure filter -xlabels $xlabels -ytick $ytick \
       -hline $hlines -ymin $ymin -ymax $max -xmin 0.5 -xmax [expr {$count + 0.5}]
   ::utils::graph::redraw filter
@@ -548,8 +552,8 @@ proc ::tools::graphs::filter::RefreshWinPct {w width height vlines} {
   global FilterMaxYear FilterMinYear FilterStepYear FilterGuessELO
 
   ::utils::graph::create filter -width $width -height $height -xtop 40 -ytop 35 \
-      -ytick 5 -xtick 1 -font font_Small -canvas $w.c -textcolor black \
-      -vline $vlines -background lightYellow -tickcolor black -xmin 0 -xmax 1
+      -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
+      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040" -xmin 0 -xmax 1
   ::utils::graph::redraw filter
   busyCursor .
   update
@@ -608,8 +612,8 @@ proc ::tools::graphs::filter::RefreshWinPct {w width height vlines} {
   }
   set hlines [list [list gray80 1 each $ytick]]
 
-  ::utils::graph::data filter white -color darkBlue -points 1 -lines 1 -bars 0 \
-      -linewidth 2 -radius 4 -outline darkBlue -key "1-0" -coords $dlistWhite
+  ::utils::graph::data filter white -color green -points 1 -lines 1 -bars 0 \
+      -linewidth 2 -radius 4 -outline green -key "1-0" -coords $dlistWhite
   ::utils::graph::data filter black -color red -points 1 -lines 1 -bars 0 \
       -linewidth 2 -radius 4 -outline red -key "0-1" -coords $dlistBlack
   ::utils::graph::configure filter -xlabels $xlabels -ytick $ytick \
@@ -947,19 +951,21 @@ proc tools::graphs::absfilter::Open {} {
   pack $w.b -side top -fill x
   ttk::label $w.b.status -width 1 -font font_Small -anchor w
 
-  canvas $w.c -width 600 -height 400
+  canvas $w.c -width 600 -height 400 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
   $w.c create text 25 5 -tag title -justify center -width 1 \
-      -font font_Small -anchor n
+      -font font_Small -anchor n -fill [ttk::style lookup . -foreground]
   $w.c create text 250 295 -tag type -justify center -width 1 \
-      -font font_Small -anchor s
+      -font font_Small -anchor s -fill [ttk::style lookup . -foreground]
   pack $w.c -side top -expand yes -fill both
   ::utils::graph::create absfilter
 
   bind $w <F1> {helpWindow Graphs Filter}
   bind $w <Configure> {
-    .afgraph.c itemconfigure title -width [expr {[winfo width .afgraph.c] - 50}]
+    set ww [winfo width .afgraph.c]
+    if {$ww < 50} { set ww 50}
+    .afgraph.c itemconfigure title -width [expr {$ww - 50}]
     .afgraph.c coords title [expr {[winfo width .afgraph.c] / 2}] 10
-    .afgraph.c itemconfigure type -width [expr {[winfo width .afgraph.c] - 50}]
+    .afgraph.c itemconfigure type -width [expr {$ww - 50}]
     .afgraph.c coords type [expr {[winfo width .afgraph.c] / 2}] \
         [expr {[winfo height .afgraph.c] - 10}]
     ::utils::graph::configure absfilter -height [expr {[winfo height .afgraph.c] - 80}]
@@ -999,9 +1005,11 @@ proc ::tools::graphs::absfilter::Refresh {} {
   set w .afgraph
   if {! [winfo exists $w]} { return }
 
-  $w.c itemconfigure title -width [expr {[winfo width $w.c] - 50}]
+  set ww [winfo width $w.c]
+  if {$ww < 50} { set ww 50}
+  $w.c itemconfigure title -width [expr {$ww - 50} ]
   $w.c coords title [expr {[winfo width $w.c] / 2}] 10
-  $w.c itemconfigure type -width [expr {[winfo width $w.c] - 50}]
+  $w.c itemconfigure type -width [expr {$ww - 50}]
   $w.c coords type [expr {[winfo width $w.c] / 2}] \
       [expr {[winfo height $w.c] - 10}]
   set height [expr {[winfo height $w.c] - 80}]
@@ -1028,8 +1036,8 @@ proc ::tools::graphs::absfilter::Refresh {} {
   }
 
   ::utils::graph::create absfilter -width $width -height $height -xtop 40 -ytop 35 \
-      -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor black \
-      -vline $vlines -background lightYellow -tickcolor black -xmin 0 -xmax 1
+    -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
+    -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040"  -xmin 0 -xmax 1
   ::utils::graph::redraw absfilter
   busyCursor .
   update
@@ -1125,7 +1133,7 @@ proc ::tools::graphs::absfilter::Refresh {} {
   if {$max >= 250000} { set ytick 25000 }
   if {$max >= 500000} { set ytick 50000 }
   if {$max >= 1000000} { set ytick 100000 }
-  set hlines [list [list gray80 1 each $ytick]]
+  set hlines [list [list gray40 1 each $ytick]]
   # Add mean horizontal line:
   set absfilter [sc_filter count]
   set all [sc_base numGames $::curr_db]
@@ -1138,8 +1146,8 @@ proc ::tools::graphs::absfilter::Refresh {} {
   # Create fake dataset with bounds so we see 0.0::
   #::utils::graph::data decade bounds -points 0 -lines 0 -bars 0 -coords {1 0.0 1 0.0}
 
-  ::utils::graph::data absfilter data -color darkBlue -points 1 -lines 1 -bars 0 \
-      -linewidth 2 -radius 4 -outline darkBlue -coords $dlist
+  ::utils::graph::data absfilter data -color green -points 1 -lines 1 -bars 0 \
+      -linewidth 2 -radius 4 -outline green -coords $dlist
   ::utils::graph::configure absfilter -xlabels $xlabels -ytick $ytick \
       -hline $hlines -ymin 0 -xmin 0.5 -xmax [expr {$count + 0.5}]
   ::utils::graph::redraw absfilter
@@ -1191,19 +1199,19 @@ proc ::tools::graphs::time::Open {} {
   ::setTitle $w "scidCommunity: [tr WindowsGraph]"
 
   # ---- Line graph canvas (top): remaining clock time ----
-  canvas $w.c -width 600 -height 260
+  canvas $w.c -width 600 -height 260 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
   $w.c create text 25 5 -tag title -justify center -width 1 \
-      -font font_Regular -anchor n
+      -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
   # ---- Bar chart canvas (middle): time spent per move ----
-  canvas $w.c2 -width 600 -height 180
+  canvas $w.c2 -width 600 -height 180 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
   $w.c2 create text 25 5 -tag bartitle -justify center -width 1 \
-      -font font_Regular -anchor n
+      -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
   # ---- Bar chart canvas (bottom): evaluation ----
-  canvas $w.c3 -width 600 -height 180
+  canvas $w.c3 -width 600 -height 180 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
   $w.c3 create text 25 5 -tag evaltitle -justify center -width 1 \
-      -font font_Regular -anchor n
+      -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
   # ---- Button bar ----
   ttk::frame $w.btns
@@ -1219,7 +1227,9 @@ proc ::tools::graphs::time::Open {} {
 
   bind $w <Configure> {
     # Resize line graph (top canvas)
-    .tgraph.c itemconfigure title -width [expr {[winfo width .tgraph.c] - 20}]
+    set ww [winfo width .tgraph.c]
+    if {$ww < 20} { set ww 20}
+    .tgraph.c itemconfigure title -width [expr {$ww - 20}]
     .tgraph.c coords title [expr {[winfo width .tgraph.c] / 2}] 8
     if {[::utils::graph::isgraph tgraph]} {
       ::utils::graph::configure tgraph \
@@ -1228,7 +1238,9 @@ proc ::tools::graphs::time::Open {} {
       ::utils::graph::redraw tgraph
     }
     # Resize bar chart (middle canvas)
-    .tgraph.c2 itemconfigure bartitle -width [expr {[winfo width .tgraph.c2] - 20}]
+    set ww [winfo width .tgraph.c2]
+    if {$ww < 20} { set ww 20}
+    .tgraph.c2 itemconfigure bartitle -width [expr {$ww - 20}]
     .tgraph.c2 coords bartitle [expr {[winfo width .tgraph.c2] / 2}] 8
     if {[::utils::graph::isgraph tgraph2]} {
       ::utils::graph::configure tgraph2 \
@@ -1237,7 +1249,9 @@ proc ::tools::graphs::time::Open {} {
       ::utils::graph::redraw tgraph2
     }
     # Resize evaluation graph (bottom canvas)
-    .tgraph.c3 itemconfigure evaltitle -width [expr {[winfo width .tgraph.c3] - 20}]
+    set ww [winfo width .tgraph.c3]
+    if {$ww < 20} { set ww 20}
+    .tgraph.c3 itemconfigure evaltitle -width [expr {$ww - 20}]
     .tgraph.c3 coords evaltitle [expr {[winfo width .tgraph.c3] / 2}] 8
     if {[::utils::graph::isgraph tgraph3]} {
       ::utils::graph::configure tgraph3 \
@@ -1326,12 +1340,11 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
       -width $width -height $height \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c \
-      -textcolor black -tickcolor black \
-      -background white \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
       -xtick 1 -ytick $ytick \
       -ymin 0 \
-      -hline [list [list gray80 1 each $ytick]] \
-      -vline {{gray80 1 each 1} {steelBlue 1 each 5}}
+      -hline [list [list gray40 1 each $ytick]] \
+      -vline {{gray40 1 each 1} {steelBlue 1 each 5}}
 
   ::utils::graph::data tgraph bounds -points 0 -lines 0 -bars 0 \
       -coords {0 0 1 0}
@@ -1351,7 +1364,9 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
 
   ::utils::graph::redraw tgraph
   $w.c itemconfigure title -text "Remaining Clock Time: $white vs $black  ($date)"
-  $w.c itemconfigure title -width [expr {[winfo width $w.c] - 20}]
+  set ww [winfo width $w.c]
+  if {$ww < 20} { set ww 20}
+  $w.c itemconfigure title -width [expr {$ww - 20}]
   $w.c coords title [expr {[winfo width $w.c] / 2}] 8
 
   # ---- Bar chart (time spent per move) ----
@@ -1382,12 +1397,11 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
       -width $width2 -height $height2 \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c2 \
-      -textcolor black -tickcolor black \
-      -background white \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
       -xtick 1 -ytick $ytick2 \
       -ymin 0 \
-      -hline [list [list gray80 1 each $ytick2]] \
-      -vline {{gray80 1 each 1} {steelBlue 1 each 5}}
+      -hline [list [list gray40 1 each $ytick2]] \
+      -vline {{gray40 1 each 1} {steelBlue 1 each 5}}
 
   ::utils::graph::data tgraph2 bounds -points 0 -lines 0 -bars 0 \
       -coords {0 0 1 0}
@@ -1410,7 +1424,9 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
   ::utils::graph::redraw tgraph2
   $w.c2 itemconfigure bartitle \
       -text "Time Spent Per Move (minutes) — White (green)  Black (blue)"
-  $w.c2 itemconfigure bartitle -width [expr {[winfo width $w.c2] - 20}]
+  set ww [winfo width $w.c2]
+  if {$ww < 20} { set ww 20}
+  $w.c2 itemconfigure bartitle -width [expr {$ww - 20}]
   $w.c2 coords bartitle [expr {[winfo width $w.c2] / 2}] 8
 }
 
@@ -1439,12 +1455,11 @@ proc ::tools::graphs::time::DrawEval {w scores} {
       -width $width3 -height $height3 \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c3 \
-      -textcolor black -tickcolor black \
-      -background white \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
       -xtick 1 -ytick $ytick3 \
       -ymin [expr {-$ymax3}] -ymax $ymax3 \
-      -hline [list [list gray80 1 each $ytick3] [list black 1 at 0]] \
-      -vline {{gray80 1 each 1} {steelBlue 1 each 5}}
+      -hline [list [list gray40 1 each $ytick3] [list black 1 at 0]] \
+      -vline {{gray60 1 each 1} {steelBlue 1 each 5}}
 
   ::utils::graph::data tgraph3 bounds -points 0 -lines 0 -bars 0 \
       -coords {0 0 1 0}
@@ -1455,8 +1470,10 @@ proc ::tools::graphs::time::DrawEval {w scores} {
       -barwidth 1.0 -coords $scores
 
   ::utils::graph::redraw tgraph3
+  set ww [winfo width $w.c3]
+  if {$ww < 20} { set ww 20}
   $w.c3 itemconfigure evaltitle -text "Evaluation (White's perspective)"
-  $w.c3 itemconfigure evaltitle -width [expr {[winfo width $w.c3] - 20}]
+  $w.c3 itemconfigure evaltitle -width [expr {$ww - 20}]
   $w.c3 coords evaltitle [expr {[winfo width $w.c3] / 2}] 8
 }
 
