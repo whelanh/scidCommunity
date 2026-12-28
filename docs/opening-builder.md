@@ -517,8 +517,8 @@ from there, in another style, and the user promotes what they prefer.
   share says why, `c5 40% (recently ahead of e5), e5 60%`. The
   Club file of the Italian has 10 such comments. They are a snapshot of the day
   of the build.
-- **Model game** (`modelGames`, on by default) at the end of every line that
-  does not end in a pointer to a transposition, from
+- **Model game** (`modelGames`, on by default) at the end of every line except
+  those of rare replies and those that end in a pointer to a transposition, from
   the games of the line's last node ("Model games"). Written "Carlsen 2837 - So
   2745, 2025 1-0 (75)".
 - The comments are plain text, like the user's own: a merge of games keeps
