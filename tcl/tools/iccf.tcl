@@ -542,6 +542,10 @@ proc ::iccf::updateGames {} {
       }
     }
 
+    # The server may keep returning a game after it ends. Its result
+    # and moves are stored above, but it belongs in neither tab.
+    if {[::iccf::gameFinished $game]} { continue }
+
     if {![::iccf::gameStarted $game]} {
       # Game has not started yet: keep it out of the Your Turn tab
       lappend waitingList $id
@@ -562,6 +566,19 @@ proc ::iccf::updateGames {} {
   if {$savedGame > 0} { catch {sc_game load $savedGame} }
 
   ::iccf::populateGameList
+}
+
+#
+# ::iccf::gameFinished - Return 1 if the server reports the game as over
+#   A missing or unknown result counts as still running, so that a game with
+#   a ticking clock is never hidden.
+#
+proc ::iccf::gameFinished {game} {
+  return [expr {[dictGetDefault $game result ""] in {
+    WhiteWins BlackWins Draw
+    WhiteWinAdjudicated BlackWinAdjudicated DrawAdjudicated
+    WhiteDefaulted BlackDefaulted BothDefaulted Cancelled
+  }}]
 }
 
 #

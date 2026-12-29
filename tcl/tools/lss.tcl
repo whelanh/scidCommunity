@@ -559,6 +559,10 @@ proc ::lss::updateGames {} {
       }
     }
 
+    # The server keeps returning a game for a while after it ends. Its result
+    # and moves are stored above, but it belongs in neither tab.
+    if {[::lss::gameFinished $game]} { continue }
+
     if {[dictGetDefault $game myTurn "false"] && [string is true -strict [dictGetDefault $game myTurn "false"]]} {
       lappend yourTurnList $id
     } else {
@@ -576,6 +580,19 @@ proc ::lss::updateGames {} {
   if {$savedGame > 0} { catch {sc_game load $savedGame} }
 
   ::lss::populateGameList
+}
+
+#
+# ::lss::gameFinished - Return 1 if the server reports the game as over
+#   A missing or unknown result counts as still running, so that a game with
+#   a ticking clock is never hidden.
+#
+proc ::lss::gameFinished {game} {
+  return [expr {[dictGetDefault $game result ""] in {
+    WhiteWins BlackWins Draw
+    WhiteWinAdjudicated BlackWinAdjudicated DrawAdjudicated
+    WhiteDefaulted BlackDefaulted BothDefaulted Cancelled
+  }}]
 }
 
 #

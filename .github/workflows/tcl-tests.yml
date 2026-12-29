@@ -114,6 +114,10 @@ jobs:
       #   envelope reaches curl as pure ASCII, whatever the system encoding), a
       #   non-BMP character as one code point. Tcl only, no Tk.
       #
+      # tests/tcl/xfcc_finished.tcl
+      #   Play on ICCF/LSS, Update games: a game the server reports as over is still
+      #   synced to the database but listed in neither tab. Tcl only, no Tk.
+      #
       # tests/tcl/comment_colors.tcl
       #   The provenance spans: Game Review's green verdicts, the coach's blue
       #   prose, and the strip that has to take a wrapper with its text.
@@ -731,6 +735,11 @@ jobs:
       # tests/tcl/comment_right_click_app.tcl
       #   The contextual menu of the Notation acts on the clicked move or comment,
       #   and opening it changes nothing.
+      #
+      # tests/tcl/menu_focus_app.tcl
+      #   An open menu closes when another program takes the focus, as Alt+Tab
+      #   does on a Wayland desktop, and stays open otherwise. A second X client
+      #   takes the focus; the binary's sc_x11HasFocus sees it go.
       #
       # tests/tcl/nag_move_integration.tcl
       #   The binary's own AddNag behind the toolbar/menu read-back: a full move's

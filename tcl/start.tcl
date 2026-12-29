@@ -1586,6 +1586,7 @@ keyboard.tcl
 menu_help.tcl
 menus.tcl
 hyprland-menus.tcl
+menu-focus.tcl
 board.tcl
 board3d.tcl
 windows/game3d.tcl
