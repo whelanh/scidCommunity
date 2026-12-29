@@ -320,8 +320,11 @@ private:
 		}
 
 		fileSize_ += count;
-		if (wasMapped && !createMapping())
-			return ERROR_FileOpen;
+		// The data is in the file: a failed mapping is not a failed write, and
+		// reporting it as one would make flushBuffer() write the data again.
+		// view_at() returns nothing until pubsync() maps the file.
+		if (wasMapped)
+			createMapping();
 		return OK;
 	}
 
