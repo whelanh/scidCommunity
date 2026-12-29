@@ -355,6 +355,14 @@ jobs:
       #   tile per database, one tile when a folder file is already open, that a
       #   closed tile's click opens it, and that a long name is cut to fit.
       #
+      # tests/tcl/window_after_shown_tk.tcl
+      #   ::win::afterShown used to start a window's deferred work on a fixed 20 ms
+      #   timer. On Windows the first paint is far slower than that, so the Tree
+      #   window's fill moved its progress bar before the window was drawn. The
+      #   harness pins the rule that replaced it: the command comes from the idle
+      #   turn after the one the map starts, runs once, and not at all when the
+      #   window is destroyed first.
+      #
       # tests/tcl/searchsets_tk.tcl
       #   The Sets tab itself: a row per open set, the tab following a set that
       #   closes, and "Search this set" handing the window a selection that names

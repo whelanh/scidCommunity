@@ -9,10 +9,10 @@
 #   xvfb-run -a wish tests/tcl/window_after_shown_tk.tcl
 #
 # A window's first paint is done in the idle turn Tk runs after the window maps,
-# and on Windows that turn took 0.5-0.9 s in the timing probe. ::win::afterShown
-# hands the caller's command the idle turn after that one: it is queued from the
-# Map event rather than run by the Map handler, and it is an idle handler rather
-# than a timer, so a slow paint does not let it come due first. It runs once,
+# and on Windows that turn can take most of a second. ::win::afterShown hands
+# the caller's command the idle turn after that one: it is queued from the Map
+# event rather than run by the Map handler, and it is an idle handler rather
+# than a timer, so a slow turn does not let it come due first. It runs once,
 # for the window itself, and never when the window is destroyed before it runs.
 
 set fails 0
@@ -35,7 +35,8 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl utils win.tcl]
 
 # Stay in Tcl without servicing events for a while, so a timer is due but cannot
-# fire until the event loop runs. Only an idle handler can run while it is due.
+# fire until the event loop runs. update idletasks then runs idle handlers only:
+# a command on a timer is still unrun, one on the idle queue runs.
 proc busyWait {ms} {
     set end [expr {[clock milliseconds] + $ms}]
     while {[clock milliseconds] < $end} {}

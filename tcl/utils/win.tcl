@@ -573,14 +573,12 @@ proc ::win::makeVisible { wnd } {
 
 # ::win::afterShown w cmd
 #   Runs cmd, a command in the global namespace, once the window `w` is on
-#   screen: after the idle turn that follows the toplevel's map, the turn Tk
-#   paints the window in. Work that takes seconds (a database search) run
-#   before the window maps keeps it invisible until the work ends, because the
-#   paint also runs on an idle turn and only comes after the open path returns.
-#   The Map binding fires for every child that maps, so only the window itself
-#   counts. cmd is queued for the idle turn after the paint's, so a paint that
-#   takes most of a second does not have cmd run into the middle of it. A
-#   window destroyed before then never runs cmd.
+#   screen: from the second idle turn that follows the toplevel's map. Work
+#   that takes seconds (a database search) run before the window maps keeps it
+#   invisible until the work ends, because the idle work Tk has queued by then,
+#   its paint of the window among it, runs first. The Map binding fires for
+#   every child that maps, so only the window itself counts. A window destroyed
+#   before then never runs cmd.
 proc ::win::afterShown {w cmd} {
 	bind $w <Map> [list ::win::shown_ $w %W $cmd]
 	if {[winfo ismapped $w]} {
@@ -590,15 +588,17 @@ proc ::win::afterShown {w cmd} {
 
 # ::win::shown_ w mappedWidget cmd
 #   The Map handler behind ::win::afterShown: fires once, for the window itself.
+#   cmd waits for the idle turn after the next one, so the idle work queued
+#   behind the map, the paint of the window among it, has run by then.
 proc ::win::shown_ {w mappedWidget cmd} {
 	if {$mappedWidget ne $w} { return }
 	bind $w <Map> {}
-	after idle [list after idle [list ::win::shownRun_ $w $cmd]]
+	after idle [list after idle [list ::win::runIfExists_ $w $cmd]]
 }
 
-# ::win::shownRun_ w cmd
-#   Runs the command ::win::shown_ deferred, unless its window is gone by then.
-proc ::win::shownRun_ {w cmd} {
+# ::win::runIfExists_ w cmd
+#   Runs cmd unless the window `w` has been destroyed by then.
+proc ::win::runIfExists_ {w cmd} {
 	if {[winfo exists $w]} { uplevel #0 $cmd }
 }
 
