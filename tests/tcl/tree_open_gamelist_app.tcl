@@ -37,6 +37,17 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
 }
 update idletasks
 
+# A modal ConfirmDiscard dialog would block the run; fail loudly instead.
+proc bgerror {msg} { puts stderr "BGERROR: $msg"; exit 1 }
+proc watchDialog {} {
+    if {[winfo exists .confirmDiscard]} {
+        puts stderr "FAIL unexpected ConfirmDiscard dialog"
+        exit 1
+    }
+    after 100 watchDialog
+}
+after 100 watchDialog
+
 # A fixture directory of its own, removed at the end.
 close [file tempfile dir]
 file delete $dir
@@ -122,6 +133,25 @@ checkEq "the list windows are the ones already open" \
     $::windows::gamelist::wins $winsBefore
 lassign [winsSane] why sane
 check "every list window exists and shows a base in use" $sane $why
+
+puts "\na docked game list window closes with its database"
+set savedDock $::windowsDock
+set ::windowsDock 1
+checkEq "::file::Open reopens base_b docked" [::file::Open $pathB] 0
+set listB [winsOn $b]
+checkEq "a game list window shows base_b" [llength $listB] 1
+lassign [::win::isDocked [lindex $listB 0]] nb wnd
+check "the game list window is docked" [expr {$nb ne ""}] "$nb $wnd"
+::file::SwitchToBase $a
+::file::Close $b
+checkEq "base_b is closed" [sc_base inUse $b] 0
+checkEq "its game list window is closed" [winfo exists [lindex $listB 0]] 0
+check "its tab has left the notebook" \
+    [expr {![winfo exists $nb] || [lindex $listB 0] ni [$nb tabs]}] \
+    [expr {[winfo exists $nb] ? [$nb tabs] : ""}]
+checkEq "the list windows are the ones already open" \
+    $::windows::gamelist::wins $winsBefore
+set ::windowsDock $savedDock
 
 puts "\nclosing the current database closes its list window"
 checkEq "::file::Open reopens base_b" [::file::Open $pathB] 0

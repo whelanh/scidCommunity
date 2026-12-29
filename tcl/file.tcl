@@ -103,8 +103,9 @@ proc ::file::New {} {
 # ::file::Open ?fName? ?openGameList?
 #
 #    Opens file-open dialog and opens the selected Scid database.
-#    openGameList 0 opens the database without a game list window for it: the
-#    caller opens the window it wants (::file::openBaseAsTree shows the tree).
+#    A false openGameList opens the database without a game list window for
+#    it: the caller opens the window it wants (::file::openBaseAsTree shows
+#    the tree).
 #
 proc ::file::Open {{fName ""} {openGameList 1}} {
   if {$fName == ""} {

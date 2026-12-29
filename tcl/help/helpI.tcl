@@ -1701,7 +1701,7 @@ set helpText(I,GameList) {<h1>La finestra Elenco giochi</h1>
   database.
   </p>
   
-  <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
 
 }
 
@@ -2618,7 +2618,7 @@ set helpText(I,Tree) {<h1>La finestra dell'albero</h1>
   Dimensioni della cache. Il valore predefinito è fino a 1000 linee.
   </p>
   
-  <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
 
 }
 

@@ -3500,7 +3500,7 @@ set helpText(Tree) {<h1>The Tree window</h1>
   Cache size. The default are up to 1000 lines.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 set helpTitle(TreeMasks) "Masks for Trees"
