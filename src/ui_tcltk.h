@@ -269,6 +269,7 @@ UI_impl::UI_res_t sc_var         (UI_impl::UI_extra_t, UI_impl::UI_handle_t, int
 extern "C" { int Tkdnd_Init(Tcl_Interp*); }
 #endif
 void Tk_Selection_Init(Tcl_Interp*);
+void X11_Focus_Init(Tcl_Interp*);
 
 inline int UI_impl::initTclTk (UI_handle_t ti)
 {
@@ -279,6 +280,7 @@ inline int UI_impl::initTclTk (UI_handle_t ti)
 	Tkdnd_Init (ti);
 #endif
 	Tk_Selection_Init (ti);
+	X11_Focus_Init (ti);
 
 	Tcl_CreateCommand(ti, "strIsPrefix" , str_is_prefix , 0, nullptr);
 	Tcl_CreateCommand(ti, "strPrefixLen", str_prefix_len, 0, nullptr);
