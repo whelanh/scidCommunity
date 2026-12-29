@@ -264,15 +264,18 @@ namespace eval book {
     bind $w <Left> { excludeTextWidget %W; ::move::Back }
     bind $w <Right> { excludeTextWidget %W; ::move::Forward }
 
-    ::book::setBookCount
-    # TEMP: window-open timing probe (development only; remove before the PR).
-    catch { ::win::timingProbeMark $w open }
+    ::book::setBookCount 1
   }
 
   ################################################################################
   #  Show/hide book panels according to the number of books requested
+  #
+  #  defer 1 leaves opening the books and drawing their moves to ::book::finishOpen,
+  #  which runs once the window is on screen: reading the book files and building
+  #  the move rows is most of what an open costs, and the window must not stay
+  #  off screen while it runs.
   ################################################################################
-  proc setBookCount {} {
+  proc setBookCount {{defer 0}} {
     set w .bookWin
     if {![winfo exists $w]} { return }
 
@@ -299,6 +302,21 @@ namespace eval book {
       set ::book::currentBook2 ""
     }
 
+    if {$defer} {
+      ::win::afterShown $w ::book::finishOpen
+      return
+    }
+    ::book::bookSelect
+    ::book::fitWidth
+  }
+
+  # Fills a Book window that has just opened: opens its books, draws their moves
+  # for the current position and fits an undocked window to them. Scheduled by
+  # ::book::setBookCount when the window opens; a window closed before it ran is
+  # left alone.
+  proc finishOpen {} {
+    set w .bookWin
+    if {![winfo exists $w]} { return }
     ::book::bookSelect
     ::book::fitWidth
   }

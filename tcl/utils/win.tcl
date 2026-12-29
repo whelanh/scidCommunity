@@ -23,9 +23,6 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 		return 0
 	}
 
-	# TEMP: window-open timing probe (development only; remove before the PR).
-	set _timingT0 [clock milliseconds]
-
 	# Set default width and height values, if they do not exists
 	if {![info exists ::winGeometry($w)]} {
 		set ::winGeometry($w) $default_geometry
@@ -33,8 +30,6 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 
 	# Create the window
 	frame $w
-	# TEMP: window-open timing probe (development only; remove before the PR).
-	::win::timingProbeStart $w $_timingT0
 	::win::manageWindow $w $title
 
 	# Remember where the window is while it is open, so it comes back there
@@ -43,129 +38,7 @@ proc ::win::createWindow { {w} {title} {default_geometry ""} } {
 	# window has a position of its own; a docked one is a tab.
 	bind $w <Configure> [list ::win::rememberGeometry $w]
 
-	# TEMP: window-open timing probe (development only; remove before the PR).
-	::win::timingProbeBuilt $w
 	return 1
-}
-
-# TEMP: window-open timing probe, development only - remove before the PR.
-# Times click -> window built -> toplevel mapped -> first idle after the map ->
-# next idle turn, and appends lines to $scidLogDir/win-timing.log, e.g.
-#   bookWin build=4ms show=4ms draw=827ms idle=2
-#   bookWin pending={...}
-#   bookWin post=12ms
-#   bookWin mark open=831ms
-# `mark` lines come from the marks an open path records with
-# ::win::timingProbeMark (elapsed from the open started); `idle` is how many
-# after-idle handlers were already queued when the window mapped (they run
-# ahead of the first paint); `post` is the next idle turn, where a rescheduling
-# idle chain (a list loading the next page of rows) shows up.
-# Development-only instrumentation: no option, preference or translation key,
-# unconditionally on while this probe is on the branch.
-proc ::win::timingProbeStart {w t0} {
-	set ::win::timing_($w) [dict create t0 $t0 built "" map "" drawn "" pending {}]
-	set ::win::timing_t0($w) $t0
-	# The probe listens on a bind tag of its own rather than on the widget-path
-	# <Map> binding: a window that binds <Map> itself later (the stack dialog,
-	# the review progress pane) replaces the widget-path binding, while the tag
-	# stays in the widget's bindtags and still delivers the map.
-	set tag WinTimingProbe
-	if {[bind $tag <Map>] eq ""} {
-		bind $tag <Map> [list ::win::timingProbeMapped %W]
-		bind $tag <Destroy> [list ::win::timingProbeForget %W]
-	}
-	if {[lsearch -exact [bindtags $w] $tag] < 0} {
-		bindtags $w [linsert [bindtags $w] 0 $tag]
-	}
-}
-# TEMP: forgets a window's timing when it is destroyed.
-proc ::win::timingProbeForget {w} {
-	unset -nocomplain ::win::timing_($w)
-	unset -nocomplain ::win::timing_t0($w)
-}
-# TEMP: records how long creating the window took.
-proc ::win::timingProbeBuilt {w} {
-	if {![info exists ::win::timing_($w)]} { return }
-	if {[dict get $::win::timing_($w) built] ne ""} { return }
-	dict set ::win::timing_($w) built [clock milliseconds]
-}
-# TEMP: records a timestamp mark in the window's open path as its own log line.
-# Logged at once, and from the open's own start time rather than from the map,
-# because an open path that runs `update` can drain the idle queue (and the
-# probe's draw line) before the mark is reached.
-proc ::win::timingProbeMark {w phase} {
-	if {![info exists ::win::timing_t0($w)]} { return }
-	set name [string trimleft $w .]
-	if {$name eq ""} { set name "." }
-	set ms [expr {[clock milliseconds] - $::win::timing_t0($w)}]
-	catch {
-		set fh [open [file join $::scidLogDir win-timing.log] a]
-		puts $fh "$name mark $phase=${ms}ms"
-		close $fh
-	}
-}
-# TEMP: records when the toplevel itself mapped.
-proc ::win::timingProbeMapped {w} {
-	if {![winfo exists $w]} { return }
-	if {![info exists ::win::timing_($w)]} { return }
-	set d $::win::timing_($w)
-	if {[dict get $d map] ne ""} { return }
-	set pending {}
-	catch {
-		foreach id [after info] {
-			set what [after info $id]
-			if {[lindex $what 1] ne "idle"} { continue }
-			set script [lindex $what 0]
-			if {[string first timingProbe $script] >= 0} { continue }
-			regsub -all {\s+} $script " " script
-			if {[string length $script] > 70} {
-				set script "[string range $script 0 67]..."
-			}
-			lappend pending $script
-		}
-	}
-	dict set d map [clock milliseconds]
-	dict set d pending $pending
-	set ::win::timing_($w) $d
-	after idle [list ::win::timingProbeDrawn $w]
-}
-# TEMP: records the first idle pass after the map and writes the log line.
-proc ::win::timingProbeDrawn {w} {
-	if {![info exists ::win::timing_($w)]} { return }
-	set d $::win::timing_($w)
-	if {[dict get $d drawn] ne "" || [dict get $d map] eq ""} { return }
-	set now [clock milliseconds]
-	dict set d drawn $now
-	set ::win::timing_($w) $d
-	set t0 [dict get $d t0]
-	set tmap [dict get $d map]
-	set name [string trimleft $w .]
-	if {$name eq ""} { set name "." }
-	set tbuild [dict get $d built]
-	set build [expr {$tbuild ne "" ? $tbuild - $t0 : $now - $t0}]
-	set pending [dict get $d pending]
-	catch {
-		set fh [open [file join $::scidLogDir win-timing.log] a]
-		puts $fh "$name build=${build}ms show=[expr {$tmap - $t0}]ms draw=[expr {$now - $tmap}]ms idle=[llength $pending]"
-		if {[llength $pending]} {
-			puts $fh "$name pending={$pending}"
-		}
-		close $fh
-	}
-	after idle [list ::win::timingProbePost $w $now]
-}
-# TEMP: records the next idle turn after the first and closes the window's timing.
-proc ::win::timingProbePost {w tfirst} {
-	if {![info exists ::win::timing_($w)]} { return }
-	set name [string trimleft $w .]
-	if {$name eq ""} { set name "." }
-	set post [expr {[clock milliseconds] - $tfirst}]
-	catch {
-		set fh [open [file join $::scidLogDir win-timing.log] a]
-		puts $fh "$name post=${post}ms"
-		close $fh
-	}
-	unset ::win::timing_($w)
 }
 
 # ::win::rememberGeometry w
@@ -664,10 +537,7 @@ proc ::win::manageWindow {wnd title} {
 proc ::win::createDialog {w {y 10} args} {
 	array set o {-remember 0}
 	array set o $args
-	# TEMP: window-open timing probe (development only; remove before the PR).
-	set _timingT0 [clock milliseconds]
 	toplevel $w -padx 10 -pady $y
-	::win::timingProbeStart $w $_timingT0
 	::applyThemeColor_background $w
 
 	# Give window managers enough metadata to handle Scid dialogs as dialogs.
@@ -688,8 +558,6 @@ proc ::win::createDialog {w {y 10} args} {
 	if {[isHyprlandSession]} {
 		after idle [list centerWindowHyprland $w]
 	}
-	# TEMP: window-open timing probe (development only; remove before the PR).
-	::win::timingProbeBuilt $w
 }
 
 # Make sure that a window is visible
@@ -701,6 +569,33 @@ proc ::win::makeVisible { wnd } {
 	}
 	::raise $wnd_top
 	wm deiconify $wnd_top
+}
+
+# ::win::afterShown w cmd
+#   Runs cmd, a command in the global namespace, once the window `w` is on
+#   screen: after the toplevel has mapped and Tk has had its first paint. Work
+#   that takes seconds (a database search) run before the window maps keeps it
+#   invisible until the work ends, because the idle turn Tk paints in runs
+#   after the open path returns. The Map binding fires for every child that
+#   maps, so only the window itself counts; the short timer lets the first
+#   paint complete before cmd runs. cmd is responsible for its window still
+#   existing when it runs (a window closed before then is destroyed, and the
+#   timer's command finds no window).
+proc ::win::afterShown {w cmd} {
+	bind $w <Map> [list ::win::shown_ $w %W $cmd]
+	if {[winfo ismapped $w]} {
+		after idle [list ::win::shown_ $w $w $cmd]
+	}
+}
+
+# ::win::shown_ w mappedWidget cmd
+#   The Map handler behind ::win::afterShown: fires once, for the window itself.
+proc ::win::shown_ {w mappedWidget cmd} {
+	if {$mappedWidget ne $w} { return }
+	bind $w <Map> {}
+	after 20 [list apply {{w cmd} {
+		if {[winfo exists $w]} { uplevel #0 $cmd }
+	}} $w $cmd]
 }
 
 ################################################################################

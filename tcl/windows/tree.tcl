@@ -43,6 +43,8 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   set tree(base$baseNumber) $baseNumber
   set tree(status$baseNumber) ""
   set tree(stale$baseNumber) 0
+  # Whether a refresh has drawn this window's rows; see ::tree::openFill.
+  set tree(filled$baseNumber) 0
   set tree(order$baseNumber) "frequency"
   set tree(allgames$baseNumber) 1
   set tree(movedepth$baseNumber) $tree(moveDepth)
@@ -191,9 +193,26 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   wm minsize $w 40 5
   ::createToplevelFinalize $w
 
-  # Open the last used mask automatically when the user has asked for it.
   # A mask is shared by every tree window, so only the first tree window
-  # opens it; the others keep the mask that is already open.
+  # opens it; the others keep the mask that is already open. ::tree::openFill
+  # does that once the window is on screen.
+  set ::tree::cachesize($baseNumber) [lindex [sc_tree cacheinfo $baseNumber] 0]
+  # The tab's title and the status line name the database before the tree fills.
+  ::tree::status "" $baseNumber
+  # The filter search and the move stats the first refresh runs take seconds
+  # on a large database; run them once the window is on screen, so it is not
+  # held unmapped while they run.
+  ::win::afterShown $w [list ::tree::openFill $baseNumber]
+}
+################################################################################
+# ::tree::openFill baseNumber
+#   Fills a tree window that has just opened: opens the last-used mask when the
+#   reader asked for that, otherwise runs the first refresh. Scheduled by
+#   ::tree::make once the window is shown. A window another refresh already
+#   filled in the meantime (the position changed while it opened) is left as
+#   that refresh drew it.
+proc ::tree::openFill { baseNumber } {
+  if {![winfo exists .treeWin$baseNumber]} { return }
   if {$::tree::mask::autoLoadMask && $::tree::mask::maskFile eq ""} {
     set lastMask [lindex $::tree::mask::recentMask 0]
     set loaded 0
@@ -205,12 +224,11 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
     if {!$loaded} {
       ::tree::refresh $baseNumber
     }
-  } else {
+    return
+  }
+  if {!$::tree(filled$baseNumber)} {
     ::tree::refresh $baseNumber
   }
-  set ::tree::cachesize($baseNumber) [lindex [sc_tree cacheinfo $baseNumber] 0]
-  # TEMP: window-open timing probe (development only; remove before the PR).
-  catch { ::win::timingProbeMark $w open }
 }
 ################################################################################
 proc ::tree::hideCtxtMenu { baseNumber } {
@@ -622,6 +640,7 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
     ::tree::status "[tr Annotations]: $tree(nagsError$baseNumber)" $baseNumber
   }
   displayLines $baseNumber $moves
+  set ::tree(filled$baseNumber) 1
 
   if {[winfo exists .treeGraph$baseNumber]} { ::tree::graph $baseNumber }
 

@@ -39,27 +39,17 @@ proc createToplevel { {w} {closeto ""} {forceNative 0} } {
     return "already_exists"
   }
 
-  # TEMP: window-open timing probe (development only; remove before the PR).
-  set _timingT0 [clock milliseconds]
-
   if {[isHyprlandSession] && $forceNative} {
     # Work around a Hyprland XWayland bug: windows built with the
     # container-embed trick below never receive keyboard focus.
     # Trade away docking for a normal, working toplevel.
     toplevel $w
-    # TEMP: window-open timing probe (development only; remove before the PR).
-    ::win::timingProbeStart $w $_timingT0
-    ::win::timingProbeBuilt $w
     return
   }
 
   set f ".fdock[string range $w 1 end]"
   frame $f  -container 1
   toplevel $w -use [ winfo id $f ]
-  # TEMP: window-open timing probe (development only; remove before the PR).
-  # The named toplevel is the window the caller builds into and what the log
-  # names, so it is the one hooked; the container frame is inside it.
-  ::win::timingProbeStart $w $_timingT0
 
   # Set default width and height values, if they do not exists
   if {![info exists ::winGeometry($f)]} {
@@ -67,8 +57,6 @@ proc createToplevel { {w} {closeto ""} {forceNative 0} } {
   }
 
   ::win::manageWindow $f ""
-  # TEMP: window-open timing probe (development only; remove before the PR).
-  ::win::timingProbeBuilt $w
 }
 
 ################################################################################

@@ -1,0 +1,117 @@
+#!/usr/bin/env wish
+# Copyright (C) 2026 David Crandall
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# tree_open_fill_app.tcl -- the Tree window maps before it searches.
+#
+#   xvfb-run -a ./scidCommunity tests/tcl/tree_open_fill_app.tcl
+#
+# The filter search and the move stats the first refresh runs take seconds on a
+# large database. Run inside ::tree::make they held the window off screen for
+# that time. The window opens at once and fills once it is on screen: the
+# search runs with the window mapped, the rows arrive, and it runs once - a
+# refresh another caller made while the window opened is not repeated.
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+cd $root
+if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
+    puts "FAIL sourcing tcl/start.tcl -- $err"
+    puts "\n0 checks, 1 failures"
+    exit 1
+}
+update idletasks
+
+set base [sc_base create MEMORY tree_open_fill]
+sc_base switch $base
+foreach moves {{e4 e5 Nf3 Nc6} {e4 e5 Nf3 Nc6} {e4 c5 Nf3 d6} {d4 d5 c4 e6}} {
+    sc_game new
+    foreach san $moves { sc_move addSan $san }
+    sc_game save 0 $base
+}
+sc_move start
+
+# Every tree "board" search, with the state of the window that asked for it.
+rename sc_filter real_sc_filter
+set ::searched {}
+proc sc_filter {args} {
+    if {[lindex $args 0] eq "search" && [lindex $args 3] eq "board" && [llength $args] == 4} {
+        lappend ::searched [list [sc_pos location] \
+            [winfo exists .treeWin$::base] [winfo ismapped .treeWin$::base]]
+    }
+    uplevel 1 [list real_sc_filter {*}$args]
+}
+
+# Resolves once the tree window has drawn its rows.
+proc waitFilled {} {
+    global base
+    for {set i 0} {$i < 300 && !$::tree(filled$base)} {incr i} {
+        after 10 {set ::tick 1}
+        vwait ::tick
+    }
+    update
+}
+
+set ::windowsDock 1
+set w .treeWin$base
+
+puts "the window opens before the search"
+::tree::make $base
+check "the window is built when ::tree::make returns" [winfo exists $w.f.tl] 1
+check "and no search has run yet" [expr {$::searched eq {}}] $::searched
+check "the rows are not filled yet" [expr {!$::tree(filled$base)}] "filled"
+lassign [::win::isDocked $w] nb wnd
+check "the tab is titled with the database" \
+    [string match "Tree $base:*" [$nb tab $wnd -text]] [$nb tab $wnd -text]
+
+update
+waitFilled
+check "the tree fills once the window is shown" [expr {$::tree(filled$base)}] "empty"
+check "the search ran once, with the window mapped" \
+    [expr {[llength $::searched] == 1 && [lindex [lindex $::searched 0] 2] == 1}] $::searched
+checkEq "for the position on the board" [lindex [lindex $::searched 0] 0] 0
+set rows [split [string trimright [$w.f.tl get 1.0 end] "\n"] "\n"]
+check "the moves are drawn" [expr {[llength $rows] > 2 && [lsearch -regexp $rows {e4|d4}] >= 0}] \
+    [llength $rows]
+check "the status line is filled in" \
+    [expr {[string length [string trim [$w.status cget -text]]] > 0}] \
+    [$w.status cget -text]
+
+puts "\na refresh that ran meanwhile is not repeated"
+::tree::closeTree $base
+update
+set ::searched {}
+::tree::make $base
+# A position change while the window opens reaches ::tree::refresh first. Its
+# search fills the window; the deferred first fill must not search again.
+::tree::refresh $base
+waitFilled
+check "the tree fills from that refresh" [expr {$::tree(filled$base)}] "empty"
+checkEq "one search for the window" [llength $::searched] 1
+
+puts "\na window closed before it fills is left alone"
+::tree::closeTree $base
+update
+set ::searched {}
+::tree::make $base
+::tree::closeTree $base
+after 80 {set ::tick 1}
+vwait ::tick
+checkEq "no search after the window is gone" $::searched {}
+
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]

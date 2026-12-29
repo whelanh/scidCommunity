@@ -51,6 +51,19 @@ sc_move start
 ::makeCommentWin
 update
 
+# The Tree window fills itself once it is on screen (::tree::make returns
+# before the search), so wait for that first fill before counting searches.
+proc waitTree {} {
+    global base
+    for {set i 0} {$i < 100 && !$::tree(filled$base)} {incr i} {
+        after 10 {set ::tick 1}
+        vwait ::tick
+    }
+    update
+}
+waitTree
+check "the Tree window opened and filled" $::tree(filled$base)
+
 # Every position searched, in order. "hook" runs in the middle of the search.
 rename sc_filter real_sc_filter
 set ::searched {}

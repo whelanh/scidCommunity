@@ -37,13 +37,29 @@ option add *preferences*n.number*Menu.font font_Fixed 100
 
 ### Switch to a new selected preferences dialog from the list
 proc ::preferences::replaceConfig { nr w } {
+  if {$nr eq ""} { return }
   if {[info exists ::preferences::aktConfig]} {
     grid forget $::preferences::aktConfig
   }
-  set ::preferences::aktConfig $w.f.$nr
-  grid $w.f.$nr -row 0 -column 1 -sticky news -pady "5 0" -padx "5 0"
+  set page $w.f.$nr
+  # A page's widgets are built the first time it is shown: building every page
+  # when the window opens made opening it take noticeably longer.
+  ::preferences::buildPage $page
+  set ::preferences::aktConfig $page
+  grid $page -row 0 -column 1 -sticky news -pady "5 0" -padx "5 0"
   $w xview moveto 0
   $w yview moveto 0
+}
+
+# ::preferences::buildPage page
+#   Builds the widgets of page frame `page` with the builder ::preferences::Open
+#   recorded for it, once. The global namespace is the builders' own: they are
+#   entered here from the list's selection binding.
+proc ::preferences::buildPage { page } {
+  if {[info exists ::preferences::pageBuilt($page)]} { return }
+  if {![info exists ::preferences::pageInit($page)]} { return }
+  set ::preferences::pageBuilt($page) 1
+  uplevel #0 [concat $::preferences::pageInit($page) [list $page]]
 }
 
 proc ::preferences::moves { t } {
@@ -347,13 +363,15 @@ proc ::preferences::Open { {toggle ""} } {
   lappend configList [tr ConfigureInformant] configInformant
   lappend configList [tr OptionsFICS] configFICS
   set maxlen 0
-  ### create the dialogs
+  ### create the page frames; each page's widgets are built when it is first shown
+  unset -nocomplain ::preferences::pageInit
+  unset -nocomplain ::preferences::pageBuilt
   foreach {m init} $configList {
     $w.options.list insert {} end -id $idx -values [list $m]
     set mlen [font measure font_Regular $m]
     if { $maxlen < $mlen } { set maxlen $mlen }
     ttk::frame $w.c.f.$idx
-    $init $w.c.f.$idx
+    set ::preferences::pageInit($w.c.f.$idx) $init
     incr idx
   }
   $w.options.list column 0 -width [incr maxlen 12]
@@ -361,9 +379,10 @@ proc ::preferences::Open { {toggle ""} } {
 
   unset -nocomplain ::preferences::aktConfig
   $w.options.list selection set 0
+  # Show the first page now rather than waiting for its selection event: the
+  # window must not open on an empty page.
+  ::preferences::replaceConfig 0 $w.c
   focus $w.options
-  # TEMP: window-open timing probe (development only; remove before the PR).
-  catch { ::win::timingProbeMark $w open }
 }
 
 ### wrapper function: checking for valid file or directory and changed value then calling the setter function

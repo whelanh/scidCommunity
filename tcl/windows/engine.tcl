@@ -679,6 +679,7 @@ proc ::enginewin::stop {id} {
     if {[winfo exists $w] &&
         ([::enginewin::stateFollow $id] || [::enginewin::stateLocked $id])} {
         ::enginewin::changeState $id paused.*
+        ::enginewin::rapidProgressEnd $id
         ::engine::send $id StopGo
         return true
     }
@@ -862,6 +863,7 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
         # every other window from starting one. A watcher (the EPD pass) is told
         # first and released: closing the window it drives ends the pass.
         catch { ::enginewin::reviewCancel $id }
+        catch { ::enginewin::rapidProgressEnd $id }
         catch { ::enginewin::watcherGone $id }
         catch { ::enginewin::unwatch $id }
         ::stored_eval::cancelQuery $id
@@ -910,8 +912,6 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
     if {$enginename ne ""} {
         ::enginewin::toggleConfigPane $id hide
     }
-    # TEMP: window-open timing probe (development only; remove before the PR).
-    catch { ::win::timingProbeMark $w open }
     return $id
 }
 
@@ -1679,6 +1679,19 @@ proc ::enginewin::reviewCancel {id} {
         set ::enginewin::reviewstatus($id) ""
     }
     catch { ::enginewin::reviewRefresh $id }
+}
+
+# ::enginewin::rapidProgressEnd id
+#   Ends this window's Autoscan (rapid annotate) job on the review progress
+#   pane: the window is closing, or its engine was stopped, disconnected or
+#   replaced, so the pass it was reporting has ended. The pane shows one run
+#   for the whole app, and a job nothing will finish stays on it as a run in
+#   progress. ::rapid_annotate::progressDone ends only the job this window
+#   began; another window's run is left alone.
+proc ::enginewin::rapidProgressEnd {id} {
+    if {[llength [info commands ::rapid_annotate::progressDone]]} {
+        catch { ::rapid_annotate::progressDone $id }
+    }
 }
 
 # The game changed under the board. A pass reads a snapshot of it, so whatever was
@@ -3307,6 +3320,7 @@ proc ::enginewin::connectEngine {id enginename} {
     ::enginewin::updateDisplay $id ""
     ::enginewin::updateOptions $id ""
     ::enginewin::changeState $id paused.closed
+    ::enginewin::rapidProgressEnd $id
 
     set ::enginewin::pv_(depths,$id) [dict create]
     # The seeded markers belong to the same chart as the depths: a new engine
@@ -3502,9 +3516,7 @@ proc ::enginewin::callback {id msg} {
             if {![::enginewin::analyzeMainLine $id]} {
                 # The Autoscan pass is over: the pane's rapid job ends with the
                 # last answer rather than staying live until a new game.
-                if {[llength [info commands ::rapid_annotate::progressDone]]} {
-                    catch { ::rapid_annotate::progressDone $id }
-                }
+                ::enginewin::rapidProgressEnd $id
                 ::enginewin::changeState $id *.*
                 if {$pv_(postponed,$id) ne ""} {
                     ::enginewin::sendPosition $id $::enginewin::m_(position,$id) $pv_(postponed,$id)
@@ -3534,6 +3546,7 @@ proc ::enginewin::callback {id msg} {
             ::enginecfg::autoSaveConfig $id $configFrame false
             ::enginecfg::updateConfigOptions $id $configFrame {}
             ::enginewin::changeState $id paused.deceased
+            ::enginewin::rapidProgressEnd $id
             lassign $msgData errorMsg
             if {$errorMsg eq ""} {
                 set errorMsg "The connection with the engine terminated unexpectedly."
