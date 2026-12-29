@@ -1656,6 +1656,12 @@ translate H UserFlag {Felhasználó}
 translate H PgnContains {Szöveg a PGN-ben}
 translate H PgnTag {Címke}
 translate H TagContains {tartalmaz}
+translate H TagValuesTip {Sorolja fel ennek a címkének az összes értékét (például az összes kommentátort) és az egyes játékok számát}
+translate H TagValuesNone {Egy játék sem rendelkezik a „%s címkével”.}
+translate H TagValuesTotal {%1$s nevek, %2$s játékok}
+translate H TagValuesWritten {Szöveggel}
+translate H TagValuesReplaceTip {Válasszon ki egy vagy több nevet a listából, és cserélje le őket ezzel}
+translate H TagValuesConfirm {Címke módosítása "%1$s" of %2$s játékok a "%3$s"?}
 translate H Variant {Változat}
 translate H Annotator {Annotátor}
 translate H Cmnts {Csak megjegyzésekkel ellátott játékok}

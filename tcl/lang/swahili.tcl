@@ -1648,6 +1648,12 @@ translate Z UserFlag {Mtumiaji}
 translate Z PgnContains {PGN ina maandishi}
 translate Z PgnTag {Lebo}
 translate Z TagContains {ina}
+translate Z TagValuesTip {Orodhesha thamani zote za lebo hii (kwa mfano, wachambuzi wote) na idadi ya michezo ya kila mchezo.}
+translate Z TagValuesNone {Hakuna mchezo ulio na lebo "%s".}
+translate Z TagValuesTotal {%1$s majina, michezo %2$s}
+translate Z TagValuesWritten {Na maandishi}
+translate Z TagValuesReplaceTip {Chagua jina moja au zaidi kwenye orodha na ubadilishe na hili}
+translate Z TagValuesConfirm {Badilisha lebo "%1$s"ya %2$s michezo kwa"%3$s"?}
 translate Z Variant {Lahaja}
 translate Z Annotator {Mchambuzi}
 translate Z Cmnts {Michezo yenye maelezo pekee}

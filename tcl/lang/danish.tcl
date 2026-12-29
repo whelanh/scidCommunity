@@ -1579,6 +1579,12 @@ translate d UserFlag {Bruger}
 translate d PgnContains {PGN indeholder teksten}
 translate d PgnTag {PGN-felt}
 translate d TagContains {indeholder}
+translate d TagValuesTip {Angiv alle værdierne af dette tag (for eksempel alle annotatorerne) og antallet af spil for hver enkelt}
+translate d TagValuesNone {Intet spil har tagget "%s".}
+translate d TagValuesTotal {%1$s navne, %2$s spil}
+translate d TagValuesWritten {Med tekst}
+translate d TagValuesReplaceTip {Vælg et eller flere navne på listen, og erstat dem med dette}
+translate d TagValuesConfirm {Vil du ændre tagget "%1$s" for %2$s spil til "%3$s"?}
 translate d Variant {Variant}
 translate d Annotator {Kommentator}
 translate d Cmnts {Kun kommenterede partier}

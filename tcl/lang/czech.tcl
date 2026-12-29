@@ -1653,6 +1653,12 @@ translate C UserFlag {Uivatel}
 translate C PgnContains {PGN obsahuje text}
 translate C PgnTag {ttek}
 translate C TagContains {obsahuje}
+translate C TagValuesTip {Uveďte všechny hodnoty této značky (například všechny anotátory) a počet her každé z nich}
+translate C TagValuesNone {Žádná hra nemá štítek „%s“.}
+translate C TagValuesTotal {%1$s jména, %2$s hry}
+translate C TagValuesWritten {S textem}
+translate C TagValuesReplaceTip {Vyberte jedno nebo více jmen v seznamu a nahraďte je tímto}
+translate C TagValuesConfirm {Změnit štítek „%1$s“ her %2$s na „%3$s“?}
 translate C Variant {Varianta}
 translate C Annotator {Anottor}
 translate C Cmnts {Pouze komentovan hry}

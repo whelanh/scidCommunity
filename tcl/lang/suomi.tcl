@@ -1687,6 +1687,12 @@ translate U UserFlag {Käyttäjä}
 translate U PgnContains {PGN sisältää tekstiä}
 translate U PgnTag {Tag}
 translate U TagContains {sisältää}
+translate U TagValuesTip {Luettele kaikki tämän tagin arvot (esimerkiksi kaikki merkinnät) ja kunkin pelien määrä}
+translate U TagValuesNone {Pelissä ei ole tunnistetta %s.}
+translate U TagValuesTotal {%1$s nimet, %2$s pelit}
+translate U TagValuesWritten {Tekstin kanssa}
+translate U TagValuesReplaceTip {Valitse luettelosta yksi tai useampi nimi ja korvaa ne tällä}
+translate U TagValuesConfirm {Vaihda tunniste "%1$s"/ %2$s pelit "%3$s"?}
 translate U Variant {Variantti}
 translate U Annotator {Annotoija}
 translate U Cmnts {Vain annotoidut pelit}

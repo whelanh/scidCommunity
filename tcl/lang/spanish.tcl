@@ -1705,6 +1705,12 @@ translate S UserFlag {Usuario}
 translate S PgnContains {PGN contiene texto}
 translate S PgnTag {Etiqueta}
 translate S TagContains {contiene}
+translate S TagValuesTip {Enumere todos los valores de esta etiqueta (por ejemplo, todos los anotadores) y el número de juegos de cada uno.}
+translate S TagValuesNone {Ningún juego tiene la etiqueta "%s".}
+translate S TagValuesTotal {%1$s nombres, %2$s juegos}
+translate S TagValuesWritten {Con texto}
+translate S TagValuesReplaceTip {Seleccione uno o más nombres de la lista y reemplácelos por este}
+translate S TagValuesConfirm {¿Cambiar la etiqueta "%1$s" de los juegos %2$s a "%3$s"?}
 translate S Variant {Variante}
 translate S Annotator {Comentarista}
 translate S Cmnts {Sólo partidas comentadas}

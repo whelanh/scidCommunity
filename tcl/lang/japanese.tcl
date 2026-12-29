@@ -1689,6 +1689,12 @@ translate A UserFlag {ユーザー}
 translate A PgnContains {PGN にはテキストが含まれています}
 translate A PgnTag {タグ}
 translate A TagContains {含まれています}
+translate A TagValuesTip {このタグのすべての値 (たとえば、すべてのアノテーター) と各値のゲーム数をリストします。}
+translate A TagValuesNone {「%s」タグが付いているゲームはありません。}
+translate A TagValuesTotal {%1$s 名前、%2$s ゲーム}
+translate A TagValuesWritten {テキストあり}
+translate A TagValuesReplaceTip {リストから 1 つ以上の名前を選択し、この名前に置き換えます}
+translate A TagValuesConfirm {%2$s ゲームのタグ「%1$s」を「%3$s」に変更しますか?}
 translate A Variant {変異体}
 translate A Annotator {アノテーター}
 translate A Cmnts {注釈付きのゲームのみ}

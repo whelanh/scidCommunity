@@ -1680,6 +1680,12 @@ translate G UserFlag {Χρήστης}
 translate G PgnContains {Το PGN περιέχει κείμενο}
 translate G PgnTag {Ετικέτα}
 translate G TagContains {περιέχει}
+translate G TagValuesTip {Καταχωρίστε όλες τις τιμές αυτής της ετικέτας (για παράδειγμα, όλους τους σχολιαστές) και τον αριθμό των παιχνιδιών του καθενός}
+translate G TagValuesNone {Κανένα παιχνίδι δεν έχει την ετικέτα "%s".}
+translate G TagValuesTotal {%1$s ονόματα, %2$s παιχνίδια}
+translate G TagValuesWritten {Με κείμενο}
+translate G TagValuesReplaceTip {Επιλέξτε ένα ή περισσότερα ονόματα στη λίστα και αντικαταστήστε τα με αυτό}
+translate G TagValuesConfirm {Αλλαγή της ετικέτας "%1$s" των %2$s παιχνιδιών σε "%3$s";}
 translate G Variant {Παραλαγή}
 translate G Annotator {Υπομνηματιστής}
 translate G Cmnts {Μόνον υπομνηματισμένες παρτίδες}

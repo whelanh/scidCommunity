@@ -1648,6 +1648,12 @@ translate b UserFlag {ব্যবহারকারী}
 translate b PgnContains {PGN তে পাঠ্য রয়েছে}
 translate b PgnTag {ট্যাগ}
 translate b TagContains {ধারণ করে}
+translate b TagValuesTip {এই ট্যাগের সমস্ত মান তালিকাভুক্ত করুন (উদাহরণস্বরূপ, সমস্ত টীকাকারী) এবং প্রতিটির গেমের সংখ্যা}
+translate b TagValuesNone {কোনো গেমে "%s" ট্যাগ নেই।}
+translate b TagValuesTotal {%1$s নাম, %2$s গেম}
+translate b TagValuesWritten {পাঠ্য সহ}
+translate b TagValuesReplaceTip {তালিকায় এক বা একাধিক নাম নির্বাচন করুন এবং এটির সাথে তাদের প্রতিস্থাপন করুন}
+translate b TagValuesConfirm {%2$s গেমের ট্যাগ "%1$s" পরিবর্তন করে "%3$s" করবেন?}
 translate b Variant {বৈকল্পিক}
 translate b Annotator {টীকাকার}
 translate b Cmnts {শুধুমাত্র টীকা খেলা}
