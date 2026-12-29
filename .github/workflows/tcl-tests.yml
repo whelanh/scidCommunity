@@ -114,6 +114,10 @@ jobs:
       #   envelope reaches curl as pure ASCII, whatever the system encoding), a
       #   non-BMP character as one code point. Tcl only, no Tk.
       #
+      # tests/tcl/xfcc_finished.tcl
+      #   Play on ICCF/LSS, Update games: a game the server reports as over is still
+      #   synced to the database but listed in neither tab. Tcl only, no Tk.
+      #
       # tests/tcl/comment_colors.tcl
       #   The provenance spans: Game Review's green verdicts, the coach's blue
       #   prose, and the strip that has to take a wrapper with its text.
