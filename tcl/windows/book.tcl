@@ -271,9 +271,8 @@ namespace eval book {
   #  Show/hide book panels according to the number of books requested
   #
   #  defer 1 leaves opening the books and drawing their moves to ::book::finishOpen,
-  #  which runs once the window is on screen: reading the book files and building
-  #  the move rows is most of what an open costs, and the window must not stay
-  #  off screen while it runs.
+  #  which runs once the window is on screen: opening the books and building the
+  #  move rows can take long enough to hold the window off screen.
   ################################################################################
   proc setBookCount {{defer 0}} {
     set w .bookWin

@@ -578,9 +578,8 @@ proc ::win::makeVisible { wnd } {
 #   invisible until the work ends, because the idle turn Tk paints in runs
 #   after the open path returns. The Map binding fires for every child that
 #   maps, so only the window itself counts; the short timer lets the first
-#   paint complete before cmd runs. cmd is responsible for its window still
-#   existing when it runs (a window closed before then is destroyed, and the
-#   timer's command finds no window).
+#   paint complete before cmd runs. A window destroyed before then never runs
+#   cmd.
 proc ::win::afterShown {w cmd} {
 	bind $w <Map> [list ::win::shown_ $w %W $cmd]
 	if {[winfo ismapped $w]} {

@@ -213,6 +213,15 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
 #   that refresh drew it.
 proc ::tree::openFill { baseNumber } {
   if {![winfo exists .treeWin$baseNumber]} { return }
+  # A refresh under way when this window mapped (a position change started
+  # one) does not know the window: it listed the windows before this one
+  # existed, so its searches will not fill it. Wait for it rather than
+  # interrupting it, then decide again: by then it may have refreshed the
+  # window, and a window that is still empty gets its fill.
+  if {[info exists ::treeFilterUpdating_]} {
+    after 50 [list ::tree::openFill $baseNumber]
+    return
+  }
   if {$::tree::mask::autoLoadMask && $::tree::mask::maskFile eq ""} {
     set lastMask [lindex $::tree::mask::recentMask 0]
     set loaded 0

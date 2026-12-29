@@ -48,10 +48,19 @@ sc_move start
 # Every tree "board" search, with the state of the window that asked for it.
 rename sc_filter real_sc_filter
 set ::searched {}
+set ::pumpInSearch 0
 proc sc_filter {args} {
     if {[lindex $args 0] eq "search" && [lindex $args 3] eq "board" && [llength $args] == 4} {
         lappend ::searched [list [sc_pos location] \
             [winfo exists .treeWin$::base] [winfo ismapped .treeWin$::base]]
+        if {$::pumpInSearch} {
+            # A search longer than a moment pumps the event loop (the progress
+            # bar does); the window maps while the search is still running.
+            set ::pumpInSearch 0
+            update
+            after 40 {set ::tick 1}
+            vwait ::tick
+        }
     }
     uplevel 1 [list real_sc_filter {*}$args]
 }
@@ -102,6 +111,18 @@ set ::searched {}
 waitFilled
 check "the tree fills from that refresh" [expr {$::tree(filled$base)}] "empty"
 checkEq "one search for the window" [llength $::searched] 1
+
+puts "\na refresh already under way is not interrupted when the first fill comes due"
+::tree::closeTree $base
+update
+set ::searched {}
+::tree::make $base
+set ::pumpInSearch 1
+::tree::refresh $base
+waitFilled
+check "the window fills from the refresh that was running" [expr {$::tree(filled$base)}] "empty"
+checkEq "one search: the fill waited for it instead of cancelling and restarting it" \
+    [llength $::searched] 1
 
 puts "\na window closed before it fills is left alone"
 ::tree::closeTree $base
