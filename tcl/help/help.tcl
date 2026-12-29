@@ -1483,6 +1483,22 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   got any type of annotations.
   </p>
   <p>
+  The <b>...</b> button beside the <b>Tag</b> fields lists all the
+  annotators in the selected databases, with the number of games of each
+  one. The <b>With text</b> column counts the games with at least one
+  comment written in words. Clock times, engine evaluations and other
+  short technical notes do not count, and neither do games annotated only
+  with symbols and variations. Click a column heading to sort by it, for
+  example by <b>With text</b> to find the annotators who explain the moves,
+  and click it again to reverse the order. Double-click an annotator, or select
+  one and press <b>Search</b>, to find those games; the other fields
+  of the Header search still apply. To give an annotator a single spelling,
+  select one or more names (with <b>Ctrl</b> or <b>Shift</b>), choose or type
+  the right one and press <b>Replace</b>: all the games with the selected
+  names are changed, after a confirmation. The list works in the same way for
+  any other extra tag typed in the <b>Tag</b> field, such as <b>Opening</b>.
+  </p>
+  <p>
   Finally, the Header search can be used to find any text
   (case-sensitive and without wildcards) in the <a PGN>PGN</a> representation of
   each game.  You may enter up to three text phrases, and they must
