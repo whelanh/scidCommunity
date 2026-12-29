@@ -211,6 +211,28 @@ TEST_F(Test_FileMap, ViewAt_ReflectsDataOnlyAfterPubsync) {
 	EXPECT_EQ("FirstSecond", file.view_at(0, 11));
 }
 
+// An append larger than the write buffer goes straight to the file. The data
+// that was already readable must stay readable, without a pubsync(): on Windows
+// the file is unmapped for the write, and must be mapped again after it.
+TEST_F(Test_FileMap, ViewAt_OldDataReadableAfterBufferSpills) {
+	FileMap<64> file;
+	ASSERT_EQ(OK, file.open_path(tempFile_, FMODE_Create));
+	ASSERT_EQ(OK, file.append("Initial", 7));
+	ASSERT_EQ(OK, file.pubsync());
+
+	const std::string big(200, 'B');
+	ASSERT_EQ(OK, file.append(big.data(), big.size()));
+	EXPECT_EQ("Initial", file.view_at(0, 7));
+
+	// The same when small appends overflow the buffer.
+	for (int i = 0; i < 20; ++i)
+		ASSERT_EQ(OK, file.append("CCCCCCCCCC", 10));
+	EXPECT_EQ("Initial", file.view_at(0, 7));
+
+	ASSERT_EQ(OK, file.pubsync());
+	EXPECT_EQ("Initial" + big + std::string(200, 'C'), file.view_at(0, 407));
+}
+
 // ============================================================================
 // 3. pubsync lifecycle
 // ============================================================================

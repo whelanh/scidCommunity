@@ -925,13 +925,25 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 	// when such a game is read, not after every write.
 	std::unordered_set<gamenumT> rewritten;
 	bool unflushed = false;
+	// Set when the data of a stored game cannot be read from the file. Such a
+	// game cannot be compared, and taking it for "not a duplicate" would import
+	// a second copy of every following game: the import stops instead. A game
+	// that is read but cannot be decoded is only skipped as a candidate.
+	bool readFailed = false;
 	auto readGame = [&](gamenumT gnum, Game& game) -> errorT {
 		if (unflushed && (gnum >= numGames || rewritten.count(gnum))) {
-			if (auto err = codec_->flush())
+			if (auto err = codec_->flush()) {
+				readFailed = true;
 				return err;
+			}
 			unflushed = false;
 		}
-		return getGame(*getIndexEntry(gnum), game);
+		const IndexEntry& ie = *getIndexEntry(gnum);
+		if (ie.GetLength() != 0 && !getGame(ie)) {
+			readFailed = true;
+			return ERROR_FileRead;
+		}
+		return getGame(ie, game);
 	};
 
 	std::vector<uint64_t> playerPrefix4(nb->GetNumNames(NAME_PLAYER));
@@ -1236,6 +1248,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			    isLichessGameUrl(oldGame.GetSiteStr())) {
 				game.SetSiteStr(oldGame.GetSiteStr());
 			}
+		} else if (readFailed) {
+			return ERROR_FileRead;
 		}
 
 		std::vector<byte> updateBuf;
@@ -1340,6 +1354,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 					linked = batchLink->second;
 				else
 					linked = findLinked(link, playersKey, game);
+				if (readFailed)
+					return ERROR_FileRead;
 
 				if (linked != INVALID_GAMEID) {
 					const IndexEntry oldIE = *getIndexEntry(linked);
@@ -1353,6 +1369,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 					     oldIE.GetResult() == ie.GetResult() &&
 					     readGame(linked, existing) == OK &&
 					     existing.mainLineUCI() == moves);
+					if (readFailed)
+						return ERROR_FileRead;
 					if (unchangedOrShorter) {
 						if (oldIE.GetDeleteFlag()) {
 							IndexEntry restored = oldIE;
@@ -1388,6 +1406,8 @@ errorT scidBaseT::importGamesNoDup(ICodecDatabase::Codec dbtype,
 			auto match =
 			    findDuplicate(key, inWhite, inBlack, ie, moves, digest, link,
 			                  game.GetRoundStr());
+			if (readFailed)
+				return ERROR_FileRead;
 			if (match.action == MatchAction::Skip) {
 				if (match.deleted) {
 					IndexEntry restored = *getIndexEntry(match.gnum);

@@ -1338,6 +1338,73 @@ TEST_F(Test_Scidbase, importGamesNoDup_chesscomNumericAndGuidLinks) {
 	std::filesystem::remove(newPath);
 }
 
+// More new games than the write buffer of the game file holds (8 KB), followed
+// by the games already stored: a month downloaded from chess.com, newest game
+// first. On Windows the stored games could not be read any more once the buffer
+// was written to the file, and all of them were imported again.
+TEST_F(Test_Scidbase, importGamesNoDup_storedGamesAfterManyNewGames) {
+	const auto dir = std::filesystem::temp_directory_path();
+	const auto oldPath = dir / "scid_import_nodup_spill_old.pgn";
+	const auto newPath = dir / "scid_import_nodup_spill_new.pgn";
+	constexpr int nStored = 20;
+	constexpr int nNew = 20;
+	auto game = [](int id) {
+		const auto n = std::to_string(1000 + id);
+		// The long comment makes 20 new games take about 20 KB.
+		return "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n"
+		       "[Date \"2026.12.05\"]\n[White \"alice\"]\n"
+		       "[Black \"opponent" +
+		       n +
+		       "\"]\n[Result \"1-0\"]\n"
+		       "[Link \"https://www.chess.com/game/live/18883317" +
+		       n + "\"]\n\n1. e4 {" + std::string(1000, 'x') +
+		       "} e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0\n\n";
+	};
+	{
+		std::ofstream out(oldPath);
+		for (int i = 0; i < nStored; ++i)
+			out << game(i);
+	}
+	{
+		std::ofstream out(newPath);
+		for (int i = nStored + nNew; i-- > 0;)
+			out << game(i);
+	}
+
+	const std::pair<const char*, std::vector<const char*>> formats[] = {
+	    {"SCID4", {".si4", ".sn4", ".sg4"}}, {"SCID5", {".si5", ".sn5", ".sg5"}}};
+	for (const auto& [codec, extensions] : formats) {
+		SCOPED_TRACE(codec);
+		const auto stem = (dir / "scid_import_nodup_spill_db").string();
+		auto removeBase = [&, &exts = extensions]() {
+			for (auto ext : exts)
+				std::filesystem::remove(stem + ext);
+		};
+		removeBase();
+		{
+			scidBaseT dbase;
+			ASSERT_EQ(OK, dbase.open(codec, FMODE_Create, stem.c_str()));
+			gamenumT ni = 0, ns = 0, nu = 0;
+			std::vector<gamenumT> updated;
+			std::string errMsg;
+			ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+			                                     oldPath.string().c_str(), {},
+			                                     errMsg, ni, ns, nu, updated));
+			EXPECT_EQ(gamenumT(nStored), ni);
+			ASSERT_EQ(OK, dbase.importGamesNoDup(ICodecDatabase::PGN,
+			                                     newPath.string().c_str(), {},
+			                                     errMsg, ni, ns, nu, updated));
+			EXPECT_EQ(gamenumT(nNew), ni);
+			EXPECT_EQ(gamenumT(nStored), ns);
+			EXPECT_EQ(0u, nu);
+			EXPECT_EQ(gamenumT(nStored + nNew), dbase.numGames());
+		}
+		removeBase();
+	}
+	std::filesystem::remove(oldPath);
+	std::filesystem::remove(newPath);
+}
+
 TEST_F(Test_Scidbase, importGamesNoDup_foldsLatinExtendedAAndNumberedPlayers) {
 	const auto path = std::filesystem::temp_directory_path() /
 	                  "scid_import_nodup_fold_numbers.pgn";
