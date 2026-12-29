@@ -220,6 +220,7 @@ menuText T ToolsEngineTournament "Motor turnuvası"  0 {Satranç motorları aras
 menuText T ToolsTimeAnalysis "Zaman Analizi" 0 {Mevcut oyunun saat zaman grafiğini göster}
 menuText T ToolsBookTuning "Kitap ayarlama" 0 {Kitap ayarlama}
 menuText T ToolsCtgConvert "CTG'yi OBR'ye dönüştür..." 0 {ChessBase CTG kitabını OpenBook Rich (.obr) kitabına dönüştürme}
+menuText T ToolsOpeningBuilder "Builder'ı açıyoruz..." 0 {Açık oyuna tahta konumundan çalışılacak repertuar satırlarını ekleyin}
 menuText T ToolsRapidAnnotate "Puan grafiğinden açıklama ekleyin" 0 {Motor puanı grafiğinin değerlendirmelerini ve açıklamalarını mevcut oyuna yazın (Ctrl+Shift+A)}
 menuText T ToolsDownloadTWIC "TWIC Oyunlarını İndirin" 0 {En yeni The Week In Chess (TWIC) oyunlarını indirin}
 menuText T ToolsConnectHardware "Donanımı Bağlayın" 8 {Harici donanımı bağlayın}
@@ -495,6 +496,126 @@ translate T LichessPuzzlesClock {Saat}
 translate T LichessPuzzlesRated {derecelendirildi}
 translate T LichessPuzzlesGame {Oyun}
 translate T LichessPuzzlesNoNew {Bu ayarlar için yeni bulmaca bulunamadı.\n\nTemayı, zorluğu veya bulmaca rengini değiştirmeyi deneyin.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate T ObuilderTitle {Oluşturucuyu Açma}
+translate T ObuilderIntro {Açık oyuna tahta pozisyonundan itibaren çalışılması gereken temel hatları ekler. Bir oyun veri tabanı hamleleri verir: Güçlü oyuncular sizinkileri seçer, karşılaşmanız muhtemel olanlar ise rakibinizinkidir. Lichess bulutunun motor değerlendirmeleri bunları kontrol eder ve her satırın nerede bittiğine karar verir. Zaten oyunda olan hamleler kalır.}
+translate T ObuilderRepertoire {Repertuvar}
+translate T ObuilderLevel {Kapsam}
+translate T ObuilderLevelTip {Dosyanın rakibin yanıtlarından kaç tanesini kapsadığı. Hareketlerinizi seçmez: Rakiplerinizin ortalama Elo'su ve stili seçer. Hızlı hazırlık: Maçtan önce gözden geçirilecek birkaç satır. Kulüp: Cevaplar en sık karşılandı. Turnuva: Çalışılacak ve oynanacak bir dosya. Ansiklopedik: nadir yanıtlar da. Her seçim Gelişmiş alanları doldurur.}
+translate T ObuilderLevelDesc_quick {Oyundan önce gözden geçirilecek yalnızca ana yanıtlar: %s satıra kadar, %s derine doğru hareket eder}
+translate T ObuilderLevelDesc_club {En sık karşılaşacağınız yanıtlar: %s satıra kadar, %s derine doğru hareket eder}
+translate T ObuilderLevelDesc_tournament {Ayrıca daha az yaygın yanıtlar sayesinde daha az rakip sizi şaşırtabilir: %s satıra kadar, %s derine doğru hareket eder}
+translate T ObuilderLevelDesc_encyclopedic {Neredeyse çalınan her şey, nadir yanıtlar da: %s satıra kadar, %s derine doğru hareket eder}
+translate T ObuilderLevel_quick {Hızlı hazırlık}
+translate T ObuilderLevel_club {Kulüp}
+translate T ObuilderLevel_tournament {Turnuva}
+translate T ObuilderLevel_encyclopedic {Ansiklopedik}
+translate T ObuilderCustom {Gelenek}
+translate T ObuilderOppElo {Rakiplerinizin ortalama Elo'su}
+translate T ObuilderOppEloHelp {Daha güçlü oyuncularla da tanışacak mısın? Elo'yu değil Kapsamı Artırın.}
+translate T ObuilderOppEloTip {Beklediğiniz rakiplerin ortalama puanı: bir etkinlik için o etkinliğin; aksi takdirde geçen yılki rakiplerinizin durumu. Her iki tarafa da karar verir. Cevapları, 200 puan dahilindeki rakiplerin son oyunlarına göre değerlendiriliyor; bunlar ne kadar az olursa, tüm veritabanı o kadar fazla sayılır. Hareketleriniz en az bu derecelendirmeye sahip oyuncular tarafından seçilen hamlelerdir (2400'den itibaren: en az 2400, bunun üzerinde oyun sayısı çok azdır). Dosya daha güçlü rakiplere karşı da geçerli: ortalama rakiplere göre daha az sıklıkta bırakıyorlar. 0 = her rakip.}
+translate T ObuilderStyle {Hareketlerinizin tarzı}
+translate T ObuilderStyle_main {Ana hatlar}
+translate T ObuilderStyleDesc_main {Güçlü oyuncuların en çok oynadığı hamleler}
+translate T ObuilderStyleTip_main {Her hamlenizde, tarafınızın en azından rakibinizin Elo'suna göre derecelendirildiği oyunlarda en sık oynanan hamle (Gelişmiş: Benim hamlelerim için Minimum Elo).}
+translate T ObuilderStyle_trending {Trend olan}
+translate T ObuilderStyleDesc_trending {Güçlü oyuncuların son yıllarda en çok tercih ettiği şey}
+translate T ObuilderStyleTip_trending {Son yılların güçlü oyuncu oyunları arasında en yüksek paya sahip hamle (İleri Düzey: Son yıllar).}
+translate T ObuilderStyle_sidelines {Kenarlar}
+translate T ObuilderStyleDesc_sidelines {Daha az oynanan ama sağlam hareketler: Rakibi şaşırtıyorlar}
+translate T ObuilderStyleTip_sidelines {Oyunların %2-15'inin en az ana hamle kadar iyi olduğu bir hamle: bulut değerlendirmesine göre (en iyinin 0,3'ü içinde) bir tane olduğunda, aksi takdirde yeşil veya ! / !? kitap hamlesi, aksi takdirde oyun sayısına ve yüksek performansa göre düzeltilmiş bir puan.}
+translate T ObuilderStyle_sharp {Keskin}
+translate T ObuilderStyleDesc_sharp {Karmaşık konumlar ve belirleyici sonuçlar}
+translate T ObuilderStyleTip_sharp {Az sayıda beraberlik ve en az %45 puan; zıt kanatlarda rok yapan krallar onun lehine sayılır.}
+translate T ObuilderStyle_gambits {Kumar}
+translate T ObuilderStyleDesc_gambits {Girişim ve gelişim için verilen materyal}
+translate T ObuilderStyleTip_gambits {En çok oynanan devam oyununda sizin tarafınız birkaç yarım hamle içinde en az bir piyon geridedir; yine de en az %42 puan almalı ve bulut değerlendirmesine göre -0,7'den daha kötü olmamalıdır.}
+translate T ObuilderStyle_solid {Sağlam}
+translate T ObuilderStyleDesc_solid {Sessiz pozisyonlar, takaslar ve az risk}
+translate T ObuilderStyleTip_solid {Çok sayıda beraberlik, en az %48'lik bir skor ve birkaç yarım hamlede taşların değiştirilmesi.}
+translate T ObuilderStyleFallback {%s konumlarında stil hiçbir hareket bulamadı: Burada ana çizgiler kullanıldı.}
+translate T ObuilderSources {Kaynaklar}
+translate T ObuilderDatabase {Referans veritabanı}
+translate T ObuilderDatabaseTip {İstatistiklerin geldiği oyunlar. Açık bir Ağaç penceresinin veritabanı ilk olarak seçilir.}
+translate T ObuilderDatabaseHelp {Temel: Her hareket ve yüzde oyunlardan gelir. Ne kadar büyük ve yeni olursa o kadar iyidir.}
+translate T ObuilderBook {Kitap}
+translate T ObuilderBookTip {Bir OpenBook Rich (.obr) kitabı hamleleri değerlendirir: kırmızı ve ? /?! olanlar asla seçilmez, yeşil ve ! / !? olanlar Kenar Hatları için ses sayılır. Herhangi bir kitap, Polyglot (.bin) da veritabanında oyun bulunmayan bir satırın son hamlesini verir.}
+translate T ObuilderNoBook {Kitap yok}
+translate T ObuilderOtherBook {Diğer...}
+translate T ObuilderNoBookHint {Oyunlar ve bulut değerlendirmesi tek başına karar verir. Best, iyi ve kötü hamleleri işaretleyen bir ChessBase .ctg kitabıdır (Araçlar: CTG'yi OBR'ye dönüştürün); biri olmadan Elo2400.bin programıyla birlikte gelir.}
+translate T ObuilderObrHint {Kötü olarak işaretlediği hamleler asla seçilmez, iyi olarak işaretlediği hamleler ise sağlam kenar hareketleri olarak sayılır.}
+translate T ObuilderBinHint {Veritabanında oyun bulunmayan bir satırı sonlandırır: Elo2400.bin, 2400'den fazla oyuncunun seçtiği şeyle. En iyisi, iyi ve kötü hamleleri de işaretleyen bir ChessBase .ctg kitabıdır: Araçlar: CTG'yi OBR'ye dönüştürün.}
+translate T ObuilderBookMove {kitap}
+translate T ObuilderCloudEval {Lichess bulut değerlendirmesi}
+translate T ObuilderCloudEvalHelp {Bir motorun Yan Hatlar, Gambitler ve her hattın sonu hakkındaki görüşü. Pozisyonlar (FEN) lichess.org'a gönderilir.}
+translate T ObuilderCloudEvalTip {Ücretsiz ve hesap olmadan. Kenar Hatları ve Gambitlerin kalitesi için, her satırın sonunda bir değerlendirme sembolü ve veritabanında oyun bulunmayan son hamleniz için kullanılır. Derin pozisyonlar çoğunlukla eksiktir; bir ağ olmadan dosya yine de oluşturulur.}
+translate T ObuilderEvalDown {Lichess yanıt vermedi: dosya bulut değerlendirmesi olmadan oluşturuldu.}
+translate T ObuilderEvalMove {bulut değerlendirmesi}
+translate T ObuilderReplyStats {Her yanıtın ne sıklıkta oynatıldığını yazın}
+translate T ObuilderReplyStatsHelp {Yalnızca rakibin birden fazla yanıtı olduğu durumlarda, örneğin: 3.Fc4 {Af6 %52, Bc5 %43 (52919 oyun)}}
+translate T ObuilderReplyStatsTip {Yanıtlardan önceki yorum, her birinin ne sıklıkta oynandığını bir bakışta size bildirir. Sayılar, Ağaç penceresinde olduğu gibi, derleme gününde tüm veritabanının sayılarıdır; Sıra şu şekildedir; ilk önce büyük ihtimalle bugün rakiplerinizden gelen yanıtlar (bkz. onların Elo'su): Geçmişte daha çok oynanan bir yanıtı geride bırakan yanıt "yakın zamanda önde" diyor. Daha temiz bir gösterim için (örneğin, dosya bir maskeye girecekse) bunu kapatın.}
+translate T ObuilderAdvanced {Gelişmiş}
+translate T ObuilderOpt_pCutoff {Olasılık eşiği}
+translate T ObuilderOptHelp_pCutoff {Rakibin yanıtı yalnızca başlangıç ​​pozisyonundaki oyunların en azından bu payı buna ulaşırsa dahil edilir. Daha düşük = daha büyük dosya.}
+translate T ObuilderOptTip_pCutoff {Pay yalnızca rakibin seçimlerini sayar: kendi hamleleriniz onu azaltmaz. Hızlı hazırlığın değeri birkaç kısa satırdır; Turnuva bir turnuva oyuncusunun dosyasıdır.}
+translate T ObuilderOpt_minGames {Asgari oyunlar}
+translate T ObuilderOptHelp_minGames {Daha az oyunda oynanan bir cevap girmiyor: bir alışkanlığı tesadüfen ayırt edemeyecek kadar az.}
+translate T ObuilderOptTip_minGames {Referans veri tabanının tamamında sayıldı. En çok oynanan yanıt bir istisnadır: Çizgi, hamleleriniz için minimum oyunlara kadar devam eder.}
+translate T ObuilderOpt_minGamesMine {Hareketleriniz için minimum oyunlar}
+translate T ObuilderOptHelp_minGamesMine {Hareketlerinizden biri ancak güçlü oyuncuların onu en az bu kadar çok kez oynaması durumunda adaydır. Daha az oyunla bir hat durur.}
+translate T ObuilderOptTip_minGamesMine {Güçlü oyuncuların oyunları arasında herhangi bir hareket olmazsa veritabanındaki tüm oyunlar kullanılır.}
+translate T ObuilderOpt_maxPly {Maksimum derinlik}
+translate T ObuilderOptHelp_maxPly {Başlangıç ​​pozisyonunun ötesinde yarım hareketler.}
+translate T ObuilderOptTip_maxPly {Sıra size geldiğinde duran bir çizgi yine de sondaki hamlenizi alır.}
+translate T ObuilderOpt_maxLines {Maksimum satırlar}
+translate T ObuilderOptHelp_maxLines {Satır sayısında bir sınır: en olası olanlar tutulur.}
+translate T ObuilderOptTip_maxLines {Çizgiler ilk önce en olası pozisyondan büyütülür, böylece başlık, nerede olurlarsa olsunlar en nadir olanları keser.}
+translate T ObuilderOpt_maxReplies {Pozisyon başına yanıtlar}
+translate T ObuilderOptHelp_maxReplies {Her pozisyon için en fazla kaç rakip cevap verir.}
+translate T ObuilderOptTip_maxReplies {En çok oynanan yanıtlar ilk sırada gelir.}
+translate T ObuilderOpt_myAlternatives {Alternatifleriniz}
+translate T ObuilderOptHelp_myAlternatives {Tarafınız için ana hamlenizin yanında ikinci seçimler.}
+translate T ObuilderOptTip_myAlternatives {0 = yalnızca bir hareket. Bir alternatif, olasılığı aşağıdaki ağırlıkla çarpılarak başlar, dolayısıyla çizgileri daha kısadır.}
+translate T ObuilderOpt_altFactor {Alternatiflerin ağırlığı}
+translate T ObuilderOptHelp_altFactor {0 ile 1 arasında: İkinci tercihlerinizin satırları ne kadar düşük olursa o kadar kısa olur.}
+translate T ObuilderOptTip_altFactor {Bir alternatifin olasılığı, pozisyonun olasılığı çarpı bu ağırlıktır.}
+translate T ObuilderOpt_theoryElo {Hareketlerim için minimum Elo}
+translate T ObuilderOptHelp_theoryElo {Hareketleriniz en az bu puana sahip oyuncuların oyunlarından seçilir. 0 = rakiplerinizin Elo'su.}
+translate T ObuilderOptTip_theoryElo {0 ile rakiplerinizin 2400'e kadar olan ortalama Elo'sunu takip eder. Karşılaştığınız oyunculardan daha güçlü oyunculardan öğrenmek için bir sayı yazın.}
+translate T ObuilderOpt_trendYears {Son yıllar}
+translate T ObuilderOptHelp_trendYears {Rakibin yanıtları ve Trend tarzı açısından son yılların kaç tanesi güncel sayılır.}
+translate T ObuilderOptTip_trendYears {Cari yıldan geriye doğru sayıldı. Moda değişiyor: Yirmi yıl önce yaygın olan bir yanıta bugün pek rastlanmayabilir.}
+translate T ObuilderOpt_modelGames {Modeli oyunlar}
+translate T ObuilderOptHelp_modelGames {Her satırı, sizin tarafınızdan kazanılan, öğrenebileceğiniz bir oyunla bitirir (hiçbir galibiyetin çok değerli olmadığı bir beraberlik).}
+translate T ObuilderOptTip_modelGames {Tercih edilenler, her şeyden önce kendi tarafınızda ve çok daha zayıf olmayan ve son yıllardaki bir rakibe karşı güçlü oyunculardır. Kaybedilen bir oyun asla gösterilmez.}
+translate T ObuilderOpt_extendMain {Satırlara devam et}
+translate T ObuilderOptHelp_extendMain {Eşiğin altında bir çizgi durmak yerine en çok çalınan yanıtla devam eder.}
+translate T ObuilderOpt_extendFloor {Çizgiler ne kadar devam ediyor}
+translate T ObuilderOptHelp_extendFloor {Bir çizgi eşiğin altına doğru gidiyor ve olasılığı en azından eşiğin bu kadarı kadar.}
+translate T ObuilderOptTip_extendFloor {Nadir çizgiler ona daha yakın başlar ve ana olanlardan daha erken biter. Daha yüksek = daha kısa çizgiler; 0 = maksimum derinliğe kadar.}
+translate T ObuilderOptTip_extendMain {Eşik daha sonra dosyanın nereye dallanacağına karar verir; çizgiler bir süre devam ederse, olasılıkları da o kadar artar.}
+translate T ObuilderCriticals {Nadir ama tehlikeli yanıtlar ekleyin}
+translate T ObuilderCriticalsHelp {Tuzaklar, doğal yanıtınızın çözemediği hareketler, cezalandırılacak hatalar: "Zor" veya "Hata" olarak işaretlenmiş kısa bir çizgi}
+translate T ObuilderCriticalsTip {Bir tuzak (bunu oynayan, kendi puanının üzerinde puan alır), doğal yanıtınızın başarısız olduğu bir yanıt, yalnızca tek bir iyi yanıtı olan bir yanıt veya cezalandırılmaya değer bir hata (hızlı, bariz olmayan bir galibiyet veya keskin bir pozisyon). Son ikisinin bulut değerlendirmesine ihtiyacı var.}
+translate T ObuilderCritTrap {Zor: oyuncuları kendi reytinglerinin üzerinde %s Elo puanı alıyor}
+translate T ObuilderCritNatural {Zor: doğal %s puanları %s%%, %s %s%%}
+translate T ObuilderCritOnly {Zor: yalnızca %s tutar}
+translate T ObuilderCritError {Hata: cezalandır (%s)}
+translate T ObuilderRareLevel {Sizin seviyenizde nadir: %s%% son oyunların %s-%s, %s%% tüm oyunların}
+translate T ObuilderRareNow {Şimdi nadir: %s%% son oyunların, %s%% tüm oyunların}
+translate T ObuilderStyled {Tarz: %s}
+translate T ObuilderRefMain {Ana hatlar: %s%%, %s oyunlar}
+translate T ObuilderRefBest {Motorun en iyisi: %s, %s derinlikteki bir sonraki hamleden önce %s}
+translate T ObuilderRefOtb {Genel olarak en iyisi: puanlar %s%% diğer hamlelerle karşılaştırıldığında oyuncuların reytinglerinin tahmin ettiğinden daha fazla (%s oyunlar)}
+translate T ObuilderBuild {İnşa etmek}
+translate T ObuilderSearching {Veritabanında arama yapılıyor...}
+translate T ObuilderProgress {Konumlar: %s, satırlar: %s}
+translate T ObuilderCancelled {İptal edildi: oyuna hiçbir şey eklenmedi}
+translate T ObuilderMoved {Pano yapım sırasında değişti: oyuna hiçbir şey eklenmedi}
+translate T ObuilderSummary {Şimdi oyunda: %s çizgiler, %s hamleler, %s derin yarım hamleler}
+translate T ObuilderFromStart {Başlangıç ​​pozisyonundan}
+translate T ObuilderGames {%s oyun}
+translate T ObuilderAhead {yakın zamanda %s öncesinde}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate T WoodpeckerTitle {Ağaçkakan Yöntemi}
 translate T WoodpeckerColName {Ayarlamak}
@@ -640,6 +761,7 @@ translate T WoodpeckerRestAsk {Dinlenme günleri %s tarihinde bitiyor. Yine de %
 translate T WoodpeckerUnratedShort {%d egzersizleri değerlendirilmez: orada yalnızca satır sayılır.}
 translate T WoodpeckerRes1 {çözüldü}
 translate T WoodpeckerRes2 {arızalı}
+translate T WoodpeckerPaceHead {Ortalama}
 translate T WoodpeckerPacePer {egzersiz başına}
 translate T WoodpeckerPaceTarget {hedef %s s}
 translate T WoodpeckerCardStreak {Rüzgâr gibi geçmek}

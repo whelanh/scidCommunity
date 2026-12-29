@@ -256,6 +256,7 @@ menuText P ToolsEngineTournament "Turniej silników"  0 {Rozpocznij turniej mię
 menuText P ToolsTimeAnalysis "Analiza czasu" 0 {Pokaż wykres czasu na zegarze dla bieżącej partii}
 menuText P ToolsBookTuning "Dostrajanie książki debiutowej" 0 {Dostrajanie książki debiutowej}
 menuText P ToolsCtgConvert "Konwertuj CTG na OBR..." 0 {Konwertuj książkę debiutową ChessBase w formacie CTG na format OpenBook Rich (.obr)}
+menuText P ToolsOpeningBuilder "Otwieranie Konstruktora..." 0 {Dodaj do otwartej gry, z pozycji planszy, linie repertuaru do przestudiowania}
 menuText P ToolsRapidAnnotate "Adnotacje z wykresu analizy silnika" 0 {Zapisz oceny i adnotacje z wykresu analizy silnika w bieżącej partii (Ctrl+Shift+A)}
 menuText P ToolsDownloadTWIC "Pobierz partie TWIC" 0 {Pobierz najnowsze partie z The Week In Chess (TWIC)}
 menuText P ToolsConnectHardware "Podłącz urządzenie..." 8 {Jak podłączyć elektroniczną szachownicę (e-board)}
@@ -531,6 +532,126 @@ translate P LichessPuzzlesClock {Zegar}
 translate P LichessPuzzlesRated {Rankingowe}
 translate P LichessPuzzlesGame {Partia}
 translate P LichessPuzzlesNoNew {Nie znaleziono nowych zadań dla tych ustawień.\n\nSpróbuj zmienić motyw, poziom trudności lub kolor bierek.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate P ObuilderTitle {Otwieranie Konstruktora}
+translate P ObuilderIntro {Dodaje do otwartej gry, z pozycji planszy, podstawowe linie do nauki. Baza danych gier podaje ruchy: Twoje są te, które wybierają silni gracze, przeciwnik to te, z którymi prawdopodobnie się spotkasz. Oceny silnika chmury Lichess sprawdzają je i oceniają, gdzie kończy się każda linia. Ruchy już zawarte w grze pozostają.}
+translate P ObuilderRepertoire {Repertuar}
+translate P ObuilderLevel {Zasięg}
+translate P ObuilderLevelTip {Ile odpowiedzi przeciwnika obejmuje plik. Nie wybiera twoich ruchów: robi to średnie Elo i styl twoich przeciwników. Szybkie przygotowanie: kilka linijek do przejrzenia przed grą. Klub: odpowiedzi spotykały się najczęściej. Turniej: plik do nauki i gry. Encyklopedia: także rzadkie odpowiedzi. Każdy wybór wypełnia pola Zaawansowane.}
+translate P ObuilderLevelDesc_quick {Tylko główne odpowiedzi, do przejrzenia przed grą: do %s linii, %s porusza się głęboko}
+translate P ObuilderLevelDesc_club {Odpowiedzi, które spotkasz najczęściej: do %s linii, %s porusza głęboko}
+translate P ObuilderLevelDesc_tournament {Także mniej popularne odpowiedzi, dzięki którym niewielu przeciwników może Cię zaskoczyć: do %s linii, %s schodzi głęboko}
+translate P ObuilderLevelDesc_encyclopedic {Prawie wszystko, co jest odtwarzane, także rzadkie odpowiedzi: do %s linii, %s porusza się głęboko}
+translate P ObuilderLevel_quick {Szybkie przygotowanie}
+translate P ObuilderLevel_club {Klub}
+translate P ObuilderLevel_tournament {Turniej}
+translate P ObuilderLevel_encyclopedic {Encyklopedyczny}
+translate P ObuilderCustom {Zwyczaj}
+translate P ObuilderOppElo {Średnie Elo Twoich przeciwników}
+translate P ObuilderOppEloHelp {Czy spotkasz też silniejszych graczy? Zwiększ zasięg, a nie Elo.}
+translate P ObuilderOppEloTip {Średnia ocena przeciwników, których się spodziewasz: dla jednego wydarzenia, tego wydarzenia; w przeciwnym razie przeciwników z ostatniego roku. To decyduje obie strony. Ich odpowiedzi są ważone na podstawie ostatnich gier przeciwników w promieniu 200 punktów; im mniej ich jest, tym bardziej liczy się cała baza danych. Twoje ruchy są wybierane przez graczy o co najmniej tej ocenie (od 2400 w górę: co najmniej 2400, powyżej tej liczby gier jest za mało). Pilnik radzi sobie także z silniejszymi przeciwnikami: opuszczają go rzadziej niż przeciętni. 0 = każdy przeciwnik.}
+translate P ObuilderStyle {Styl Twoich ruchów}
+translate P ObuilderStyle_main {Główne linie}
+translate P ObuilderStyleDesc_main {Ruchy, którymi grają najmocniejsi gracze}
+translate P ObuilderStyleTip_main {Przy każdym twoim ruchu ten, który jest wykonywany najczęściej w grach, w których twoja strona ma ocenę co najmniej Elo przeciwników (Zaawansowane: Minimalne Elo dla moich ruchów).}
+translate P ObuilderStyle_trending {Trendy}
+translate P ObuilderStyleDesc_trending {Co silni gracze wybierają najczęściej w ostatnich latach}
+translate P ObuilderStyleTip_trending {Ruch z największym udziałem wśród gier silnych graczy ostatnich lat (Zaawansowane: Ostatnie lata).}
+translate P ObuilderStyle_sidelines {Linie boczne}
+translate P ObuilderStyleDesc_sidelines {Mniej grane, ale rozsądne ruchy: zaskakują przeciwnika}
+translate P ObuilderStyleTip_sidelines {Posunięcie z 2-15% gier, które jest co najmniej tak samo dobre jak posunięcie główne: poprzez ocenę chmury (w granicach 0,3 najlepszego), jeśli jest jeden, w przeciwnym razie zielony lub ! /!? posunięcie książkowe, w przeciwnym razie wynik skorygowany o liczbę gier i występ jako wysoki.}
+translate P ObuilderStyle_sharp {Ostry}
+translate P ObuilderStyleDesc_sharp {Złożone pozycje i decydujące wyniki}
+translate P ObuilderStyleTip_sharp {Kilka remisów i wynik co najmniej 45%; królowie osadzeni na przeciwległych skrzydłach przemawiają na jego korzyść.}
+translate P ObuilderStyle_gambits {Gambity}
+translate P ObuilderStyleDesc_gambits {Materiał przekazany w ramach inicjatywy i rozwoju}
+translate P ObuilderStyleTip_gambits {W najczęściej rozgrywanej kontynuacji twoja strona jest co najmniej pionkiem w dół w ciągu kilku półruchów; nadal musi uzyskać wynik co najmniej 42%, a przy ocenie chmur nie gorszy niż około -0,7.}
+translate P ObuilderStyle_solid {Solidny}
+translate P ObuilderStyleDesc_solid {Ciche pozycje, wymiany i niewielkie ryzyko}
+translate P ObuilderStyleTip_solid {Wiele remisów, wynik co najmniej 48% i wymiana figur w ciągu kilku półposunięć.}
+translate P ObuilderStyleFallback {W pozycjach %s styl nie znalazł ruchu: zastosowano tam linie główne.}
+translate P ObuilderSources {Źródła}
+translate P ObuilderDatabase {Referencyjna baza danych}
+translate P ObuilderDatabaseTip {Gry, z których pochodzą statystyki. W pierwszej kolejności wybierana jest baza danych otwartego okna drzewa.}
+translate P ObuilderDatabaseHelp {Niezbędne: każdy ruch i procent pochodzi z gier. Im większy i nowszy, tym lepiej.}
+translate P ObuilderBook {Książka}
+translate P ObuilderBookTip {Książka OpenBook Rich (.obr) ocenia ruchy: czerwony i ? /?! te nigdy nie są wybierane, zielone i ! /!? te liczą się jako dźwięk dla Sidelines. Każda książka, również Polyglot (.bin), podaje ostatni ruch w linii, w której w bazie danych nie ma gier.}
+translate P ObuilderNoBook {Żadnej książki}
+translate P ObuilderOtherBook {Inny...}
+translate P ObuilderNoBookHint {Gry i ocena chmury decydują same. Najlepsza jest książka ChessBase .ctg, która oznacza dobre i złe ruchy (Narzędzia: Konwertuj CTG na OBR); bez niego, Elo2400.bin jest dostarczany z programem.}
+translate P ObuilderObrHint {Ruchy, które określa jako złe, nigdy nie są wybierane, te, które ocenia jako dobre, liczą się jako rozsądne odsunięcia na bok.}
+translate P ObuilderBinHint {Kończy linię, w której w bazie danych nie ma gier: Elo2400.bin z tym, co wybrali gracze powyżej 2400. Najlepsza jest książka ChessBase .ctg, która również oznacza dobre i złe ruchy: Narzędzia: Konwertuj CTG na OBR.}
+translate P ObuilderBookMove {książka}
+translate P ObuilderCloudEval {Lichess ocena chmury}
+translate P ObuilderCloudEvalHelp {Opinia silnika na temat linii bocznych, gambitów i końca każdej linii. Pozycje (FEN) są przesyłane na adres lichess.org.}
+translate P ObuilderCloudEvalTip {Za darmo i bez konta. Używany do określenia jakości linii bocznych i gambitów, symbolu oceny na końcu każdej linii oraz ostatniego ruchu, gdy w bazie danych nie ma gier. Często brakuje głębokich pozycji; bez sieci plik i tak jest budowany.}
+translate P ObuilderEvalDown {Lichess nie odpowiedział: plik został zbudowany bez oceny chmury.}
+translate P ObuilderEvalMove {ocena chmury}
+translate P ObuilderReplyStats {Napisz, jak często odtwarzana jest każda odpowiedź}
+translate P ObuilderReplyStatsHelp {Tylko wtedy, gdy przeciwnik ma więcej niż jedną odpowiedź, np.: 3.Gc4 {Sf6 52%, Gc5 43% (52919 gier)}}
+translate P ObuilderReplyStatsTip {Komentarz przed odpowiedziami informuje w skrócie, jak często gra się w każdą z nich. Liczby odpowiadają wartościom całej bazy danych w dniu kompilacji, tak jak w oknie Drzewo; kolejność jest zgodna z liniami, najpierw są odpowiedzi, najprawdopodobniej dzisiejsze, od twoich przeciwników (zobacz ich Elo): ta, która wyprzedziła odpowiedź graną częściej w przeszłości, mówi „niedawno ją wyprzedziła”. Wyłącz tę opcję, aby uzyskać czystszą notację, na przykład jeśli plik przejdzie do maski.}
+translate P ObuilderAdvanced {Zaawansowany}
+translate P ObuilderOpt_pCutoff {Próg prawdopodobieństwa}
+translate P ObuilderOptHelp_pCutoff {Odpowiedź przeciwnika jest uwzględniana tylko wtedy, gdy osiągnie ją przynajmniej ta część partii z pozycji wyjściowej. Niższy = większy plik.}
+translate P ObuilderOptTip_pCutoff {Udział liczy się tylko z wyborów przeciwnika: Twoje własne ruchy go nie zmniejszają. Wartość szybkiego przygotowania podaje kilka krótkich linijek, Turniej to plik gracza turniejowego.}
+translate P ObuilderOpt_minGames {Minimalne gry}
+translate P ObuilderOptHelp_minGames {Odpowiedź rozegrana w mniejszej liczbie gier nie jest brana pod uwagę: zbyt mało, aby odróżnić nawyk od przypadku.}
+translate P ObuilderOptTip_minGames {Liczone w całej bazie referencyjnej. Wyjątkiem jest najczęściej rozgrywana odpowiedź: linia rozciąga się aż do minimalnej liczby gier dla Twoich ruchów.}
+translate P ObuilderOpt_minGamesMine {Minimalne gry dla twoich ruchów}
+translate P ObuilderOptHelp_minGamesMine {Jeden z twoich ruchów jest kandydatem tylko wtedy, gdy silni gracze wykonali go co najmniej tyle razy. Przy mniejszej liczbie gier linia się zatrzymuje.}
+translate P ObuilderOptTip_minGamesMine {Jeśli żaden ruch nie dotrze do niego wśród partii silnych graczy, wykorzystywane są wszystkie partie z bazy danych.}
+translate P ObuilderOpt_maxPly {Maksymalna głębokość}
+translate P ObuilderOptHelp_maxPly {Półruchy poza pozycję wyjściową.}
+translate P ObuilderOptTip_maxPly {Linia, która zatrzymuje się w Twojej turze, nadal wykonuje Twój ruch na końcu.}
+translate P ObuilderOpt_maxLines {Maksymalne linie}
+translate P ObuilderOptHelp_maxLines {Ograniczenie liczby linii: najbardziej prawdopodobne zostają zachowane.}
+translate P ObuilderOptTip_maxLines {Linie wyrastają najpierw z najbardziej prawdopodobnej pozycji, więc czapka obcina te najrzadsze, gdziekolwiek się znajdują.}
+translate P ObuilderOpt_maxReplies {Odpowiedzi na stanowisko}
+translate P ObuilderOptHelp_maxReplies {Ile maksymalnie przeciwników odpowiada na każdą pozycję.}
+translate P ObuilderOptTip_maxReplies {Na pierwszym miejscu znajdują się najczęściej odtwarzane odpowiedzi.}
+translate P ObuilderOpt_myAlternatives {Twoje alternatywy}
+translate P ObuilderOptHelp_myAlternatives {Drugie wybory dla twojej strony, obok głównego ruchu.}
+translate P ObuilderOptTip_myAlternatives {0 = tylko jeden ruch. Alternatywa zaczyna się od prawdopodobieństwa pomnożonego przez wagę poniżej, więc jej linie są krótsze.}
+translate P ObuilderOpt_altFactor {Waga alternatyw}
+translate P ObuilderOptHelp_altFactor {Od 0 do 1: im niższa, tym krótsze linie drugiej opcji.}
+translate P ObuilderOptTip_altFactor {Prawdopodobieństwo alternatywy to prawdopodobieństwo pozycji pomnożone przez tę wagę.}
+translate P ObuilderOpt_theoryElo {Minimalne Elo dla moich ruchów}
+translate P ObuilderOptHelp_theoryElo {Twoje ruchy są wybierane z gier graczy, którzy mają co najmniej tę ocenę. 0 = Elo twoich przeciwników.}
+translate P ObuilderOptTip_theoryElo {Wartość 0 odpowiada średniemu Elo Twoich przeciwników, aż do 2400. Wpisz liczbę, której chcesz się uczyć od silniejszych graczy niż ci, których spotykasz.}
+translate P ObuilderOpt_trendYears {Ostatnie lata}
+translate P ObuilderOptHelp_trendYears {Ile ostatnich lat liczy się jako bieżące, dla odpowiedzi przeciwnika i dla stylu Trending.}
+translate P ObuilderOptTip_trendYears {Odliczane wstecz od bieżącego roku. Moda się zmienia: odpowiedź powszechna dwadzieścia lat temu dzisiaj może być prawie nie spotykana.}
+translate P ObuilderOpt_modelGames {Gry modelowe}
+translate P ObuilderOptHelp_modelGames {Kończy każdą linię grą, z której możesz się czegoś nauczyć, wygraną po twojej stronie (remis, w którym żadna wygrana nie jest wiele warta).}
+translate P ObuilderOptTip_modelGames {Preferowani są silni gracze, przede wszystkim po swojej stronie i przeciwko przeciwnikowi niewiele słabszemu, i to z ostatnich lat. Przegrana gra nigdy nie jest pokazywana.}
+translate P ObuilderOpt_extendMain {Kontynuuj linie}
+translate P ObuilderOptHelp_extendMain {Poniżej progu linia z najczęściej odtwarzaną odpowiedzią zamiast się zatrzymywać, biegnie dalej.}
+translate P ObuilderOpt_extendFloor {Jak daleko ciągną się linie}
+translate P ObuilderOptHelp_extendFloor {Linia przebiega poniżej progu, a jej prawdopodobieństwo wynosi co najmniej tę część progu.}
+translate P ObuilderOptTip_extendFloor {Rzadkie linie zaczynają się bliżej niego i kończą wcześniej niż główne. Wyższe = krótsze linie; 0 = do maksymalnej głębokości.}
+translate P ObuilderOptTip_extendMain {Próg następnie decyduje, gdzie rozgałęzia się plik; linie trwają przez jakiś czas, im są dłuższe, tym są bardziej prawdopodobne.}
+translate P ObuilderCriticals {Dodaj rzadkie, ale niebezpieczne odpowiedzi}
+translate P ObuilderCriticalsHelp {Pułapki, ruchy, których nie obsługuje Twoja naturalna odpowiedź, błędy do ukarania: krótka linia oznaczona jako „Tricky” lub „Błąd”}
+translate P ObuilderCriticalsTip {Pułapka (kto w nią gra, zdobywa wyniki powyżej swojej oceny), odpowiedź, w której zawodzi Twoja naturalna odpowiedź, odpowiedź z tylko jedną dobrą odpowiedzią lub błąd warty ukarania (szybkie, nieoczywiste zwycięstwo lub ostra pozycja). Dwie ostatnie wymagają oceny chmury.}
+translate P ObuilderCritTrap {Podstępne: gracze uzyskują %s Elo powyżej swojego rankingu}
+translate P ObuilderCritNatural {Trudne: naturalne %s wyniki %s%%, %s %s%%}
+translate P ObuilderCritOnly {Trudne: tylko %s trzyma}
+translate P ObuilderCritError {Błąd: ukaraj go (%s)}
+translate P ObuilderRareLevel {Rzadkie na Twoim poziomie: %s%% ostatnich gier w %s-%s, %s%% wszystkich gier}
+translate P ObuilderRareNow {Teraz rzadkie: %s%% z ostatnich gier, %s%% ze wszystkich gier}
+translate P ObuilderStyled {Styl: %s}
+translate P ObuilderRefMain {Główne linie: %s%%, %s gry}
+translate P ObuilderRefBest {Najlepszy silnik: %s, %s przed kolejnym ruchem na głębokości %s}
+translate P ObuilderRefOtb {Najlepszy wynik: uzyskuje %s%% więcej punktów, niż przewidują oceny graczy, w porównaniu z innymi ruchami (%s gry)}
+translate P ObuilderBuild {Zbudować}
+translate P ObuilderSearching {Przeszukiwanie bazy danych...}
+translate P ObuilderProgress {Pozycje: %s, linie: %s}
+translate P ObuilderCancelled {Anulowano: nic nie zostało dodane do gry}
+translate P ObuilderMoved {Plansza uległa zmianie w trakcie kompilacji: nic nie zostało dodane do gry}
+translate P ObuilderSummary {Teraz w grze: %s linie, %s ruchy, %s połowa ruchu w głąb}
+translate P ObuilderFromStart {Z pozycji wyjściowej}
+translate P ObuilderGames {%s zawody sportowe}
+translate P ObuilderAhead {niedawno przed %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate P WoodpeckerTitle {Metoda Dzięcioła}
 translate P WoodpeckerColName {Zestaw}
@@ -676,6 +797,7 @@ translate P WoodpeckerRestAsk {Przerwa kończy się %s. Czy mimo to rozpocząć 
 translate P WoodpeckerUnratedShort {%d zadań nie zostało ocenionych: w ich przypadku liczy się tylko rozwiązanie.}
 translate P WoodpeckerRes1 {rozwiązane}
 translate P WoodpeckerRes2 {błędne}
+translate P WoodpeckerPaceHead {Przeciętny}
 translate P WoodpeckerPacePer {na zadanie}
 translate P WoodpeckerPaceTarget {cel %s s}
 translate P WoodpeckerCardStreak {Seria}

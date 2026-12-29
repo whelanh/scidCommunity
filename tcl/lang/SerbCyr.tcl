@@ -257,6 +257,7 @@ menuText J ToolsEngineTournament "Турнир мотора"  0 {Започни�
 menuText J ToolsTimeAnalysis "Анализа времена" 0 {Прикажи временски графикон за тренутну игру}
 menuText J ToolsBookTuning "Боок тунинг" 0 {Боок тунинг}
 menuText J ToolsCtgConvert "Претвори CTG у OBR..." 0 {Претворите ChessBase CTG књигу у OpenBook Rich (.obr) књигу}
+menuText J ToolsOpeningBuilder "Отварање Буилдер-а..." 0 {Додајте отвореној игри, са позиције на табли, репертоарске линије за проучавање}
 menuText J ToolsRapidAnnotate "Забележите из графикона резултата" 0 {Упишите процене и напомене графика резултата мотора у тренутну игру (Цтрл+Схифт+А)}
 menuText J ToolsDownloadTWIC "Преузмите ТВИЦ игре" 0 {Преузмите најновије игре Тхе Веек Ин Цхесс (ТВИЦ).}
 menuText J ToolsConnectHardware "Повежите хардвер" 8 {Повежите спољни хардвер}
@@ -532,6 +533,126 @@ translate J LichessPuzzlesClock {Сат}
 translate J LichessPuzzlesRated {Оцењено}
 translate J LichessPuzzlesGame {Игра}
 translate J LichessPuzzlesNoNew {Нису пронађене нове загонетке за ова подешавања.\n\nПробајте да промените тему, тежину или боју слагалице.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate J ObuilderTitle {Отварање Буилдер-а}
+translate J ObuilderIntro {Додаје отвореној игри, са позиције на табли, основне линије за проучавање. База игара даје потезе: ваше су оне које јаки играчи бирају, а противникове оне које ћете вероватно срести. Процене мотора Лицхесс облака их проверавају и процењују где се сваки ред завршава. Потези који су већ у игри остају.}
+translate J ObuilderRepertoire {Репертоар}
+translate J ObuilderLevel {Покривеност}
+translate J ObuilderLevelTip {Колико одговора противника покрива фајл. Не бира ваше потезе: просечан Ело и стил ваших противника. Брза припрема: неколико редова за преглед пре утакмице. Клуб: одговори су се најчешће састајали. Турнир: датотека за учење и играње. Енциклопедијски: и ретки одговори. Сваки избор испуњава напредна поља.}
+translate J ObuilderLevelDesc_quick {Само главни одговори, за преглед пре утакмице: до %s линије, %s креће дубоко}
+translate J ObuilderLevelDesc_club {Одговори које ћете најчешће срести: до %s линије, %s креће дубоко}
+translate J ObuilderLevelDesc_tournament {Такође мање уобичајени одговори, тако да вас мало противника може изненадити: до %s линије, %s креће дубоко}
+translate J ObuilderLevelDesc_encyclopedic {Скоро све што се игра, ретки одговори и: до %s линије, %s креће дубоко}
+translate J ObuilderLevel_quick {Брза припрема}
+translate J ObuilderLevel_club {Цлуб}
+translate J ObuilderLevel_tournament {Турнир}
+translate J ObuilderLevel_encyclopedic {Енцицлопедиц}
+translate J ObuilderCustom {Цустом}
+translate J ObuilderOppElo {Просечан Ело ваших противника}
+translate J ObuilderOppEloHelp {Да ли ћете срести и јаче играче? Повећајте покривеност, а не Ело.}
+translate J ObuilderOppEloTip {Просечна оцена противника које очекујете: за један догађај, тај догађај; иначе оног противника твоје прошле године. Одлучује обе стране. Њихови одговори су одмерени на недавним играма противника у кругу од 200 поена; што их је мање, то се више рачуна цела база података. Ваше потезе бирају играчи најмање овог рејтинга (од 2400 навише: од најмање 2400, изнад тога је игара премало). Досије важи и против јачих противника: они га ређе напуштају од просечних. 0 = сваки противник.}
+translate J ObuilderStyle {Стил ваших потеза}
+translate J ObuilderStyle_main {Главне линије}
+translate J ObuilderStyleDesc_main {Потезе који јаки играчи играју највише}
+translate J ObuilderStyleTip_main {На сваком вашем потезу, оном који се најчешће игра у играма у којима је ваша страна оцењена најмање као Ело ваших противника (Напредно: Минимални Ело за моје потезе).}
+translate J ObuilderStyle_trending {У тренду}
+translate J ObuilderStyleDesc_trending {Шта јаки играчи највише бирају последњих година}
+translate J ObuilderStyleTip_trending {Покрет са највећим уделом међу играма јаких играча последњих година (Напредно: Недавне године).}
+translate J ObuilderStyle_sidelines {Сиделинес}
+translate J ObuilderStyleDesc_sidelines {Мање одиграни али звучни потези: изненађују противника}
+translate J ObuilderStyleTip_sidelines {Покрет са 2-15% игара који је барем једнако добар као и главни потез: по процени облака (унутар 0,3 од најбољег) када постоји, иначе зелени или ! / !? потез књиге, иначе резултат коригован за број утакмица и учинак као висок.}
+translate J ObuilderStyle_sharp {Схарп}
+translate J ObuilderStyleDesc_sharp {Сложене позиције и одлучујући резултати}
+translate J ObuilderStyleTip_sharp {Неколико ремија и резултат од најмање 45 %; у његову корист рачунају се краљеви постављени на супротним крилима.}
+translate J ObuilderStyle_gambits {Гамбити}
+translate J ObuilderStyleDesc_gambits {Материјал дат за иницијативу и развој}
+translate J ObuilderStyleTip_gambits {Дуж најигранијег наставка ваша страна је бар пешак доле у ​​року од неколико полупотова; и даље мора да постигне најмање 42% и, са проценом облака, не мора бити гори од око -0,7.}
+translate J ObuilderStyle_solid {Чврсто}
+translate J ObuilderStyleDesc_solid {Мирне позиције, размене и мали ризик}
+translate J ObuilderStyleTip_solid {Много нерешених резултата, резултат од најмање 48% и размене фигура у неколико полупотова.}
+translate J ObuilderStyleFallback {У %s позиционира стил без покрета: тамо су коришћене главне линије.}
+translate J ObuilderSources {Извори}
+translate J ObuilderDatabase {Референтна база података}
+translate J ObuilderDatabaseTip {Игре из којих долази статистика. Прво се бира база података отвореног прозора Трее.}
+translate J ObuilderDatabaseHelp {Битно: сваки потез и проценат долази из његових игара. Што већи и новији, то боље.}
+translate J ObuilderBook {Боок}
+translate J ObuilderBookTip {ОпенБоок Рицх (.обр) књига оцењује потезе: црвено и ? / ?! оне се никада не бирају, зелене и ! / !? оне се рачунају као звук за Сиделинес. Било која књига, Полиглот (.бин) такође, даје ваш последњи потез у линији где база података нема игрице.}
+translate J ObuilderNoBook {Нема књиге}
+translate J ObuilderOtherBook {Остало...}
+translate J ObuilderNoBookHint {Игре и процена облака одлучују сами. Бест је ЦхессБасе .цтг књига, која означава добре и лоше потезе (Алати: Претвори ЦТГ у ОБР); без њега, Ело2400.бин долази са програмом.}
+translate J ObuilderObrHint {Потези које означи као лоше се никада не бирају, они које означи као добре се рачунају као звучне споредне линије.}
+translate J ObuilderBinHint {Завршава ред у којем база података нема игре: Ело2400.бин са оним што су изабрали играчи преко 2400. Бест је ЦхессБасе .цтг књига, која такође означава добре и лоше потезе: Алати: Претвори ЦТГ у ОБР.}
+translate J ObuilderBookMove {књига}
+translate J ObuilderCloudEval {Лицхесс процена облака}
+translate J ObuilderCloudEvalHelp {Мишљење мотора о бочним линијама, гамбитима и крају сваке линије. Позиције (ФЕН) се шаљу на лицхесс.орг.}
+translate J ObuilderCloudEvalTip {Бесплатно и без налога. Користи се за квалитет Сиделинес анд Гамбитс, симбол за процену на крају сваког реда и ваш последњи потез где база података нема игре. Дубоке позиције често недостају; без мреже датотека је ионако направљена.}
+translate J ObuilderEvalDown {Лицхесс није одговорио: датотека је направљена без процене облака.}
+translate J ObuilderEvalMove {евалуација облака}
+translate J ObuilderReplyStats {Напишите колико често се сваки одговор репродукује}
+translate J ObuilderReplyStatsHelp {Само када противник има више од једног одговора, на пример: 3.Бц4 {Нф6 52%, Бц5 43% (52919 партија)}}
+translate J ObuilderReplyStatsTip {Коментар пре одговора вам на први поглед говори колико често се сваки од њих игра. Бројеви су они за целу базу података на дан изградње, као у прозору Трее; редослед је редослед редова, прво одговори највероватније данас од ваших противника (погледајте њихов Ело): онај који је претекао одговор који је играо више у прошлости каже "недавно испред" њега. Искључите га за чистију нотацију, на пример ако ће датотека прећи у маску.}
+translate J ObuilderAdvanced {Напредно}
+translate J ObuilderOpt_pCutoff {Праг вероватноће}
+translate J ObuilderOptHelp_pCutoff {Одговор противника је укључен само ако га достигне бар овај део партија са почетне позиције. Ниже = већа датотека.}
+translate J ObuilderOptTip_pCutoff {Удео се рачуна само на изборе противника: ваши сопствени потези га не смањују. Вредност брзе припреме даје неколико кратких редова, турнир је фајл играча турнира.}
+translate J ObuilderOpt_minGames {Минимум игара}
+translate J ObuilderOptHelp_minGames {Одговор одигран у мањем броју утакмица не улази: премало да би се навика разликовала од случајности.}
+translate J ObuilderOptTip_minGames {Урачунато у целу референтну базу података. Одговор који се најчешће игра је изузетак: линија се наставља све до минималних партија за ваше потезе.}
+translate J ObuilderOpt_minGamesMine {Минимум игара за ваше потезе}
+translate J ObuilderOptHelp_minGamesMine {Један од ваших потеза је кандидат само ако су га јаки играчи одиграли бар оволико пута. Са мање утакмица линија се зауставља.}
+translate J ObuilderOptTip_minGamesMine {Ако ниједан потез не стигне међу играма јаких играча, користе се све игре базе података.}
+translate J ObuilderOpt_maxPly {Максимална дубина}
+translate J ObuilderOptHelp_maxPly {Полу-помера се даље од почетне позиције.}
+translate J ObuilderOptTip_maxPly {Линија која се зауставља на вашем потезу и даље добија ваш потез на крају.}
+translate J ObuilderOpt_maxLines {Максимум линија}
+translate J ObuilderOptHelp_maxLines {Ограничење броја редова: чувају се највероватнији.}
+translate J ObuilderOptTip_maxLines {Линије се израстају прво из највероватније позиције, тако да капица сече оне најређе где год да се налазе.}
+translate J ObuilderOpt_maxReplies {Одговори по позицији}
+translate J ObuilderOptHelp_maxReplies {Колико противник одговара највише за сваку позицију.}
+translate J ObuilderOptTip_maxReplies {Највише пуштани одговори долазе први.}
+translate J ObuilderOpt_myAlternatives {Ваше алтернативе}
+translate J ObuilderOptHelp_myAlternatives {Други избор за вашу страну, поред вашег главног потеза.}
+translate J ObuilderOptTip_myAlternatives {0 = само један потез. Алтернатива почиње са њеном вероватноћом помноженом тежином испод, тако да су њене линије краће.}
+translate J ObuilderOpt_altFactor {Тежина алтернатива}
+translate J ObuilderOptHelp_altFactor {Између 0 и 1: што је ниже, то су краће линије ваших других избора.}
+translate J ObuilderOptTip_altFactor {Вероватноћа алтернативе је вероватноћа позиције пута ове тежине.}
+translate J ObuilderOpt_theoryElo {Минимални Ело за моје покрете}
+translate J ObuilderOptHelp_theoryElo {Ваши потези се бирају из игара играча са најмање овом оценом. 0 = Ело ваших противника.}
+translate J ObuilderOptTip_theoryElo {Са 0 прати просечан Ело ваших противника, до 2400. Напишите број да бисте учили од јачих играча од оних које срећете.}
+translate J ObuilderOpt_trendYears {Последњих година}
+translate J ObuilderOptHelp_trendYears {Колико се последњих година рачуна као актуелно, за одговоре противника и за стил у тренду.}
+translate J ObuilderOptTip_trendYears {Рачуна се од текуће године. Мода се мења: одговор који је био уобичајен пре двадесет година данас се тешко може наћи.}
+translate J ObuilderOpt_modelGames {Модел игре}
+translate J ObuilderOptHelp_modelGames {Завршава сваку линију игром из које можете учити, коју сте победили (реми где ниједна победа не вреди много).}
+translate J ObuilderOptTip_modelGames {Предност имају јаки играчи, пре свега на вашој страни и против не много слабијег противника, а последњих година. Изгубљена утакмица се никада не приказује.}
+translate J ObuilderOpt_extendMain {Наставите линије}
+translate J ObuilderOptHelp_extendMain {Испод прага се наставља ред са одговором који се највише репродукује уместо да се зауставља.}
+translate J ObuilderOpt_extendFloor {Колико се линије настављају}
+translate J ObuilderOptHelp_extendFloor {Линија иде испод прага док је њена вероватноћа барем овај део прага.}
+translate J ObuilderOptTip_extendFloor {Ретке линије почињу ближе њему и завршавају се раније од главних. Више = краће линије; 0 = до максималне дубине.}
+translate J ObuilderOptTip_extendMain {Праг тада одлучује где се фајл грана; редови иду неко време, што су више вероватније.}
+translate J ObuilderCriticals {Додајте ретке, али опасне одговоре}
+translate J ObuilderCriticalsHelp {Замке, потези који ваш природан одговор не решава, грешке за кажњавање: кратка линија, са ознаком „Трицки“ или „Грешка“}
+translate J ObuilderCriticalsTip {Замка (ко игра на њу има резултат изнад свог рејтинга), одговор где ваш природни одговор не успе, одговор са само једним добрим одговором или грешка вредна казне (брза, неочигледна победа или оштра позиција). Последња два захтевају процену облака.}
+translate J ObuilderCritTrap {Трицки: његови играчи постижу гол %s Ело изнад њиховог рејтинга}
+translate J ObuilderCritNatural {Трицки: природно %s резултати %s%%, %s %s%%}
+translate J ObuilderCritOnly {Трицки: само %s држи}
+translate J ObuilderCritError {Грешка: казни то (%s)}
+translate J ObuilderRareLevel {Ретко на вашем нивоу: %s%% недавних утакмица у %s-%s, %s%% свих игара}
+translate J ObuilderRareNow {Сада ретко: %s%% недавних игара, %s%% свих игара}
+translate J ObuilderStyled {Стил: %s}
+translate J ObuilderRefMain {Главне линије: %s%%, %s игрице}
+translate J ObuilderRefBest {Најбољи мотор: %s, %s испред следећег потеза на дубини %s}
+translate J ObuilderRefOtb {Најбољи на табели: резултати %s%% више него што предвиђају рејтинги играча, у поређењу са осталим потезима (%s игре)}
+translate J ObuilderBuild {Буилд}
+translate J ObuilderSearching {Претраживање базе података...}
+translate J ObuilderProgress {Позиције: %s, редови: %s}
+translate J ObuilderCancelled {Отказано: ништа није додато у игру}
+translate J ObuilderMoved {Плоча се променила током изградње: ништа није додато у игру}
+translate J ObuilderSummary {Сада у игри: %s линије, %s потези, %s полупокрети дубоко}
+translate J ObuilderFromStart {Са почетне позиције}
+translate J ObuilderGames {%s игрице}
+translate J ObuilderAhead {недавно испред %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate J WoodpeckerTitle {Метода детлића}
 translate J WoodpeckerColName {Сет}
@@ -677,6 +798,7 @@ translate J WoodpeckerRestAsk {Остали дани се завршавају %
 translate J WoodpeckerUnratedShort {%d вежбе се не вреднују: ту се рачуна само линија.}
 translate J WoodpeckerRes1 {решено}
 translate J WoodpeckerRes2 {пропао}
+translate J WoodpeckerPaceHead {Просечно}
 translate J WoodpeckerPacePer {по вежби}
 translate J WoodpeckerPaceTarget {циљ %s с}
 translate J WoodpeckerCardStreak {Стреак}

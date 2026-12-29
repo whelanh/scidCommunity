@@ -257,6 +257,7 @@ menuText k ToolsEngineTournament "엔진으로"  0 {체스 엔진 간 토너먼�
 menuText k ToolsTimeAnalysis "시간분석" 0 {현재 게임의 시계 시간 그래프 표시}
 menuText k ToolsBookTuning "책은" 0 {책은}
 menuText k ToolsCtgConvert "CTG를 OBR로 변환..." 0 {ChessBase CTG 책을 OpenBook Rich(.obr) 책으로 변환}
+menuText k ToolsOpeningBuilder "빌더를 여는 중..." 0 {오픈 게임에 보드 위치에서 공부할 레퍼토리 라인을 추가하세요.}
 menuText k ToolsRapidAnnotate "점수 그래프에 주석 달기" 0 {엔진 점수 그래프의 평가 및 주석을 현재 게임에 기록합니다(Ctrl+Shift+A).}
 menuText k ToolsDownloadTWIC "TWIC 다운로드" 0 {최신 The Week In Chess(TWIC) 게임을 다운로드하세요.}
 menuText k ToolsConnectHardware "하드웨어 연결" 8 {외부 하드웨어 연결}
@@ -532,6 +533,126 @@ translate k LichessPuzzlesClock {시계}
 translate k LichessPuzzlesRated {정격}
 translate k LichessPuzzlesGame {게임}
 translate k LichessPuzzlesNoNew {이 설정에 대한 새로운 퍼즐을 찾을 수 없습니다.\n\n테마, 난이도 또는 퍼즐 색상을 변경해 보세요.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate k ObuilderTitle {빌더 열기}
+translate k ObuilderIntro {오픈 게임에 보드 위치에서 공부할 필수 라인을 추가합니다. 게임 데이터베이스는 움직임을 제공합니다. 강력한 플레이어가 선택하는 것은 당신의 것이고, 당신이 만날 가능성이 있는 상대는 상대입니다. Lichess 클라우드의 엔진 평가는 이를 확인하고 각 라인이 끝나는 위치를 판단합니다. 이미 게임에 있는 동작은 그대로 유지됩니다.}
+translate k ObuilderRepertoire {레퍼토리}
+translate k ObuilderLevel {적용 범위}
+translate k ObuilderLevelTip {파일에 포함된 상대방의 답변 수입니다. 이는 귀하의 움직임을 선택하지 않습니다. 상대방의 평균 Elo와 스타일이 선택합니다. 빠른 준비: 게임 전에 살펴봐야 할 몇 줄입니다. 클럽: 답변이 가장 자주 만났습니다. 토너먼트: 학습하고 플레이할 수 있는 파일입니다. 백과사전: 드문 답변도 있습니다. 각 선택 사항은 고급 필드를 채웁니다.}
+translate k ObuilderLevelDesc_quick {게임 시작 전 살펴보기 위한 주요 답변만: 최대 %s줄, %s는 깊게 이동합니다.}
+translate k ObuilderLevelDesc_club {가장 자주 접하게 될 답글: 최대 %s줄, %s가 깊게 이동합니다.}
+translate k ObuilderLevelDesc_tournament {또한 덜 일반적인 응답이므로 상대방이 당신을 놀라게 할 수 없습니다. 최대 %s 줄, %s 깊이 이동}
+translate k ObuilderLevelDesc_encyclopedic {재생되는 거의 모든 것, 응답도 거의 없음: 최대 %s 줄, %s 깊이 이동}
+translate k ObuilderLevel_quick {빠른 준비}
+translate k ObuilderLevel_club {클럽}
+translate k ObuilderLevel_tournament {토너먼트}
+translate k ObuilderLevel_encyclopedic {백과사전}
+translate k ObuilderCustom {관습}
+translate k ObuilderOppElo {상대의 평균 Elo}
+translate k ObuilderOppEloHelp {더 강한 선수도 만날 수 있나요? Elo가 아닌 보장 범위를 높이세요.}
+translate k ObuilderOppEloTip {예상하는 상대의 평균 등급: 한 이벤트에 대해 해당 이벤트의; 그렇지 않으면 작년의 상대의 것입니다. 양측을 결정합니다. 그들의 답변은 200점 이내에서 상대팀의 최근 경기를 기준으로 평가됩니다. 이것이 적을수록 전체 데이터베이스의 중요성이 커집니다. 귀하의 움직임은 최소한 이 등급(2400 이상: 최소 2400 이상, 그 이상에서는 게임이 너무 적음)의 플레이어가 선택한 것입니다. 파일은 더 강한 상대에게도 적용됩니다. 그들은 평균적인 상대보다 덜 자주 파일을 떠납니다. 0 = 모든 상대.}
+translate k ObuilderStyle {당신의 움직임 스타일}
+translate k ObuilderStyle_main {간선}
+translate k ObuilderStyleDesc_main {강한 선수들이 가장 많이 하는 동작}
+translate k ObuilderStyleTip_main {각 동작마다, 여러분의 팀이 최소한 상대방의 Elo(고급: 내 동작에 대한 최소 Elo)를 평가한 게임에서 가장 자주 플레이한 동작입니다.}
+translate k ObuilderStyle_trending {인기 급상승}
+translate k ObuilderStyleDesc_trending {최근 몇 년간 강자들이 가장 많이 선택한 것}
+translate k ObuilderStyleTip_trending {지난 몇 년간(Advanced: 최근 몇 년간) 강자들의 게임 중 점유율이 가장 높은 행보입니다.}
+translate k ObuilderStyle_sidelines {부업}
+translate k ObuilderStyleDesc_sidelines {덜 연주되지만 소리가 움직입니다. 상대를 놀라게 합니다.}
+translate k ObuilderStyleTip_sidelines {적어도 주요 동작만큼 좋은 게임의 2-15%를 포함하는 동작: 하나가 있는 경우 클라우드 평가(최고의 0.3 이내)에 의해, 그렇지 않으면 녹색 또는 ! /!? 책 이동, 그렇지 않으면 게임 수와 성능에 따라 점수가 높은 것으로 수정됩니다.}
+translate k ObuilderStyle_sharp {날카로운}
+translate k ObuilderStyleDesc_sharp {복잡한 입장과 결정적인 결과}
+translate k ObuilderStyleTip_sharp {무승부가 적고 점수가 최소 45%입니다. 반대편 날개에 성곽을 갖춘 왕들이 유리하게 여겨집니다.}
+translate k ObuilderStyle_gambits {갬빗}
+translate k ObuilderStyleDesc_gambits {이니셔티브 및 개발을 위해 제공되는 자료}
+translate k ObuilderStyleTip_gambits {가장 많이 플레이한 연속 플레이에서 당신의 팀은 몇 번의 반 이동 이내에 최소한 폰다운됩니다. 여전히 42% 이상의 점수를 받아야 하며 클라우드 평가를 통해 약 -0.7보다 나쁘지 않아야 합니다.}
+translate k ObuilderStyle_solid {단단한}
+translate k ObuilderStyleDesc_solid {조용한 위치, 교환 및 위험이 거의 없음}
+translate k ObuilderStyleTip_solid {많은 무승부, 최소 48%의 점수 및 몇 번의 반 이동 내에 조각이 교환되었습니다.}
+translate k ObuilderStyleFallback {%s 위치에서는 스타일이 이동되지 않았습니다. 거기에서 메인 라인이 사용되었습니다.}
+translate k ObuilderSources {출처}
+translate k ObuilderDatabase {참조 데이터베이스}
+translate k ObuilderDatabaseTip {통계가 나오는 게임. 열린 트리 창의 데이터베이스가 먼저 선택됩니다.}
+translate k ObuilderDatabaseHelp {필수: 모든 움직임과 비율은 게임에서 나옵니다. 규모가 크고 최신일수록 좋습니다.}
+translate k ObuilderBook {책}
+translate k ObuilderBookTip {OpenBook Rich(.obr) 책은 동작을 판단합니다: 빨간색과 ? /?! 하나는 선택되지 않습니다. 녹색과 ! /!? Sidelines의 사운드로 간주됩니다. 모든 책, Polyglot(.bin)도 데이터베이스에 게임이 없는 행의 마지막 이동을 제공합니다.}
+translate k ObuilderNoBook {책 없음}
+translate k ObuilderOtherBook {다른...}
+translate k ObuilderNoBookHint {게임과 클라우드 평가는 혼자서 결정합니다. Best는 좋은 수와 나쁜 수를 표시하는 ChessBase .ctg 책입니다(도구: CTG를 OBR로 변환). 하나도 없으면 Elo2400.bin이 프로그램과 함께 제공됩니다.}
+translate k ObuilderObrHint {나쁘다고 표시된 동작은 선택되지 않으며, 좋은 것으로 표시된 동작은 건전한 부업으로 간주됩니다.}
+translate k ObuilderBinHint {데이터베이스에 게임이 없는 줄을 종료합니다: 2400명 이상의 플레이어가 선택한 Elo2400.bin. Best는 좋은 수와 나쁜 수를 표시하는 ChessBase .ctg 책입니다. 도구: CTG를 OBR로 변환합니다.}
+translate k ObuilderBookMove {책}
+translate k ObuilderCloudEval {Lichess 클라우드 평가}
+translate k ObuilderCloudEvalHelp {Sidelines, Gambits 및 각 라인의 끝 부분에 대한 엔진의 의견입니다. 위치(FEN)는 lichess.org로 전송됩니다.}
+translate k ObuilderCloudEvalTip {무료이며 계정이 없습니다. Sidelines 및 Gambits의 품질, 각 줄 끝에 있는 평가 기호, 데이터베이스에 게임이 없는 마지막 이동에 사용됩니다. 딥 포지션이 누락되는 경우가 많습니다. 네트워크가 없으면 파일은 어쨌든 빌드됩니다.}
+translate k ObuilderEvalDown {Lichess 응답하지 않았습니다. 파일이 클라우드 평가 없이 빌드되었습니다.}
+translate k ObuilderEvalMove {클라우드 평가}
+translate k ObuilderReplyStats {각 응답이 재생되는 빈도를 기록합니다.}
+translate k ObuilderReplyStatsHelp {상대방이 2개 이상의 답변을 한 경우에만 해당됩니다. 예: 3.Bc4 {Nf6 52%, Bc5 43% (52919 게임)}}
+translate k ObuilderReplyStatsTip {답변 앞의 설명을 통해 각 답변이 얼마나 자주 재생되는지 한눈에 알 수 있습니다. 숫자는 트리 창에서와 같이 빌드 당일 전체 데이터베이스의 숫자입니다. 순서는 라인의 순서이며, 먼저 오늘 상대로부터 가장 가능성이 높은 응답(Elo 참조)입니다. 과거에 더 많이 플레이한 응답을 앞지른 응답은 "최근에 앞서"라고 말합니다. 예를 들어 파일이 마스크에 들어갈 경우 더 깔끔한 표기를 위해 이 기능을 끄십시오.}
+translate k ObuilderAdvanced {고급의}
+translate k ObuilderOpt_pCutoff {확률 임계값}
+translate k ObuilderOptHelp_pCutoff {상대의 응답은 시작 위치에서 최소한 이 게임 점유율에 도달한 경우에만 포함됩니다. 낮음 = 더 큰 파일.}
+translate k ObuilderOptTip_pCutoff {공유는 상대방의 선택만 계산합니다. 자신의 움직임은 공유를 감소시키지 않습니다. 빠른 준비의 가치는 몇 줄의 짧은 줄을 제공하고 토너먼트는 토너먼트 플레이어의 파일을 제공합니다.}
+translate k ObuilderOpt_minGames {최소 게임}
+translate k ObuilderOptHelp_minGames {더 적은 수의 게임에서 진행된 답변은 입력되지 않습니다. 습관과 우연을 구별하기에는 너무 적습니다.}
+translate k ObuilderOptTip_minGames {전체 참조 데이터베이스에서 계산됩니다. 가장 많이 플레이된 응답은 예외입니다. 라인은 이동에 대한 최소 게임까지 이어집니다.}
+translate k ObuilderOpt_minGamesMine {이동을 위한 최소 게임}
+translate k ObuilderOptHelp_minGamesMine {당신의 움직임 중 하나는 강력한 플레이어가 적어도 이만큼 여러 번 플레이한 경우에만 후보입니다. 게임 수가 줄어들면 줄이 멈춥니다.}
+translate k ObuilderOptTip_minGamesMine {강자들의 게임 중 움직임이 없을 경우 데이터베이스에 있는 모든 게임을 사용하게 됩니다.}
+translate k ObuilderOpt_maxPly {최대 깊이}
+translate k ObuilderOptHelp_maxPly {시작 위치에서 반쯤 이동합니다.}
+translate k ObuilderOptTip_maxPly {당신의 차례에 멈추는 라인은 마지막에 당신의 움직임을 가져옵니다.}
+translate k ObuilderOpt_maxLines {최대 라인}
+translate k ObuilderOptHelp_maxLines {줄 수 제한: 가장 가능성이 높은 줄이 유지됩니다.}
+translate k ObuilderOptTip_maxLines {선은 가장 가능성이 높은 위치부터 먼저 자라므로 캡은 어디에 있든 가장 희귀한 선을 자릅니다.}
+translate k ObuilderOpt_maxReplies {직위별 답변}
+translate k ObuilderOptHelp_maxReplies {각 포지션에 대해 최대 몇 명의 상대가 응답하는지입니다.}
+translate k ObuilderOptTip_maxReplies {가장 많이 재생된 답변이 먼저 표시됩니다.}
+translate k ObuilderOpt_myAlternatives {당신의 대안}
+translate k ObuilderOptHelp_myAlternatives {주요 수 옆에 있는 두 번째 선택입니다.}
+translate k ObuilderOptTip_myAlternatives {0 = 한 번만 이동합니다. 대안은 확률에 아래 가중치를 곱하는 것으로 시작하므로 선이 더 짧습니다.}
+translate k ObuilderOpt_altFactor {대안의 무게}
+translate k ObuilderOptHelp_altFactor {0과 1 사이: 낮을수록 두 번째 선택 항목의 줄이 짧아집니다.}
+translate k ObuilderOptTip_altFactor {대안의 확률은 위치의 확률에 이 가중치를 곱한 값입니다.}
+translate k ObuilderOpt_theoryElo {내 움직임에 대한 최소 Elo}
+translate k ObuilderOptHelp_theoryElo {귀하의 동작은 이 등급 이상인 플레이어의 게임에서 선택됩니다. 0 = 상대방의 Elo.}
+translate k ObuilderOptTip_theoryElo {0이면 상대방의 평균 Elo(최대 2400)를 따릅니다. 당신이 만나는 플레이어보다 더 강한 플레이어에게서 배울 수 있는 숫자를 쓰십시오.}
+translate k ObuilderOpt_trendYears {최근 몇 년}
+translate k ObuilderOptHelp_trendYears {상대의 답변과 인기 스타일에 대해 최근 몇 년이 현재로 간주되는지입니다.}
+translate k ObuilderOptTip_trendYears {올해부터 다시 계산됩니다. 패션은 변합니다. 20년 전에는 흔했던 대답이 오늘날에는 거의 충족되지 않을 수도 있습니다.}
+translate k ObuilderOpt_modelGames {모델 게임}
+translate k ObuilderOptHelp_modelGames {모든 라인은 배울 수 있는 게임으로 끝납니다. 당신 편이 승리합니다(승리할 가치가 없는 무승부).}
+translate k ObuilderOptTip_modelGames {무엇보다도 당신의 편이고 상대보다 훨씬 약하지 않은 최근 몇 년간의 강력한 플레이어가 선호됩니다. 패배한 게임은 표시되지 않습니다.}
+translate k ObuilderOpt_extendMain {줄 계속하기}
+translate k ObuilderOptHelp_extendMain {임계값 아래에서는 중지하는 대신 가장 많이 재생된 응답으로 라인이 계속됩니다.}
+translate k ObuilderOpt_extendFloor {선이 얼마나 계속 이어지는지}
+translate k ObuilderOptHelp_extendFloor {선은 임계값 아래로 계속 진행되며 그 확률은 임계값의 이 비율 이상입니다.}
+translate k ObuilderOptTip_extendFloor {희귀한 줄은 가까이에서 시작하여 주요 줄보다 빨리 끝납니다. 높을수록 줄이 짧아집니다. 0 = 최대 깊이까지.}
+translate k ObuilderOptTip_extendMain {그런 다음 임계값은 파일이 분기되는 위치를 결정합니다. 줄이 한동안 계속될수록 그럴 가능성이 높아집니다.}
+translate k ObuilderCriticals {드물지만 위험한 답변을 추가하세요.}
+translate k ObuilderCriticalsHelp {함정, 자연스러운 대답이 처리할 수 없는 움직임, 처벌할 실수: "까다로움" 또는 "실수"로 표시된 짧은 줄}
+translate k ObuilderCriticalsTip {함정(자신의 평가보다 높은 점수를 얻음), 자연스러운 대답이 실패하는 대답, 좋은 대답이 하나만 있는 대답, 처벌할 가치가 있는 실수(빠르고 명백하지 않은 승리 또는 날카로운 위치). 마지막 두 개는 클라우드 평가가 필요합니다.}
+translate k ObuilderCritTrap {까다로움: 플레이어가 평점보다 높은 %s Elo 점수를 얻습니다.}
+translate k ObuilderCritNatural {까다로움: 자연스러운 %s 점수 %s%%, %s %s%%}
+translate k ObuilderCritOnly {까다로움: %s만 보유}
+translate k ObuilderCritError {실수: 처벌(%s)}
+translate k ObuilderRareLevel {당신의 수준에서는 드물다: %s%% 최근 게임 중 %s-%s, %s%% 모든 게임의}
+translate k ObuilderRareNow {이제 희귀함: 최근 게임 중 %s%%, 모든 게임 중 %s%%}
+translate k ObuilderStyled {스타일: %s}
+translate k ObuilderRefMain {주요 라인: %s%%, %s 게임}
+translate k ObuilderRefBest {엔진 최고: %s, %s 깊이 %s에서 다음 이동보다 앞서}
+translate k ObuilderRefOtb {전반적으로 최고: 점수 %s%% 다른 동작에 비해 플레이어의 평가가 예측하는 것보다 더 높습니다(%s 계략)}
+translate k ObuilderBuild {짓다}
+translate k ObuilderSearching {데이터베이스 검색 중...}
+translate k ObuilderProgress {위치: %s, 행: %s}
+translate k ObuilderCancelled {취소됨: 게임에 아무것도 추가되지 않았습니다.}
+translate k ObuilderMoved {빌드 중에 보드가 변경되었습니다. 게임에 아무것도 추가되지 않았습니다.}
+translate k ObuilderSummary {이제 게임에서: %s 라인, %s 이동, %s 반 깊이 이동}
+translate k ObuilderFromStart {시작 위치에서}
+translate k ObuilderGames {%s 게임}
+translate k ObuilderAhead {최근 %s보다 앞서}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate k WoodpeckerTitle {딱따구리 방법}
 translate k WoodpeckerColName {세트}
@@ -677,6 +798,7 @@ translate k WoodpeckerRestAsk {나머지 날은 %s에 끝납니다. 어쨌든 %d
 translate k WoodpeckerUnratedShort {%d 연습은 평가되지 않습니다. 줄 수만 계산됩니다.}
 translate k WoodpeckerRes1 {해결됨}
 translate k WoodpeckerRes2 {실패한}
+translate k WoodpeckerPaceHead {평균}
 translate k WoodpeckerPacePer {운동마다}
 translate k WoodpeckerPaceTarget {대상 %s s}
 translate k WoodpeckerCardStreak {줄}

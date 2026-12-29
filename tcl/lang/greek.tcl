@@ -248,6 +248,7 @@ menuText G ToolsEngineTournament "Τουρνουά μηχανών"  0 {Ξεκι�
 menuText G ToolsTimeAnalysis "Ανάλυση χρόνου" 0 {Εμφάνιση γραφήματος ώρας ρολογιού για το τρέχον παιχνίδι}
 menuText G ToolsBookTuning "Συντονισμός βιβλίου" 0 {Συντονισμός βιβλίου}
 menuText G ToolsCtgConvert "Μετατροπή CTG σε OBR..." 0 {Μετατρέψτε ένα βιβλίο ChessBase CTG σε βιβλίο OpenBook Rich (.obr).}
+menuText G ToolsOpeningBuilder "Άνοιγμα Builder..." 0 {Προσθέστε στο ανοιχτό παιχνίδι, από τη θέση του ταμπλό, τις γραμμές του ρεπερτορίου για μελέτη}
 menuText G ToolsRapidAnnotate "Σχολιασμός από το γράφημα βαθμολογίας" 0 {Γράψτε τις αξιολογήσεις και τους σχολιασμούς του γραφήματος βαθμολογίας του κινητήρα στο τρέχον παιχνίδι (Ctrl+Shift+A)}
 menuText G ToolsDownloadTWIC "Λήψη παιχνιδιών TWIC" 0 {Λήψη των τελευταίων παιχνιδιών The Week In Chess (TWIC)}
 menuText G ToolsConnectHardware "Σύνδεση περιφερειακού" 8 {Συνδέστε εξωτερικό περιφερειακό}
@@ -523,6 +524,126 @@ translate G LichessPuzzlesClock {Ρολόι}
 translate G LichessPuzzlesRated {Βαθμολογήθηκε}
 translate G LichessPuzzlesGame {Παιχνίδι}
 translate G LichessPuzzlesNoNew {Δεν βρέθηκαν νέα παζλ για αυτές τις ρυθμίσεις.\n\nΔοκιμάστε να αλλάξετε το θέμα, τη δυσκολία ή το χρώμα του παζλ.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate G ObuilderTitle {Άνοιγμα Builder}
+translate G ObuilderIntro {Προσθέτει στο ανοιχτό παιχνίδι, από τη θέση του ταμπλό, τις βασικές γραμμές για μελέτη. Μια βάση δεδομένων παιχνιδιών δίνει τις κινήσεις: οι δικοί σας είναι αυτοί που επιλέγουν οι ισχυροί παίκτες, οι αντίπαλοι είναι αυτοί που είναι πιθανό να συναντήσετε. Οι αξιολογήσεις του κινητήρα του νέφους Lichess τα ελέγχουν και κρίνουν πού τελειώνει κάθε γραμμή. Οι κινήσεις που είναι ήδη στο παιχνίδι μένουν.}
+translate G ObuilderRepertoire {Ρεπερτόριο}
+translate G ObuilderLevel {Κάλυψη}
+translate G ObuilderLevelTip {Πόσες από τις απαντήσεις του αντιπάλου καλύπτει το αρχείο. Δεν επιλέγει τις κινήσεις σας: ο μέσος όρος Elo και το στυλ των αντιπάλων σας επιλέγουν. Γρήγορη προετοιμασία: μερικές γραμμές για να κοιτάξετε πριν από ένα παιχνίδι. Λέσχη: οι απαντήσεις συναντήθηκαν πιο συχνά. Τουρνουά: ένα αρχείο από το οποίο μπορείτε να μελετήσετε και να παίξετε. Εγκυκλοπαιδικό: οι σπάνιες απαντήσεις επίσης. Κάθε επιλογή συμπληρώνει τα πεδία Για προχωρημένους.}
+translate G ObuilderLevelDesc_quick {Μόνο οι κύριες απαντήσεις, για να κοιτάξετε πριν από ένα παιχνίδι: μέχρι %s γραμμές, %s κινείται βαθιά}
+translate G ObuilderLevelDesc_club {Οι απαντήσεις που θα συναντάτε πιο συχνά: μέχρι %s γραμμές, %s μετακινείται βαθιά}
+translate G ObuilderLevelDesc_tournament {Επίσης, οι λιγότερο συνηθισμένες απαντήσεις, έτσι ώστε λίγοι αντίπαλοι να μπορούν να σας εκπλήξουν: μέχρι %s γραμμές, %s κινείται βαθιά}
+translate G ObuilderLevelDesc_encyclopedic {Σχεδόν ό,τι παίζεται, επίσης σπάνιες απαντήσεις: μέχρι %s γραμμές, το %s κινείται βαθιά}
+translate G ObuilderLevel_quick {Γρήγορη προετοιμασία}
+translate G ObuilderLevel_club {Λέσχη}
+translate G ObuilderLevel_tournament {Τουρνουά}
+translate G ObuilderLevel_encyclopedic {Εγκυκλοπαιδικός}
+translate G ObuilderCustom {Εθιμο}
+translate G ObuilderOppElo {Ο μέσος όρος Elo των αντιπάλων σας}
+translate G ObuilderOppEloHelp {Θα γνωρίσεις και πιο δυνατούς παίκτες; Αυξήστε την κάλυψη, όχι το Elo.}
+translate G ObuilderOppEloTip {Η μέση βαθμολογία των αντιπάλων που περιμένετε: για ένα γεγονός, αυτό το γεγονός. αλλιώς αυτή των αντιπάλων της περσινής σου χρονιάς. Αποφασίζει και τις δύο πλευρές. Οι απαντήσεις τους σταθμίζονται στα πρόσφατα παιχνίδια των αντιπάλων σε απόσταση 200 πόντων από αυτό. Όσο λιγότερα είναι αυτά, τόσο περισσότερο μετράει ολόκληρη η βάση δεδομένων. Οι κινήσεις σας είναι αυτές που επιλέγονται από παίκτες τουλάχιστον αυτής της βαθμολογίας (από 2400 και πάνω: από τουλάχιστον 2400, πάνω από αυτό τα παιχνίδια είναι πολύ λίγα). Το αρχείο ισχύει και για ισχυρότερους αντιπάλους: το αφήνουν λιγότερο συχνά από τους μέσους. 0 = κάθε αντίπαλος.}
+translate G ObuilderStyle {Το στυλ των κινήσεών σας}
+translate G ObuilderStyle_main {Κύριες γραμμές}
+translate G ObuilderStyleDesc_main {Οι κινήσεις που παίζουν περισσότερο οι ισχυροί παίκτες}
+translate G ObuilderStyleTip_main {Σε κάθε σας κίνηση, αυτή που παίζεται πιο συχνά στα παιχνίδια όπου η ομάδα σας βαθμολογείται τουλάχιστον με το Elo των αντιπάλων σας (Προχωρημένο: Ελάχιστο Elo για τις κινήσεις μου).}
+translate G ObuilderStyle_trending {Τάσεις}
+translate G ObuilderStyleDesc_trending {Ποιους ισχυρούς παίκτες επιλέγουν περισσότερο τα τελευταία χρόνια}
+translate G ObuilderStyleTip_trending {Η κίνηση με το μεγαλύτερο μερίδιο μεταξύ των δυνατών παιχνιδιών των τελευταίων ετών (Advanced: Recent years).}
+translate G ObuilderStyle_sidelines {Περιθώρια}
+translate G ObuilderStyleDesc_sidelines {Λιγότερο παιγμένο αλλά ηχητικές κινήσεις: εκπλήσσουν τον αντίπαλο}
+translate G ObuilderStyleTip_sidelines {Μια κίνηση με το 2-15% των παιχνιδιών που είναι τουλάχιστον εξίσου καλή με την κύρια κίνηση: από την αξιολόγηση του cloud (μέσα στο 0,3 από τα καλύτερα) όταν υπάρχει ένα, αλλιώς πράσινο ή ! / !? κίνηση βιβλίου, διαφορετικά μια βαθμολογία διορθώθηκε για τον αριθμό των αγώνων και μια τόσο υψηλή απόδοση.}
+translate G ObuilderStyle_sharp {Αιχμηρός}
+translate G ObuilderStyleDesc_sharp {Πολύπλοκες θέσεις και καθοριστικά αποτελέσματα}
+translate G ObuilderStyleTip_sharp {Λίγες ισοπαλίες και βαθμολογία τουλάχιστον 45 %. οι βασιλιάδες που στηρίζονται σε αντίθετα φτερά μετρούν υπέρ του.}
+translate G ObuilderStyle_gambits {Gambits}
+translate G ObuilderStyleDesc_gambits {Δόθηκε υλικό για πρωτοβουλία και ανάπτυξη}
+translate G ObuilderStyleTip_gambits {Κατά τη διάρκεια της πιο παιγμένης συνέχειας, η πλευρά σας είναι τουλάχιστον ένα πιόνι κάτω σε μερικές μισές κινήσεις. πρέπει να έχει τουλάχιστον 42 % και, με την αξιολόγηση του cloud, να μην είναι χειρότερο από περίπου -0,7.}
+translate G ObuilderStyle_solid {Στερεός}
+translate G ObuilderStyleDesc_solid {Ήσυχες θέσεις, ανταλλαγές και μικρό ρίσκο}
+translate G ObuilderStyleTip_solid {Πολλές ισοπαλίες, σκορ τουλάχιστον 48 % και κομμάτια που ανταλλάχθηκαν σε λίγα ημίχρονα.}
+translate G ObuilderStyleFallback {Στις θέσεις %s το στυλ δεν βρήκε κίνηση: Οι κύριες γραμμές χρησιμοποιήθηκαν εκεί.}
+translate G ObuilderSources {Πηγές}
+translate G ObuilderDatabase {Βάση δεδομένων αναφοράς}
+translate G ObuilderDatabaseTip {Τα παιχνίδια από τα οποία προέρχονται τα στατιστικά. Πρώτα επιλέγεται η βάση δεδομένων ενός ανοιχτού παραθύρου δέντρου.}
+translate G ObuilderDatabaseHelp {Απαραίτητο: κάθε κίνηση και ποσοστό προέρχεται από τα παιχνίδια της. Όσο μεγαλύτερο και πιο πρόσφατο, τόσο το καλύτερο.}
+translate G ObuilderBook {Βιβλίο}
+translate G ObuilderBookTip {Ένα βιβλίο OpenBook Rich (.obr) κρίνει τις κινήσεις: κόκκινο και ? / ;! δεν επιλέγονται ποτέ, πράσινα και ! / !? αυτά μετρούν ως ήχος για Sidelines. Οποιοδήποτε βιβλίο, το Polyglot (.bin), επίσης, δίνει την τελευταία σας κίνηση μιας γραμμής όπου η βάση δεδομένων δεν έχει παιχνίδια.}
+translate G ObuilderNoBook {Κανένα βιβλίο}
+translate G ObuilderOtherBook {Αλλος...}
+translate G ObuilderNoBookHint {Τα παιχνίδια και η αξιολόγηση του cloud αποφασίζουν μόνα τους. Το Best είναι ένα βιβλίο ChessBase .ctg, το οποίο σηματοδοτεί καλές και κακές κινήσεις (Εργαλεία: Μετατροπή CTG σε OBR). χωρίς ένα, το Elo2400.bin συνοδεύεται από το πρόγραμμα.}
+translate G ObuilderObrHint {Οι κινήσεις που σημειώνει ως κακές δεν επιλέγονται ποτέ, αυτές που σημειώνει ως καλές μετρούν ως ηχητικά πλάγια.}
+translate G ObuilderBinHint {Τερματίζει μια γραμμή όπου η βάση δεδομένων δεν έχει παιχνίδια: Elo2400.bin με αυτό που επέλεξαν οι παίκτες άνω των 2400. Το Best είναι ένα βιβλίο ChessBase .ctg, το οποίο επισημαίνει επίσης καλές και κακές κινήσεις: Εργαλεία: Μετατροπή CTG σε OBR.}
+translate G ObuilderBookMove {βιβλίο}
+translate G ObuilderCloudEval {Lichess αξιολόγηση cloud}
+translate G ObuilderCloudEvalHelp {Η γνώμη ενός κινητήρα για τα Sidelines, τα Gambit και το τέλος κάθε γραμμής. Οι θέσεις (FEN) αποστέλλονται στο lichess.org.}
+translate G ObuilderCloudEvalTip {Δωρεάν και χωρίς λογαριασμό. Χρησιμοποιείται για την ποιότητα των Sidelines και Gambit, ένα σύμβολο αξιολόγησης στο τέλος κάθε γραμμής και την τελευταία σας κίνηση όπου η βάση δεδομένων δεν έχει παιχνίδια. Οι βαθιές θέσεις συχνά λείπουν. χωρίς δίκτυο το αρχείο δημιουργείται ούτως ή άλλως.}
+translate G ObuilderEvalDown {Lichess δεν απάντησε: το αρχείο δημιουργήθηκε χωρίς την αξιολόγηση cloud.}
+translate G ObuilderEvalMove {αξιολόγηση cloud}
+translate G ObuilderReplyStats {Γράψτε πόσο συχνά παίζεται κάθε απάντηση}
+translate G ObuilderReplyStatsHelp {Μόνο όταν ο αντίπαλος έχει περισσότερες από μία απαντήσεις, για παράδειγμα: 3.Bc4 {Nf6 52%, Bc5 43% (52919 παιχνίδια)}}
+translate G ObuilderReplyStatsTip {Ένα σχόλιο πριν από τις απαντήσεις σας λέει με μια ματιά πόσο συχνά παίζεται το καθένα. Οι αριθμοί είναι αυτοί της ολόκληρης βάσης δεδομένων την ημέρα της κατασκευής, όπως στο παράθυρο Δέντρο. η σειρά είναι αυτή των γραμμών, πρώτα οι απαντήσεις πιθανότατα σήμερα από τους αντιπάλους σας (δείτε το Elo τους): ένα που έχει ξεπεράσει μια απάντηση που έπαιξε περισσότερο στο παρελθόν λέει "πρόσφατα πριν από αυτό". Απενεργοποιήστε το για μια πιο καθαρή σημείωση, για παράδειγμα εάν το αρχείο θα μεταφερθεί σε μια μάσκα.}
+translate G ObuilderAdvanced {Προχωρημένος}
+translate G ObuilderOpt_pCutoff {Όριο πιθανότητας}
+translate G ObuilderOptHelp_pCutoff {Η απάντηση ενός αντιπάλου περιλαμβάνεται μόνο εάν τουλάχιστον αυτό το μερίδιο των αγώνων από την αρχική θέση φτάσει σε αυτό. Lower = μεγαλύτερο αρχείο.}
+translate G ObuilderOptTip_pCutoff {Το μερίδιο μετράει μόνο τις επιλογές του αντιπάλου: οι δικές σας κινήσεις δεν το μειώνουν. Η αξία της γρήγορης προετοιμασίας δίνει μερικές σύντομες γραμμές, το τουρνουά είναι το αρχείο ενός παίκτη τουρνουά.}
+translate G ObuilderOpt_minGames {Ελάχιστα παιχνίδια}
+translate G ObuilderOptHelp_minGames {Μια απάντηση που παίζεται σε λιγότερα παιχνίδια δεν μπαίνει: πολύ λίγα για να ξεχωρίσεις μια συνήθεια από την τύχη.}
+translate G ObuilderOptTip_minGames {Καταμετράται σε ολόκληρη τη βάση δεδομένων αναφοράς. Η απάντηση που παίχτηκε περισσότερο είναι η εξαίρεση: η γραμμή συνεχίζεται με αυτήν μέχρι τα ελάχιστα παιχνίδια για τις κινήσεις σας.}
+translate G ObuilderOpt_minGamesMine {Ελάχιστα παιχνίδια για τις κινήσεις σας}
+translate G ObuilderOptHelp_minGamesMine {Μία από τις κινήσεις σας είναι υποψήφια μόνο εάν ισχυροί παίκτες την έχουν παίξει τουλάχιστον τόσες φορές. Με λιγότερα παιχνίδια μια σειρά σταματά.}
+translate G ObuilderOptTip_minGamesMine {Αν δεν φτάσει καμία κίνηση ανάμεσα στα παιχνίδια των δυνατών παικτών, χρησιμοποιούνται όλα τα παιχνίδια της βάσης δεδομένων.}
+translate G ObuilderOpt_maxPly {Μέγιστο βάθος}
+translate G ObuilderOptHelp_maxPly {Μισές κινήσεις πέρα ​​από την αρχική θέση.}
+translate G ObuilderOptTip_maxPly {Μια γραμμή που σταματάει στη στροφή σας εξακολουθεί να παίρνει την κίνησή σας στο τέλος.}
+translate G ObuilderOpt_maxLines {Μέγιστες γραμμές}
+translate G ObuilderOptHelp_maxLines {Ένα ανώτατο όριο στον αριθμό των γραμμών: διατηρούνται οι πιο πιθανές.}
+translate G ObuilderOptTip_maxLines {Οι γραμμές αναπτύσσονται πρώτα από την πιο πιθανή θέση, οπότε το καπάκι κόβει τις πιο σπάνιες όπου κι αν βρίσκονται.}
+translate G ObuilderOpt_maxReplies {Απαντήσεις ανά θέση}
+translate G ObuilderOptHelp_maxReplies {Πόσοι αντίπαλοι απαντά το πολύ για κάθε θέση.}
+translate G ObuilderOptTip_maxReplies {Οι απαντήσεις που παίζονται περισσότερο έρχονται πρώτα.}
+translate G ObuilderOpt_myAlternatives {Οι εναλλακτικές σας}
+translate G ObuilderOptHelp_myAlternatives {Δεύτερες επιλογές για την πλευρά σας, δίπλα στην κύρια κίνηση σας.}
+translate G ObuilderOptTip_myAlternatives {0 = μόνο μία κίνηση. Μια εναλλακτική ξεκινά με την πιθανότητά της πολλαπλασιασμένη με το βάρος παρακάτω, άρα οι γραμμές της είναι πιο κοντές.}
+translate G ObuilderOpt_altFactor {Το βάρος των εναλλακτικών}
+translate G ObuilderOptHelp_altFactor {Μεταξύ 0 και 1: όσο χαμηλότερες, τόσο μικρότερες είναι οι γραμμές των δεύτερων επιλογών σας.}
+translate G ObuilderOptTip_altFactor {Η πιθανότητα μιας εναλλακτικής είναι η πιθανότητα της θέσης επί αυτό το βάρος.}
+translate G ObuilderOpt_theoryElo {Ελάχιστο Elo για τις κινήσεις μου}
+translate G ObuilderOptHelp_theoryElo {Οι κινήσεις σας επιλέγονται από τα παιχνίδια των παικτών που έχουν βαθμολογηθεί τουλάχιστον με αυτό. 0 = Elo των αντιπάλων σας.}
+translate G ObuilderOptTip_theoryElo {Με το 0 ακολουθεί τον μέσο όρο Elo των αντιπάλων σας, έως και 2400. Γράψτε έναν αριθμό για να μάθετε από πιο δυνατούς παίκτες από αυτούς που συναντάτε.}
+translate G ObuilderOpt_trendYears {Τα τελευταία χρόνια}
+translate G ObuilderOptHelp_trendYears {Πόσα τελευταία χρόνια μετράνε επίκαιρα, για τις απαντήσεις του αντιπάλου και για το Trending style.}
+translate G ObuilderOptTip_trendYears {Μετρήθηκε αντίστροφα από το τρέχον έτος. Η μόδα αλλάζει: μια απάντηση κοινή πριν από είκοσι χρόνια δεν μπορεί να απαντηθεί σήμερα.}
+translate G ObuilderOpt_modelGames {Μοντέλα παιχνίδια}
+translate G ObuilderOptHelp_modelGames {Τελειώνει κάθε γραμμή με ένα παιχνίδι από το οποίο μπορείτε να μάθετε, που κερδίζετε από την πλευρά σας (μια ισοπαλία όπου καμία νίκη δεν αξίζει πολύ).}
+translate G ObuilderOptTip_modelGames {Προτιμώμενοι είναι οι δυνατοί παίκτες, πάνω απ' όλα στο πλευρό σου και απέναντι σε έναν αντίπαλο όχι πολύ πιο αδύναμο, και τα τελευταία χρόνια. Ένα χαμένο παιχνίδι δεν εμφανίζεται ποτέ.}
+translate G ObuilderOpt_extendMain {Συνεχίστε τις γραμμές}
+translate G ObuilderOptHelp_extendMain {Κάτω από το όριο συνεχίζεται μια γραμμή με την απάντηση που παίζεται περισσότερο αντί να σταματά.}
+translate G ObuilderOpt_extendFloor {Πόσο μακριά συνεχίζονται οι γραμμές}
+translate G ObuilderOptHelp_extendFloor {Μια γραμμή συνεχίζεται κάτω από το όριο ενώ η πιθανότητα είναι τουλάχιστον αυτό το μερίδιο του ορίου.}
+translate G ObuilderOptTip_extendFloor {Οι σπάνιες γραμμές ξεκινούν πιο κοντά σε αυτό και τελειώνουν νωρίτερα από τις κύριες. Υψηλότερο = μικρότερες γραμμές. 0 = μέχρι το μέγιστο βάθος.}
+translate G ObuilderOptTip_extendMain {Στη συνέχεια, το όριο αποφασίζει πού διακλαδίζεται το αρχείο. οι γραμμές συνεχίζονται για λίγο, τόσο πιο πιθανό είναι.}
+translate G ObuilderCriticals {Προσθέστε σπάνιες αλλά επικίνδυνες απαντήσεις}
+translate G ObuilderCriticalsHelp {Παγίδες, κινήσεις που η φυσική σας απάντηση δεν χειρίζεται, λάθη για τιμωρία: μια σύντομη γραμμή, με την ένδειξη "Δυσκολό" ή "Λάθος"}
+translate G ObuilderCriticalsTip {Μια παγίδα (όποιος το παίζει σκοράρει πάνω από τη βαθμολογία του), μια απάντηση όπου η φυσική σας απάντηση αποτυγχάνει, μια απάντηση με μια μόνο καλή απάντηση ή ένα λάθος που αξίζει να τιμωρηθεί (μια γρήγορη, όχι προφανής νίκη ή μια απότομη θέση). Τα δύο τελευταία χρειάζονται την αξιολόγηση του cloud.}
+translate G ObuilderCritTrap {Δύσκολο: οι παίκτες του σκοράρουν %s Elo πάνω από τη βαθμολογία τους}
+translate G ObuilderCritNatural {Δύσκολο: το φυσικό %s σκοράρει %s%%, %s %s%%}
+translate G ObuilderCritOnly {Δύσκολο: ισχύει μόνο το %s}
+translate G ObuilderCritError {Λάθος: τιμωρήστε το (%s)}
+translate G ObuilderRareLevel {Σπάνιο στο επίπεδό σας: %s%% των πρόσφατων αγώνων στο %s-%s, %s%% όλων των παιχνιδιών}
+translate G ObuilderRareNow {Τώρα σπάνια: %s%% από πρόσφατα παιχνίδια, %s%% από όλα τα παιχνίδια}
+translate G ObuilderStyled {Στυλ: %s}
+translate G ObuilderRefMain {Βασικές γραμμές: %s%%, %s παιχνίδια}
+translate G ObuilderRefBest {Το καλύτερο του κινητήρα: %s, %s πριν από την επόμενη κίνηση στο βάθος %s}
+translate G ObuilderRefOtb {Καλύτερο στο ταμπλό: σκοράρει %s%% περισσότερα από όσα προβλέπουν οι αξιολογήσεις των παικτών, σε σύγκριση με τις άλλες κινήσεις (%s παιχνίδια)}
+translate G ObuilderBuild {Οικοδομώ}
+translate G ObuilderSearching {Αναζήτηση στη βάση δεδομένων...}
+translate G ObuilderProgress {Θέσεις: %s, γραμμές: %s}
+translate G ObuilderCancelled {Ακυρώθηκε: τίποτα δεν προστέθηκε στο παιχνίδι}
+translate G ObuilderMoved {Ο πίνακας άλλαξε κατά τη διάρκεια της κατασκευής: τίποτα δεν προστέθηκε στο παιχνίδι}
+translate G ObuilderSummary {Τώρα στο παιχνίδι: %s γραμμές, %s κινήσεις, %s μισές κινήσεις βαθιά}
+translate G ObuilderFromStart {Από την αρχική θέση}
+translate G ObuilderGames {%s παιχνίδια}
+translate G ObuilderAhead {πρόσφατα πριν από %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate G WoodpeckerTitle {Μέθοδος δρυοκολάπτης}
 translate G WoodpeckerColName {Σειρά}
@@ -668,6 +789,7 @@ translate G WoodpeckerRestAsk {Οι υπόλοιπες ημέρες τελειώ
 translate G WoodpeckerUnratedShort {Οι ασκήσεις %d δεν αξιολογούνται: εκεί μετράει μόνο η γραμμή.}
 translate G WoodpeckerRes1 {λυθεί}
 translate G WoodpeckerRes2 {αποτυχημένος}
+translate G WoodpeckerPaceHead {Μέσος}
 translate G WoodpeckerPacePer {ανά άσκηση}
 translate G WoodpeckerPaceTarget {στόχος %s s}
 translate G WoodpeckerCardStreak {Ράβδωση}

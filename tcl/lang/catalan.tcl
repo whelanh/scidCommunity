@@ -234,6 +234,7 @@ menuText K ToolsEngineTournament "Torneig de motors"  0 {Comença un torneig ent
 menuText K ToolsTimeAnalysis "Anàlisi del temps" 0 {Mostra el gràfic del temps del rellotge per al joc actual}
 menuText K ToolsBookTuning "Ajustar Llibre d'obertures" 0 {Ajustar Llibre (Book)}
 menuText K ToolsCtgConvert "Convertir CTG a OBR..." 0 {Converteix un llibre ChessBase CTG en un llibre OpenBook Rich (.obr).}
+menuText K ToolsOpeningBuilder "S'obre el constructor..." 0 {Afegiu al joc obert, des de la posició del tauler, les línies de repertori a estudiar}
 menuText K ToolsRapidAnnotate "Anotar a partir del gràfic de puntuació" 0 {Escriu les avaluacions i anotacions del gràfic de puntuació del motor al joc actual (Ctrl+Maj+A)}
 menuText K ToolsDownloadTWIC "Descarrega partides TWIC" 0 {Descarrega les partides més recents The Week In Chess (TWIC)}
 menuText K ToolsConnectHardware "Connectar maquinari" 0 {Connectar maquinari extern}
@@ -514,6 +515,126 @@ translate K LichessPuzzlesClock {Rellotge}
 translate K LichessPuzzlesRated {Valorat}
 translate K LichessPuzzlesGame {Joc}
 translate K LichessPuzzlesNoNew {No s'han trobat trencaclosques nous per a aquesta configuració.\n\nProva de canviar el tema, la dificultat o el color del trencaclosques.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate K ObuilderTitle {Constructor d'obertura}
+translate K ObuilderIntro {Afegeix al joc obert, des de la posició del tauler, les línies imprescindibles per estudiar. Una base de dades de jocs ofereix els moviments: els vostres són els que trien els jugadors forts, l'oponent és el que probablement trobareu. Les avaluacions del motor del núvol Lichess les revisen i jutgen on acaba cada línia. Els moviments que ja estan en joc es mantenen.}
+translate K ObuilderRepertoire {Repertori}
+translate K ObuilderLevel {Cobertura}
+translate K ObuilderLevelTip {Quantes de les respostes de l'oponent cobreix l'arxiu. No tria els teus moviments: l'Elo mitjà i l'estil dels teus oponents sí. Preparació ràpida: unes poques línies per mirar abans d'un partit. Club: les respostes es van trobar més sovint. Torneig: un fitxer per estudiar i jugar. Enciclopèdic: les rares respostes també. Cada opció omple els camps Avançat.}
+translate K ObuilderLevelDesc_quick {Només les respostes principals, per mirar abans d'un joc: fins a %s línies, %s es mou en profunditat}
+translate K ObuilderLevelDesc_club {Les respostes que trobareu més sovint: fins a %s línies, %s es mou a fons}
+translate K ObuilderLevelDesc_tournament {També les respostes menys habituals, perquè pocs oponents et puguin sorprendre: fins a %s línies, %s es mou profundament}
+translate K ObuilderLevelDesc_encyclopedic {Gairebé tot el que es reprodueix, les respostes rares també: fins a %s línies, %s es mou a fons}
+translate K ObuilderLevel_quick {Preparació ràpida}
+translate K ObuilderLevel_club {Club}
+translate K ObuilderLevel_tournament {Torneig}
+translate K ObuilderLevel_encyclopedic {Enciclopèdic}
+translate K ObuilderCustom {Personalitzat}
+translate K ObuilderOppElo {Elo mitjà dels teus oponents}
+translate K ObuilderOppEloHelp {També coneixeràs jugadors més forts? Augmenta la cobertura, no l'Elo.}
+translate K ObuilderOppEloTip {La valoració mitjana dels oponents que espereu: per a un esdeveniment, aquest esdeveniment és; en cas contrari el dels oponents del teu darrer any. Decideix ambdues parts. Les seves respostes es pesen en els últims jocs dels oponents a menys de 200 punts; com menys siguin, més comptarà tota la base de dades. Els teus moviments són els escollits pels jugadors d'almenys aquesta qualificació (a partir de 2400: d'almenys 2400, per sobre els jocs són massa pocs). El fitxer també s'oposa a oponents més forts: el deixen amb menys freqüència que els mitjans. 0 = cada oponent.}
+translate K ObuilderStyle {Estil dels teus moviments}
+translate K ObuilderStyle_main {Línies principals}
+translate K ObuilderStyleDesc_main {Els moviments que més juguen els jugadors forts}
+translate K ObuilderStyleTip_main {A cada un dels teus moviments, el jugat amb més freqüència en els jocs en què el teu equip està classificat com a mínim amb l'Elo del teu oponent (Avançat: Elo mínim per als meus moviments).}
+translate K ObuilderStyle_trending {Tendència}
+translate K ObuilderStyleDesc_trending {Quins jugadors forts trien més en els últims anys}
+translate K ObuilderStyleTip_trending {El moviment amb la quota més alta entre els jocs de jugadors forts dels últims anys (Avançat: Darrers anys).}
+translate K ObuilderStyle_sidelines {Línies laterals}
+translate K ObuilderStyleDesc_sidelines {Moviments menys jugats però sòlids: sorprenen al rival}
+translate K ObuilderStyleTip_sidelines {Un moviment amb un 2-15% dels jocs que és almenys tan bo com el moviment principal: per l'avaluació del núvol (dins d'un 0,3 del millor) quan n'hi ha un, en cas contrari un verd o ! /!? moviment de llibre, sinó una puntuació corregida pel nombre de jocs i un rendiment tan alt.}
+translate K ObuilderStyle_sharp {Afilat}
+translate K ObuilderStyleDesc_sharp {Posicions complexes i resultats decisius}
+translate K ObuilderStyleTip_sharp {Pocs empats i una puntuació d'almenys el 45 %; els reis enrocats en ales oposades compten al seu favor.}
+translate K ObuilderStyle_gambits {Gàmbits}
+translate K ObuilderStyleDesc_gambits {Material donat per a la iniciativa i el desenvolupament}
+translate K ObuilderStyleTip_gambits {Al llarg de la continuació més jugada, el teu costat és com a mínim un peó cap avall en uns quants mitges moviments; encara ha de puntuar almenys un 42 % i, amb l'avaluació del núvol, no ser pitjor que un -0,7.}
+translate K ObuilderStyle_solid {Sòlid}
+translate K ObuilderStyleDesc_solid {Posicions tranquil·les, intercanvis i poc risc}
+translate K ObuilderStyleTip_solid {Molts empats, una puntuació d'almenys un 48 % i peces intercanviades en poques mitges jugades.}
+translate K ObuilderStyleFallback {A les posicions %s l'estil no va trobar cap moviment: les línies principals s'hi van utilitzar.}
+translate K ObuilderSources {Fonts}
+translate K ObuilderDatabase {Base de dades de referència}
+translate K ObuilderDatabaseTip {Els jocs dels quals provenen les estadístiques. Primer s'escull la base de dades d'una finestra d'arbre oberta.}
+translate K ObuilderDatabaseHelp {Essencial: cada moviment i percentatge prové dels seus jocs. Com més gran i més recent, millor.}
+translate K ObuilderBook {Llibre}
+translate K ObuilderBookTip {Un llibre OpenBook Rich (.obr) jutja els moviments: vermell i ? /?! mai es trien els, verds i ! /!? compten com a so per a Sidelines. Qualsevol llibre, també Polyglot (.bin), ofereix el vostre últim moviment d'una línia on la base de dades no té jocs.}
+translate K ObuilderNoBook {Cap llibre}
+translate K ObuilderOtherBook {Altres...}
+translate K ObuilderNoBookHint {Els jocs i l'avaluació del núvol decideixen sols. El millor és un llibre ChessBase .ctg, que marca els moviments bons i dolents (Eines: Convertir CTG a OBR); sense cap, Elo2400.bin ve amb el programa.}
+translate K ObuilderObrHint {Els moviments que marca com a dolents mai s'escullen, els que marca com a bons compten com a línies laterals sonores.}
+translate K ObuilderBinHint {Acaba una línia on la base de dades no té jocs: Elo2400.bin amb el que van triar els jugadors de més de 2400. El millor és un llibre ChessBase .ctg, que també marca els moviments bons i dolents: Eines: Converteix CTG a OBR.}
+translate K ObuilderBookMove {llibre}
+translate K ObuilderCloudEval {Avaluació del núvol Lichess}
+translate K ObuilderCloudEvalHelp {L'opinió d'un motor sobre les línies laterals, els gambitos i el final de cada línia. Les posicions (FEN) s'envien a lichess.org.}
+translate K ObuilderCloudEvalTip {Gratuït i sense compte. S'utilitza per a la qualitat de Sidelines and Gambits, un símbol d'avaluació al final de cada línia i el teu darrer moviment on la base de dades no té jocs. Sovint falten les posicions profundes; sense xarxa, el fitxer es crea de totes maneres.}
+translate K ObuilderEvalDown {Lichess no va respondre: el fitxer es va crear sense l'avaluació del núvol.}
+translate K ObuilderEvalMove {avaluació del núvol}
+translate K ObuilderReplyStats {Escriu amb quina freqüència es reprodueix cada resposta}
+translate K ObuilderReplyStatsHelp {Només quan l'oponent té més d'una resposta, per exemple: 3.Bc4 {Cf6 52%, Bc5 43% (52919 jocs)}}
+translate K ObuilderReplyStatsTip {Un comentari abans de les respostes us indica d'un cop d'ull amb quina freqüència es reprodueix cadascuna. Els números són els de tota la base de dades el dia de la compilació, com a la finestra Arbre; l'ordre és el de les línies, primer les respostes més probables avui dels teus oponents (vegeu el seu Elo): una que ha superat una resposta jugada més en el passat diu "recentment per davant". Desactiveu-lo per obtenir una notació més neta, per exemple, si el fitxer anirà a una màscara.}
+translate K ObuilderAdvanced {Avançat}
+translate K ObuilderOpt_pCutoff {Llindar de probabilitat}
+translate K ObuilderOptHelp_pCutoff {La resposta d'un oponent només s'inclou si almenys aquesta part dels jocs des de la posició inicial arriba a aquesta. Baix = fitxer més gran.}
+translate K ObuilderOptTip_pCutoff {La quota només compta amb les eleccions de l'oponent: els teus propis moviments no la redueixen. El valor de la preparació ràpida ofereix unes quantes línies curtes, el torneig és un fitxer del jugador del torneig.}
+translate K ObuilderOpt_minGames {Jocs mínims}
+translate K ObuilderOptHelp_minGames {No entra una resposta jugada en menys partides: massa poques per diferenciar un hàbit de l'atzar.}
+translate K ObuilderOptTip_minGames {Comptada a tota la base de dades de referència. La resposta més jugada és l'excepció: la línia continua amb ella fins als jocs mínims per als teus moviments.}
+translate K ObuilderOpt_minGamesMine {Jocs mínims per als teus moviments}
+translate K ObuilderOptHelp_minGamesMine {Un dels teus moviments és candidat només si jugadors forts l'han jugat almenys tantes vegades. Amb menys jocs una línia s'atura.}
+translate K ObuilderOptTip_minGamesMine {Si no hi arriba cap moviment entre les partides dels jugadors forts, s'utilitzen totes les partides de la base de dades.}
+translate K ObuilderOpt_maxPly {Màxima profunditat}
+translate K ObuilderOptHelp_maxPly {Mitges moviments més enllà de la posició inicial.}
+translate K ObuilderOptTip_maxPly {Una línia que s'atura en el teu torn encara rep el teu moviment al final.}
+translate K ObuilderOpt_maxLines {Línies màximes}
+translate K ObuilderOptHelp_maxLines {Un límit al nombre de línies: es mantenen les més probables.}
+translate K ObuilderOptTip_maxLines {Les línies es creixen primer des de la posició més probable, de manera que la tapa talla les més rares allà on estiguin.}
+translate K ObuilderOpt_maxReplies {Respostes per posició}
+translate K ObuilderOptHelp_maxReplies {Quants oponents respon com a màxim per a cada posició.}
+translate K ObuilderOptTip_maxReplies {Les respostes més jugades són les primeres.}
+translate K ObuilderOpt_myAlternatives {Les teves alternatives}
+translate K ObuilderOptHelp_myAlternatives {Segones opcions per al teu costat, al costat del teu moviment principal.}
+translate K ObuilderOptTip_myAlternatives {0 = només un moviment. Una alternativa comença amb la seva probabilitat multiplicada pel pes de sota, de manera que les seves línies són més curtes.}
+translate K ObuilderOpt_altFactor {Pes de les alternatives}
+translate K ObuilderOptHelp_altFactor {Entre 0 i 1: com més baix, més curtes són les línies de les vostres segones opcions.}
+translate K ObuilderOptTip_altFactor {La probabilitat d'una alternativa és la probabilitat de la posició multiplicada per aquest pes.}
+translate K ObuilderOpt_theoryElo {Elo mínim per als meus moviments}
+translate K ObuilderOptHelp_theoryElo {Els teus moviments s'escullen entre els jocs dels jugadors que tinguin almenys aquesta puntuació. 0 = Elo dels teus oponents.}
+translate K ObuilderOptTip_theoryElo {Amb 0 segueix l'Elo mitjà dels teus oponents, fins a 2400. Escriu un número per aprendre dels jugadors més forts que els que coneixes.}
+translate K ObuilderOpt_trendYears {Darrers anys}
+translate K ObuilderOptHelp_trendYears {Quants anys recents compten com a actuals, per a les respostes de l'oponent i per a l'estil Trending.}
+translate K ObuilderOptTip_trendYears {Comptat enrere des de l'any en curs. Les modes canvien: una resposta habitual de fa vint anys potser difícilment es compleix avui.}
+translate K ObuilderOpt_modelGames {Jocs de maquetes}
+translate K ObuilderOptHelp_modelGames {Acaba cada línia amb un joc del qual aprendre, guanyat pel teu costat (un empat on cap victòria val molt).}
+translate K ObuilderOptTip_modelGames {Es prefereixen jugadors forts, sobretot al teu costat i davant un rival no molt més feble, i els últims anys. Un partit perdut mai es mostra.}
+translate K ObuilderOpt_extendMain {Continuar línies}
+translate K ObuilderOptHelp_extendMain {Per sota del llindar, una línia continua amb la resposta més reproduïda en lloc d'aturar-se.}
+translate K ObuilderOpt_extendFloor {Fins on continuen les línies}
+translate K ObuilderOptHelp_extendFloor {Una línia passa per sota del llindar mentre que la seva probabilitat és almenys aquesta part del llindar.}
+translate K ObuilderOptTip_extendFloor {Les línies rares comencen més a prop i acaben abans que les principals. Major = línies més curtes; 0 = fins a la profunditat màxima.}
+translate K ObuilderOptTip_extendMain {Aleshores, el llindar decideix on es ramifica el fitxer; les línies continuen una estona, com més probables són.}
+translate K ObuilderCriticals {Afegeix respostes rares però perilloses}
+translate K ObuilderCriticalsHelp {Paranys, moviments que la teva resposta natural no gestiona, errors a castigar: una línia curta, marcada "Tricky" o "Mistake"}
+translate K ObuilderCriticalsTip {Una trampa (qui la juga puntua per sobre de la seva puntuació), una resposta on la teva resposta natural falla, una resposta amb només una bona resposta o un error que val la pena castigar (una victòria ràpida i no òbvia o una posició clara). Els dos últims necessiten l'avaluació del núvol.}
+translate K ObuilderCritTrap {Tricky: els seus jugadors puntuen %s Elo per sobre de la seva puntuació}
+translate K ObuilderCritNatural {Tricky: el natural %s puntuacions %s%%, %s %s%%}
+translate K ObuilderCritOnly {Tricky: només %s aguanta}
+translate K ObuilderCritError {Error: castigar-lo (%s)}
+translate K ObuilderRareLevel {Rares al teu nivell: %s%% dels jocs recents a %s-%s, %s%% de tots els jocs}
+translate K ObuilderRareNow {Ara rar: %s%% dels últims partits, %s%% de tots els jocs}
+translate K ObuilderStyled {Estil: %s}
+translate K ObuilderRefMain {Línies principals: %s%%, %s jocs}
+translate K ObuilderRefBest {El millor motor: %s, %s abans del següent moviment en profunditat %s}
+translate K ObuilderRefOtb {El millor del tauler: puntua %s%% més del que prediuen les puntuacions dels jugadors, en comparació amb els altres moviments (%s jocs)}
+translate K ObuilderBuild {Construir}
+translate K ObuilderSearching {S'està cercant a la base de dades...}
+translate K ObuilderProgress {Posicions: %s, línies: %s}
+translate K ObuilderCancelled {Cancel·lat: no s'ha afegit res al joc}
+translate K ObuilderMoved {El tauler va canviar durant la construcció: no es va afegir res al joc}
+translate K ObuilderSummary {Ara al joc: %s línies, %s es mou, %s mig moviments profunds}
+translate K ObuilderFromStart {Des de la posició inicial}
+translate K ObuilderGames {%s jocs}
+translate K ObuilderAhead {recentment per davant %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate K WoodpeckerTitle {Mètode del picot}
 translate K WoodpeckerColName {Set}
@@ -659,6 +780,7 @@ translate K WoodpeckerRestAsk {Els dies de descans s'acaben %s. Inici cicle %d d
 translate K WoodpeckerUnratedShort {%d els exercicis no s'avaluen: allà només compta la línia.}
 translate K WoodpeckerRes1 {resolt}
 translate K WoodpeckerRes2 {fracassat}
+translate K WoodpeckerPaceHead {Mitjana}
 translate K WoodpeckerPacePer {per exercici}
 translate K WoodpeckerPaceTarget {objectiu %s s}
 translate K WoodpeckerCardStreak {Ratxa}

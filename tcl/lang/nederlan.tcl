@@ -240,6 +240,7 @@ menuText N ToolsEngineTournament "Motor toernooi"  0 {Start een toernooi tussen 
 menuText N ToolsTimeAnalysis "Tijdanalyse" 0 {Toon de kloktijdgrafiek voor het huidige spel}
 menuText N ToolsBookTuning "Openingenboek afstemming " 0 {Openingenboek afstemming}
 menuText N ToolsCtgConvert "Converteer CTG naar OBR..." 0 {Converteer een ChessBase CTG-boek naar een OpenBook Rich (.obr)-boek}
+menuText N ToolsOpeningBuilder "Bouwer openen..." 0 {Voeg aan het open spel, vanuit de bordpositie, de repertoireregels toe om te bestuderen}
 menuText N ToolsRapidAnnotate "Annoteer vanuit de scoregrafiek" 0 {Schrijf de evaluaties en annotaties van de enginescoregrafiek in het huidige spel (Ctrl+Shift+A)}
 menuText N ToolsDownloadTWIC "Download TWIC-spelletjes" 0 {Download de nieuwste The Week In Chess (TWIC)-partijen}
 menuText N ToolsConnectHardware "Verbind Hardware" 0 {Verbind externe hardware}
@@ -520,6 +521,126 @@ translate N LichessPuzzlesClock {Klok}
 translate N LichessPuzzlesRated {Beoordeeld}
 translate N LichessPuzzlesGame {Spel}
 translate N LichessPuzzlesNoNew {Er zijn geen nieuwe puzzels gevonden voor deze instellingen.\n\nProbeer het thema, de moeilijkheidsgraad of de puzzelkleur te wijzigen.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate N ObuilderTitle {Bouwer openen}
+translate N ObuilderIntro {Voegt aan het open spel, vanuit de bordpositie, de essentiële lijnen toe om te bestuderen. Een database met partijen geeft de zetten weer: die van jou zijn de zetten die de sterke spelers kiezen, en die van de tegenstander die je waarschijnlijk tegenkomt. De engine-evaluaties van de Lichess-wolk controleren ze en beoordelen waar elke lijn eindigt. De zetten die al in het spel aanwezig zijn, blijven.}
+translate N ObuilderRepertoire {Repertoire}
+translate N ObuilderLevel {Dekking}
+translate N ObuilderLevelTip {Hoeveel antwoorden van de tegenstander het bestand omvat. Het kiest niet jouw zetten: de gemiddelde Elo en de stijl van je tegenstanders wel. Snelle voorbereiding: een paar regels om door te lezen vóór een wedstrijd. Club: de antwoorden kwamen het vaakst voor. Toernooi: een bestand om te bestuderen en uit te spelen. Encyclopedisch: ook de zeldzame antwoorden. Elke keuze vult de geavanceerde velden in.}
+translate N ObuilderLevelDesc_quick {Alleen de belangrijkste antwoorden, om te bekijken vóór een wedstrijd: tot %s regels, %s gaat diep}
+translate N ObuilderLevelDesc_club {De antwoorden die je het vaakst zult tegenkomen: tot %s regels, %s gaat diep}
+translate N ObuilderLevelDesc_tournament {Ook de minder gebruikelijke antwoorden, zodat weinig tegenstanders je kunnen verrassen: tot %s lijnen, %s gaat diep}
+translate N ObuilderLevelDesc_encyclopedic {Bijna alles wat wordt gespeeld, ook zeldzame antwoorden: tot %s regels, %s gaat diep}
+translate N ObuilderLevel_quick {Snelle voorbereiding}
+translate N ObuilderLevel_club {Club}
+translate N ObuilderLevel_tournament {Toernooi}
+translate N ObuilderLevel_encyclopedic {Encyclopedisch}
+translate N ObuilderCustom {Aangepast}
+translate N ObuilderOppElo {De gemiddelde Elo van je tegenstanders}
+translate N ObuilderOppEloHelp {Ontmoet jij ook sterkere spelers? Verhoog de dekking, niet de Elo.}
+translate N ObuilderOppEloTip {De gemiddelde beoordeling van de tegenstanders die je verwacht: voor één evenement, dat evenement; anders die van de tegenstanders van je laatste jaar. Het beslist beide kanten. Hun antwoorden worden binnen een straal van 200 punten gewogen op basis van de recente wedstrijden van tegenstanders; hoe minder dit zijn, hoe meer de hele database telt. Jouw zetten zijn de zetten die zijn gekozen door spelers met minimaal deze rating (vanaf 2400: van minimaal 2400, daarboven zijn de partijen te weinig). Het bestand houdt ook stand tegen sterkere tegenstanders: zij verlaten het minder vaak dan de gemiddelde tegenstander. 0 = elke tegenstander.}
+translate N ObuilderStyle {Stijl van je bewegingen}
+translate N ObuilderStyle_main {Hoofdlijnen}
+translate N ObuilderStyleDesc_main {De bewegingen die sterke spelers het meest spelen}
+translate N ObuilderStyleTip_main {Bij elk van uw zetten, de zet die het vaakst wordt gespeeld in de spellen waarin uw partij ten minste de Elo van uw tegenstander krijgt (Geavanceerd: Minimale Elo voor mijn zetten).}
+translate N ObuilderStyle_trending {Populair}
+translate N ObuilderStyleDesc_trending {Waar sterke spelers de afgelopen jaren het meeste voor kiezen}
+translate N ObuilderStyleTip_trending {De zet met het hoogste aandeel onder de spellen van de sterke spelers van de afgelopen jaren (Geavanceerd: Recente jaren).}
+translate N ObuilderStyle_sidelines {Zijlijnen}
+translate N ObuilderStyleDesc_sidelines {Minder gespeelde maar goede bewegingen: ze verrassen de tegenstander}
+translate N ObuilderStyleTip_sidelines {Een zet die bij 2-15% van de partijen minstens zo goed is als de hoofdzet: volgens de cloudevaluatie (binnen 0,3 van de beste) als die er is, anders een groene of ! /!? boekzet, anders een score gecorrigeerd voor het aantal partijen en een even hoge prestatie.}
+translate N ObuilderStyle_sharp {Scherp}
+translate N ObuilderStyleDesc_sharp {Complexe posities en beslissende resultaten}
+translate N ObuilderStyleTip_sharp {Weinig gelijke spelen en een score van minimaal 45%; koningen die op tegenovergestelde vleugels zitten, tellen in zijn voordeel.}
+translate N ObuilderStyle_gambits {Gambieten}
+translate N ObuilderStyleDesc_gambits {Materiaal gegeven voor initiatief en ontwikkeling}
+translate N ObuilderStyleTip_gambits {In het meest gespeelde vervolg staat jouw kant binnen een paar halve zetten minimaal een pion achter; het moet nog steeds minimaal 42% scoren en, met de cloudevaluatie, niet slechter zijn dan ongeveer -0,7.}
+translate N ObuilderStyle_solid {Stevig}
+translate N ObuilderStyleDesc_solid {Rustige posities, uitwisselingen en weinig risico}
+translate N ObuilderStyleTip_solid {Veel remises, een score van minimaal 48% en stukken gewisseld binnen enkele halve zetten.}
+translate N ObuilderStyleFallback {In %s posities vond de stijl geen zet: daar werden hoofdlijnen gebruikt.}
+translate N ObuilderSources {Bronnen}
+translate N ObuilderDatabase {Referentiedatabase}
+translate N ObuilderDatabaseTip {De games waar de statistieken vandaan komen. De database van een open Tree-venster wordt eerst gekozen.}
+translate N ObuilderDatabaseHelp {Essentieel: elke zet en elk percentage komt uit de spellen. Hoe groter en recenter, hoe beter.}
+translate N ObuilderBook {Boek}
+translate N ObuilderBookTip {Een OpenBook Rich (.obr) boek beoordeelt de zetten: rood en ? /?! degenen worden nooit gekozen, groen en! /!? degenen tellen als geluid voor Sidelines. Elk boek, ook Polyglot (.bin), geeft je laatste zet van een regel waar de database geen partijen bevat.}
+translate N ObuilderNoBook {Geen boek}
+translate N ObuilderOtherBook {Ander...}
+translate N ObuilderNoBookHint {De games en de cloudevaluatie beslissen alleen. Het beste is een ChessBase .ctg-boek, waarin goede en slechte zetten worden aangegeven (Tools: Converteer CTG naar OBR); zonder één wordt Elo2400.bin met het programma geleverd.}
+translate N ObuilderObrHint {De zetten die hij als slecht markeert, worden nooit gekozen; de zetten die hij als goed markeert, gelden als gezonde nevenactiviteiten.}
+translate N ObuilderBinHint {Beëindigt een regel waar de database geen spellen bevat: Elo2400.bin met wat spelers boven de 2400 hebben gekozen. Het beste is een ChessBase .ctg-boek, waarin ook goede en slechte zetten worden aangegeven: Tools: Converteer CTG naar OBR.}
+translate N ObuilderBookMove {boek}
+translate N ObuilderCloudEval {Lichess cloudevaluatie}
+translate N ObuilderCloudEvalHelp {De mening van een engine over zijlijnen, gokken en het einde van elke regel. De posities (FEN) worden verzonden naar lichess.org.}
+translate N ObuilderCloudEvalTip {Gratis en zonder account. Wordt gebruikt voor de kwaliteit van zijlijnen en gokken, een evaluatiesymbool aan het einde van elke regel en uw laatste zet als de database geen partijen bevat. Diepe posities ontbreken vaak; zonder netwerk wordt het bestand toch opgebouwd.}
+translate N ObuilderEvalDown {Lichess heeft niet geantwoord: het bestand is gebouwd zonder de cloudevaluatie.}
+translate N ObuilderEvalMove {evaluatie van de cloud}
+translate N ObuilderReplyStats {Schrijf op hoe vaak elk antwoord wordt afgespeeld}
+translate N ObuilderReplyStatsHelp {Alleen als de tegenstander meer dan één antwoord heeft, bijvoorbeeld: 3.Bc4 {Pf6 52%, Bc5 43% (52919 spellen)}}
+translate N ObuilderReplyStatsTip {Een opmerking vóór de antwoorden vertelt je in één oogopslag hoe vaak ze worden gespeeld. De cijfers zijn die van de hele database op de dag van de opbouw, zoals in het Boomvenster; de volgorde is die van de regels, eerst de antwoorden die het meest waarschijnlijk vandaag zijn van je tegenstanders (zie hun Elo): een antwoord dat een eerder gespeeld antwoord heeft ingehaald, zegt "recentelijk vooruit". Schakel het uit voor een schonere notatie, bijvoorbeeld als het bestand in een masker terechtkomt.}
+translate N ObuilderAdvanced {Geavanceerd}
+translate N ObuilderOpt_pCutoff {Waarschijnlijkheidsdrempel}
+translate N ObuilderOptHelp_pCutoff {Het antwoord van een tegenstander wordt alleen opgenomen als minimaal dit deel van de partijen vanaf de startpositie hem bereikt. Lager = groter bestand.}
+translate N ObuilderOptTip_pCutoff {Het aandeel telt alleen de keuzes van de tegenstander: je eigen zetten verminderen het niet. De waarde van een snelle voorbereiding levert een paar korte regels op. Toernooi is een spelersbestand voor toernooien.}
+translate N ObuilderOpt_minGames {Minimale spellen}
+translate N ObuilderOptHelp_minGames {Een antwoord dat in minder spellen wordt gespeeld, komt niet binnen: te weinig om een ​​gewoonte van toeval te onderscheiden.}
+translate N ObuilderOptTip_minGames {Geteld in de gehele referentiedatabase. Het meest gespeelde antwoord is de uitzondering: de lijn gaat door tot aan het minimum aantal spellen voor uw zetten.}
+translate N ObuilderOpt_minGamesMine {Minimale spellen voor uw zetten}
+translate N ObuilderOptHelp_minGamesMine {Een van je zetten is alleen kandidaat als sterke spelers deze minstens zo vaak hebben gespeeld. Bij minder games stopt een lijn.}
+translate N ObuilderOptTip_minGamesMine {Als er tussen de partijen van de sterke spelers geen enkele zet bereikt, worden alle partijen uit de database gebruikt.}
+translate N ObuilderOpt_maxPly {Maximale diepte}
+translate N ObuilderOptHelp_maxPly {Halve beweging voorbij de startpositie.}
+translate N ObuilderOptTip_maxPly {Een lijn die tijdens jouw beurt stopt, krijgt aan het einde nog steeds jouw zet.}
+translate N ObuilderOpt_maxLines {Maximale lijnen}
+translate N ObuilderOptHelp_maxLines {Een limiet op het aantal regels: de meest waarschijnlijke worden behouden.}
+translate N ObuilderOptTip_maxLines {De lijnen worden eerst vanuit de meest waarschijnlijke positie gegroeid, dus de dop snijdt de zeldzaamste af, waar ze ook zijn.}
+translate N ObuilderOpt_maxReplies {Antwoorden per positie}
+translate N ObuilderOptHelp_maxReplies {Hoeveel tegenstanders maximaal antwoorden voor elke positie.}
+translate N ObuilderOptTip_maxReplies {De meest gespeelde antwoorden komen eerst.}
+translate N ObuilderOpt_myAlternatives {Jouw alternatieven}
+translate N ObuilderOptHelp_myAlternatives {Tweede keuze voor jouw kant, naast je hoofdzet.}
+translate N ObuilderOptTip_myAlternatives {0 = slechts één zet. Een alternatief begint met de waarschijnlijkheid vermenigvuldigd met het gewicht eronder, zodat de lijnen korter zijn.}
+translate N ObuilderOpt_altFactor {Gewicht van de alternatieven}
+translate N ObuilderOptHelp_altFactor {Tussen 0 en 1: hoe lager, hoe korter de regels van uw tweede keuze.}
+translate N ObuilderOptTip_altFactor {De waarschijnlijkheid van een alternatief is de waarschijnlijkheid van de positie maal dit gewicht.}
+translate N ObuilderOpt_theoryElo {Minimale Elo voor mijn bewegingen}
+translate N ObuilderOptHelp_theoryElo {Je zetten worden gekozen uit de spellen van spelers die minimaal dit hebben beoordeeld. 0 = de Elo van je tegenstanders.}
+translate N ObuilderOptTip_theoryElo {Met 0 volgt dit de gemiddelde Elo van je tegenstanders, tot 2400. Schrijf een getal om te leren van sterkere spelers dan degene die je tegenkomt.}
+translate N ObuilderOpt_trendYears {Afgelopen jaren}
+translate N ObuilderOptHelp_trendYears {Hoeveel recente jaren tellen als actueel, voor de antwoorden van de tegenstander en voor de Trending-stijl.}
+translate N ObuilderOptTip_trendYears {Teruggeteld vanaf het lopende jaar. Mode verandert: een antwoord dat twintig jaar geleden gangbaar was, is vandaag de dag misschien nauwelijks te verwezenlijken.}
+translate N ObuilderOpt_modelGames {Modelspellen}
+translate N ObuilderOptHelp_modelGames {Beëindigt elke regel met een spel om van te leren, dat aan uw zijde wordt gewonnen (een gelijkspel waarbij geen enkele overwinning veel waard is).}
+translate N ObuilderOptTip_modelGames {De voorkeur gaat uit naar sterke spelers, vooral aan jouw kant en tegen een niet veel zwakkere tegenstander, en recente jaren. Een verloren spel wordt nooit getoond.}
+translate N ObuilderOpt_extendMain {Ga door met lijnen}
+translate N ObuilderOptHelp_extendMain {Onder de drempel gaat een regel door met het meest gespeelde antwoord in plaats van te stoppen.}
+translate N ObuilderOpt_extendFloor {Hoe ver lijnen doorgaan}
+translate N ObuilderOptHelp_extendFloor {Een lijn gaat onder de drempel door terwijl de waarschijnlijkheid ervan minstens dit deel van de drempel bedraagt.}
+translate N ObuilderOptTip_extendFloor {Zeldzame lijnen beginnen er dichter bij en eindigen eerder dan de belangrijkste. Hoger = kortere lijnen; 0 = tot de maximale diepte.}
+translate N ObuilderOptTip_extendMain {De drempel bepaalt vervolgens waar het bestand zich vertakt; de lijnen gaan een tijdje door, hoe waarschijnlijker ze zijn.}
+translate N ObuilderCriticals {Voeg zeldzame maar gevaarlijke antwoorden toe}
+translate N ObuilderCriticalsHelp {Vallen, bewegingen die je natuurlijke antwoord niet aankan, fouten om te bestraffen: een korte lijn, gemarkeerd met "Tricky" of "Fout"}
+translate N ObuilderCriticalsTip {Een valstrik (wie speelt, scoort boven hun rating), een antwoord waarbij je natuurlijke antwoord faalt, een antwoord met slechts één goed antwoord, of een fout die de moeite waard is om te straffen (een snelle, niet voor de hand liggende overwinning, of een scherpe positie). De laatste twee hebben de cloudevaluatie nodig.}
+translate N ObuilderCritTrap {Lastig: de spelers scoren %s Elo boven hun rating}
+translate N ObuilderCritNatural {Lastig: de natuurlijke %s scores %s%%, %s %s%%}
+translate N ObuilderCritOnly {Lastig: alleen %s geldt}
+translate N ObuilderCritError {Fout: straffen (%s)}
+translate N ObuilderRareLevel {Zeldzaam op jouw niveau: %s%% van recente games in %s-%s, %s%% van alle games}
+translate N ObuilderRareNow {Nu zeldzaam: %s%% van recente games, %s%% van alle games}
+translate N ObuilderStyled {Stijl: %s}
+translate N ObuilderRefMain {Hoofdlijnen: %s%%, %s spellen}
+translate N ObuilderRefBest {Beste engine: %s, %s vóór de volgende zet op diepte %s}
+translate N ObuilderRefOtb {Beste over het hele bord: scoort %s%% meer dan de beoordelingen van de spelers voorspellen, vergeleken met de andere zetten (%s games)}
+translate N ObuilderBuild {Bouwen}
+translate N ObuilderSearching {Zoeken in de databank...}
+translate N ObuilderProgress {Posities: %s, lijnen: %s}
+translate N ObuilderCancelled {Geannuleerd: er is niets aan het spel toegevoegd}
+translate N ObuilderMoved {Het bord veranderde tijdens het bouwen: er werd niets aan het spel toegevoegd}
+translate N ObuilderSummary {Nu in het spel: %s lijnen, %s zetten, %s halve zetten diep}
+translate N ObuilderFromStart {Vanuit de startpositie}
+translate N ObuilderGames {%s-spellen}
+translate N ObuilderAhead {onlangs vóór %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate N WoodpeckerTitle {Specht-methode}
 translate N WoodpeckerColName {Set}
@@ -665,6 +786,7 @@ translate N WoodpeckerRestAsk {De rustdagen eindigen op %s. Toch cyclus %d start
 translate N WoodpeckerUnratedShort {%d oefeningen worden niet geëvalueerd: daar telt alleen de lijn.}
 translate N WoodpeckerRes1 {opgelost}
 translate N WoodpeckerRes2 {mislukt}
+translate N WoodpeckerPaceHead {Gemiddeld}
 translate N WoodpeckerPacePer {per oefening}
 translate N WoodpeckerPaceTarget {doel %s s}
 translate N WoodpeckerCardStreak {Streep}

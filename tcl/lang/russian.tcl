@@ -223,6 +223,7 @@ menuText R ToolsEngineTournament "Турнир движков"  0 {Начать 
 menuText R ToolsTimeAnalysis "Временной анализ" 0 {Показать график времени для текущей игры}
 menuText R ToolsBookTuning "Настройка книги" 0 {Настройка книги}
 menuText R ToolsCtgConvert "Конвертировать CTG в OBR..." 0 {Преобразование книги ChessBase CTG в книгу OpenBook Rich (.obr)}
+menuText R ToolsOpeningBuilder "Открытие Строителя..." 0 {Добавьте в открытую игру, с позиции на доске, репертуарные линии для изучения.}
 menuText R ToolsRapidAnnotate "Аннотация к графику оценок" 0 {Записать оценки и аннотации графика оценки движка в текущую игру (Ctrl+Shift+A).}
 menuText R ToolsDownloadTWIC "Загрузить партии TWIC" 0 {Загрузить последние партии The Week In Chess (TWIC)}
 menuText R ToolsConnectHardware "Подключение к оборудованию" 0 {Подключение к внешнему оборудованию}
@@ -498,6 +499,126 @@ translate R LichessPuzzlesClock {Часы}
 translate R LichessPuzzlesRated {Рейтинг}
 translate R LichessPuzzlesGame {Игра}
 translate R LichessPuzzlesNoNew {Для этих настроек новых головоломок не найдено.\n\nПопробуйте изменить тему, сложность или цвет головоломки.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate R ObuilderTitle {Открытие Строителя}
+translate R ObuilderIntro {Добавляет в открытую игру с позиции на доске основные линии для изучения. База данных игр дает ходы: ваши — те, которые выбирают сильные игроки, а оппонента — те, с которыми вы, скорее всего, встретитесь. Оценки движка облака Lichess проверяют их и определяют, где заканчивается каждая строка. Ходы, уже имеющиеся в игре, остаются.}
+translate R ObuilderRepertoire {Репертуар}
+translate R ObuilderLevel {Покрытие}
+translate R ObuilderLevelTip {Сколько ответов оппонента охватывает файл. Он не выбирает ваши ходы: среднее Эло и стиль ваших оппонентов делают это. Быстрая подготовка: несколько строк, которые стоит просмотреть перед игрой. Клуб: ответы встречались чаще всего. Tournament: файл для изучения и игры. Энциклопедично: и редкие ответы. Каждый выбор заполняет поля «Дополнительно».}
+translate R ObuilderLevelDesc_quick {Только основные ответы, для просмотра перед игрой: до %s строк, %s движется вглубь}
+translate R ObuilderLevelDesc_club {Ответы, которые вы встретите чаще всего: до %s строк, %s перемещается вглубь.}
+translate R ObuilderLevelDesc_tournament {Также менее распространенные ответы, чтобы немногие противники могли вас удивить: до %s строк, %s перемещается вглубь.}
+translate R ObuilderLevelDesc_encyclopedic {Практически все, что проигрывается, в том числе и редкие ответы: до %s строк, %s перемещается вглубь}
+translate R ObuilderLevel_quick {Быстрая подготовка}
+translate R ObuilderLevel_club {Клуб}
+translate R ObuilderLevel_tournament {Турнир}
+translate R ObuilderLevel_encyclopedic {Энциклопедический}
+translate R ObuilderCustom {Обычай}
+translate R ObuilderOppElo {Среднее Эло ваших оппонентов}
+translate R ObuilderOppEloHelp {Встречаетесь ли вы с более сильными игроками? Поднимите охват, а не Эло.}
+translate R ObuilderOppEloTip {Средний рейтинг ожидаемых противников: для одного события, этого события; в противном случае это противники вашего прошлого года. Это решают обе стороны. Их ответы взвешиваются по недавним играм соперников в пределах 200 очков от него; чем их меньше, тем больше учитывается вся база данных. Ваши ходы выбирают игроки не ниже этого рейтинга (от 2400 и выше: минимум 2400, выше этого игр слишком мало). Выдерживает линия и против более сильных соперников: они покидают ее реже, чем средние. 0 = каждый противник.}
+translate R ObuilderStyle {Стиль ваших движений}
+translate R ObuilderStyle_main {Основные линии}
+translate R ObuilderStyleDesc_main {Ходы, которые сильные игроки делают чаще всего}
+translate R ObuilderStyleTip_main {На каждом из ваших ходов, который выполняется чаще всего в играх, где рейтинг вашей стороны не ниже Эло ваших оппонентов (Дополнительно: Минимальное Эло для моих ходов).}
+translate R ObuilderStyle_trending {Тенденции}
+translate R ObuilderStyleDesc_trending {Что сильные игроки выбирают больше всего в последние годы}
+translate R ObuilderStyleTip_trending {Ход с наибольшей долей среди игр сильных игроков последних лет (Дополнительно: Последние годы).}
+translate R ObuilderStyle_sidelines {Побочные линии}
+translate R ObuilderStyleDesc_sidelines {Менее сыгранные, но точные ходы: они удивляют противника}
+translate R ObuilderStyleTip_sidelines {Ход с 2-15 % игр, который не хуже основного хода: по оценке облака (в пределах 0,3 от лучшего), когда он есть, иначе зеленый или ! / !? книжный ход, в противном случае счет корректируется с учетом количества игр и высокой производительности.}
+translate R ObuilderStyle_sharp {Острый}
+translate R ObuilderStyleDesc_sharp {Сложные позиции и решающие результаты}
+translate R ObuilderStyleTip_sharp {Мало ничьих и результат не ниже 45 %; короли, заключённые на противоположных флангах, считаются в его пользу.}
+translate R ObuilderStyle_gambits {Гамбиты}
+translate R ObuilderStyleDesc_gambits {Материал предоставлен для инициативы и развития}
+translate R ObuilderStyleTip_gambits {В наиболее часто разыгрываемом продолжении ваша сторона в течение нескольких полуходов теряет как минимум пешку; он все равно должен набрать не менее 42 % и, с учетом оценки облака, быть не хуже примерно -0,7.}
+translate R ObuilderStyle_solid {Твердый}
+translate R ObuilderStyleDesc_solid {Спокойные позиции, размены и небольшой риск}
+translate R ObuilderStyleTip_solid {Много ничьих, счет не менее 48 % и размен фигур в течение нескольких полуходов.}
+translate R ObuilderStyleFallback {В позициях %s стиль не нашел хода: там использовались основные линии.}
+translate R ObuilderSources {Источники}
+translate R ObuilderDatabase {Справочная база данных}
+translate R ObuilderDatabaseTip {Игры, из которых взята статистика. База данных открытого окна Дерева выбирается первой.}
+translate R ObuilderDatabaseHelp {Важно: каждый ход и процент исходят из игр. Чем крупнее и новее, тем лучше.}
+translate R ObuilderBook {Книга}
+translate R ObuilderBookTip {Книга OpenBook Rich (.obr) оценивает ходы: красный и ? / ?! никогда не выбираются, зеленые и ! / !? одни считаются правильными для Sidelines. Любая книга, Полиглот (.bin) тоже, выдает последний ход строки, где в базе данных нет игр.}
+translate R ObuilderNoBook {Нет книги}
+translate R ObuilderOtherBook {Другой...}
+translate R ObuilderNoBookHint {Игры и оценка облака решают самостоятельно. Best — это книга ChessBase .ctg, в которой отмечаются хорошие и плохие ходы (Инструменты: конвертировать CTG в OBR); без него Elo2400.bin поставляется с программой.}
+translate R ObuilderObrHint {Ходы, которые он отмечает как плохие, никогда не выбираются, те, которые он отмечает как хорошие, считаются правильными побочными действиями.}
+translate R ObuilderBinHint {Заканчивается строка, где в базе данных нет игр: Elo2400.bin тем, что выбрали игроки старше 2400. Лучше всего — это книга ChessBase .ctg, в которой также отмечаются хорошие и плохие ходы: Инструменты: конвертировать CTG в OBR.}
+translate R ObuilderBookMove {книга}
+translate R ObuilderCloudEval {Lichess оценка облака}
+translate R ObuilderCloudEvalHelp {Мнение движка о боковых линиях, гамбитах и ​​конце каждой линии. Позиции (FEN) отправляются на lichess.org.}
+translate R ObuilderCloudEvalTip {Бесплатно и без аккаунта. Используется для качества боковых линий и гамбитов, символа оценки в конце каждой строки и вашего последнего хода, когда в базе данных нет игр. Глубокие позиции часто отсутствуют; без сети файл все равно создается.}
+translate R ObuilderEvalDown {Lichess не ответил: файл был собран без облачной оценки.}
+translate R ObuilderEvalMove {облачная оценка}
+translate R ObuilderReplyStats {Напишите, как часто воспроизводится каждый ответ}
+translate R ObuilderReplyStatsHelp {Только если у противника более одного ответа, например: 3.Bc4 {Nf6 52%, Bc5 43% (52919 партий)}}
+translate R ObuilderReplyStatsTip {Комментарий перед ответами сразу скажет вам, как часто воспроизводится каждый из них. Числа — это номера всей базы данных на день сборки, как в окне «Дерево»; порядок такой же, как и в строках, сначала ответы, наиболее вероятные сегодня от ваших оппонентов (см. их Эло): тот, который обогнал ответ, сыгранный больше в прошлом, говорит «недавно впереди». Отключите его для более четкой записи, например, если файл будет помещен в маску.}
+translate R ObuilderAdvanced {Передовой}
+translate R ObuilderOpt_pCutoff {Порог вероятности}
+translate R ObuilderOptHelp_pCutoff {Ответ соперника засчитывается только в том случае, если до него дошла хотя бы эта доля геймов из исходной позиции. Ниже = файл большего размера.}
+translate R ObuilderOptTip_pCutoff {Доля учитывает только выбор противника: ваши собственные ходы ее не уменьшают. Значение Quick Prep дает несколько коротких строк, Tournament — файл турнирного игрока.}
+translate R ObuilderOpt_minGames {Минимум игр}
+translate R ObuilderOptHelp_minGames {Ответ, сыгранный в меньшем количестве игр, не учитывается: слишком мало, чтобы отличить привычку от случайности.}
+translate R ObuilderOptTip_minGames {Учитывается во всей справочной базе данных. Исключением является самый играемый ответ: с ним линия продолжается до минимального количества игр для ваших ходов.}
+translate R ObuilderOpt_minGamesMine {Минимум игр для ваших ходов}
+translate R ObuilderOptHelp_minGamesMine {Один из ваших ходов является кандидатом только в том случае, если сильные игроки сделали его хотя бы столько раз. При меньшем количестве игр очередь останавливается.}
+translate R ObuilderOptTip_minGamesMine {Если среди игр сильных игроков до него не доходит ни один ход, используются все игры базы данных.}
+translate R ObuilderOpt_maxPly {Максимальная глубина}
+translate R ObuilderOptHelp_maxPly {Полудвижения за пределы исходного положения.}
+translate R ObuilderOptTip_maxPly {Линия, которая останавливается в ваш ход, все равно получает ваш ход в конце.}
+translate R ObuilderOpt_maxLines {Максимальное количество строк}
+translate R ObuilderOptHelp_maxLines {Ограничение на количество строк: сохраняются наиболее вероятные.}
+translate R ObuilderOptTip_maxLines {Линии отращиваются сначала из наиболее вероятного положения, поэтому шапка срезает самые редкие, где бы они ни находились.}
+translate R ObuilderOpt_maxReplies {Ответы на позицию}
+translate R ObuilderOptHelp_maxReplies {Максимальное количество ответов оппонента по каждой позиции.}
+translate R ObuilderOptTip_maxReplies {Самые популярные ответы идут первыми.}
+translate R ObuilderOpt_myAlternatives {Ваши альтернативы}
+translate R ObuilderOptHelp_myAlternatives {Второй выбор для вашей стороны, рядом с вашим основным ходом.}
+translate R ObuilderOptTip_myAlternatives {0 = только один ход. Альтернатива начинается с ее вероятности, умноженной на вес, указанный ниже, поэтому ее строки короче.}
+translate R ObuilderOpt_altFactor {Вес альтернатив}
+translate R ObuilderOptHelp_altFactor {Между 0 и 1: чем ниже, тем короче линии второго варианта выбора.}
+translate R ObuilderOptTip_altFactor {Вероятность альтернативы равна произведению вероятности позиции на этот вес.}
+translate R ObuilderOpt_theoryElo {Минимальное Эло для моих ходов}
+translate R ObuilderOptHelp_theoryElo {Ваши ходы выбираются из игр игроков с рейтингом не ниже этого. 0 = Эло ваших оппонентов.}
+translate R ObuilderOptTip_theoryElo {При значении 0 оно соответствует среднему Эло ваших оппонентов, вплоть до 2400. Напишите число, чтобы учиться у более сильных игроков, чем те, которых вы встречаете.}
+translate R ObuilderOpt_trendYears {Последние годы}
+translate R ObuilderOptHelp_trendYears {Сколько последних лет считается текущим для ответов оппонента и для стиля «Тенденции».}
+translate R ObuilderOptTip_trendYears {Отсчет ведется с текущего года. Мода меняется: ответ, распространенный двадцать лет назад, вряд ли можно встретить сегодня.}
+translate R ObuilderOpt_modelGames {Модельные игры}
+translate R ObuilderOptHelp_modelGames {Заканчивает каждую линию игрой, из которой можно поучиться, выигранной вашей стороной (ничья, в которой никакая победа не имеет большого значения).}
+translate R ObuilderOptTip_modelGames {Предпочтительны сильные игроки, прежде всего на своей стороне и против соперника не намного слабее, причем последних лет. Проигранная игра никогда не отображается.}
+translate R ObuilderOpt_extendMain {Продолжить строки}
+translate R ObuilderOptHelp_extendMain {Ниже порога строка продолжается с наиболее воспроизводимым ответом, а не останавливается.}
+translate R ObuilderOpt_extendFloor {Как далеко продолжаются линии}
+translate R ObuilderOptHelp_extendFloor {Линия продолжается ниже порога, пока ее вероятность составляет хотя бы эту долю порога.}
+translate R ObuilderOptTip_extendFloor {Редкие линии начинаются ближе к нему и заканчиваются раньше, чем основные. Выше = короче строки; 0 = до максимальной глубины.}
+translate R ObuilderOptTip_extendMain {Затем порог определяет, где разветвляется файл; линии продолжаются какое-то время, и чем больше, тем они более вероятны.}
+translate R ObuilderCriticals {Добавляйте редкие, но опасные ответы}
+translate R ObuilderCriticalsHelp {Ловушки, ходы, с которыми ваш естественный ответ не справляется, ошибки для наказания: короткая линия с пометкой «Хитрый» или «Ошибка».}
+translate R ObuilderCriticalsTip {Ловушка (тот, кто играет в нее, получает балл выше своего рейтинга), ответ, в котором ваш естественный ответ не удался, ответ только с одним хорошим ответом или ошибка, заслуживающая наказания (быстрая, неочевидная победа или острая позиция). Последние два требуют оценки облака.}
+translate R ObuilderCritTrap {Хитрость: игроки набирают %s Эло выше своего рейтинга.}
+translate R ObuilderCritNatural {Хитрость: естественные баллы %s %s%%, %s %s%%}
+translate R ObuilderCritOnly {Хитрость: верно только %s}
+translate R ObuilderCritError {Ошибка: наказать (%s)}
+translate R ObuilderRareLevel {Редко на вашем уровне: %s%% последних игр на %s-%s, %s%% всех игр}
+translate R ObuilderRareNow {Теперь редкие: %s%% из последних игр, %s%% из всех игр.}
+translate R ObuilderStyled {Стиль: %s}
+translate R ObuilderRefMain {Основные направления: %s%%, %s игры}
+translate R ObuilderRefBest {Лучшее движка: %s, %s перед следующим ходом на глубине %s}
+translate R ObuilderRefOtb {Лучший за доской: набирает %s%% больше, чем прогнозируют рейтинги игроков, по сравнению с другими ходами (%s игры)}
+translate R ObuilderBuild {Строить}
+translate R ObuilderSearching {Ищем в базе...}
+translate R ObuilderProgress {Позиции: %s, строки: %s}
+translate R ObuilderCancelled {Отменено: в игру ничего не было добавлено.}
+translate R ObuilderMoved {Доска менялась во время сборки: в игру ничего не добавлялось}
+translate R ObuilderSummary {Сейчас в игре: %s линий, %s ходов, %s полуходов в глубину.}
+translate R ObuilderFromStart {Из исходной позиции}
+translate R ObuilderGames {%s игры}
+translate R ObuilderAhead {недавно впереди %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate R WoodpeckerTitle {Метод дятла}
 translate R WoodpeckerColName {Набор}
@@ -643,6 +764,7 @@ translate R WoodpeckerRestAsk {Остальные дни заканчивают�
 translate R WoodpeckerUnratedShort {Упражнения %d не оцениваются: учитываются только строки.}
 translate R WoodpeckerRes1 {решено}
 translate R WoodpeckerRes2 {неуспешный}
+translate R WoodpeckerPaceHead {Средний}
 translate R WoodpeckerPacePer {за упражнение}
 translate R WoodpeckerPaceTarget {цель %s с}
 translate R WoodpeckerCardStreak {Полоса}

@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.5.00" date="2026-12-28">
+      <description>
+        <p>New Opening Builder, various UI enhancements</p>
+      </description>
+    </release>
  <release version="5.1.4.99" date="2026-12-26">
       <description>
         <p>Copy-paste, search from Game List enhancement</p>
