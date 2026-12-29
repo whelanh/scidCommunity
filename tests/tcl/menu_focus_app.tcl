@@ -104,18 +104,19 @@ check "the command is there" [llength [info commands ::sc_x11HasFocus]]
 check "the program can take the focus" [takeFocusBack]
 check "and see it go" [loseFocus]
 
-foreach {name open} {
-    "menubar menu"      { ::tk::FirstMenu .f }
-    "context menu"      { tk_popup .context 100 100 }
-    "menubutton's menu" { ::ttk::menubutton::Popdown .mb }
-    "submenu"           { ::tk::FirstMenu .f ; [lindex [openMenus] 0] postcascade 1 }
+# How many menus each case has open: the submenu and its parent make two.
+foreach {name levels open} {
+    "menubar menu"      1 { ::tk::FirstMenu .f }
+    "context menu"      1 { tk_popup .context 100 100 }
+    "menubutton's menu" 1 { ::ttk::menubutton::Popdown .mb }
+    "submenu"           2 { ::tk::FirstMenu .f ; [lindex [openMenus] 0] postcascade 1 }
 } {
     puts "\n$name"
     takeFocusBack
     eval $open
-    check "opens" [until {llength [openMenus]} 1000]
+    check "opens" [until {expr {[llength [openMenus]] == $levels}} 1000]
     wait 700
-    check "stays open while the program has the focus" [expr {[llength [openMenus]] > 0}]
+    check "stays open while the program has the focus" [expr {[llength [openMenus]] == $levels}]
     check "the focus leaves" [loseFocus]
     check "the menu closes" [until {expr {![llength [openMenus]]}} 2000]
     check "the grab is released" [expr {[grab current .] eq ""}]
