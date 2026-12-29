@@ -216,6 +216,7 @@ menuText b ToolsEngineTournament "ইঞ্জিন টুর্নামেন
 menuText b ToolsTimeAnalysis "সময় বিশ্লেষণ" 0 {বর্তমান গেমের জন্য ঘড়ির সময় গ্রাফ দেখান}
 menuText b ToolsBookTuning "বই টিউনিং" 0 {বই টিউনিং}
 menuText b ToolsCtgConvert "CTG কে OBR এ রূপান্তর করুন..." 0 {একটি ChessBase CTG বইকে একটি OpenBook Rich (.obr) বইতে রূপান্তর করুন৷}
+menuText b ToolsOpeningBuilder "বিল্ডার খোলা হচ্ছে..." 0 {খোলা খেলা যোগ করুন, বোর্ড অবস্থান থেকে, সংগ্রহশালা লাইন অধ্যয়ন}
 menuText b ToolsRapidAnnotate "স্কোর গ্রাফ থেকে টীকা" 0 {বর্তমান গেমে ইঞ্জিন স্কোর গ্রাফের মূল্যায়ন এবং টীকা লিখুন (Ctrl+Shift+A)}
 menuText b ToolsDownloadTWIC "TWIC গেম ডাউনলোড করুন" 0 {সর্বশেষ দ্য উইক ইন চেস (TWIC) গেম ডাউনলোড করুন}
 menuText b ToolsConnectHardware "হার্ডওয়্যার সংযোগ করুন" 8 {বাহ্যিক হার্ডওয়্যার সংযোগ করুন}
@@ -491,6 +492,126 @@ translate b LichessPuzzlesClock {ঘড়ি}
 translate b LichessPuzzlesRated {রেট}
 translate b LichessPuzzlesGame {খেলা}
 translate b LichessPuzzlesNoNew {এই সেটিংসের জন্য কোনো নতুন ধাঁধা পাওয়া যায়নি।\n\nথিম, অসুবিধা বা ধাঁধার রঙ পরিবর্তন করার চেষ্টা করুন।}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate b ObuilderTitle {ওপেনিং বিল্ডার}
+translate b ObuilderIntro {খোলা খেলা যোগ করে, বোর্ড অবস্থান থেকে, অধ্যয়ন অপরিহার্য লাইন. গেমগুলির একটি ডাটাবেস চালগুলি দেয়: শক্তিশালী খেলোয়াড়রা আপনার পছন্দের, প্রতিপক্ষের যাদের আপনি দেখা করতে পারেন। Lichess ক্লাউডের ইঞ্জিন মূল্যায়ন সেগুলি পরীক্ষা করে এবং প্রতিটি লাইন কোথায় শেষ হয় তা বিচার করে। চালগুলি ইতিমধ্যেই খেলায় থাকে।}
+translate b ObuilderRepertoire {সংগ্রহশালা}
+translate b ObuilderLevel {কভারেজ}
+translate b ObuilderLevelTip {প্রতিপক্ষের কতগুলো জবাব ফাইল কভার করে। এটি আপনার চালগুলি বেছে নেয় না: আপনার প্রতিপক্ষের গড় ইলো এবং শৈলী করে। দ্রুত প্রস্তুতি: একটি খেলার আগে দেখার জন্য কয়েকটি লাইন। ক্লাব: উত্তর প্রায়ই দেখা হয়. টুর্নামেন্ট: অধ্যয়ন এবং খেলার জন্য একটি ফাইল। বিশ্বকোষীয়: বিরল উত্তরও। প্রতিটি পছন্দ উন্নত ক্ষেত্র পূরণ করে।}
+translate b ObuilderLevelDesc_quick {শুধুমাত্র প্রধান উত্তর, একটি খেলার আগে দেখার জন্য: %s লাইন পর্যন্ত, %s গভীরে চলে}
+translate b ObuilderLevelDesc_club {আপনি প্রায়শই যে উত্তরগুলির সাথে দেখা করবেন: %s লাইন পর্যন্ত, %s গভীরে চলে যায়}
+translate b ObuilderLevelDesc_tournament {এছাড়াও কম সাধারণ উত্তর, যাতে কিছু বিরোধীরা আপনাকে অবাক করে দিতে পারে: %s লাইন পর্যন্ত, %s গভীরে চলে}
+translate b ObuilderLevelDesc_encyclopedic {প্রায় সমস্ত কিছু যা খেলা হয়, বিরল উত্তরগুলিও: %s লাইন পর্যন্ত, %s গভীরে চলে}
+translate b ObuilderLevel_quick {দ্রুত প্রস্তুতি}
+translate b ObuilderLevel_club {ক্লাব}
+translate b ObuilderLevel_tournament {টুর্নামেন্ট}
+translate b ObuilderLevel_encyclopedic {বিশ্বকোষীয়}
+translate b ObuilderCustom {কাস্টম}
+translate b ObuilderOppElo {আপনার প্রতিপক্ষের গড় এলো}
+translate b ObuilderOppEloHelp {আপনি কি শক্তিশালী খেলোয়াড়দের সাথেও দেখা করবেন? কভারেজ বাড়ান, এলো নয়।}
+translate b ObuilderOppEloTip {প্রতিপক্ষের গড় রেটিং আপনি আশা করেন: একটি ইভেন্টের জন্য, সেই ইভেন্টের; অন্যথায় আপনার গত বছরের বিরোধীদের যে. এটি উভয় পক্ষের সিদ্ধান্ত নেয়। তাদের জবাব 200 পয়েন্টের মধ্যে বিরোধীদের সাম্প্রতিক খেলার উপর ওজন করা হয়; এগুলি যত কম হবে, পুরো ডাটাবেস তত বেশি গণনা করবে। আপনার চালগুলি হল অন্তত এই রেটিং-এর খেলোয়াড়দের দ্বারা নির্বাচিত (2400 থেকে: অন্তত 2400-এর উপরে, গেমগুলি খুব কম)। ফাইলটি শক্তিশালী বিরোধীদের বিরুদ্ধেও ধারণ করে: তারা এটিকে গড়ের চেয়ে কম প্রায়ই ছেড়ে দেয়। 0 = প্রতিটি প্রতিপক্ষ।}
+translate b ObuilderStyle {আপনার চালচলন শৈলী}
+translate b ObuilderStyle_main {প্রধান লাইন}
+translate b ObuilderStyleDesc_main {চালগুলি শক্তিশালী খেলোয়াড়রা সবচেয়ে বেশি খেলে}
+translate b ObuilderStyleTip_main {আপনার প্রতিটি চালে, যেটি গেমগুলিতে প্রায়শই খেলা হয় যেখানে আপনার পক্ষকে কমপক্ষে আপনার প্রতিপক্ষের Elo রেট দেওয়া হয় (উন্নত: আমার চালের জন্য সর্বনিম্ন ইলো)।}
+translate b ObuilderStyle_trending {প্রবণতা}
+translate b ObuilderStyleDesc_trending {সাম্প্রতিক বছরগুলিতে সবচেয়ে শক্তিশালী খেলোয়াড়রা কী বেছে নেয়}
+translate b ObuilderStyleTip_trending {গত বছরগুলির শক্তিশালী খেলোয়াড়দের গেমগুলির মধ্যে সর্বাধিক শেয়ার সহ পদক্ষেপ (উন্নত: সাম্প্রতিক বছর)।}
+translate b ObuilderStyle_sidelines {সাইডলাইন}
+translate b ObuilderStyleDesc_sidelines {কম খেলা কিন্তু শব্দ চালনা: তারা প্রতিপক্ষকে চমকে দেয়}
+translate b ObuilderStyleTip_sidelines {2-15 % গেমের সাথে একটি পদক্ষেপ যা অন্ততপক্ষে মূল পদক্ষেপের মতো ভাল: ক্লাউড মূল্যায়ন দ্বারা (সেরা 0.3 এর মধ্যে) যখন একটি থাকে, অন্যথায় একটি সবুজ বা! /!? বুক মুভ, অন্যথায় গেমের সংখ্যা এবং পারফরম্যান্সের জন্য একটি স্কোর সংশোধন করা হয়েছে।}
+translate b ObuilderStyle_sharp {তীক্ষ্ণ}
+translate b ObuilderStyleDesc_sharp {জটিল অবস্থান এবং সিদ্ধান্তমূলক ফলাফল}
+translate b ObuilderStyleTip_sharp {অল্প ড্র এবং কমপক্ষে 45% স্কোর; বিপরীত উইং উপর castled রাজারা তার পক্ষে গণনা.}
+translate b ObuilderStyle_gambits {গ্যাম্বিটস}
+translate b ObuilderStyleDesc_gambits {উদ্যোগ এবং উন্নয়নের জন্য দেওয়া উপাদান}
+translate b ObuilderStyleTip_gambits {সবথেকে বেশি খেলার ধারাবাহিকতা ধরে আপনার দলটি কয়েক হাফ-চালের মধ্যে অন্তত একটি প্যান ডাউন হয়; এটি এখনও কমপক্ষে 42% স্কোর করতে হবে এবং ক্লাউড মূল্যায়নের সাথে -0.7 এর চেয়ে খারাপ হবে না।}
+translate b ObuilderStyle_solid {কঠিন}
+translate b ObuilderStyleDesc_solid {শান্ত অবস্থান, বিনিময় এবং সামান্য ঝুঁকি}
+translate b ObuilderStyleTip_solid {অনেকগুলি ড্র, কমপক্ষে 48% এর স্কোর এবং কয়েকটি অর্ধ-চালের মধ্যে টুকরা বিনিময় হয়।}
+translate b ObuilderStyleFallback {%s পজিশনে শৈলীটি কোনো নড়াচড়া খুঁজে পায়নি: সেখানে প্রধান লাইন ব্যবহার করা হয়েছে।}
+translate b ObuilderSources {সূত্র}
+translate b ObuilderDatabase {রেফারেন্স ডাটাবেস}
+translate b ObuilderDatabaseTip {পরিসংখ্যান থেকে আসা গেম. একটি খোলা ট্রি উইন্ডোর ডাটাবেস প্রথমে বেছে নেওয়া হয়।}
+translate b ObuilderDatabaseHelp {অপরিহার্য: প্রতিটি পদক্ষেপ এবং শতাংশ তার গেম থেকে আসে। যত বড় এবং সাম্প্রতিক, তত ভাল।}
+translate b ObuilderBook {বই}
+translate b ObuilderBookTip {একটি ওপেনবুক রিচ (.obr) বই এই পদক্ষেপের বিচার করে: লাল এবং ? /?! বেশী নির্বাচিত হয় না, সবুজ এবং! /!? বেশী সাইডলাইন জন্য শব্দ হিসাবে গণনা. যেকোন বই, পলিগ্লট (.bin)ও, একটি লাইনের আপনার শেষ মুভ দেয় যেখানে ডাটাবেসের কোন গেম নেই।}
+translate b ObuilderNoBook {বই নেই}
+translate b ObuilderOtherBook {অন্যান্য...}
+translate b ObuilderNoBookHint {গেমস এবং ক্লাউড মূল্যায়ন একাই সিদ্ধান্ত নেয়। সর্বোত্তম হল একটি ChessBase .ctg বই, যা ভাল এবং খারাপ পদক্ষেপগুলি চিহ্নিত করে (সরঞ্জাম: CTG কে OBR তে রূপান্তর করুন); একটি ছাড়া, Elo2400.bin প্রোগ্রামের সাথে আসে।}
+translate b ObuilderObrHint {এটি যে পদক্ষেপগুলিকে খারাপ হিসাবে চিহ্নিত করে তা কখনই বেছে নেওয়া হয় না, যেগুলি এটি শব্দের পার্শ্বরেখা হিসাবে ভাল গণনা হিসাবে চিহ্নিত করে৷}
+translate b ObuilderBinHint {একটি লাইন শেষ করে যেখানে ডাটাবেসের কোনো গেম নেই: Elo2400.bin যা 2400-এর বেশি খেলোয়াড় বেছে নিয়েছে। সেরা হল একটি ChessBase .ctg বই, যা ভাল এবং খারাপ পদক্ষেপগুলিও চিহ্নিত করে: টুলস: CTG-কে OBR-তে রূপান্তর করুন।}
+translate b ObuilderBookMove {বই}
+translate b ObuilderCloudEval {Lichess ক্লাউড মূল্যায়ন}
+translate b ObuilderCloudEvalHelp {সাইডলাইন, গ্যাম্বিট এবং প্রতিটি লাইনের শেষে একটি ইঞ্জিনের মতামত। পজিশন (FEN) lichess.org এ পাঠানো হয়।}
+translate b ObuilderCloudEvalTip {বিনামূল্যে এবং একটি অ্যাকাউন্ট ছাড়া. Sidelines এবং Gambits এর গুণমানের জন্য ব্যবহৃত হয়, প্রতিটি লাইনের শেষে একটি মূল্যায়ন চিহ্ন এবং আপনার শেষ পদক্ষেপ যেখানে ডাটাবেসের কোনো গেম নেই। গভীর অবস্থান প্রায়ই অনুপস্থিত; একটি নেটওয়ার্ক ছাড়া ফাইল যাইহোক নির্মিত হয়.}
+translate b ObuilderEvalDown {Lichess উত্তর দেয়নি: ফাইলটি ক্লাউড মূল্যায়ন ছাড়াই তৈরি করা হয়েছিল।}
+translate b ObuilderEvalMove {মেঘ মূল্যায়ন}
+translate b ObuilderReplyStats {প্রতিটি উত্তর কত ঘন ঘন বাজানো হয় তা লিখুন}
+translate b ObuilderReplyStatsHelp {শুধুমাত্র যেখানে প্রতিপক্ষের একাধিক উত্তর আছে, উদাহরণস্বরূপ: 3.Bc4 {Nf6 52%, Bc5 43% (52919 গেম)}}
+translate b ObuilderReplyStatsTip {উত্তরের আগে একটি মন্তব্য আপনাকে এক নজরে বলে দেয় যে প্রতিটি কত ঘন ঘন বাজানো হয়। ট্রি উইন্ডোর মতো বিল্ডের দিনে পুরো ডাটাবেসের সংখ্যাগুলি হল; ক্রমটি হল লাইনগুলির, প্রথমে আপনার প্রতিপক্ষের কাছ থেকে সম্ভবত উত্তরগুলি (তাদের ইলো দেখুন): অতীতে যে উত্তরটি বেশি বাজানো হয়েছে তাকে "সম্প্রতি এগিয়ে" বলে। ক্লিনার নোটেশনের জন্য এটি বন্ধ করুন, উদাহরণস্বরূপ যদি ফাইলটি একটি মাস্কে চলে যায়।}
+translate b ObuilderAdvanced {উন্নত}
+translate b ObuilderOpt_pCutoff {সম্ভাবনা থ্রেশহোল্ড}
+translate b ObuilderOptHelp_pCutoff {একটি প্রতিপক্ষের উত্তর শুধুমাত্র তখনই অন্তর্ভুক্ত করা হয় যদি শুরুর অবস্থান থেকে গেমের অন্তত এই অংশটি এটিতে পৌঁছায়। নিম্ন = বড় ফাইল।}
+translate b ObuilderOptTip_pCutoff {শেয়ারটি শুধুমাত্র প্রতিপক্ষের পছন্দকে গণনা করে: আপনার নিজের চালগুলি এটিকে হ্রাস করে না। দ্রুত প্রস্তুতির মান কয়েকটি ছোট লাইন দেয়, টুর্নামেন্ট একটি টুর্নামেন্ট খেলোয়াড়ের ফাইল।}
+translate b ObuilderOpt_minGames {ন্যূনতম গেম}
+translate b ObuilderOptHelp_minGames {কম গেমে খেলা একটি উত্তর প্রবেশ করে না: সুযোগ থেকে একটি অভ্যাস বলার জন্য খুব কম।}
+translate b ObuilderOptTip_minGames {পুরো রেফারেন্স ডাটাবেসে গণনা করা হয়েছে। সবচেয়ে বেশি খেলা উত্তর হল ব্যতিক্রম: লাইনটি আপনার পদক্ষেপের জন্য ন্যূনতম গেমগুলিতে এটির সাথে চলে যায়।}
+translate b ObuilderOpt_minGamesMine {আপনার পদক্ষেপের জন্য ন্যূনতম গেম}
+translate b ObuilderOptHelp_minGamesMine {আপনার চালগুলির মধ্যে একটি কেবল তখনই প্রার্থী হয় যদি শক্তিশালী খেলোয়াড়রা এটি অন্তত অনেকবার খেলে থাকে। কম গেমের সাথে একটি লাইন থেমে যায়।}
+translate b ObuilderOptTip_minGamesMine {শক্তিশালী খেলোয়াড়দের গেমগুলির মধ্যে যদি কোনও পদক্ষেপ না পৌঁছায় তবে ডাটাবেসের সমস্ত গেম ব্যবহার করা হয়।}
+translate b ObuilderOpt_maxPly {সর্বোচ্চ গভীরতা}
+translate b ObuilderOptHelp_maxPly {প্রারম্ভিক অবস্থানের বাইরে অর্ধ-চালনা।}
+translate b ObuilderOptTip_maxPly {একটি লাইন যা আপনার মোড়ের উপর থেমে যায় তা শেষ পর্যন্ত আপনার পদক্ষেপ পায়।}
+translate b ObuilderOpt_maxLines {সর্বোচ্চ লাইন}
+translate b ObuilderOptHelp_maxLines {লাইনের সংখ্যার উপর একটি ক্যাপ: সর্বাধিক সম্ভাব্যগুলি রাখা হয়।}
+translate b ObuilderOptTip_maxLines {রেখাগুলি প্রথমে সবচেয়ে সম্ভাব্য অবস্থান থেকে বড় হয়, তাই ক্যাপটি যেখানেই হোক না কেন বিরলতমগুলিকে কেটে দেয়।}
+translate b ObuilderOpt_maxReplies {অবস্থান প্রতি উত্তর}
+translate b ObuilderOptHelp_maxReplies {প্রতিটি অবস্থানের জন্য সর্বাধিক কতজন প্রতিপক্ষ উত্তর দেয়।}
+translate b ObuilderOptTip_maxReplies {সবচেয়ে বেশি খেলা উত্তর প্রথমে আসে।}
+translate b ObuilderOpt_myAlternatives {আপনার বিকল্প}
+translate b ObuilderOptHelp_myAlternatives {আপনার পক্ষের জন্য দ্বিতীয় পছন্দ, আপনার প্রধান পদক্ষেপের পাশে।}
+translate b ObuilderOptTip_myAlternatives {0 = শুধুমাত্র একটি পদক্ষেপ। একটি বিকল্প তার সম্ভাব্যতা নীচের ওজন দ্বারা গুন দিয়ে শুরু হয়, তাই এর লাইন ছোট হয়।}
+translate b ObuilderOpt_altFactor {বিকল্প ওজন}
+translate b ObuilderOptHelp_altFactor {0 এবং 1 এর মধ্যে: আপনার দ্বিতীয় পছন্দের লাইন যত কম হবে, তত ছোট হবে।}
+translate b ObuilderOptTip_altFactor {বিকল্পের সম্ভাব্যতা হল অবস্থানের সম্ভাব্যতা বার এই ওজন।}
+translate b ObuilderOpt_theoryElo {আমার পদক্ষেপের জন্য সর্বনিম্ন Elo}
+translate b ObuilderOptHelp_theoryElo {আপনার চালগুলি অন্তত এই রেট করা খেলোয়াড়দের গেম থেকে বাছাই করা হয়। 0 = আপনার প্রতিপক্ষের ইলো।}
+translate b ObuilderOptTip_theoryElo {0 এর সাথে এটি আপনার প্রতিপক্ষের গড় Elo অনুসরণ করে, 2400 পর্যন্ত। আপনি যাদের সাথে দেখা করেন তাদের থেকে শক্তিশালী খেলোয়াড়দের কাছ থেকে শিখতে একটি সংখ্যা লিখুন।}
+translate b ObuilderOpt_trendYears {সাম্প্রতিক বছর}
+translate b ObuilderOptHelp_trendYears {প্রতিপক্ষের উত্তর এবং প্রবণতা শৈলীর জন্য কত সাম্প্রতিক বছর বর্তমান হিসাবে গণনা করা হয়।}
+translate b ObuilderOptTip_trendYears {চলতি বছর থেকে ফিরে গণনা করা হয়েছে। ফ্যাশন পরিবর্তন: বিশ বছর আগের একটি সাধারণ উত্তর আজ হয়তো কমই মিলবে।}
+translate b ObuilderOpt_modelGames {মডেল গেম}
+translate b ObuilderOptHelp_modelGames {আপনার পক্ষ থেকে জিতে নেওয়া একটি খেলা দিয়ে প্রতিটি লাইন শেষ হয় (যেখানে কোনো জয়ের মূল্য বেশি নয়)।}
+translate b ObuilderOptTip_modelGames {শক্তিশালী খেলোয়াড়দের পছন্দ করা হয়, সর্বোপরি আপনার পক্ষে এবং এমন প্রতিপক্ষের বিরুদ্ধে যা খুব বেশি দুর্বল নয়, এবং সাম্প্রতিক বছরগুলি। একটি হারানো খেলা দেখানো হয় না.}
+translate b ObuilderOpt_extendMain {লাইনগুলি চালিয়ে যান}
+translate b ObuilderOptHelp_extendMain {থ্রেশহোল্ডের নীচে একটি লাইন থামার পরিবর্তে সর্বাধিক বাজানো উত্তর দিয়ে চলে।}
+translate b ObuilderOpt_extendFloor {কতদূর লাইন চলতে থাকে}
+translate b ObuilderOptHelp_extendFloor {একটি লাইন থ্রেশহোল্ডের নীচে চলে যায় যখন এটির সম্ভাব্যতা থ্রেশহোল্ডের অন্তত এই ভাগ।}
+translate b ObuilderOptTip_extendFloor {বিরল রেখাগুলি এটির কাছাকাছি শুরু হয় এবং প্রধানগুলির চেয়ে তাড়াতাড়ি শেষ হয়৷ উচ্চতর = ছোট লাইন; 0 = সর্বোচ্চ গভীরতা পর্যন্ত।}
+translate b ObuilderOptTip_extendMain {থ্রেশহোল্ড তারপর সিদ্ধান্ত নেয় ফাইলের শাখা কোথায়; লাইনগুলি কিছুক্ষণের জন্য চলতে থাকে, তাদের সম্ভাবনা তত বেশি।}
+translate b ObuilderCriticals {বিরল কিন্তু বিপজ্জনক উত্তর যোগ করুন}
+translate b ObuilderCriticalsHelp {ফাঁদ, সরানো আপনার স্বাভাবিক উত্তর পরিচালনা করে না, শাস্তি দিতে ভুল: একটি ছোট লাইন, চিহ্নিত "কঠিন" বা "ভুল"}
+translate b ObuilderCriticalsTip {একটি ফাঁদ (যারা এটি খেলে তাদের রেটিংয়ের উপরে), একটি উত্তর যেখানে আপনার স্বাভাবিক উত্তর ব্যর্থ হয়, শুধুমাত্র একটি ভাল উত্তর সহ একটি উত্তর, বা শাস্তি দেওয়ার মতো একটি ভুল (একটি দ্রুত, স্পষ্ট জয় নয়, বা একটি তীক্ষ্ণ অবস্থান)। শেষ দুটি ক্লাউড মূল্যায়ন প্রয়োজন.}
+translate b ObuilderCritTrap {কৌতুকপূর্ণ: এর খেলোয়াড়রা তাদের রেটিংয়ের উপরে এলো %s স্কোর করে}
+translate b ObuilderCritNatural {জটিল: প্রাকৃতিক %s স্কোর %s%%, %s %s%%}
+translate b ObuilderCritOnly {কৌশলী: শুধুমাত্র %s ধরে}
+translate b ObuilderCritError {ভুল: শাস্তি দাও (%s)}
+translate b ObuilderRareLevel {আপনার স্তরে বিরল: %s%% সাম্প্রতিক গেমগুলির %s-%s, %s%% সব গেমের}
+translate b ObuilderRareNow {এখন বিরল: সাম্প্রতিক গেমগুলির %s%%, সমস্ত গেমের %s%%}
+translate b ObuilderStyled {শৈলী: %s}
+translate b ObuilderRefMain {প্রধান লাইন: %s%%, %s গেম}
+translate b ObuilderRefBest {ইঞ্জিনের সেরা: %s, %s গভীরতায় পরবর্তী পদক্ষেপের আগে %s}
+translate b ObuilderRefOtb {বোর্ডে সেরা: স্কোর %s%% খেলোয়াড়দের রেটিং পূর্বাভাসের চেয়ে বেশি, অন্যান্য চালের তুলনায় (%s গেমস)}
+translate b ObuilderBuild {নির্মাণ করুন}
+translate b ObuilderSearching {ডাটাবেস অনুসন্ধান করা হচ্ছে...}
+translate b ObuilderProgress {অবস্থান: %s, লাইন: %s}
+translate b ObuilderCancelled {বাতিল: গেমটিতে কিছুই যোগ করা হয়নি}
+translate b ObuilderMoved {নির্মাণের সময় বোর্ড পরিবর্তিত হয়েছে: গেমটিতে কিছুই যোগ করা হয়নি}
+translate b ObuilderSummary {এখন খেলায়: %s লাইন, %s নড়াচড়া, %s অর্ধ-চালিত গভীর}
+translate b ObuilderFromStart {শুরুর অবস্থান থেকে}
+translate b ObuilderGames {%s গেম}
+translate b ObuilderAhead {সম্প্রতি %s এর আগে}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate b WoodpeckerTitle {কাঠঠোকরা পদ্ধতি}
 translate b WoodpeckerColName {সেট}
@@ -636,6 +757,7 @@ translate b WoodpeckerRestAsk {বাকি দিনগুলি %s-এ শে�
 translate b WoodpeckerUnratedShort {%d অনুশীলনের মূল্যায়ন করা হয় না: সেখানে শুধুমাত্র লাইন গণনা করা হয়।}
 translate b WoodpeckerRes1 {সমাধান করা}
 translate b WoodpeckerRes2 {ব্যর্থ}
+translate b WoodpeckerPaceHead {গড়}
 translate b WoodpeckerPacePer {ব্যায়াম প্রতি}
 translate b WoodpeckerPaceTarget {লক্ষ্য %s s}
 translate b WoodpeckerCardStreak {স্ট্রিক}

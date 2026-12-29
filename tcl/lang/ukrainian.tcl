@@ -217,6 +217,7 @@ menuText Q ToolsEngineTournament "Турнір двигунів"  0 {Розпо�
 menuText Q ToolsTimeAnalysis "Аналіз часу" 0 {Показати часовий графік для поточної гри}
 menuText Q ToolsBookTuning "Книга тюнінг" 0 {Книга тюнінг}
 menuText Q ToolsCtgConvert "Конвертувати CTG в OBR..." 0 {Перетворіть книгу ChessBase CTG на книгу OpenBook Rich (.obr).}
+menuText Q ToolsOpeningBuilder "Відкриття Builder..." 0 {Додайте до відкритої гри, з позиції на дошці, рядки репертуару для вивчення}
 menuText Q ToolsRapidAnnotate "Анотація з графіка балів" 0 {Запишіть оцінки та анотації графіка оцінок двигуна в поточну гру (Ctrl+Shift+A)}
 menuText Q ToolsDownloadTWIC "Завантажити TWIC Games" 0 {Завантажте останні ігри The Week In Chess (TWIC).}
 menuText Q ToolsConnectHardware "Підключити обладнання" 8 {Підключіть зовнішнє обладнання}
@@ -492,6 +493,126 @@ translate Q LichessPuzzlesClock {Годинник}
 translate Q LichessPuzzlesRated {Оцінений}
 translate Q LichessPuzzlesGame {Гра}
 translate Q LichessPuzzlesNoNew {Для цих налаштувань не знайдено нових головоломок.\n\nСпробуйте змінити тему, складність або колір головоломки.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate Q ObuilderTitle {Відкриття Builder}
+translate Q ObuilderIntro {Додає до відкритої гри, з позиції дошки, основні лінії для вивчення. База даних ігор містить ходи: ваші – ті, які обирають сильні гравці, а суперника – ті, з якими ви, швидше за все, зустрінетеся. Механізм оцінювання хмари Lichess перевіряє їх і визначає, де закінчується кожен рядок. Ходи, які вже є в грі, залишаються.}
+translate Q ObuilderRepertoire {Репертуар}
+translate Q ObuilderLevel {Покриття}
+translate Q ObuilderLevelTip {Скільки відповідей опонента охоплює файл. Він не вибирає ваші ходи: вибирає середнє Ело ваших супротивників і стиль. Швидка підготовка: кілька рядків для перегляду перед грою. Клуб: відповіді зустрічалися найчастіше. Турнір: файл для вивчення та гри. Енциклопедичність: теж рідкісні відповіді. Кожен вибір заповнює поля Додатково.}
+translate Q ObuilderLevelDesc_quick {Лише основні відповіді, щоб переглянути перед грою: до %s рядків, %s переміщується вглиб}
+translate Q ObuilderLevelDesc_club {Відповіді, які ви зустрічаєте найчастіше: до %s рядків, %s переміщується вглиб}
+translate Q ObuilderLevelDesc_tournament {Також менш поширені відповіді, так що мало хто з опонентів може вас здивувати: до %s рядків, %s ходить глибоко}
+translate Q ObuilderLevelDesc_encyclopedic {Майже все, що грається, рідкісні відповіді також: до %s рядків, %s рухається глибоко}
+translate Q ObuilderLevel_quick {Швидка підготовка}
+translate Q ObuilderLevel_club {Клуб}
+translate Q ObuilderLevel_tournament {Турнір}
+translate Q ObuilderLevel_encyclopedic {Енциклопедичний}
+translate Q ObuilderCustom {Custom}
+translate Q ObuilderOppElo {Середнє Ело ваших суперників}
+translate Q ObuilderOppEloHelp {Ви також зустрінете сильніших гравців? Підвищуйте покриття, а не ело.}
+translate Q ObuilderOppEloTip {Середній рейтинг суперників, яких ви очікуєте: для однієї події, цієї події; в іншому випадку опоненти вашого минулого року. Це вирішує обидві сторони. Їхні відповіді зважуються на основі останніх ігор суперників у межах 200 очок; чим менше їх, тим більше враховується вся база даних. Ваші ходи вибирають гравці принаймні цього рейтингу (від 2400 і вище: принаймні 2400, вище цього ігор занадто мало). Протистоять файл і сильнішим супротивникам: вони покидають його рідше середніх. 0 = кожен суперник.}
+translate Q ObuilderStyle {Стиль ваших ходів}
+translate Q ObuilderStyle_main {Основні лінії}
+translate Q ObuilderStyleDesc_main {Ходи, які сильні гравці грають найчастіше}
+translate Q ObuilderStyleTip_main {Під час кожного вашого ходу, той, який найчастіше виконується в іграх, де ваша сторона має рейтинг принаймні Ело ваших суперників (Додатково: Мінімальне Ело для моїх ходів).}
+translate Q ObuilderStyle_trending {В тренді}
+translate Q ObuilderStyleDesc_trending {Що найбільше обирають сильні гравці за останні роки}
+translate Q ObuilderStyleTip_trending {Ход із найвищою часткою серед ігор сильних гравців за останні роки (Advanced: Recent years).}
+translate Q ObuilderStyle_sidelines {осторонь}
+translate Q ObuilderStyleDesc_sidelines {Менш зіграні, але хороші ходи: вони дивують суперника}
+translate Q ObuilderStyleTip_sidelines {Хід із 2-15 % партій, який є принаймні таким же хорошим, як і основний хід: за оцінкою хмари (в межах 0,3 від найкращого), якщо є, інакше зелений або ! / !? хід книжки, інакше оцінка виправлена ​​на кількість ігор і результативність як висока.}
+translate Q ObuilderStyle_sharp {Гострий}
+translate Q ObuilderStyleDesc_sharp {Складні позиції та вирішальні результати}
+translate Q ObuilderStyleTip_sharp {Невелика кількість нічиїх і результат не менше 45 %; королі, розташовані на протилежних крилах, вважаються на його користь.}
+translate Q ObuilderStyle_gambits {Гамбіти}
+translate Q ObuilderStyleDesc_gambits {Матеріал надається для ініціативи та розвитку}
+translate Q ObuilderStyleTip_gambits {Під час продовження, яке найчастіше грають, на вашій стороні є принаймні пішак вниз протягом кількох напівходів; він все одно повинен набрати принаймні 42 % і, з оцінкою хмари, бути не гіршим приблизно за -0,7.}
+translate Q ObuilderStyle_solid {Твердий}
+translate Q ObuilderStyleDesc_solid {Тихі позиції, біржі та невеликий ризик}
+translate Q ObuilderStyleTip_solid {Багато нічиїх, результат принаймні 48 % і фігури, які обмінюються протягом кількох півходів.}
+translate Q ObuilderStyleFallback {У позиціях %s стиль не знайшов ходу: там використовувалися основні лінії.}
+translate Q ObuilderSources {Джерела}
+translate Q ObuilderDatabase {Довідкова база даних}
+translate Q ObuilderDatabaseTip {Ігри, з яких отримана статистика. Спочатку вибирається база даних відкритого вікна дерева.}
+translate Q ObuilderDatabaseHelp {Важливо: кожен хід і відсоток походять від його ігор. Чим більше і новіше, тим краще.}
+translate Q ObuilderBook {книга}
+translate Q ObuilderBookTip {Книга OpenBook Rich (.obr) оцінює ходи: червоний і ? / ?! ніколи не вибирають, зелений і ! / !? один з них вважається звуком для Sidelines. Будь-яка книга, Polyglot (.bin) також, дає ваш останній хід рядка, де в базі даних немає ігор.}
+translate Q ObuilderNoBook {Жодної книги}
+translate Q ObuilderOtherBook {інші...}
+translate Q ObuilderNoBookHint {Ігри та оцінка хмари вирішують самостійно. Best — це книга ChessBase .ctg, яка позначає хороші та погані ходи (Інструменти: конвертувати CTG у OBR); без нього Elo2400.bin поставляється разом із програмою.}
+translate Q ObuilderObrHint {Ходи, які він позначає як погані, ніколи не вибираються, ті, які він позначає як хороші, зараховуються як надійні сторонні лінії.}
+translate Q ObuilderBinHint {Закінчує рядок, де в базі даних немає ігор: Elo2400.bin з тим, що вибрали більше 2400 гравців. Best — це книга ChessBase .ctg, яка також позначає хороші та погані ходи: Інструменти: Перетворення CTG на OBR.}
+translate Q ObuilderBookMove {книга}
+translate Q ObuilderCloudEval {Lichess оцінка хмари}
+translate Q ObuilderCloudEvalHelp {Думка двигуна щодо бокових ліній, гамбітів і кінця кожного рядка. Позиції (FEN) надсилаються на lichess.org.}
+translate Q ObuilderCloudEvalTip {Безкоштовно та без облікового запису. Використовується для якості бічних ліній і гамбітів, символу оцінки в кінці кожного рядка та вашого останнього ходу, коли в базі даних немає ігор. Часто відсутні глибокі позиції; без мережі файл все одно збирається.}
+translate Q ObuilderEvalDown {Lichess не відповів: файл було створено без оцінки хмари.}
+translate Q ObuilderEvalMove {оцінка хмари}
+translate Q ObuilderReplyStats {Напишіть, як часто відтворюється кожна відповідь}
+translate Q ObuilderReplyStatsHelp {Лише там, де опонент має більше ніж одну відповідь, наприклад: 3.Bc4 {Nf6 52%, Bc5 43% (52919 партій)}}
+translate Q ObuilderReplyStatsTip {Коментар перед відповідями миттєво повідомляє, як часто кожен грає. Номери є номерами всієї бази даних на день збирання, як у вікні дерева; Порядок рядків такий: спочатку відповіді ваших опонентів, які, швидше за все, сьогодні (див. їх Elo): відповідь, яка випереджає відповідь, яку грали більше в минулому, говорить «нещодавно попереду». Вимкніть його для чистішого позначення, наприклад, якщо файл перейде в маску.}
+translate Q ObuilderAdvanced {Просунутий}
+translate Q ObuilderOpt_pCutoff {Поріг ймовірності}
+translate Q ObuilderOptHelp_pCutoff {Відповідь суперника включається лише в тому випадку, якщо принаймні ця частка партій із стартової позиції досягає її. Нижче = більший файл.}
+translate Q ObuilderOptTip_pCutoff {Частка враховує лише вибір суперника: ваші власні ходи її не зменшують. Значення Quick prep містить кілька коротких рядків, Tournament — це файл гравця турніру.}
+translate Q ObuilderOpt_minGames {Мінімум ігор}
+translate Q ObuilderOptHelp_minGames {Відповідь, зіграна в меншій кількості ігор, не входить: занадто мало, щоб відрізнити звичку від випадку.}
+translate Q ObuilderOptTip_minGames {Враховано у всій довідковій базі. Відповідь, яка найчастіше грає, є винятком: лінія продовжується з нею до мінімальної кількості ігор для ваших ходів.}
+translate Q ObuilderOpt_minGamesMine {Мінімум ігор для ваших ходів}
+translate Q ObuilderOptHelp_minGamesMine {Один із ваших ходів є кандидатом, лише якщо сильні гравці зробили його принаймні стільки разів. З меншою кількістю ігор лінія зупиняється.}
+translate Q ObuilderOptTip_minGamesMine {Якщо жоден хід не досягає його серед партій сильних гравців, використовуються всі партії бази даних.}
+translate Q ObuilderOpt_maxPly {Максимальна глибина}
+translate Q ObuilderOptHelp_maxPly {Напівходи за вихідне положення.}
+translate Q ObuilderOptTip_maxPly {Лінія, яка зупиняється у ваш хід, все одно отримує ваш хід у кінці.}
+translate Q ObuilderOpt_maxLines {Максимум ліній}
+translate Q ObuilderOptHelp_maxLines {Обмеження на кількість рядків: зберігаються найбільш ймовірні.}
+translate Q ObuilderOptTip_maxLines {Лінії спочатку вирощуються з найімовірнішої позиції, тому кепка обрізає найрідкісніші, де б вони не були.}
+translate Q ObuilderOpt_maxReplies {Відповіді на позицію}
+translate Q ObuilderOptHelp_maxReplies {Максимальна кількість відповідей опонента для кожної позиції.}
+translate Q ObuilderOptTip_maxReplies {Найпопулярніші відповіді йдуть першими.}
+translate Q ObuilderOpt_myAlternatives {Ваші альтернативи}
+translate Q ObuilderOptHelp_myAlternatives {Другі варіанти для вашої сторони, поруч із вашим головним ходом.}
+translate Q ObuilderOptTip_myAlternatives {0 = лише один хід. Альтернатива починається з її ймовірності, помноженої на вагу нижче, тому її рядки коротші.}
+translate Q ObuilderOpt_altFactor {Вага альтернатив}
+translate Q ObuilderOptHelp_altFactor {Між 0 і 1: чим нижче, тим коротші лінії вашого другого вибору.}
+translate Q ObuilderOptTip_altFactor {Імовірність альтернативи – це ймовірність позиції, помножена на цю вагу.}
+translate Q ObuilderOpt_theoryElo {Мінімальне Ело для моїх ходів}
+translate Q ObuilderOptHelp_theoryElo {Ваші ходи вибираються з партій гравців, які мають принаймні цей рейтинг. 0 = Ело ваших опонентів.}
+translate Q ObuilderOptTip_theoryElo {З 0 воно відповідає середньому Ело Ваших опонентів, до 2400. Напишіть число, щоб навчитися у сильніших гравців, ніж ті, яких Ви зустрічаєте.}
+translate Q ObuilderOpt_trendYears {Останні роки}
+translate Q ObuilderOptHelp_trendYears {Скільки останніх років вважається поточним, для відповідей опонента та для стилю "Тенденції".}
+translate Q ObuilderOptTip_trendYears {Відлік від поточного року. Мода змінюється: відповідь, поширена двадцять років тому, навряд чи зустрінеться сьогодні.}
+translate Q ObuilderOpt_modelGames {Модельні ігри}
+translate Q ObuilderOptHelp_modelGames {Закінчує кожну лінію грою, з якої можна вчитися, виграною на вашій стороні (нічия, де жодна перемога не має великої вартості).}
+translate Q ObuilderOptTip_modelGames {Перевага надається сильним гравцям, перш за все на вашій стороні та проти суперника не набагато слабшого та останніх років. Програна гра ніколи не показується.}
+translate Q ObuilderOpt_extendMain {Продовжити рядки}
+translate Q ObuilderOptHelp_extendMain {Нижче порогу рядок продовжується з найбільш відтвореною відповіддю замість зупинки.}
+translate Q ObuilderOpt_extendFloor {Як далеко тривають лінії}
+translate Q ObuilderOptHelp_extendFloor {Лінія проходить нижче порогового значення, тоді як її ймовірність становить принаймні цю частку порогового значення.}
+translate Q ObuilderOptTip_extendFloor {Рідкісні лінії починаються ближче до нього і закінчуються раніше, ніж основні. Вищі = коротші лінії; 0 = до максимальної глибини.}
+translate Q ObuilderOptTip_extendMain {Тоді поріг визначає, де розгалужується файл; рядки тривають деякий час, чим більше, тим більш імовірні.}
+translate Q ObuilderCriticals {Додайте рідкісні, але небезпечні відповіді}
+translate Q ObuilderCriticalsHelp {Пастки, рухи, які ваша природна відповідь не враховує, помилки для покарання: коротка лінія з позначкою «Хитро» або «Помилка»}
+translate Q ObuilderCriticalsTip {Пастка (той, хто в неї грає, отримує більше балів за свій рейтинг), відповідь, у якій ваша природна відповідь не вдається, відповідь лише з однією правильною відповіддю або помилка, яку варто покарати (швидка, неочевидна перемога чи гостра позиція). Останні два потребують оцінки хмари.}
+translate Q ObuilderCritTrap {Складно: його гравці набирають %s Ело вище свого рейтингу}
+translate Q ObuilderCritNatural {Складно: природні %s бали %s%%, %s %s%%}
+translate Q ObuilderCritOnly {Складно: лише %s має місце}
+translate Q ObuilderCritError {Помилка: покарати (%s)}
+translate Q ObuilderRareLevel {Рідкісні на вашому рівні: %s%% останніх ігор на %s-%s, %s%% усіх ігор}
+translate Q ObuilderRareNow {Зараз рідко: %s%% з останніх ігор, %s%% з усіх ігор}
+translate Q ObuilderStyled {Стиль: %s}
+translate Q ObuilderRefMain {Основні лінії: ігри %s%%, %s}
+translate Q ObuilderRefBest {Найкращий механізм: %s, %s попереду наступного ходу на глибині %s}
+translate Q ObuilderRefOtb {Найкраще за дошкою: набирає %s%% більше очок, ніж прогнозують рейтинги гравців, порівняно з іншими ходами (%s ігор)}
+translate Q ObuilderBuild {Будувати}
+translate Q ObuilderSearching {Пошук у базі даних...}
+translate Q ObuilderProgress {Позиції: %s, лінії: %s}
+translate Q ObuilderCancelled {Скасовано: до гри нічого не додано}
+translate Q ObuilderMoved {Дошка змінювалася під час збірки: до гри нічого не додавалося}
+translate Q ObuilderSummary {Зараз у грі: %s лінії, %s ходи, %s напівходи в глибину}
+translate Q ObuilderFromStart {З вихідного положення}
+translate Q ObuilderGames {%s ігри}
+translate Q ObuilderAhead {нещодавно попереду %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate Q WoodpeckerTitle {Метод Дятла}
 translate Q WoodpeckerColName {встановити}
@@ -637,6 +758,7 @@ translate Q WoodpeckerRestAsk {Решта днів закінчується %s. 
 translate Q WoodpeckerUnratedShort {%d вправи не оцінюються: тут зараховується лише лінія.}
 translate Q WoodpeckerRes1 {вирішено}
 translate Q WoodpeckerRes2 {не вдалося}
+translate Q WoodpeckerPaceHead {Середній}
 translate Q WoodpeckerPacePer {за вправу}
 translate Q WoodpeckerPaceTarget {мета %s с}
 translate Q WoodpeckerCardStreak {Смуга}

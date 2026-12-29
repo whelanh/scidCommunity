@@ -217,6 +217,7 @@ menuText C ToolsEngineTournament "Motorov turnaj"  0 {Zante turnaj mezi achovmi 
 menuText C ToolsTimeAnalysis "asov analza" 0 {Zobrazit graf hodin pro aktuln hru}
 menuText C ToolsBookTuning "Ladn knihovny zahjen" 0 {Ladn knihovny zahjen}
 menuText C ToolsCtgConvert "Převést CTG na OBR..." 0 {Převeďte knihu ChessBase CTG na knihu OpenBook Rich (.obr).}
+menuText C ToolsOpeningBuilder "Otevírá se Builder..." 0 {Přidejte do otevřené hry z pozice desky repertoárové řady ke studiu}
 menuText C ToolsRapidAnnotate "Anotace z grafu skóre" 0 {Zapište hodnocení a anotace grafu skóre motoru do aktuální hry (Ctrl+Shift+A)}
 menuText C ToolsDownloadTWIC "Sthnte si hry TWIC" 0 {Sthnte si nejnovj hry The Week In Chess (TWIC).}
 menuText C ToolsConnectHardware "Pipojit hardware" 0 {Pipojit extern hardware}
@@ -495,6 +496,126 @@ translate C LichessPuzzlesClock {Hodiny}
 translate C LichessPuzzlesRated {Hodnoceno}
 translate C LichessPuzzlesGame {Hra}
 translate C LichessPuzzlesNoNew {Pro tato nastavení nebyly nalezeny žádné nové hádanky.\n\nZkuste změnit téma, obtížnost nebo barvu hádanky.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate C ObuilderTitle {Otevření Builderu}
+translate C ObuilderIntro {Přidává do otevřené hry, z pozice na desce, základní linie ke studiu. Databáze her poskytuje tahy: vaše jsou ty, které si vybírají silní hráči, soupeřovy ty, které pravděpodobně potkáte. Vyhodnocení enginu cloudu Lichess je zkontroluje a posoudí, kde každý řádek končí. Tahy již ve hře zůstávají.}
+translate C ObuilderRepertoire {Repertoár}
+translate C ObuilderLevel {Krytí}
+translate C ObuilderLevelTip {Kolik oponentových odpovědí soubor pokrývá. Nevybírá si vaše tahy: Průměrné Elo a styl vašich soupeřů ano. Rychlá příprava: pár řádků, které si před zápasem prohlédnete. Klub: odpovědi se setkaly nejčastěji. Turnaj: soubor ke studiu a hraní. Encyklopedie: také vzácné odpovědi. Každá volba vyplní pole Upřesnit.}
+translate C ObuilderLevelDesc_quick {Pouze hlavní odpovědi, které je třeba si před hrou prohlédnout: až %s řádků, %s se pohybuje hluboko}
+translate C ObuilderLevelDesc_club {Odpovědi, se kterými se setkáte nejčastěji: až %s řádků, %s se pohybuje hluboko}
+translate C ObuilderLevelDesc_tournament {Také méně obvyklé odpovědi, takže vás může překvapit jen málo soupeřů: až %s řádků, %s se pohybuje hluboko}
+translate C ObuilderLevelDesc_encyclopedic {Téměř vše, co se hraje, také vzácné odpovědi: až %s řádků, %s se pohybuje hluboko}
+translate C ObuilderLevel_quick {Rychlá příprava}
+translate C ObuilderLevel_club {Klub}
+translate C ObuilderLevel_tournament {Turnaj}
+translate C ObuilderLevel_encyclopedic {Encyklopedický}
+translate C ObuilderCustom {Zvyk}
+translate C ObuilderOppElo {Průměrné Elo vašich soupeřů}
+translate C ObuilderOppEloHelp {Potkáte i silnější hráče? Zvyšte pokrytí, ne Elo.}
+translate C ObuilderOppEloTip {Průměrné hodnocení oponentů, které očekáváte: pro jednu událost, tato událost; jinak to od soupeřů z vašeho loňského roku. Rozhoduje obě strany. Jejich odpovědi jsou váženy na nedávné hry soupeřů v rozmezí 200 bodů; čím méně jich je, tím více se počítá celá databáze. Vaše tahy jsou ty, které volí hráči alespoň s tímto hodnocením (od 2400 výše: alespoň 2400, nad tím je her příliš málo). Soubor obstojí i proti silnějším protivníkům: opouštějí jej méně často než průměrní. 0 = každý soupeř.}
+translate C ObuilderStyle {Styl vašich pohybů}
+translate C ObuilderStyle_main {Hlavní linie}
+translate C ObuilderStyleDesc_main {Nejvíce hrají tahy silní hráči}
+translate C ObuilderStyleTip_main {V každém z vašich tahů se hraje nejčastěji ve hrách, kde je vaše strana hodnocena alespoň Elo vašich soupeřů (Advanced: Minimum Elo for my moves).}
+translate C ObuilderStyle_trending {Trendy}
+translate C ObuilderStyleDesc_trending {Co si silní hráči v posledních letech nejvíce vybírají}
+translate C ObuilderStyleTip_trending {Krok s nejvyšším podílem mezi hrami silných hráčů posledních let (Advanced: Recent years).}
+translate C ObuilderStyle_sidelines {Sidelines}
+translate C ObuilderStyleDesc_sidelines {Méně hrané, ale zdravé pohyby: překvapí soupeře}
+translate C ObuilderStyleTip_sidelines {Tah s 2-15 % her, který je alespoň tak dobrý jako hlavní tah: podle cloudového hodnocení (v rozmezí 0,3 od nejlepších), když je jeden, jinak zelená nebo ! / !? knižní tah, jinak skóre opravené na počet her a stejně vysoký výkon.}
+translate C ObuilderStyle_sharp {Ostrý}
+translate C ObuilderStyleDesc_sharp {Složité pozice a rozhodující výsledky}
+translate C ObuilderStyleTip_sharp {Málo remíz a skóre alespoň 45 %; králové na protilehlých křídlech počítají v její prospěch.}
+translate C ObuilderStyle_gambits {Gambity}
+translate C ObuilderStyleDesc_gambits {Materiál daný pro iniciativu a rozvoj}
+translate C ObuilderStyleTip_gambits {V nejhranějším pokračování je vaše strana alespoň o pěšce dolů během několika půltahů; stále musí dosáhnout alespoň 42 % a při hodnocení cloudu nesmí být horší než asi -0,7.}
+translate C ObuilderStyle_solid {Solidní}
+translate C ObuilderStyleDesc_solid {Klidné pozice, výměny a malé riziko}
+translate C ObuilderStyleTip_solid {Mnoho tahů, skóre alespoň 48 % a figurky vyměněné během několika půltahů.}
+translate C ObuilderStyleFallback {V pozicích %s styl nenašel žádný pohyb: byly tam použity hlavní čáry.}
+translate C ObuilderSources {Zdroje}
+translate C ObuilderDatabase {Referenční databáze}
+translate C ObuilderDatabaseTip {Hry, ze kterých pocházejí statistiky. Jako první je vybrána databáze otevřeného stromového okna.}
+translate C ObuilderDatabaseHelp {Zásadní: každý pohyb a procento pochází z jeho her. Čím větší a novější, tím lepší.}
+translate C ObuilderBook {Rezervovat}
+translate C ObuilderBookTip {Kniha OpenBook Rich (.obr) hodnotí tahy: červená a ? / ?! ty se nikdy nevybírají, zelené a ! / !? ty se počítají jako zvuk pro Sidelines. Jakákoli kniha, také Polyglot (.bin), poskytuje váš poslední tah řádku, kde databáze neobsahuje žádné hry.}
+translate C ObuilderNoBook {Žádná kniha}
+translate C ObuilderOtherBook {Ostatní...}
+translate C ObuilderNoBookHint {Hry a cloudové hodnocení rozhodují samy. Nejlepší je ChessBase .ctg kniha, která označuje dobré a špatné tahy (Nástroje: Převést CTG na OBR); bez jednoho je Elo2400.bin dodáván s programem.}
+translate C ObuilderObrHint {Pohyby, které označí jako špatné, se nikdy nevyberou, ty, které označí jako dobré, se počítají jako zvukové vedlejší linie.}
+translate C ObuilderBinHint {Ukončuje řádek, kde databáze neobsahuje žádné hry: Elo2400.bin s tím, co si vybrali hráči nad 2400. Nejlepší je kniha ChessBase .ctg, která také označuje dobré a špatné tahy: Nástroje: Převést CTG na OBR.}
+translate C ObuilderBookMove {rezervovat}
+translate C ObuilderCloudEval {Lichess hodnocení cloudu}
+translate C ObuilderCloudEvalHelp {Názor motoru na Sidelines, Gambits a konec každého řádku. Pozice (FEN) se zasílají na lichess.org.}
+translate C ObuilderCloudEvalTip {Zdarma a bez účtu. Používá se pro kvalitu Sidelines a Gambits, symbol hodnocení na konci každého řádku a váš poslední tah, kde databáze neobsahuje žádné hry. Často chybí hluboké polohy; bez sítě je soubor stejně vytvořen.}
+translate C ObuilderEvalDown {Lichess neodpověděl: soubor byl vytvořen bez vyhodnocení cloudu.}
+translate C ObuilderEvalMove {cloudové hodnocení}
+translate C ObuilderReplyStats {Napište, jak často se jednotlivé odpovědi přehrávají}
+translate C ObuilderReplyStatsHelp {Pouze pokud má soupeř více než jednu odpověď, například: 3.Bc4 {Nf6 52 %, Bc5 43 % (52919 her)}}
+translate C ObuilderReplyStatsTip {Komentář před odpověďmi vám na první pohled sdělí, jak často se každá hraje. Čísla jsou čísla celé databáze v den sestavení, jako v okně Strom; pořadí je pořadí řádků, první odpovědi s největší pravděpodobností dnes od vašich soupeřů (viz jejich Elo): ten, který předběhl odpověď, která se hrála více v minulosti, říká „nedávno před“ tím. Vypněte jej pro čistší zápis, například pokud soubor přejde do masky.}
+translate C ObuilderAdvanced {Moderní}
+translate C ObuilderOpt_pCutoff {Práh pravděpodobnosti}
+translate C ObuilderOptHelp_pCutoff {Soupeřova odpověď je zahrnuta pouze v případě, že jí dosáhne alespoň tento podíl her ze startovní pozice. Nižší = větší soubor.}
+translate C ObuilderOptTip_pCutoff {Podíl započítává pouze soupeřovy volby: vaše vlastní tahy jej nesnižují. Hodnota Quick prep poskytuje několik krátkých řádků, turnaj je soubor turnajového hráče.}
+translate C ObuilderOpt_minGames {Minimální počet her}
+translate C ObuilderOptHelp_minGames {Odpověď odehraná v menším počtu her nevstoupí: příliš málo na to, aby rozeznalo zvyk od náhody.}
+translate C ObuilderOptTip_minGames {Započítáno v celé referenční databázi. Nejhranější odpovědí je výjimka: řada s ní pokračuje až na minimum her pro vaše tahy.}
+translate C ObuilderOpt_minGamesMine {Minimální počet her pro vaše pohyby}
+translate C ObuilderOptHelp_minGamesMine {Jeden z vašich tahů je kandidátem pouze tehdy, pokud jej silní hráči hráli alespoň tolikrát. S menším počtem her se linka zastaví.}
+translate C ObuilderOptTip_minGamesMine {Pokud mezi hrami silných hráčů nedosáhne žádný tah, jsou použity všechny hry z databáze.}
+translate C ObuilderOpt_maxPly {Maximální hloubka}
+translate C ObuilderOptHelp_maxPly {Poloviční pohyby za výchozí pozici.}
+translate C ObuilderOptTip_maxPly {Linka, která se zastaví ve vašem tahu, vás na konci stále dostane.}
+translate C ObuilderOpt_maxLines {Maximum linek}
+translate C ObuilderOptHelp_maxLines {Omezení počtu řádků: ponechány ty nejpravděpodobnější.}
+translate C ObuilderOptTip_maxLines {Čáry se pěstují z nejpravděpodobnější pozice jako první, takže čepice řeže ty nejvzácnější, ať jsou kdekoli.}
+translate C ObuilderOpt_maxReplies {Odpovědi na pozici}
+translate C ObuilderOptHelp_maxReplies {Kolik soupeřů odpoví maximálně na každou pozici.}
+translate C ObuilderOptTip_maxReplies {Nejhranější odpovědi jsou na prvním místě.}
+translate C ObuilderOpt_myAlternatives {Vaše alternativy}
+translate C ObuilderOptHelp_myAlternatives {Druhá volba pro vaši stranu, vedle vašeho hlavního tahu.}
+translate C ObuilderOptTip_myAlternatives {0 = pouze jeden tah. Alternativa začíná svou pravděpodobností vynásobenou váhou níže, takže její čáry jsou kratší.}
+translate C ObuilderOpt_altFactor {Váha alternativ}
+translate C ObuilderOptHelp_altFactor {Mezi 0 a 1: čím nižší, tím kratší jsou řádky druhé volby.}
+translate C ObuilderOptTip_altFactor {Pravděpodobnost alternativy je pravděpodobnost pozice krát tato váha.}
+translate C ObuilderOpt_theoryElo {Minimální Elo pro mé pohyby}
+translate C ObuilderOptHelp_theoryElo {Vaše pohyby jsou vybírány z her hráčů, kteří mají alespoň toto hodnocení. 0 = Elo vašich protivníků.}
+translate C ObuilderOptTip_theoryElo {S 0 sleduje průměrné Elo vašich soupeřů až do 2400. Napište číslo, které se budete učit od silnějších hráčů, než jsou ti, které potkáte.}
+translate C ObuilderOpt_trendYears {Poslední roky}
+translate C ObuilderOptHelp_trendYears {Kolik posledních let se počítá jako aktuální, pro odpovědi soupeře a pro styl Trending.}
+translate C ObuilderOptTip_trendYears {Počítáno zpětně od aktuálního roku. Móda se mění: odpověď běžná před dvaceti lety se dnes stěží setká.}
+translate C ObuilderOpt_modelGames {Modelové hry}
+translate C ObuilderOptHelp_modelGames {Zakončí každou linii hrou, ze které se můžete poučit, vyhranou na vaší straně (remíza, kde žádná výhra nestojí za mnoho).}
+translate C ObuilderOptTip_modelGames {Preferováni jsou silní hráči, především na vaší straně a proti soupeři ne o moc slabšímu a poslední roky. Prohraná hra se nikdy neukáže.}
+translate C ObuilderOpt_extendMain {Pokračujte v řádcích}
+translate C ObuilderOptHelp_extendMain {Pod prahem pokračuje řádek s nejhranější odpovědí místo zastavení.}
+translate C ObuilderOpt_extendFloor {Jak daleko linky pokračují}
+translate C ObuilderOptHelp_extendFloor {Čára pokračuje pod prahovou hodnotou, přičemž její pravděpodobnost je alespoň tento podíl prahové hodnoty.}
+translate C ObuilderOptTip_extendFloor {Vzácné linie začínají blíže k němu a končí dříve než ty hlavní. Vyšší = kratší řádky; 0 = až do maximální hloubky.}
+translate C ObuilderOptTip_extendMain {Práh pak rozhoduje o tom, kde se soubor větví; řádky ještě chvíli pokračují, čím více, tím jsou pravděpodobnější.}
+translate C ObuilderCriticals {Přidejte vzácné, ale nebezpečné odpovědi}
+translate C ObuilderCriticalsHelp {Pasti, pohyby, vaše přirozená odpověď nezvládá, chyby k potrestání: krátká čára, označená jako „Tricky“ nebo „Chyba“}
+translate C ObuilderCriticalsTip {Past (kdo ji hraje, má vyšší skóre než své hodnocení), odpověď, kde vaše přirozená odpověď selže, odpověď s jedinou dobrou odpovědí nebo chyba hodná potrestání (rychlá, neviditelná výhra nebo ostrá pozice). Poslední dva potřebují cloudové vyhodnocení.}
+translate C ObuilderCritTrap {Tricky: jeho hráči mají skóre %s Elo nad svým hodnocením}
+translate C ObuilderCritNatural {Záludné: přirozené %s skóre %s%%, %s %s%%}
+translate C ObuilderCritOnly {Záludné: drží pouze %s}
+translate C ObuilderCritError {Chyba: potrestat to (%s)}
+translate C ObuilderRareLevel {Vzácné na vaší úrovni: %s%% posledních her na %s-%s, %s%% všech her}
+translate C ObuilderRareNow {Nyní vzácné: %s%% z posledních her, %s%% ze všech her}
+translate C ObuilderStyled {Styl: %s}
+translate C ObuilderRefMain {Hlavní linie: %s%%, %s hry}
+translate C ObuilderRefBest {Nejlepší motor: %s, %s před dalším pohybem v hloubce %s}
+translate C ObuilderRefOtb {Nejlepší ze všech: skóre %s%% více, než předpovídají hodnocení hráčů, ve srovnání s ostatními tahy (%s hry)}
+translate C ObuilderBuild {Vytvořit}
+translate C ObuilderSearching {Prohledávání databáze...}
+translate C ObuilderProgress {Pozice: %s, řádky: %s}
+translate C ObuilderCancelled {Zrušeno: do hry nebylo nic přidáno}
+translate C ObuilderMoved {Deska se během sestavení změnila: do hry nebylo nic přidáno}
+translate C ObuilderSummary {Nyní ve hře: %s řádky, %s tahy, %s půltahy hluboko}
+translate C ObuilderFromStart {Z výchozí pozice}
+translate C ObuilderGames {%s hry}
+translate C ObuilderAhead {nedávno před %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate C WoodpeckerTitle {Metoda datel}
 translate C WoodpeckerColName {Soubor}
@@ -640,6 +761,7 @@ translate C WoodpeckerRestAsk {Ostatní dny končí %s. Přesto spustit cyklus %
 translate C WoodpeckerUnratedShort {%d cvičení se nevyhodnocují: počítá se pouze řádek.}
 translate C WoodpeckerRes1 {vyřešeno}
 translate C WoodpeckerRes2 {nepodařilo}
+translate C WoodpeckerPaceHead {Průměrný}
 translate C WoodpeckerPacePer {za cvičení}
 translate C WoodpeckerPaceTarget {cíl %s s}
 translate C WoodpeckerCardStreak {Pruh}

@@ -217,6 +217,7 @@ menuText V ToolsEngineTournament "טורניר מנועים"  0 {התחל טור
 menuText V ToolsTimeAnalysis "ניתוח זמן" 0 {הצג גרף זמן שעון עבור המשחק הנוכחי}
 menuText V ToolsBookTuning "כוונון ספרים" 0 {כוונון ספרים}
 menuText V ToolsCtgConvert "המרת CTG ל-OBR..." 0 {המר ספר ChessBase CTG לספר OpenBook Rich (.obr).}
+menuText V ToolsOpeningBuilder "פותח את Builder..." 0 {הוסף למשחק הפתוח, מעמדת הלוח, את שורות הרפרטואר ללימוד}
 menuText V ToolsRapidAnnotate "הערה מגרף הניקוד" 0 {כתוב את ההערכות וההערות של גרף ניקוד המנוע לתוך המשחק הנוכחי (Ctrl+Shift+A)}
 menuText V ToolsDownloadTWIC "Download TWIC Games" 0 {הורד את המשחקים האחרונים של The Week In Chess (TWIC).}
 menuText V ToolsConnectHardware "חבר חומרה" 8 {חבר חומרה חיצונית}
@@ -492,6 +493,126 @@ translate V LichessPuzzlesClock {שָׁעוֹן}
 translate V LichessPuzzlesRated {מדורג}
 translate V LichessPuzzlesGame {מִשְׂחָק}
 translate V LichessPuzzlesNoNew {לא נמצאו פאזלים חדשים עבור ההגדרות האלה.\n\nנסה לשנות את הנושא, הקושי או צבע הפאזל.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate V ObuilderTitle {פתיחת Builder}
+translate V ObuilderIntro {מוסיף למשחק הפתוח, מעמדת הלוח, את הקווים החיוניים ללימוד. מאגר משחקים נותן את המהלכים: שלך הם אלה ששחקנים חזקים בוחרים, של היריב אלה שאתה צפוי לפגוש. הערכות המנוע של ענן Lichess בודקות אותן ושפוטות היכן מסתיימת כל שורה. המהלכים כבר במשחק נשארים.}
+translate V ObuilderRepertoire {רֶפֶּרטוּאָר}
+translate V ObuilderLevel {כיסוי}
+translate V ObuilderLevelTip {כמה מהתשובות של היריב מכסה הקובץ. זה לא בוחר את המהלכים שלך: אלו הממוצע של היריבים שלך והסגנון כן. הכנה מהירה: כמה שורות להסתכל עליהם לפני משחק. מועדון: התשובות נפגשו לרוב. טורניר: קובץ ללמוד ולשחק ממנו. אנציקלופדית: גם התשובות הנדירות. כל בחירה ממלאת את השדות המתקדם.}
+translate V ObuilderLevelDesc_quick {רק התשובות הראשיות, להסתכל עליהן לפני משחק: עד %s שורות, %s נע לעומק}
+translate V ObuilderLevelDesc_club {התשובות שתפגשו בתדירות הגבוהה ביותר: עד %s שורות, %s נע לעומק}
+translate V ObuilderLevelDesc_tournament {גם התשובות הפחות נפוצות, כך שמעט יריבים יכולים להפתיע אותך: עד %s שורות, %s נע עמוק}
+translate V ObuilderLevelDesc_encyclopedic {כמעט כל מה שמושמע, גם תשובות נדירות: עד %s שורות, %s נע עמוק}
+translate V ObuilderLevel_quick {הכנה מהירה}
+translate V ObuilderLevel_club {מוֹעֲדוֹן}
+translate V ObuilderLevel_tournament {טוּרנִיר}
+translate V ObuilderLevel_encyclopedic {אנציקלופדית}
+translate V ObuilderCustom {מִנְהָג}
+translate V ObuilderOppElo {אלו ממוצע של היריבים שלך}
+translate V ObuilderOppEloHelp {האם תפגשו גם שחקנים חזקים יותר? הרם את הכיסוי, לא את האל.}
+translate V ObuilderOppEloTip {הדירוג הממוצע של היריבים שאתה מצפה להם: עבור אירוע אחד, של אותו אירוע; אחרת זה של היריבים של השנה האחרונה שלך. זה מחליט על שני הצדדים. התשובות שלהם נשקללות על המשחקים האחרונים של היריבים בטווח של 200 נקודות ממנו; ככל שפחות אלה, כך מסד הנתונים כולו נחשב יותר. המהלכים שלך הם אלו שנבחרו על ידי שחקנים בדירוג הזה לפחות (מ-2400 ומעלה: של לפחות 2400, מעל זה המשחקים מעטים מדי). הקובץ מחזיק גם נגד יריבים חזקים יותר: הם עוזבים אותו בתדירות נמוכה יותר מאשר יריבים ממוצעים. 0 = כל יריב.}
+translate V ObuilderStyle {סגנון המהלכים שלך}
+translate V ObuilderStyle_main {קווים ראשיים}
+translate V ObuilderStyleDesc_main {המהלכים ששחקנים חזקים משחקים הכי הרבה}
+translate V ObuilderStyleTip_main {בכל אחד מהמהלכים שלך, זה ששיחק הכי הרבה במשחקים שבהם הצד שלך מדורג לפחות אלו של היריבים שלך (מתקדם: מינימום אלו למהלכים שלי).}
+translate V ObuilderStyle_trending {מגמות}
+translate V ObuilderStyleDesc_trending {איזה שחקנים חזקים הכי בוחרים בשנים האחרונות}
+translate V ObuilderStyleTip_trending {המהלך עם הנתח הגבוה ביותר מבין משחקי השחקנים החזקים של השנים האחרונות (מתקדם: השנים האחרונות).}
+translate V ObuilderStyle_sidelines {קווי צד}
+translate V ObuilderStyleDesc_sidelines {פחות משוחק אבל מהלכים קוליים: הם מפתיעים את היריב}
+translate V ObuilderStyleTip_sidelines {מהלך עם 2-15% מהמשחקים שהוא טוב לפחות כמו המהלך הראשי: לפי הערכת הענן (בטווח של 0.3 מהטובים ביותר) כשיש אחד, אחר ירוק או ! /!? מהלך ספר, אחרת ציון מתוקן למספר המשחקים וביצועים גבוהים.}
+translate V ObuilderStyle_sharp {חַד}
+translate V ObuilderStyleDesc_sharp {עמדות מורכבות ותוצאות מכריעות}
+translate V ObuilderStyleTip_sharp {מעט תיקו וציון של 45% לפחות; מלכים המוצבים על כנפיים מנוגדות נחשבים לטובתו.}
+translate V ObuilderStyle_gambits {גמביטים}
+translate V ObuilderStyleDesc_gambits {חומר שניתן ליוזמה ופיתוח}
+translate V ObuilderStyleTip_gambits {לאורך ההמשך המשוחק ביותר הצד שלך הוא לפחות פיון למטה תוך כמה מהלכים למחצה; הוא עדיין חייב לקבל ציון של לפחות 42%, ועם הערכת הענן, לא להיות גרוע יותר מ-0.7 בערך.}
+translate V ObuilderStyle_solid {מוּצָק}
+translate V ObuilderStyleDesc_solid {עמדות שקטות, חילופים ומעט סיכון}
+translate V ObuilderStyleTip_solid {תוצאות תיקו רבות, ציון של לפחות 48% וחתיכות שהוחלפו תוך כמה מהלכים למחצה.}
+translate V ObuilderStyleFallback {בעמדות %s הסגנון לא מצא מהלך: שם נעשה שימוש בקווים ראשיים.}
+translate V ObuilderSources {מקורות}
+translate V ObuilderDatabase {מאגר מידע}
+translate V ObuilderDatabaseTip {המשחקים מהם מגיעות הסטטיסטיקה. מסד הנתונים של חלון עץ פתוח נבחר תחילה.}
+translate V ObuilderDatabaseHelp {חיוני: כל מהלך ואחוז מגיעים מהמשחקים שלו. כמה שיותר גדול ועדכני יותר, יותר טוב.}
+translate V ObuilderBook {סֵפֶר}
+translate V ObuilderBookTip {ספר OpenBook עשיר (.obr) שופט את המהלכים: אדום ו-? /?! אלה לעולם לא נבחרו, ירוק ו! /!? אלה נחשבים כסאונד עבור Sidelines. כל ספר, גם Polyglot (.bin), נותן את המהלך האחרון שלך בשורה שבה למסד הנתונים אין משחקים.}
+translate V ObuilderNoBook {אין ספר}
+translate V ObuilderOtherBook {אַחֵר...}
+translate V ObuilderNoBookHint {המשחקים והערכת הענן מחליטים לבד. Best הוא ספר ChessBase .ctg, המסמן מהלכים טובים ורעים (כלים: המרת CTG ל-OBR); בלי אחד, Elo2400.bin מגיע עם התוכנית.}
+translate V ObuilderObrHint {המהלכים שהוא מסמן כרעים לעולם אינם נבחרים, אלו שהוא מסמן כטובים נחשבים כשולי צלילים.}
+translate V ObuilderBinHint {מסתיימת שורה שבה למסד הנתונים אין משחקים: Elo2400.bin עם מה ששחקנים מעל 2400 בחרו. Best הוא ספר ChessBase .ctg, המסמן גם מהלכים טובים ורעים: כלים: המרת CTG ל-OBR.}
+translate V ObuilderBookMove {סֵפֶר}
+translate V ObuilderCloudEval {Lichess הערכת ענן}
+translate V ObuilderCloudEvalHelp {חוות דעת של מנוע על Sidelines, Gambits וסוף כל שורה. העמדות (FEN) נשלחות אל lichess.org.}
+translate V ObuilderCloudEvalTip {חינם וללא חשבון. משמש לאיכות של Sidelines ו-Gambits, סמל הערכה בסוף כל שורה, והצעד האחרון שלך שבו במסד הנתונים אין משחקים. לעתים קרובות חסרות עמדות עמוקות; ללא רשת הקובץ נבנה בכל מקרה.}
+translate V ObuilderEvalDown {Lichess לא ענה: הקובץ נבנה ללא הערכת הענן.}
+translate V ObuilderEvalMove {הערכת ענן}
+translate V ObuilderReplyStats {כתוב באיזו תדירות כל תשובה מושמעת}
+translate V ObuilderReplyStatsHelp {רק כאשר ליריב יש יותר מתשובה אחת, למשל: 3.Bc4 {Nf6 52%, Bc5 43% (52919 משחקים)}}
+translate V ObuilderReplyStatsTip {הערה לפני התשובות אומרת לך במבט חטוף באיזו תדירות כל אחד מהם מושמע. המספרים הם אלה של מסד הנתונים כולו ביום הבנייה, כמו בחלון העץ; הסדר הוא זה של השורות, ראשית התשובות שסביר להניח שהיום מיריבים שלך (ראה את ה-Elo שלהם): אחד שעקף תשובה ששיחקה יותר בעבר אומר "לאחרונה לפניה". כבה את זה עבור סימון נקי יותר, למשל אם הקובץ ייכנס למסכה.}
+translate V ObuilderAdvanced {מִתקַדֵם}
+translate V ObuilderOpt_pCutoff {סף הסתברות}
+translate V ObuilderOptHelp_pCutoff {תשובת יריב נכללת רק אם לפחות חלק זה של המשחקים מעמדת ההתחלה מגיע אליו. תחתון = קובץ גדול יותר.}
+translate V ObuilderOptTip_pCutoff {המניה סופרת רק את הבחירות של היריב: המהלכים שלך לא מפחיתים אותה. הערך של הכנה מהירה נותן כמה שורות קצרות, טורניר הוא קובץ של שחקן בטורניר.}
+translate V ObuilderOpt_minGames {מינימום משחקים}
+translate V ObuilderOptHelp_minGames {תשובה ששיחקה בפחות משחקים לא נכנסת: מעט מדי מכדי להבחין בין הרגל למקרה.}
+translate V ObuilderOptTip_minGames {נספר בכל מסד הנתונים של הפניות. התגובה המשוחקת ביותר היא היוצא מן הכלל: הקו ממשיך איתה עד למינימום המשחקים עבור המהלכים שלך.}
+translate V ObuilderOpt_minGamesMine {מינימום משחקים למהלכים שלך}
+translate V ObuilderOptHelp_minGamesMine {אחד המהלכים שלך הוא מועמד רק אם שחקנים חזקים שיחקו בו לפחות כמה פעמים. עם פחות משחקים קו עוצר.}
+translate V ObuilderOptTip_minGamesMine {אם שום מהלך לא מגיע אליו בין משחקי השחקנים החזקים, נעשה שימוש בכל משחקי המאגר.}
+translate V ObuilderOpt_maxPly {עומק מקסימלי}
+translate V ObuilderOptHelp_maxPly {חצי נע מעבר לעמדת ההתחלה.}
+translate V ObuilderOptTip_maxPly {קו שעוצר בתור שלך עדיין מקבל את המהלך שלך בסוף.}
+translate V ObuilderOpt_maxLines {מקסימום קווים}
+translate V ObuilderOptHelp_maxLines {מגבלה על מספר השורות: הסבירות ביותר נשמרות.}
+translate V ObuilderOptTip_maxLines {הקווים גדלים מהמיקום הסביר ביותר תחילה, כך שהכובע חותך את הנדירים ביותר באשר הם.}
+translate V ObuilderOpt_maxReplies {תשובות לכל תפקיד}
+translate V ObuilderOptHelp_maxReplies {כמה יריב עונה לכל היותר לכל עמדה.}
+translate V ObuilderOptTip_maxReplies {התשובות המושמעות ביותר מגיעות קודם.}
+translate V ObuilderOpt_myAlternatives {האלטרנטיבות שלך}
+translate V ObuilderOptHelp_myAlternatives {בחירות שניות לצד שלך, ליד המהלך הראשי שלך.}
+translate V ObuilderOptTip_myAlternatives {0 = מהלך אחד בלבד. חלופה מתחילה בהסתברות שלה כפול המשקל למטה, כך שהקווים שלה קצרים יותר.}
+translate V ObuilderOpt_altFactor {משקל החלופות}
+translate V ObuilderOptHelp_altFactor {בין 0 ל-1: ככל שנמוך יותר, הקווים של הבחירה השנייה קצרים יותר.}
+translate V ObuilderOptTip_altFactor {ההסתברות של חלופה היא ההסתברות של העמדה כפול משקל זה.}
+translate V ObuilderOpt_theoryElo {מינימום אלו למהלכים שלי}
+translate V ObuilderOptHelp_theoryElo {המהלכים שלך נבחרים מהמשחקים של שחקנים שדורגו לפחות זה. 0 = אלו של היריבים שלך.}
+translate V ObuilderOptTip_theoryElo {עם 0 הוא עוקב אחר הממוצע של האל של היריבים שלך, עד 2400. כתוב מספר כדי ללמוד משחקנים חזקים יותר מאלה שאתה פוגש.}
+translate V ObuilderOpt_trendYears {השנים האחרונות}
+translate V ObuilderOptHelp_trendYears {כמה שנים האחרונות נחשבות עדכניות, עבור תשובות היריב ועבור סגנון המגמה.}
+translate V ObuilderOptTip_trendYears {נספר לאחור מהשנה הנוכחית. אופנות משתנות: תשובה נפוצה לפני עשרים שנה אולי בקושי תתקבל היום.}
+translate V ObuilderOpt_modelGames {משחקי מודל}
+translate V ObuilderOptHelp_modelGames {מסיים כל שורה במשחק ללמוד ממנו, ניצחה לצידך (תיקו שבו שום ניצחון לא שווה הרבה).}
+translate V ObuilderOptTip_modelGames {מועדפים שחקנים חזקים, מעל הכל בצד שלך ונגד יריב לא הרבה יותר חלש, והשנים האחרונות. משחק אבוד לעולם לא מוצג.}
+translate V ObuilderOpt_extendMain {המשך קווים}
+translate V ObuilderOptHelp_extendMain {מתחת לסף ממשיכה שורה עם התגובה המושמעת ביותר במקום לעצור.}
+translate V ObuilderOpt_extendFloor {עד כמה התורים ממשיכים}
+translate V ObuilderOptHelp_extendFloor {קו ממשיך מתחת לסף בעוד שההסתברות שלו היא לפחות חלק זה של הסף.}
+translate V ObuilderOptTip_extendFloor {קווים נדירים מתחילים קרוב יותר אליו ומסתיימים מוקדם יותר מהראשיים. גבוה יותר = קווים קצרים יותר; 0 = עד לעומק המרבי.}
+translate V ObuilderOptTip_extendMain {לאחר מכן הסף מחליט היכן מסתעף הקובץ; הקווים נמשכים לזמן מה, ככל שהם סבירים יותר.}
+translate V ObuilderCriticals {הוסף תשובות נדירות אך מסוכנות}
+translate V ObuilderCriticalsHelp {לוכדת, תנועות התשובה הטבעית שלך לא מטפלת, טעויות להעניש: שורה קצרה, מסומנת "טריקי" או "טעות"}
+translate V ObuilderCriticalsTip {מלכודת (מי שמשחק בה ניקוד מעל הדירוג שלו), תשובה שבה התשובה הטבעית שלך נכשלת, תשובה עם תשובה אחת טובה בלבד, או טעות ששווה להעניש (ניצחון מהיר, לא ברור, או עמדה חדה). שני האחרונים צריכים את הערכת הענן.}
+translate V ObuilderCritTrap {מסובך: השחקנים שלה קולעים %s אלו מעל הדירוג שלהם}
+translate V ObuilderCritNatural {מסובך: הציונים הטבעיים של %s %s%%, %s %s%%}
+translate V ObuilderCritOnly {מסובך: רק %s מחזיק}
+translate V ObuilderCritError {טעות: להעניש אותו (%s)}
+translate V ObuilderRareLevel {נדיר ברמה שלך: %s%% מהמשחקים האחרונים ב-%s-%s, %s%% מכל המשחקים}
+translate V ObuilderRareNow {כעת נדיר: %s%% מהמשחקים האחרונים, %s%% מכל המשחקים}
+translate V ObuilderStyled {סגנון: %s}
+translate V ObuilderRefMain {שורות עיקריות: %s%%, %s משחקים}
+translate V ObuilderRefBest {המנוע הטוב ביותר: %s, %s לפני המהלך הבא בעומק %s}
+translate V ObuilderRefOtb {הטוב ביותר על הלוח: ניקוד %s%% יותר ממה שצפוי הרייטינג של השחקנים, בהשוואה למהלכים האחרים (%s משחקים)}
+translate V ObuilderBuild {לִבנוֹת}
+translate V ObuilderSearching {חיפוש במסד הנתונים...}
+translate V ObuilderProgress {מיקומים: %s, שורות: %s}
+translate V ObuilderCancelled {בוטל: שום דבר לא התווסף למשחק}
+translate V ObuilderMoved {הלוח השתנה במהלך הבנייה: שום דבר לא התווסף למשחק}
+translate V ObuilderSummary {עכשיו במשחק: %s שורות, %s מהלכים, %s חצי מהלכים עמוקים}
+translate V ObuilderFromStart {מעמדת המוצא}
+translate V ObuilderGames {%s משחקים}
+translate V ObuilderAhead {לאחרונה לפני %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate V WoodpeckerTitle {שיטת נקר}
 translate V WoodpeckerColName {מַעֲרֶכֶת}
@@ -637,6 +758,7 @@ translate V WoodpeckerRestAsk {ימי המנוחה מסתיימים %s. התחל
 translate V WoodpeckerUnratedShort {%d תרגילים אינם מוערכים: שם רק השורה נחשבת.}
 translate V WoodpeckerRes1 {נפתרה}
 translate V WoodpeckerRes2 {נִכשָׁל}
+translate V WoodpeckerPaceHead {מְמוּצָע}
 translate V WoodpeckerPacePer {לכל תרגיל}
 translate V WoodpeckerPaceTarget {יעד %s שניות}
 translate V WoodpeckerCardStreak {פַּס}

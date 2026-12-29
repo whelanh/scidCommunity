@@ -216,6 +216,7 @@ menuText Z ToolsEngineTournament "Mashindano ya injini"  0 {Anzisha mashindano k
 menuText Z ToolsTimeAnalysis "Uchambuzi wa Wakati" 0 {Onyesha grafu ya saa ya mchezo wa sasa}
 menuText Z ToolsBookTuning "Urekebishaji wa kitabu" 0 {Urekebishaji wa kitabu}
 menuText Z ToolsCtgConvert "Badilisha CTG to OBR..." 0 {Badilisha kitabu cha ChessBase CTG kuwa kitabu cha OpenBook Rich (.obr).}
+menuText Z ToolsOpeningBuilder "Inafungua Mjenzi..." 0 {Ongeza kwenye mchezo wazi, kutoka kwa nafasi ya ubao, mistari ya repertoire kusoma}
 menuText Z ToolsRapidAnnotate "Dokeza kutoka kwa grafu ya alama" 0 {Andika tathmini na maelezo ya grafu ya alama ya injini kwenye mchezo wa sasa (Ctrl+Shift+A)}
 menuText Z ToolsDownloadTWIC "Pakua Michezo ya TWIC" 0 {Pakua michezo ya hivi punde ya The Week In Chess (TWIC).}
 menuText Z ToolsConnectHardware "Unganisha Vifaa" 8 {Unganisha maunzi ya nje}
@@ -491,6 +492,126 @@ translate Z LichessPuzzlesClock {Saa}
 translate Z LichessPuzzlesRated {Imekadiriwa}
 translate Z LichessPuzzlesGame {Mchezo}
 translate Z LichessPuzzlesNoNew {Hakuna mafumbo mapya yaliyopatikana kwa mipangilio hii.\n\nJaribu kubadilisha mandhari, ugumu au rangi ya mafumbo.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate Z ObuilderTitle {Kufungua Mjenzi}
+translate Z ObuilderIntro {Inaongeza kwa mchezo wazi, kutoka kwa nafasi ya ubao, mistari muhimu ya kusoma. Hifadhidata ya michezo inatoa hatua: wako ndio wachezaji hodari huchagua, wa mpinzani ndio una uwezekano wa kukutana nao. Tathmini za injini za wingu la Lichess huziangalia na kubaini ni wapi kila laini inaishia. Hatua ambazo tayari zimesalia kwenye mchezo.}
+translate Z ObuilderRepertoire {Repertoire}
+translate Z ObuilderLevel {Chanjo}
+translate Z ObuilderLevelTip {Ni majibu mangapi ya wapinzani ambayo faili inashughulikia. Haichagui mienendo yako: Wastani wa Elo wa wapinzani wako na mtindo huchagua. Maandalizi ya haraka: mistari michache ya kuangalia kabla ya mchezo. Klabu: majibu yalikutana mara nyingi. Mashindano: faili ya kusoma na kucheza kutoka. Encyclopedic: majibu adimu pia. Kila chaguo hujaza sehemu za Kina.}
+translate Z ObuilderLevelDesc_quick {Majibu makuu pekee, ya kuangalia kabla ya mchezo: hadi %s mistari, %s huenda kwa kina}
+translate Z ObuilderLevelDesc_club {Majibu utakayokutana nayo mara nyingi zaidi: hadi %s mistari, %s huenda kwa kina}
+translate Z ObuilderLevelDesc_tournament {Pia majibu yasiyo ya kawaida, ili wapinzani wachache waweze kukushangaza: hadi mistari %s, %s inasonga ndani zaidi.}
+translate Z ObuilderLevelDesc_encyclopedic {Karibu kila kitu kinachochezwa, majibu ya nadra pia: hadi %s mistari, %s huenda kwa kina}
+translate Z ObuilderLevel_quick {Maandalizi ya haraka}
+translate Z ObuilderLevel_club {Klabu}
+translate Z ObuilderLevel_tournament {Mashindano}
+translate Z ObuilderLevel_encyclopedic {Encyclopedic}
+translate Z ObuilderCustom {Desturi}
+translate Z ObuilderOppElo {Wapinzani wako wastani Elo}
+translate Z ObuilderOppEloHelp {Je, utakutana na wachezaji wenye nguvu zaidi? Inua Chanjo, sio Elo.}
+translate Z ObuilderOppEloTip {Ukadiriaji wa wastani wa wapinzani unaotarajia: kwa tukio moja, tukio hilo; vinginevyo ile ya wapinzani wa mwaka wako wa mwisho. Inaamua pande zote mbili. Majibu yao yanapimwa kwenye michezo ya hivi karibuni ya wapinzani ndani ya pointi 200; kadiri hizi zilivyo chache, ndivyo hifadhidata nzima inavyohesabiwa. Hatua zako ndizo zilizochaguliwa na wachezaji wa angalau daraja hili (kutoka 2400 kwenda juu: kati ya angalau 2400, juu ya kwamba michezo ni michache sana). Faili inashikilia dhidi ya wapinzani wenye nguvu zaidi: wanaiacha mara chache kuliko wastani. 0 = kila mpinzani.}
+translate Z ObuilderStyle {Mtindo wa hatua zako}
+translate Z ObuilderStyle_main {Mistari kuu}
+translate Z ObuilderStyleDesc_main {Hatua ambazo wachezaji wenye nguvu hucheza zaidi}
+translate Z ObuilderStyleTip_main {Katika kila hatua zako, ile inayochezwa mara nyingi zaidi katika michezo ambapo upande wako umekadiriwa angalau Elo ya wapinzani wako (Mahiri: Kiwango cha chini cha Elo kwa miondoko yangu).}
+translate Z ObuilderStyle_trending {Zinazovuma}
+translate Z ObuilderStyleDesc_trending {Ni wachezaji gani wenye nguvu huchagua zaidi katika miaka ya hivi karibuni}
+translate Z ObuilderStyleTip_trending {Hatua iliyo na mgao wa juu zaidi kati ya michezo ya wachezaji hodari wa miaka iliyopita (Mahiri: Miaka ya hivi majuzi).}
+translate Z ObuilderStyle_sidelines {Kando}
+translate Z ObuilderStyleDesc_sidelines {Imechezwa kidogo lakini hatua za sauti: zinamshangaza mpinzani}
+translate Z ObuilderStyleTip_sidelines {Kusonga kwa 2-15% ya michezo ambayo ni nzuri angalau kama hatua kuu: kwa tathmini ya wingu (kati ya 0.3 ya bora) wakati kuna mchezo, mwingine kijani au ! /!? kitabu kusogeza, vinginevyo alama iliyosahihishwa kwa idadi ya michezo na utendaji kuwa wa juu.}
+translate Z ObuilderStyle_sharp {Mkali}
+translate Z ObuilderStyleDesc_sharp {Nafasi ngumu na matokeo ya kuamua}
+translate Z ObuilderStyleTip_sharp {Sare chache na alama ya angalau 45%; wafalme waliokaa juu ya mbawa tofauti wanampendelea.}
+translate Z ObuilderStyle_gambits {Michezo}
+translate Z ObuilderStyleDesc_gambits {Nyenzo iliyotolewa kwa ajili ya hatua na maendeleo}
+translate Z ObuilderStyleTip_gambits {Pamoja na muendelezo uliochezwa zaidi upande wako ni angalau pawn chini ndani ya nusu-hatua chache; lazima bado ipate angalau 42 % na, pamoja na tathmini ya wingu, isiwe mbaya zaidi ya takriban -0.7.}
+translate Z ObuilderStyle_solid {Imara}
+translate Z ObuilderStyleDesc_solid {Nafasi za utulivu, kubadilishana na hatari kidogo}
+translate Z ObuilderStyleTip_solid {Sare nyingi, alama ya angalau 48% na vipande vilivyobadilishwa ndani ya hatua chache za nusu.}
+translate Z ObuilderStyleFallback {Katika nafasi za %s mtindo haukusogezwa: Mistari kuu ilitumika hapo.}
+translate Z ObuilderSources {Vyanzo}
+translate Z ObuilderDatabase {Hifadhidata ya kumbukumbu}
+translate Z ObuilderDatabaseTip {Michezo ambayo takwimu zinatoka. Hifadhidata ya dirisha la Mti wazi huchaguliwa kwanza.}
+translate Z ObuilderDatabaseHelp {Muhimu: kila hatua na asilimia hutoka kwa michezo yake. Kubwa na hivi karibuni zaidi, ni bora zaidi.}
+translate Z ObuilderBook {Kitabu}
+translate Z ObuilderBookTip {Kitabu cha OpenBook Rich (.obr) kinahukumu hatua: nyekundu na ? /?! wale hawachaguliwi kamwe, kijani na! /!? ndio huhesabiwa kama sauti kwa Mipaka. Kitabu chochote, Polyglot (.bin) pia, kinatoa hatua yako ya mwisho ya mstari ambapo hifadhidata haina michezo.}
+translate Z ObuilderNoBook {Hakuna kitabu}
+translate Z ObuilderOtherBook {Nyingine...}
+translate Z ObuilderNoBookHint {Michezo na tathmini ya wingu huamua peke yake. Bora zaidi ni kitabu cha ChessBase .ctg, kinachoashiria hatua nzuri na mbaya (Zana: Badilisha CTG hadi OBR); bila moja, Elo2400.bin inakuja na programu.}
+translate Z ObuilderObrHint {Hatua inazotia alama kuwa mbaya hazichaguliwi kamwe, zile inazotia alama kuwa nzuri zinahesabiwa kama kando ya sauti.}
+translate Z ObuilderBinHint {Humalizia mstari ambapo hifadhidata haina michezo: Elo2400.bin na kile wachezaji zaidi ya 2400 walichagua. Kitabu bora zaidi ni ChessBase .ctg, ambacho pia huashiria hatua nzuri na mbaya: Zana: Badilisha CTG hadi OBR.}
+translate Z ObuilderBookMove {kitabu}
+translate Z ObuilderCloudEval {Tathmini ya wingu ya Lichess}
+translate Z ObuilderCloudEvalHelp {Maoni ya injini kuhusu Sidelines, Gambits na mwisho wa kila mstari. Nafasi (FEN) zinatumwa kwa lichess.org.}
+translate Z ObuilderCloudEvalTip {Bure na bila akaunti. Inatumika kwa ubora wa Mistari ya Kando na Gambi, ishara ya tathmini mwishoni mwa kila mstari, na hatua yako ya mwisho ambapo hifadhidata haina michezo. Nafasi za kina mara nyingi hazipo; bila mtandao faili hujengwa hata hivyo.}
+translate Z ObuilderEvalDown {Lichess hakujibu: faili ilijengwa bila tathmini ya wingu.}
+translate Z ObuilderEvalMove {tathmini ya wingu}
+translate Z ObuilderReplyStats {Andika ni mara ngapi kila jibu linachezwa}
+translate Z ObuilderReplyStatsHelp {Ambapo tu mpinzani ana jibu zaidi ya moja, kwa mfano: 3.Bc4 {Nf6 52%, Bc5 43% (michezo 52919)}}
+translate Z ObuilderReplyStatsTip {Maoni kabla ya majibu hukuambia kwa haraka jinsi kila moja inachezwa. Nambari ni zile za hifadhidata nzima siku ya ujenzi, kama kwenye dirisha la Mti; mpangilio ni ule wa mistari, kwanza majibu yanayowezekana zaidi leo kutoka kwa wapinzani wako (tazama Elo yao): moja ambayo imepita jibu lililochezwa zaidi hapo awali inasema "hivi majuzi mbele yake". Izima kwa nukuu safi, kwa mfano ikiwa faili itaingia kwenye mask.}
+translate Z ObuilderAdvanced {Advanced}
+translate Z ObuilderOpt_pCutoff {Kizingiti cha uwezekano}
+translate Z ObuilderOptHelp_pCutoff {Jibu la mpinzani linajumuishwa tu ikiwa angalau sehemu hii ya michezo kutoka kwa nafasi ya kuanzia itaifikia. Chini = faili kubwa zaidi.}
+translate Z ObuilderOptTip_pCutoff {Kushiriki huhesabu tu chaguo la mpinzani: hatua zako mwenyewe hazipunguzi. Thamani ya maandalizi ya haraka hutoa mistari mifupi michache, Mashindano ni faili ya mchezaji wa mashindano.}
+translate Z ObuilderOpt_minGames {Kiwango cha chini cha michezo}
+translate Z ObuilderOptHelp_minGames {Jibu linalochezwa katika michezo michache haliingii: ni machache sana ya kutofautisha tabia kutoka kwa bahati mbaya.}
+translate Z ObuilderOptTip_minGames {Imehesabiwa katika hifadhidata yote ya marejeleo. Jibu lililochezwa zaidi ni ubaguzi: mstari unaendelea nalo hadi kiwango cha chini cha michezo kwa hatua zako.}
+translate Z ObuilderOpt_minGamesMine {Kiwango cha chini cha michezo kwa hatua zako}
+translate Z ObuilderOptHelp_minGamesMine {Moja ya hatua zako ni mgombea ikiwa tu wachezaji hodari wameicheza angalau mara nyingi hivi. Kwa michezo machache mstari unasimama.}
+translate Z ObuilderOptTip_minGamesMine {Ikiwa hakuna hatua inayoifikia kati ya michezo ya wachezaji wenye nguvu, michezo yote ya hifadhidata hutumiwa.}
+translate Z ObuilderOpt_maxPly {Upeo wa kina}
+translate Z ObuilderOptHelp_maxPly {Nusu-hatua zaidi ya nafasi ya kuanzia.}
+translate Z ObuilderOptTip_maxPly {Mstari unaosimama kwa zamu yako bado utapata hatua yako mwishoni.}
+translate Z ObuilderOpt_maxLines {Upeo wa mistari}
+translate Z ObuilderOptHelp_maxLines {Kofia kwenye idadi ya mistari: zile zinazowezekana zaidi huhifadhiwa.}
+translate Z ObuilderOptTip_maxLines {Mistari hupandwa kutoka kwa nafasi inayowezekana zaidi ya kwanza, kwa hivyo kofia hupunguza zile adimu popote zilipo.}
+translate Z ObuilderOpt_maxReplies {Majibu kwa kila nafasi}
+translate Z ObuilderOptHelp_maxReplies {Ni wapinzani wangapi hujibu zaidi kwa kila nafasi.}
+translate Z ObuilderOptTip_maxReplies {Majibu yanayochezwa zaidi huja kwanza.}
+translate Z ObuilderOpt_myAlternatives {Njia zako mbadala}
+translate Z ObuilderOptHelp_myAlternatives {Chaguo la pili kwa upande wako, karibu na hoja yako kuu.}
+translate Z ObuilderOptTip_myAlternatives {0 = hoja moja tu. Njia mbadala huanza na uwezekano wake kuongezeka kwa uzito chini, hivyo mistari yake ni fupi.}
+translate Z ObuilderOpt_altFactor {Uzito wa njia mbadala}
+translate Z ObuilderOptHelp_altFactor {Kati ya 0 na 1: chini, mistari mifupi ya chaguo zako za pili.}
+translate Z ObuilderOptTip_altFactor {Uwezekano wa mbadala ni uwezekano wa nafasi mara ya uzito huu.}
+translate Z ObuilderOpt_theoryElo {Kiwango cha chini cha Elo kwa hatua zangu}
+translate Z ObuilderOptHelp_theoryElo {Hatua zako zimechaguliwa kutoka kwa michezo ya wachezaji waliokadiriwa angalau hii. 0 = Elo wapinzani wako.}
+translate Z ObuilderOptTip_theoryElo {Kwa 0 inafuata wastani wa wapinzani wako Elo, hadi 2400. Andika nambari ili ujifunze kutoka kwa wachezaji wenye nguvu zaidi kuliko wale unaokutana nao.}
+translate Z ObuilderOpt_trendYears {Miaka ya hivi karibuni}
+translate Z ObuilderOptHelp_trendYears {Ni miaka mingapi ya hivi majuzi inayohesabiwa kuwa ya sasa, kwa majibu ya mpinzani na kwa mtindo wa Kuvuma.}
+translate Z ObuilderOptTip_trendYears {Imehesabiwa kurudi kutoka mwaka wa sasa. Mitindo hubadilika: jibu la kawaida miaka ishirini iliyopita huenda lisipatikane leo.}
+translate Z ObuilderOpt_modelGames {Michezo ya mfano}
+translate Z ObuilderOptHelp_modelGames {Huhitimisha kila mstari kwa mchezo wa kujifunza kutoka kwao, ulioshinda kwa upande wako (sare ambayo hakuna ushindi ina thamani kubwa).}
+translate Z ObuilderOptTip_modelGames {Wanaopendelea ni wachezaji wenye nguvu, juu ya yote kwa upande wako na dhidi ya mpinzani sio dhaifu sana, na miaka ya hivi karibuni. Mchezo uliopotea hauonyeshwa kamwe.}
+translate Z ObuilderOpt_extendMain {Endelea mistari}
+translate Z ObuilderOptHelp_extendMain {Chini ya kizingiti mstari unaendelea na jibu lililochezwa zaidi badala ya kuacha.}
+translate Z ObuilderOpt_extendFloor {Jinsi mistari inaendelea}
+translate Z ObuilderOptHelp_extendFloor {Mstari unaendelea chini ya kizingiti wakati uwezekano wake ni angalau sehemu hii ya kizingiti.}
+translate Z ObuilderOptTip_extendFloor {Mistari adimu huanza karibu nayo na kuishia mapema kuliko ile kuu. Juu = mistari mifupi; 0 = hadi kina cha juu zaidi.}
+translate Z ObuilderOptTip_extendMain {Kizingiti kisha huamua wapi matawi ya faili; mistari inaendelea kwa muda, ndivyo inavyowezekana zaidi.}
+translate Z ObuilderCriticals {Ongeza majibu adimu lakini hatari}
+translate Z ObuilderCriticalsHelp {Mitego, hatua jibu lako la asili halishughulikii, makosa ya kuadhibu: mstari mfupi, uliowekwa alama "Tricky" au "Kosa"}
+translate Z ObuilderCriticalsTip {Mtego (ambaye huicheza hupata alama zaidi ya ukadiriaji wake), jibu ambapo jibu lako la kawaida halijafaulu, jibu lenye jibu moja tu zuri, au kosa linalostahili kuadhibiwa (ushindi wa haraka, usio dhahiri, au nafasi kali). Mbili za mwisho zinahitaji tathmini ya wingu.}
+translate Z ObuilderCritTrap {Kijanja: wachezaji wake wamefunga %s Elo juu ya ukadiriaji wao}
+translate Z ObuilderCritNatural {Ugumu: asili %s alama %s%%, %s %s%%}
+translate Z ObuilderCritOnly {Ujanja: pekee %s inashikilia}
+translate Z ObuilderCritError {Kosa: iadhibu (%s)}
+translate Z ObuilderRareLevel {Nadra katika kiwango chako: %s%% kati ya michezo ya hivi majuzi katika %s-%s, %s%% kati ya michezo yote}
+translate Z ObuilderRareNow {Sasa mara chache: %s%% michezo ya hivi karibuni, %s%% ya michezo yote}
+translate Z ObuilderStyled {Mtindo: %s}
+translate Z ObuilderRefMain {Mistari kuu: %s%%, %s michezo}
+translate Z ObuilderRefBest {Injini bora zaidi: %s, %s mbele ya hatua inayofuata kwa kina %s}
+translate Z ObuilderRefOtb {Bora zaidi ya ubao: alama %s%% zaidi ya ukadiriaji wa wachezaji ulivyotabiri, ikilinganishwa na hatua nyingine (%s michezo)}
+translate Z ObuilderBuild {Jenga}
+translate Z ObuilderSearching {Inatafuta hifadhidata...}
+translate Z ObuilderProgress {Vyeo: %s, mistari: %s}
+translate Z ObuilderCancelled {Imeghairiwa: hakuna chochote kilichoongezwa kwenye mchezo}
+translate Z ObuilderMoved {Bodi ilibadilika wakati wa ujenzi: hakuna chochote kilichoongezwa kwenye mchezo}
+translate Z ObuilderSummary {Sasa kwenye mchezo: %s mistari, %s hatua, %s nusu-husonga kwa kina}
+translate Z ObuilderFromStart {Kutoka nafasi ya kuanzia}
+translate Z ObuilderGames {%s michezo}
+translate Z ObuilderAhead {hivi majuzi mbele ya %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate Z WoodpeckerTitle {Mbinu ya Kigogo}
 translate Z WoodpeckerColName {Weka}
@@ -636,6 +757,7 @@ translate Z WoodpeckerRestAsk {Siku za mapumziko zitaisha %s. Je, ungependa kuan
 translate Z WoodpeckerUnratedShort {%d mazoezi hayatathminiwi: kuna hesabu za mstari tu.}
 translate Z WoodpeckerRes1 {kutatuliwa}
 translate Z WoodpeckerRes2 {imeshindwa}
+translate Z WoodpeckerPaceHead {Wastani}
 translate Z WoodpeckerPacePer {kwa zoezi}
 translate Z WoodpeckerPaceTarget {lengwa %s s}
 translate Z WoodpeckerCardStreak {Mfululizo}

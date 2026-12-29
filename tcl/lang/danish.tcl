@@ -171,6 +171,7 @@ menuText d ToolsEngineTournament {Motorturnering} 9 {Start en turnering mellem s
 menuText d ToolsTimeAnalysis {Tidsanalyse} 0 {Vis en graf over tidsforbruget i partiet}
 menuText d ToolsBookTuning "Rediger åbningsbog" 0 {Rediger trækkene i åbningsbogen}
 menuText d ToolsCtgConvert "Konvertér CTG til OBR..." 0 {Konvertér en ChessBase-åbningsbog i CTG-format til OpenBook Rich (.obr)}
+menuText d ToolsOpeningBuilder "Åbner Builder..." 0 {Tilføj til det åbne spil, fra brætpositionen, repertoirelinjerne til at studere}
 menuText d ToolsRapidAnnotate "Kommentér ud fra vurderingsgrafen" 2 {Føj motorens vurderinger og træksymboler fra grafen til partiet (Ctrl+Shift+A)}
 menuText d ToolsDownloadTWIC "Hent partier fra TWIC" 0 {Hent de nyeste partier fra The Week in Chess (TWIC)}
 menuText d ToolsConnectHardware "Tilslut udstyr" 0 {Tilslut eksternt udstyr}
@@ -429,6 +430,126 @@ translate d LichessPuzzlesClock {Ur}
 translate d LichessPuzzlesRated {Ratet}
 translate d LichessPuzzlesGame {Parti}
 translate d LichessPuzzlesNoNew {Der er ingen nye opgaver med disse indstillinger.\n\nPrøv et andet tema, en anden sværhedsgrad eller en anden farve.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate d ObuilderTitle {Åbning af Builder}
+translate d ObuilderIntro {Tilføjer til det åbne spil, fra brætpositionen, de væsentlige linjer at studere. En database med spil giver træk: dine er dem, stærke spillere vælger, modstanderens dem, du sandsynligvis vil møde. Motorevalueringerne af Lichess-skyen tjekker dem og bedømmer, hvor hver linje slutter. Trækkene allerede i spillet forbliver.}
+translate d ObuilderRepertoire {Repertoire}
+translate d ObuilderLevel {Dækning}
+translate d ObuilderLevelTip {Hvor mange af modstanderens svar filen dækker. Det vælger ikke dine træk: Dine modstanderes gennemsnitlige Elo og stilen gør. Hurtig forberedelse: et par linjer at se over før et spil. Klub: svarene mødtes oftest. Turnering: en fil at studere og spille fra. Encyklopædisk: de sjældne svar også. Hvert valg udfylder de avancerede felter.}
+translate d ObuilderLevelDesc_quick {Kun de vigtigste svar, at se over før et spil: op til %s linjer, %s bevæger sig dybt}
+translate d ObuilderLevelDesc_club {De svar, du oftest vil møde: op til %s linjer, %s bevæger sig dybt}
+translate d ObuilderLevelDesc_tournament {Også de mindre almindelige svar, så få modstandere kan overraske dig: op til %s linjer rykker %s dybt}
+translate d ObuilderLevelDesc_encyclopedic {Næsten alt, der spilles, sjældne svar også: op til %s linjer bevæger %s sig dybt}
+translate d ObuilderLevel_quick {Hurtig forberedelse}
+translate d ObuilderLevel_club {Klub}
+translate d ObuilderLevel_tournament {Turnering}
+translate d ObuilderLevel_encyclopedic {Encyklopædisk}
+translate d ObuilderCustom {Skik}
+translate d ObuilderOppElo {Dine modstanders gennemsnitlige Elo}
+translate d ObuilderOppEloHelp {Vil du også møde stærkere spillere? Hæv dækningen, ikke Elo.}
+translate d ObuilderOppEloTip {Den gennemsnitlige vurdering af de modstandere, du forventer: for én begivenhed, den pågældende begivenheds; ellers modstanderne fra dit sidste år. Det afgør begge sider. Deres svar vægtes på modstandernes seneste spil inden for 200 point efter det; jo færre disse er, jo mere tæller hele databasen. Dine træk er dem, der er valgt af spillere med mindst denne rating (fra 2400 og op: af mindst 2400, over det er spillene for få). Filen holder også imod stærkere modstandere: de forlader den sjældnere end gennemsnittet. 0 = hver modstander.}
+translate d ObuilderStyle {Stilen på dine bevægelser}
+translate d ObuilderStyle_main {Hovedlinjer}
+translate d ObuilderStyleDesc_main {De træk, stærke spillere spiller mest}
+translate d ObuilderStyleTip_main {Ved hvert af dine træk, det, der spilles oftest i de spil, hvor din side er bedømt som minimum dine modstanders Elo (Avanceret: Minimum Elo for mine træk).}
+translate d ObuilderStyle_trending {Trending}
+translate d ObuilderStyleDesc_trending {Hvilke stærke spillere vælger mest de seneste år}
+translate d ObuilderStyleTip_trending {Trækket med den højeste andel blandt de seneste års stærke spilleres spil (Avanceret: Seneste år).}
+translate d ObuilderStyle_sidelines {Sidelinjer}
+translate d ObuilderStyleDesc_sidelines {Mindre spillet, men lydbevægelser: de overrasker modstanderen}
+translate d ObuilderStyleTip_sidelines {Et træk med 2-15 % af spillene, der er mindst lige så godt som hovedtræk: ved cloud-evalueringen (inden for 0,3 af de bedste), når der er en, ellers en green eller ! /!? bogtræk, ellers en score korrigeret for antallet af spil og en præstation så høj.}
+translate d ObuilderStyle_sharp {Skarp}
+translate d ObuilderStyleDesc_sharp {Komplekse stillinger og afgørende resultater}
+translate d ObuilderStyleTip_sharp {Få uafgjorte og en score på mindst 45 %; konger kastet på modsatte vinger tæller til dens fordel.}
+translate d ObuilderStyle_gambits {Gambitter}
+translate d ObuilderStyleDesc_gambits {Materiale givet til initiativ og udvikling}
+translate d ObuilderStyleTip_gambits {Langs den mest spillede fortsættelse er din side mindst en bonde nede inden for et par halve træk; den skal stadig score mindst 42 % og med cloud-evalueringen ikke være dårligere end omkring -0,7.}
+translate d ObuilderStyle_solid {Solid}
+translate d ObuilderStyleDesc_solid {Stille positioner, børser og lille risiko}
+translate d ObuilderStyleTip_solid {Mange remiser, en score på mindst 48 % og brikker udvekslet inden for et par halve træk.}
+translate d ObuilderStyleFallback {I %s positioner fandt stilen ingen bevægelse: Hovedlinjer blev brugt der.}
+translate d ObuilderSources {Kilder}
+translate d ObuilderDatabase {Referencedatabase}
+translate d ObuilderDatabaseTip {De spil statistikken kommer fra. Databasen for et åbent trævindue vælges først.}
+translate d ObuilderDatabaseHelp {Væsentligt: ​​hvert træk og hver procent kommer fra dets spil. Jo større og nyere, jo bedre.}
+translate d ObuilderBook {Bog}
+translate d ObuilderBookTip {En OpenBook Rich (.obr) bog bedømmer træk: rød og ? /?! dem bliver aldrig valgt, grønne og ! /!? dem tæller som lyd for Sidelines. Enhver bog, også Polyglot (.bin), giver dit sidste træk på en linje, hvor databasen ikke har nogen spil.}
+translate d ObuilderNoBook {Ingen bog}
+translate d ObuilderOtherBook {Andre...}
+translate d ObuilderNoBookHint {Spillene og cloud-evalueringen bestemmer alene. Best er en ChessBase .ctg bog, som markerer gode og dårlige træk (Værktøjer: Konverter CTG til OBR); uden en, følger Elo2400.bin med programmet.}
+translate d ObuilderObrHint {De træk, den markerer som dårlige, bliver aldrig valgt, dem, den markerer så gode, tæller som sunde sidelinjer.}
+translate d ObuilderBinHint {Afslutter en linje, hvor databasen ikke har nogen spil: Elo2400.bin med hvad spillere over 2400 valgte. Best er en ChessBase .ctg bog, som også markerer gode og dårlige træk: Værktøjer: Konverter CTG til OBR.}
+translate d ObuilderBookMove {bog}
+translate d ObuilderCloudEval {Lichess cloud-evaluering}
+translate d ObuilderCloudEvalHelp {En motors mening om Sidelines, Gambits og slutningen af ​​hver linje. Stillingerne (FEN) sendes til lichess.org.}
+translate d ObuilderCloudEvalTip {Gratis og uden konto. Bruges til kvaliteten af ​​Sidelinjer og Gambits, et evalueringssymbol i slutningen af ​​hver linje, og dit sidste træk, hvor databasen ikke har nogen spil. Dybe positioner mangler ofte; uden netværk bygges filen alligevel.}
+translate d ObuilderEvalDown {Lichess svarede ikke: filen blev bygget uden cloud-evalueringen.}
+translate d ObuilderEvalMove {cloud-evaluering}
+translate d ObuilderReplyStats {Skriv hvor ofte hvert svar afspilles}
+translate d ObuilderReplyStatsHelp {Kun hvor modstanderen har mere end ét svar, for eksempel: 3.Bc4 {Nf6 52%, Bc5 43% (52919 spil)}}
+translate d ObuilderReplyStatsTip {En kommentar før svarene fortæller dig med et øjeblik, hvor ofte hver af dem spilles. Numrene er dem for hele databasen på byggedagen, som i trævinduet; rækkefølgen er linjerne, først svarene mest sandsynligt i dag fra dine modstandere (se deres Elo): en, der har overhalet et svar, der er spillet mere i fortiden, siger "for nylig forud for" det. Slå den fra for en renere notation, for eksempel hvis filen skal ind i en maske.}
+translate d ObuilderAdvanced {Fremskreden}
+translate d ObuilderOpt_pCutoff {Sandsynlighedstærskel}
+translate d ObuilderOptHelp_pCutoff {En modstanders svar er kun inkluderet, hvis mindst denne andel af spillene fra startpositionen når den. Lavere = større fil.}
+translate d ObuilderOptTip_pCutoff {Andelen tæller kun modstanderens valg: dine egne træk reducerer den ikke. Hurtig forberedelses værdi giver et par korte linjer, Tournament er en turneringsspillers fil.}
+translate d ObuilderOpt_minGames {Minimum spil}
+translate d ObuilderOptHelp_minGames {Et svar, der spilles i færre spil, kommer ikke ind: for få til at skelne en vane fra en tilfældighed.}
+translate d ObuilderOptTip_minGames {Tælles i hele referencedatabasen. Det mest spillede svar er undtagelsen: linjen fortsætter med det ned til minimumsspil for dine træk.}
+translate d ObuilderOpt_minGamesMine {Minimum spil for dine træk}
+translate d ObuilderOptHelp_minGamesMine {Et af dine træk er kun en kandidat, hvis stærke spillere har spillet det mindst så mange gange. Med færre spil stopper en linje.}
+translate d ObuilderOptTip_minGamesMine {Hvis intet træk når det blandt de stærke spilleres spil, bruges alle databasens spil.}
+translate d ObuilderOpt_maxPly {Maksimal dybde}
+translate d ObuilderOptHelp_maxPly {Halvbevæger sig ud over startpositionen.}
+translate d ObuilderOptTip_maxPly {En linje, der stopper på din tur, får stadig dit træk til sidst.}
+translate d ObuilderOpt_maxLines {Maksimal linjer}
+translate d ObuilderOptHelp_maxLines {Et loft over antallet af linjer: de mest sandsynlige beholdes.}
+translate d ObuilderOptTip_maxLines {Linjerne vokser først fra den mest sandsynlige position, så hætten skærer de sjældneste, uanset hvor de er.}
+translate d ObuilderOpt_maxReplies {Svar pr. stilling}
+translate d ObuilderOptHelp_maxReplies {Hvor mange modstandere der højst svarer for hver position.}
+translate d ObuilderOptTip_maxReplies {De mest spillede svar kommer først.}
+translate d ObuilderOpt_myAlternatives {Dine alternativer}
+translate d ObuilderOptHelp_myAlternatives {Andet valg for din side, ved siden af ​​dit hovedtræk.}
+translate d ObuilderOptTip_myAlternatives {0 = kun et træk. Et alternativ starter med dets sandsynlighed ganget med vægten nedenfor, så dets linjer er kortere.}
+translate d ObuilderOpt_altFactor {Vægt af alternativerne}
+translate d ObuilderOptHelp_altFactor {Mellem 0 og 1: Jo lavere, desto kortere er linjerne i dit andet valg.}
+translate d ObuilderOptTip_altFactor {Et alternativs sandsynlighed er positionens sandsynlighed ganget med denne vægt.}
+translate d ObuilderOpt_theoryElo {Minimum Elo for mine bevægelser}
+translate d ObuilderOptHelp_theoryElo {Dine træk er valgt fra spil fra spillere, der er vurderet til mindst dette. 0 = dine modstanders Elo.}
+translate d ObuilderOptTip_theoryElo {Med 0 følger den dine modstanders gennemsnitlige Elo, op til 2400. Skriv et tal for at lære af stærkere spillere end dem, du møder.}
+translate d ObuilderOpt_trendYears {Seneste år}
+translate d ObuilderOptHelp_trendYears {Hvor mange de seneste år tæller som aktuelle, for modstanderens svar og for trendstilen.}
+translate d ObuilderOptTip_trendYears {Tællet tilbage fra indeværende år. Mode ændrer sig: et svar, der var almindeligt for tyve år siden, kan næppe blive mødt i dag.}
+translate d ObuilderOpt_modelGames {Modelspil}
+translate d ObuilderOptHelp_modelGames {Afslutter hver linje med et spil at lære af, vundet ved din side (en uafgjort, hvor ingen sejr er meget værd).}
+translate d ObuilderOptTip_modelGames {Foretrukne er stærke spillere, frem for alt på din side og mod en modstander ikke meget svagere, og de seneste år. Et tabt spil vises aldrig.}
+translate d ObuilderOpt_extendMain {Fortsæt linjer}
+translate d ObuilderOptHelp_extendMain {Under tærsklen fortsætter en linje med det mest spillede svar i stedet for at stoppe.}
+translate d ObuilderOpt_extendFloor {Hvor langt linjer fortsætter}
+translate d ObuilderOptHelp_extendFloor {En linje fortsætter under tærsklen, mens dens sandsynlighed er mindst denne andel af tærsklen.}
+translate d ObuilderOptTip_extendFloor {Sjældne linjer starter tættere på det og slutter hurtigere end de vigtigste. Højere = kortere linjer; 0 = op til den maksimale dybde.}
+translate d ObuilderOptTip_extendMain {Tærsklen bestemmer så, hvor filen forgrener sig; linjerne fortsætter et stykke tid, jo mere desto mere sandsynlige er de.}
+translate d ObuilderCriticals {Tilføj sjældne, men farlige svar}
+translate d ObuilderCriticalsHelp {Fanger, flytter dit naturlige svar ikke håndterer, fejl at straffe: en kort linje, markeret "Tricky" eller "Mistake"}
+translate d ObuilderCriticalsTip {En fælde (hvem spiller den scorer over deres vurdering), et svar, hvor dit naturlige svar mislykkes, et svar med kun ét godt svar eller en fejl, der er værd at straffe (en hurtig, ikke indlysende sejr eller en skarp position). De sidste to har brug for cloud-evaluering.}
+translate d ObuilderCritTrap {Tricky: dets spillere scorer %s Elo over deres vurdering}
+translate d ObuilderCritNatural {Tricky: de naturlige %s-resultater %s%%, %s %s%%}
+translate d ObuilderCritOnly {Tricky: kun %s holder}
+translate d ObuilderCritError {Fejl: straf det (%s)}
+translate d ObuilderRareLevel {Sjælden på dit niveau: %s%% af de seneste spil på %s-%s, %s%% af alle spil}
+translate d ObuilderRareNow {Nu sjældent: %s%% af de seneste spil, %s%% af alle spil}
+translate d ObuilderStyled {Stil: %s}
+translate d ObuilderRefMain {Hovedlinjer: %s%%, %s spil}
+translate d ObuilderRefBest {Motorens bedste: %s, %s forud for næste træk i dybden %s}
+translate d ObuilderRefOtb {Bedst over brættet: scorer %s%% mere end spillernes vurderinger forudsiger sammenlignet med de andre træk (%s spil)}
+translate d ObuilderBuild {Byg}
+translate d ObuilderSearching {Søger i databasen...}
+translate d ObuilderProgress {Positioner: %s, linjer: %s}
+translate d ObuilderCancelled {Annulleret: intet blev føjet til spillet}
+translate d ObuilderMoved {Tavlen ændrede sig under bygningen: intet blev tilføjet til spillet}
+translate d ObuilderSummary {Nu i spillet: %s linjer, %s træk, %s halvt træk dybt}
+translate d ObuilderFromStart {Fra startpositionen}
+translate d ObuilderGames {%s spil}
+translate d ObuilderAhead {for nylig forud for %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate d WoodpeckerTitle {Spættemetoden}
 translate d WoodpeckerColName {Sæt}
@@ -574,6 +695,7 @@ translate d WoodpeckerRestAsk {Pausen slutter %s. Start runde %d alligevel?}
 translate d WoodpeckerUnratedShort {%d opgaver mangler vurdering. Her tæller kun den rigtige trækfølge.}
 translate d WoodpeckerRes1 {løst}
 translate d WoodpeckerRes2 {fejlet}
+translate d WoodpeckerPaceHead {Gennemsnit}
 translate d WoodpeckerPacePer {pr. opgave}
 translate d WoodpeckerPaceTarget {mål: %s s}
 translate d WoodpeckerCardStreak {Stime}

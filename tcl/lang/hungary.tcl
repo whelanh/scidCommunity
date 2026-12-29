@@ -221,6 +221,7 @@ menuText H ToolsEngineTournament "Motorverseny"  0 {Indítson versenyt a sakkmot
 menuText H ToolsTimeAnalysis "Idõelemzés" 0 {Az aktuális játék óra-ideje grafikonjának megjelenítése}
 menuText H ToolsBookTuning "Megnyitástár-hangolás" 13 {Megnyitástár-hangolás}
 menuText H ToolsCtgConvert "CTG konvertálása OBR-re..." 0 {Konvertálja a ChessBase CTG könyvet OpenBook Rich (.obr) könyvvé}
+menuText H ToolsOpeningBuilder "Builder megnyitása..." 0 {Adja hozzá a nyitott játékhoz a tábla pozíciójából a repertoár sorait a tanulmányozáshoz}
 menuText H ToolsRapidAnnotate "Jegyzet a pontszám grafikonjáról" 0 {Írja be a motor pontszám grafikonjának értékeléseit és megjegyzéseit az aktuális játékba (Ctrl+Shift+A)}
 menuText H ToolsDownloadTWIC "TWIC játékok letöltése" 0 {Töltse le a legújabb The Week In Chess (TWIC) játékokat}
 menuText H ToolsConnectHardware "Hardver csatlakoztatása" 8 {Külsõ hardver csatlakoztatása}
@@ -499,6 +500,126 @@ translate H LichessPuzzlesClock {Óra}
 translate H LichessPuzzlesRated {Névleges}
 translate H LichessPuzzlesGame {Játék}
 translate H LichessPuzzlesNoNew {Nem találhatók új rejtvények ezekhez a beállításokhoz.\n\nMódosítsa a témát, a nehézségi fokot vagy a rejtvény színét.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate H ObuilderTitle {Builder megnyitása}
+translate H ObuilderIntro {Hozzáadja a nyitott játékhoz, az asztali pozícióból a tanulnivaló lényeges sorokat. A játékok adatbázisa adja meg a lépéseket: a tiéd azok, akiket erős játékosok választanak, az ellenfélé azok, akikkel valószínűleg találkozni fogsz. A Lichess-felhő motorértékelései ellenőrzik őket, és megítélik, hogy az egyes sorok hol végződnek. A játékban lévő lépések megmaradnak.}
+translate H ObuilderRepertoire {Repertoár}
+translate H ObuilderLevel {Lefedettség}
+translate H ObuilderLevelTip {Az ellenfél válaszai közül hányat takar a fájl. Nem az Ön lépéseit választja meg: az ellenfelek átlagos Elo-ja és stílusa igen. Gyors felkészülés: néhány sor, amit érdemes megnézni a meccs előtt. Klub: a válaszok találkoztak leggyakrabban. Verseny: egy fájl tanulmányozásra és lejátszásra. Enciklopédia: a ritka válaszok is. Minden választás kitölti a Speciális mezőket.}
+translate H ObuilderLevelDesc_quick {Csak a fő válaszok, hogy megnézzük a meccs előtt: %s sorig, a %s mélyen mozog}
+translate H ObuilderLevelDesc_club {A leggyakrabban előforduló válaszok: legfeljebb %s sor, a %s mélyen mozog}
+translate H ObuilderLevelDesc_tournament {A ritkább válaszok is, hogy kevés ellenfél tudjon meglepni: akár %s sorig, %s mélyen mozog}
+translate H ObuilderLevelDesc_encyclopedic {Szinte minden, amit lejátszanak, ritkán válaszol is: legfeljebb %s sorokig, a %s mélyre mozog}
+translate H ObuilderLevel_quick {Gyors előkészület}
+translate H ObuilderLevel_club {Klub}
+translate H ObuilderLevel_tournament {Verseny}
+translate H ObuilderLevel_encyclopedic {Enciklopédikus}
+translate H ObuilderCustom {Szokás}
+translate H ObuilderOppElo {Az ellenfelek átlagos Elo}
+translate H ObuilderOppEloHelp {Találkozni fogsz erősebb játékosokkal is? Emelje a lefedettséget, ne az Elót.}
+translate H ObuilderOppEloTip {Az Ön által várt ellenfelek átlagos értékelése: egy esemény esetében az adott eseményé; egyébként az elmúlt éved ellenfeleié. Mindkét oldalról dönt. Válaszaikat az ellenfelek közelmúltbeli meccseihez mérik 200 ponton belül; minél kevesebb ez, annál többet számít a teljes adatbázis. Az Ön lépéseit a legalább ilyen besorolású játékosok választják (2400-tól felfelé: legalább 2400-tól, e fölött túl kevés a játék). A fájl az erősebb ellenfelekkel szemben is megállja a helyét: ritkábban hagyják el, mint az átlagosak. 0 = minden ellenfél.}
+translate H ObuilderStyle {A mozdulatok stílusa}
+translate H ObuilderStyle_main {Fő vonalak}
+translate H ObuilderStyleDesc_main {Azok a lépések, amelyeket az erős játékosok játszanak leginkább}
+translate H ObuilderStyleTip_main {Minden lépésednél az, amelyet a leggyakrabban játszott azokban a játékokban, ahol az oldalad legalább az ellenfeled Elo-ja (haladó: Minimális Elo az én lépéseimhez).}
+translate H ObuilderStyle_trending {Felkapott}
+translate H ObuilderStyleDesc_trending {Milyen erős játékosok választanak leginkább az elmúlt években}
+translate H ObuilderStyleTip_trending {Az elmúlt évek erős játékosai közül a legnagyobb arányú lépés (Advanced: Recent years).}
+translate H ObuilderStyle_sidelines {Mellékvonalak}
+translate H ObuilderStyleDesc_sidelines {Kevésbé játszott, de hangos mozdulatok: meglepik az ellenfelet}
+translate H ObuilderStyleTip_sidelines {Olyan lépés a játékok 2-15%-ával, ami legalább olyan jó, mint a főlépés: felhőértékeléssel (a legjobb 0,3-án belül), ha van ilyen, különben zöld vagy ! / !? könyv mozdulat, különben a meccsek számával korrigált pontszám és a teljesítmény olyan magas.}
+translate H ObuilderStyle_sharp {Éles}
+translate H ObuilderStyleDesc_sharp {Összetett pozíciók és döntő eredmények}
+translate H ObuilderStyleTip_sharp {Kevés döntetlen és legalább 45%-os pontszám; ellentétes szárnyakra várt királyok számítanak a javára.}
+translate H ObuilderStyle_gambits {Gambitok}
+translate H ObuilderStyleDesc_gambits {Kezdeményezésre és fejlesztésre adott anyag}
+translate H ObuilderStyleTip_gambits {A legtöbbet játszott folytatásban az oldalad legalább egy gyalog lefelé van néhány féllépésen belül; ennek is legalább 42%-os pontszámot kell elérnie, és a felhőértékeléssel nem lehet rosszabb körülbelül -0,7-nél.}
+translate H ObuilderStyle_solid {Szilárd}
+translate H ObuilderStyleDesc_solid {Csendes pozíciók, cserék és csekély kockázat}
+translate H ObuilderStyleTip_solid {Sok döntetlen, legalább 48%-os eredmény és néhány félmozdulattal felcserélt darabok.}
+translate H ObuilderStyleFallback {A %s pozíciókban a stílus nem talált elmozdulást: ott fővonalakat használtak.}
+translate H ObuilderSources {Források}
+translate H ObuilderDatabase {Referencia adatbázis}
+translate H ObuilderDatabaseTip {A statisztikák a játékokból származnak. Először a megnyitott Fa ablak adatbázisát kell kiválasztani.}
+translate H ObuilderDatabaseHelp {Lényeges: minden lépés és százalék a játékából származik. Minél nagyobb és frissebb, annál jobb.}
+translate H ObuilderBook {Könyv}
+translate H ObuilderBookTip {Egy OpenBook Rich (.obr) könyv bírálja el a lépéseket: piros és ? / ?! az egyiket soha nem választják, zöld és ! / !? az egyek hangnak számítanak a Sidelines számára. Bármely könyv, a Polyglot (.bin) is, megadja a sor utolsó lépését, ahol az adatbázisban nincsenek játékok.}
+translate H ObuilderNoBook {Nincs könyv}
+translate H ObuilderOtherBook {Más...}
+translate H ObuilderNoBookHint {A játékok és a felhőértékelés egyedül dönt. A legjobb egy ChessBase .ctg könyv, amely jó és rossz lépéseket jelöl (Eszközök: CTG konvertálása OBR-re); anélkül, hogy az Elo2400.bin jön a programmal.}
+translate H ObuilderObrHint {A rossznak jelölt mozdulatokat soha nem választják ki, azok, amelyeket jónak jelöl, hangos mellékvonalnak számítanak.}
+translate H ObuilderBinHint {Befejez egy sort, ahol az adatbázisban nincsenek játékok: Elo2400.bin azzal, amit 2400 feletti játékos választott. A legjobb egy ChessBase .ctg könyv, amely a jó és rossz mozdulatokat is megjelöli: Eszközök: CTG konvertálása OBR-re.}
+translate H ObuilderBookMove {könyv}
+translate H ObuilderCloudEval {Lichess felhőértékelés}
+translate H ObuilderCloudEvalHelp {A motor véleménye a Sidelines-ről, a Gambits-ről és az egyes sorok végéről. A pozíciókat (FEN) a lichess.org címre küldjük.}
+translate H ObuilderCloudEvalTip {Ingyenes és fiók nélkül. A Sidelines és a Gambits minőségére használatos, minden sor végén egy értékelő szimbólum, és az utolsó lépés, ahol az adatbázisban nincsenek játékok. A mély pozíciók gyakran hiányoznak; hálózat nélkül a fájl úgyis felépül.}
+translate H ObuilderEvalDown {Lichess nem válaszolt: a fájl felhőértékelés nélkül készült.}
+translate H ObuilderEvalMove {felhő értékelése}
+translate H ObuilderReplyStats {Írja le, hogy az egyes válaszokat milyen gyakran játssza le}
+translate H ObuilderReplyStatsHelp {Csak ott, ahol az ellenfélnek több válasza van, például: 3.Bc4 {Nf6 52%, Bc5 43% (52919 meccs)}}
+translate H ObuilderReplyStatsTip {A válaszok előtti megjegyzés egy pillantással megmutatja, milyen gyakran játsszák le mindegyiket. A számok a felépítés napján érvényes teljes adatbázisra vonatkoznak, mint a Fa ablakban; A sorok sorrendje a sorok sorrendje, először az ellenfelek mai válaszai (lásd az Elo-jukat): az, amelyik megelőzte a régebben játszott választ, azt mondja, hogy "nemrég előtte". Kapcsolja ki a tisztább jelölés érdekében, például ha a fájl maszkba kerül.}
+translate H ObuilderAdvanced {Fejlett}
+translate H ObuilderOpt_pCutoff {Valószínűségi küszöb}
+translate H ObuilderOptHelp_pCutoff {Az ellenfél válasza csak akkor szerepel, ha a játéknak legalább ez a része a kezdő pozícióból eléri azt. Alsó = nagyobb fájl.}
+translate H ObuilderOptTip_pCutoff {A részesedés csak az ellenfél döntéseit számítja: a saját lépései nem csökkentik azt. A Quick prep értéke néhány rövid sort ad, a Tournament a verseny játékos fájlja.}
+translate H ObuilderOpt_minGames {Minimum játékok}
+translate H ObuilderOptHelp_minGames {A kevesebb játékban játszott válasz nem lép be: túl kevés ahhoz, hogy megkülönböztessen egy szokást a véletlentől.}
+translate H ObuilderOptTip_minGames {Beszámítva a teljes referencia adatbázisban. A legtöbbet játszott válasz a kivétel: a sor folytatódik vele a lépéseid minimális játékáig.}
+translate H ObuilderOpt_minGamesMine {Minimális játékok a mozdulatokhoz}
+translate H ObuilderOptHelp_minGamesMine {Az egyik lépésed csak akkor jelölt, ha erős játékosok legalább ennyiszer megjátszották. Kevesebb játéknál egy sor megáll.}
+translate H ObuilderOptTip_minGamesMine {Ha az erős játékosok játékai között egyetlen lépés sem éri el, akkor az adatbázis összes játéka kerül felhasználásra.}
+translate H ObuilderOpt_maxPly {Maximális mélység}
+translate H ObuilderOptHelp_maxPly {Félmozgás a kiindulási helyzeten túl.}
+translate H ObuilderOptTip_maxPly {Az a vonal, amelyik megáll a körödben, továbbra is megkapja a lépésedet.}
+translate H ObuilderOpt_maxLines {Maximális sorok}
+translate H ObuilderOptHelp_maxLines {Korlát a sorok számában: a legvalószínűbbeket megtartjuk.}
+translate H ObuilderOptTip_maxLines {A zsinórokat először a legvalószínűbb pozícióból növesztik, így a sapka a legritkábbakat vágja, bárhol is legyenek.}
+translate H ObuilderOpt_maxReplies {Válaszok pozíciónként}
+translate H ObuilderOptHelp_maxReplies {Legfeljebb hány ellenfél válaszol minden pozícióra.}
+translate H ObuilderOptTip_maxReplies {A legtöbbet játszott válaszok az elsők.}
+translate H ObuilderOpt_myAlternatives {Az Ön alternatívái}
+translate H ObuilderOptHelp_myAlternatives {Második választás az oldaladon, a fő lépésed mellett.}
+translate H ObuilderOptTip_myAlternatives {0 = csak egy mozdulat. Egy alternatíva úgy kezdődik, hogy annak valószínűségét megszorozzuk az alábbi súllyal, tehát a vonalai rövidebbek.}
+translate H ObuilderOpt_altFactor {Az alternatívák súlya}
+translate H ObuilderOptHelp_altFactor {0 és 1 között: minél alacsonyabb, annál rövidebbek a második választás sorai.}
+translate H ObuilderOptTip_altFactor {Egy alternatíva valószínűsége a pozíció valószínűsége ennek a súlynak a szorzata.}
+translate H ObuilderOpt_theoryElo {Minimum Elo a mozdulataimhoz}
+translate H ObuilderOptHelp_theoryElo {A lépéseidet a legalább ennyire értékelt játékosok játékai közül válogatod össze. 0 = az ellenfelek elója.}
+translate H ObuilderOptTip_theoryElo {0-val az ellenfelek átlagos elóját követi, egészen 2400-ig. Írj egy számot, hogy tanulj az erősebb játékosoktól, mint akikkel találkozol.}
+translate H ObuilderOpt_trendYears {Az utóbbi évek}
+translate H ObuilderOptHelp_trendYears {Hány elmúlt év számít aktuálisnak az ellenfél válaszai és a Felkapott stílus szempontjából.}
+translate H ObuilderOptTip_trendYears {A folyó évtől visszaszámolva. Változnak a divatok: a húsz évvel ezelőtti válasz ma már aligha találkozik.}
+translate H ObuilderOpt_modelGames {Modell játékok}
+translate H ObuilderOptHelp_modelGames {Minden sort egy olyan játékkal zár, amelyből tanulni kell, és amelyet az Ön oldalán nyer (egy döntetlen, ahol a győzelem nem sokat ér).}
+translate H ObuilderOptTip_modelGames {Előnyben részesítik az erős játékosokat, mindenekelőtt az Ön oldalán és egy nem sokkal gyengébb ellenféllel szemben, valamint az elmúlt években. Egy elvesztett játék soha nem jelenik meg.}
+translate H ObuilderOpt_extendMain {Folytasd a sorokat}
+translate H ObuilderOptHelp_extendMain {A küszöb alatt egy sor folytatódik a legtöbbet lejátszott válasszal ahelyett, hogy megállna.}
+translate H ObuilderOpt_extendFloor {Milyen messzire folytatódnak a sorok}
+translate H ObuilderOptHelp_extendFloor {Egy vonal a küszöb alatt megy tovább, miközben annak valószínűsége legalább ez a küszöbérték.}
+translate H ObuilderOptTip_extendFloor {A ritka sorok közelebb kezdődnek hozzá, és hamarabb érnek véget, mint a főbbek. Magasabb = rövidebb vonalak; 0 = a maximális mélységig.}
+translate H ObuilderOptTip_extendMain {A küszöb ezután dönti el, hogy a fájl hova ágazik; a sorok egy darabig folytatódnak, minél több, annál valószínűbb.}
+translate H ObuilderCriticals {Adjon hozzá ritka, de veszélyes válaszokat}
+translate H ObuilderCriticalsHelp {Csapdák, mozdulatok, amit a természetes válasz nem kezel, a hibákat meg kell büntetni: rövid sor, "Trükkös" vagy "Hiba" jelzéssel}
+translate H ObuilderCriticalsTip {Csapda (aki megjátssza, az a pontszáma felett ér el), válasz, ahol a természetes válasz kudarcot vall, egy válasz csak egy jó választ tartalmaz, vagy egy hiba, amelyet érdemes megbüntetni (gyors, nem nyilvánvaló győzelem vagy éles pozíció). Az utolsó kettőnek felhőértékelésre van szüksége.}
+translate H ObuilderCritTrap {Trükkös: játékosai az értékelésük felett %s Elo-t érnek el}
+translate H ObuilderCritNatural {Trükkös: a természetes %s %s%%, %s %s%%}
+translate H ObuilderCritOnly {Trükkös: csak a %s érvényes}
+translate H ObuilderCritError {Hiba: büntesd meg (%s)}
+translate H ObuilderRareLevel {Ritka a te szinteden: %s%% a legutóbbi játékok közül %s-%s, %s%% az összes játék közül}
+translate H ObuilderRareNow {Most ritka: a legutóbbi játékok %s%%, az összes játék %s%%}
+translate H ObuilderStyled {Stílus: %s}
+translate H ObuilderRefMain {Fő vonalak: %s%%, %s játékok}
+translate H ObuilderRefBest {A motor legjobbja: %s, %s a következő lépés előtt a mélységben %s}
+translate H ObuilderRefOtb {Legjobb a táblán: pontszámok %s%% több, mint amennyit a játékosok értékelései előre jeleznek, összehasonlítva a többi lépéssel (%s játékok)}
+translate H ObuilderBuild {Épít}
+translate H ObuilderSearching {Keresés az adatbázisban...}
+translate H ObuilderProgress {Pozíciók: %s, vonalak: %s}
+translate H ObuilderCancelled {Törölve: semmit nem adtak hozzá a játékhoz}
+translate H ObuilderMoved {A tábla megváltozott az építés során: semmit nem adtak hozzá a játékhoz}
+translate H ObuilderSummary {Most a játékban: %s sorok, %s lépések, %s félmozdulatok mélyen}
+translate H ObuilderFromStart {A kiinduló helyzetből}
+translate H ObuilderGames {%s játékok}
+translate H ObuilderAhead {nemrég megelőzte %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate H WoodpeckerTitle {Harkály módszer}
 translate H WoodpeckerColName {Készlet}
@@ -644,6 +765,7 @@ translate H WoodpeckerRestAsk {A pihenőnapok a következő napon érnek véget:
 translate H WoodpeckerUnratedShort {%d a gyakorlatokat nem értékelik: ott csak a sor számít.}
 translate H WoodpeckerRes1 {megoldva}
 translate H WoodpeckerRes2 {sikertelen}
+translate H WoodpeckerPaceHead {Átlagos}
 translate H WoodpeckerPacePer {gyakorlatonként}
 translate H WoodpeckerPaceTarget {cél %s s}
 translate H WoodpeckerCardStreak {Csík}

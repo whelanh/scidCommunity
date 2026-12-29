@@ -216,6 +216,7 @@ menuText h ToolsEngineTournament "इंजन टूर्नामेंट"  
 menuText h ToolsTimeAnalysis "समय विश्लेषण" 0 {वर्तमान गेम के लिए घड़ी का समय ग्राफ़ दिखाएँ}
 menuText h ToolsBookTuning "पुस्तक ट्यूनिंग" 0 {पुस्तक ट्यूनिंग}
 menuText h ToolsCtgConvert "CTG को OBR में बदलें..." 0 {ChessBase CTG पुस्तक को ओपनबुक रिच (.obr) पुस्तक में परिवर्तित करें}
+menuText h ToolsOpeningBuilder "बिल्डर खोल रहा है..." 0 {खुले खेल में, बोर्ड की स्थिति से, अध्ययन के लिए प्रदर्शनों की सूची जोड़ें}
 menuText h ToolsRapidAnnotate "स्कोर ग्राफ़ से एनोटेट करें" 0 {वर्तमान गेम में इंजन स्कोर ग्राफ़ के मूल्यांकन और एनोटेशन लिखें (Ctrl+Shift+A)}
 menuText h ToolsDownloadTWIC "TWIC गेम्स डाउनलोड करें" 0 {नवीनतम द वीक इन चेस (TWIC) गेम डाउनलोड करें}
 menuText h ToolsConnectHardware "हार्डवेयर कनेक्ट करें" 8 {बाहरी हार्डवेयर कनेक्ट करें}
@@ -491,6 +492,126 @@ translate h LichessPuzzlesClock {घड़ी}
 translate h LichessPuzzlesRated {रेटेड}
 translate h LichessPuzzlesGame {खेल}
 translate h LichessPuzzlesNoNew {इन सेटिंग्स के लिए कोई नई पहेली नहीं मिली।\n\nथीम, कठिनाई या पहेली का रंग बदलने का प्रयास करें।}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate h ObuilderTitle {ओपनिंग बिल्डर}
+translate h ObuilderIntro {खुले खेल में, बोर्ड की स्थिति से, अध्ययन के लिए आवश्यक पंक्तियाँ जोड़ता है। खेलों का एक डेटाबेस चालें बताता है: मजबूत खिलाड़ी वे हैं जिन्हें आप चुनते हैं, प्रतिद्वंद्वी वे हैं जिनसे आपसे मिलने की संभावना है। Lichess क्लाउड के इंजन मूल्यांकन उनकी जांच करते हैं और निर्णय लेते हैं कि प्रत्येक पंक्ति कहां समाप्त होती है। खेल में पहले से मौजूद चालें बनी रहती हैं।}
+translate h ObuilderRepertoire {प्रदर्शनों की सूची}
+translate h ObuilderLevel {कवरेज}
+translate h ObuilderLevelTip {फ़ाइल प्रतिद्वंद्वी के कितने उत्तरों को कवर करती है. यह आपकी चालें नहीं चुनता: आपके विरोधियों की औसत एलो और शैली चुनती है। त्वरित तैयारी: खेल से पहले देखने के लिए कुछ पंक्तियाँ। क्लब: उत्तर सबसे अधिक बार मिले। टूर्नामेंट: अध्ययन करने और खेलने के लिए एक फ़ाइल। विश्वकोश: दुर्लभ उत्तर भी। प्रत्येक विकल्प उन्नत फ़ील्ड भरता है।}
+translate h ObuilderLevelDesc_quick {खेल से पहले देखने के लिए केवल मुख्य उत्तर: %s लाइनों तक, %s गहराई तक चलता है}
+translate h ObuilderLevelDesc_club {आपको सबसे अधिक बार उत्तर मिलेंगे: %s पंक्तियों तक, %s गहराई तक चलती है}
+translate h ObuilderLevelDesc_tournament {इसके अलावा कम आम उत्तर, ताकि कुछ प्रतिद्वंद्वी आपको आश्चर्यचकित कर सकें: %s लाइनों तक, %s गहराई तक चलता है}
+translate h ObuilderLevelDesc_encyclopedic {लगभग सब कुछ जो खेला जाता है, दुर्लभ उत्तर भी: %s पंक्तियों तक, %s गहराई तक चलता है}
+translate h ObuilderLevel_quick {त्वरित तैयारी}
+translate h ObuilderLevel_club {क्लब}
+translate h ObuilderLevel_tournament {टूर्नामेंट}
+translate h ObuilderLevel_encyclopedic {विश्वकोश}
+translate h ObuilderCustom {रिवाज़}
+translate h ObuilderOppElo {आपके विरोधियों का औसत एलो}
+translate h ObuilderOppEloHelp {क्या आप मजबूत खिलाड़ियों से भी मिलेंगे? कवरेज बढ़ाएँ, एलो नहीं।}
+translate h ObuilderOppEloTip {आपके द्वारा अपेक्षित विरोधियों की औसत रेटिंग: एक घटना के लिए, उस घटना की; अन्यथा आपके पिछले वर्ष के विरोधियों की। यह दोनों पक्षों का फैसला करता है. उनके उत्तरों को 200 अंकों के भीतर विरोधियों के हाल के खेलों पर तौला जाता है; ये जितने कम होंगे, संपूर्ण डेटाबेस उतना ही अधिक मायने रखेगा। आपकी चालें कम से कम इस रेटिंग के खिलाड़ियों द्वारा चुनी गई हैं (2400 से ऊपर: कम से कम 2400 में से, इससे ऊपर गेम बहुत कम हैं)। फ़ाइल मजबूत विरोधियों के विरुद्ध भी टिकती है: वे इसे औसत विरोधियों की तुलना में कम बार छोड़ते हैं। 0 = प्रत्येक प्रतिद्वंद्वी।}
+translate h ObuilderStyle {आपकी चाल की शैली}
+translate h ObuilderStyle_main {मुख्य पंक्तियाँ}
+translate h ObuilderStyleDesc_main {मजबूत खिलाड़ी सबसे अधिक चालें खेलते हैं}
+translate h ObuilderStyleTip_main {आपकी प्रत्येक चाल में, वह खेल में सबसे अधिक बार खेला जाता है जहां आपके पक्ष को कम से कम आपके विरोधियों के एलो का दर्जा दिया जाता है (उन्नत: मेरी चाल के लिए न्यूनतम एलो)।}
+translate h ObuilderStyle_trending {रुझान}
+translate h ObuilderStyleDesc_trending {हाल के वर्षों में कौन से मजबूत खिलाड़ी सबसे अधिक चुनते हैं}
+translate h ObuilderStyleTip_trending {पिछले वर्षों के मजबूत खिलाड़ियों के खेल में सबसे अधिक हिस्सेदारी वाला कदम (उन्नत: हाल के वर्ष)।}
+translate h ObuilderStyle_sidelines {किनारे}
+translate h ObuilderStyleDesc_sidelines {कम बजाया जाता है लेकिन ध्वनि चलती है: वे प्रतिद्वंद्वी को आश्चर्यचकित कर देते हैं}
+translate h ObuilderStyleTip_sidelines {2-15% खेलों के साथ एक चाल जो कम से कम मुख्य चाल जितनी ही अच्छी है: क्लाउड मूल्यांकन द्वारा (सर्वोत्तम के 0.3 के भीतर) जब एक हो, अन्यथा हरा या! /!? पुस्तक चाल, अन्यथा खेल की संख्या और उच्च प्रदर्शन के लिए एक अंक सही किया गया।}
+translate h ObuilderStyle_sharp {तीखा}
+translate h ObuilderStyleDesc_sharp {जटिल स्थिति और निर्णायक परिणाम}
+translate h ObuilderStyleTip_sharp {कुछ ड्रा और कम से कम 45% का स्कोर; विपरीत पंखों पर खड़े राजा इसके पक्ष में गिने जाते हैं।}
+translate h ObuilderStyle_gambits {गैम्बिट्स}
+translate h ObuilderStyleDesc_gambits {पहल और विकास के लिए दी गई सामग्री}
+translate h ObuilderStyleTip_gambits {सबसे अधिक खेली जाने वाली निरंतरता के साथ आपका पक्ष कुछ आधी-चालों के भीतर कम से कम एक मोहरा बन जाता है; इसे अभी भी कम से कम 42% स्कोर करना होगा और, क्लाउड मूल्यांकन के साथ, लगभग -0.7 से भी बदतर नहीं होना चाहिए।}
+translate h ObuilderStyle_solid {ठोस}
+translate h ObuilderStyleDesc_solid {शांत स्थिति, आदान-प्रदान और थोड़ा जोखिम}
+translate h ObuilderStyleTip_solid {कई ड्रा, कम से कम 48% का स्कोर और कुछ आधी चालों के भीतर टुकड़ों का आदान-प्रदान।}
+translate h ObuilderStyleFallback {%s स्थितियों में शैली में कोई बदलाव नहीं आया: वहां मुख्य लाइनों का उपयोग किया गया था।}
+translate h ObuilderSources {सूत्रों का कहना है}
+translate h ObuilderDatabase {संदर्भ डेटाबेस}
+translate h ObuilderDatabaseTip {जिन खेलों से आँकड़े आते हैं। एक खुली ट्री विंडो का डेटाबेस पहले चुना जाता है।}
+translate h ObuilderDatabaseHelp {आवश्यक: प्रत्येक चाल और प्रतिशत इसके खेल से आता है। जितना बड़ा और ताज़ा, उतना बेहतर।}
+translate h ObuilderBook {किताब}
+translate h ObuilderBookTip {एक ओपनबुक रिच (.obr) पुस्तक चालों का मूल्यांकन करती है: लाल और ? / ?! वाले कभी नहीं चुने जाते, हरे और ! /!? इन्हें साइडलाइन के लिए ध्वनि के रूप में गिना जाता है। कोई भी किताब, पॉलीग्लोट (.bin) भी, आपको उस पंक्ति की अंतिम चाल देती है जहां डेटाबेस में कोई गेम नहीं है।}
+translate h ObuilderNoBook {पुस्तक नहीं}
+translate h ObuilderOtherBook {अन्य...}
+translate h ObuilderNoBookHint {गेम और क्लाउड मूल्यांकन अकेले निर्णय लेते हैं। सर्वोत्तम एक ChessBase .ctg पुस्तक है, जो अच्छी और बुरी चालों को चिह्नित करती है (उपकरण: CTG को OBR में परिवर्तित करें); बिना किसी के, Elo2400.bin प्रोग्राम के साथ आता है।}
+translate h ObuilderObrHint {जिन चालों को यह खराब के रूप में चिह्नित करता है उन्हें कभी नहीं चुना जाता है, जिन चालों को यह अच्छी तरह से चिह्नित करता है उन्हें ध्वनि किनारे के रूप में गिना जाता है।}
+translate h ObuilderBinHint {एक पंक्ति समाप्त होती है जहां डेटाबेस में कोई गेम नहीं है: Elo2400.bin जिसमें 2400 से अधिक खिलाड़ियों ने क्या चुना। सर्वश्रेष्ठ एक ChessBase .ctg पुस्तक है, जो अच्छी और बुरी चालों को भी चिह्नित करती है: उपकरण: CTG को OBR में परिवर्तित करें।}
+translate h ObuilderBookMove {किताब}
+translate h ObuilderCloudEval {Lichess क्लाउड मूल्यांकन}
+translate h ObuilderCloudEvalHelp {साइडलाइन्स, गैम्बिट्स और प्रत्येक पंक्ति के अंत पर एक इंजन की राय। पद (FEN) lichess.org पर भेजे जाते हैं।}
+translate h ObuilderCloudEvalTip {मुफ़्त और बिना खाते के. साइडलाइन और गैम्बिट्स की गुणवत्ता के लिए उपयोग किया जाता है, प्रत्येक पंक्ति के अंत में एक मूल्यांकन प्रतीक, और आपकी अंतिम चाल जहां डेटाबेस में कोई गेम नहीं है। गहरे स्थान अक्सर गायब रहते हैं; नेटवर्क के बिना फ़ाइल वैसे भी बनाई जाती है।}
+translate h ObuilderEvalDown {Lichess ने उत्तर नहीं दिया: फ़ाइल क्लाउड मूल्यांकन के बिना बनाई गई थी।}
+translate h ObuilderEvalMove {बादल मूल्यांकन}
+translate h ObuilderReplyStats {लिखें कि प्रत्येक उत्तर कितनी बार चलाया गया}
+translate h ObuilderReplyStatsHelp {केवल वहीं जहां प्रतिद्वंद्वी के पास एक से अधिक उत्तर हों, उदाहरण के लिए: 3.Bc4 {Nf6 52%, Bc5 43% (52919 गेम)}}
+translate h ObuilderReplyStatsTip {उत्तरों से पहले एक टिप्पणी आपको एक नज़र में बताती है कि प्रत्येक को कितनी बार खेला जाता है। संख्याएँ निर्माण के दिन पूरे डेटाबेस की होती हैं, जैसे ट्री विंडो में; क्रम पंक्तियों का है, सबसे पहले आपके विरोधियों से आज सबसे अधिक संभावना वाले उत्तर (उनका एलो देखें): जो अतीत में अधिक खेले गए उत्तर से आगे निकल गया है वह "हाल ही में आगे" कहता है। साफ़ नोटेशन के लिए इसे बंद कर दें, उदाहरण के लिए यदि फ़ाइल मास्क में चली जाएगी।}
+translate h ObuilderAdvanced {विकसित}
+translate h ObuilderOpt_pCutoff {संभाव्यता सीमा}
+translate h ObuilderOptHelp_pCutoff {एक प्रतिद्वंद्वी का उत्तर तभी शामिल किया जाता है जब शुरुआती स्थिति से खेल का कम से कम यह हिस्सा उस तक पहुंचता है। निचली = बड़ी फ़ाइल.}
+translate h ObuilderOptTip_pCutoff {शेयर केवल प्रतिद्वंद्वी की पसंद को गिनता है: आपकी अपनी चालें इसे कम नहीं करती हैं। त्वरित तैयारी का मूल्य कुछ छोटी पंक्तियाँ देता है, टूर्नामेंट एक टूर्नामेंट खिलाड़ी की फ़ाइल है।}
+translate h ObuilderOpt_minGames {न्यूनतम खेल}
+translate h ObuilderOptHelp_minGames {कम खेलों में खेले गए उत्तर में प्रवेश नहीं होता है: संयोग से किसी आदत को बताने के लिए बहुत कम।}
+translate h ObuilderOptTip_minGames {संपूर्ण संदर्भ डेटाबेस में गिना जाता है. सबसे अधिक खेला जाने वाला उत्तर अपवाद है: आपकी चाल के लिए न्यूनतम गेम तक लाइन इसके साथ चलती रहती है।}
+translate h ObuilderOpt_minGamesMine {आपकी चाल के लिए न्यूनतम खेल}
+translate h ObuilderOptHelp_minGamesMine {आपकी कोई चाल केवल तभी उम्मीदवार होती है जब मजबूत खिलाड़ियों ने इसे कम से कम इतनी बार खेला हो। कम गेम होने से एक लाइन रुक जाती है।}
+translate h ObuilderOptTip_minGamesMine {यदि मजबूत खिलाड़ियों के गेम के बीच कोई चाल उस तक नहीं पहुंचती है, तो डेटाबेस के सभी गेम का उपयोग किया जाता है।}
+translate h ObuilderOpt_maxPly {अधिकतम गहराई}
+translate h ObuilderOptHelp_maxPly {प्रारंभिक स्थिति से आगे आधा कदम।}
+translate h ObuilderOptTip_maxPly {एक पंक्ति जो आपकी बारी पर रुकती है फिर भी अंत में आपकी चाल चलती है।}
+translate h ObuilderOpt_maxLines {अधिकतम पंक्तियाँ}
+translate h ObuilderOptHelp_maxLines {पंक्तियों की संख्या पर एक सीमा: सबसे अधिक संभावित पंक्तियों को रखा जाता है।}
+translate h ObuilderOptTip_maxLines {लाइनें सबसे पहले सबसे संभावित स्थिति से उगाई जाती हैं, इसलिए टोपी दुर्लभ लाइनों को काट देती है, चाहे वे कहीं भी हों।}
+translate h ObuilderOpt_maxReplies {प्रति स्थिति उत्तर}
+translate h ObuilderOptHelp_maxReplies {प्रत्येक स्थिति के लिए अधिकतम कितने प्रतिद्वंद्वी उत्तर देते हैं।}
+translate h ObuilderOptTip_maxReplies {सबसे ज्यादा खेले जाने वाले उत्तर पहले आते हैं।}
+translate h ObuilderOpt_myAlternatives {आपके विकल्प}
+translate h ObuilderOptHelp_myAlternatives {आपके मुख्य कदम के बगल में, आपके पक्ष के लिए दूसरा विकल्प।}
+translate h ObuilderOptTip_myAlternatives {0 = केवल एक चाल। एक विकल्प इसकी संभाव्यता को नीचे दिए गए भार से गुणा करके शुरू होता है, इसलिए इसकी रेखाएँ छोटी होती हैं।}
+translate h ObuilderOpt_altFactor {विकल्पों का वजन}
+translate h ObuilderOptHelp_altFactor {0 और 1 के बीच: जितना निचला, आपकी दूसरी पसंद की पंक्तियाँ उतनी ही छोटी।}
+translate h ObuilderOptTip_altFactor {एक विकल्प की संभाव्यता स्थिति की संभाव्यता का इस भार से गुणा है।}
+translate h ObuilderOpt_theoryElo {मेरी चाल के लिए न्यूनतम एलो}
+translate h ObuilderOptHelp_theoryElo {आपकी चालें कम से कम इतनी रेटिंग वाले खिलाड़ियों के खेल से चुनी जाती हैं। 0 = आपके विरोधियों का एलो।}
+translate h ObuilderOptTip_theoryElo {0 के साथ यह आपके विरोधियों के औसत एलो का अनुसरण करता है, 2400 तक। जिन खिलाड़ियों से आप मिलते हैं उनसे अधिक मजबूत खिलाड़ियों से सीखने के लिए एक संख्या लिखें।}
+translate h ObuilderOpt_trendYears {हाल के वर्ष}
+translate h ObuilderOptHelp_trendYears {प्रतिद्वंद्वी के उत्तरों और ट्रेंडिंग शैली के लिए हाल के कितने वर्षों को वर्तमान के रूप में गिना जाता है।}
+translate h ObuilderOptTip_trendYears {चालू वर्ष से गणना की गई। फ़ैशन बदलते हैं: बीस साल पहले जो जवाब आम था, वह आज शायद ही मिले।}
+translate h ObuilderOpt_modelGames {मॉडल खेल}
+translate h ObuilderOptHelp_modelGames {प्रत्येक पंक्ति को सीखने के लिए एक गेम के साथ समाप्त करें, जो आपकी तरफ से जीता गया हो (एक ड्रॉ जहां कोई भी जीत ज्यादा मायने नहीं रखती)।}
+translate h ObuilderOptTip_modelGames {मजबूत खिलाड़ियों को प्राथमिकता दी जाती है, सबसे पहले आपके पक्ष में और ऐसे प्रतिद्वंद्वी के खिलाफ जो ज्यादा कमजोर न हो, और हाल के वर्षों के हों। हारा हुआ खेल कभी नहीं दिखाया जाता.}
+translate h ObuilderOpt_extendMain {पंक्तियाँ जारी रखें}
+translate h ObuilderOptHelp_extendMain {सीमा के नीचे सबसे अधिक खेले जाने वाले उत्तर के साथ रुकने के बजाय एक पंक्ति चलती रहती है।}
+translate h ObuilderOpt_extendFloor {कितनी दूर तक लाइनें चलती रहती हैं}
+translate h ObuilderOptHelp_extendFloor {एक रेखा सीमा के नीचे जाती है जबकि इसकी संभावना कम से कम सीमा का यह हिस्सा होती है।}
+translate h ObuilderOptTip_extendFloor {दुर्लभ रेखाएँ इसके करीब से शुरू होती हैं और मुख्य रेखाओं की तुलना में जल्दी समाप्त होती हैं। उच्चतर = छोटी रेखाएँ; 0 = अधिकतम गहराई तक.}
+translate h ObuilderOptTip_extendMain {तब सीमा यह तय करती है कि फ़ाइल कहाँ शाखा करती है; लाइनें थोड़ी देर तक चलती रहती हैं, उनकी संभावना उतनी ही अधिक होती है।}
+translate h ObuilderCriticals {दुर्लभ लेकिन खतरनाक उत्तर जोड़ें}
+translate h ObuilderCriticalsHelp {जाल, चालें आपका स्वाभाविक उत्तर संभाल नहीं पातीं, सज़ा देने के लिए गलतियाँ: एक छोटी पंक्ति, "मुश्किल" या "गलती" के रूप में चिह्नित}
+translate h ObuilderCriticalsTip {एक ट्रैप (जो इसे खेलता है उसे अपनी रेटिंग से अधिक अंक मिलते हैं), एक ऐसा उत्तर जहां आपका स्वाभाविक उत्तर विफल हो जाता है, एक ऐसा उत्तर जिसमें केवल एक ही अच्छा उत्तर होता है, या दंड देने लायक गलती (एक त्वरित, स्पष्ट जीत नहीं, या एक तीव्र स्थिति)। अंतिम दो को क्लाउड मूल्यांकन की आवश्यकता है।}
+translate h ObuilderCritTrap {पेचीदा: ​​इसके खिलाड़ी अपनी रेटिंग से ऊपर %s एलो स्कोर करते हैं}
+translate h ObuilderCritNatural {पेचीदा: ​​प्राकृतिक %s स्कोर %s%%, %s %s%%}
+translate h ObuilderCritOnly {पेचीदा: ​​केवल %s धारण करता है}
+translate h ObuilderCritError {गलती: इसे सज़ा दें (%s)}
+translate h ObuilderRareLevel {आपके स्तर पर दुर्लभ: %s%% हाल के खेलों में से %s-%s, %s%% सभी खेल}
+translate h ObuilderRareNow {अब दुर्लभ: %s%% हाल के खेलों में से, %s%% सभी खेलों में}
+translate h ObuilderStyled {शैली: %s}
+translate h ObuilderRefMain {मुख्य पंक्तियाँ: %s%%, %s खेल}
+translate h ObuilderRefBest {इंजन का सर्वोत्तम: %s, %s गहराई पर अगली चाल से आगे %s}
+translate h ObuilderRefOtb {बोर्ड पर सर्वश्रेष्ठ: स्कोर %s%% अन्य चालों की तुलना में, खिलाड़ियों की रेटिंग की भविष्यवाणी से अधिक (%s खेल)}
+translate h ObuilderBuild {निर्माण}
+translate h ObuilderSearching {डेटाबेस खोजा जा रहा है...}
+translate h ObuilderProgress {पद: %s, पंक्तियाँ: %s}
+translate h ObuilderCancelled {रद्द किया गया: खेल में कुछ भी नहीं जोड़ा गया}
+translate h ObuilderMoved {निर्माण के दौरान बोर्ड बदल गया: खेल में कुछ भी नहीं जोड़ा गया}
+translate h ObuilderSummary {अब गेम में: %s लाइनें, %s चालें, %s आधी-अधूरी चालें}
+translate h ObuilderFromStart {आरंभिक स्थिति से}
+translate h ObuilderGames {%s खेल}
+translate h ObuilderAhead {हाल ही में %s से आगे}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate h WoodpeckerTitle {कठफोड़वा विधि}
 translate h WoodpeckerColName {तय करना}
@@ -636,6 +757,7 @@ translate h WoodpeckerRestAsk {बाकी दिन %s पर समाप्�
 translate h WoodpeckerUnratedShort {%d अभ्यासों का मूल्यांकन नहीं किया जाता: वहां केवल रेखा ही मायने रखती है।}
 translate h WoodpeckerRes1 {हल हो गया}
 translate h WoodpeckerRes2 {असफल}
+translate h WoodpeckerPaceHead {औसत}
 translate h WoodpeckerPacePer {प्रति व्यायाम}
 translate h WoodpeckerPaceTarget {लक्ष्य %s एस}
 translate h WoodpeckerCardStreak {धारी}

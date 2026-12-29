@@ -257,6 +257,7 @@ menuText L ToolsEngineTournament "Turneu de motoare"  0 {Începeți un turneu î
 menuText L ToolsTimeAnalysis "Analiza timpului" 0 {Afișează graficul timpului ceasului pentru jocul curent}
 menuText L ToolsBookTuning "Tuning de carte" 0 {Tuning de carte}
 menuText L ToolsCtgConvert "Convertiți CTG în OBR..." 0 {Convertiți o carte ChessBase CTG într-o carte OpenBook Rich (.obr).}
+menuText L ToolsOpeningBuilder "Se deschide Builder..." 0 {Adăugați la jocul deschis, din poziția tablei, liniile de repertoriu de studiat}
 menuText L ToolsRapidAnnotate "Adnotă din graficul scorului" 0 {Scrieți evaluările și adnotările graficului scorului motorului în jocul curent (Ctrl+Shift+A)}
 menuText L ToolsDownloadTWIC "Descărcați jocurile TWIC" 0 {Descărcați cele mai recente jocuri The Week In Chess (TWIC).}
 menuText L ToolsConnectHardware "Conectați Hardware" 8 {Conectați hardware extern}
@@ -532,6 +533,126 @@ translate L LichessPuzzlesClock {Ceas}
 translate L LichessPuzzlesRated {Evaluat}
 translate L LichessPuzzlesGame {Joc}
 translate L LichessPuzzlesNoNew {Nu s-au găsit puzzle-uri noi pentru aceste setări.\n\nÎncercați să schimbați tema, dificultatea sau culoarea puzzle-ului.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate L ObuilderTitle {Deschiderea constructorului}
+translate L ObuilderIntro {Adaugă jocului deschis, din poziția tablei, liniile esențiale de studiat. O bază de date de jocuri oferă mișcările: ale tale sunt cele pe care le aleg jucătorii puternici, ale adversarului sunt cele pe care probabil că le vei întâlni. Evaluările motorului noului Lichess le verifică și judecă unde se termină fiecare linie. Mișcările deja în joc rămân.}
+translate L ObuilderRepertoire {Repertoriu}
+translate L ObuilderLevel {Acoperire}
+translate L ObuilderLevelTip {Câte dintre răspunsurile adversarului acoperă dosarul. Nu îți alege mișcările: Elo și stilul mediu ale adversarilor tăi o fac. Pregătire rapidă: câteva rânduri la care să te uiți înainte de un joc. Club: răspunsurile s-au întâlnit cel mai des. Turneu: un fișier din care să studiați și să jucați. Enciclopedic: și rarele răspunsuri. Fiecare alegere completează câmpurile Avansate.}
+translate L ObuilderLevelDesc_quick {Doar răspunsurile principale, pentru a examina înainte de un joc: până la %s linii, %s se mută adânc}
+translate L ObuilderLevelDesc_club {Răspunsurile pe care le veți întâlni cel mai des: până la %s linii, %s se mută adânc}
+translate L ObuilderLevelDesc_tournament {De asemenea, răspunsurile mai puțin obișnuite, astfel încât puțini adversari să te poată surprinde: până la %s linii, %s se mișcă adânc}
+translate L ObuilderLevelDesc_encyclopedic {Aproape tot ce se joacă, răspunsuri rare și: până la %s linii, %s se mișcă adânc}
+translate L ObuilderLevel_quick {Pregătire rapidă}
+translate L ObuilderLevel_club {Club}
+translate L ObuilderLevel_tournament {turneu}
+translate L ObuilderLevel_encyclopedic {Enciclopedic}
+translate L ObuilderCustom {Personalizat}
+translate L ObuilderOppElo {Elo mediu al adversarilor tăi}
+translate L ObuilderOppEloHelp {Veți întâlni și jucători mai puternici? Creșteți Acoperirea, nu Elo.}
+translate L ObuilderOppEloTip {Evaluarea medie a adversarilor la care vă așteptați: pentru un eveniment, evenimentul respectiv; altfel cel al adversarilor din ultimul an. Ea decide ambele părți. Răspunsurile lor sunt cântărite pe jocurile recente ale adversarilor la 200 de puncte de aceasta; cu cât acestea sunt mai puține, cu atât întreaga bază de date contează mai mult. Mișcările tale sunt cele alese de jucătorii cu cel puțin acest rating (de la 2400 în sus: de cel puțin 2400, peste care jocurile sunt prea puține). Dosarul ține și împotriva adversarilor mai puternici: ei îl părăsesc mai rar decât cei obișnuiți. 0 = fiecare adversar.}
+translate L ObuilderStyle {Stilul mișcărilor tale}
+translate L ObuilderStyle_main {Liniile principale}
+translate L ObuilderStyleDesc_main {Mișcările jucate cel mai mult de jucătorii puternici}
+translate L ObuilderStyleTip_main {La fiecare dintre mișcările tale, cea jucată cel mai des în jocurile în care partea ta este evaluată cel puțin cu Elo-ul adversarilor tăi (Avansat: Elo minim pentru mișcările mele).}
+translate L ObuilderStyle_trending {Trending}
+translate L ObuilderStyleDesc_trending {Ce aleg jucătorii puternici cel mai mult în ultimii ani}
+translate L ObuilderStyleTip_trending {Mișcarea cu cea mai mare pondere în rândul jocurilor de jucători puternici din ultimii ani (Avansat: ultimii ani).}
+translate L ObuilderStyle_sidelines {Pe margine}
+translate L ObuilderStyleDesc_sidelines {Mișcări mai puțin jucate, dar sunet: surprind adversarul}
+translate L ObuilderStyleTip_sidelines {O mutare cu 2-15% din jocuri care este cel puțin la fel de bună ca mișcarea principală: prin evaluarea cloud (în limita a 0,3 din cele mai bune) când există una, altfel un verde sau ! / !? carte mutare, altfel un scor corectat pentru numărul de jocuri și o performanță la fel de mare.}
+translate L ObuilderStyle_sharp {Ascuțit}
+translate L ObuilderStyleDesc_sharp {Poziții complexe și rezultate decisive}
+translate L ObuilderStyleTip_sharp {Puține remize și un scor de cel puțin 45 %; regii turnați pe aripi opuse contează în favoarea ei.}
+translate L ObuilderStyle_gambits {Gambite}
+translate L ObuilderStyleDesc_gambits {Material oferit pentru inițiativă și dezvoltare}
+translate L ObuilderStyleTip_gambits {De-a lungul celei mai jucate continuare, partea ta este de cel puțin un pion în jos în câteva jumătăți de mișcări; trebuie să aibă în continuare cel puțin 42 % și, cu evaluarea cloud, să nu fie mai rău de aproximativ -0,7.}
+translate L ObuilderStyle_solid {Solid}
+translate L ObuilderStyleDesc_solid {Poziții liniștite, schimburi și risc redus}
+translate L ObuilderStyleTip_solid {Multe remize, un scor de cel puțin 48 % și piesele schimbate în câteva jumătăți de mișcări.}
+translate L ObuilderStyleFallback {În pozițiile %s stilul nu a găsit nicio mișcare: liniile principale au fost folosite acolo.}
+translate L ObuilderSources {Surse}
+translate L ObuilderDatabase {Baza de date de referință}
+translate L ObuilderDatabaseTip {Jocurile din care provin statisticile. Mai întâi se alege baza de date a unei ferestre Arbore deschise.}
+translate L ObuilderDatabaseHelp {Esențial: fiecare mișcare și procent provine din jocurile sale. Cu cât este mai mare și mai recent, cu atât mai bine.}
+translate L ObuilderBook {Carte}
+translate L ObuilderBookTip {O carte OpenBook Rich (.obr) judecă mișcările: roșu și? /?! nu se aleg niciodata, verzi si ! / !? cele contează ca sunet pentru Sidelines. Orice carte, Polyglot (.bin) de asemenea, oferă ultima ta mutare a unei linii în care baza de date nu are jocuri.}
+translate L ObuilderNoBook {Nicio carte}
+translate L ObuilderOtherBook {Alte...}
+translate L ObuilderNoBookHint {Jocurile și evaluarea cloud decid singure. Cel mai bun este o carte ChessBase .ctg, care marchează mișcările bune și rele (Instrumente: Convert CTG în OBR); fără unul, Elo2400.bin vine cu programul.}
+translate L ObuilderObrHint {Mișcările pe care le marchează ca fiind proaste nu sunt niciodată alese, cele pe care le marchează ca fiind la fel de bune contează ca marginile sonore.}
+translate L ObuilderBinHint {Se termină o linie în care baza de date nu are jocuri: Elo2400.bin cu ceea ce au ales jucătorii peste 2400. Cel mai bun este o carte ChessBase .ctg, care marchează și mișcările bune și rele: Instrumente: Convert CTG în OBR.}
+translate L ObuilderBookMove {carte}
+translate L ObuilderCloudEval {Evaluare lichess cloud}
+translate L ObuilderCloudEvalHelp {O opinie a unui motor despre liniile laterale, Gambits și sfârșitul fiecărei linii. Pozițiile (FEN) sunt trimise la lichess.org.}
+translate L ObuilderCloudEvalTip {Gratuit și fără cont. Folosit pentru calitatea Sidelines și Gambits, un simbol de evaluare la sfârșitul fiecărei linii și ultima ta mutare în care baza de date nu are jocuri. Pozițiile profunde lipsesc adesea; fără o rețea fișierul este construit oricum.}
+translate L ObuilderEvalDown {Lichess nu a răspuns: fișierul a fost construit fără evaluarea cloud.}
+translate L ObuilderEvalMove {evaluarea norului}
+translate L ObuilderReplyStats {Scrie cât de des este redat fiecare răspuns}
+translate L ObuilderReplyStatsHelp {Doar în cazul în care adversarul are mai multe răspunsuri, de exemplu: 3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
+translate L ObuilderReplyStatsTip {Un comentariu înainte de răspunsuri vă spune dintr-o privire cât de des este redat fiecare. Numerele sunt cele ale întregii baze de date în ziua build-ului, ca în fereastra Tree; ordinea este cea a liniilor, mai întâi răspunsurile cel mai probabil astăzi de la adversarii tăi (vezi Elo-ul lor): una care a depășit o replică jucată mai mult în trecut spune „recent înaintea”. Dezactivați-l pentru o notație mai curată, de exemplu dacă fișierul va intra într-o mască.}
+translate L ObuilderAdvanced {Avansat}
+translate L ObuilderOpt_pCutoff {Pragul de probabilitate}
+translate L ObuilderOptHelp_pCutoff {Răspunsul unui adversar este inclus doar dacă cel puțin această cotă a jocurilor din poziția de start ajunge la ea. Lower = fișier mai mare.}
+translate L ObuilderOptTip_pCutoff {Cota contează doar alegerile adversarului: propriile tale mișcări nu o reduc. Valoarea pregătirii rapide oferă câteva rânduri scurte, Tournament este un fișier al jucătorului de turneu.}
+translate L ObuilderOpt_minGames {Jocuri minime}
+translate L ObuilderOptHelp_minGames {O replică jucată în mai puține jocuri nu intră: prea puține pentru a deosebi un obicei de întâmplare.}
+translate L ObuilderOptTip_minGames {Numărate în întreaga bază de date de referință. Cea mai jucată răspuns este excepția: linia continuă cu ea până la jocurile minime pentru mișcările tale.}
+translate L ObuilderOpt_minGamesMine {Jocuri minime pentru mișcările tale}
+translate L ObuilderOptHelp_minGamesMine {Una dintre mișcările tale este candidată doar dacă jucătorii puternici au jucat-o de cel puțin atât de multe ori. Cu mai puține jocuri, o linie se oprește.}
+translate L ObuilderOptTip_minGamesMine {Dacă nicio mișcare nu ajunge la el printre jocurile jucătorilor puternici, se folosesc toate jocurile din baza de date.}
+translate L ObuilderOpt_maxPly {Adâncime maximă}
+translate L ObuilderOptHelp_maxPly {Mișcări pe jumătate dincolo de poziția inițială.}
+translate L ObuilderOptTip_maxPly {O linie care se oprește la rândul tău încă primește mișcarea ta la sfârșit.}
+translate L ObuilderOpt_maxLines {Linii maxime}
+translate L ObuilderOptHelp_maxLines {O limită la numărul de linii: cele mai probabile sunt păstrate.}
+translate L ObuilderOptTip_maxLines {Liniile sunt crescute mai întâi din poziția cea mai probabilă, astfel încât capacul le taie pe cele mai rare oriunde s-ar afla.}
+translate L ObuilderOpt_maxReplies {Răspunsuri pe poziție}
+translate L ObuilderOptHelp_maxReplies {Câți răspunsuri adversarul cel mult pentru fiecare poziție.}
+translate L ObuilderOptTip_maxReplies {Cele mai jucate răspunsuri vin pe primul loc.}
+translate L ObuilderOpt_myAlternatives {Alternativele tale}
+translate L ObuilderOptHelp_myAlternatives {Alte alegeri pentru partea ta, lângă mișcarea ta principală.}
+translate L ObuilderOptTip_myAlternatives {0 = o singură mișcare. O alternativă începe cu probabilitatea înmulțită cu greutatea de mai jos, astfel încât liniile sale sunt mai scurte.}
+translate L ObuilderOpt_altFactor {Greutatea alternativelor}
+translate L ObuilderOptHelp_altFactor {Între 0 și 1: cu cât sunt mai mici, cu atât liniile celei de-a doua opțiuni sunt mai scurte.}
+translate L ObuilderOptTip_altFactor {Probabilitatea unei alternative este probabilitatea poziției înmulțită cu această pondere.}
+translate L ObuilderOpt_theoryElo {Elo minim pentru mișcările mele}
+translate L ObuilderOptHelp_theoryElo {Mișcările tale sunt alese din jocurile jucătorilor evaluați cel puțin așa. 0 = Elo-ul adversarilor tăi.}
+translate L ObuilderOptTip_theoryElo {Cu 0 urmează Elo-ul mediu al adversarilor tăi, până la 2400. Scrie un număr pentru a învăța de la jucători mai puternici decât cei pe care îi întâlnești.}
+translate L ObuilderOpt_trendYears {Ultimii ani}
+translate L ObuilderOptHelp_trendYears {Câți ani din ultimii contează ca actuali, pentru răspunsurile adversarului și pentru stilul Trending.}
+translate L ObuilderOptTip_trendYears {Numărat înapoi din anul curent. Moda se schimbă: o replică obișnuită cu douăzeci de ani în urmă s-ar putea cu greu să fie îndeplinită astăzi.}
+translate L ObuilderOpt_modelGames {Jocuri model}
+translate L ObuilderOptHelp_modelGames {Încheie fiecare linie cu un joc din care să înveți, câștigat alături de tine (o remiză în care nicio victorie nu valorează prea mult).}
+translate L ObuilderOptTip_modelGames {Preferați jucătorii puternici, mai ales de partea dumneavoastră și împotriva unui adversar nu mult mai slab, și ultimii ani. Un joc pierdut nu este afișat niciodată.}
+translate L ObuilderOpt_extendMain {Continuați rândurile}
+translate L ObuilderOptHelp_extendMain {Sub prag, o linie continuă cu cel mai ascultat răspuns, în loc să se oprească.}
+translate L ObuilderOpt_extendFloor {Cât de departe continuă liniile}
+translate L ObuilderOptHelp_extendFloor {O linie trece sub prag, în timp ce probabilitatea sa este cel puțin această cotă a pragului.}
+translate L ObuilderOptTip_extendFloor {Liniile rare încep mai aproape de el și se termină mai devreme decât cele principale. Mai mare = linii mai scurte; 0 = până la adâncimea maximă.}
+translate L ObuilderOptTip_extendMain {Pragul decide apoi unde se ramifică fișierul; liniile continuă o perioadă, cu atât sunt mai probabile.}
+translate L ObuilderCriticals {Adăugați răspunsuri rare, dar periculoase}
+translate L ObuilderCriticalsHelp {Capcane, mișcări răspunsul tău natural nu se descurcă, greșeli de pedepsit: o linie scurtă, marcată cu „Delnic” sau „Greșeală”}
+translate L ObuilderCriticalsTip {O capcană (cine o joacă are scoruri peste ratingul lor), o replică în care răspunsul tău natural eșuează, un răspuns cu un singur răspuns bun sau o greșeală care merită pedepsită (o victorie rapidă, nu evidentă, sau o poziție clară). Ultimele două au nevoie de evaluarea cloud.}
+translate L ObuilderCritTrap {Tricky: jucătorii săi punctează %s Elo peste ratingul lor}
+translate L ObuilderCritNatural {Delicat: scorurile naturale %s %s%%, [%s %s%%}
+translate L ObuilderCritOnly {Tricky: numai %s tine}
+translate L ObuilderCritError {Greșeală: pedepsește-o (%s)}
+translate L ObuilderRareLevel {Rare la nivelul tău: %s%% dintre jocurile recente de la %s-%s, %s%% din toate jocurile}
+translate L ObuilderRareNow {Acum rar: %s%% a jocurilor recente, %s%% dintre toate jocurile}
+translate L ObuilderStyled {Stil: %s}
+translate L ObuilderRefMain {Liniile principale: %s%%, %s jocuri}
+translate L ObuilderRefBest {Cel mai bun motor: %s, %s înaintea următoarei mișcări la adâncime %s}
+translate L ObuilderRefOtb {Cel mai bun de pe tablă: scoruri %s%% mai mult decât prevăd evaluările jucătorilor, în comparație cu celelalte mișcări (%s jocuri)}
+translate L ObuilderBuild {Construi}
+translate L ObuilderSearching {Se caută în baza de date...}
+translate L ObuilderProgress {Poziții: %s, linii: %s}
+translate L ObuilderCancelled {Anulat: nu a fost adăugat nimic la joc}
+translate L ObuilderMoved {Tabla s-a schimbat în timpul construcției: nu a fost adăugat nimic la joc}
+translate L ObuilderSummary {Acum în joc: %s linii, %s miscari, %s pe jumătate se mișcă adânc}
+translate L ObuilderFromStart {Din pozitia de start}
+translate L ObuilderGames {%s jocuri}
+translate L ObuilderAhead {recent înaintea %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate L WoodpeckerTitle {Metoda ciocănitoarei}
 translate L WoodpeckerColName {Set}
@@ -677,6 +798,7 @@ translate L WoodpeckerRestAsk {Zilele de odihnă se termină %s. Începe ciclul 
 translate L WoodpeckerUnratedShort {%d exercițiile nu sunt evaluate: acolo contează doar linia.}
 translate L WoodpeckerRes1 {rezolvate}
 translate L WoodpeckerRes2 {a eșuat}
+translate L WoodpeckerPaceHead {Medie}
 translate L WoodpeckerPacePer {pe exercițiu}
 translate L WoodpeckerPaceTarget {ţintă %s s}
 translate L WoodpeckerCardStreak {Streak}

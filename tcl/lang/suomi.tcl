@@ -255,6 +255,7 @@ menuText U ToolsEngineTournament "Shakkimoottoriturnaus"  0 {Turnaus shakkimoott
 menuText U ToolsTimeAnalysis "Aika-analyysi" 0 {Näytä nykyisen pelin kelloaikakaavio}
 menuText U ToolsBookTuning "Viritä avaukset" 0 {Muokkaa avauskirjastoasi}
 menuText U ToolsCtgConvert "Muunna CTG OBR:ksi..." 0 {Muunna ChessBase CTG -kirja OpenBook Rich (.obr) -kirjaksi}
+menuText U ToolsOpeningBuilder "Avataan Builder..." 0 {Lisää avoimeen peliin pöydän asennosta opiskelulinjat}
 menuText U ToolsRapidAnnotate "Merkitse tuloskaaviosta" 0 {Kirjoita moottorin tuloskaavion arviot ja huomautukset nykyiseen peliin (Ctrl+Shift+A)}
 menuText U ToolsDownloadTWIC "Lataa TWIC-pelejä" 0 {Lataa uusimmat The Week In Chess (TWIC) -pelit}
 menuText U ToolsConnectHardware "Liitä syöttölaite" 8 {Liitä ulkoinen syöttölaite (elektroninen lauta tms.)}
@@ -530,6 +531,126 @@ translate U LichessPuzzlesClock {Kello}
 translate U LichessPuzzlesRated {Arvioitu}
 translate U LichessPuzzlesGame {Peli}
 translate U LichessPuzzlesNoNew {Näille asetuksille ei löytynyt uusia pulmia.\n\nKokeile vaihtaa teemaa, vaikeusastetta tai pulman väriä.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate U ObuilderTitle {Builderin avaaminen}
+translate U ObuilderIntro {Lisää avoimeen peliin pöydän asennosta tärkeimmät opiskelulinjat. Pelitietokanta antaa liikkeet: omasi ovat ne, jotka vahvat pelaajat valitsevat, vastustajasi ne, jotka todennäköisesti tapaat. Lichess-pilven moottoriarvioinnit tarkistavat ne ja arvioivat, mihin kukin rivi päättyy. Pelissä jo olevat liikkeet pysyvät.}
+translate U ObuilderRepertoire {Repertuaari}
+translate U ObuilderLevel {Kattavuus}
+translate U ObuilderLevelTip {Kuinka monta vastustajan vastausta tiedosto kattaa. Se ei valitse liikkeitäsi: vastustajasi keskimääräinen Elo ja tyyli valitsevat. Pikavalmistelut: muutama rivi katsottavaksi ennen peliä. Klubi: vastaukset tapasivat useimmiten. Turnaus: tiedosto opiskeluun ja pelaamiseen. Tietosanakirja: myös harvinaiset vastaukset. Jokainen vaihtoehto täyttää Lisäasetukset-kentät.}
+translate U ObuilderLevelDesc_quick {Vain tärkeimmät vastaukset, katso ennen peliä: %s riviin asti, %s siirtyy syvälle}
+translate U ObuilderLevelDesc_club {Vastaukset, joita tapaat useimmin: jopa %s riviä, %s siirtyy syvälle}
+translate U ObuilderLevelDesc_tournament {Myös harvinaisemmat vastaukset, jotta harvat vastustajat voivat yllättää sinut: %s riviin asti, %s siirtyy syvälle}
+translate U ObuilderLevelDesc_encyclopedic {Melkein kaikki mitä soitetaan, myös harvat vastaukset: %s riviin asti, %s siirtyy syvälle}
+translate U ObuilderLevel_quick {Nopea valmistautuminen}
+translate U ObuilderLevel_club {Club}
+translate U ObuilderLevel_tournament {Turnaus}
+translate U ObuilderLevel_encyclopedic {Tietosanakirja}
+translate U ObuilderCustom {Mukautettu}
+translate U ObuilderOppElo {Vastustajasi keskimääräinen Elo}
+translate U ObuilderOppEloHelp {Tapaatko myös vahvempia pelaajia? Nosta kattavuutta, älä Eloa.}
+translate U ObuilderOppEloTip {Odotettujen vastustajien keskimääräinen luokitus: yhden tapahtuman osalta kyseisen tapahtuman; muuten viime vuoden vastustajillasi. Se ratkaisee molemmat osapuolet. Heidän vastauksensa painotetaan vastustajien viimeaikaisiin peleihin 200 pisteen sisällä; mitä vähemmän niitä on, sitä enemmän koko tietokanta laskee. Vähintään tämän luokituksen omaavat pelaajat valitsevat siirtosi (2400:sta ylöspäin: vähintään 2400:sta, sen yläpuolella pelejä on liian vähän). Tiedosto kestää myös vahvempia vastustajia vastaan: he jättävät sen harvemmin kuin keskimääräiset. 0 = jokainen vastustaja.}
+translate U ObuilderStyle {Liikkeiden tyyli}
+translate U ObuilderStyle_main {Päälinjat}
+translate U ObuilderStyleDesc_main {Liikkeet vahvat pelaajat pelaavat eniten}
+translate U ObuilderStyleTip_main {Jokaisella siirrollasi se, jota pelattiin useimmin niissä peleissä, joissa puolesi on arvostettu vähintään vastustajasi Elo-luokitukseen (Advanced: Minimum Elo for my motions).}
+translate U ObuilderStyle_trending {Trendaavat}
+translate U ObuilderStyleDesc_trending {Mitkä vahvat pelaajat valitsevat eniten viime vuosina}
+translate U ObuilderStyleTip_trending {Siirto, jolla on suurin osuus vahvojen pelaajien peleistä viime vuosina (Advanced: Recent years).}
+translate U ObuilderStyle_sidelines {Sivulinjat}
+translate U ObuilderStyleDesc_sidelines {Vähemmän pelatut mutta äänekkäät liikkeet: ne yllättävät vastustajan}
+translate U ObuilderStyleTip_sidelines {2-15 % peleistä siirto, joka on vähintään yhtä hyvä kuin pääsiirto: pilviarvioinnilla (0,3 sisällä parhaasta) kun sellainen on, muuten vihreä tai ! /!? kirjasiirto, muuten pelien lukumäärän mukaan korjattu pistemäärä ja yhtä korkea suorituskyky.}
+translate U ObuilderStyle_sharp {Terävä}
+translate U ObuilderStyleDesc_sharp {Monimutkaiset asennot ja ratkaisevat tulokset}
+translate U ObuilderStyleTip_sharp {Harvat tasapelit ja vähintään 45 % pisteet; vastakkaisille siipeille linnoitetut kuninkaat katsovat sen hyväksi.}
+translate U ObuilderStyle_gambits {Gambitit}
+translate U ObuilderStyleDesc_gambits {Aineistoa aloitteellisuuteen ja kehittämiseen}
+translate U ObuilderStyleTip_gambits {Pelatuimmalla jatkolla puolellasi on vähintään pelinappula muutaman puoliliikkeen sisällä; sen on silti oltava vähintään 42 % ja pilviarvioinnin mukaan se ei saa olla huonompi kuin noin -0,7.}
+translate U ObuilderStyle_solid {Kiinteä}
+translate U ObuilderStyleDesc_solid {Hiljaiset positiot, vaihdot ja pieni riski}
+translate U ObuilderStyleTip_solid {Monet tasapelit, vähintään 48 % pisteet ja nappulat vaihdettu muutaman puoliliikkeen sisällä.}
+translate U ObuilderStyleFallback {Asemissa %s tyyli ei löytänyt liikettä: siellä käytettiin päärivejä.}
+translate U ObuilderSources {Lähteet}
+translate U ObuilderDatabase {Viitetietokanta}
+translate U ObuilderDatabaseTip {Pelit, joista tilastot tulevat. Ensimmäiseksi valitaan avoimen Tree-ikkunan tietokanta.}
+translate U ObuilderDatabaseHelp {Olennaista: jokainen liike ja prosenttiosuus tulee sen peleistä. Mitä isompi ja uudempi, sen parempi.}
+translate U ObuilderBook {Kirja}
+translate U ObuilderBookTip {OpenBook Rich (.obr) -kirja arvioi liikkeet: punainen ja ? / ?! niitä ei koskaan valita, vihreä ja ! /!? ne lasketaan Sidelinesin ääniksi. Mikä tahansa kirja, myös Polyglot (.bin), antaa viimeisen siirtosi riville, jossa tietokannassa ei ole pelejä.}
+translate U ObuilderNoBook {Ei kirjaa}
+translate U ObuilderOtherBook {Muut...}
+translate U ObuilderNoBookHint {Pelit ja pilviarviointi ratkaisevat yksin. Best on ChessBase .ctg -kirja, joka merkitsee hyvät ja huonot liikkeet (Työkalut: Muunna CTG OBR:ksi); ilman sitä Elo2400.bin tulee ohjelman mukana.}
+translate U ObuilderObrHint {Liikkeet, jotka se merkitsee huonoiksi, ei koskaan valita, ne, jotka se merkitsee hyviksi, lasketaan terveiksi sivulinjoiksi.}
+translate U ObuilderBinHint {Lopettaa rivin, jossa tietokannassa ei ole pelejä: Elo2400.bin yli 2400 pelaajan valituksella. Best on ChessBase .ctg -kirja, joka merkitsee myös hyvät ja huonot liikkeet: Työkalut: Muunna CTG OBR:ksi.}
+translate U ObuilderBookMove {kirja}
+translate U ObuilderCloudEval {Lichess pilviarviointi}
+translate U ObuilderCloudEvalHelp {Moottorin mielipide Sidelinesista, Gambiteista ja jokaisen rivin lopusta. Asemat (FEN) lähetetään osoitteeseen lichess.org.}
+translate U ObuilderCloudEvalTip {Ilmainen ja ilman tiliä. Käytetään Sidelinesin ja Gambitsin laatuun, arviointisymboli jokaisen rivin lopussa ja viimeinen siirtosi, jossa tietokannassa ei ole pelejä. Syvät asennot puuttuvat usein; ilman verkkoa tiedosto rakennetaan joka tapauksessa.}
+translate U ObuilderEvalDown {Lichess ei vastannut: tiedosto luotiin ilman pilviarviointia.}
+translate U ObuilderEvalMove {pilviarviointi}
+translate U ObuilderReplyStats {Kirjoita, kuinka usein kukin vastaus toistetaan}
+translate U ObuilderReplyStatsHelp {Vain silloin, kun vastustajalla on useampi kuin yksi vastaus, esimerkiksi: 3.Bc4 {Nf6 52%, Bc5 43% (52919 peliä)}}
+translate U ObuilderReplyStatsTip {Kommentti ennen vastauksia kertoo yhdellä silmäyksellä, kuinka usein kutakin toistetaan. Numerot ovat koko tietokannan luvut rakennuspäivänä, kuten Puu-ikkunassa; järjestys on rivien järjestys, ensin vastaukset todennäköisimmin tänään vastustajiltasi (katso heidän Elonsa): se, joka on ohittanut aiemmin pelatun vastauksen, sanoo "äskettäin ennen". Kytke se pois päältä saadaksesi selkeämmän merkinnän, esimerkiksi jos tiedosto menee maskiin.}
+translate U ObuilderAdvanced {Edistynyt}
+translate U ObuilderOpt_pCutoff {Todennäköisyyskynnys}
+translate U ObuilderOptHelp_pCutoff {Vastustajan vastaus otetaan mukaan vain, jos vähintään tämä osuus peleistä lähtöpaikasta saavuttaa sen. Alempi = suurempi tiedosto.}
+translate U ObuilderOptTip_pCutoff {Osuus laskee vain vastustajan valinnat: omat liikkeesi eivät vähennä sitä. Quick prep arvo antaa muutaman lyhyen rivin, Turnaus on turnauspelaajan tiedosto.}
+translate U ObuilderOpt_minGames {Minimi pelit}
+translate U ObuilderOptHelp_minGames {Harvemmissa peleissä pelattu vastaus ei tule sisään: liian harva erottaakseen tapansa sattumasta.}
+translate U ObuilderOptTip_minGames {Laskettu koko viitetietokantaan. Eniten pelattu vastaus on poikkeus: linja jatkuu sen kanssa siirtojesi vähimmäispeleihin asti.}
+translate U ObuilderOpt_minGamesMine {Minimipelit liikkeihisi}
+translate U ObuilderOptHelp_minGamesMine {Yksi siirroistasi on ehdokas vain, jos vahvat pelaajat ovat pelanneet sen vähintään näin monta kertaa. Jos pelejä on vähemmän, rivi pysähtyy.}
+translate U ObuilderOptTip_minGamesMine {Jos vahvojen pelaajien pelien joukossa mikään liike ei saavuta sitä, käytetään kaikkia tietokannan pelejä.}
+translate U ObuilderOpt_maxPly {Suurin syvyys}
+translate U ObuilderOptHelp_maxPly {Puoliliikkeitä lähtöasennon yli.}
+translate U ObuilderOptTip_maxPly {Linja, joka pysähtyy vuorollasi, saa silti liikkeesi lopussa.}
+translate U ObuilderOpt_maxLines {Maksimi rivit}
+translate U ObuilderOptHelp_maxLines {Rivien lukumäärän yläraja: todennäköisimmät säilytetään.}
+translate U ObuilderOptTip_maxLines {Siimat kasvatetaan ensin todennäköisimmästä paikasta, joten korkki leikkaa harvinaisimmat missä ne ovatkin.}
+translate U ObuilderOpt_maxReplies {Vastaukset paikkakohtaisesti}
+translate U ObuilderOptHelp_maxReplies {Kuinka monta vastustajaa vastaa korkeintaan kustakin paikasta.}
+translate U ObuilderOptTip_maxReplies {Eniten pelatut vastaukset tulevat ensin.}
+translate U ObuilderOpt_myAlternatives {Sinun vaihtoehtosi}
+translate U ObuilderOptHelp_myAlternatives {Toinen vaihtoehto puolellesi pääliikkeesi vieressä.}
+translate U ObuilderOptTip_myAlternatives {0 = vain yksi liike. Vaihtoehto alkaa kertomalla sen todennäköisyys alla olevalla painolla, joten sen rivit ovat lyhyempiä.}
+translate U ObuilderOpt_altFactor {Vaihtoehtojen paino}
+translate U ObuilderOptHelp_altFactor {Välillä 0 ja 1: mitä alempi, sitä lyhyemmät rivit toisessa valinnassasi ovat.}
+translate U ObuilderOptTip_altFactor {Vaihtoehtoinen todennäköisyys on aseman todennäköisyys kertaa tämä paino.}
+translate U ObuilderOpt_theoryElo {Minimi Elo liikkeilleni}
+translate U ObuilderOptHelp_theoryElo {Liikkesi poimitaan vähintään tämän arvosanan saaneiden pelaajien peleistä. 0 = vastustajasi Elo.}
+translate U ObuilderOptTip_theoryElo {0:lla se seuraa vastustajasi keskimääräistä Eloa 2400 asti. Kirjoita luku oppiaksesi vahvemmilta pelaajilta kuin tapaamasi pelaajat.}
+translate U ObuilderOpt_trendYears {Viime vuodet}
+translate U ObuilderOptHelp_trendYears {Kuinka monta viime vuotta lasketaan ajankohtaiseksi, vastustajan vastauksille ja Trendit-tyylille.}
+translate U ObuilderOptTip_trendYears {Kuluvasta vuodesta taaksepäin laskettu. Muoti muuttuu: kaksikymmentä vuotta sitten yleistä vastausta tuskin kohdataan nykyään.}
+translate U ObuilderOpt_modelGames {Malli pelejä}
+translate U ObuilderOptHelp_modelGames {Päättää jokaisen rivin peliin, josta voi oppia ja jonka voitat puolellasi (tasapeli, jossa voitto ei ole paljoakaan arvoinen).}
+translate U ObuilderOptTip_modelGames {Ensisijaisia ​​ovat vahvoja pelaajia, ennen kaikkea sinun puolellasi ja vastustajaa vastaan, joka ei ole paljon heikompi, ja viime vuodet. Menetettyä peliä ei koskaan näytetä.}
+translate U ObuilderOpt_extendMain {Jatka rivejä}
+translate U ObuilderOptHelp_extendMain {Kynnyksen alapuolella rivi jatkuu eniten toistetulla vastauksella pysähtymisen sijaan.}
+translate U ObuilderOpt_extendFloor {Kuinka pitkälle linjat jatkuvat}
+translate U ObuilderOptHelp_extendFloor {Viiva jatkuu kynnyksen alapuolella, kun sen todennäköisyys on vähintään tämä osuus kynnysarvosta.}
+translate U ObuilderOptTip_extendFloor {Harvinaiset rivit alkavat lähempänä sitä ja päättyvät aikaisemmin kuin päälinjat. Korkeampi = lyhyemmät viivat; 0 = enimmäissyvyyteen asti.}
+translate U ObuilderOptTip_extendMain {Kynnys määrittää sitten, mihin tiedosto haarautuu; linjat jatkuvat jonkin aikaa, sitä todennäköisempiä ne ovat.}
+translate U ObuilderCriticals {Lisää harvinaisia ​​mutta vaarallisia vastauksia}
+translate U ObuilderCriticalsHelp {Vangitsee, liikuttaa luonnollista vastaustasi, jota ei käsittele, virheistä rangaista: lyhyt viiva, jossa on merkintä "Tricky" tai "Mistake"}
+translate U ObuilderCriticalsTip {Loukku (joka pelaa sitä saa yli pistemäärän), vastaus, jossa luonnollinen vastauksesi epäonnistuu, vastaus, jossa on vain yksi hyvä vastaus, tai rankaisemisen arvoinen virhe (nopea, ei ilmeinen voitto tai terävä asema). Kaksi viimeistä tarvitsevat pilviarvioinnin.}
+translate U ObuilderCritTrap {Hankala: sen pelaajat tekevät %s Elon arvosanansa korkeammat}
+translate U ObuilderCritNatural {Hankala: luonnollinen %s saa %s%%, %s %s%%}
+translate U ObuilderCritOnly {Hankala: vain %s pätee}
+translate U ObuilderCritError {Virhe: rankaise siitä (%s)}
+translate U ObuilderRareLevel {Harvinainen tasollasi: %s%% viimeaikaisista peleistä %s-%s, %s%% kaikista peleistä}
+translate U ObuilderRareNow {Nyt harvinaista: %s%% viimeaikaisista peleistä, %s%% kaikista peleistä}
+translate U ObuilderStyled {Tyyli: %s}
+translate U ObuilderRefMain {Päälinjat: %s%%, %s pelit}
+translate U ObuilderRefBest {Moottorin paras: %s, %s ennen seuraavaa siirtoa syvyydessä %s}
+translate U ObuilderRefOtb {Paras yli laudan: pisteitä %s%% enemmän kuin pelaajien arviot ennustavat verrattuna muihin liikkeisiin (%s pelit)}
+translate U ObuilderBuild {Rakentaa}
+translate U ObuilderSearching {Haetaan tietokannasta...}
+translate U ObuilderProgress {Asemat: %s, rivit: %s}
+translate U ObuilderCancelled {Peruutettu: peliin ei lisätty mitään}
+translate U ObuilderMoved {Lauta vaihtui rakentamisen aikana: peliin ei lisätty mitään}
+translate U ObuilderSummary {Nyt pelissä: %s riviä, %s siirtoa, %s puoliliikettä syvälle}
+translate U ObuilderFromStart {Lähtöasennosta}
+translate U ObuilderGames {%s pelit}
+translate U ObuilderAhead {äskettäin ennen %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate U WoodpeckerTitle {Tikka-menetelmä}
 translate U WoodpeckerColName {Sarja}
@@ -675,6 +796,7 @@ translate U WoodpeckerRestAsk {Lepopäivät päättyvät %s. Aloitetaanko sykli 
 translate U WoodpeckerUnratedShort {%d harjoituksia ei arvioida: siellä vain rivi laskee.}
 translate U WoodpeckerRes1 {ratkaistu}
 translate U WoodpeckerRes2 {epäonnistunut}
+translate U WoodpeckerPaceHead {Keskimäärin}
 translate U WoodpeckerPacePer {harjoitusta kohti}
 translate U WoodpeckerPaceTarget {kohde %s s}
 translate U WoodpeckerCardStreak {Viiva}

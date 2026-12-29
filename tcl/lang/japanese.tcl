@@ -257,6 +257,7 @@ menuText A ToolsEngineTournament "エンジントーナメント"  0 {チェス 
 menuText A ToolsTimeAnalysis "時間分析" 0 {現在のゲームの時間グラフを表示します}
 menuText A ToolsBookTuning "ブックチューニング" 0 {ブックチューニング}
 menuText A ToolsCtgConvert "CTG を OBR に変換..." 0 {ChessBase CTG ブックを OpenBook Rich (.obr) ブックに変換する}
+menuText A ToolsOpeningBuilder "ビルダーを開いています..." 0 {オープンゲームに加えて、盤上の位置から、勉強すべきレパートリーラインを追加}
 menuText A ToolsRapidAnnotate "スコアグラフから注釈を付ける" 0 {エンジン スコア グラフの評価と注釈を現在のゲームに書き込みます (Ctrl+Shift+A)}
 menuText A ToolsDownloadTWIC "TWIC ゲームをダウンロード" 0 {最新の The Week In Chess (TWIC) ゲームをダウンロード}
 menuText A ToolsConnectHardware "ハードウェアを接続する" 8 {外部ハードウェアを接続する}
@@ -532,6 +533,126 @@ translate A LichessPuzzlesClock {クロック}
 translate A LichessPuzzlesRated {評価済み}
 translate A LichessPuzzlesGame {ゲーム}
 translate A LichessPuzzlesNoNew {これらの設定では新しいパズルが見つかりません。\n\nテーマ、難易度、またはパズルの色を変更してみてください。}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate A ObuilderTitle {オープニングビルダー}
+translate A ObuilderIntro {オープンゲームにボード上の位置から、研究すべき重要なラインを追加します。ゲームのデータベースが動きを示します。あなたの手は強いプレイヤーが選ぶもので、対戦相手はあなたが遭遇する可能性が高いものです。 Lichess クラウドのエンジン評価はそれらをチェックし、各行がどこで終了するかを判断します。すでにゲーム内にある動きはそのまま残ります。}
+translate A ObuilderRepertoire {レパートリー}
+translate A ObuilderLevel {カバレッジ}
+translate A ObuilderLevelTip {ファイルが対象とする相手の返信の数。それはあなたの動きを選択しません：あなたの対戦相手の平均的なエ​​ロとスタイルが選択します。簡単な準備: 試合前に目を通すべき数行。クラブ: 返信が最も頻繁に会いました。トーナメント: 勉強してプレイするためのファイル。百科事典: まれな返信も。それぞれの選択肢が「詳細」フィールドに入力されます。}
+translate A ObuilderLevelDesc_quick {主要な返信のみ、試合前に確認します: %s 行まで、%s は深く移動します}
+translate A ObuilderLevelDesc_club {最も頻繁に出会う返信: %s 行まで、%s は深く移動します}
+translate A ObuilderLevelDesc_tournament {また、あまり一般的ではない返信なので、驚かせる対戦相手はほとんどいません: 最大 %s 行、%s は深く移動します}
+translate A ObuilderLevelDesc_encyclopedic {再生されるほぼすべての内容、まれな返信も: %s 行まで、%s は深く移動します}
+translate A ObuilderLevel_quick {素早い準備}
+translate A ObuilderLevel_club {クラブ}
+translate A ObuilderLevel_tournament {トーナメント}
+translate A ObuilderLevel_encyclopedic {百科事典}
+translate A ObuilderCustom {カスタム}
+translate A ObuilderOppElo {対戦相手の平均的なエ​​ロ}
+translate A ObuilderOppEloHelp {より強いプレイヤーにも会えるでしょうか？エロではなくカバレッジを上げましょう。}
+translate A ObuilderOppEloTip {あなたが予想する対戦相手の平均評価: 1 つのイベントについて、そのイベントの;それ以外の場合は、昨年の対戦相手のことです。それは両側を決定します。彼らの返答は、200ポイント以内にいる相手の最近の試合を考慮して決定される。これらが少ないほど、データベース全体のカウントが増加します。あなたの手は、少なくともこのレーティング (2400 から: 少なくとも 2400、それ以上のゲームは少なすぎる) のプレイヤーによって選択されたものです。このファイルは、より強力な対戦相手に対しても保持されます。通常の対戦相手よりもファイルを離れる頻度が低くなります。 0 = すべての対戦相手。}
+translate A ObuilderStyle {動きのスタイル}
+translate A ObuilderStyle_main {幹線}
+translate A ObuilderStyleDesc_main {強いプレイヤーが最もプレイする手}
+translate A ObuilderStyleTip_main {あなたの各手において、あなたの側が少なくとも対戦相手の Elo (上級: 私の動きの最小 Elo) と評価されているゲームで最も頻繁にプレイされた手です。}
+translate A ObuilderStyle_trending {トレンド}
+translate A ObuilderStyleDesc_trending {近年、強いプレーヤーが最も選んでいるのは何ですか}
+translate A ObuilderStyleTip_trending {近年の強豪の対局（上級：近年）の中で最もシェアの高い手。}
+translate A ObuilderStyle_sidelines {副業}
+translate A ObuilderStyleDesc_sidelines {あまり演奏されませんが、音が動きます: 相手を驚かせます}
+translate A ObuilderStyleTip_sidelines {ゲームの 2 ～ 15 % で少なくともメイン手と同じくらい良い手: クラウド評価による (最高の 0.3 以内) が 1 つある場合、それ以外の場合は緑または ! /!?ブックムーブ、そうでない場合は、ゲーム数とパフォーマンスに応じて修正されたスコア。}
+translate A ObuilderStyle_sharp {シャープ}
+translate A ObuilderStyleDesc_sharp {複雑な立場と決定的な結果}
+translate A ObuilderStyleTip_sharp {引き分けがほとんどなく、スコアが少なくとも 45% である。反対側の翼に城を構える王たちは有利に働きます。}
+translate A ObuilderStyle_gambits {ギャンビット}
+translate A ObuilderStyleDesc_gambits {イニシアチブと開発のために提供される資料}
+translate A ObuilderStyleTip_gambits {最もプレイされた継続では、あなたの側は数半手以内に少なくともポーンを下に置きます。それでも少なくとも 42 % のスコアが必要で、クラウド評価では約 -0.7 より悪くなってはなりません。}
+translate A ObuilderStyle_solid {固体}
+translate A ObuilderStyleDesc_solid {静かなポジション、取引所、リスクが少ない}
+translate A ObuilderStyleTip_solid {多くの引き分け、少なくとも 48 % のスコア、数半手以内に駒が交換された。}
+translate A ObuilderStyleFallback {%s の位置では、スタイルは移動できませんでした。そこでは主線が使用されました。}
+translate A ObuilderSources {情報源}
+translate A ObuilderDatabase {参照データベース}
+translate A ObuilderDatabaseTip {統計の元となるゲーム。開いているツリー ウィンドウのデータベースが最初に選択されます。}
+translate A ObuilderDatabaseHelp {重要: すべての動きとパーセンテージはゲームから生まれます。規模が大きくて新しいほど良いです。}
+translate A ObuilderBook {本}
+translate A ObuilderBookTip {OpenBook Rich (.obr) 本は、赤と ? の動きを判断します。 /?!緑と ! は決して選択されません。 /!?それらはサイドラインの音声としてカウントされます。どの本でも、Polyglot (.bin) も同様で、データベースにゲームが存在しないラインの最後の手を提供します。}
+translate A ObuilderNoBook {本がありません}
+translate A ObuilderOtherBook {他の...}
+translate A ObuilderNoBookHint {ゲームとクラウドの評価が単独で決定します。最も良いのは、良い手と悪い手をマークする ChessBase .ctg 本です (ツール: CTG を OBR に変換)。何もない場合は、Elo2400.bin がプログラムに付属しています。}
+translate A ObuilderObrHint {悪いとマークされる動きは決して選択されず、良いとマークされる動きは健全なサイドラインとしてカウントされます。}
+translate A ObuilderBinHint {データベースにゲームがない行の終わり: Elo2400.bin には、2400 人を超えるプレイヤーが選択したものが含まれます。最適な書籍は ChessBase .ctg 本で、良い手と悪い手を示しています。 ツール: CTG を OBR に変換します。}
+translate A ObuilderBookMove {本}
+translate A ObuilderCloudEval {Lichessクラウド評価}
+translate A ObuilderCloudEvalHelp {サイドライン、ギャンビット、各ラインの終わりに関するエンジンの意見。ポジション (FEN) は lichess.org に送信されます。}
+translate A ObuilderCloudEvalTip {無料でアカウント不要。サイドラインとギャンビットの品質、各ラインの終わりの評価シンボル、およびデータベースにゲームがない場合の最後の動きに使用されます。深いポジションが欠けていることがよくあります。ネットワークがなくてもファイルは構築されます。}
+translate A ObuilderEvalDown {Lichess は答えませんでした。ファイルはクラウド評価なしで構築されました。}
+translate A ObuilderEvalMove {クラウド評価}
+translate A ObuilderReplyStats {各返信が再生される頻度を書きます}
+translate A ObuilderReplyStatsHelp {相手が複数の応答を返した場合のみ。例: 3.Bc4 {Nf6 52%, Bc5 43% (52919 ゲーム)}}
+translate A ObuilderReplyStatsTip {返信の前のコメントを見ると、それぞれの再生頻度が一目で分かります。数値は、ツリー ウィンドウと同様に、ビルド当日のデータベース全体の数値です。順序は行の順序であり、最初に対戦相手からの今日おそらく最も可能性の高い返信 (彼らの Elo を参照)。過去にもっと再生された返信を追い越した返信は、その返信よりも「最近先を行っている」と表示されます。たとえばファイルがマスクに入る場合など、表記をよりきれいにするには、これをオフにします。}
+translate A ObuilderAdvanced {高度な}
+translate A ObuilderOpt_pCutoff {確率の閾値}
+translate A ObuilderOptHelp_pCutoff {対戦相手の応答は、開始位置からのゲームの少なくともこのシェアに達した場合にのみ含まれます。低い = より大きなファイル。}
+translate A ObuilderOptTip_pCutoff {シェアは相手の選択のみをカウントします。あなた自身の動きによってシェアが減ることはありません。 Quick prep の値は数行の短い行であり、Tournament はトーナメント プレーヤーのファイルです。}
+translate A ObuilderOpt_minGames {最小ゲーム数}
+translate A ObuilderOptHelp_minGames {より少ないゲーム数でプレイしても応答はありません。習慣か偶然かを区別するには少なすぎます。}
+translate A ObuilderOptTip_minGames {参照データベース全体でカウントされます。最もプレイされた応答は例外です。ラインは、あなたの手の最小ゲーム数までそれを続けます。}
+translate A ObuilderOpt_minGamesMine {あなたの動きの最小ゲーム数}
+translate A ObuilderOptHelp_minGamesMine {あなたの動きの 1 つが候補となるのは、強いプレイヤーが少なくともこれを何度もプレイした場合に限られます。ゲームが少なくなるとラインが止まります。}
+translate A ObuilderOptTip_minGamesMine {強豪棋士の対局で到達する手がなかった場合は、データベースの全対局が使用されます。}
+translate A ObuilderOpt_maxPly {最大深度}
+translate A ObuilderOptHelp_maxPly {半分が開始位置を超えて移動します。}
+translate A ObuilderOptTip_maxPly {あなたのターンで止まったラインでも、最後にはあなたの動きを得ることができます。}
+translate A ObuilderOpt_maxLines {最大行数}
+translate A ObuilderOptHelp_maxLines {行数の上限: 最も可能性の高い行が保持されます。}
+translate A ObuilderOptTip_maxLines {ラインは最も可能性の高い位置から最初に成長するため、キャップはどこにいても最もレアなものをカットします。}
+translate A ObuilderOpt_maxReplies {ポジションごとの返信数}
+translate A ObuilderOptHelp_maxReplies {各ポジションで最大何人の対戦相手が返信するか。}
+translate A ObuilderOptTip_maxReplies {最も再生された返信が最初に表示されます。}
+translate A ObuilderOpt_myAlternatives {あなたの代替案}
+translate A ObuilderOptHelp_myAlternatives {あなたの側にとって、主な動きの隣にある 2 番目の選択肢。}
+translate A ObuilderOptTip_myAlternatives {0 = 1 回の移動のみ。代替案は、その確率に以下の重みを乗算して開始されるため、その行は短くなります。}
+translate A ObuilderOpt_altFactor {代替案の重み}
+translate A ObuilderOptHelp_altFactor {0 と 1 の間: 値が低いほど、2 番目の選択肢の線が短くなります。}
+translate A ObuilderOptTip_altFactor {代替案の確率は、ポジションの確率にこの重みを掛けたものです。}
+translate A ObuilderOpt_theoryElo {私の動きに対する最小限の Elo}
+translate A ObuilderOptHelp_theoryElo {あなたの動きは、少なくともこの評価を受けたプレイヤーのゲームから選ばれます。 0 = 対戦相手の Elo。}
+translate A ObuilderOptTip_theoryElo {0 の場合、対戦相手の平均 Elo (最大 2400) に従います。出会ったプレイヤーよりも強いプレイヤーから学ぶために数字を書いてください。}
+translate A ObuilderOpt_trendYears {近年}
+translate A ObuilderOptHelp_trendYears {相手の返信やトレンド スタイルについて、最近何年が現在としてカウントされるか。}
+translate A ObuilderOptTip_trendYears {今年から逆算して表示します。流行は変化します。20 年前には一般的だった答えが、今日ではほとんど当てはまらないかもしれません。}
+translate A ObuilderOpt_modelGames {モデルゲーム}
+translate A ObuilderOptHelp_modelGames {すべてのラインは、味方が勝った、学ぶべきゲームで終わります (勝ちがない場合は引き分け)。}
+translate A ObuilderOptTip_modelGames {好ましいのは、特に自分の味方で、それほど弱い相手ではない、そして近年の強いプレーヤーです。負けた試合は決して表示されません。}
+translate A ObuilderOpt_extendMain {行を継続する}
+translate A ObuilderOptHelp_extendMain {しきい値を下回ると、ラインは停止せずに、最も再生された応答を続けます。}
+translate A ObuilderOpt_extendFloor {どこまで線が続いているのか}
+translate A ObuilderOptHelp_extendFloor {線は、その確率が少なくともこのしきい値の割合である間、しきい値を下回って続行します。}
+translate A ObuilderOptTip_extendFloor {レアなラインはメインラインよりも近くで始まり、メインラインよりも早く終了します。高いほど線が短くなります。 0 = 最大深度まで。}
+translate A ObuilderOptTip_extendMain {次に、しきい値によってファイルが分岐する場所が決まります。線がしばらく続くほど、その可能性が高くなります。}
+translate A ObuilderCriticals {まれではあるが危険な返信を追加する}
+translate A ObuilderCriticalsHelp {自然な答えでは処理できないトラップ、動き、罰すべきミス: 「トリッキー」または「ミス」とマークされた短いセリフ}
+translate A ObuilderCriticalsTip {トラップ（プレイした人が評価を上回るスコアを獲得する）、自然な答えが失敗する返信、良い答えが 1 つしかない返信、または罰に値する間違い（すぐに明らかではない勝利、または鋭い立場）。最後の 2 つはクラウド評価が必要です。}
+translate A ObuilderCritTrap {トリッキー: プレイヤーのスコアは %s Elo の評価を上回っています}
+translate A ObuilderCritNatural {トリッキー: 自然な %s スコア %s%%、%s %s%%}
+translate A ObuilderCritOnly {トリッキー: %s のみが有効です}
+translate A ObuilderCritError {間違い: 罰してください (%s)}
+translate A ObuilderRareLevel {あなたのレベルでは珍しい: %s%% 最近のゲームの %s-%s、 %s%% すべてのゲームの}
+translate A ObuilderRareNow {レアになりました: 最近のゲームの %s%%、すべてのゲームの %s%%}
+translate A ObuilderStyled {スタイル: %s}
+translate A ObuilderRefMain {メインライン: %s%%、%s ゲーム}
+translate A ObuilderRefBest {エンジンのベスト: %s、%s 深度 %s での次の移動の前}
+translate A ObuilderRefOtb {全体的に最高のスコア: 他の手と比較して、プレイヤーのレーティングの予測よりも %s%% 高いスコア (%s ゲーム)}
+translate A ObuilderBuild {建てる}
+translate A ObuilderSearching {データベースを検索しています...}
+translate A ObuilderProgress {位置: %s、行: %s}
+translate A ObuilderCancelled {キャンセルされました: ゲームには何も追加されませんでした}
+translate A ObuilderMoved {ビルド中にボードが変更されました。ゲームには何も追加されませんでした}
+translate A ObuilderSummary {現在ゲーム中: %s ライン、%s 移動、%s ハーフ移動}
+translate A ObuilderFromStart {開始位置から}
+translate A ObuilderGames {%s ゲーム}
+translate A ObuilderAhead {最近 %s より先に}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate A WoodpeckerTitle {キツツキ法}
 translate A WoodpeckerColName {セット}
@@ -677,6 +798,7 @@ translate A WoodpeckerRestAsk {残りの日は %s に終了します。とにか
 translate A WoodpeckerUnratedShort {%d の演習は評価されません。そこでは行数のみがカウントされます。}
 translate A WoodpeckerRes1 {解決しました}
 translate A WoodpeckerRes2 {失敗した}
+translate A WoodpeckerPaceHead {平均}
 translate A WoodpeckerPacePer {エクササイズごとに}
 translate A WoodpeckerPaceTarget {ターゲット %s s}
 translate A WoodpeckerCardStreak {ストリーク}

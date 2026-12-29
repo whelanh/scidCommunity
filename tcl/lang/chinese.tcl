@@ -197,6 +197,7 @@ menuText M ToolsEngineTournament "引擎锦标赛"  0 {在国际象棋引擎之�
 menuText M ToolsTimeAnalysis "时间分析" 0 {显示当前游戏的时钟时间图}
 menuText M ToolsBookTuning "调整开局库" 0
 menuText M ToolsCtgConvert "将 CTG 转换为 OBR..." 0 {将 ChessBase CTG 书籍转换为 OpenBook Rich (.obr) 书籍}
+menuText M ToolsOpeningBuilder "打开生成器..." 0 {添加到开放游戏中，从棋盘位置、曲目台词来研究}
 menuText M ToolsRapidAnnotate "从分数图注释" 0 {将引擎得分图的评价和注释写入当前游戏（Ctrl+Shift+A）}
 menuText M ToolsDownloadTWIC "下载TWIC对局" 0 {下载最新的《本周国际象棋》(TWIC)对局}
 menuText M ToolsConnectHardware "连接硬件" 0
@@ -469,6 +470,126 @@ translate M LichessPuzzlesClock {钟}
 translate M LichessPuzzlesRated {额定}
 translate M LichessPuzzlesGame {游戏}
 translate M LichessPuzzlesNoNew {没有找到适合这些设置的新谜题。\n\n尝试更改主题、难度或谜题颜色。}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate M ObuilderTitle {打开生成器}
+translate M ObuilderIntro {添加到开放游戏中，从棋盘位置开始，需要研究的基本线路。游戏数据库给出了走法：你的走法是强手选择的，对手是你可能遇到的走法。 Lichess云的引擎评估检查它们并判断每行的结束位置。游戏中已有的动作将保留。}
+translate M ObuilderRepertoire {剧目}
+translate M ObuilderLevel {覆盖范围}
+translate M ObuilderLevelTip {文件涵盖了多少对手的回复。它不会选择你的动作：而是选择你对手的平均 Elo 和风格。快速准备：比赛前要查看的几行内容。俱乐部：最常遇到的回复。锦标赛：供学习和玩的文件。百科：难得回复。每个选项都会填写“高级”字段。}
+translate M ObuilderLevelDesc_quick {仅主要回复，赛前查看：最多 %s 行，%s 深入}
+translate M ObuilderLevelDesc_club {您最常遇到的回复：最多 %s 行，%s 深入}
+translate M ObuilderLevelDesc_tournament {还有不太常见的回复，这样很少有对手能让你感到惊讶：最多 %s 行，%s 深入}
+translate M ObuilderLevelDesc_encyclopedic {几乎所有播放的内容，也很少有回复：最多 %s 行，%s 深入}
+translate M ObuilderLevel_quick {快速准备}
+translate M ObuilderLevel_club {俱乐部}
+translate M ObuilderLevel_tournament {比赛}
+translate M ObuilderLevel_encyclopedic {百科全书式}
+translate M ObuilderCustom {风俗}
+translate M ObuilderOppElo {你对手的平均 Elo}
+translate M ObuilderOppEloHelp {你还会遇到更强的玩家吗？提高覆盖范围，而不是 Elo。}
+translate M ObuilderOppEloTip {您期望的对手的平均评分：对于一项赛事，该赛事的；否则就是你去年的对手。它决定双方。他们的回答与对手最近的比赛的权重在200分以内；这些越少，整个数据库就越重要。你的动作是由至少达到这个等级的玩家选择的（2400以上：至少2400，超过这个等级的游戏太少了）。该文件也适用于更强大的对手：他们比一般人更少留下它。 0 = 每个对手。}
+translate M ObuilderStyle {你的动作风格}
+translate M ObuilderStyle_main {主线}
+translate M ObuilderStyleDesc_main {强者最常玩的招式}
+translate M ObuilderStyleTip_main {在你的每一步棋中，在比赛中最常进行的棋步中，你的球队的评级至少是对手的 Elo（高级：我的棋步的最低 Elo）。}
+translate M ObuilderStyle_trending {流行趋势}
+translate M ObuilderStyleDesc_trending {近几年实力选手最常选择什么}
+translate M ObuilderStyleTip_trending {历年强手对局中占有率最高的招式（高级：近年）。}
+translate M ObuilderStyle_sidelines {边线}
+translate M ObuilderStyleDesc_sidelines {出场次数较少但动作合理：他们让对手大吃一惊}
+translate M ObuilderStyleTip_sidelines {2-15% 的棋局至少与主要棋步一样好的棋步：当有一个时，通过云评估（最好的 0.3 以内），否则为绿色或！ /！？预订移动，否则根据游戏数量和表现进行修正的得分为高。}
+translate M ObuilderStyle_sharp {锋利的}
+translate M ObuilderStyleDesc_sharp {复杂的立场和决定性的结果}
+translate M ObuilderStyleTip_sharp {平局很少且分数至少为 45%；国王坐在相反的两翼上对它有利。}
+translate M ObuilderStyle_gambits {策略}
+translate M ObuilderStyleDesc_gambits {为主动性和发展提供的材料}
+translate M ObuilderStyleTip_gambits {在最常玩的延续中，你的一方在几个半步内至少有一个兵落下；它的得分仍必须至少为 42%，并且根据云评估，得分不得低于 -0.7 左右。}
+translate M ObuilderStyle_solid {坚硬的}
+translate M ObuilderStyleDesc_solid {安静的仓位、交易和低风险}
+translate M ObuilderStyleTip_solid {许多平局，至少 48% 的分数，并且在几个半步内就交换了棋子。}
+translate M ObuilderStyleFallback {在 %s 位置，风格没有移动：那里使用了主线。}
+translate M ObuilderSources {来源}
+translate M ObuilderDatabase {参考数据库}
+translate M ObuilderDatabaseTip {统计数据来自游戏。首先选择打开的树窗口的数据库。}
+translate M ObuilderDatabaseHelp {要点：每一个动作和百分比都来自于它的游戏。越大、越新越好。}
+translate M ObuilderBook {书}
+translate M ObuilderBookTip {An OpenBook Rich (.obr) book judges the moves: red and ? /？！那些永远不会被选择，绿色和！ /！？那些算作边线的声音。 Any book, Polyglot (.bin) too, gives your last move of a line where the database has no games.}
+translate M ObuilderNoBook {没有书}
+translate M ObuilderOtherBook {其他...}
+translate M ObuilderNoBookHint {游戏和云评测单独决定。最好的是一本 ChessBase .ctg 书，它标记了好棋和坏棋（工具：将 CTG 转换为 OBR）；如果没有，Elo2400.bin 是程序自带的。}
+translate M ObuilderObrHint {它标记为糟糕的动作永远不会被选择，而那些被它标记为好的动作则被视为合理的边线。}
+translate M ObuilderBinHint {结束数据库中没有游戏的行：Elo2400.bin，其中包含超过 2400 名玩家选择的内容。最好的是一本 ChessBase .ctg 书，它也标记了好棋和坏棋：工具：将 CTG 转换为 OBR。}
+translate M ObuilderBookMove {书}
+translate M ObuilderCloudEval {Lichess云评测}
+translate M ObuilderCloudEvalHelp {引擎对边线、开局和每条线结束的意见。职位 (FEN) 将发送至 lichess.org。}
+translate M ObuilderCloudEvalTip {免费且无需帐户。用于边线和开局的质量，每行末尾的评估符号，以及数据库中没有游戏的情况下您的最后一步。深层位置经常缺失；没有网络，无论如何都会构建文件。}
+translate M ObuilderEvalDown {Lichess 没有回答：该文件是在没有云评估的情况下构建的。}
+translate M ObuilderEvalMove {云评估}
+translate M ObuilderReplyStats {写下每个回复的播放频率}
+translate M ObuilderReplyStatsHelp {仅当对手有多个回复时，例如：3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
+translate M ObuilderReplyStatsTip {回复前的评论一目了然地告诉您每个回复的播放频率。这些数字是构建当天整个数据库的数字，如“树”窗口中所示；顺序是台词的顺序，首先是今天最有可能来自你的对手的回复（参见他们的 Elo）：一个已经超过了过去打得更多的回复的人说“最近在它之前”。将其关闭以获得更清晰的符号，例如，如果文件将进入掩码。}
+translate M ObuilderAdvanced {先进的}
+translate M ObuilderOpt_pCutoff {概率阈值}
+translate M ObuilderOptHelp_pCutoff {仅当至少从起始位置开始的比赛份额达到对手的回复时，对手的回复才会被包括在内。更低=更大的文件。}
+translate M ObuilderOptTip_pCutoff {份额仅计算对手的选择：您自己的动作不会减少份额。快速准备的值给出了几行简短的内容，锦标赛是锦标赛玩家的文件。}
+translate M ObuilderOpt_minGames {最少游戏数}
+translate M ObuilderOptHelp_minGames {玩较少游戏的回答不予考虑：太少，无法区分习惯和偶然。}
+translate M ObuilderOptTip_minGames {计入整个参考数据库。最常玩的回复是个例外：这条线一直延伸到你的动作的最低游戏数。}
+translate M ObuilderOpt_minGamesMine {最少游戏次数}
+translate M ObuilderOptHelp_minGamesMine {只有当强手至少玩过这么多次时，你的一个动作才是候选动作。随着比赛的减少，队伍就会停止。}
+translate M ObuilderOptTip_minGamesMine {如果强手的棋局中没有棋步达到，则使用数据库中的所有棋局。}
+translate M ObuilderOpt_maxPly {最大深度}
+translate M ObuilderOptHelp_maxPly {超出起始位置半步。}
+translate M ObuilderOptTip_maxPly {轮到你时停止的队伍仍然可以让你在最后移动。}
+translate M ObuilderOpt_maxLines {最大行数}
+translate M ObuilderOptHelp_maxLines {行数上限：保留最可能的行。}
+translate M ObuilderOptTip_maxLines {这些线首先从最可能的位置开始生长，因此无论它们在哪里，上限都会切断最稀有的线。}
+translate M ObuilderOpt_maxReplies {每个职位的回复数}
+translate M ObuilderOptHelp_maxReplies {每个位置最多有多少个对手回复。}
+translate M ObuilderOptTip_maxReplies {播放次数最多的回复排在第一位。}
+translate M ObuilderOpt_myAlternatives {您的选择}
+translate M ObuilderOptHelp_myAlternatives {你方的第二个选择，紧随你的主要行动。}
+translate M ObuilderOptTip_myAlternatives {0 = 仅一步。另一种选择是从其概率乘以下面的权重开始，因此其线条更短。}
+translate M ObuilderOpt_altFactor {替代方案的权重}
+translate M ObuilderOptHelp_altFactor {0 到 1 之间：越低，第二个选择的行越短。}
+translate M ObuilderOptTip_altFactor {替代方案的概率是位置的概率乘以该权重。}
+translate M ObuilderOpt_theoryElo {我的动作的最低 Elo}
+translate M ObuilderOptHelp_theoryElo {您的动作是从至少达到此等级的玩家的游戏中挑选的。 0 = 你对手的 Elo。}
+translate M ObuilderOptTip_theoryElo {0 代表你对手的平均 Elo，最高可达 2400。写下一个数字，向比你遇到的更强的玩家学习。}
+translate M ObuilderOpt_trendYears {近年来}
+translate M ObuilderOptHelp_trendYears {对于对手的回复和趋势风格，最近几年算作当前年份。}
+translate M ObuilderOptTip_trendYears {从当年算起。时尚在变：二十年前常见的答案今天可能很难得到。}
+translate M ObuilderOpt_modelGames {模型游戏}
+translate M ObuilderOptHelp_modelGames {每一行都以一场值得学习的比赛结束，你一方获胜（一场平局，没有胜利就没有多大价值）。}
+translate M ObuilderOptTip_modelGames {首选的是实力雄厚的玩家，尤其是在你这边，并且对抗实力不弱的对手，而且是最近几年的。输掉的比赛永远不会被显示。}
+translate M ObuilderOpt_extendMain {继续行}
+translate M ObuilderOptHelp_extendMain {低于阈值时，线路会继续播放最多的回复，而不是停止。}
+translate M ObuilderOpt_extendFloor {线路持续多远}
+translate M ObuilderOptHelp_extendFloor {一条线在阈值以下继续延伸，而其概率至少为阈值的该比例。}
+translate M ObuilderOptTip_extendFloor {稀有线路的起点比主要线路更近，结束时间也比主要线路早。更高=更短的线； 0 = 达到最大深度。}
+translate M ObuilderOptTip_extendMain {然后阈值决定文件分支的位置；这些线持续一段时间，越多，可能性就越大。}
+translate M ObuilderCriticals {添加罕见但危险的回复}
+translate M ObuilderCriticalsHelp {陷阱、你的自然答案无法处理的动作、要惩罚的错误：一条短线，标记为“棘手”或“错误”}
+translate M ObuilderCriticalsTip {一个陷阱（玩这个游戏的人得分高于他们的评分），一个你的自然答案失败的回复，一个只有一个好的答案的回复，或者一个值得惩罚的错误（一个快速的、不明显的胜利，或者一个尖锐的位置）。最后两项需要云评估。}
+translate M ObuilderCritTrap {棘手：其玩家得分 %s Elo 高于他们的评级}
+translate M ObuilderCritNatural {棘手：自然 %s 分数 %s%%、%s %s%%}
+translate M ObuilderCritOnly {棘手：只有 %s 成立}
+translate M ObuilderCritError {错误：惩罚它(%s)}
+translate M ObuilderRareLevel {在您的等级中稀有：%s%%最近游戏的%s-%s，所有游戏的%s%%}
+translate M ObuilderRareNow {现在稀有：最近游戏的%s%%，所有游戏的%s%%}
+translate M ObuilderStyled {风格：%s}
+translate M ObuilderRefMain {主线：%s%%、%s游戏}
+translate M ObuilderRefBest {引擎最佳：%s，%s 领先于深度 %s 的下一个移动}
+translate M ObuilderRefOtb {最好的全面：分数 %s%% 与其他动作相比，超出了玩家的评分预测（%s 游戏）}
+translate M ObuilderBuild {建造}
+translate M ObuilderSearching {正在搜索数据库...}
+translate M ObuilderProgress {位置：%s，行：%s}
+translate M ObuilderCancelled {取消：游戏中没有添加任何内容}
+translate M ObuilderMoved {构建过程中棋盘发生了变化：游戏中没有添加任何内容}
+translate M ObuilderSummary {现在在游戏中：%s 线，%s 步法，%s 半步深度}
+translate M ObuilderFromStart {从起始位置}
+translate M ObuilderGames {%s 游戏}
+translate M ObuilderAhead {最近领先于 %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate M WoodpeckerTitle {啄木鸟法}
 translate M WoodpeckerColName {放}
@@ -614,6 +735,7 @@ translate M WoodpeckerRestAsk {休息日于 %s 结束。无论如何都要开始
 translate M WoodpeckerUnratedShort {%d 练习不被评估：只有行数。}
 translate M WoodpeckerRes1 {解决了}
 translate M WoodpeckerRes2 {失败的}
+translate M WoodpeckerPaceHead {平均的}
 translate M WoodpeckerPacePer {每次练习}
 translate M WoodpeckerPaceTarget {目标 %s 秒}
 translate M WoodpeckerCardStreak {条纹}

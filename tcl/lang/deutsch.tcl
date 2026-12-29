@@ -247,6 +247,7 @@ menuText D ToolsEngineTournament "Engine Turnier"  0 {Start a tournament between
 menuText D ToolsTimeAnalysis "Zeitanalyse" 0 {Uhrzeitdiagramm für das aktuelle Spiel anzeigen}
 menuText D ToolsBookTuning "Buch abstimmen" 0 {Buch abstimmen}
 menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein ChessBase-CTG-Buch in ein OpenBook Rich-Buch (.obr).}
+menuText D ToolsOpeningBuilder "Builder wird geöffnet..." 0 {Fügen Sie dem offenen Spiel von der Brettposition aus die zu studierenden Repertoirelinien hinzu}
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
 menuText D ToolsDownloadTWIC "TWIC-Partien herunterladen" 0 {Laden Sie die neueste The Week In Chess (TWIC)-Datei herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
@@ -525,6 +526,126 @@ translate D LichessPuzzlesClock {Uhr}
 translate D LichessPuzzlesRated {Bewertet}
 translate D LichessPuzzlesGame {Spiel}
 translate D LichessPuzzlesNoNew {Für diese Einstellungen wurden keine neuen Rätsel gefunden.\n\nVersuchen Sie, das Thema, den Schwierigkeitsgrad oder die Rätselfarbe zu ändern.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate D ObuilderTitle {Eröffnungs-Builder}
+translate D ObuilderIntro {Erweitert das offene Spiel von der Brettposition aus um die wesentlichen Linien, die es zu lernen gilt. Eine Datenbank mit Partien liefert die Spielzüge: Starke Spieler wählen Ihre eigenen, die des Gegners diejenigen, auf die Sie wahrscheinlich treffen werden. Die Engine-Auswertungen der Lichess-Cloud überprüfen sie und beurteilen, wo jede Zeile endet. Die bereits im Spiel befindlichen Züge bleiben bestehen.}
+translate D ObuilderRepertoire {Repertoire}
+translate D ObuilderLevel {Abdeckung}
+translate D ObuilderLevelTip {Wie viele Antworten des Gegners sind in der Akte enthalten? Es wählt nicht Ihre Bewegungen aus: Der durchschnittliche Elo und der Stil Ihrer Gegner tun es. Kurze Vorbereitung: Ein paar Zeilen zum Durchsehen vor einem Spiel. Club: Die Antworten kamen am häufigsten vor. Turnier: eine Datei zum Lernen und Spielen. Enzyklopädisch: auch die seltenen Antworten. Jede Auswahl füllt die erweiterten Felder aus.}
+translate D ObuilderLevelDesc_quick {Nur die wichtigsten Antworten, die man vor einem Spiel durchsehen sollte: Bis zu %s Zeilen, %s bewegt sich tief}
+translate D ObuilderLevelDesc_club {Die Antworten, denen Sie am häufigsten begegnen werden: bis zu %s Zeilen, %s bewegt sich tief}
+translate D ObuilderLevelDesc_tournament {Auch die selteneren Antworten, damit Sie nur wenige Gegner überraschen können: Bis zu %s Zeilen, %s bewegt sich tief}
+translate D ObuilderLevelDesc_encyclopedic {Fast alles, was gespielt wird, auch seltene Antworten: bis zu %s Zeilen, %s bewegt sich tief}
+translate D ObuilderLevel_quick {Schnelle Vorbereitung}
+translate D ObuilderLevel_club {Verein}
+translate D ObuilderLevel_tournament {Turnier}
+translate D ObuilderLevel_encyclopedic {Enzyklopädisch}
+translate D ObuilderCustom {Brauch}
+translate D ObuilderOppElo {Das durchschnittliche Elo Ihrer Gegner}
+translate D ObuilderOppEloHelp {Wirst du auch auf stärkere Spieler treffen? Erhöhen Sie die Abdeckung, nicht den Elo.}
+translate D ObuilderOppEloTip {Die durchschnittliche Bewertung der Gegner, die Sie erwarten: für ein Event die dieses Events; ansonsten das der Gegner Ihres letzten Jahres. Es entscheidet beide Seiten. Ihre Antworten basieren auf den jüngsten Spielen der Gegner, die weniger als 200 Punkte davon entfernt sind. je weniger es sind, desto mehr zählt die gesamte Datenbank. Deine Züge sind diejenigen, die von Spielern mindestens dieser Wertung gewählt werden (ab 2400: von mindestens 2400, darüber sind die Spiele zu wenig). Auch stärkeren Gegnern hält die Feile stand: Sie verlassen sie seltener als der Durchschnitt. 0 = jeder Gegner.}
+translate D ObuilderStyle {Stil Ihrer Bewegungen}
+translate D ObuilderStyle_main {Hauptlinien}
+translate D ObuilderStyleDesc_main {Die Bewegungen, die starke Spieler am häufigsten spielen}
+translate D ObuilderStyleTip_main {Bei jedem Ihrer Züge, der am häufigsten gespielte in den Spielen, in denen Ihre Seite mindestens die Elo-Wertung Ihres Gegners hat (Fortgeschritten: Mindest-Elo für meine Züge).}
+translate D ObuilderStyle_trending {Im Trend}
+translate D ObuilderStyleDesc_trending {Was starke Spieler in den letzten Jahren am meisten ausgewählt haben}
+translate D ObuilderStyleTip_trending {Der Zug mit dem höchsten Anteil unter den starken Spielerspielen der letzten Jahre (Fortgeschritten: Letzte Jahre).}
+translate D ObuilderStyle_sidelines {Nebentätigkeiten}
+translate D ObuilderStyleDesc_sidelines {Weniger gespielte, aber solide Bewegungen: Sie überraschen den Gegner}
+translate D ObuilderStyleTip_sidelines {Ein Zug, der in 2-15 % der Spiele mindestens so gut ist wie der Hauptzug: nach der Wolkenbewertung (innerhalb von 0,3 vom Besten), wenn einer vorhanden ist, sonst ein Grün oder ! / !? Buchzug, ansonsten eine um die Anzahl der Spiele korrigierte Punktzahl und eine ebenso hohe Leistung.}
+translate D ObuilderStyle_sharp {Scharf}
+translate D ObuilderStyleDesc_sharp {Komplexe Positionen und entscheidende Ergebnisse}
+translate D ObuilderStyleTip_sharp {Wenig Unentschieden und eine Punktzahl von mindestens 45 %; Könige auf gegenüberliegenden Flügeln zählen zu seinen Gunsten.}
+translate D ObuilderStyle_gambits {Gambits}
+translate D ObuilderStyleDesc_gambits {Material für Initiative und Entwicklung}
+translate D ObuilderStyleTip_gambits {In der am häufigsten gespielten Fortsetzung hat Ihre Seite innerhalb weniger Halbzüge mindestens einen Bauern weniger; Er muss immer noch mindestens 42 % erreichen und darf bei der Wolkenbewertung nicht schlechter als etwa -0,7 sein.}
+translate D ObuilderStyle_solid {Solide}
+translate D ObuilderStyleDesc_solid {Ruhige Positionen, Börsen und wenig Risiko}
+translate D ObuilderStyleTip_solid {Viele Remisen, ein Punktestand von mindestens 48 % und Figurentausch innerhalb weniger Halbzüge.}
+translate D ObuilderStyleFallback {In %s-Positionen fand der Stil keine Bewegung: Dort wurden Hauptlinien verwendet.}
+translate D ObuilderSources {Quellen}
+translate D ObuilderDatabase {Referenzdatenbank}
+translate D ObuilderDatabaseTip {Die Spiele, aus denen die Statistiken stammen. Zuerst wird die Datenbank eines geöffneten Baumfensters ausgewählt.}
+translate D ObuilderDatabaseHelp {Wesentlich: Jeder Zug und jeder Prozentsatz kommt von seinen Spielen. Je größer und aktueller, desto besser.}
+translate D ObuilderBook {Buch}
+translate D ObuilderBookTip {Ein OpenBook Rich-Buch (.obr) beurteilt die Bewegungen: Rot und ? / ?! diejenigen werden nie ausgewählt, grün und ! / !? diejenigen zählen als Sound für Sidelines. Jedes Buch, auch Polyglot (.bin), gibt Ihren letzten Zug in einer Reihe an, in der die Datenbank keine Partien enthält.}
+translate D ObuilderNoBook {Kein Buch}
+translate D ObuilderOtherBook {Andere...}
+translate D ObuilderNoBookHint {Die Spiele und die Cloud-Auswertung entscheiden allein. Am besten eignet sich ein ChessBase .ctg-Buch, das gute und schlechte Züge markiert (Tools: CTG in OBR konvertieren); ohne eine wird Elo2400.bin mit dem Programm geliefert.}
+translate D ObuilderObrHint {Die Züge, die es als schlecht markiert, werden nie ausgewählt, diejenigen, die es als gut markiert, gelten als solide Nebenvarianten.}
+translate D ObuilderBinHint {Beendet eine Zeile, in der die Datenbank keine Spiele enthält: Elo2400.bin mit der Auswahl von Spielern über 2400. Am besten eignet sich ein ChessBase-.ctg-Buch, das auch gute und schlechte Züge markiert: Tools: CTG in OBR konvertieren.}
+translate D ObuilderBookMove {Buch}
+translate D ObuilderCloudEval {Lichess Cloud-Auswertung}
+translate D ObuilderCloudEvalHelp {Die Meinung einer Engine zu Nebenlinien, Gambits und dem Ende jeder Linie. Die Positionen (FEN) werden an lichess.org gesendet.}
+translate D ObuilderCloudEvalTip {Kostenlos und ohne Konto. Wird für die Qualität von Nebenlinien und Gambits verwendet, ein Bewertungssymbol am Ende jeder Linie und Ihr letzter Zug, wenn in der Datenbank keine Partien vorhanden sind. Oft fehlen tiefe Positionen; Ohne Netzwerk wird die Datei trotzdem erstellt.}
+translate D ObuilderEvalDown {Lichess hat nicht geantwortet: Die Datei wurde ohne die Cloud-Auswertung erstellt.}
+translate D ObuilderEvalMove {Cloud-Auswertung}
+translate D ObuilderReplyStats {Schreiben Sie, wie oft jede Antwort abgespielt wird}
+translate D ObuilderReplyStatsHelp {Nur wenn der Gegner mehr als eine Antwort hat, zum Beispiel: 3.Lc4 {Sf6 52 %, Lc5 43 % (52919 Partien)}}
+translate D ObuilderReplyStatsTip {Ein Kommentar vor den Antworten verrät Ihnen auf einen Blick, wie oft die einzelnen Antworten gespielt werden. Die Zahlen entsprechen denen der gesamten Datenbank am Tag der Erstellung, wie im Baumfenster; Die Reihenfolge ist die der Zeilen, zuerst die heute wahrscheinlichsten Antworten Ihrer Gegner (siehe deren Elo): Eine, die eine in der Vergangenheit häufiger gespielte Antwort überholt hat, sagt „kürzlich davor“. Deaktivieren Sie diese Option für eine sauberere Notation, beispielsweise wenn die Datei in eine Maske verschoben wird.}
+translate D ObuilderAdvanced {Fortschrittlich}
+translate D ObuilderOpt_pCutoff {Wahrscheinlichkeitsschwelle}
+translate D ObuilderOptHelp_pCutoff {Die Antwort eines Gegners wird nur dann berücksichtigt, wenn ihn mindestens dieser Anteil der Spiele von der Startposition aus erreicht. Niedriger = größere Datei.}
+translate D ObuilderOptTip_pCutoff {Der Anteil zählt nur die Entscheidungen des Gegners; Ihre eigenen Züge reduzieren ihn nicht. Der Wert der schnellen Vorbereitung ergibt sich aus ein paar kurzen Zeilen. Das Turnier ist die Akte eines Turnierspielers.}
+translate D ObuilderOpt_minGames {Mindestspiele}
+translate D ObuilderOptHelp_minGames {Eine in weniger Spielen gespielte Antwort geht nicht ein: zu wenige, um eine Gewohnheit vom Zufall zu unterscheiden.}
+translate D ObuilderOptTip_minGames {Gezählt in der gesamten Referenzdatenbank. Die am häufigsten gespielte Antwort ist eine Ausnahme: Die Linie geht damit bis zu den Mindestspielen für Ihre Züge weiter.}
+translate D ObuilderOpt_minGamesMine {Mindestspiele für Ihre Züge}
+translate D ObuilderOptHelp_minGamesMine {Einer Ihrer Züge ist nur dann ein Kandidat, wenn starke Spieler ihn mindestens so oft gespielt haben. Bei weniger Spielen bleibt eine Linie stehen.}
+translate D ObuilderOptTip_minGamesMine {Wenn es unter den Partien der starken Spieler keinen Zug gibt, werden alle Partien der Datenbank verwendet.}
+translate D ObuilderOpt_maxPly {Maximale Tiefe}
+translate D ObuilderOptHelp_maxPly {Halbbewegungen über die Ausgangsposition hinaus.}
+translate D ObuilderOptTip_maxPly {Eine Linie, die in Ihrem Zug stoppt, erhält am Ende immer noch Ihren Zug.}
+translate D ObuilderOpt_maxLines {Maximale Anzahl an Zeilen}
+translate D ObuilderOptHelp_maxLines {Eine Obergrenze für die Anzahl der Zeilen: Die wahrscheinlichsten werden beibehalten.}
+translate D ObuilderOptTip_maxLines {Die Linien werden von der wahrscheinlichsten Position aus zuerst gezogen, sodass die Kappe die seltensten Linien abschneidet, wo auch immer sie sich befinden.}
+translate D ObuilderOpt_maxReplies {Antworten pro Position}
+translate D ObuilderOptHelp_maxReplies {Wie viele Gegner höchstens auf jede Position antworten.}
+translate D ObuilderOptTip_maxReplies {Die am häufigsten gespielten Antworten kommen zuerst.}
+translate D ObuilderOpt_myAlternatives {Ihre Alternativen}
+translate D ObuilderOptHelp_myAlternatives {Zweite Wahl für Ihre Seite, neben Ihrem Hauptzug.}
+translate D ObuilderOptTip_myAlternatives {0 = nur ein Zug. Eine Alternative beginnt mit der Wahrscheinlichkeit, die mit der untenstehenden Gewichtung multipliziert wird, sodass ihre Linien kürzer sind.}
+translate D ObuilderOpt_altFactor {Gewicht der Alternativen}
+translate D ObuilderOptHelp_altFactor {Zwischen 0 und 1: Je niedriger, desto kürzer sind die Zeilen Ihrer zweiten Auswahl.}
+translate D ObuilderOptTip_altFactor {Die Wahrscheinlichkeit einer Alternative ist die Wahrscheinlichkeit der Position multipliziert mit diesem Gewicht.}
+translate D ObuilderOpt_theoryElo {Minimaler Elo für meine Bewegungen}
+translate D ObuilderOptHelp_theoryElo {Ihre Züge werden aus den Spielen von Spielern mit mindestens dieser Bewertung ausgewählt. 0 = Elo deiner Gegner.}
+translate D ObuilderOptTip_theoryElo {Mit 0 folgt es dem durchschnittlichen Elo Ihrer Gegner, bis zu 2400. Schreiben Sie eine Zahl, um von stärkeren Spielern zu lernen als denen, denen Sie begegnen.}
+translate D ObuilderOpt_trendYears {Letzte Jahre}
+translate D ObuilderOptHelp_trendYears {Wie viele der letzten Jahre zählen als aktuell, für die Antworten des Gegners und für den Trending-Stil?}
+translate D ObuilderOptTip_trendYears {Vom aktuellen Jahr zurückgezählt. Moden ändern sich: Eine vor zwanzig Jahren übliche Antwort kann heute kaum noch erfüllt werden.}
+translate D ObuilderOpt_modelGames {Modellspiele}
+translate D ObuilderOptHelp_modelGames {Beendet jede Zeile mit einem Spiel, aus dem Sie lernen können und das Ihre Seite gewonnen hat (ein Unentschieden, bei dem kein Sieg viel wert ist).}
+translate D ObuilderOptTip_modelGames {Bevorzugt werden starke Spieler, vor allem auf Ihrer Seite und gegen einen Gegner, der nicht viel schwächer ist und jüngere Jahre hat. Ein verlorenes Spiel wird nie angezeigt.}
+translate D ObuilderOpt_extendMain {Zeilen fortsetzen}
+translate D ObuilderOptHelp_extendMain {Unterhalb des Schwellenwerts wird eine Zeile mit der am häufigsten gespielten Antwort fortgesetzt, anstatt anzuhalten.}
+translate D ObuilderOpt_extendFloor {Wie weit gehen die Linien weiter?}
+translate D ObuilderOptHelp_extendFloor {Eine Linie verläuft unterhalb des Schwellenwerts, solange ihre Wahrscheinlichkeit mindestens diesem Anteil des Schwellenwerts entspricht.}
+translate D ObuilderOptTip_extendFloor {Seltene Linien beginnen näher daran und enden früher als die Hauptlinien. Höher = kürzere Zeilen; 0 = bis zur maximalen Tiefe.}
+translate D ObuilderOptTip_extendMain {Der Schwellenwert entscheidet dann, wo die Datei verzweigt; Die Linien dauern eine Weile, je mehr, desto wahrscheinlicher sind sie.}
+translate D ObuilderCriticals {Fügen Sie seltene, aber gefährliche Antworten hinzu}
+translate D ObuilderCriticalsHelp {Fallen, Bewegungen, mit denen Ihre natürliche Antwort nicht zurechtkommt, Fehler, die Sie bestrafen: eine kurze Zeile mit der Aufschrift „Tricky“ oder „Mistake“}
+translate D ObuilderCriticalsTip {Eine Falle (wer sie spielt, punktet über seiner Wertung), eine Antwort, bei der Ihre natürliche Antwort fehlschlägt, eine Antwort mit nur einer guten Antwort oder ein Fehler, der eine Bestrafung wert ist (ein schneller, nicht offensichtlicher Sieg oder eine scharfe Stellung). Die letzten beiden benötigen die Cloud-Auswertung.}
+translate D ObuilderCritTrap {Knifflig: Seine Spieler erzielen einen Elo-Wert von %s über ihrer Wertung}
+translate D ObuilderCritNatural {Knifflig: Das natürliche %s punktet mit %s%%, %s %s%%}
+translate D ObuilderCritOnly {Knifflig: Nur %s gilt}
+translate D ObuilderCritError {Fehler: Bestrafe es (%s)}
+translate D ObuilderRareLevel {Selten auf Ihrem Niveau: %s%% der letzten Spiele bei %s-%s, %s%% aller Spiele}
+translate D ObuilderRareNow {Jetzt selten: %s%% der letzten Spiele, %s%% aller Spiele}
+translate D ObuilderStyled {Stil: %s}
+translate D ObuilderRefMain {Hauptlinien: %s%%, %s Spiele}
+translate D ObuilderRefBest {Das Beste der Engine: %s, %s vor der nächsten Bewegung in der Tiefe %s}
+translate D ObuilderRefOtb {Am besten auf dem Brett: Erzielt %s%% mehr Punkte, als die Bewertungen der Spieler vorhersagen, im Vergleich zu den anderen Zügen (%s Spiele)}
+translate D ObuilderBuild {Bauen}
+translate D ObuilderSearching {Suche in der Datenbank...}
+translate D ObuilderProgress {Positionen: %s, Zeilen: %s}
+translate D ObuilderCancelled {Abgebrochen: Dem Spiel wurde nichts hinzugefügt}
+translate D ObuilderMoved {Das Spielbrett hat sich während des Aufbaus geändert: Dem Spiel wurde nichts hinzugefügt}
+translate D ObuilderSummary {Jetzt im Spiel: %s Linien, %s Züge, %s Halbzüge tief}
+translate D ObuilderFromStart {Von der Ausgangsposition aus}
+translate D ObuilderGames {%s Spiele}
+translate D ObuilderAhead {kürzlich vor %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate D WoodpeckerTitle {Spechtmethode}
 translate D WoodpeckerColName {Satz}
@@ -670,6 +791,7 @@ translate D WoodpeckerRestAsk {Die Ruhetage enden am %s. Zyklus %d trotzdem star
 translate D WoodpeckerUnratedShort {%d Übungen werden nicht ausgewertet, da zählt nur die Zeile.}
 translate D WoodpeckerRes1 {gelöst}
 translate D WoodpeckerRes2 {fehlgeschlagen}
+translate D WoodpeckerPaceHead {Durchschnitt}
 translate D WoodpeckerPacePer {pro Übung}
 translate D WoodpeckerPaceTarget {Ziel %s s}
 translate D WoodpeckerCardStreak {Strähne}
