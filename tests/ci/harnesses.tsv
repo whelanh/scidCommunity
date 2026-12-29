@@ -19,6 +19,7 @@ tcl-harnesses	tclsh	tests/tcl/version_check.tcl	Version of a build without relea
 tcl-harnesses	tclsh	tests/tcl/subcommand_prefix.tcl	Subcommand abbreviations	
 tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	ICCF/LSS evaluate pass	
 tcl-harnesses	tclsh	tests/tcl/xfcc_escape.tcl	ICCF/LSS XML escape	
+tcl-harnesses	tclsh	tests/tcl/xfcc_finished.tcl	ICCF/LSS finished games	
 tcl-harnesses	tclsh	tests/tcl/review_toolbar.tcl	Review toolbar icons	
 tcl-harnesses	tclsh	tests/tcl/comment_facts.tcl	Comment facts	
 tcl-harnesses	tclsh	tests/tcl/comment_colors.tcl	Comment colours	
