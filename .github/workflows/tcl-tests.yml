@@ -736,6 +736,11 @@ jobs:
       #   The contextual menu of the Notation acts on the clicked move or comment,
       #   and opening it changes nothing.
       #
+      # tests/tcl/menu_focus_app.tcl
+      #   An open menu closes when another program takes the focus, as Alt+Tab
+      #   does on a Wayland desktop, and stays open otherwise. A second X client
+      #   takes the focus; the binary's sc_x11HasFocus sees it go.
+      #
       # tests/tcl/nag_move_integration.tcl
       #   The binary's own AddNag behind the toolbar/menu read-back: a full move's
       #   correction is stored silently, a genuinely new symbol is refused and
