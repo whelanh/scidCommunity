@@ -167,6 +167,38 @@ check "the other tags, the moves and the comments are kept" \
     [list [string match {*Opening "Test B"*} $pgn] \
         [string match "*A comment*" $pgn] [string match "*c5*" $pgn]] {1 1 1}
 
+# A replacement stopped halfway keeps the games already changed, so the open
+# game must follow: saving it would bring the old name back.
+set many [sc_base create MEMORY many]
+set file [file join $tmp many.pgn]
+set h [open $file w]
+for {set i 0} {$i < 1500} {incr i} {
+    puts $h "\[White \"W$i\"\]\n\[Annotator \"Old\"\]\n\n1. e4 *\n"
+}
+close $h
+sc_base import $many $file
+sc_base switch $many
+sc_game load 1
+rename ::progressCallBack ::real_progressCallBack
+proc ::progressCallBack {done args} {
+    if {$done eq "init"} { return "100 100" }
+    if {$done > 0} { return -code break }
+}
+# The progress is reported only every few milliseconds: the names that no game
+# has make the replacement slow enough to be stopped.
+set stopped [catch {
+    sc_base tagreplace $many Annotator New {*}[lrepeat 100000 Odd] Old
+}]
+rename ::progressCallBack {}
+rename ::real_progressCallBack ::progressCallBack
+set left [sc_base tagvalues $many Annotator]
+check "a stopped replacement has changed some of the games" \
+    [list $stopped [expr {[lindex $left 1] > 0}] [expr {[lindex $left 4] > 0}]] {1 1 1}
+check "and the open game with them" \
+    [string match {*Annotator "New"*} [sc_game tags get Extra]] 1
+sc_base switch $base
+sc_base close $many
+
 # One game with unreadable tags must not hide the others: a real database had
 # one, and the list failed with the error "406" (ERROR_Decode).
 sc_base close $base

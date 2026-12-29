@@ -1010,7 +1010,8 @@ UI_res_t sc_base_tagreplace(scidBaseT& dbase, UI_handle_t ti, int argc,
 		    return true;
 	    });
 
-	if (res.first == OK && dbase.game && dbase.gameNumber >= 0) {
+	// Also when it was stopped halfway: the games already changed are kept.
+	if (res.second > 0 && dbase.game && dbase.gameNumber >= 0) {
 		const auto tags = dbase.game->GetExtraTags(); // copy
 		for (const auto& [tag, value] : tags) {
 			if (match(tag, value))
