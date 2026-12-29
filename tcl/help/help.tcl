@@ -2185,6 +2185,12 @@ set helpText(GameList) {<h1>The Game List window</h1>
   you save it.
   </p>
   
+  <h3>Closing a database</h3>
+  <p>
+  A Game List window shows one database. When that database is closed the
+  window closes with it, instead of switching to another database.
+  </p>
+  
   <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
@@ -3459,7 +3465,8 @@ set helpText(Tree) {<h1>The Tree window</h1>
   </p>
   <p>
   Note that opening a base as tree from the file menu will
-  automatically lock the database by default.
+  automatically lock the database by default. Opening a base as tree opens
+  the tree window only, without a game list window for that base.
   </p>
   
   <h3><name Training>Training</name></h3>

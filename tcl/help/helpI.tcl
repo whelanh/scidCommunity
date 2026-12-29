@@ -1694,6 +1694,13 @@ set helpText(I,GameList) {<h1>La finestra Elenco giochi</h1>
   sono interessati ad aggiungere l'intero gioco o solo la sua fase iniziale.
   </p>
   
+  <h3>Chiudere un database</h3>
+  <p>
+  Ogni finestra Elenco giochi mostra un solo database. Quando quel database
+  viene chiuso, la finestra si chiude con esso invece di passare ad un altro
+  database.
+  </p>
+  
   <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
 
 }
@@ -2581,7 +2588,9 @@ set helpText(I,Tree) {<h1>La finestra dell'albero</h1>
   </p>
   <p>
   Tieni presente che l'apertura di una base come albero dal menu File lo farà
-  blocca automaticamente il database per impostazione predefinita.
+  blocca automaticamente il database per impostazione predefinita. Aprire una
+  base come albero apre solo la finestra dell'albero, senza una finestra
+  Elenco giochi per quella base.
   </p>
   
   <h3><name Training>Formazione</name></h3>

@@ -187,6 +187,7 @@ startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the re
 startup-smoke	app	tests/tcl/tree_mask_annotations_app.tcl	Tree Annotations leaves the mask alone	
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
 startup-smoke	app	tests/tcl/close_base_save_app.tcl	Save on closing another database		
+startup-smoke	app	tests/tcl/tree_open_gamelist_app.tcl	Opening a base as tree opens no game list; closing a base closes its list	
 startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
 startup-smoke	app	tests/tcl/dock_menu_app.tcl	Menubar entry that docks a window back		
 startup-smoke	app	tests/tcl/menu_focus_app.tcl	Menus close when another program takes the focus		
