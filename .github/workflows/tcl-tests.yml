@@ -700,6 +700,11 @@ jobs:
       #   commands: prefix/suffix/substring patterns, the filter selection, and
       #   the player-name match on the Rating tab.
       #
+      # tests/tcl/tag_values_app.tcl
+      #   The list of annotators of the Header Search window: the number of
+      #   games of each one, the sort orders, the search for one of them, and
+      #   the replacement of several spellings with one.
+      #
       # tests/tcl/import_nodup_link.tcl
       #   An in-progress online game is updated in place when its finished PGN
       #   arrives, rather than adding a second copy.

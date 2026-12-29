@@ -392,16 +392,20 @@ struct scidBaseT {
 	               TMapFunc getID);
 
 	/**
-	 * Strip the games included in @e hfilter.
+	 * Transform the tag pairs that are not stored in the index (Annotator,
+	 * PlyCount, Opening...) of the games included in @e hfilter.
 	 * @param hfilter:  HFilter containing the games to be transformed.
 	 * @param progress: a Progress object used for GUI communications.
-	 * @param entry_op: operator that will be applied to games.
+	 * @param tag_op:   operator invoked for each tag pair; must accept a
+	 *                  std::string_view (the tag name) and a std::string_view&
+	 *                  (the value, which it can change) and return false to
+	 *                  remove the tag pair.
 	 * @returns a std::pair containing OK (or an error code) and the number of
 	 * games modified.
 	 */
+	template <typename TOper>
 	std::pair<errorT, size_t>
-	stripGames(HFilter hfilter, const Progress& progress,
-	           std::vector<std::string_view> const& removeTags) {
+	transformTags(HFilter hfilter, const Progress& progress, TOper tag_op) {
 		if (auto errModify = beginTransaction())
 			return {errModify, 0};
 
@@ -421,19 +425,19 @@ struct scidBaseT {
 			tagsBuf.clear();
 			IndexEntry const& ie = *getIndexEntry(gnum);
 			auto gamedata = getGame(ie);
-			auto err = gamedata.decodeTags(
-			    [&](auto const& tag, auto const& value) {
-				    if (std::find(removeTags.begin(), removeTags.end(), tag) !=
-				        removeTags.end())
-					    changed = true;
-				    else
-					    tagsBuf.emplace_back(tag, value);
-			    });
-			if (err != OK)
-				break;
-
-			if (!changed)
-				continue;
+			const auto errDecode = gamedata.decodeTags([&](auto const& tag,
+			                                               auto const& value) {
+				std::string_view newValue = value;
+				if (!tag_op(tag, newValue)) {
+					changed = true;
+					return;
+				}
+				if (newValue != value)
+					changed = true;
+				tagsBuf.emplace_back(tag, newValue);
+			});
+			if (errDecode != OK || !changed)
+				continue; // A damaged game is left as it is
 
 			encodeBuf.clear();
 			encodeTags(tagsBuf, encodeBuf);
@@ -450,6 +454,18 @@ struct scidBaseT {
 		if (err == OK)
 			err = err_trans;
 		return {err, nCorrections};
+	}
+
+	/// Remove the tag pairs named in @e removeTags from the games included in
+	/// @e hfilter. See transformTags().
+	std::pair<errorT, size_t>
+	stripGames(HFilter hfilter, const Progress& progress,
+	           std::vector<std::string_view> const& removeTags) {
+		return transformTags(
+		    hfilter, progress, [&](std::string_view tag, std::string_view&) {
+			    return std::find(removeTags.begin(), removeTags.end(), tag) ==
+			           removeTags.end();
+		    });
 	}
 
 	std::unique_ptr<gamenumT[]> extractDuplicates() {

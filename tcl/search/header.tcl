@@ -546,6 +546,10 @@ proc search::headerCreateFrame { w } {
   ttk::label $f.label2 -text "[tr TagContains]"
   ttk::entry $f.tagvalue -textvariable sTagValue
   pack $f.label1 $f.tagname $f.label2 -side left -padx "0 5"
+  ttk::button $f.list -text "..." -style Pad0.Small.TButton -width 0 \
+      -command [list ::search::tagvalues::Open [winfo toplevel $w]]
+  ::utils::tooltip::Set $f.list [tr TagValuesTip]
+  pack $f.list -side right -padx "5 0"
   pack $f.tagvalue -fill x
 
   set f [ttk::frame $w.pgntext]
