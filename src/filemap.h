@@ -128,10 +128,14 @@ public:
 	 * @param count: number of bytes to view.
 	 * @returns a string_view of the data, or empty view if out of bounds.
 	 * @note Multiple threads can call this concurrently.
-	 *       If modified, pubsync() must be called before view_at().
+	 *       Data appended after the last pubsync() may not be visible yet:
+	 *       pubsync() must be called before reading it. Data that was already
+	 *       readable stays readable while more is appended.
 	 */
 	std::string_view view_at(size_t offset, size_t count) const {
-		assert(bufferPos_ == 0 && "Must call pubsync() before view_at()");
+		assert((bufferPos_ == 0 ||
+		        (offset < mappedSize_ && count <= mappedSize_ - offset)) &&
+		       "Must call pubsync() before reading appended data");
 
 		if (!mappedData_ || offset >= mappedSize_)
 			return {};
@@ -288,7 +292,9 @@ private:
 			return ERROR_FileWrite;
 
 		// Windows cannot extend a file while a mapping is active.
-		// The mapping will be recreated on the next pubsync() call.
+		// It is recreated below, so that the data already in the file can
+		// still be read before the next pubsync() call.
+		const bool wasMapped = mappedData_ != nullptr;
 		unmapFile();
 
 		LARGE_INTEGER pos;
@@ -314,6 +320,11 @@ private:
 		}
 
 		fileSize_ += count;
+		// The data is in the file: a failed mapping is not a failed write, and
+		// reporting it as one would make flushBuffer() write the data again.
+		// view_at() returns nothing until pubsync() maps the file.
+		if (wasMapped)
+			createMapping();
 		return OK;
 	}
 
