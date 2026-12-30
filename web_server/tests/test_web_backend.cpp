@@ -1124,6 +1124,13 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	const fs::path workdir =
 	    fs::temp_directory_path() / "scid_web_eval_engine_test";
 	fs::create_directories(workdir);
+	struct DirGuard {
+		const fs::path& dir;
+		~DirGuard() {
+			std::error_code ec;
+			fs::remove_all(dir, ec);
+		}
+	} dirCleanup{workdir};
 	{
 		std::ofstream marker(workdir / "fake_engine_marker.txt");
 		marker << "ok\n";

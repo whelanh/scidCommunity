@@ -252,12 +252,18 @@ void UciManager::shutdown() {
 		}
 		sessions_.clear();
 	}
+	// Wake any evaluatePosition() waiting on bestmoveCv before locking lifecycleMu,
+	// so shutdown() does not stall for the full search wait budget.
 	for (auto& s : all) {
-		std::lock_guard<std::mutex> lk(s->lifecycleMu);
 		{
 			std::lock_guard<std::mutex> slk(s->mu);
 			s->evicted = true;
 		}
+		s->bestmoveCv.notify_all();
+		s->cv.notify_all();
+	}
+	for (auto& s : all) {
+		std::lock_guard<std::mutex> lk(s->lifecycleMu);
 		s->stopProcess();
 		s->cv.notify_all();
 	}
@@ -413,7 +419,9 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 							fenCopy = sp->currentFen;
 						}
 						if (auto parsed = parseUciInfoLine(line, fenCopy)) {
-							if (parsed->multipv == 1) {
+							if (parsed->multipv == 1 &&
+							    (parsed->scoreCp.has_value() ||
+							     parsed->scoreMate.has_value())) {
 								std::lock_guard<std::mutex> lk(sp->mu);
 								if (sp->pendingBestmoves == 0 &&
 								    sp->currentFen == fenCopy &&
