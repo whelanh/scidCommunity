@@ -161,14 +161,24 @@ export function parseCommentClock(
   if (!raw) return null;
 
   const parts = raw.split(":");
-  if (parts.length < 2 || parts.length > 3) return null;
+  if (parts.length < 1 || parts.length > 3) return null;
+  if (parts.some((p) => !p)) return null;
   const nums = parts.map((p) => Number(p));
   if (nums.some((n) => !Number.isFinite(n) || n < 0)) return null;
 
   if (nums.length === 3) {
-    return nums[0] * 3600 + nums[1] * 60 + nums[2];
+    const [h, m, s] = nums;
+    if (!Number.isInteger(h) || !Number.isInteger(m) || m >= 60 || s >= 60) {
+      return null;
+    }
+    return h * 3600 + m * 60 + s;
   }
-  return nums[0] * 60 + nums[1];
+  if (nums.length === 2) {
+    const [m, s] = nums;
+    if (!Number.isInteger(m) || s >= 60) return null;
+    return m * 60 + s;
+  }
+  return nums[0];
 }
 
 /**

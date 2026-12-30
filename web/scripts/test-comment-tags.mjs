@@ -50,10 +50,15 @@ test("parseCommentEval handles pawn decimals and mate scores", () => {
   assert.equal(parseCommentEval("[%eval bad]"), null);
 });
 
-test("parseCommentClock handles H:MM:SS, M:SS, and fractional seconds", () => {
+test("parseCommentClock handles H:MM:SS, M:SS, seconds-only, and rejects out-of-range values", () => {
   assert.equal(parseCommentClock("[%clk 1:02:03]"), 3723);
   assert.equal(parseCommentClock("[%clk 0:05:12.5]"), 312.5);
   assert.equal(parseCommentClock("[%clk 4:30]"), 270);
+  assert.equal(parseCommentClock("[%clk 45.5]"), 45.5);
+  assert.equal(parseCommentClock("[%clk 0]"), 0);
+  assert.equal(parseCommentClock("[%clk 1:99:99]"), null);
+  assert.equal(parseCommentClock("[%clk 5:60]"), null);
+  assert.equal(parseCommentClock("[%clk 1.5:30]"), null);
   assert.equal(parseCommentClock("[%clk invalid]"), null);
   assert.equal(parseCommentClock("[%eval 0.5]"), null);
 });

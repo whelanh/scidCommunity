@@ -376,7 +376,7 @@ export function App() {
   const treeHistoryRef = useRef<TreeHistory>(treeHistory);
   treeHistoryRef.current = treeHistory;
   const savedSessionRef = useRef(loadSavedSessionState());
-  const sessionRestoredRef = useRef(false);
+  const [sessionRestored, setSessionRestored] = useState(false);
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [selectedGameNum, setSelectedGameNum] = useState<number | null>(null);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
@@ -457,7 +457,7 @@ export function App() {
 
   // Persist active DB, game number, and ply per tab so Ctrl+R restores context.
   useEffect(() => {
-    if (!sessionRestoredRef.current) return;
+    if (!sessionRestored) return;
     const activeBase = openBases.find((b) => b.baseId === activeBaseId) ?? null;
     const isGameFromActive =
       gameTree.baseId !== undefined &&
@@ -465,12 +465,12 @@ export function App() {
       activeBaseId !== null &&
       gameTree.baseId === activeBaseId;
     saveSessionState({
-      baseName: activeBase?.name ?? null,
+      baseKey: activeBase?.id ?? null,
       gameNum: isGameFromActive ? (gameTree.gameNum ?? null) : null,
       ply: isGameFromActive ? currentNode.ply : 0,
       fen: isGameFromActive ? currentNode.fen : "",
     });
-  }, [openBases, activeBaseId, gameTree.baseId, gameTree.gameNum, currentNode.ply, currentNode.fen]);
+  }, [sessionRestored, openBases, activeBaseId, gameTree.baseId, gameTree.gameNum, currentNode.ply, currentNode.fen]);
 
   // Bootstrap initial state
   useEffect(() => {
@@ -493,9 +493,9 @@ export function App() {
         setOpenBases(basesRes.bases);
         const saved = savedSessionRef.current;
         if (basesRes.bases.length > 0) {
-          // Restore last-used DB if still open; otherwise prefer largest autoloaded DB
-          const savedBase = saved?.baseName
-            ? basesRes.bases.find((b) => b.name === saved.baseName)
+          // Restore last-used DB by stable root-relative id if still open
+          const savedBase = saved?.baseKey
+            ? basesRes.bases.find((b) => b.id === saved.baseKey)
             : undefined;
           const sorted = [...basesRes.bases].sort(
             (a, b) => b.numGames - a.numGames
@@ -537,13 +537,13 @@ export function App() {
                 clearSessionState();
               })
               .finally(() => {
-                sessionRestoredRef.current = true;
+                setSessionRestored(true);
               });
           } else {
-            sessionRestoredRef.current = true;
+            setSessionRestored(true);
           }
         } else {
-          sessionRestoredRef.current = true;
+          setSessionRestored(true);
         }
         setCatalogDbs(dbsRes.databases);
         setCatalogBooks(booksRes.books);
@@ -1868,6 +1868,7 @@ export function App() {
       setSaveStatus(null);
       setQuizFeedback(null);
       quizHintRevealedAtNodeRef.current = null;
+      setEcoInfo({ eco: detail.eco || "", name: detail.ecoName || "" });
     } catch (err) {
       console.error("Failed to reload game:", err);
     }

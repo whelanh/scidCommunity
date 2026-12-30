@@ -65,20 +65,28 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
       ? `${evalCoords[0].x.toFixed(1)},${MID_Y} ${evalLine} ${evalCoords[evalCoords.length - 1].x.toFixed(1)},${MID_Y}`
       : "";
 
-  // Build separate White and Black clock polylines
-  const whiteClkCoords: string[] = [];
-  const blackClkCoords: string[] = [];
-  if (mode === "clock" && series.maxClockSec > 0) {
+  // Build separate White and Black clock point arrays (including all-zero clocks)
+  const whiteClkPts: { x: number; y: number }[] = [];
+  const blackClkPts: { x: number; y: number }[] = [];
+  if (mode === "clock" && series.hasClocks) {
     const plotH = SVG_H - PAD_Y * 2;
     for (let i = 0; i < n; i++) {
       const pt = series.points[i];
       if (pt.clkSec === null) continue;
-      const ratio = Math.max(0, Math.min(1, pt.clkSec / series.maxClockSec));
-      const coord = `${xFor(i).toFixed(1)},${(SVG_H - PAD_Y - ratio * plotH).toFixed(1)}`;
-      if (pt.isWhite) whiteClkCoords.push(coord);
-      else blackClkCoords.push(coord);
+      const ratio =
+        series.maxClockSec > 0
+          ? Math.max(0, Math.min(1, pt.clkSec / series.maxClockSec))
+          : 0;
+      const coord = {
+        x: xFor(i),
+        y: SVG_H - PAD_Y - ratio * plotH,
+      };
+      if (pt.isWhite) whiteClkPts.push(coord);
+      else blackClkPts.push(coord);
     }
   }
+  const whiteClkCoords = whiteClkPts.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`);
+  const blackClkCoords = blackClkPts.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`);
 
   const indexFromPointer = (e: MouseEvent<SVGSVGElement>): number => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -178,6 +186,15 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
                   fill="none"
                   vectorEffect="non-scaling-stroke"
                 />
+                {evalCoords.length === 1 && (
+                  <ellipse
+                    cx={evalCoords[0].x}
+                    cy={evalCoords[0].y}
+                    rx={5}
+                    ry={3.5}
+                    fill="var(--accent)"
+                  />
+                )}
               </>
             )}
           </>
@@ -185,7 +202,7 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
 
         {mode === "clock" && (
           <>
-            {whiteClkCoords.length > 0 && (
+            {whiteClkCoords.length > 1 && (
               <polyline
                 points={whiteClkCoords.join(" ")}
                 className="clock-graph-line-white"
@@ -193,12 +210,30 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
                 vectorEffect="non-scaling-stroke"
               />
             )}
-            {blackClkCoords.length > 0 && (
+            {whiteClkPts.length === 1 && (
+              <ellipse
+                cx={whiteClkPts[0].x}
+                cy={whiteClkPts[0].y}
+                rx={5}
+                ry={3.5}
+                fill="var(--text-primary)"
+              />
+            )}
+            {blackClkCoords.length > 1 && (
               <polyline
                 points={blackClkCoords.join(" ")}
                 className="clock-graph-line-black"
                 fill="none"
                 vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {blackClkPts.length === 1 && (
+              <ellipse
+                cx={blackClkPts[0].x}
+                cy={blackClkPts[0].y}
+                rx={5}
+                ry={3.5}
+                fill="var(--accent)"
               />
             )}
           </>

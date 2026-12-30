@@ -4,7 +4,7 @@
 export const SESSION_STATE_KEY = "scid-web-session-v1";
 
 export interface SavedSessionState {
-  baseName: string | null;
+  baseKey: string | null;
   gameNum: number | null;
   ply: number;
   fen: string;
@@ -17,9 +17,9 @@ export function loadSavedSessionState(): SavedSessionState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedSessionState>;
     if (!parsed || typeof parsed !== "object") return null;
-    const baseName =
-      typeof parsed.baseName === "string" && parsed.baseName.trim()
-        ? parsed.baseName
+    const baseKey =
+      typeof parsed.baseKey === "string" && parsed.baseKey.trim()
+        ? parsed.baseKey
         : null;
     const gameNum =
       typeof parsed.gameNum === "number" &&
@@ -34,8 +34,8 @@ export function loadSavedSessionState(): SavedSessionState | null {
         ? parsed.ply
         : 0;
     const fen = typeof parsed.fen === "string" ? parsed.fen : "";
-    if (!baseName && gameNum === null) return null;
-    return { baseName, gameNum, ply, fen };
+    if (!baseKey && gameNum === null) return null;
+    return { baseKey, gameNum, ply, fen };
   } catch {
     return null;
   }
