@@ -388,6 +388,8 @@ export function App() {
   const isDirtyRef = useRef(isDirty);
   isDirtyRef.current = isDirty;
   const [savingGame, setSavingGame] = useState(false);
+  const savingGameRef = useRef(savingGame);
+  savingGameRef.current = savingGame;
   const [saveStatus, setSaveStatus] = useState<{
     kind: "ok" | "error";
     text: string;
@@ -1386,6 +1388,7 @@ export function App() {
     targetBaseId: number,
     replaceExisting: boolean
   ) => {
+    savingGameRef.current = true;
     setSavingGame(true);
     setSaveStatus(null);
     const submittedTree = gameTree;
@@ -1446,6 +1449,7 @@ export function App() {
         text: err instanceof Error ? err.message : String(err),
       });
     } finally {
+      savingGameRef.current = false;
       setSavingGame(false);
     }
   };
@@ -1847,6 +1851,7 @@ export function App() {
       ? rawTopPv
       : undefined;
   const handleReloadGame = useCallback(async () => {
+    if (savingGameRef.current) return;
     const submittedTree = gameTreeRef.current;
     const baseId = submittedTree.baseId;
     const gameNum = submittedTree.gameNum;
@@ -1859,7 +1864,8 @@ export function App() {
       const detail = await api.getGame(baseId, gameNum);
       if (
         gameLoadReqIdRef.current !== reqId ||
-        gameTreeRef.current !== submittedTree
+        gameTreeRef.current !== submittedTree ||
+        savingGameRef.current
       ) {
         return;
       }
@@ -2144,6 +2150,7 @@ export function App() {
             onRedo={handleRedo}
             canReload={
               isDirty &&
+              !savingGame &&
               gameTree.baseId !== undefined &&
               gameTree.gameNum !== undefined
             }
