@@ -1160,12 +1160,14 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 		scidweb::UciManager& uci;
 		const fs::path& workdir;
 		~Guard() {
+			uci.shutdown();
 			srv.stop();
 			if (thread.joinable()) thread.join();
-			uci.shutdown();
-			fs::remove_all(workdir);
+			std::error_code ec;
+			fs::remove_all(workdir, ec);
 		}
 	} cleanup{srv, serverThread, uci, workdir};
+	srv.wait_until_ready();
 
 	// Start live analyses on both "eval-s1" and "eval:eval-s1" / "eval-s1::oneshot"
 	// to prove the oneshot namespace is disjoint from caller session IDs.
