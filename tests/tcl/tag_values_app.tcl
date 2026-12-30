@@ -3,8 +3,10 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # tag_values_app.tcl -- the list of annotators of the Header Search window:
-# the names, their number of games and of games with text, the sort orders, the search for one
-# annotator, and the replacement of several spellings with one.
+# the names, their number of games and of games with text, the sort orders, the
+# search for one annotator, a click on a number to find the games it counts, and
+# the replacement of several spellings with one. Also the same list for the ECO
+# codes.
 #
 #   xvfb-run -a ./scidCommunity tests/tcl/tag_values_app.tcl
 
@@ -82,6 +84,8 @@ check "a replacement too long to be stored is refused" \
 set textBase [sc_base create MEMORY text]
 foreach {annotator comment} [list \
     Words "White has a lasting initiative on the kingside" \
+    Both "White has a lasting initiative on the kingside" \
+    Both "\[%eval 0.35\]" \
     Late "" \
     Clock "\[%emt 0:00:01\] \[%eval 0.35\] \[%csl Ge4 the words in a command do not count\]" \
     Tester "163MB, Hiarcs80.ctg, A1200 (e6)" \
@@ -102,7 +106,142 @@ foreach {value games n} [sc_base tagvalues $textBase Annotator] {
     if {$n} { lappend written $value }
 }
 check "only comments in words count, also in a variation and in other scripts" \
-    $written {Chinese Late Russian Words}
+    $written {Both Chinese Late Russian Words}
+
+# --------------------------------------------------- a click on a number --
+sc_base switch $textBase
+::notify::DatabaseChanged
+settle
+::search::header $textBase
+settle
+set s .wnd_HeaderSearch
+::search::header::defaults
+$s.options.tagpair.list invoke
+settle
+set w $s.tagvalues
+proc found {} { return [sc_filter count $::textBase dbfilter] }
+# Click a cell of the list $w with the mouse, after putting every game back in the filter.
+proc click {value col {modifier ""}} {
+    sc_filter reset $::textBase dbfilter full
+    set tree $::w.list.tree
+    foreach item [$tree children {}] {
+        if {[$tree set $item value] eq $value} { break }
+    }
+    $tree see $item
+    update
+    lassign [$tree bbox $item $col] x y width height
+    set at [list -x [expr {$x + $width / 2}] -y [expr {$y + $height / 2}]]
+    event generate $tree <Motion> {*}$at
+    set ::cursor [$tree cget -cursor]
+    event generate $tree <${modifier}ButtonPress-1> {*}$at
+    event generate $tree <${modifier}ButtonRelease-1> {*}$at
+    settle
+    # Not the first half of a double click with the next one.
+    after 600
+}
+set all [sc_base numGames $textBase]
+click Both written
+check "a click on With text finds only the games with text" [found] 1
+check "it is the right game" [string match "*lasting initiative*" [sc_game pgn \
+    -gameNumber [lindex [sc_base gameslist $textBase 0 1 dbfilter N+] 0]]] 1
+check "a number looks like a link" $cursor hand2
+click Both games
+check "a click on Games finds them all" [found] 2
+click Both written
+$w.buttons.search invoke
+settle
+check "the Search button is not limited to the games with text" [found] 2
+click Both value
+check "a click on a name only selects it" \
+    [list [found] [::search::tagvalues::selection_ $w] $cursor] [list $all Both {}]
+click Clock written
+check "a zero has no games to find" [list [found] $cursor] [list $all {}]
+click Words games Control-
+check "Ctrl only extends the selection" \
+    [list [found] [lsort [::search::tagvalues::selection_ $w]]] [list $all {Clock Words}]
+set ::sIgnoreCol Yes
+set ::sWhite Both
+click Both written
+check "also when the colors are ignored" [found] 1
+check "an unknown option is refused" \
+    [catch {sc_filter search $textBase dbfilter tags Annotator Both other}] 1
+::search::header::defaults
+sc_base close $textBase
+
+# --------------------------------------------------------------- ECO codes --
+set textBase [sc_base create MEMORY eco]
+foreach {code n} {B12 1 B12i 2 B90 3 C00 1 E99 1 "" 2} {
+    set file [file join $tmp eco.pgn]
+    set h [open $file w]
+    for {set i 0} {$i < $n} {incr i} {
+        puts $h "\[White \"$code\"\]"
+        if {$code ne ""} { puts $h "\[ECO \"$code\"\]" }
+        puts $h "\[Annotator \"Someone\"\]\n\n1. e4 *\n"
+    }
+    close $h
+    sc_base import $textBase $file
+}
+sc_base switch $textBase
+::notify::DatabaseChanged
+destroy $s
+::search::header $textBase
+settle
+# An ECO file of the test, so that the names do not depend on scid.eco.
+set file [file join $tmp test.eco]
+set h [open $file w]
+puts $h "B12a \"Caro-Kann: 2.d4\"  1.e4 c6 2.d4 *
+B12i \"Caro-Kann: Advance\"  1.e4 c6 2.d4 d5 3.e5 *
+B90 \"Sicilian: Najdorf\"  1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 *
+C00 \"French Defence\"  1.e4 e6 *
+B13 \"Caro-Kann: Exchange\"  1.e4 c6 2.d4 d5 3.exd5 *
+B12z \"Caro-Kann: a line apart from the others\"  1.e4 c6 2.d4 d5 3.Nd2 *"
+close $h
+sc_eco read $file
+$s.options.eco.range invoke
+settle
+set w $s.ecocodes
+check "the ECO codes, their first name in the ECO file and their games" \
+    [lmap i [$w.list.tree children {}] {$w.list.tree item $i -values}] \
+    {{B12 {Caro-Kann: 2.d4} 3} {B90 {Sicilian: Najdorf} 3} {C00 {French Defence} 1} {E99 {} 1}}
+check "games without a code are not in the total" [$w.total cget -text] \
+    [format [::tr EcoCodesTotal] 4 8]
+click B12 games
+check "a click finds the games of that code, and none without a code" [found] 3
+check "the search fields show it" [list $::sEcoMin $::sEcoMax $::sEco] {B12 B12 No}
+::search::tagvalues::sortBy_ $w name
+check "sorted by opening" \
+    [lmap i [$w.list.tree children {}] {$w.list.tree set $i value}] {E99 B12 C00 B90}
+click B90 name
+check "a click on an opening only selects it" \
+    [list [found] [::search::tagvalues::selection_ $w] $cursor] {10 B90 {}}
+::search::tagvalues::sortBy_ $w games
+check "sorted by games, the largest first" \
+    [lmap i [$w.list.tree children {}] {$w.list.tree set $i value}] {B12 B90 C00 E99}
+::search::tagvalues::select_ $w {C00 B90}
+settle
+$w.buttons.search invoke
+settle
+check "consecutive codes are searched as a range" \
+    [list [found] $::sEcoMin $::sEcoMax] {4 B90 C00}
+::search::tagvalues::select_ $w {B12 C00}
+settle
+check "codes with another one between them are not a range" \
+    [$w.buttons.search instate disabled] 1
+
+# Another choice of databases: the list would go on showing, and replacing in,
+# the ones it was read from.
+set w2 $s.tagvalues
+set ::sTagName Annotator
+$s.options.tagpair.list invoke
+settle
+::search::targetChanged_ $s
+check "the lists stay open while the databases are the same" \
+    [list [winfo exists $w] [winfo exists $w2]] {1 1}
+set ::search::target_($s) [dict create kind databases paths [list [::dbselect::PathOf $base]]]
+::search::targetChanged_ $s
+check "and close when others are chosen" [list [winfo exists $w] [winfo exists $w2]] {0 0}
+destroy $s
+::search::header::defaults
 sc_base close $textBase
 
 # --------------------------------------------------------------- the window --

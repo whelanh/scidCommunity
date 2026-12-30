@@ -496,14 +496,8 @@ proc search::headerCreateFrame { w } {
   ttk::label $w.eco.l3 -text " "
   ttk::entry $w.eco.emin -textvariable sEcoMin -width 5
   ttk::entry $w.eco.emax -textvariable sEcoMax -width 5
-  ttk::button $w.eco.range -text "..." -style  Pad0.Small.TButton -width 0 -command {
-    set tempResult [chooseEcoRange]
-    if {[scan $tempResult "%\[A-E0-9a-z\]-%\[A-E0-9a-z\]" sEcoMin_tmp sEcoMax_tmp] == 2} {
-      set sEcoMin $sEcoMin_tmp
-      set sEcoMax $sEcoMax_tmp
-    }
-    unset tempResult
-  }
+  ttk::button $w.eco.range -text "..." -style  Pad0.Small.TButton -width 0 \
+      -command [list ::search::tagvalues::Open [winfo toplevel $w] eco]
   ttk::checkbutton $w.eco.yes -variable sEco -onvalue Yes -offvalue No -textvar ::tr(GamesWithNoECO)
   pack $w.eco -side top -fill x -pady "5"
   pack $w.eco.l1 $w.eco.emin $w.eco.l2 $w.eco.emax -side left
@@ -674,7 +668,9 @@ proc ::search::getSearchOptions {dest_list} {
 			if {[string index $value 0] ne "*"} { set value "*$value" }
 			if {[string index $value end] ne "*"} { append value "*" }
 		}
-		lappend search [list "-tag_pair" $::sTagName $value]
+		set tag_pair [list "-tag_pair" $::sTagName $value]
+		if {$::search::tagvalues::written_} { lappend tag_pair written }
+		lappend search $tag_pair
 	}
 
 	if {$::sEvent ne ""} { lappend search "-event" $::sEvent }
@@ -781,120 +777,6 @@ proc ::search::getSearchOptions {dest_list} {
 	     lappend search $fCounts($i) $fCountsV($i)
         }
     }
-}
-
-##############################
-### Selecting common ECO ranges
-
-set scid_ecoRangeChosen ""
-set ecoCommonRanges {}
-proc chooseEcoRange {} {
-  global ecoCommonRanges scid_ecoRangeChosen
-  set ecoCommonRanges [ list \
-      "A04-A09  [tr Reti]: [trans 1.Nf3]" \
-      "A10-A39  [tr English]: 1.c4" \
-      "A40-A49  1.d4, [tr d4Nf6Miscellaneous]" \
-      "A45l-A45z  [tr Trompowsky]: [trans [list 1.d4 Nf6 2.Bg5]]" \
-      "A51-A52  [tr Budapest]: [trans [list 1.d4 Nf6 2.c4 e5]]" \
-      "A53-A55  [tr OldIndian]: [trans [list 1.d4 Nf6 2.c4 d6]]" \
-      "A57-A59  [tr BenkoGambit]: [trans [list 1.d4 Nf6 2.c4 c5 3.d5 b5]]" \
-      "A60-A79  [tr ModernBenoni]: [trans [list 1.d4 Nf6 2.c4 c5 3.d5 e6]]" \
-      "A80-A99  [tr DutchDefence]: 1.d4 f5" \
-      "____________________________________________________________" \
-      "B00-C99  1.e4" \
-      "B01-B01     [tr Scandinavian]: 1.e4 d5" \
-      "B02-B05     [tr AlekhineDefence]: [trans [list 1.e4 Nf6]]" \
-      "B07-B09     [tr Pirc]: 1.e4 d6" \
-      "B10-B19     [tr CaroKann]: 1.e4 c6" \
-      "B12i-B12z      [tr CaroKannAdvance]: 1.e4 c6 2.d4 d5 3.e5" \
-      "B20-B99  [tr Sicilian]: 1.e4 c5" \
-      "B22-B22     [tr SicilianAlapin]: 1.e4 c5 2.c3" \
-      "B23-B26     [tr SicilianClosed]: [trans [list 1.e4 c5 2.Nc3]]" \
-      "B30-B39     [tr Sicilian]: [trans [list 1.e4 c5 2.Nf3 Nc6]]" \
-      "B40-B49     [tr Sicilian]: [trans [list 1.e4 c5 2.Nf3 e6]]" \
-      "B50-B59     [tr SicilianRauzer]: [trans [list 1.e4 c5 2.Nf3 d6 ... 5.Nc3 Nc6]]" \
-      "B70-B79     [tr SicilianDragon]: [trans [list 1.e4 c5 2.Nf3 d6 ... 5.Nc3 g6]]" \
-      "B80-B89     [tr SicilianScheveningen]: [trans [list 1.e4 c5 2.Nf3 d6 ... 5.Nc3 e6]]" \
-      "B90-B99     [tr SicilianNajdorf]: [trans [list 1.e4 c5 2.Nf3 d6 ... 5.Nc3 a6]]" \
-      "____________________________________________________________" \
-      "C00-C19  [tr FrenchDefence]: 1.e4 e6" \
-      "C02-C02     [tr FrenchAdvance]: 1.e4 e6 2.d4 d5 3.e5" \
-      "C03-C09     [tr FrenchTarrasch]: [trans [list 1.e4 e6 2.d4 d5 3.Nd2]]" \
-      "C15-C19     [tr FrenchWinawer]: [trans [list 1.e4 e6 2.d4 d5 3.Nc3 Bb4]]" \
-      "C20-C99  [tr OpenGame]: 1.e4 e5" \
-      "C25-C29     [tr Vienna]: [trans [list 1.e4 e5 2.Nc3]]" \
-      "C30-C39     [tr KingsGambit]: 1.e4 e5 2.f4" \
-      "C42-C43     [tr RussianGame]: [trans [list 1.e4 e5 2.Nf3 Nf6]]" \
-      "C44-C49     [tr OpenGame]: [trans [list 1.e4 e5 2.Nf3 Nc6]]" \
-      "C50-C59     [tr ItalianTwoKnights]: 1.e4 e5 2.Nf3 Nc6 3.Bc4]]" \
-      "C60-C99  [tr Spanish]: [trans [list 1.e4 e5 2.Nf3 Nc6 3.Bb5]]" \
-      "C68-C69      [tr SpanishExchange]: [trans [list 3.Bb5 a6 4.Bxc6]]" \
-      "C80-C83      [tr SpanishOpen]: [trans [list 3.Bb5 a6 4.Ba4 Nf6 5.O-O Nxe4]]" \
-      "C84-C99      [tr SpanishClosed]: [trans [list 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7]]" \
-      "____________________________________________________________" \
-      "D00-D99  [tr Queen's Pawn]: 1.d4 d5" \
-      "D10-D19  [tr Slav]: 1.d4 d5 2.c4 c6" \
-      "D20-D29  [tr QGA]: 1.d4 d5 2.c4 dxc4" \
-      "D30-D69  [tr QGD]: 1.d4 d5 2.c4 e6" \
-      "D35-D36     [tr QGDExchange]: 1.d4 d5 2.c4 e6 3.cxd5 exd5" \
-      "D43-D49     [tr SemiSlav]: [trans [list 3.Nc3 Nf6 4.Nf3 c6]]" \
-      "D50-D69     [tr QGDwithBg5]: [trans [list 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5]]" \
-      "D60-D69     [tr QGDOrthodox]: [trans [list 4.Bg5 Be7 5.e3 O-O 6.Nf3 Nbd7]]" \
-      "D70-D99  [tr Grunfeld]: [trans [list 1.d4 Nf6 2.c4 g6 with 3...d5]]" \
-      "D85-D89     [tr GrunfeldExchange]: [trans [list 3.Nc3 d5 4.e4 Nxc3 5.bxc3]]" \
-      "D96-D99     [tr GrunfeldRussian]: [trans [list 3.Nc3 d5 4.Nf3 Bg7 5.Qb3]]" \
-      "____________________________________________________________" \
-      "E00-E09  [tr Catalan]: [trans [list 1.d4 Nf6 2.c4 e6 3.g3/...]]" \
-      "E02-E05     [tr CatalanOpen]: [trans [list 3.g3 d5 4.Bg2 dxc4]]" \
-      "E06-E09     [tr CatalanClosed]: [trans [list 3.g3 d5 4.Bg2 Be7]]" \
-      "E12-E19  [tr QueensIndian]: [trans [list 1.d4 Nf6 2.c4 e6 3.Nf3 b6]]" \
-      "E20-E59  [tr NimzoIndian]: [trans [list 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4]]" \
-      "E32-E39     [tr NimzoIndianClassical]: [trans [list 4.Qc2]]" \
-      "E40-E59     [tr NimzoIndianRubinstein]: 4.e3" \
-      "E60-E99  [tr KingsIndian]: [trans [list 1.d4 Nf6 2.c4 g6]]" \
-      "E80-E89     [tr KingsIndianSamisch]: 4.e4 d6 5.f3" \
-      "E90-E99     [tr KingsIndianMainLine]: [trans [list 4.e4 d6 5.Nf3]]" \
-      ]
-
-  if {[winfo exists .ecoRangeWin]} { return }
-  set w .ecoRangeWin
-  toplevel $w
-  wm title $w "scidCommunity: Choose ECO Range"
-  wm minsize $w 30 5
-
-  ttk::treeview $w.list -yscrollcommand "$w.ybar set" -columns {0} -show {} -selectmode browse
-  $w.list column 0 -width 400
-  set i -1
-  foreach elem $ecoCommonRanges {
-    $w.list insert {} end -id [incr i] -values [list $elem]
-  }
-  ttk::scrollbar $w.ybar -command "$w.list yview" -takefocus 0
-  pack [ttk::frame $w.b] -side bottom -fill x
-  pack $w.ybar -side right -fill y
-  pack $w.list -side left -fill both -expand yes
-
-  ttk::button $w.b.ok -text "OK" -command {
-    set sel [.ecoRangeWin.list selection]
-    if {[llength $sel] > 0} {
-      set scid_ecoRangeChosen [lindex $ecoCommonRanges [lindex $sel 0]]
-      set ::sEco No
-    }
-    destroy .ecoRangeWin
-  }
-  ttk::button $w.b.cancel -text $::tr(Cancel) -command "destroy $w"
-  pack $w.b.cancel $w.b.ok -side right -padx 5 -pady 2
-  bind $w <Escape> "
-  set scid_ecoRangeChosen {}
-  grab release $w
-  focus .
-  destroy $w
-  break"
-  bind $w <Return> "$w.b.ok invoke; break"
-  bind $w.list <Double-ButtonRelease-1> "$w.b.ok invoke; break"
-  focus $w.list
-  grab $w
-  tkwait window $w
-  return $scid_ecoRangeChosen
 }
 
 ###

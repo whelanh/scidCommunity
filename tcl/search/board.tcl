@@ -320,8 +320,7 @@ proc ::search::do_search_ {dbase filter filter_op options w {native_op 0}} {
   }
   set passes [list [list {*}$options -filter $opArg]]
   foreach elem $tag_pairs {
-    lassign $elem -> tagName tagValue
-    lappend passes [list tags $tagName $tagValue]
+    lappend passes [list tags {*}[lrange $elem 1 end]]
   }
   try {
     foreach pass $passes {

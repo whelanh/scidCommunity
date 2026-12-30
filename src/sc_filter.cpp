@@ -19,6 +19,7 @@
 #include "dbasepool.h"
 #include "scidbase.h"
 #include "ui.h"
+#include "written_comment.h"
 #include <algorithm>
 
 namespace {
@@ -191,13 +192,16 @@ bool strMatch(std::string_view haystack, std::string_view needle) {
  * - *tagValue matches all values that end with tagValue.
  * - tagValue* matches all values that start with tagValue.
  * - *tagValue* matches all values that include tagValue.
+ * With the optional argument "written" the games must also have a written
+ * comment (see isWrittenComment()).
  */
 UI_res_t sc_filter_search_tags(UI_handle_t ti, const scidBaseT& dbase,
                                HFilter& filter, int argc, const char** argv,
                                Progress const& progress = {}) {
 	const char* usage =
-	    "Usage: sc_filter search baseId filterId tags tagName tagValue";
-	if (argc != 7)
+	    "Usage: sc_filter search baseId filterId tags tagName tagValue [written]";
+	const bool written = argc == 8 && std::string_view(argv[7]) == "written";
+	if (argc != 7 && !written)
 		return UI_Result(ti, ERROR_BadArg, usage);
 
 	std::string_view tagName = argv[5];
@@ -214,7 +218,7 @@ UI_res_t sc_filter_search_tags(UI_handle_t ti, const scidBaseT& dbase,
 			if (strMatch(tag, tagName) && strMatch(value, tagValue))
 				remove = false;
 		});
-		if (remove)
+		if (remove || (written && !hasWrittenComment(dbase, *ie)))
 			filter.erase(gnum);
 	}
 	return UI_Result(ti, OK);

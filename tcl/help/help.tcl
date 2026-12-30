@@ -1490,8 +1490,10 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   short technical notes do not count, and neither do games annotated only
   with symbols and variations. Click a column heading to sort by it, for
   example by <b>With text</b> to find the annotators who explain the moves,
-  and click it again to reverse the order. Double-click an annotator, or select
-  one and press <b>Search</b>, to find those games; the other fields
+  and click it again to reverse the order. Click a number to find the games it
+  counts: under <b>With text</b>, only the games of that annotator with a
+  written comment. Double-click a name, or select one and press
+  <b>Search</b>, to find all the games of that annotator. The other fields
   of the Header search still apply. To give an annotator a single spelling,
   select one or more names (with <b>Ctrl</b> or <b>Shift</b>), choose or type
   the right one and press <b>Replace</b>: all the games with the selected
@@ -1521,6 +1523,15 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   <b>Note</b> If a search by <a ECO>ECO</a> code is performed, games
   that have no ECO code attached are ignored.
+  </p>
+  <p>
+  The <b>...</b> button beside the <b>ECO code</b> fields lists the ECO codes
+  used in the selected databases, with the opening and the number of games of
+  each one. The opening is the first name that the loaded <a ECO>ECO file</a>
+  gives to the code, normally its main line: the other variations of the code
+  are in the <a ECO Browser>ECO Browser</a>. Click a column heading to sort by
+  it, and a number (or double-click a code) to find those games. To search a range, select consecutive codes with <b>Shift</b> and
+  press <b>Search</b>. The other fields of the Header search still apply.
   </p>
   
   <h3><name Settings>Saving search settings</name></h3>
