@@ -2,6 +2,7 @@ import type {
   BookMovesResponse,
   CatalogBook,
   CatalogDb,
+  EngineEvalResponse,
   EngineSpec,
   GameDetailResponse,
   GamesPageResponse,
@@ -225,6 +226,26 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId }),
+    });
+  },
+
+  evalPosition(
+    body: {
+      sessionId: string;
+      engineId: string;
+      fen: string;
+      movetimeMs?: number;
+      depth?: number;
+      threads?: number;
+      hashMb?: number;
+    },
+    signal?: AbortSignal
+  ): Promise<EngineEvalResponse> {
+    return reqJson(`${BASE_URL}/engine/eval`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
     });
   },
 

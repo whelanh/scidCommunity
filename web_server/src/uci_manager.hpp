@@ -85,6 +85,15 @@ public:
 	                   int hashMb, std::string& errorOut,
 	                   uint64_t* searchGenOut = nullptr);
 
+	/// Run a bounded one-shot MultiPV=1 evaluation on an isolated session slot
+	/// so the caller's live SSE analysis stream is never disturbed.
+	/// If `depth > 0`, runs `go depth <depth>`; otherwise `go movetime <movetimeMs>`.
+	bool evaluatePosition(const std::string& sessionId,
+	                      const std::string& engineId, const std::string& fen,
+	                      int movetimeMs, int depth, int threads, int hashMb,
+	                      UciInfoLine& infoOut, std::string& bestmoveOut,
+	                      std::string& errorOut);
+
 	bool stopAnalysis(const std::string& sessionId);
 
 	/// Register an active SSE stream for `sessionId`. Releasing or destroying
@@ -119,6 +128,8 @@ private:
 		std::atomic<bool> readerExited{false};
 		std::string engineId;
 		std::string currentFen;
+		std::optional<UciInfoLine> lastEvalInfo;
+		std::string lastBestmove;
 		bool searching = false;
 		bool evicted = false;
 		uint64_t searchGen = 0;

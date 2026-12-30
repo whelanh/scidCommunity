@@ -37,17 +37,23 @@ import {
   preloadAnnotationCues,
 } from "./chess/annotationSoundPlayer";
 import {
+  DEFAULT_EVAL_BUDGET_MS,
   RANDOM_HISTORY_LIMIT,
   classifyQuizMove,
   createQuizScore,
   firstReferenceChildId,
+  gradeAlternativeMove,
   isReferenceMoveNodeId,
+  makeNullMoveFen,
+  moverWinLossPct,
   pickRandomGameIndex,
   quizPositionKey,
   recordQuizOutcome,
   resolveQuizInitialNodeId,
   resolveStepGameIndex,
+  sanitizeEvalBudgetMs,
   summarizeQuizScore,
+  upgradeQuizOutcome,
   type QuizFeedback,
   type QuizScoreState,
 } from "./chess/quiz";
@@ -324,6 +330,8 @@ export function App() {
 
   // Quiz mode state
   const QUIZ_AUTO_STEP_KEY = "scid-web.quizAutoStepFirstPly";
+  const QUIZ_ENGINE_CHECK_KEY = "scid-web.quizEngineCheck";
+  const EVAL_BUDGET_KEY = "scid-web.evalBudgetMs";
   const [quizMode, setQuizMode] = useState(false);
   const [quizColor, setQuizColor] = useState<"white" | "black" | null>(null);
   const [quizScore, setQuizScore] = useState<QuizScoreState>(() =>
@@ -342,6 +350,37 @@ export function App() {
       }
     }
   );
+  const [quizEngineCheckEnabled, setQuizEngineCheckEnabled] = useState<boolean>(
+    () => {
+      try {
+        return localStorage.getItem(QUIZ_ENGINE_CHECK_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+  );
+  const [evalBudgetMs, setEvalBudgetMs] = useState<number>(() => {
+    try {
+      return sanitizeEvalBudgetMs(localStorage.getItem(EVAL_BUDGET_KEY));
+    } catch {
+      return DEFAULT_EVAL_BUDGET_MS;
+    }
+  });
+  const quizEngineCheckEnabledRef = useRef(quizEngineCheckEnabled);
+  quizEngineCheckEnabledRef.current = quizEngineCheckEnabled;
+  const evalBudgetMsRef = useRef(evalBudgetMs);
+  evalBudgetMsRef.current = evalBudgetMs;
+  const selectedEngineIdRef = useRef("");
+  const threatReqSeqRef = useRef(0);
+  const [threatState, setThreatState] = useState<{
+    positionKey: string;
+    loading: boolean;
+    active: boolean;
+    uci?: string;
+    label?: string;
+    scoreText?: string;
+    error?: string;
+  } | null>(null);
   const quizAutoStepFirstPlyRef = useRef(quizAutoStepFirstPly);
   quizAutoStepFirstPlyRef.current = quizAutoStepFirstPly;
   const quizColorRef = useRef(quizColor);
@@ -416,6 +455,7 @@ export function App() {
   // Engine state
   const [engines, setEngines] = useState<EngineSpec[]>([]);
   const [selectedEngineId, setSelectedEngineId] = useState<string>("");
+  selectedEngineIdRef.current = selectedEngineId;
   const [engineRunning, setEngineRunning] = useState(false);
   const engineRunningRef = useRef(false);
   const keepEngineLinesOnStopRef = useRef(false);
@@ -843,19 +883,110 @@ export function App() {
           gameEpochRef.current,
           currentNodeId
         );
+        const mainlineChildId = firstReferenceChildId(existingChildren);
+        const mainlineNode = mainlineChildId
+          ? next.tree.nodes[mainlineChildId]
+          : undefined;
+        const shouldCheckAlt =
+          outcome === "off-mainline" &&
+          quizEngineCheckEnabledRef.current &&
+          Boolean(selectedEngineIdRef.current) &&
+          Boolean(playedNode?.fen) &&
+          Boolean(mainlineNode?.fen);
+        const feedbackId = ++quizFeedbackSeqRef.current;
+        const capturedEpoch = gameEpochRef.current;
         setQuizScore((prev) => recordQuizOutcome(prev, posKey, outcome));
         setQuizFeedback({
-          gameEpoch: gameEpochRef.current,
+          gameEpoch: capturedEpoch,
           feedback: {
-            id: ++quizFeedbackSeqRef.current,
+            id: feedbackId,
             outcome,
             playedSan: playedNode?.san || uci,
             playedUci: playedNode?.uci || uci,
             fromNodeId: currentNodeId,
             toNodeId: next.nextNodeId,
             preMoveFen,
+            engineCheck: shouldCheckAlt ? { status: "checking" } : undefined,
           },
         });
+
+        if (shouldCheckAlt && playedNode?.fen && mainlineNode?.fen) {
+          const engId = selectedEngineIdRef.current;
+          const budget = evalBudgetMsRef.current;
+          const sid = sessionIdRef.current;
+          const whiteMoved = legalDestsForFen(preMoveFen).turnColor === "white";
+          void (async () => {
+            try {
+              const playedEval = await api.evalPosition({
+                sessionId: sid,
+                engineId: engId,
+                fen: playedNode.fen,
+                movetimeMs: budget,
+              });
+              if (quizFeedbackSeqRef.current !== feedbackId) return;
+              const mainEval = await api.evalPosition({
+                sessionId: sid,
+                engineId: engId,
+                fen: mainlineNode.fen,
+                movetimeMs: budget,
+              });
+              if (quizFeedbackSeqRef.current !== feedbackId) return;
+              if (
+                (playedEval.scoreCp === undefined &&
+                  playedEval.scoreMate === undefined) ||
+                (mainEval.scoreCp === undefined &&
+                  mainEval.scoreMate === undefined)
+              ) {
+                throw new Error("Engine did not return a score");
+              }
+              const deltaWinPct = moverWinLossPct(
+                mainEval,
+                playedEval,
+                whiteMoved
+              );
+              const graded = gradeAlternativeMove(deltaWinPct);
+              setQuizScore((prev) => upgradeQuizOutcome(prev, posKey, graded));
+              setQuizFeedback((prev) => {
+                if (
+                  !prev ||
+                  prev.gameEpoch !== capturedEpoch ||
+                  prev.feedback.id !== feedbackId
+                ) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  feedback: {
+                    ...prev.feedback,
+                    outcome: graded,
+                    engineCheck: { status: "done", deltaWinPct },
+                  },
+                };
+              });
+            } catch (err) {
+              if (quizFeedbackSeqRef.current !== feedbackId) return;
+              setQuizFeedback((prev) => {
+                if (
+                  !prev ||
+                  prev.gameEpoch !== capturedEpoch ||
+                  prev.feedback.id !== feedbackId
+                ) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  feedback: {
+                    ...prev.feedback,
+                    engineCheck: {
+                      status: "error",
+                      message: err instanceof Error ? err.message : String(err),
+                    },
+                  },
+                };
+              });
+            }
+          })();
+        }
       }
     },
     [gameTree, currentNodeId]
@@ -1011,6 +1142,84 @@ export function App() {
   const quizModeRef = useRef(quizMode);
   quizModeRef.current = quizMode;
   const positionKey = `${gameEpoch}:${currentNodeId}:${currentFen}`;
+  const positionKeyRef = useRef(positionKey);
+  positionKeyRef.current = positionKey;
+
+  useEffect(() => {
+    threatReqSeqRef.current += 1;
+    setThreatState(null);
+  }, [positionKey, quizMode]);
+
+  const handleToggleThreat = useCallback(() => {
+    const engId = selectedEngineIdRef.current;
+    if (!engId) return;
+    const posKey = positionKeyRef.current;
+    if (threatState && threatState.positionKey === posKey && threatState.active) {
+      threatReqSeqRef.current += 1;
+      setThreatState(null);
+      return;
+    }
+    const posInfo = legalDestsForFen(currentFen);
+    const nullFen = makeNullMoveFen(currentFen, posInfo.inCheck);
+    if (!nullFen) {
+      setThreatState({
+        positionKey: posKey,
+        loading: false,
+        active: false,
+        error: "In check — defend first",
+      });
+      return;
+    }
+    const reqSeq = ++threatReqSeqRef.current;
+    setThreatState({ positionKey: posKey, loading: true, active: false });
+    api
+      .evalPosition({
+        sessionId: sessionIdRef.current,
+        engineId: engId,
+        fen: nullFen,
+        movetimeMs: evalBudgetMsRef.current,
+      })
+      .then((res) => {
+        if (
+          threatReqSeqRef.current !== reqSeq ||
+          positionKeyRef.current !== posKey
+        ) {
+          return;
+        }
+        const bestUci = res.bestMoveUci || res.pvUci?.[0] || "";
+        const label = res.pvSan?.[0] || bestUci || "none";
+        const scoreText =
+          res.scoreMate !== undefined
+            ? res.scoreMate === 0
+              ? "M0"
+              : `${res.scoreMate > 0 ? "+" : "-"}M${Math.abs(res.scoreMate)}`
+            : res.scoreCp !== undefined
+              ? `${res.scoreCp > 0 ? "+" : ""}${(res.scoreCp / 100).toFixed(2)}`
+              : undefined;
+        setThreatState({
+          positionKey: posKey,
+          loading: false,
+          active: Boolean(bestUci),
+          uci: bestUci || undefined,
+          label,
+          scoreText,
+        });
+      })
+      .catch((err) => {
+        if (
+          threatReqSeqRef.current !== reqSeq ||
+          positionKeyRef.current !== posKey
+        ) {
+          return;
+        }
+        setThreatState({
+          positionKey: posKey,
+          loading: false,
+          active: false,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
+  }, [currentFen, threatState]);
 
   const activeQuizFeedback =
     quizMode &&
@@ -1973,6 +2182,28 @@ export function App() {
     });
   }, []);
 
+  const handleToggleQuizEngineCheck = useCallback(() => {
+    setQuizEngineCheckEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(QUIZ_ENGINE_CHECK_KEY, next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleChangeEvalBudgetMs = useCallback((rawMs: number) => {
+    const next = sanitizeEvalBudgetMs(rawMs);
+    setEvalBudgetMs(next);
+    try {
+      localStorage.setItem(EVAL_BUDGET_KEY, String(next));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const formatPlyMove = (node: { ply: number; san: string } | undefined) => {
     if (!node || !node.san) return undefined;
     const num = Math.ceil(node.ply / 2);
@@ -2028,6 +2259,38 @@ export function App() {
             bestMoveUci={engineRunning ? topPv?.pvUci?.[0] : undefined}
             topTreeMoveUci={topTreeMoveUci}
             commentShapes={commentShapes}
+            threat={
+              !quizMode && Boolean(selectedEngineId)
+                ? {
+                    available: true,
+                    loading: Boolean(
+                      threatState?.positionKey === positionKey &&
+                        threatState.loading
+                    ),
+                    active: Boolean(
+                      threatState?.positionKey === positionKey &&
+                        threatState.active
+                    ),
+                    uci:
+                      threatState?.positionKey === positionKey
+                        ? threatState.uci
+                        : undefined,
+                    label:
+                      threatState?.positionKey === positionKey
+                        ? threatState.label
+                        : undefined,
+                    scoreText:
+                      threatState?.positionKey === positionKey
+                        ? threatState.scoreText
+                        : undefined,
+                    error:
+                      threatState?.positionKey === positionKey
+                        ? threatState.error
+                        : undefined,
+                    onToggle: handleToggleThreat,
+                  }
+                : undefined
+            }
             quizHint={
               quizMode && nextMainlineUci && nextMainlineId
                 ? {
@@ -2051,9 +2314,14 @@ export function App() {
                     totals: quizTotals,
                     feedback: activeQuizFeedback,
                     autoStepFirstPly: quizAutoStepFirstPly,
+                    engineAvailable: Boolean(selectedEngineId),
+                    engineCheckEnabled: quizEngineCheckEnabled,
+                    evalBudgetMs,
                     onToggleSide: handleToggleQuizSide,
                     onResetScore: handleResetQuizScore,
                     onToggleAutoStep: handleToggleQuizAutoStep,
+                    onToggleEngineCheck: handleToggleQuizEngineCheck,
+                    onChangeEvalBudgetMs: handleChangeEvalBudgetMs,
                   }
                 : undefined
             }

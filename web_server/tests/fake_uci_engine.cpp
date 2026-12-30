@@ -51,6 +51,13 @@ int main(int argc, char* argv[]) {
 			std::cout << "id name Fake UCI engine\nuciok" << std::endl;
 		} else if (line == "isready") {
 			std::cout << "readyok" << std::endl;
+		} else if (line.rfind("go movetime ", 0) == 0 ||
+		           line.rfind("go depth ", 0) == 0) {
+			// One-shot bounded search emits an info line and bestmove immediately.
+			std::cout << "info depth 10 seldepth 14 multipv 1 score cp 31 nodes 200 nps 20000 "
+			             "time 10 pv c7c5 g1f3"
+			          << std::endl;
+			std::cout << "bestmove c7c5" << std::endl;
 		} else if (line.rfind("go", 0) == 0) {
 			// Black to move in the test position: Black's +31 is White's -31.
 			std::cout << "info depth 1 seldepth 2 multipv 1 score cp 31 nodes 20 nps 2000 "

@@ -1118,4 +1118,73 @@ TEST(UciManagerProcess, ReapsExitedEngineProcessPromptly) {
 
 	uci.shutdown();
 }
+
+TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
+	namespace fs = std::filesystem;
+	const fs::path workdir =
+	    fs::temp_directory_path() / "scid_web_eval_engine_test";
+	fs::create_directories(workdir);
+	{
+		std::ofstream marker(workdir / "fake_engine_marker.txt");
+		marker << "ok\n";
+	}
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {
+	    "plain",
+	    "with space",
+	    "with \"quotes\"",
+	    "trailing backslash\\",
+	    "",
+	};
+	spec.workdir = workdir.string();
+
+	scidweb::ServerConfig cfg;
+	cfg.authToken = "eval-token";
+	scidweb::SecurityGuard guard(cfg);
+	scidweb::BaseManager bases(cfg);
+	scidweb::BookManager books({});
+	scidweb::UciManager uci({spec});
+
+	httplib::Server srv;
+	scidweb::registerRoutes(srv, bases, books, uci, &guard);
+	const int port = srv.bind_to_any_port("127.0.0.1");
+	ASSERT_GT(port, 0);
+	std::thread serverThread([&]() { srv.listen_after_bind(); });
+
+	httplib::Client cli("127.0.0.1", port);
+	const std::string sameOrigin = "http://127.0.0.1:" + std::to_string(port);
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+	auto res = cli.Post(
+	    "/api/v1/engine/eval",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    nlohmann::json({
+	        {"sessionId", "eval-s1"},
+	        {"engineId", "fake"},
+	        {"fen", fen},
+	        {"movetimeMs", 500},
+	    }).dump(),
+	    "application/json");
+	ASSERT_TRUE(res);
+	EXPECT_EQ(res->status, 200);
+	auto body = nlohmann::json::parse(res->body);
+	EXPECT_TRUE(body["ok"].get<bool>());
+	EXPECT_EQ(body["scoreCp"].get<int>(), -31); // Black +31 => White -31
+	EXPECT_EQ(body["bestMoveUci"].get<std::string>(), "c7c5");
+	ASSERT_FALSE(body["pvSan"].empty());
+	EXPECT_EQ(body["pvSan"][0].get<std::string>(), "c5");
+	EXPECT_EQ(body["depth"].get<int>(), 10);
+
+	// Isolated ::oneshot slot must not mark the main SSE session as searching.
+	EXPECT_FALSE(uci.isSearching("eval-s1"));
+
+	srv.stop();
+	if (serverThread.joinable()) serverThread.join();
+	uci.shutdown();
+	fs::remove_all(workdir);
+}
 #endif

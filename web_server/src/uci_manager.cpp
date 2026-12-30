@@ -369,6 +369,7 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 								--sp->pendingBestmoves;
 							} else {
 								sp->searching = false;
+								sp->lastBestmove = best;
 							}
 						}
 						sp->bestmoveCv.notify_all();
@@ -386,6 +387,13 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 							fenCopy = sp->currentFen;
 						}
 						if (auto parsed = parseUciInfoLine(line, fenCopy)) {
+							if (parsed->multipv == 1) {
+								std::lock_guard<std::mutex> lk(sp->mu);
+								if (sp->pendingBestmoves == 0 &&
+								    sp->currentFen == fenCopy) {
+									sp->lastEvalInfo = *parsed;
+								}
+							}
 							nlohmann::json ev = {
 							    {"engineId", engId},
 							    {"fen", fenCopy},
@@ -564,6 +572,197 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		return false;
 	}
 	if (searchGenOut) *searchGenOut = startedGen;
+	return true;
+}
+
+bool UciManager::evaluatePosition(const std::string& sessionId,
+                                  const std::string& engineId,
+                                  const std::string& fen, int movetimeMs,
+                                  int depth, int threads, int hashMb,
+                                  UciInfoLine& infoOut,
+                                  std::string& bestmoveOut,
+                                  std::string& errorOut) {
+	infoOut = {};
+	bestmoveOut.clear();
+	if (shuttingDown_.load(std::memory_order_acquire)) {
+		errorOut = "Server is shutting down";
+		return false;
+	}
+	const EngineSpec* spec = findEngine(engineId);
+	if (!spec) {
+		errorOut = "Unknown engineId: " + engineId;
+		return false;
+	}
+	Position checkPos;
+	if (checkPos.ReadFromFEN(fen.c_str()) != OK) {
+		errorOut = "Invalid FEN";
+		return false;
+	}
+
+	depth = depth > 0 ? std::clamp(depth, 1, 24) : 0;
+	movetimeMs = std::clamp(movetimeMs > 0 ? movetimeMs : 600, 100, 5000);
+	const int defaultOneShotThreads = std::min(spec->defaultThreads, 4);
+	const int defaultOneShotHash = std::min(spec->defaultHashMb, 256);
+	threads = std::clamp(threads > 0 ? threads : defaultOneShotThreads, 1, 32);
+	hashMb = std::clamp(hashMb > 0 ? hashMb : defaultOneShotHash, 16, 4096);
+
+	const std::string slotKey =
+	    (sessionId.empty() ? "default" : sessionId) + "::oneshot";
+
+	std::shared_ptr<Session> s;
+	std::unique_lock<std::mutex> lifecycleLock;
+	for (;;) {
+		if (shuttingDown_.load(std::memory_order_acquire)) {
+			errorOut = "Server is shutting down";
+			return false;
+		}
+		s = getOrCreateSession(slotKey);
+		lifecycleLock = std::unique_lock<std::mutex>(s->lifecycleMu);
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (!s->evicted) break;
+		}
+		lifecycleLock = {};
+	}
+
+	bool needSpawn = false;
+	{
+		std::string currentEngineId;
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			currentEngineId = s->engineId;
+		}
+		std::lock_guard<std::mutex> lk(s->sendMu);
+		needSpawn = (!s->proc.started() || currentEngineId != spec->id ||
+		             !s->proc.inputOpen() ||
+		             s->readerExited.load(std::memory_order_acquire));
+	}
+	if (needSpawn) {
+		if (!spawnProcess(*s, *spec, 1, threads, hashMb, errorOut)) {
+			return false;
+		}
+	} else {
+		bool needStop = false;
+		bool needWait = false;
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (s->searching) {
+				s->pendingBestmoves += 1;
+				s->searching = false;
+				s->currentFen.clear();
+				needStop = true;
+				needWait = true;
+			} else if (s->pendingBestmoves > 0) {
+				needWait = true;
+			}
+		}
+		if (needStop) s->sendLine("stop");
+		if (needWait) {
+			std::unique_lock<std::mutex> lk(s->mu);
+			s->bestmoveCv.wait_for(lk, std::chrono::milliseconds(500), [&]() {
+				return s->pendingBestmoves == 0 ||
+				       s->readerExited.load(std::memory_order_acquire);
+			});
+		}
+		if (s->currentMultiPV != 1) {
+			s->currentMultiPV = 1;
+			s->sendLine("setoption name MultiPV value 1");
+		}
+		if (s->currentThreads != threads) {
+			s->currentThreads = threads;
+			s->sendLine("setoption name Threads value " + std::to_string(threads));
+		}
+		if (s->currentHashMb != hashMb) {
+			s->currentHashMb = hashMb;
+			s->sendLine("setoption name Hash value " + std::to_string(hashMb));
+		}
+	}
+
+	{
+		const auto now = Session::Clock::now();
+		std::lock_guard<std::mutex> lk(s->mu);
+		s->lastActivity = now;
+		s->disconnectedAt = now;
+		if (s->readerExited.load(std::memory_order_acquire)) {
+			errorOut = "Engine process exited";
+			return false;
+		}
+		s->currentFen = fen;
+		s->lastEvalInfo.reset();
+		s->lastBestmove.clear();
+		s->searching = true;
+		s->searchGen = nextSearchGen_.fetch_add(1, std::memory_order_relaxed);
+		s->searchStartedAt = now;
+	}
+
+	s->sendLine("position fen " + fen);
+	if (depth > 0) {
+		s->sendLine("go depth " + std::to_string(depth));
+	} else {
+		s->sendLine("go movetime " + std::to_string(movetimeMs));
+	}
+
+	const int waitBudgetMs = depth > 0 ? 10000 : movetimeMs + 3000;
+	bool finished = false;
+	{
+		std::unique_lock<std::mutex> lk(s->mu);
+		finished = s->bestmoveCv.wait_for(
+		    lk, std::chrono::milliseconds(waitBudgetMs), [&]() {
+			    return shuttingDown_.load(std::memory_order_acquire) ||
+			           !s->searching ||
+			           s->readerExited.load(std::memory_order_acquire);
+		    });
+	}
+
+	if (!finished) {
+		{
+			std::lock_guard<std::mutex> lk(s->mu);
+			if (s->searching) {
+				s->pendingBestmoves += 1;
+				s->searching = false;
+			}
+		}
+		s->sendLine("stop");
+		std::unique_lock<std::mutex> lk(s->mu);
+		s->bestmoveCv.wait_for(lk, std::chrono::milliseconds(500), [&]() {
+			return s->pendingBestmoves == 0 ||
+			       s->readerExited.load(std::memory_order_acquire);
+		});
+	}
+
+	std::optional<UciInfoLine> captured;
+	std::string best;
+	bool exited = false;
+	{
+		const auto now = Session::Clock::now();
+		std::lock_guard<std::mutex> lk(s->mu);
+		s->lastActivity = now;
+		s->disconnectedAt = now;
+		s->currentFen.clear();
+		captured = s->lastEvalInfo;
+		best = s->lastBestmove;
+		exited = s->readerExited.load(std::memory_order_acquire);
+	}
+	if (exited && !captured && best.empty()) {
+		lifecycleLock.unlock();
+		if (reaperCtrl_) reaperCtrl_->notify();
+		errorOut = "Engine process exited";
+		return false;
+	}
+	if (!captured && best.empty()) {
+		errorOut = "Engine evaluation timed out";
+		return false;
+	}
+
+	if (captured) {
+		infoOut = std::move(*captured);
+	}
+	if (best == "(none)") best.clear();
+	bestmoveOut = best;
+	if (infoOut.pvUci.empty() && !bestmoveOut.empty()) {
+		infoOut.pvUci.push_back(bestmoveOut);
+		infoOut.pvSan = uciPvToSan(fen, infoOut.pvUci);
+	}
 	return true;
 }
 

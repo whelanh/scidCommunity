@@ -3,7 +3,11 @@ import { Chessground } from "chessground";
 import type { Api } from "chessground/api";
 import type { DrawShape } from "chessground/draw";
 import type { Key } from "chessground/types";
-import type { QuizFeedback, QuizScoreTotals } from "../chess/quiz";
+import {
+  EVAL_BUDGET_OPTIONS,
+  type QuizFeedback,
+  type QuizScoreTotals,
+} from "../chess/quiz";
 import { legalDestsForFen, uciToKeys } from "../chess/tree";
 import { moveHintSquares } from "../eboard/reconciler";
 import { PaneDragHandle } from "./DockWorkspace";
@@ -31,6 +35,16 @@ interface BoardPaneProps {
   bestMoveUci?: string;
   topTreeMoveUci?: string;
   commentShapes?: DrawShape[];
+  threat?: {
+    available: boolean;
+    loading: boolean;
+    active: boolean;
+    uci?: string;
+    label?: string;
+    scoreText?: string;
+    error?: string;
+    onToggle: () => void;
+  };
   quizHint?: {
     revealed: boolean;
     uci?: string;
@@ -45,9 +59,14 @@ interface BoardPaneProps {
     totals: QuizScoreTotals;
     feedback: QuizFeedback | null;
     autoStepFirstPly: boolean;
+    engineAvailable?: boolean;
+    engineCheckEnabled?: boolean;
+    evalBudgetMs?: number;
     onToggleSide: () => void;
     onResetScore: () => void;
     onToggleAutoStep: () => void;
+    onToggleEngineCheck?: () => void;
+    onChangeEvalBudgetMs?: (ms: number) => void;
   };
   gameNav?: {
     currentIndex: number | null;
@@ -120,6 +139,7 @@ export function BoardPane({
   bestMoveUci,
   topTreeMoveUci,
   commentShapes,
+  threat,
   quizHint,
   quizStatus,
   gameNav,
@@ -165,6 +185,12 @@ export function BoardPane({
         if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "green" });
       }
     }
+    if (threat?.active && threat.uci) {
+      const threatKeys = uciToKeys(threat.uci);
+      if (threatKeys) {
+        list.push({ orig: threatKeys[0], dest: threatKeys[1], brush: "red" });
+      }
+    }
     if (hintRevealed && hintUci) {
       const hintKeys = moveHintSquares(hintUci, fen);
       if (hintKeys.length === 2) {
@@ -172,7 +198,7 @@ export function BoardPane({
       }
     }
     return list;
-  }, [showArrows, commentShapes, bestMoveUci, topTreeMoveUci, hintRevealed, hintUci, fen]);
+  }, [showArrows, commentShapes, bestMoveUci, topTreeMoveUci, threat?.active, threat?.uci, hintRevealed, hintUci, fen]);
 
   useEffect(() => {
     if (!boardRef.current) return;
@@ -517,13 +543,23 @@ export function BoardPane({
                   className="quiz-score num"
                   title={
                     quizStatus.totals.attempts > 0
-                      ? `${quizStatus.totals.correct} mainline, ${quizStatus.totals.hinted} hinted, ${quizStatus.totals.sideline} sideline, ${quizStatus.totals.offMainline} off-mainline (${quizStatus.totals.attempts} position${quizStatus.totals.attempts === 1 ? "" : "s"} — first attempt per position)`
+                      ? `${quizStatus.totals.correct} mainline, ${quizStatus.totals.strongAlt} strong alt, ${quizStatus.totals.playableAlt} playable, ${quizStatus.totals.hinted} hinted, ${quizStatus.totals.sideline} sideline, ${quizStatus.totals.offMainline} off-mainline (${quizStatus.totals.attempts} position${quizStatus.totals.attempts === 1 ? "" : "s"} — first attempt per position)`
                       : "Quiz score (first attempt per position)"
                   }
                 >
                   {quizStatus.totals.attempts > 0
-                    ? `${quizStatus.totals.correct}/${quizStatus.totals.attempts} (${quizStatus.totals.accuracyPct}%)`
+                    ? `${quizStatus.totals.correct + quizStatus.totals.strongAlt}/${quizStatus.totals.attempts} (${quizStatus.totals.accuracyPct}%)`
                     : "0/0"}
+                  {quizStatus.totals.strongAlt > 0 && (
+                    <span className="quiz-score-sub">
+                      {` · ${quizStatus.totals.strongAlt} alt`}
+                    </span>
+                  )}
+                  {quizStatus.totals.playableAlt > 0 && (
+                    <span className="quiz-score-sub">
+                      {` · ${quizStatus.totals.playableAlt} ok`}
+                    </span>
+                  )}
                   {quizStatus.totals.hinted > 0 && (
                     <span className="quiz-score-sub">
                       {` · ${quizStatus.totals.hinted} hint`}
@@ -558,7 +594,8 @@ export function BoardPane({
                     <span
                       key={quizStatus.feedback.id}
                       className={`quiz-pill ${
-                        quizStatus.feedback.outcome === "correct"
+                        quizStatus.feedback.outcome === "correct" ||
+                        quizStatus.feedback.outcome === "strong-alt"
                           ? "quiz-pill-good"
                           : quizStatus.feedback.outcome === "off-mainline"
                             ? "quiz-pill-miss"
@@ -567,13 +604,25 @@ export function BoardPane({
                     >
                       {quizStatus.feedback.outcome === "correct"
                         ? `✓ Mainline: ${quizStatus.feedback.playedSan}`
-                        : quizStatus.feedback.outcome === "hinted"
-                          ? `★ Hinted: ${quizStatus.feedback.playedSan}`
-                          : quizStatus.feedback.outcome === "sideline"
-                            ? `~ Sideline: ${quizStatus.feedback.playedSan}`
-                            : `✗ Off-mainline: ${quizStatus.feedback.playedSan}`}
+                        : quizStatus.feedback.outcome === "strong-alt"
+                          ? `✓ Strong alt: ${quizStatus.feedback.playedSan}`
+                          : quizStatus.feedback.outcome === "playable-alt"
+                            ? `~ Playable: ${quizStatus.feedback.playedSan}`
+                            : quizStatus.feedback.outcome === "hinted"
+                              ? `★ Hinted: ${quizStatus.feedback.playedSan}`
+                              : quizStatus.feedback.outcome === "sideline"
+                                ? `~ Sideline: ${quizStatus.feedback.playedSan}`
+                                : `✗ Off-mainline: ${quizStatus.feedback.playedSan}`}
+                      {quizStatus.feedback.engineCheck?.status === "checking" &&
+                        " · Checking…"}
+                      {quizStatus.feedback.engineCheck?.status === "done" &&
+                        quizStatus.feedback.engineCheck.deltaWinPct !== undefined &&
+                        ` (${quizStatus.feedback.engineCheck.deltaWinPct <= 0 ? `+${Math.abs(quizStatus.feedback.engineCheck.deltaWinPct).toFixed(1)}%` : `-${quizStatus.feedback.engineCheck.deltaWinPct.toFixed(1)}%`})`}
+                      {quizStatus.feedback.engineCheck?.status === "error" &&
+                        " · eval failed"}
                     </span>
                     {(quizStatus.feedback.outcome === "off-mainline" ||
+                      quizStatus.feedback.outcome === "playable-alt" ||
                       quizStatus.feedback.outcome === "sideline") && (
                       <button
                         type="button"
@@ -585,6 +634,7 @@ export function BoardPane({
                       </button>
                     )}
                     {(quizStatus.feedback.outcome === "correct" ||
+                      quizStatus.feedback.outcome === "strong-alt" ||
                       quizStatus.feedback.outcome === "hinted") &&
                       !quizStatus.hasNextMove &&
                       gameNav?.canNext && (
@@ -619,15 +669,47 @@ export function BoardPane({
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                className={`quiz-opt-btn ${quizStatus.autoStepFirstPly ? "is-on" : ""}`}
-                aria-pressed={quizStatus.autoStepFirstPly}
-                onClick={quizStatus.onToggleAutoStep}
-                title="Auto-play move 1 on game load to highlight the opponent's previous move (skipped for 1-move drills)"
-              >
-                Move 1
-              </button>
+              <div className="quiz-strip-opts">
+                {quizStatus.engineAvailable && quizStatus.onToggleEngineCheck && (
+                  <>
+                    <button
+                      type="button"
+                      className={`quiz-opt-btn ${quizStatus.engineCheckEnabled ? "is-on" : ""}`}
+                      aria-pressed={Boolean(quizStatus.engineCheckEnabled)}
+                      onClick={quizStatus.onToggleEngineCheck}
+                      title="Check off-mainline Quiz guesses with a bounded engine eval (Win% full/partial credit without spoiling the mainline move)"
+                    >
+                      Alts
+                    </button>
+                    {quizStatus.engineCheckEnabled && quizStatus.onChangeEvalBudgetMs && (
+                      <select
+                        className="quiz-budget-select num"
+                        aria-label="One-shot eval time budget"
+                        value={quizStatus.evalBudgetMs ?? 600}
+                        onChange={(e) =>
+                          quizStatus.onChangeEvalBudgetMs?.(Number(e.target.value))
+                        }
+                        title="Engine time per position for alternative-move checks and Threat probes"
+                      >
+                        {EVAL_BUDGET_OPTIONS.map((ms) => (
+                          <option key={ms} value={ms}>
+                            {ms < 1000 ? `${ms}ms` : `${ms / 1000}s`}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </>
+                )}
+                <button
+                  type="button"
+                  className={`quiz-opt-btn ${quizStatus.autoStepFirstPly ? "is-on" : ""}`}
+                  aria-pressed={quizStatus.autoStepFirstPly}
+                  onClick={quizStatus.onToggleAutoStep}
+                  title="Auto-play move 1 on game load to highlight the opponent's previous move (skipped for 1-move drills)"
+                >
+                  Move 1
+                </button>
+              </div>
             </div>
           )}
 
@@ -773,6 +855,27 @@ export function BoardPane({
               >
                 Arrows
               </button>
+              {threat?.available && (
+                <button
+                  type="button"
+                  className={`btn ${threat.active ? "btn-danger" : ""}`}
+                  disabled={threat.loading}
+                  onClick={threat.onToggle}
+                  title={
+                    threat.error
+                      ? `Threat probe failed: ${threat.error}`
+                      : threat.active && threat.label
+                        ? `Threat: ${threat.label}${threat.scoreText ? ` (${threat.scoreText})` : ""} — click to clear`
+                        : "What's the Threat? Run a quick null-move engine probe to see the opponent's threat"
+                  }
+                >
+                  {threat.loading
+                    ? "Threat…"
+                    : threat.active && threat.label
+                      ? `⚠ ${threat.label}`
+                      : "Threat"}
+                </button>
+              )}
               {quizHint && (
                 <button
                   type="button"
