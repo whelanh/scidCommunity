@@ -88,7 +88,9 @@ proc ::windows::gamelist::Refresh {{moveup 1} {wlist ""}} {
 	foreach w $wlist {
 		set err [catch {sc_base inUse $::gamelistBase($w)} inUse]
 		if {$err !=0 || $inUse == 0} {
-			::windows::gamelist::SetBase $w [sc_base current]
+			# The database shown here is closed: close the window rather than
+			# repoint it at another database.
+			::win::closeWindow $w
 			continue
 		}
 		::windows::gamelist::update_ $w [expr {$moveup == 1}]

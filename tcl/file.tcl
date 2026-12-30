@@ -100,11 +100,14 @@ proc ::file::New {} {
   return $baseId
 }
 
-# ::file::Open
+# ::file::Open ?fName? ?openGameList?
 #
 #    Opens file-open dialog and opens the selected Scid database.
+#    A false openGameList opens the database without a game list window for
+#    it: the caller opens the window it wants (::file::openBaseAsTree shows
+#    the tree).
 #
-proc ::file::Open {{fName ""}} {
+proc ::file::Open {{fName ""} {openGameList 1}} {
   if {$fName == ""} {
       set ftype {
         { "All Scid files" {".si5" ".si4" ".si3" ".pgn" ".epd"} }
@@ -125,7 +128,7 @@ proc ::file::Open {{fName ""}} {
     set ::initialDir(base) [file dirname "$fName"]
     ::recentFiles::add "$fName"
     set ::curr_db $::file::lastOpened
-    ::windows::gamelist::Open $::curr_db
+    if {$openGameList} { ::windows::gamelist::Open $::curr_db }
     ::notify::DatabaseChanged
     set gamenum 0
     foreach {tagname tagvalue} [sc_base extra $::curr_db] {
@@ -179,9 +182,11 @@ proc ::file::OpenOrSwitch { fname } {
   return [::file::Open "$fname"]
 }
 
+# Opens base "fName" locked to its tree window, with no game list window; the
+# base that was current before stays current.
 proc ::file::openBaseAsTree { { fName "" } } {
   set current [sc_base current]
-  set err [::file::Open $fName]
+  set err [::file::Open $fName 0]
   if {$err == 0} {
     ::file::SwitchToBase $current
     ::tree::make $::file::lastOpened 1
