@@ -75,6 +75,18 @@ proc waitFilled {} {
     update
 }
 
+# The state of File > Graph, found by its command rather than its label.
+proc graphMenuState {w} {
+    set last [$w.menu.file index end]
+    for {set i 0} {$i <= $last} {incr i} {
+        if {[$w.menu.file type $i] eq "command" &&
+            [string match "*::tree::graph *" [$w.menu.file entrycget $i -command]]} {
+            return [$w.menu.file entrycget $i -state]
+        }
+    }
+    return "missing"
+}
+
 set ::windowsDock 1
 set w .treeWin$base
 
@@ -86,10 +98,20 @@ check "the rows are not filled yet" [expr {!$::tree(filled$base)}] "filled"
 lassign [::win::isDocked $w] nb wnd
 check "the tab is titled with the database" \
     [string match "Tree $base:*" [$nb tab $wnd -text]] [$nb tab $wnd -text]
+checkEq "Graph is unavailable before the first fill" \
+    [$w.buttons.graph cget -state] disabled
+checkEq "and File > Graph is unavailable too" [graphMenuState $w] disabled
+set gerr ""
+catch {::tree::graph $base} gerr
+check "Graph called before the fill does nothing" [expr {$gerr eq ""}] $gerr
+check "and opens no graph window" [expr {![winfo exists .treeGraph$base]}]
+if {[winfo exists .treeGraph$base]} { destroy .treeGraph$base }
 
 update
 waitFilled
 check "the tree fills once the window is shown" [expr {$::tree(filled$base)}] "empty"
+checkEq "Graph is available after the fill" [$w.buttons.graph cget -state] normal
+checkEq "and File > Graph too" [graphMenuState $w] normal
 check "the search ran once, with the window mapped" \
     [expr {[llength $::searched] == 1 && [lindex [lindex $::searched 0] 2] == 1}] $::searched
 checkEq "for the position on the board" [lindex [lindex $::searched 0] 0] 0
