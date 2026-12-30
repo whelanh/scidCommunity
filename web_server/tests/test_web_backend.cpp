@@ -1118,4 +1118,167 @@ TEST(UciManagerProcess, ReapsExitedEngineProcessPromptly) {
 
 	uci.shutdown();
 }
+
+TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
+	namespace fs = std::filesystem;
+	const fs::path workdir =
+	    fs::temp_directory_path() / "scid_web_eval_engine_test";
+	fs::create_directories(workdir);
+	struct DirGuard {
+		const fs::path& dir;
+		~DirGuard() {
+			std::error_code ec;
+			fs::remove_all(dir, ec);
+		}
+	} dirCleanup{workdir};
+	{
+		std::ofstream marker(workdir / "fake_engine_marker.txt");
+		marker << "ok\n";
+	}
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {
+	    "plain",
+	    "with space",
+	    "with \"quotes\"",
+	    "trailing backslash\\",
+	    "",
+	};
+	spec.workdir = workdir.string();
+
+	scidweb::ServerConfig cfg;
+	cfg.authToken = "eval-token";
+	scidweb::SecurityGuard guard(cfg);
+	scidweb::BaseManager bases(cfg);
+	scidweb::BookManager books({});
+	scidweb::UciManager uci({spec});
+
+	httplib::Server srv;
+	scidweb::registerRoutes(srv, bases, books, uci, &guard);
+	const int port = srv.bind_to_any_port("127.0.0.1");
+	ASSERT_GT(port, 0);
+	std::thread serverThread([&]() { srv.listen_after_bind(); });
+	struct Guard {
+		httplib::Server& srv;
+		std::thread& thread;
+		scidweb::UciManager& uci;
+		const fs::path& workdir;
+		~Guard() {
+			uci.shutdown();
+			srv.stop();
+			if (thread.joinable()) thread.join();
+			std::error_code ec;
+			fs::remove_all(workdir, ec);
+		}
+	} cleanup{srv, serverThread, uci, workdir};
+	srv.wait_until_ready();
+
+	// Start live analyses on both "eval-s1" and "eval:eval-s1" / "eval-s1::oneshot"
+	// to prove the oneshot namespace is disjoint from caller session IDs.
+	std::string startErr;
+	const std::string liveFen =
+	    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	ASSERT_TRUE(
+	    uci.startAnalysis("eval-s1", "fake", liveFen, 1, 1, 16, startErr))
+	    << startErr;
+	ASSERT_TRUE(uci.startAnalysis("eval-s1::oneshot", "fake", liveFen, 1, 1,
+	                              16, startErr))
+	    << startErr;
+	ASSERT_TRUE(
+	    uci.startAnalysis("eval:eval-s1", "fake", liveFen, 1, 1, 16, startErr))
+	    << startErr;
+	ASSERT_TRUE(uci.isSearching("eval-s1"));
+	ASSERT_TRUE(uci.isSearching("eval-s1::oneshot"));
+	ASSERT_TRUE(uci.isSearching("eval:eval-s1"));
+
+	httplib::Client cli("127.0.0.1", port);
+	const std::string sameOrigin = "http://127.0.0.1:" + std::to_string(port);
+	const std::string fen =
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+	auto res = cli.Post(
+	    "/api/v1/engine/eval",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    nlohmann::json({
+	        {"sessionId", "eval-s1"},
+	        {"engineId", "fake"},
+	        {"fen", fen},
+	        {"movetimeMs", 500},
+	    }).dump(),
+	    "application/json");
+	ASSERT_TRUE(res);
+	EXPECT_EQ(res->status, 200);
+	auto body = nlohmann::json::parse(res->body);
+	EXPECT_TRUE(body["ok"].get<bool>());
+	EXPECT_EQ(body["scoreCp"].get<int>(), -31); // Black +31 => White -31
+	EXPECT_EQ(body["bestMoveUci"].get<std::string>(), "c7c5");
+	ASSERT_FALSE(body["pvSan"].empty());
+	EXPECT_EQ(body["pvSan"][0].get<std::string>(), "c5");
+	// The engine's last line was a bound; the exact score before it is kept.
+	EXPECT_EQ(body["depth"].get<int>(), 10);
+	EXPECT_FALSE(body.contains("bound"));
+
+	// Disjoint oneshot namespace must leave all live sessions running.
+	EXPECT_TRUE(uci.isSearching("eval-s1"));
+	EXPECT_TRUE(uci.isSearching("eval-s1::oneshot"));
+	EXPECT_TRUE(uci.isSearching("eval:eval-s1"));
+
+	// Reject FEN strings containing line breaks (UCI command injection guard).
+	auto badFenRes = cli.Post(
+	    "/api/v1/engine/eval",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    nlohmann::json({
+	        {"sessionId", "eval-s1"},
+	        {"engineId", "fake"},
+	        {"fen", fen + "\nsetoption name Threads value 64"},
+	        {"movetimeMs", 500},
+	    }).dump(),
+	    "application/json");
+	ASSERT_TRUE(badFenRes);
+	EXPECT_EQ(badFenRes->status, 400);
+
+	std::string badStartErr;
+	EXPECT_FALSE(uci.startAnalysis(
+	    "eval-s1", "fake", fen + "\nsetoption name Threads value 64", 1, 1, 16,
+	    badStartErr));
+
+	uci.stopAnalysis("eval-s1");
+	uci.stopAnalysis("eval-s1::oneshot");
+	uci.stopAnalysis("eval:eval-s1");
+}
+
+TEST(UciManagerProcess, OneShotEvalWaitsForSlowEngineStartup) {
+	namespace fs = std::filesystem;
+	const fs::path workdir =
+	    fs::temp_directory_path() / "scid_web_slow_engine_test";
+	fs::create_directories(workdir);
+	{
+		std::ofstream marker(workdir / "fake_engine_marker.txt");
+		marker << "slow\n";
+	}
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"plain", "with space", "with \"quotes\"",
+	             "trailing backslash\\", ""};
+	spec.workdir = workdir.string();
+	scidweb::UciManager uci({spec});
+
+	scidweb::UciInfoLine info;
+	std::string best, err;
+	EXPECT_TRUE(uci.evaluatePosition(
+	    "slow", "fake",
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", 100, 0, 1,
+	    16, info, best, err))
+	    << err;
+	EXPECT_EQ(best, "c7c5");
+
+	uci.shutdown();
+	std::error_code ec;
+	fs::remove_all(workdir, ec);
+}
 #endif

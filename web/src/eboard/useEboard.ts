@@ -821,7 +821,8 @@ export function useEboard({
         fb &&
         fb.id !== lastConsumedQuizFeedbackIdRef.current &&
         fb.toNodeId === nextNodeId &&
-        fb.fromNodeId === parentNodeId
+        fb.fromNodeId === parentNodeId &&
+        fb.engineCheck?.status !== "checking"
           ? fb
           : null;
       if (matchingNewFeedback) {
@@ -883,6 +884,32 @@ export function useEboard({
     pushLeds,
     updateSyncedLeds,
   ]);
+
+  // Consume deferred Quiz feedback once an in-flight engine alt check settles
+  // while the board is still on the matching position.
+  useEffect(() => {
+    if (!quizFeedback || quizFeedback.engineCheck?.status === "checking") return;
+    if (quizFeedback.id === lastConsumedQuizFeedbackIdRef.current) return;
+    if (
+      quizFeedback.toNodeId !== nodeId ||
+      quizFeedback.fromNodeId !== parentNodeId
+    ) {
+      return;
+    }
+    lastConsumedQuizFeedbackIdRef.current = quizFeedback.id;
+    const p = prefsRef.current;
+    if (!p.ledsEnabled || activeAdapterRef.current?.transport !== "ws") return;
+    const quizTone = quizFeedbackLedToneFor(quizFeedback.outcome);
+    const destSq = resolveDestinationSquare(
+      quizFeedback.playedUci,
+      quizFeedback.preMoveFen
+    );
+    pendingQuizFlashRef.current =
+      quizTone && destSq ? { positionKey, tone: quizTone, square: destSq } : null;
+    if (status.state === "connected" && wasSyncedRef.current) {
+      updateSyncedLeds();
+    }
+  }, [quizFeedback, nodeId, parentNodeId, positionKey, status.state, updateSyncedLeds]);
 
   // Refresh LEDs when UI/guide preferences or Quiz mode change without
   // canceling an in-flight physical move debounce timer or duplicating the

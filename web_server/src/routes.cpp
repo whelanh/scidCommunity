@@ -624,6 +624,57 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 		         {{"ok", true}, {"engineId", engineId}, {"searchGen", searchGen}});
 	});
 
+	// Engine bounded one-shot evaluation (used by Quiz alt-move grading & What's the Threat)
+	server.Post("/api/v1/engine/eval", [&](const httplib::Request& req, httplib::Response& res) {
+		auto body = parseBody(req, res);
+		if (!body) return;
+
+		std::string sessionId, engineId, fen;
+		int movetimeMs = 0, depth = 0, threads = 0, hashMb = 0;
+		try {
+			sessionId = body->value("sessionId", "default");
+			engineId = body->value("engineId", "");
+			fen = body->value("fen", "");
+			movetimeMs = body->value("movetimeMs", 600);
+			depth = body->value("depth", 0);
+			threads = body->value("threads", 0);
+			hashMb = body->value("hashMb", 0);
+		} catch (const nlohmann::json::exception& e) {
+			sendError(res, 400, std::string("Invalid request body: ") + e.what());
+			return;
+		}
+
+		if (engineId.empty() || fen.empty()) {
+			sendError(res, 400, "Missing 'engineId' or 'fen'");
+			return;
+		}
+		UciInfoLine info;
+		std::string bestmove;
+		std::string err;
+		if (!uci.evaluatePosition(sessionId, engineId, fen, movetimeMs, depth,
+		                          threads, hashMb, info, bestmove, err)) {
+			sendError(res, 400, err);
+			return;
+		}
+		nlohmann::json out = {
+		    {"ok", true},
+		    {"engineId", engineId},
+		    {"fen", fen},
+		    {"depth", info.depth},
+		    {"seldepth", info.seldepth},
+		    {"nodes", info.nodes},
+		    {"nps", info.nps},
+		    {"timeMs", info.timeMs},
+		    {"bestMoveUci", bestmove},
+		    {"pvUci", info.pvUci},
+		    {"pvSan", info.pvSan},
+		};
+		if (info.scoreCp) out["scoreCp"] = *info.scoreCp;
+		if (info.scoreMate) out["scoreMate"] = *info.scoreMate;
+		if (!info.bound.empty()) out["bound"] = info.bound;
+		sendJson(res, 200, out);
+	});
+
 	// Engine stop
 	server.Post("/api/v1/engine/stop", [&](const httplib::Request& req, httplib::Response& res) {
 		auto body = parseBody(req, res);

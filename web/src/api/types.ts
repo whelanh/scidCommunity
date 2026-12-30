@@ -184,6 +184,23 @@ export interface EngineInfoEvent {
   pvSan: string[];
 }
 
+export interface EngineEvalResponse {
+  ok: boolean;
+  engineId: string;
+  fen: string;
+  depth: number;
+  seldepth: number;
+  scoreCp?: number;
+  scoreMate?: number;
+  bound?: string;
+  nodes: number;
+  nps: number;
+  timeMs: number;
+  bestMoveUci: string;
+  pvUci: string[];
+  pvSan: string[];
+}
+
 export interface HeaderSearchParams {
   player?: string;
   white?: string;
