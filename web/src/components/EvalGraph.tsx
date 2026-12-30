@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import {
   evalToChartValue,
   extractMainlineSeries,
@@ -29,6 +29,10 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
   const series = useMemo(() => extractMainlineSeries(tree), [tree]);
   const [tab, setTab] = useState<"eval" | "clock">("eval");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHoverIdx(null);
+  }, [tree]);
 
   const mode: "eval" | "clock" =
     tab === "clock" && series.hasClocks

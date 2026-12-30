@@ -43,14 +43,21 @@ function extractTagValues(
 ): string[] {
   if (!comment || !comment.includes("[%")) return [];
   const results: string[] = [];
-  const needle = `[%${tagName.toLowerCase()}`;
-  const lower = comment.toLowerCase();
+  const lowerTag = tagName.toLowerCase();
   let pos = 0;
   while (pos < comment.length) {
-    const start = lower.indexOf(needle, pos);
+    // Search original string for "[%" so Unicode length changes (e.g. "İ")
+    // cannot shift tag offsets.
+    const start: number = comment.indexOf("[%", pos);
     if (start < 0) break;
-    const afterName = start + needle.length;
+    const nameStart: number = start + 2;
+    const afterName: number = nameStart + lowerTag.length;
     if (afterName >= comment.length) break;
+    const candidate = comment.slice(nameStart, afterName);
+    if (candidate.toLowerCase() !== lowerTag) {
+      pos = nameStart;
+      continue;
+    }
     const sep = comment[afterName];
     if (sep !== " " && sep !== "\t" && sep !== "\n" && sep !== "\r") {
       pos = afterName;
@@ -162,20 +169,24 @@ export function parseCommentClock(
 
   const parts = raw.split(":");
   if (parts.length < 1 || parts.length > 3) return null;
-  if (parts.some((p) => !p)) return null;
+  const INT_RE = /^\d+$/;
+  const SEC_RE = /^\d+(?:\.\d+)?$/;
+  const lastIdx = parts.length - 1;
+  if (!SEC_RE.test(parts[lastIdx])) return null;
+  for (let i = 0; i < lastIdx; i++) {
+    if (!INT_RE.test(parts[i])) return null;
+  }
   const nums = parts.map((p) => Number(p));
   if (nums.some((n) => !Number.isFinite(n) || n < 0)) return null;
 
   if (nums.length === 3) {
     const [h, m, s] = nums;
-    if (!Number.isInteger(h) || !Number.isInteger(m) || m >= 60 || s >= 60) {
-      return null;
-    }
+    if (m >= 60 || s >= 60) return null;
     return h * 3600 + m * 60 + s;
   }
   if (nums.length === 2) {
     const [m, s] = nums;
-    if (!Number.isInteger(m) || s >= 60) return null;
+    if (s >= 60) return null;
     return m * 60 + s;
   }
   return nums[0];
