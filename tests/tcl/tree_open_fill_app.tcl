@@ -156,5 +156,48 @@ after 80 {set ::tick 1}
 vwait ::tick
 checkEq "no search after the window is gone" $::searched {}
 
+puts "\nStop during the first fill leaves the window empty and inert"
+update
+set ::searched {}
+::tree::make $base
+rename sc_tree real_sc_tree
+proc sc_tree {args} {
+    if {[lindex $args 0] eq "stats" && [info exists ::stopInStats]} {
+        unset ::stopInStats
+        .treeWin$::base.buttons.stop invoke
+        return -code error -errorcode $::ERROR::UserCancel "cancelled"
+    }
+    real_sc_tree {*}$args
+}
+set ::stopInStats 1
+set ::pumpInSearch 1
+::tree::refresh $base
+rename sc_tree {}
+rename real_sc_tree sc_tree
+# The deferred first fill was waiting on this refresh; after Stop it must not
+# start a search of its own.
+after 180 {set ::tick 1}
+vwait ::tick
+update
+check "the window stays open" [winfo exists $w] 1
+check "the window stays empty" [expr {!$::tree(filled$base)}] "filled"
+checkEq "no new search started after Stop" [llength $::searched] 1
+checkEq "the rows are empty" [string trim [$w.f.tl get 1.0 end]] ""
+checkEq "Graph stays unavailable" [$w.buttons.graph cget -state] disabled
+checkEq "and File > Graph too" [graphMenuState $w] disabled
+checkEq "Stop is disabled again" [$w.buttons.stop cget -state] disabled
+after 120 {set ::tick 1}
+vwait ::tick
+update
+checkEq "still one search after more idle time" [llength $::searched] 1
+check "and still empty" [expr {!$::tree(filled$base)}] "filled"
+
+puts "\na refresh the reader asks for fills it again"
+::tree::refresh $base
+waitFilled
+check "the window fills" [expr {$::tree(filled$base)}] "empty"
+checkEq "with one new search" [llength $::searched] 2
+checkEq "Graph is available again" [$w.buttons.graph cget -state] normal
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

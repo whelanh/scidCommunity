@@ -45,6 +45,8 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   set tree(stale$baseNumber) 0
   # Whether a refresh has drawn this window's rows; see ::tree::openFill.
   set tree(filled$baseNumber) 0
+  # Set by the reader's Stop: the deferred first fill must not search again.
+  set tree(stopped$baseNumber) 0
   set tree(order$baseNumber) "frequency"
   set tree(allgames$baseNumber) 1
   set tree(movedepth$baseNumber) $tree(moveDepth)
@@ -215,6 +217,9 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
 #   that refresh drew it.
 proc ::tree::openFill { baseNumber } {
   if {![winfo exists .treeWin$baseNumber]} { return }
+  # The reader stopped the fill: leave the window as Stop left it (empty and
+  # inert) until the reader refreshes it.
+  if {$::tree(stopped$baseNumber)} { return }
   # A refresh under way when this window mapped (a position change started
   # one) does not know the window: it listed the windows before this one
   # existed, so its searches will not fill it. Wait for it rather than
@@ -486,6 +491,9 @@ proc ::tree::listTreeBases {{base ""}} {
     foreach baseNumber $base {
         set w .treeWin$baseNumber
         if { [winfo exists $w] && $::tree(autorefresh$baseNumber) } {
+            # A fresh refresh, asked for by the reader or a position change,
+            # clears an earlier Stop.
+            set ::tree(stopped$baseNumber) 0
             $w.buttons.best configure -state disabled
             $w.buttons.graph configure -state disabled
             $w.buttons.bStartStop configure -state disabled
@@ -599,6 +607,9 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
       # previous position and its moves must not be applied to the current
       # one.
       set tree(stale$baseNumber) 1
+      # Keep the stop sticky: the deferred first fill must not start a new
+      # search after it.
+      set tree(stopped$baseNumber) 1
       # The cancelled refresh will not evaluate the training reply, so drop
       # the flags instead of letting an unrelated position consume them.
       ::tree::cancelPendingTraining $baseNumber
