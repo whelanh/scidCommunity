@@ -680,24 +680,35 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 			}
 		}
 		if (needStop) s->sendLine("stop");
+		bool stillPending = false;
 		if (needWait) {
 			std::unique_lock<std::mutex> lk(s->mu);
 			s->bestmoveCv.wait_for(lk, std::chrono::milliseconds(500), [&]() {
 				return s->pendingBestmoves == 0 ||
 				       s->readerExited.load(std::memory_order_acquire);
 			});
+			stillPending = s->pendingBestmoves > 0 &&
+			               !s->readerExited.load(std::memory_order_acquire);
 		}
-		if (s->currentMultiPV != 1) {
-			s->currentMultiPV = 1;
-			s->sendLine("setoption name MultiPV value 1");
-		}
-		if (s->currentThreads != threads) {
-			s->currentThreads = threads;
-			s->sendLine("setoption name Threads value " + std::to_string(threads));
-		}
-		if (s->currentHashMb != hashMb) {
-			s->currentHashMb = hashMb;
-			s->sendLine("setoption name Hash value " + std::to_string(hashMb));
+		if (stillPending) {
+			// A prior stopped search has not answered yet; respawn so the new
+			// eval never loses info lines or consumes a stale bestmove.
+			if (!spawnProcess(*s, *spec, 1, threads, hashMb, errorOut)) {
+				return false;
+			}
+		} else {
+			if (s->currentMultiPV != 1) {
+				s->currentMultiPV = 1;
+				s->sendLine("setoption name MultiPV value 1");
+			}
+			if (s->currentThreads != threads) {
+				s->currentThreads = threads;
+				s->sendLine("setoption name Threads value " + std::to_string(threads));
+			}
+			if (s->currentHashMb != hashMb) {
+				s->currentHashMb = hashMb;
+				s->sendLine("setoption name Hash value " + std::to_string(hashMb));
+			}
 		}
 	}
 

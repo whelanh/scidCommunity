@@ -1160,7 +1160,7 @@ export function App() {
   useEffect(() => {
     threatReqSeqRef.current += 1;
     setThreatState(null);
-  }, [positionKey, quizMode]);
+  }, [positionKey, quizMode, selectedEngineId]);
 
   const handleToggleThreat = useCallback(() => {
     const engId = selectedEngineIdRef.current;
@@ -1194,7 +1194,8 @@ export function App() {
       .then((res) => {
         if (
           threatReqSeqRef.current !== reqSeq ||
-          positionKeyRef.current !== posKey
+          positionKeyRef.current !== posKey ||
+          selectedEngineIdRef.current !== engId
         ) {
           return;
         }
@@ -1220,7 +1221,8 @@ export function App() {
       .catch((err) => {
         if (
           threatReqSeqRef.current !== reqSeq ||
-          positionKeyRef.current !== posKey
+          positionKeyRef.current !== posKey ||
+          selectedEngineIdRef.current !== engId
         ) {
           return;
         }
