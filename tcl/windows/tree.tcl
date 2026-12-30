@@ -495,7 +495,7 @@ proc ::tree::listTreeBases {{base ""}} {
             # clears an earlier Stop.
             set ::tree(stopped$baseNumber) 0
             $w.buttons.best configure -state disabled
-            $w.buttons.graph configure -state disabled
+            ::tree::setGraphState $w $baseNumber 0
             $w.buttons.bStartStop configure -state disabled
             $w.buttons.training configure -state disabled
             $w.buttons.allgames configure -state disabled
@@ -527,13 +527,19 @@ proc ::tree::restoreButtons {w baseNumber} {
     # Graph plots the rows of the last fill: it stays unavailable until the
     # window has filled once.
     if {$::tree(filled$baseNumber)} {
-        $w.buttons.graph configure -state normal
-        $w.menu.file entryconfigure $::tree(graphMenu$baseNumber) -state normal
+        ::tree::setGraphState $w $baseNumber 1
     }
     $w.buttons.bStartStop configure -state normal
     $w.buttons.training configure -state normal
     $w.buttons.allgames configure -state normal
     $w.buttons.stop configure -state disabled -command {}
+}
+
+# Enable or disable both Graph controls: the button and the File > Graph entry.
+proc ::tree::setGraphState {w baseNumber enabled} {
+    set state [expr {$enabled ? "normal" : "disabled"}]
+    $w.buttons.graph configure -state $state
+    $w.menu.file entryconfigure $::tree(graphMenu$baseNumber) -state $state
 }
 
 # Clear the training flags a cancelled refresh would otherwise leave behind.
@@ -614,7 +620,7 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
       # the flags instead of letting an unrelated position consume them.
       ::tree::cancelPendingTraining $baseNumber
       ::tree::restoreButtons $w $baseNumber
-      $w.buttons.graph configure -state disabled
+      ::tree::setGraphState $w $baseNumber 0
       return
     }
     set moves [ERROR::getErrorMsg]
@@ -668,8 +674,7 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
   }
   displayLines $baseNumber $moves
   set ::tree(filled$baseNumber) 1
-  $w.buttons.graph configure -state normal
-  $w.menu.file entryconfigure $::tree(graphMenu$baseNumber) -state normal
+  ::tree::setGraphState $w $baseNumber 1
 
   if {[winfo exists .treeGraph$baseNumber]} { ::tree::graph $baseNumber }
 
@@ -1464,7 +1469,7 @@ proc ::tree::graph { baseNumber {bpress 0}} {
   set w .treeGraph$baseNumber
   if {! [winfo exists .treeWin$baseNumber]} { return }
   # Before the first fill there are no rows to plot.
-  if {![info exists ::tree(filled$baseNumber)] || !$::tree(filled$baseNumber)} { return }
+  if {!$::tree(filled$baseNumber)} { return }
   # The graph plots ::tree::treeData, which still holds the previous position
   # after a cancelled refresh; its title comes from the current position.
   if {$::tree(stale$baseNumber)} { return }

@@ -36,8 +36,8 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
     exit 1
 }
 update idletasks
-# Every section below runs undocked except the docked one; ::windowsDock
-# defaults to 1, which would leave the undocked close path untested. The
+# Every section below runs undocked except the docked one; without this
+# ::windowsDock stays docked and the undocked close path is never tested. The
 # startup layout restores an empty docked game list window, so close it and
 # let ::file::Open create the window below ::windowsDock 0.
 set ::windowsDock 0

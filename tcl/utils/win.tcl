@@ -603,11 +603,16 @@ proc ::win::forgetInstance_ {w gone inst} {
 }
 
 # ::win::shown_ w mappedWidget cmd inst
-#   The Map handler behind ::win::afterShown: fires once, for the window itself.
-#   cmd waits for the idle turn after the next one, so the idle work queued
-#   behind the map, the paint of the window among it, has run by then.
+#   The Map handler behind ::win::afterShown: fires once, for the window
+#   itself. A handler left from a destroyed window does nothing, so it cannot
+#   remove the Map binding of a window recreated at the same path. cmd waits
+#   for the idle turn after the next one, so the idle work queued behind the
+#   map, the paint of the window among it, has run by then.
 proc ::win::shown_ {w mappedWidget cmd inst} {
 	if {$mappedWidget ne $w} { return }
+	if {![info exists ::win::instance_($w)] || $::win::instance_($w) ne $inst} {
+		return
+	}
 	bind $w <Map> {}
 	after idle [list after idle [list ::win::runIfExists_ $w $cmd $inst]]
 }

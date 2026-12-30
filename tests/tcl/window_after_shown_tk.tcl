@@ -115,6 +115,22 @@ update
 checkEq "a command queued by the replacement runs" $::ran2 new
 destroy $w
 
+puts "\na replacement queued before the old idle runs keeps its Map handler"
+set w .shown4d
+toplevel $w
+update
+set ::ran {}
+::win::afterShown $w { lappend ::ran old }
+event generate $w <Map>
+destroy $w
+toplevel $w
+set ::ran2 {}
+::win::afterShown $w { lappend ::ran2 new }
+update
+checkEq "the replacement's Map handler survived the old idle" $::ran2 new
+checkEq "and the old command still did not run" $::ran {}
+destroy $w
+
 puts "\nthe window's own Destroy handler still runs"
 set w .shown4c
 toplevel $w
