@@ -416,7 +416,12 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 							if (parsed->multipv == 1) {
 								std::lock_guard<std::mutex> lk(sp->mu);
 								if (sp->pendingBestmoves == 0 &&
-								    sp->currentFen == fenCopy) {
+								    sp->currentFen == fenCopy &&
+								    (parsed->bound.empty() || !sp->lastEvalInfo ||
+								     !sp->lastEvalInfo->bound.empty())) {
+									// A timed search often stops inside an aspiration
+									// window, so its last line is only a bound: keep
+									// the last exact score when there is one.
 									sp->lastEvalInfo = *parsed;
 								}
 							}
@@ -658,6 +663,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 		             !s->proc.inputOpen() ||
 		             s->readerExited.load(std::memory_order_acquire));
 	}
+	bool freshProcess = needSpawn;
 	if (needSpawn) {
 		if (!spawnProcess(*s, *spec, 1, threads, hashMb, errorOut)) {
 			return false;
@@ -696,6 +702,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 			if (!spawnProcess(*s, *spec, 1, threads, hashMb, errorOut)) {
 				return false;
 			}
+			freshProcess = true;
 		} else {
 			if (s->currentMultiPV != 1) {
 				s->currentMultiPV = 1;
@@ -737,7 +744,11 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 		s->sendLine("go movetime " + std::to_string(movetimeMs));
 	}
 
-	const int waitBudgetMs = depth > 0 ? 10000 : movetimeMs + 3000;
+	// A new process may need many seconds to load its network (Lc0) before it
+	// searches. Giving up sooner would respawn it on every request, for ever.
+	const int startupMs = freshProcess ? 15000 : 0;
+	const int waitBudgetMs =
+	    startupMs + (depth > 0 ? 10000 : movetimeMs + 3000);
 	bool finished = false;
 	{
 		std::unique_lock<std::mutex> lk(s->mu);
@@ -796,8 +807,10 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 	}
 	if (best == "(none)") best.clear();
 	bestmoveOut = best;
-	if (infoOut.pvUci.empty() && !bestmoveOut.empty()) {
-		infoOut.pvUci.push_back(bestmoveOut);
+	if (!bestmoveOut.empty() &&
+	    (infoOut.pvUci.empty() || infoOut.pvUci.front() != bestmoveOut)) {
+		// The kept line can be older than the final choice of move.
+		infoOut.pvUci = {bestmoveOut};
 		infoOut.pvSan = uciPvToSan(fen, infoOut.pvUci);
 	}
 	return true;

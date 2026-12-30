@@ -1209,7 +1209,9 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	EXPECT_EQ(body["bestMoveUci"].get<std::string>(), "c7c5");
 	ASSERT_FALSE(body["pvSan"].empty());
 	EXPECT_EQ(body["pvSan"][0].get<std::string>(), "c5");
+	// The engine's last line was a bound; the exact score before it is kept.
 	EXPECT_EQ(body["depth"].get<int>(), 10);
+	EXPECT_FALSE(body.contains("bound"));
 
 	// Disjoint oneshot namespace must leave all live sessions running.
 	EXPECT_TRUE(uci.isSearching("eval-s1"));
@@ -1238,5 +1240,38 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	uci.stopAnalysis("eval-s1");
 	uci.stopAnalysis("eval-s1::oneshot");
 	uci.stopAnalysis("eval:eval-s1");
+}
+
+TEST(UciManagerProcess, OneShotEvalWaitsForSlowEngineStartup) {
+	namespace fs = std::filesystem;
+	const fs::path workdir =
+	    fs::temp_directory_path() / "scid_web_slow_engine_test";
+	fs::create_directories(workdir);
+	{
+		std::ofstream marker(workdir / "fake_engine_marker.txt");
+		marker << "slow\n";
+	}
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"plain", "with space", "with \"quotes\"",
+	             "trailing backslash\\", ""};
+	spec.workdir = workdir.string();
+	scidweb::UciManager uci({spec});
+
+	scidweb::UciInfoLine info;
+	std::string best, err;
+	EXPECT_TRUE(uci.evaluatePosition(
+	    "slow", "fake",
+	    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", 100, 0, 1,
+	    16, info, best, err))
+	    << err;
+	EXPECT_EQ(best, "c7c5");
+
+	uci.shutdown();
+	std::error_code ec;
+	fs::remove_all(workdir, ec);
 }
 #endif
