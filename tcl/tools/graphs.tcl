@@ -270,7 +270,9 @@ proc tools::graphs::filter::Open {} {
   pack $w.b -side top -fill x
   ttk::label $w.b.status -width 1 -font font_Small -anchor w
 
-  canvas $w.c -width 600 -height 400 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+  canvas $w.c -width 600 -height 400
+  applyThemeStyle . $w.c
+  bind $w <<ThemeChanged>> +"::tools::graphs::filter::Refresh"
   $w.c create text 25 5 -tag title -justify center -width 1 \
       -font font_Small -anchor n -fill [ttk::style lookup . -foreground]
   $w.c create text 250 295 -tag type -justify center -width 1 \
@@ -829,7 +831,9 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
           -command "::tools::graphs::rating::Refresh"
     }
 
-    canvas $w.c -width 500 -height 300 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+    canvas $w.c -width 500 -height 300
+    applyThemeStyle . $w.c
+    bind $w <<ThemeChanged>> +"::tools::graphs::rating::Refresh"
     $w.c create text 25 10 -tag text -justify center -width 1 \
         -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
     pack $w.c -side top -expand yes -fill both
@@ -951,7 +955,9 @@ proc tools::graphs::absfilter::Open {} {
   pack $w.b -side top -fill x
   ttk::label $w.b.status -width 1 -font font_Small -anchor w
 
-  canvas $w.c -width 600 -height 400 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+  canvas $w.c -width 600 -height 400
+  applyThemeStyle . $w.c
+  bind $w <<ThemeChanged>> +"::tools::graphs::absfilter::Refresh"
   $w.c create text 25 5 -tag title -justify center -width 1 \
       -font font_Small -anchor n -fill [ttk::style lookup . -foreground]
   $w.c create text 250 295 -tag type -justify center -width 1 \
@@ -1199,17 +1205,20 @@ proc ::tools::graphs::time::Open {} {
   ::setTitle $w "scidCommunity: [tr WindowsGraph]"
 
   # ---- Line graph canvas (top): remaining clock time ----
-  canvas $w.c -width 600 -height 260 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+  canvas $w.c -width 600 -height 260
+  applyThemeStyle . $w.c
   $w.c create text 25 5 -tag title -justify center -width 1 \
       -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
   # ---- Bar chart canvas (middle): time spent per move ----
-  canvas $w.c2 -width 600 -height 180 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+  canvas $w.c2 -width 600 -height 180
+  applyThemeStyle . $w.c2
   $w.c2 create text 25 5 -tag bartitle -justify center -width 1 \
       -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
   # ---- Bar chart canvas (bottom): evaluation ----
-  canvas $w.c3 -width 600 -height 180 -selectforeground [ttk::style lookup . -foreground] -background [ttk::style lookup . -background]
+  canvas $w.c3 -width 600 -height 180
+  applyThemeStyle . $w.c3
   $w.c3 create text 25 5 -tag evaltitle -justify center -width 1 \
       -font font_Regular -anchor n -fill [ttk::style lookup . -foreground]
 
