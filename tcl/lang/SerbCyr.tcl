@@ -1692,6 +1692,7 @@ translate J TagContains {садржи}
 translate J TagValuesTip {Наведите све вредности ове ознаке (на пример, све коментаре) и број игара сваке од њих}
 translate J TagValuesNone {Ниједна игра нема ознаку "%s„.}
 translate J TagValuesTotal {%1$s имена, %2$s игрице}
+translate J EcoCodesTotal {%1$s кодови, %2$s игрице}
 translate J TagValuesWritten {Са текстом}
 translate J TagValuesReplaceTip {Изаберите једно или више имена на листи и замените их овим}
 translate J TagValuesConfirm {Промените ознаку "%1$s„од %2$s игре за "%3$s"?}

@@ -1629,6 +1629,7 @@ translate M TagContains {包含}
 translate M TagValuesTip {列出该标签的所有值（例如所有注释者）以及每个值的游戏数量}
 translate M TagValuesNone {没有游戏具有“%s”标签。}
 translate M TagValuesTotal {%1$s 姓名，%2$s 游戏}
+translate M EcoCodesTotal {%1$s 代码，%2$s 游戏}
 translate M TagValuesWritten {有文字}
 translate M TagValuesReplaceTip {在列表中选择一个或多个名称并将其替换为此名称}
 translate M TagValuesConfirm {将%2$s游戏的标签“%1$s”更改为“%3$s”？}

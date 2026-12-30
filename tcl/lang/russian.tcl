@@ -1658,6 +1658,7 @@ translate R TagContains {содержит}
 translate R TagValuesTip {Перечислите все значения этого тега (например, всех аннотаторов) и количество игр каждого из них.}
 translate R TagValuesNone {Ни одна игра не имеет тега «%s».}
 translate R TagValuesTotal {%1$s имена, %2$s игры}
+translate R EcoCodesTotal {%1$s коды, %2$s игры}
 translate R TagValuesWritten {С текстом}
 translate R TagValuesReplaceTip {Выберите одно или несколько имен в списке и замените их этим.}
 translate R TagValuesConfirm {Изменить тег «%1$s» игр %2$s на «%3$s»?}

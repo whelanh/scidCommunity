@@ -1691,6 +1691,7 @@ translate D TagContains {enthält}
 translate D TagValuesTip {Listen Sie alle Werte dieses Tags (z. B. alle Annotatoren) und die Anzahl der Spiele jedes einzelnen auf}
 translate D TagValuesNone {Kein Spiel hat den Tag „%s“.}
 translate D TagValuesTotal {%1$s Namen, %2$s Spiele}
+translate D EcoCodesTotal {%1$s-Codes, %2$s-Spiele}
 translate D TagValuesWritten {Mit Text}
 translate D TagValuesReplaceTip {Wählen Sie einen oder mehrere Namen in der Liste aus und ersetzen Sie sie durch diesen}
 translate D TagValuesConfirm {Den Tag „%1$s“ von %2$s Spielen in „%3$s“ ändern?}

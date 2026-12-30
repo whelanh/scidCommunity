@@ -1659,18 +1659,13 @@ translate W UserFlag {Användare}
 translate W PgnContains {PGN innehåller text}
 translate W PgnTag {Märka}
 translate W TagContains {innehåller}
-# ====== TODO To be translated ======
-translate W TagValuesTip {List all the values of this tag (for example, all the annotators) and the number of games of each one}
-# ====== TODO To be translated ======
-translate W TagValuesNone {No game has the tag "%s".}
-# ====== TODO To be translated ======
-translate W TagValuesTotal {%1$s names, %2$s games}
-# ====== TODO To be translated ======
-translate W TagValuesWritten {With text}
-# ====== TODO To be translated ======
-translate W TagValuesReplaceTip {Select one or more names in the list and replace them with this one}
-# ====== TODO To be translated ======
-translate W TagValuesConfirm {Change the tag "%1$s" of %2$s games to "%3$s"?}
+translate W TagValuesTip {Lista alla värden för denna tagg (till exempel alla kommentatorer) och antalet spel för var och en}
+translate W TagValuesNone {Inget spel har taggen "%s".}
+translate W TagValuesTotal {%1$s namn, %2$s spel}
+translate W EcoCodesTotal {%1$s koder, %2$s spel}
+translate W TagValuesWritten {Med text}
+translate W TagValuesReplaceTip {Välj ett eller flera namn i listan och ersätt dem med detta}
+translate W TagValuesConfirm {Ändra taggen "%1$s" för %2$s spel till "%3$s"?}
 translate W Variant {Variant}
 translate W Annotator {Kommentator}
 translate W Cmnts {Bara kommenterade partier}

@@ -1662,6 +1662,7 @@ translate I TagContains {contiene}
 translate I TagValuesTip {Elenca tutti i valori di questo tag (ad esempio, tutti gli annotatori) e il numero di partite di ciascuno}
 translate I TagValuesNone {Nessun gioco ha il tag "%s".}
 translate I TagValuesTotal {%1$s nomi, %2$s giochi}
+translate I EcoCodesTotal {Codici %1$s, giochi %2$s.}
 translate I TagValuesWritten {Con testo}
 translate I TagValuesReplaceTip {Seleziona uno o più nomi nell'elenco e sostituiscili con questo}
 translate I TagValuesConfirm {Cambiare il tag "%1$s" dei giochi %2$s in "%3$s"?}

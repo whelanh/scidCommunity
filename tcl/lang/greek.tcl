@@ -1683,6 +1683,7 @@ translate G TagContains {περιέχει}
 translate G TagValuesTip {Καταχωρίστε όλες τις τιμές αυτής της ετικέτας (για παράδειγμα, όλους τους σχολιαστές) και τον αριθμό των παιχνιδιών του καθενός}
 translate G TagValuesNone {Κανένα παιχνίδι δεν έχει την ετικέτα "%s".}
 translate G TagValuesTotal {%1$s ονόματα, %2$s παιχνίδια}
+translate G EcoCodesTotal {%1$s κωδικοί, %2$s παιχνίδια}
 translate G TagValuesWritten {Με κείμενο}
 translate G TagValuesReplaceTip {Επιλέξτε ένα ή περισσότερα ονόματα στη λίστα και αντικαταστήστε τα με αυτό}
 translate G TagValuesConfirm {Αλλαγή της ετικέτας "%1$s" των %2$s παιχνιδιών σε "%3$s";}

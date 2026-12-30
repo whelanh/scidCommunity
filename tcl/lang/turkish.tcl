@@ -1652,18 +1652,13 @@ translate T UserFlag {Kullanıcı}
 translate T PgnContains {PGN metin içeriyor}
 translate T PgnTag {Etiket}
 translate T TagContains {içerir}
-# ====== TODO To be translated ======
-translate T TagValuesTip {List all the values of this tag (for example, all the annotators) and the number of games of each one}
-# ====== TODO To be translated ======
-translate T TagValuesNone {No game has the tag "%s".}
-# ====== TODO To be translated ======
-translate T TagValuesTotal {%1$s names, %2$s games}
-# ====== TODO To be translated ======
-translate T TagValuesWritten {With text}
-# ====== TODO To be translated ======
-translate T TagValuesReplaceTip {Select one or more names in the list and replace them with this one}
-# ====== TODO To be translated ======
-translate T TagValuesConfirm {Change the tag "%1$s" of %2$s games to "%3$s"?}
+translate T TagValuesTip {Bu etiketin tüm değerlerini (örneğin, tüm ek açıklamaları) ve her birinin oyun sayısını listeleyin}
+translate T TagValuesNone {Hiçbir oyunda "%s" etiketi yoktur.}
+translate T TagValuesTotal {%1$s adlar, %2$s oyunlar}
+translate T EcoCodesTotal {%1$s kodları, %2$s oyunlar}
+translate T TagValuesWritten {Metin ile}
+translate T TagValuesReplaceTip {Listeden bir veya daha fazla ad seçin ve bunları bununla değiştirin}
+translate T TagValuesConfirm {%2$s oyunların "%1$s" etiketi "%3$s" olarak değiştirilsin mi?}
 translate T Variant {Varyant}
 translate T Annotator {Yorumcu}
 translate T Cmnts {Yalnızca açıklamalı oyunlar}

@@ -1677,6 +1677,7 @@ translate K TagContains {conté}
 translate K TagValuesTip {Enumereu tots els valors d'aquesta etiqueta (per exemple, tots els anotadors) i el nombre de jocs de cadascun}
 translate K TagValuesNone {Cap joc té l'etiqueta "%s".}
 translate K TagValuesTotal {%1$s noms, %2$s jocs}
+translate K EcoCodesTotal {%1$s codis, %2$s jocs}
 translate K TagValuesWritten {Amb text}
 translate K TagValuesReplaceTip {Seleccioneu un o més noms a la llista i substituïu-los per aquest}
 translate K TagValuesConfirm {Voleu canviar l'etiqueta "%1$s" dels jocs de %2$s a "%3$s"?}

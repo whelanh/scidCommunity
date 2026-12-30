@@ -1692,6 +1692,7 @@ translate L TagContains {conţine}
 translate L TagValuesTip {Listați toate valorile acestei etichete (de exemplu, toți adnotatorii) și numărul de jocuri ale fiecăruia}
 translate L TagValuesNone {Niciun joc nu are eticheta „%s”.}
 translate L TagValuesTotal {%1$s nume, %2$s jocuri}
+translate L EcoCodesTotal {%1$s coduri, %2$s jocuri}
 translate L TagValuesWritten {Cu text}
 translate L TagValuesReplaceTip {Selectați unul sau mai multe nume din listă și înlocuiți-le cu acesta}
 translate L TagValuesConfirm {Schimbați eticheta "%1$s" din %2$s jocuri pentru "%3$s"?}

@@ -1681,6 +1681,7 @@ translate N TagContains {bevat}
 translate N TagValuesTip {Maak een lijst van alle waarden van deze tag (bijvoorbeeld alle annotators) en het aantal games van elke tag}
 translate N TagValuesNone {Geen enkel spel heeft de tag "%s".}
 translate N TagValuesTotal {%1$s namen, %2$s spellen}
+translate N EcoCodesTotal {%1$s-codes, %2$s spellen}
 translate N TagValuesWritten {Met tekst}
 translate N TagValuesReplaceTip {Selecteer een of meer namen in de lijst en vervang ze door deze}
 translate N TagValuesConfirm {De tag "%1$s" van %2$s games wijzigen in "%3$s"?}

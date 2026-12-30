@@ -1649,18 +1649,13 @@ translate Q UserFlag {Користувач}
 translate Q PgnContains {PGN містить текст}
 translate Q PgnTag {Тег}
 translate Q TagContains {містить}
-# ====== TODO To be translated ======
-translate Q TagValuesTip {List all the values of this tag (for example, all the annotators) and the number of games of each one}
-# ====== TODO To be translated ======
-translate Q TagValuesNone {No game has the tag "%s".}
-# ====== TODO To be translated ======
-translate Q TagValuesTotal {%1$s names, %2$s games}
-# ====== TODO To be translated ======
-translate Q TagValuesWritten {With text}
-# ====== TODO To be translated ======
-translate Q TagValuesReplaceTip {Select one or more names in the list and replace them with this one}
-# ====== TODO To be translated ======
-translate Q TagValuesConfirm {Change the tag "%1$s" of %2$s games to "%3$s"?}
+translate Q TagValuesTip {Перелічіть усі значення цього тегу (наприклад, усі анотатори) і кількість ігор кожного з них}
+translate Q TagValuesNone {Жодна гра не має тегу "%s".}
+translate Q TagValuesTotal {%1$s імена, %2$s ігри}
+translate Q EcoCodesTotal {%1$s коди, %2$s ігри}
+translate Q TagValuesWritten {З текстом}
+translate Q TagValuesReplaceTip {Виберіть одне або кілька імен у списку та замініть їх цим}
+translate Q TagValuesConfirm {Змінити тег «%1$s» ігор %2$s на «%3$s»?}
 translate Q Variant {Варіант}
 translate Q Annotator {Анотатор}
 translate Q Cmnts {Лише коментовані ігри}

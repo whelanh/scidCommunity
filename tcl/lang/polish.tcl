@@ -1691,6 +1691,7 @@ translate P TagContains {zawiera}
 translate P TagValuesTip {Wypisz wszystkie wartości tego znacznika (na przykład wszystkie adnotatory) i liczbę gier każdego z nich}
 translate P TagValuesNone {Żadna gra nie ma tagu „%s”.}
 translate P TagValuesTotal {%1$s nazwy, %2$s gry}
+translate P EcoCodesTotal {%1$s kody, %2$s gry}
 translate P TagValuesWritten {Z tekstem}
 translate P TagValuesReplaceTip {Wybierz jedną lub więcej nazw z listy i zastąp je tą}
 translate P TagValuesConfirm {Zmień znacznik „%1$s" z %2$s gry do "%3$s„?}
