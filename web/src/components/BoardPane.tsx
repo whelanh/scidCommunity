@@ -30,6 +30,7 @@ interface BoardPaneProps {
   evalMate?: number;
   bestMoveUci?: string;
   topTreeMoveUci?: string;
+  commentShapes?: DrawShape[];
   quizHint?: {
     revealed: boolean;
     uci?: string;
@@ -118,6 +119,7 @@ export function BoardPane({
   evalMate,
   bestMoveUci,
   topTreeMoveUci,
+  commentShapes,
   quizHint,
   quizStatus,
   gameNav,
@@ -151,6 +153,9 @@ export function BoardPane({
   const shapes = useMemo<DrawShape[]>(() => {
     const list: DrawShape[] = [];
     if (showArrows) {
+      if (commentShapes && commentShapes.length > 0) {
+        list.push(...commentShapes);
+      }
       if (topTreeMoveUci) {
         const keys = uciToKeys(topTreeMoveUci);
         if (keys) list.push({ orig: keys[0], dest: keys[1], brush: "blue" });
@@ -167,7 +172,7 @@ export function BoardPane({
       }
     }
     return list;
-  }, [showArrows, bestMoveUci, topTreeMoveUci, hintRevealed, hintUci, fen]);
+  }, [showArrows, commentShapes, bestMoveUci, topTreeMoveUci, hintRevealed, hintUci, fen]);
 
   useEffect(() => {
     if (!boardRef.current) return;
