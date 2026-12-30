@@ -36,6 +36,12 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
     exit 1
 }
 update idletasks
+# Every section below runs undocked except the docked one; ::windowsDock
+# defaults to 1, which would leave the undocked close path untested. The
+# startup layout restores an empty docked game list window, so close it and
+# let ::file::Open create the window below ::windowsDock 0.
+set ::windowsDock 0
+foreach w $::windows::gamelist::wins { ::win::closeWindow $w }
 
 # A modal ConfirmDiscard dialog would block the run; fail loudly instead.
 proc bgerror {msg} { puts stderr "BGERROR: $msg"; exit 1 }
@@ -91,6 +97,8 @@ puts "opening a base normally"
 checkEq "::file::Open opens base_a" [::file::Open $pathA] 0
 set listA [winsOn $a]
 checkEq "a game list window shows base_a" [llength $listA] 1
+lassign [::win::isDocked [lindex $listA 0]] dockNb
+check "the game list window is undocked" [expr {$dockNb eq ""}] $dockNb
 checkEq "base_a is current" [sc_base current] $a
 set winsBefore $::windows::gamelist::wins
 
@@ -157,6 +165,9 @@ puts "\nclosing the current database closes its list window"
 checkEq "::file::Open reopens base_b" [::file::Open $pathB] 0
 checkEq "base_b is current" [sc_base current] $b
 checkEq "a game list window shows base_b" [llength [winsOn $b]] 1
+# The list window's first page is loaded on an idle turn; let it finish
+# before the base closes.
+update
 ::file::Close $b
 checkEq "base_b is closed" [sc_base inUse $b] 0
 checkEq "no game list window shows base_b" [llength [winsOn $b]] 0
