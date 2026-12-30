@@ -1,4 +1,6 @@
 import { FormattedComment } from "./FormattedComment";
+import { EvalGraph } from "./EvalGraph";
+import { extractMainlineSeries, stripDisplayCommandTags } from "../chess/commentTags";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { OpenBase } from "../api/types";
 import {
@@ -29,6 +31,12 @@ interface NotationPaneProps {
   collapsed?: boolean;
   onToggleCollapse?: () => void;
   quizMode?: boolean;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canReload?: boolean;
+  onReload?: () => void;
 }
 
 function renderMoveNumber(ply: number, forceBlackDots: boolean): string | null {
@@ -59,9 +67,20 @@ export function NotationPane({
   collapsed = false,
   onToggleCollapse,
   quizMode = false,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
+  canReload = false,
+  onReload,
 }: NotationPaneProps) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [graphOpen, setGraphOpen] = useState(true);
+  const hasGraphData = useMemo(() => {
+    const s = extractMainlineSeries(tree);
+    return s.hasEvals || s.hasClocks;
+  }, [tree]);
 
   const writableBases = useMemo(
     () => openBases.filter((b) => !b.readOnly),
@@ -120,10 +139,13 @@ export function NotationPane({
       const numLabel = renderMoveNumber(node.ply, forceDots);
       const isActive = node.id === currentNodeId;
 
+      const displayPre = stripDisplayCommandTags(node.preComment);
+      const displayComment = stripDisplayCommandTags(node.comment);
+
       items.push(
         <span key={node.id}>
-          {node.preComment && (
-            <span className="move-comment"><FormattedComment text={node.preComment} /></span>
+          {displayPre && (
+            <span className="move-comment"><FormattedComment text={displayPre} /></span>
           )}
           {numLabel && <span className="move-num">{numLabel}</span>}
           <button
@@ -137,7 +159,7 @@ export function NotationPane({
           {node.nags.length > 0 && (
             <span className="nag-badge">{node.nags.join(" ")}</span>
           )}
-          {node.comment && <span className="move-comment"><FormattedComment text={node.comment} /></span>}
+          {displayComment && <span className="move-comment"><FormattedComment text={displayComment} /></span>}
         </span>
       );
 
@@ -183,21 +205,15 @@ export function NotationPane({
             </button>
           )}
           <span className="pane-title">
-            Notation {tree.gameNum ? `· Game #${tree.gameNum}` : ""}
+            Notation {tree.gameNum ? `· #${tree.gameNum}` : ""}
           </span>
           {quizMode && collapsed && (
             <span className="badge" title="Solution hidden while Quiz mode is active">
               Hidden (Quiz)
             </span>
           )}
-          {isDirty && (
-            <span className="badge badge-dirty" title="Unsaved edits">
-              • Unsaved
-            </span>
-          )}
         </div>
-        <div className="engine-controls">
-          {!collapsed && tags.Result && <span className="badge num">{tags.Result}</span>}
+        <div className="engine-controls notation-header-actions">
           {onToggleCollapse && (
             <button
               type="button"
@@ -223,6 +239,65 @@ export function NotationPane({
 
       {!collapsed && (
         <>
+          {(onUndo || onRedo || canReload || hasGraphData || isDirty || tags.Result) && (
+            <div className="notation-subbar">
+              <div className="notation-subbar-group">
+                {(onUndo || onRedo) && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-sm"
+                      disabled={!canUndo}
+                      onClick={onUndo}
+                      title="Undo (Ctrl+Z)"
+                      aria-label="Undo"
+                    >
+                      ↶
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-sm"
+                      disabled={!canRedo}
+                      onClick={onRedo}
+                      title="Redo (Ctrl+Y)"
+                      aria-label="Redo"
+                    >
+                      ↷
+                    </button>
+                  </>
+                )}
+                {canReload && onReload && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={onReload}
+                    title="Discard unsaved edits and reload game from database"
+                  >
+                    Reload
+                  </button>
+                )}
+                {hasGraphData && (
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${graphOpen ? "btn-active" : ""}`}
+                    onClick={() => setGraphOpen((v) => !v)}
+                    title="Toggle evaluation / clock graph"
+                  >
+                    Graph
+                  </button>
+                )}
+              </div>
+              <div className="notation-subbar-group">
+                {isDirty && (
+                  <span className="badge badge-dirty" title="Unsaved edits">
+                    • Unsaved
+                  </span>
+                )}
+                {tags.Result && <span className="badge num">{tags.Result}</span>}
+              </div>
+            </div>
+          )}
+
           {hasGame && (
         <div className="game-banner">
           <strong>{tags.White || "?"}</strong>
@@ -236,8 +311,19 @@ export function NotationPane({
         </div>
       )}
 
+      {!collapsed && hasGraphData && graphOpen && (
+        <EvalGraph
+          tree={tree}
+          currentNodeId={currentNodeId}
+          onSelectNode={onSelectNode}
+        />
+      )}
+
       <div className="notation-scroll">
-        {root?.comment && <div className="move-comment"><FormattedComment text={root.comment} /></div>}
+        {(() => {
+          const rootDisplay = stripDisplayCommandTags(root?.comment);
+          return rootDisplay ? <div className="move-comment"><FormattedComment text={rootDisplay} /></div> : null;
+        })()}
         {root && root.children.length > 0 ? (
           renderLine(root.children[0], false)
         ) : (

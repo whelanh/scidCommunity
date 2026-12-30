@@ -16,6 +16,20 @@ import {
   classifyMoveAnnotations,
   isForwardStep,
 } from "./chess/annotationCues";
+import { parseCommentShapes } from "./chess/commentTags";
+import {
+  createTreeHistory,
+  pushHistory,
+  reconcileSavedTree,
+  redoHistory,
+  undoHistory,
+  type TreeHistory,
+} from "./chess/history";
+import {
+  clearSessionState,
+  loadSavedSessionState,
+  saveSessionState,
+} from "./layout/sessionState";
 import {
   cancelAnnotationCues,
   cancelPendingAnnotationCues,
@@ -355,6 +369,15 @@ export function App() {
   const gameTreeRef = useRef<GameTree>(gameTree);
   gameTreeRef.current = gameTree;
   const [currentNodeId, setCurrentNodeId] = useState<string>("root");
+  const currentNodeIdRef = useRef<string>(currentNodeId);
+  currentNodeIdRef.current = currentNodeId;
+  const [treeHistory, setTreeHistory] = useState<TreeHistory>(() =>
+    createTreeHistory()
+  );
+  const treeHistoryRef = useRef<TreeHistory>(treeHistory);
+  treeHistoryRef.current = treeHistory;
+  const savedSessionRef = useRef(loadSavedSessionState());
+  const [sessionRestored, setSessionRestored] = useState(false);
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [selectedGameNum, setSelectedGameNum] = useState<number | null>(null);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
@@ -362,7 +385,11 @@ export function App() {
   const [gameListMatched, setGameListMatched] = useState(0);
   const [steppingGame, setSteppingGame] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
   const [savingGame, setSavingGame] = useState(false);
+  const savingGameRef = useRef(savingGame);
+  savingGameRef.current = savingGame;
   const [saveStatus, setSaveStatus] = useState<{
     kind: "ok" | "error";
     text: string;
@@ -431,8 +458,28 @@ export function App() {
   const currentNode = gameTree.nodes[currentNodeId] ?? gameTree.nodes[gameTree.rootId];
   const currentFen = currentNode.fen;
 
+  // Persist active DB, game number, and ply per tab so Ctrl+R restores context.
+  useEffect(() => {
+    if (!sessionRestored) return;
+    const activeBase = openBases.find((b) => b.baseId === activeBaseId) ?? null;
+    const isGameFromActive =
+      gameTree.baseId !== undefined &&
+      gameTree.gameNum !== undefined &&
+      activeBaseId !== null &&
+      gameTree.baseId === activeBaseId;
+    saveSessionState({
+      baseKey: activeBase?.id ?? null,
+      gameNum: isGameFromActive ? (gameTree.gameNum ?? null) : null,
+      ply: isGameFromActive ? currentNode.ply : 0,
+      fen: isGameFromActive ? currentNode.fen : "",
+    });
+  }, [sessionRestored, openBases, activeBaseId, gameTree.baseId, gameTree.gameNum, currentNode.ply, currentNode.fen]);
+
   // Bootstrap initial state
   useEffect(() => {
+    const bootstrapLoadGen = gameLoadReqIdRef.current;
+    const bootstrapTree = gameTreeRef.current;
+
     api
       .health()
       .then((healthRes) => {
@@ -450,12 +497,67 @@ export function App() {
     ])
       .then(([basesRes, dbsRes, booksRes, engRes]) => {
         setOpenBases(basesRes.bases);
+        const saved = savedSessionRef.current;
         if (basesRes.bases.length > 0) {
-          // Prefer largest autoloaded DB (e.g. Gigabase) or first open DB
+          // Restore last-used DB by stable root-relative id if still open
+          const savedBase = saved?.baseKey
+            ? basesRes.bases.find((b) => b.id === saved.baseKey)
+            : undefined;
           const sorted = [...basesRes.bases].sort(
             (a, b) => b.numGames - a.numGames
           );
-          setActiveBaseId(sorted[0].baseId);
+          const initialBase = savedBase ?? sorted[0];
+          setActiveBaseId(initialBase.baseId);
+
+          const canAutoRestore =
+            gameLoadReqIdRef.current === bootstrapLoadGen &&
+            gameTreeRef.current === bootstrapTree;
+          if (savedBase && saved?.gameNum && canAutoRestore) {
+            const reqId = ++gameLoadReqIdRef.current;
+            api
+              .getGame(savedBase.baseId, saved.gameNum)
+              .then((detail) => {
+                if (
+                  gameLoadReqIdRef.current !== reqId ||
+                  gameTreeRef.current !== bootstrapTree
+                ) {
+                  return;
+                }
+                const tree = buildGameTree(detail);
+                let restoredNodeId = tree.rootId;
+                if (saved.fen) {
+                  const exact = Object.values(tree.nodes).find(
+                    (n) => n.ply === saved.ply && n.fen === saved.fen
+                  );
+                  restoredNodeId = exact
+                    ? exact.id
+                    : saved.ply > 0
+                      ? findNodeAtMainlinePly(tree, saved.ply)
+                      : tree.rootId;
+                } else if (saved.ply > 0) {
+                  restoredNodeId = findNodeAtMainlinePly(tree, saved.ply);
+                }
+                setGameEpoch((n) => n + 1);
+                setGameTree(tree);
+                setCurrentNodeId(restoredNodeId);
+                setTreeHistory(createTreeHistory());
+                setSelectedGameNum(saved.gameNum);
+                setIsDirty(false);
+                if (detail.eco || detail.ecoName) {
+                  setEcoInfo({ eco: detail.eco, name: detail.ecoName });
+                }
+              })
+              .catch(() => {
+                clearSessionState();
+              })
+              .finally(() => {
+                setSessionRestored(true);
+              });
+          } else {
+            setSessionRestored(true);
+          }
+        } else {
+          setSessionRestored(true);
         }
         setCatalogDbs(dbsRes.databases);
         setCatalogBooks(booksRes.books);
@@ -722,6 +824,12 @@ export function App() {
         : null;
       quizHintRevealedAtNodeRef.current = null;
       if (next.tree !== gameTree) {
+        const snapshot = {
+          tree: gameTree,
+          nodeId: currentNodeId,
+          isDirty: isDirtyRef.current,
+        };
+        setTreeHistory((h) => pushHistory(h, snapshot));
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
         setSaveStatus(null);
@@ -758,6 +866,12 @@ export function App() {
       const next = playUciMoves(gameTree, currentNodeId, ucis);
       if (!next) return;
       if (next.tree !== gameTree) {
+        const snapshot = {
+          tree: gameTree,
+          nodeId: currentNodeId,
+          isDirty: isDirtyRef.current,
+        };
+        setTreeHistory((h) => pushHistory(h, snapshot));
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
         setSaveStatus(null);
@@ -769,18 +883,36 @@ export function App() {
 
   // Game editing callbacks
   const handleCommentChange = useCallback((nodeId: string, comment: string) => {
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot, `comment:${nodeId}`));
     setGameTree((prev) => setNodeComment(prev, nodeId, comment));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handleToggleNag = useCallback((nodeId: string, glyph: string) => {
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => toggleNodeNag(prev, nodeId, glyph));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handlePromoteVariation = useCallback((nodeId: string) => {
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => promoteVariation(prev, nodeId));
     setIsDirty(true);
     setSaveStatus(null);
@@ -788,24 +920,70 @@ export function App() {
 
   const handleDeleteFromNode = useCallback(
     (nodeId: string) => {
+      const snapshot = {
+        tree: gameTree,
+        nodeId: currentNodeId,
+        isDirty: isDirtyRef.current,
+      };
+      setTreeHistory((h) => pushHistory(h, snapshot));
       const res = deleteFromNode(gameTree, nodeId);
       setGameTree(res.tree);
       setCurrentNodeId(res.nextNodeId);
       setIsDirty(true);
       setSaveStatus(null);
     },
-    [gameTree]
+    [gameTree, currentNodeId]
   );
 
   const handleTruncateAfterNode = useCallback((nodeId: string) => {
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => truncateAfterNode(prev, nodeId));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handleSaveTags = useCallback((nextTags: Record<string, string>) => {
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => updateGameTags(prev, nextTags));
     setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    const res = undoHistory(treeHistoryRef.current, {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    });
+    if (!res) return;
+    setTreeHistory(res.history);
+    setGameTree(res.snapshot.tree);
+    setCurrentNodeId(res.snapshot.nodeId);
+    setIsDirty(res.snapshot.isDirty);
+    setSaveStatus(null);
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    const res = redoHistory(treeHistoryRef.current, {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    });
+    if (!res) return;
+    setTreeHistory(res.history);
+    setGameTree(res.snapshot.tree);
+    setCurrentNodeId(res.snapshot.nodeId);
+    setIsDirty(res.snapshot.isDirty);
     setSaveStatus(null);
   }, []);
 
@@ -975,7 +1153,6 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (
         tag === "INPUT" ||
         tag === "TEXTAREA" ||
@@ -984,16 +1161,32 @@ export function App() {
       ) {
         return;
       }
+      if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
+      if (document.querySelector(".promo-picker")) return;
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const keyLower = e.key.toLowerCase();
+        if (keyLower === "z" && !e.shiftKey) {
+          e.preventDefault();
+          handleUndo();
+          return;
+        }
+        if (keyLower === "y" || (keyLower === "z" && e.shiftKey)) {
+          e.preventDefault();
+          handleRedo();
+          return;
+        }
+        return;
+      }
+      if (e.altKey) return;
       if (tag === "BUTTON" && e.key === " ") return;
       if (
-        targetEl?.getAttribute("role") === "separator" ||
-        targetEl?.getAttribute("role") === "tab" ||
-        targetEl?.getAttribute("role") === "radio"
+        targetEl?.getAttribute?.("role") === "separator" ||
+        targetEl?.getAttribute?.("role") === "tab" ||
+        targetEl?.getAttribute?.("role") === "radio"
       ) {
         return;
       }
-      if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
-      if (document.querySelector(".promo-picker")) return;
 
       if (e.key === "ArrowRight") {
         e.preventDefault();
@@ -1046,6 +1239,8 @@ export function App() {
     handleStart,
     handleEnd,
     handleToggleEngine,
+    handleUndo,
+    handleRedo,
   ]);
 
   // Database actions
@@ -1106,6 +1301,7 @@ export function App() {
       setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(targetNodeId);
+      setTreeHistory(createTreeHistory());
       setSelectedGameNum(gameNum);
       setSelectedGameIndex(
         listContextKeyRef.current === capturedListContext
@@ -1161,6 +1357,7 @@ export function App() {
       setGameEpoch((n) => n + 1);
       setGameTree(tree);
       setCurrentNodeId(targetNodeId);
+      setTreeHistory(createTreeHistory());
       setSelectedGameNum(baseId === activeBaseIdRef.current ? gameNum : null);
       setSelectedGameIndex(null);
       setIsDirty(false);
@@ -1191,6 +1388,7 @@ export function App() {
     targetBaseId: number,
     replaceExisting: boolean
   ) => {
+    savingGameRef.current = true;
     setSavingGame(true);
     setSaveStatus(null);
     const submittedTree = gameTree;
@@ -1211,6 +1409,9 @@ export function App() {
       setFilterVersion((v) => v + 1);
 
       if (gameTreeRef.current !== submittedTree) {
+        if (res.replaced) {
+          setTreeHistory((h) => reconcileSavedTree(h, submittedTree));
+        }
         setSaveStatus({
           kind: "ok",
           text: res.replaced
@@ -1231,6 +1432,7 @@ export function App() {
       }
       setGameTree(nextTree);
       setCurrentNodeId(nextNodeId);
+      setTreeHistory(createTreeHistory());
       if (targetBaseId === activeBaseIdRef.current) {
         setSelectedGameNum(res.gameNum);
       }
@@ -1247,6 +1449,7 @@ export function App() {
         text: err instanceof Error ? err.message : String(err),
       });
     } finally {
+      savingGameRef.current = false;
       setSavingGame(false);
     }
   };
@@ -1498,6 +1701,7 @@ export function App() {
         setGameEpoch((n) => n + 1);
         setGameTree(tree);
         setCurrentNodeId(targetNodeId);
+        setTreeHistory(createTreeHistory());
         setSelectedGameNum(row.gameNum);
         setSelectedGameIndex(targetIdx);
         options?.onCommit?.(targetIdx, page.matched);
@@ -1646,7 +1850,50 @@ export function App() {
     rawTopPv.engineId === selectedEngineId
       ? rawTopPv
       : undefined;
+  const handleReloadGame = useCallback(async () => {
+    if (savingGameRef.current) return;
+    const submittedTree = gameTreeRef.current;
+    const baseId = submittedTree.baseId;
+    const gameNum = submittedTree.gameNum;
+    if (baseId === undefined || gameNum === undefined) return;
+    const prevNode =
+      submittedTree.nodes[currentNodeIdRef.current] ??
+      submittedTree.nodes[submittedTree.rootId];
+    const reqId = ++gameLoadReqIdRef.current;
+    try {
+      const detail = await api.getGame(baseId, gameNum);
+      if (
+        gameLoadReqIdRef.current !== reqId ||
+        gameTreeRef.current !== submittedTree ||
+        savingGameRef.current
+      ) {
+        return;
+      }
+      const tree = buildGameTree(detail);
+      const exact = prevNode?.fen
+        ? Object.values(tree.nodes).find(
+            (n) => n.ply === prevNode.ply && n.fen === prevNode.fen
+          )
+        : undefined;
+      setGameEpoch((n) => n + 1);
+      setGameTree(tree);
+      setCurrentNodeId(exact ? exact.id : tree.rootId);
+      setTreeHistory(createTreeHistory());
+      setIsDirty(false);
+      setSaveStatus(null);
+      setQuizFeedback(null);
+      quizHintRevealedAtNodeRef.current = null;
+      setEcoInfo({ eco: detail.eco || "", name: detail.ecoName || "" });
+    } catch (err) {
+      console.error("Failed to reload game:", err);
+    }
+  }, []);
+
   const topTreeMoveUci = treeData?.moves?.[0]?.uci || "";
+  const commentShapes = useMemo(
+    () => (quizMode ? [] : parseCommentShapes(currentNode.comment)),
+    [quizMode, currentNode.comment]
+  );
 
   const filterSummary =
     activeHeaderFilter || filterByPosition
@@ -1759,6 +2006,7 @@ export function App() {
               setGameEpoch((n) => n + 1);
               setGameTree(createEmptyTree());
               setCurrentNodeId("root");
+              setTreeHistory(createTreeHistory());
               setSelectedGameNum(null);
               setSelectedGameIndex(null);
               setIsDirty(false);
@@ -1779,6 +2027,7 @@ export function App() {
             evalMate={topPv?.scoreMate}
             bestMoveUci={engineRunning ? topPv?.pvUci?.[0] : undefined}
             topTreeMoveUci={topTreeMoveUci}
+            commentShapes={commentShapes}
             quizHint={
               quizMode && nextMainlineUci && nextMainlineId
                 ? {
@@ -1895,6 +2144,17 @@ export function App() {
             collapsed={isSinglePane && !quizMode ? false : notationCollapsed}
             onToggleCollapse={() => setNotationCollapsed((v) => !v)}
             quizMode={quizMode}
+            canUndo={treeHistory.past.length > 0}
+            canRedo={treeHistory.future.length > 0}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canReload={
+              isDirty &&
+              !savingGame &&
+              gameTree.baseId !== undefined &&
+              gameTree.gameNum !== undefined
+            }
+            onReload={() => void handleReloadGame()}
           />
         );
       case "explorer":
@@ -2166,6 +2426,7 @@ export function App() {
           setGameEpoch((n) => n + 1);
           setGameTree(tree);
           setCurrentNodeId(targetNodeId);
+          setTreeHistory(createTreeHistory());
           setSelectedGameNum(null);
           setSelectedGameIndex(null);
           setIsDirty(true);

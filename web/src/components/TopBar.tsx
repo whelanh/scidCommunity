@@ -983,6 +983,8 @@ export function TopBar({
           <span>Start / End of line</span>
           <kbd>PgUp / PgDn</kbd>
           <span>Previous / Next game in active DB</span>
+          <kbd>Ctrl+Z / Ctrl+Y</kbd>
+          <span>Undo / Redo move or edit</span>
           <kbd>r</kbd>
           <span>Random game in active DB</span>
           <kbd>f</kbd>
