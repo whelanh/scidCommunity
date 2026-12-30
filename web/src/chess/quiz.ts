@@ -238,8 +238,8 @@ export function moverWinLossPct(
 
 /**
  * Classify an off-mainline guess from its mover Win% delta vs. the mainline:
- *   <= 3% -> strong-alt (full credit)
- *   <= 8% -> playable-alt (partial credit)
+ *   <= 3% -> strong-alt (full accuracy credit)
+ *   <= 8% -> playable-alt (shown as playable; no accuracy credit)
  *   >  8% -> off-mainline (miss)
  */
 export function gradeAlternativeMove(

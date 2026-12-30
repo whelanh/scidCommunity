@@ -1154,6 +1154,27 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	const int port = srv.bind_to_any_port("127.0.0.1");
 	ASSERT_GT(port, 0);
 	std::thread serverThread([&]() { srv.listen_after_bind(); });
+	struct Guard {
+		httplib::Server& srv;
+		std::thread& thread;
+		scidweb::UciManager& uci;
+		const fs::path& workdir;
+		~Guard() {
+			srv.stop();
+			if (thread.joinable()) thread.join();
+			uci.shutdown();
+			fs::remove_all(workdir);
+		}
+	} cleanup{srv, serverThread, uci, workdir};
+
+	// Start a live analysis on "eval-s1" so we verify ::oneshot leaves it running.
+	std::string startErr;
+	const std::string liveFen =
+	    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	ASSERT_TRUE(
+	    uci.startAnalysis("eval-s1", "fake", liveFen, 1, 1, 16, startErr))
+	    << startErr;
+	ASSERT_TRUE(uci.isSearching("eval-s1"));
 
 	httplib::Client cli("127.0.0.1", port);
 	const std::string sameOrigin = "http://127.0.0.1:" + std::to_string(port);
@@ -1179,12 +1200,8 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	EXPECT_EQ(body["pvSan"][0].get<std::string>(), "c5");
 	EXPECT_EQ(body["depth"].get<int>(), 10);
 
-	// Isolated ::oneshot slot must not mark the main SSE session as searching.
-	EXPECT_FALSE(uci.isSearching("eval-s1"));
-
-	srv.stop();
-	if (serverThread.joinable()) serverThread.join();
-	uci.shutdown();
-	fs::remove_all(workdir);
+	// Isolated ::oneshot slot must leave the main SSE analysis session running.
+	EXPECT_TRUE(uci.isSearching("eval-s1"));
+	uci.stopAnalysis("eval-s1");
 }
 #endif

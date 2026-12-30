@@ -130,6 +130,7 @@ private:
 		std::string currentFen;
 		std::optional<UciInfoLine> lastEvalInfo;
 		std::string lastBestmove;
+		bool captureStoppedBestmove = false;
 		bool searching = false;
 		bool evicted = false;
 		uint64_t searchGen = 0;

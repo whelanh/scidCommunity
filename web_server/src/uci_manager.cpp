@@ -367,6 +367,11 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 							std::lock_guard<std::mutex> lk(sp->mu);
 							if (sp->pendingBestmoves > 0) {
 								--sp->pendingBestmoves;
+								if (sp->pendingBestmoves == 0 &&
+								    sp->captureStoppedBestmove) {
+									sp->lastBestmove = best;
+									sp->captureStoppedBestmove = false;
+								}
 							} else {
 								sp->searching = false;
 								sp->lastBestmove = best;
@@ -496,10 +501,12 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 			if (s->searching) {
 				s->pendingBestmoves += 1;
 				s->searching = false;
+				s->captureStoppedBestmove = false;
 				s->currentFen.clear();
 				needStop = true;
 				needWait = true;
 			} else if (s->pendingBestmoves > 0) {
+				s->captureStoppedBestmove = false;
 				needWait = true;
 			}
 		}
@@ -649,10 +656,12 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 			if (s->searching) {
 				s->pendingBestmoves += 1;
 				s->searching = false;
+				s->captureStoppedBestmove = false;
 				s->currentFen.clear();
 				needStop = true;
 				needWait = true;
 			} else if (s->pendingBestmoves > 0) {
+				s->captureStoppedBestmove = false;
 				needWait = true;
 			}
 		}
@@ -690,6 +699,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 		s->currentFen = fen;
 		s->lastEvalInfo.reset();
 		s->lastBestmove.clear();
+		s->captureStoppedBestmove = false;
 		s->searching = true;
 		s->searchGen = nextSearchGen_.fetch_add(1, std::memory_order_relaxed);
 		s->searchStartedAt = now;
@@ -719,6 +729,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 			std::lock_guard<std::mutex> lk(s->mu);
 			if (s->searching) {
 				s->pendingBestmoves += 1;
+				s->captureStoppedBestmove = true;
 				s->searching = false;
 			}
 		}
@@ -739,6 +750,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 		s->lastActivity = now;
 		s->disconnectedAt = now;
 		s->currentFen.clear();
+		s->captureStoppedBestmove = false;
 		captured = s->lastEvalInfo;
 		best = s->lastBestmove;
 		exited = s->readerExited.load(std::memory_order_acquire);
