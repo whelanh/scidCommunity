@@ -96,6 +96,37 @@ destroy $w
 update
 checkEq "the command does not run" $::ran {}
 
+puts "\na window recreated at the same path is left alone"
+set w .shown4b
+toplevel $w
+update
+set ::ran {}
+::win::afterShown $w { lappend ::ran old }
+# A Map event on the mapped window queues the command now; the destroy and
+# recreate happen before the idle turns that would run it.
+event generate $w <Map>
+destroy $w
+toplevel $w
+update
+checkEq "the old command does not run against the replacement" $::ran {}
+set ::ran2 {}
+::win::afterShown $w { lappend ::ran2 new }
+update
+checkEq "a command queued by the replacement runs" $::ran2 new
+destroy $w
+
+puts "\nthe window's own Destroy handler still runs"
+set w .shown4c
+toplevel $w
+set ::gone 0
+bind $w <Destroy> { if {"%W" eq ".shown4c"} { incr ::gone } }
+set ::ran {}
+::win::afterShown $w { lappend ::ran run }
+event generate $w <Map>
+destroy $w
+update
+checkEq "the Destroy handler it already had ran" $::gone 1
+
 puts "\na window that is already mapped"
 set w .shown5
 toplevel $w
