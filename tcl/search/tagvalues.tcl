@@ -144,8 +144,24 @@ proc ::search::tagvalues::Open {searchWnd {kind tag}} {
     }
   }} $w %W]
 
+  bind $searchWnd <<SearchTargetChanged>> \
+      [list ::search::tagvalues::targetChanged_ $searchWnd]
+
   ::search::tagvalues::fill_ $w
   focus $w.list.tree
+}
+
+# ::search::tagvalues::targetChanged_ searchWnd
+#   Closes the lists of a Header Search window that now searches other
+#   databases: their numbers would not be the games a click finds, and a
+#   replacement would change databases that are no longer chosen.
+proc ::search::tagvalues::targetChanged_ {searchWnd} {
+  variable bases_
+  foreach w [list $searchWnd.tagvalues $searchWnd.ecocodes] {
+    if {[winfo exists $w] && [lsort $bases_($w)] ne [lsort $::search::dbase_($searchWnd)]} {
+      destroy $w
+    }
+  }
 }
 
 # ::search::tagvalues::read_ w
@@ -191,9 +207,11 @@ proc ::search::tagvalues::ecoNames_ {} {
   set names {}
   foreach letter {A B C D E} {
     for {set i 0} {$i < 10} {incr i} {
-      # Asked for two characters, the summary has only one line for each code.
+      # Asked for two characters, the summary has only the first line of each
+      # group of lines with the same code. A code can have more than one group.
       foreach line [split [sc_eco summary $letter$i 0] "\n"] {
-        if {[regexp {^([A-E]\d\d)\w*\s+\[([^\]]*)\]} $line -> code name]} {
+        if {[regexp {^([A-E]\d\d)\w*\s+\[([^\]]*)\]} $line -> code name] &&
+            ![dict exists $names $code]} {
           dict set names $code $name
         }
       }

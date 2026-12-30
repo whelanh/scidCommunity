@@ -245,14 +245,15 @@ proc ::search::openMembers_ {w} {
 }
 
 # ::search::targetChanged_ w
-#   After the selection changed: reopen the member list, say what it is, and
-#   refresh the filter label.
+#   After the selection changed: reopen the member list, say what it is,
+#   refresh the filter label, and tell the windows opened from this one.
 proc ::search::targetChanged_ {w} {
   set ::search::dbase_($w) [::search::openMembers_ $w]
   if {[winfo exists $w.refdb.summary]} {
     $w.refdb.summary configure -text [::search::targetDescription_ $w]
   }
   ::search::refresh_ $w
+  if {[winfo exists $w]} { event generate $w <<SearchTargetChanged>> }
 }
 
 # ::search::targetDescription_ w

@@ -176,7 +176,7 @@ foreach {code n} {B12 1 B12i 2 B90 3 C00 1 E99 1 "" 2} {
     for {set i 0} {$i < $n} {incr i} {
         puts $h "\[White \"$code\"\]"
         if {$code ne ""} { puts $h "\[ECO \"$code\"\]" }
-        puts $h "\n1. e4 *\n"
+        puts $h "\[Annotator \"Someone\"\]\n\n1. e4 *\n"
     }
     close $h
     sc_base import $textBase $file
@@ -192,7 +192,9 @@ set h [open $file w]
 puts $h "B12a \"Caro-Kann: 2.d4\"  1.e4 c6 2.d4 *
 B12i \"Caro-Kann: Advance\"  1.e4 c6 2.d4 d5 3.e5 *
 B90 \"Sicilian: Najdorf\"  1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 *
-C00 \"French Defence\"  1.e4 e6 *"
+C00 \"French Defence\"  1.e4 e6 *
+B13 \"Caro-Kann: Exchange\"  1.e4 c6 2.d4 d5 3.exd5 *
+B12z \"Caro-Kann: a line apart from the others\"  1.e4 c6 2.d4 d5 3.Nd2 *"
 close $h
 sc_eco read $file
 $s.options.eco.range invoke
@@ -225,6 +227,19 @@ check "consecutive codes are searched as a range" \
 settle
 check "codes with another one between them are not a range" \
     [$w.buttons.search instate disabled] 1
+
+# Another choice of databases: the list would go on showing, and replacing in,
+# the ones it was read from.
+set w2 $s.tagvalues
+set ::sTagName Annotator
+$s.options.tagpair.list invoke
+settle
+::search::targetChanged_ $s
+check "the lists stay open while the databases are the same" \
+    [list [winfo exists $w] [winfo exists $w2]] {1 1}
+set ::search::target_($s) [dict create kind databases paths [list [::dbselect::PathOf $base]]]
+::search::targetChanged_ $s
+check "and close when others are chosen" [list [winfo exists $w] [winfo exists $w2]] {0 0}
 destroy $s
 ::search::header::defaults
 sc_base close $textBase
