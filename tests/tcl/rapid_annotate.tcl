@@ -111,6 +111,10 @@ checkEq "out of the main line's length" [dict get $job total] 4
 # The engine seeded the search from a main-line position; the pane shows that
 # position, not whatever the reader's cursor happens to be.
 namespace eval ::enginewin {}
+# A paused window (the reader pressed Stop) publishes no progress; the app's
+# statePaused is stubbed here because this harness has no engine windows.
+set ::enginewinPaused {}
+proc ::enginewin::statePaused {id} { return [expr {$id in $::enginewinPaused}] }
 set ::enginewin::pv_(pos,1) {position startpos moves e2e4 e7e5}
 ::rapid_annotate::publishProgress 1
 checkEq "the board is the position the engine searched" \
@@ -152,6 +156,16 @@ checkEq "the rapid run owns it again" [dict get [::reviewprogress::job] source] 
 checkEq "the end of the pass ends the job" [::reviewprogress::job] {}
 checkEq "and leaves no progress line behind" \
     [::reviewprogress::progressText [::reviewprogress::job]] {No review is running}
+
+puts "\na paused engine window publishes no progress"
+set ::enginewinPaused {1}
+::rapid_annotate::publishProgress 1
+checkEq "a paused window does not begin a rapid job" [::reviewprogress::job] {}
+set ::enginewinPaused {}
+::rapid_annotate::publishProgress 1
+checkEq "unpaused, the next line owns the board again" \
+    [dict get [::reviewprogress::job] source] rapid
+::rapid_annotate::progressDone
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

@@ -110,6 +110,23 @@ catch { ::enginewin::stop 1 }
 waitPane
 checkEq "stopping the engine ends its rapid job" [::reviewprogress::job] {}
 check "the pane shows idle" [paneIdle] [paneText]
+
+puts "\na queued evaluation on the stopped window adds no job"
+# The network protocol delivers queued InfoPV lines straight to the callback;
+# after Stop the window is paused, and a line still reaches record.
+sc_game load 1
+set ::enginewin::pv_(btm,1) 0
+set ::enginewin::pv_(pos,1) {position startpos moves e4 e5 Nf3 Nc6}
+set ::enginewin_autorun(1) {{movetime 50}}
+set key "[sc_base current],[sc_game number]"
+unset -nocomplain ::rapid_annotate::scores($key)
+::rapid_annotate::record 1 {1} 10 50 cp e2e4
+checkEq "recording a line on the paused window begins no rapid job" \
+    [::reviewprogress::job] {}
+check "the evaluation is still recorded" \
+    [dict exists $::rapid_annotate::scores($key) 1] \
+    [expr {[info exists ::rapid_annotate::scores($key)] ? $::rapid_annotate::scores($key) : "unset"}]
+unset -nocomplain ::rapid_annotate::scores($key)
 ::win::closeWindow .engineWin1
 
 puts "\n$checks checks, $fails failures"
