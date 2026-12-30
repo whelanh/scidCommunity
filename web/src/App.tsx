@@ -386,6 +386,7 @@ export function App() {
   const quizColorRef = useRef(quizColor);
   quizColorRef.current = quizColor;
   const quizFeedbackSeqRef = useRef(0);
+  const quizScoreResetSeqRef = useRef(0);
   const quizHintRevealedAtNodeRef = useRef<string | null>(null);
   const [showArrows, setShowArrows] = useState(true);
   const [notationCollapsed, setNotationCollapsed] = useState(false);
@@ -895,7 +896,10 @@ export function App() {
           Boolean(mainlineNode?.fen);
         const feedbackId = ++quizFeedbackSeqRef.current;
         const capturedEpoch = gameEpochRef.current;
-        setQuizScore((prev) => recordQuizOutcome(prev, posKey, outcome));
+        const capturedResetSeq = quizScoreResetSeqRef.current;
+        setQuizScore((prev) =>
+          recordQuizOutcome(prev, posKey, outcome, feedbackId)
+        );
         setQuizFeedback({
           gameEpoch: capturedEpoch,
           feedback: {
@@ -923,14 +927,15 @@ export function App() {
                 fen: playedNode.fen,
                 movetimeMs: budget,
               });
-              if (quizFeedbackSeqRef.current !== feedbackId) return;
               const mainEval = await api.evalPosition({
                 sessionId: sid,
                 engineId: engId,
                 fen: mainlineNode.fen,
                 movetimeMs: budget,
               });
-              if (quizFeedbackSeqRef.current !== feedbackId) return;
+              if (playedEval.bound || mainEval.bound) {
+                throw new Error("Bounded score — try a higher eval budget");
+              }
               if (
                 (playedEval.scoreCp === undefined &&
                   playedEval.scoreMate === undefined) ||
@@ -945,7 +950,14 @@ export function App() {
                 whiteMoved
               );
               const graded = gradeAlternativeMove(deltaWinPct);
-              setQuizScore((prev) => upgradeQuizOutcome(prev, posKey, graded));
+              // Upgrade first-attempt score even if the user retried before
+              // eval returned, guarded by reset sequence + owning attempt id.
+              setQuizScore((prev) =>
+                quizScoreResetSeqRef.current === capturedResetSeq
+                  ? upgradeQuizOutcome(prev, posKey, graded, feedbackId)
+                  : prev
+              );
+              if (quizFeedbackSeqRef.current !== feedbackId) return;
               setQuizFeedback((prev) => {
                 if (
                   !prev ||
@@ -2166,6 +2178,7 @@ export function App() {
   }, []);
 
   const handleResetQuizScore = useCallback(() => {
+    quizScoreResetSeqRef.current += 1;
     setQuizScore(createQuizScore());
     setQuizFeedback(null);
   }, []);

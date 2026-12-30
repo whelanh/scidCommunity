@@ -289,6 +289,20 @@ std::string sessionSlotKey(const std::string& sessionId, bool oneshot) {
 	return std::string(oneshot ? "eval:" : "live:") +
 	       (sessionId.empty() ? "default" : sessionId);
 }
+
+bool validateFenForUci(const std::string& fen, std::string& errorOut) {
+	if (fen.find_first_of("\r\n") != std::string::npos ||
+	    fen.find('\0') != std::string::npos) {
+		errorOut = "Invalid FEN";
+		return false;
+	}
+	Position checkPos;
+	if (checkPos.ReadFromFEN(fen.c_str()) != OK) {
+		errorOut = "Invalid FEN";
+		return false;
+	}
+	return true;
+}
 } // namespace
 
 std::shared_ptr<UciManager::Session>
@@ -458,9 +472,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 		errorOut = "Unknown engineId: " + engineId;
 		return false;
 	}
-	Position checkPos;
-	if (checkPos.ReadFromFEN(fen.c_str()) != OK) {
-		errorOut = "Invalid FEN";
+	if (!validateFenForUci(fen, errorOut)) {
 		return false;
 	}
 
@@ -607,9 +619,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 		errorOut = "Unknown engineId: " + engineId;
 		return false;
 	}
-	Position checkPos;
-	if (checkPos.ReadFromFEN(fen.c_str()) != OK) {
-		errorOut = "Invalid FEN";
+	if (!validateFenForUci(fen, errorOut)) {
 		return false;
 	}
 

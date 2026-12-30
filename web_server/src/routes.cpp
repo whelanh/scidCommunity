@@ -671,6 +671,7 @@ void registerRoutes(httplib::Server& server, BaseManager& bases,
 		};
 		if (info.scoreCp) out["scoreCp"] = *info.scoreCp;
 		if (info.scoreMate) out["scoreMate"] = *info.scoreMate;
+		if (!info.bound.empty()) out["bound"] = info.bound;
 		sendJson(res, 200, out);
 	});
 

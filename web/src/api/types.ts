@@ -192,6 +192,7 @@ export interface EngineEvalResponse {
   seldepth: number;
   scoreCp?: number;
   scoreMate?: number;
+  bound?: string;
   nodes: number;
   nps: number;
   timeMs: number;

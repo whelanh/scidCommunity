@@ -309,17 +309,19 @@ test("cpToWinPct, moverWinLossPct, and gradeAlternativeMove grade multi-solution
 
 test("upgradeQuizOutcome upgrades only off-mainline and credits strong-alt in summary", () => {
   let score = createQuizScore();
-  score = recordQuizOutcome(score, "n1", "off-mainline");
-  score = recordQuizOutcome(score, "n2", "off-mainline");
-  score = recordQuizOutcome(score, "n3", "sideline");
-  score = recordQuizOutcome(score, "n4", "correct");
+  score = recordQuizOutcome(score, "n1", "off-mainline", 10);
+  score = recordQuizOutcome(score, "n2", "off-mainline", 20);
+  score = recordQuizOutcome(score, "n3", "sideline", 30);
+  score = recordQuizOutcome(score, "n4", "correct", 40);
 
-  // Upgrading off-mainline -> strong-alt and playable-alt works
-  score = upgradeQuizOutcome(score, "n1", "strong-alt");
-  score = upgradeQuizOutcome(score, "n2", "playable-alt");
+  // A retry with a different attemptId must NOT upgrade the first attempt
+  assert.equal(upgradeQuizOutcome(score, "n1", "strong-alt", 99), score);
+  // Upgrading off-mainline -> strong-alt and playable-alt works for owning attemptId
+  score = upgradeQuizOutcome(score, "n1", "strong-alt", 10);
+  score = upgradeQuizOutcome(score, "n2", "playable-alt", 20);
   // Non-off-mainline outcomes are untouched
-  assert.equal(upgradeQuizOutcome(score, "n3", "strong-alt"), score);
-  assert.equal(upgradeQuizOutcome(score, "n1", "playable-alt"), score);
+  assert.equal(upgradeQuizOutcome(score, "n3", "strong-alt", 30), score);
+  assert.equal(upgradeQuizOutcome(score, "n1", "playable-alt", 10), score);
 
   assert.deepEqual(summarizeQuizScore(score), {
     correct: 1,

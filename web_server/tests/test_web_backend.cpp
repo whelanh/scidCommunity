@@ -1215,6 +1215,26 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	EXPECT_TRUE(uci.isSearching("eval-s1"));
 	EXPECT_TRUE(uci.isSearching("eval-s1::oneshot"));
 	EXPECT_TRUE(uci.isSearching("eval:eval-s1"));
+
+	// Reject FEN strings containing line breaks (UCI command injection guard).
+	auto badFenRes = cli.Post(
+	    "/api/v1/engine/eval",
+	    {{"Origin", sameOrigin}, {"X-Scid-Token", cfg.authToken}},
+	    nlohmann::json({
+	        {"sessionId", "eval-s1"},
+	        {"engineId", "fake"},
+	        {"fen", fen + "\nsetoption name Threads value 64"},
+	        {"movetimeMs", 500},
+	    }).dump(),
+	    "application/json");
+	ASSERT_TRUE(badFenRes);
+	EXPECT_EQ(badFenRes->status, 400);
+
+	std::string badStartErr;
+	EXPECT_FALSE(uci.startAnalysis(
+	    "eval-s1", "fake", fen + "\nsetoption name Threads value 64", 1, 1, 16,
+	    badStartErr));
+
 	uci.stopAnalysis("eval-s1");
 	uci.stopAnalysis("eval-s1::oneshot");
 	uci.stopAnalysis("eval:eval-s1");

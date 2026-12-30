@@ -34,6 +34,8 @@ export interface QuizFeedback {
 export interface QuizScoreState {
   /** First-attempt outcome keyed by quizzed parent nodeId. */
   outcomesByNodeId: Record<string, QuizGuessOutcome>;
+  /** Guess attempt identity that created each first-attempt record. */
+  attemptIdsByNodeId?: Record<string, number>;
 }
 
 export interface QuizScoreTotals {
@@ -60,7 +62,7 @@ export function sanitizeEvalBudgetMs(raw: unknown): number {
 }
 
 export function createQuizScore(): QuizScoreState {
-  return { outcomesByNodeId: {} };
+  return { outcomesByNodeId: {}, attemptIdsByNodeId: {} };
 }
 
 /**
@@ -120,7 +122,8 @@ export function classifyQuizMove(
 export function recordQuizOutcome(
   state: QuizScoreState,
   fromNodeId: string,
-  outcome: QuizGuessOutcome
+  outcome: QuizGuessOutcome,
+  attemptId?: number
 ): QuizScoreState {
   if (Object.prototype.hasOwnProperty.call(state.outcomesByNodeId, fromNodeId)) {
     return state;
@@ -130,6 +133,13 @@ export function recordQuizOutcome(
       ...state.outcomesByNodeId,
       [fromNodeId]: outcome,
     },
+    attemptIdsByNodeId:
+      attemptId !== undefined
+        ? {
+            ...state.attemptIdsByNodeId,
+            [fromNodeId]: attemptId,
+          }
+        : state.attemptIdsByNodeId,
   };
 }
 
@@ -189,13 +199,21 @@ export function summarizeQuizScore(state: QuizScoreState): QuizScoreTotals {
 export function upgradeQuizOutcome(
   state: QuizScoreState,
   fromNodeId: string,
-  nextOutcome: QuizGuessOutcome
+  nextOutcome: QuizGuessOutcome,
+  attemptId?: number
 ): QuizScoreState {
   if (state.outcomesByNodeId[fromNodeId] !== "off-mainline") {
     return state;
   }
+  if (
+    attemptId !== undefined &&
+    state.attemptIdsByNodeId?.[fromNodeId] !== attemptId
+  ) {
+    return state;
+  }
   if (nextOutcome === "off-mainline") return state;
   return {
+    ...state,
     outcomesByNodeId: {
       ...state.outcomesByNodeId,
       [fromNodeId]: nextOutcome,
