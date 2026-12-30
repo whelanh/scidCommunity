@@ -284,9 +284,16 @@ const EngineSpec* UciManager::findEngine(const std::string& engineId) const {
 	return nullptr;
 }
 
+namespace {
+std::string sessionSlotKey(const std::string& sessionId, bool oneshot) {
+	return std::string(oneshot ? "eval:" : "live:") +
+	       (sessionId.empty() ? "default" : sessionId);
+}
+} // namespace
+
 std::shared_ptr<UciManager::Session>
-UciManager::getOrCreateSession(const std::string& sessionId) {
-	std::string key = sessionId.empty() ? "default" : sessionId;
+UciManager::getOrCreateSession(const std::string& sessionId, bool oneshot) {
+	const std::string key = sessionSlotKey(sessionId, oneshot);
 	std::lock_guard<std::mutex> lock(sessionsMu_);
 	auto& s = sessions_[key];
 	if (!s) {
@@ -296,8 +303,8 @@ UciManager::getOrCreateSession(const std::string& sessionId) {
 }
 
 std::shared_ptr<UciManager::Session>
-UciManager::findSession(const std::string& sessionId) const {
-	std::string key = sessionId.empty() ? "default" : sessionId;
+UciManager::findSession(const std::string& sessionId, bool oneshot) const {
+	const std::string key = sessionSlotKey(sessionId, oneshot);
 	std::lock_guard<std::mutex> lock(sessionsMu_);
 	auto it = sessions_.find(key);
 	return it == sessions_.end() ? nullptr : it->second;
@@ -613,9 +620,6 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 	threads = std::clamp(threads > 0 ? threads : defaultOneShotThreads, 1, 32);
 	hashMb = std::clamp(hashMb > 0 ? hashMb : defaultOneShotHash, 16, 4096);
 
-	const std::string slotKey =
-	    (sessionId.empty() ? "default" : sessionId) + "::oneshot";
-
 	std::shared_ptr<Session> s;
 	std::unique_lock<std::mutex> lifecycleLock;
 	for (;;) {
@@ -623,7 +627,7 @@ bool UciManager::evaluatePosition(const std::string& sessionId,
 			errorOut = "Server is shutting down";
 			return false;
 		}
-		s = getOrCreateSession(slotKey);
+		s = getOrCreateSession(sessionId, /*oneshot=*/true);
 		lifecycleLock = std::unique_lock<std::mutex>(s->lifecycleMu);
 		{
 			std::lock_guard<std::mutex> lk(s->mu);

@@ -150,8 +150,10 @@ private:
 		void stopProcess();
 	};
 
-	std::shared_ptr<Session> getOrCreateSession(const std::string& sessionId);
-	std::shared_ptr<Session> findSession(const std::string& sessionId) const;
+	std::shared_ptr<Session> getOrCreateSession(const std::string& sessionId,
+	                                            bool oneshot = false);
+	std::shared_ptr<Session> findSession(const std::string& sessionId,
+	                                     bool oneshot = false) const;
 	const EngineSpec* findEngine(const std::string& engineId) const;
 	bool spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 	                  int threads, int hashMb, std::string& errorOut);

@@ -1167,14 +1167,23 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 		}
 	} cleanup{srv, serverThread, uci, workdir};
 
-	// Start a live analysis on "eval-s1" so we verify ::oneshot leaves it running.
+	// Start live analyses on both "eval-s1" and "eval:eval-s1" / "eval-s1::oneshot"
+	// to prove the oneshot namespace is disjoint from caller session IDs.
 	std::string startErr;
 	const std::string liveFen =
 	    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 	ASSERT_TRUE(
 	    uci.startAnalysis("eval-s1", "fake", liveFen, 1, 1, 16, startErr))
 	    << startErr;
+	ASSERT_TRUE(uci.startAnalysis("eval-s1::oneshot", "fake", liveFen, 1, 1,
+	                              16, startErr))
+	    << startErr;
+	ASSERT_TRUE(
+	    uci.startAnalysis("eval:eval-s1", "fake", liveFen, 1, 1, 16, startErr))
+	    << startErr;
 	ASSERT_TRUE(uci.isSearching("eval-s1"));
+	ASSERT_TRUE(uci.isSearching("eval-s1::oneshot"));
+	ASSERT_TRUE(uci.isSearching("eval:eval-s1"));
 
 	httplib::Client cli("127.0.0.1", port);
 	const std::string sameOrigin = "http://127.0.0.1:" + std::to_string(port);
@@ -1200,8 +1209,12 @@ TEST(UciManagerProcess, OneShotEvalReturnsScoreAndBestmoveViaHttp) {
 	EXPECT_EQ(body["pvSan"][0].get<std::string>(), "c5");
 	EXPECT_EQ(body["depth"].get<int>(), 10);
 
-	// Isolated ::oneshot slot must leave the main SSE analysis session running.
+	// Disjoint oneshot namespace must leave all live sessions running.
 	EXPECT_TRUE(uci.isSearching("eval-s1"));
+	EXPECT_TRUE(uci.isSearching("eval-s1::oneshot"));
+	EXPECT_TRUE(uci.isSearching("eval:eval-s1"));
 	uci.stopAnalysis("eval-s1");
+	uci.stopAnalysis("eval-s1::oneshot");
+	uci.stopAnalysis("eval:eval-s1");
 }
 #endif
