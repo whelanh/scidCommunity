@@ -20,6 +20,7 @@ import { parseCommentShapes } from "./chess/commentTags";
 import {
   createTreeHistory,
   pushHistory,
+  reconcileSavedTree,
   redoHistory,
   undoHistory,
   type TreeHistory,
@@ -474,6 +475,9 @@ export function App() {
 
   // Bootstrap initial state
   useEffect(() => {
+    const bootstrapLoadGen = gameLoadReqIdRef.current;
+    const bootstrapTree = gameTreeRef.current;
+
     api
       .health()
       .then((healthRes) => {
@@ -503,12 +507,20 @@ export function App() {
           const initialBase = savedBase ?? sorted[0];
           setActiveBaseId(initialBase.baseId);
 
-          if (savedBase && saved?.gameNum) {
+          const canAutoRestore =
+            gameLoadReqIdRef.current === bootstrapLoadGen &&
+            gameTreeRef.current === bootstrapTree;
+          if (savedBase && saved?.gameNum && canAutoRestore) {
             const reqId = ++gameLoadReqIdRef.current;
             api
               .getGame(savedBase.baseId, saved.gameNum)
               .then((detail) => {
-                if (gameLoadReqIdRef.current !== reqId) return;
+                if (
+                  gameLoadReqIdRef.current !== reqId ||
+                  gameTreeRef.current !== bootstrapTree
+                ) {
+                  return;
+                }
                 const tree = buildGameTree(detail);
                 let restoredNodeId = tree.rootId;
                 if (saved.fen) {
@@ -810,13 +822,12 @@ export function App() {
         : null;
       quizHintRevealedAtNodeRef.current = null;
       if (next.tree !== gameTree) {
-        setTreeHistory((h) =>
-          pushHistory(h, {
-            tree: gameTree,
-            nodeId: currentNodeId,
-            isDirty: isDirtyRef.current,
-          })
-        );
+        const snapshot = {
+          tree: gameTree,
+          nodeId: currentNodeId,
+          isDirty: isDirtyRef.current,
+        };
+        setTreeHistory((h) => pushHistory(h, snapshot));
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
         setSaveStatus(null);
@@ -853,13 +864,12 @@ export function App() {
       const next = playUciMoves(gameTree, currentNodeId, ucis);
       if (!next) return;
       if (next.tree !== gameTree) {
-        setTreeHistory((h) =>
-          pushHistory(h, {
-            tree: gameTree,
-            nodeId: currentNodeId,
-            isDirty: isDirtyRef.current,
-          })
-        );
+        const snapshot = {
+          tree: gameTree,
+          nodeId: currentNodeId,
+          isDirty: isDirtyRef.current,
+        };
+        setTreeHistory((h) => pushHistory(h, snapshot));
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
         setSaveStatus(null);
@@ -871,43 +881,36 @@ export function App() {
 
   // Game editing callbacks
   const handleCommentChange = useCallback((nodeId: string, comment: string) => {
-    setTreeHistory((h) =>
-      pushHistory(
-        h,
-        {
-          tree: gameTreeRef.current,
-          nodeId: currentNodeIdRef.current,
-          isDirty: isDirtyRef.current,
-        },
-        `comment:${nodeId}`
-      )
-    );
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot, `comment:${nodeId}`));
     setGameTree((prev) => setNodeComment(prev, nodeId, comment));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handleToggleNag = useCallback((nodeId: string, glyph: string) => {
-    setTreeHistory((h) =>
-      pushHistory(h, {
-        tree: gameTreeRef.current,
-        nodeId: currentNodeIdRef.current,
-        isDirty: isDirtyRef.current,
-      })
-    );
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => toggleNodeNag(prev, nodeId, glyph));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handlePromoteVariation = useCallback((nodeId: string) => {
-    setTreeHistory((h) =>
-      pushHistory(h, {
-        tree: gameTreeRef.current,
-        nodeId: currentNodeIdRef.current,
-        isDirty: isDirtyRef.current,
-      })
-    );
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => promoteVariation(prev, nodeId));
     setIsDirty(true);
     setSaveStatus(null);
@@ -915,13 +918,12 @@ export function App() {
 
   const handleDeleteFromNode = useCallback(
     (nodeId: string) => {
-      setTreeHistory((h) =>
-        pushHistory(h, {
-          tree: gameTree,
-          nodeId: currentNodeId,
-          isDirty: isDirtyRef.current,
-        })
-      );
+      const snapshot = {
+        tree: gameTree,
+        nodeId: currentNodeId,
+        isDirty: isDirtyRef.current,
+      };
+      setTreeHistory((h) => pushHistory(h, snapshot));
       const res = deleteFromNode(gameTree, nodeId);
       setGameTree(res.tree);
       setCurrentNodeId(res.nextNodeId);
@@ -932,26 +934,24 @@ export function App() {
   );
 
   const handleTruncateAfterNode = useCallback((nodeId: string) => {
-    setTreeHistory((h) =>
-      pushHistory(h, {
-        tree: gameTreeRef.current,
-        nodeId: currentNodeIdRef.current,
-        isDirty: isDirtyRef.current,
-      })
-    );
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => truncateAfterNode(prev, nodeId));
     setIsDirty(true);
     setSaveStatus(null);
   }, []);
 
   const handleSaveTags = useCallback((nextTags: Record<string, string>) => {
-    setTreeHistory((h) =>
-      pushHistory(h, {
-        tree: gameTreeRef.current,
-        nodeId: currentNodeIdRef.current,
-        isDirty: isDirtyRef.current,
-      })
-    );
+    const snapshot = {
+      tree: gameTreeRef.current,
+      nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
+    };
+    setTreeHistory((h) => pushHistory(h, snapshot));
     setGameTree((prev) => updateGameTags(prev, nextTags));
     setIsDirty(true);
     setSaveStatus(null);
@@ -1406,6 +1406,9 @@ export function App() {
       setFilterVersion((v) => v + 1);
 
       if (gameTreeRef.current !== submittedTree) {
+        if (res.replaced) {
+          setTreeHistory((h) => reconcileSavedTree(h, submittedTree));
+        }
         setSaveStatus({
           kind: "ok",
           text: res.replaced
@@ -1844,16 +1847,22 @@ export function App() {
       ? rawTopPv
       : undefined;
   const handleReloadGame = useCallback(async () => {
-    const baseId = gameTreeRef.current.baseId;
-    const gameNum = gameTreeRef.current.gameNum;
+    const submittedTree = gameTreeRef.current;
+    const baseId = submittedTree.baseId;
+    const gameNum = submittedTree.gameNum;
     if (baseId === undefined || gameNum === undefined) return;
     const prevNode =
-      gameTreeRef.current.nodes[currentNodeIdRef.current] ??
-      gameTreeRef.current.nodes[gameTreeRef.current.rootId];
+      submittedTree.nodes[currentNodeIdRef.current] ??
+      submittedTree.nodes[submittedTree.rootId];
     const reqId = ++gameLoadReqIdRef.current;
     try {
       const detail = await api.getGame(baseId, gameNum);
-      if (gameLoadReqIdRef.current !== reqId) return;
+      if (
+        gameLoadReqIdRef.current !== reqId ||
+        gameTreeRef.current !== submittedTree
+      ) {
+        return;
+      }
       const tree = buildGameTree(detail);
       const exact = prevNode?.fen
         ? Object.values(tree.nodes).find(

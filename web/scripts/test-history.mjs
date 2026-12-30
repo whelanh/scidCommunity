@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   createTreeHistory,
   pushHistory,
+  reconcileSavedTree,
   redoHistory,
   undoHistory,
 } from "../src/chess/history.ts";
@@ -52,15 +53,33 @@ test("pushHistory coalesces consecutive edits with the same coalesceKey", () => 
   h = pushHistory(h, snap("mid2"), "comment:n1");
   assert.equal(h.past.length, 1);
 
-  const u = undoHistory(h, snap("final"));
-  assert.ok(u);
-  assert.equal(u.snapshot.nodeId, "before");
-
-  // Different coalesce key pushes a new snapshot.
-  h = pushHistory(u.history, snap("before"), "comment:n2");
-  assert.equal(h.past.length, 1);
-  h = pushHistory(h, snap("after_n2"), null);
+  // Different coalesce key pushes a new snapshot without undoing first.
+  h = pushHistory(h, snap("before_n2"), "comment:n2");
   assert.equal(h.past.length, 2);
+
+  const u2 = undoHistory(h, snap("after_n2"));
+  assert.ok(u2);
+  assert.equal(u2.snapshot.nodeId, "before_n2");
+
+  const u1 = undoHistory(u2.history, snap("before_n2"));
+  assert.ok(u1);
+  assert.equal(u1.snapshot.nodeId, "before");
+});
+
+test("reconcileSavedTree marks only the saved tree clean across past and future", () => {
+  const s0 = snap("t0", false);
+  const s1 = snap("t1", true);
+  const s2 = snap("t2", true);
+  const h = { past: [s0, s1], future: [s2], lastCoalesceKey: null };
+  const updated = reconcileSavedTree(h, s1.tree);
+  assert.deepEqual(
+    updated.past.map((s) => s.isDirty),
+    [true, false]
+  );
+  assert.deepEqual(
+    updated.future.map((s) => s.isDirty),
+    [true]
+  );
 });
 
 test("pushHistory enforces history limit", () => {

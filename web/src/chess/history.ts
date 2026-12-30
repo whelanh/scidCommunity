@@ -83,3 +83,23 @@ export function redoHistory(
     snapshot,
   };
 }
+
+/**
+ * Reconcile snapshot dirty flags after an in-flight replace save completes
+ * while newer edits are already in the open tree: only the exact snapshot
+ * matching `savedTree` stays clean; all other retained snapshots are dirty.
+ */
+export function reconcileSavedTree(
+  history: TreeHistory,
+  savedTree: GameTree
+): TreeHistory {
+  const update = (snap: TreeSnapshot): TreeSnapshot => {
+    const nextDirty = snap.tree !== savedTree;
+    return snap.isDirty === nextDirty ? snap : { ...snap, isDirty: nextDirty };
+  };
+  return {
+    ...history,
+    past: history.past.map(update),
+    future: history.future.map(update),
+  };
+}
