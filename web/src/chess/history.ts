@@ -3,6 +3,7 @@ import type { GameTree } from "./tree";
 export interface TreeSnapshot {
   tree: GameTree;
   nodeId: string;
+  isDirty: boolean;
 }
 
 export interface TreeHistory {

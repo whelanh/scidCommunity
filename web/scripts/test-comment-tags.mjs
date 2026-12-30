@@ -72,6 +72,9 @@ test("format helpers and evalToChartValue produce expected outputs", () => {
 
   assert.equal(evalToChartValue({ mate: 1 }), 1);
   assert.equal(evalToChartValue({ mate: -1 }), -1);
+  assert.equal(evalToChartValue({ mate: 0 }, false), 1);
+  assert.equal(evalToChartValue({ mate: 0 }, true), -1);
+  assert.equal(evalToChartValue({ mate: 0 }), 0);
   assert.ok(evalToChartValue({ cp: 0 }) === 0);
   assert.ok(evalToChartValue({ cp: 300 }) > 0.5);
   assert.ok(evalToChartValue({ cp: -300 }) < -0.5);
@@ -108,6 +111,10 @@ test("stripDisplayCommandTags removes rendered command tags while preserving pro
   assert.equal(
     stripDisplayCommandTags("Strong idea. [%eval +1.25] [%cal Ge2e4] Watch f7."),
     "Strong idea. Watch f7."
+  );
+  assert.equal(
+    stripDisplayCommandTags("Good idea.\n\n[%clk 0:01:00]\nNext plan"),
+    "Good idea.\n\nNext plan"
   );
   assert.equal(stripDisplayCommandTags("Plain text"), "Plain text");
   assert.equal(stripDisplayCommandTags(undefined), "");

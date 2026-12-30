@@ -174,10 +174,15 @@ export function parseCommentClock(
 /**
  * Map a parsed eval into [-1, 1] using a smooth logistic curve matching
  * BoardPane's evaluation bar, so mate and huge advantages stay readable.
+ * For mate-in-0 (#0, checkmate on the board), `whiteToMove` decides who
+ * was mated (true => Black delivered mate => -1, false => White won => +1).
  */
-export function evalToChartValue(ev: ParsedEval): number {
+export function evalToChartValue(ev: ParsedEval, whiteToMove?: boolean): number {
   if (ev.mate !== undefined) {
-    return ev.mate >= 0 ? 1 : -1;
+    if (ev.mate === 0) {
+      return whiteToMove === true ? -1 : whiteToMove === false ? 1 : 0;
+    }
+    return ev.mate > 0 ? 1 : -1;
   }
   const cp = Math.max(-1200, Math.min(1200, ev.cp ?? 0));
   return 2 / (1 + Math.exp(-0.0038 * cp)) - 1;
@@ -210,8 +215,8 @@ export function formatClockLabel(seconds: number | null): string {
 }
 
 /**
- * True when a comment holds human-readable text after stripping PGN command
- * tags such as [%clk ...], [%eval ...], [%cal ...], and [%csl ...].
+ * Return `comment` with rendered PGN command tags ([%cal], [%csl], [%eval],
+ * and [%clk]) removed for inline display, while preserving paragraph breaks.
  */
 export function stripDisplayCommandTags(
   comment: string | undefined | null
@@ -221,7 +226,10 @@ export function stripDisplayCommandTags(
   // inside a tag body so unclosed "[%" stays linear-time.
   return comment
     .replace(/\[%(?:cal|csl|eval|clk)\s+[^\][]*\]/gi, "")
-    .replace(/\s{2,}/g, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 

@@ -7,33 +7,37 @@ import {
   undoHistory,
 } from "../src/chess/history.ts";
 
-function snap(id) {
+function snap(id, isDirty = false) {
   return {
     nodeId: id,
+    isDirty,
     tree: { rootId: "root", tags: {}, pgn: id, nodes: {} },
   };
 }
 
 test("push, undo, and redo round-trip snapshots cleanly", () => {
   let h = createTreeHistory();
-  h = pushHistory(h, snap("s0"));
-  h = pushHistory(h, snap("s1"));
+  h = pushHistory(h, snap("s0", false));
+  h = pushHistory(h, snap("s1", true));
 
-  const u1 = undoHistory(h, snap("s2"));
+  const u1 = undoHistory(h, snap("s2", true));
   assert.ok(u1);
   assert.equal(u1.snapshot.nodeId, "s1");
+  assert.equal(u1.snapshot.isDirty, true);
   h = u1.history;
 
-  const u2 = undoHistory(h, snap("s1"));
+  const u2 = undoHistory(h, snap("s1", true));
   assert.ok(u2);
   assert.equal(u2.snapshot.nodeId, "s0");
+  assert.equal(u2.snapshot.isDirty, false);
   h = u2.history;
 
-  assert.equal(undoHistory(h, snap("s0")), null);
+  assert.equal(undoHistory(h, snap("s0", false)), null);
 
-  const r1 = redoHistory(h, snap("s0"));
+  const r1 = redoHistory(h, snap("s0", false));
   assert.ok(r1);
   assert.equal(r1.snapshot.nodeId, "s1");
+  assert.equal(r1.snapshot.isDirty, true);
   h = r1.history;
 
   // Pushing a new edit clears the redo branch.

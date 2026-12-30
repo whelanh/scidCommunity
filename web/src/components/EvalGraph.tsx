@@ -54,7 +54,8 @@ export function EvalGraph({ tree, currentNodeId, onSelectNode }: EvalGraphProps)
     for (let i = 0; i < n; i++) {
       const ev = series.points[i].eval;
       if (!ev) continue;
-      const v = evalToChartValue(ev);
+      // series.points[i].isWhite is true when White just moved (so Black is to move).
+      const v = evalToChartValue(ev, !series.points[i].isWhite);
       evalCoords.push({ x: xFor(i), y: MID_Y - v * HALF_H });
     }
   }

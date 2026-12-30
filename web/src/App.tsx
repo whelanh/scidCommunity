@@ -384,6 +384,8 @@ export function App() {
   const [gameListMatched, setGameListMatched] = useState(0);
   const [steppingGame, setSteppingGame] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
   const [savingGame, setSavingGame] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{
     kind: "ok" | "error";
@@ -809,7 +811,11 @@ export function App() {
       quizHintRevealedAtNodeRef.current = null;
       if (next.tree !== gameTree) {
         setTreeHistory((h) =>
-          pushHistory(h, { tree: gameTree, nodeId: currentNodeId })
+          pushHistory(h, {
+            tree: gameTree,
+            nodeId: currentNodeId,
+            isDirty: isDirtyRef.current,
+          })
         );
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
@@ -848,7 +854,11 @@ export function App() {
       if (!next) return;
       if (next.tree !== gameTree) {
         setTreeHistory((h) =>
-          pushHistory(h, { tree: gameTree, nodeId: currentNodeId })
+          pushHistory(h, {
+            tree: gameTree,
+            nodeId: currentNodeId,
+            isDirty: isDirtyRef.current,
+          })
         );
         setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
         setIsDirty(true);
@@ -864,7 +874,11 @@ export function App() {
     setTreeHistory((h) =>
       pushHistory(
         h,
-        { tree: gameTreeRef.current, nodeId: currentNodeIdRef.current },
+        {
+          tree: gameTreeRef.current,
+          nodeId: currentNodeIdRef.current,
+          isDirty: isDirtyRef.current,
+        },
         `comment:${nodeId}`
       )
     );
@@ -878,6 +892,7 @@ export function App() {
       pushHistory(h, {
         tree: gameTreeRef.current,
         nodeId: currentNodeIdRef.current,
+        isDirty: isDirtyRef.current,
       })
     );
     setGameTree((prev) => toggleNodeNag(prev, nodeId, glyph));
@@ -890,6 +905,7 @@ export function App() {
       pushHistory(h, {
         tree: gameTreeRef.current,
         nodeId: currentNodeIdRef.current,
+        isDirty: isDirtyRef.current,
       })
     );
     setGameTree((prev) => promoteVariation(prev, nodeId));
@@ -900,7 +916,11 @@ export function App() {
   const handleDeleteFromNode = useCallback(
     (nodeId: string) => {
       setTreeHistory((h) =>
-        pushHistory(h, { tree: gameTree, nodeId: currentNodeId })
+        pushHistory(h, {
+          tree: gameTree,
+          nodeId: currentNodeId,
+          isDirty: isDirtyRef.current,
+        })
       );
       const res = deleteFromNode(gameTree, nodeId);
       setGameTree(res.tree);
@@ -916,6 +936,7 @@ export function App() {
       pushHistory(h, {
         tree: gameTreeRef.current,
         nodeId: currentNodeIdRef.current,
+        isDirty: isDirtyRef.current,
       })
     );
     setGameTree((prev) => truncateAfterNode(prev, nodeId));
@@ -928,6 +949,7 @@ export function App() {
       pushHistory(h, {
         tree: gameTreeRef.current,
         nodeId: currentNodeIdRef.current,
+        isDirty: isDirtyRef.current,
       })
     );
     setGameTree((prev) => updateGameTags(prev, nextTags));
@@ -939,12 +961,13 @@ export function App() {
     const res = undoHistory(treeHistoryRef.current, {
       tree: gameTreeRef.current,
       nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
     });
     if (!res) return;
     setTreeHistory(res.history);
     setGameTree(res.snapshot.tree);
     setCurrentNodeId(res.snapshot.nodeId);
-    setIsDirty(true);
+    setIsDirty(res.snapshot.isDirty);
     setSaveStatus(null);
   }, []);
 
@@ -952,12 +975,13 @@ export function App() {
     const res = redoHistory(treeHistoryRef.current, {
       tree: gameTreeRef.current,
       nodeId: currentNodeIdRef.current,
+      isDirty: isDirtyRef.current,
     });
     if (!res) return;
     setTreeHistory(res.history);
     setGameTree(res.snapshot.tree);
     setCurrentNodeId(res.snapshot.nodeId);
-    setIsDirty(true);
+    setIsDirty(res.snapshot.isDirty);
     setSaveStatus(null);
   }, []);
 
