@@ -1658,6 +1658,12 @@ translate O UserFlag {Bruker}
 translate O PgnContains {PGN inneholder tekst}
 translate O PgnTag {Tag}
 translate O TagContains {inneholder}
+translate O TagValuesTip {List opp alle verdiene til denne taggen (for eksempel alle kommentatorene) og antall spill for hver enkelt}
+translate O TagValuesNone {Ingen spill har taggen "%s".}
+translate O TagValuesTotal {%1$s navn, %2$s spill}
+translate O TagValuesWritten {Med tekst}
+translate O TagValuesReplaceTip {Velg ett eller flere navn i listen og erstatt dem med dette}
+translate O TagValuesConfirm {Vil du endre taggen "%1$s" for %2$s spill til "%3$s"?}
 translate O Variant {Variant}
 translate O Annotator {Annotator}
 translate O Cmnts {Kun kommenterte spill}

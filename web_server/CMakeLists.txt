@@ -195,7 +195,10 @@ if(GTEST)
   endif()
   # The stand-in UCI engine the engine tests start.
   add_executable(fake_uci_engine tests/fake_uci_engine.cpp)
-  add_executable(scid_web_tests tests/test_web_backend.cpp)
+  # The database file tests of gtest/ run here too: CI runs scid_tests only on
+  # Linux, and src/filemap.h has its own code for Windows.
+  add_executable(scid_web_tests tests/test_web_backend.cpp
+    ../gtest/test_filemap.cpp ../gtest/test_scidbase.cpp)
   target_link_libraries(scid_web_tests PRIVATE scid_web_lib gtest_main)
   add_dependencies(scid_web_tests fake_uci_engine)
   target_compile_definitions(scid_web_tests PRIVATE

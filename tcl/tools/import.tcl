@@ -814,6 +814,8 @@ proc importPgnNoDup {pgnfile title {strip ""}} {
   set err [catch {sc_base import_nodup $base $pgnfile} result]
   closeProgressWindow true
   if {$err} {
+    # Games added before the error or the cancellation stay in the database.
+    after idle "::notify::DatabaseModified $base"
     ERROR::MessageBox
     return 0
   }

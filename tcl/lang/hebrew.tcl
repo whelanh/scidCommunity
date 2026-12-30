@@ -1649,6 +1649,12 @@ translate V UserFlag {מִשׁתַמֵשׁ}
 translate V PgnContains {PGN מכיל טקסט}
 translate V PgnTag {תָג}
 translate V TagContains {מכיל}
+translate V TagValuesTip {רשום את כל הערכים של תג זה (לדוגמה, כל הכותבים) ומספר המשחקים של כל אחד מהם}
+translate V TagValuesNone {לאף משחק אין את התג "%s".}
+translate V TagValuesTotal {%1$s שמות, %2$s משחקים}
+translate V TagValuesWritten {עם טקסט}
+translate V TagValuesReplaceTip {בחר שם אחד או יותר ברשימה והחלף אותם בשם זה}
+translate V TagValuesConfirm {לשנות את התג "%1$s" של %2$s משחקים ל"%3$s"?}
 translate V Variant {גִרְסָה אַחֶרֶת}
 translate V Annotator {פַּרשָׁן}
 translate V Cmnts {משחקים עם הערות בלבד}

@@ -1648,6 +1648,12 @@ translate h UserFlag {उपयोगकर्ता}
 translate h PgnContains {पीजीएन में पाठ शामिल है}
 translate h PgnTag {टैग}
 translate h TagContains {रोकना}
+translate h TagValuesTip {इस टैग के सभी मान (उदाहरण के लिए, सभी एनोटेटर) और प्रत्येक के गेम की संख्या सूचीबद्ध करें}
+translate h TagValuesNone {किसी भी गेम में "%s" टैग नहीं है।}
+translate h TagValuesTotal {%1$s नाम, %2$s खेल}
+translate h TagValuesWritten {पाठ के साथ}
+translate h TagValuesReplaceTip {सूची में एक या अधिक नाम चुनें और उन्हें इस नाम से बदलें}
+translate h TagValuesConfirm {टैग बदलें "%1$s" का %2$s खेल के लिए "%3$s"?}
 translate h Variant {प्रकार}
 translate h Annotator {व्याख्याकार}
 translate h Cmnts {केवल एनोटेटेड गेम}

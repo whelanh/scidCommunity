@@ -1657,6 +1657,12 @@ translate F UserFlag {Utilisateur}
 translate F PgnContains {PGN contient le texte}
 translate F PgnTag {Étiquette}
 translate F TagContains {contient}
+translate F TagValuesTip {Lister toutes les valeurs de cette balise (par exemple, tous les annotateurs) et le nombre de jeux de chacun}
+translate F TagValuesNone {Aucun jeu n'a le tag "%s".}
+translate F TagValuesTotal {%1$s noms, %2$s jeux}
+translate F TagValuesWritten {Avec texte}
+translate F TagValuesReplaceTip {Sélectionnez un ou plusieurs noms dans la liste et remplacez-les par celui-ci}
+translate F TagValuesConfirm {Changer le tag "%1$s" des jeux %2$s en "%3$s" ?}
 translate F Variant {Variante}
 translate F Annotator {Annotateur}
 translate F Cmnts {parties annotées uniquement}

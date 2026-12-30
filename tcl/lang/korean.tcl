@@ -1689,6 +1689,12 @@ translate k UserFlag {사용자}
 translate k PgnContains {PGN에 텍스트가 포함되어 있습니다.}
 translate k PgnTag {꼬리표}
 translate k TagContains {포함}
+translate k TagValuesTip {이 태그의 모든 값(예: 모든 주석자)과 각 태그의 게임 수를 나열합니다.}
+translate k TagValuesNone {"%s" 태그가 있는 게임이 없습니다.}
+translate k TagValuesTotal {%1$s 이름, %2$s 게임}
+translate k TagValuesWritten {텍스트 포함}
+translate k TagValuesReplaceTip {목록에서 하나 이상의 이름을 선택하고 이 이름으로 바꿉니다.}
+translate k TagValuesConfirm {%2$s 게임의 "%1$s" 태그를 "%3$s"로 변경하시겠습니까?}
 translate k Variant {변종}
 translate k Annotator {자}
 translate k Cmnts {해당 사건 관련 내용}

@@ -1689,6 +1689,12 @@ translate g UserFlag {Потребител}
 translate g PgnContains {PGN съдържа текст}
 translate g PgnTag {Етикет}
 translate g TagContains {съдържа}
+translate g TagValuesTip {Избройте всички стойности на този таг (например всички анотатори) и броя на игрите за всеки един}
+translate g TagValuesNone {Нито една игра няма етикет "%s".}
+translate g TagValuesTotal {%1$s имена, %2$s игри}
+translate g TagValuesWritten {С текст}
+translate g TagValuesReplaceTip {Изберете едно или повече имена в списъка и ги заменете с това}
+translate g TagValuesConfirm {Промяна на етикета „%1$s“ на %2$s игри на „%3$s“?}
 translate g Variant {Вариант}
 translate g Annotator {Анотатор}
 translate g Cmnts {Само анотирани игри}

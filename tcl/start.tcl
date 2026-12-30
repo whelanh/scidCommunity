@@ -1564,6 +1564,7 @@ search/board.tcl
 search/cql_kit.tcl
 search/cql.tcl
 search/header.tcl
+search/tagvalues.tcl
 search/material.tcl
 search/comments.tcl
 tools/import.tcl

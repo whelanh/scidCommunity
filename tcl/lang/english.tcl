@@ -1688,6 +1688,12 @@ translate E UserFlag {User}
 translate E PgnContains {PGN contains text}
 translate E PgnTag {Tag}
 translate E TagContains {contains}
+translate E TagValuesTip {List all the values of this tag (for example, all the annotators) and the number of games of each one}
+translate E TagValuesNone {No game has the tag "%s".}
+translate E TagValuesTotal {%1$s names, %2$s games}
+translate E TagValuesWritten {With text}
+translate E TagValuesReplaceTip {Select one or more names in the list and replace them with this one}
+translate E TagValuesConfirm {Change the tag "%1$s" of %2$s games to "%3$s"?}
 translate E Variant {Variant}
 translate E Annotator {Annotator}
 translate E Cmnts {Annotated games only}

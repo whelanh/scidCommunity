@@ -20,6 +20,7 @@
 #include "dbasepool.h"
 #include "filebuf.h"
 #include "misc.h"
+#include "pgn_encode.h"
 #include "scidbase.h"
 #include "searchtournaments.h"
 #include "ui.h"
@@ -861,6 +862,165 @@ UI_res_t sc_base_taglist(scidBaseT& dbase, UI_handle_t ti) {
 	return UI_Result(ti, OK, res);
 }
 
+/// Tag names are compared like "sc_filter search ... tags" does, so that the
+/// values listed for a tag are the ones a search finds.
+bool equalTagName(std::string_view a, std::string_view b) {
+	return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+	                  [](unsigned char c1, unsigned char c2) {
+		                  return std::tolower(c1) == std::tolower(c2);
+	                  });
+}
+
+/// Tells written comments from what programs and testers put in one: clock
+/// times, evaluations, moves, hash sizes, book names.
+/// @returns true if the comment has at least MIN_WORDS words, ignoring the
+/// [%...] commands and the comment editor's markup.
+bool isWrittenComment(const char* comment) {
+	constexpr int MIN_WORDS = 5;
+	constexpr int MIN_LETTERS = 3; // Shorter ones are mostly moves and units
+
+	const std::string text = pgn::strip_comment_markup(comment);
+	int words = 0;
+	int letters = 0;
+	auto endWord = [&] {
+		if (letters >= MIN_LETTERS)
+			++words;
+		letters = 0;
+	};
+	for (size_t i = 0; i < text.size(); ++i) {
+		const auto ch = static_cast<unsigned char>(text[i]);
+		if (ch == '[' && i + 1 < text.size() && text[i + 1] == '%') {
+			endWord();
+			i = text.find(']', i);
+			if (i == std::string::npos)
+				break;
+		} else if (ch >= 0xE3 && ch <= 0xED) {
+			// Chinese, Japanese and Korean: words are not separated by
+			// spaces, or are only a few characters long.
+			endWord();
+			++words;
+		} else if (ch >= 0xC0 || (ch < 0x80 && std::isalpha(ch))) {
+			++letters;
+		} else if (ch < 0x80) { // Not a UTF-8 continuation byte
+			endWord();
+		}
+	}
+	endWord();
+	return words >= MIN_WORDS;
+}
+
+bool hasWrittenComment(scidBaseT const& dbase, IndexEntry const& ie) {
+	if (ie.GetCommentCount() == 0)
+		return false;
+
+	Game game;
+	if (dbase.getGame(ie, game) != OK)
+		return false;
+
+	game.MoveToStart();
+	do {
+		const char* comment = game.GetMoveComment();
+		if (comment && *comment && isWrittenComment(comment))
+			return true;
+	} while (game.MoveForwardInPGN() == OK);
+	return false;
+}
+
+/// Produce the list of the values used in the database for a PGN tag that is
+/// not stored in the index (for example Annotator). Empty values are ignored.
+/// @returns a list with three elements for each value: the value, the number
+/// of games that have it, and how many of them have a written comment (see
+/// isWrittenComment()).
+UI_res_t sc_base_tagvalues(scidBaseT& dbase, UI_handle_t ti, int argc,
+                           const char** argv) {
+	const char* usage = "Usage: sc_base tagvalues baseId tagName";
+	if (argc != 4)
+		return UI_Result(ti, ERROR_BadArg, usage);
+
+	struct Count {
+		gamenumT games = 0;
+		gamenumT written = 0;
+	};
+	const std::string_view tagName = argv[3];
+	std::map<std::string, Count, std::less<>> values;
+	std::vector<Count*> found;
+	auto progress = UI_CreateProgress(ti);
+	for (gamenumT gnum = 0, n = dbase.numGames(); gnum < n; ++gnum) {
+		if ((gnum % 1024 == 0) && !progress.report(gnum, n))
+			return UI_Result(ti, ERROR_UserCancel);
+
+		const auto ie = dbase.getIndexEntry(gnum);
+		found.clear();
+		// The tags of a damaged game are skipped, as a search does: one bad
+		// game must not hide the values of all the others.
+		dbase.getGame(*ie).decodeTags([&](auto const& tag, auto const& value) {
+			if (value.empty() || !equalTagName(tag, tagName))
+				return;
+			auto it = values.find(value);
+			if (it == values.end())
+				it = values.emplace(value, Count{}).first;
+			it->second.games++;
+			found.push_back(&it->second);
+		});
+		if (!found.empty() && hasWrittenComment(dbase, *ie)) {
+			for (auto count : found)
+				count->written++;
+		}
+	}
+
+	UI_List res(values.size() * 3);
+	for (const auto& [value, count] : values) {
+		res.push_back(value);
+		res.push_back(count.games);
+		res.push_back(count.written);
+	}
+	return UI_Result(ti, OK, res);
+}
+
+/// Replace one or more values of a PGN tag that is not stored in the index.
+/// The game loaded from the database, if any, is updated too: otherwise saving
+/// it would bring the old value back.
+/// @returns the number of changed games.
+UI_res_t sc_base_tagreplace(scidBaseT& dbase, UI_handle_t ti, int argc,
+                            const char** argv) {
+	const char* usage =
+	    "Usage: sc_base tagreplace baseId tagName newValue oldValues...";
+	if (argc < 6)
+		return UI_Result(ti, ERROR_BadArg, usage);
+
+	const std::string_view tagName = argv[3];
+	const std::string_view newValue = argv[4];
+	if (newValue.empty() || newValue.size() > 255) // See encodeTags()
+		return UI_Result(ti, ERROR_BadArg, usage);
+
+	const std::vector<std::string_view> oldValues(argv + 5, argv + argc);
+	auto match = [&](std::string_view tag, std::string_view value) {
+		return equalTagName(tag, tagName) &&
+		       std::find(oldValues.begin(), oldValues.end(), value) !=
+		           oldValues.end();
+	};
+
+	Filter filter_all(dbase.numGames());
+	auto progress = UI_CreateProgress(ti);
+	const auto res = dbase.transformTags(
+	    HFilter(&filter_all), progress,
+	    [&](std::string_view tag, std::string_view& value) {
+		    if (match(tag, value))
+			    value = newValue;
+		    return true;
+	    });
+
+	// Also when it was stopped halfway: the games already changed are kept.
+	if (res.second > 0 && dbase.game && dbase.gameNumber >= 0) {
+		const auto tags = dbase.game->GetExtraTags(); // copy
+		for (const auto& [tag, value] : tags) {
+			if (match(tag, value))
+				dbase.game->assignTagValue(tag, newValue);
+		}
+	}
+	return UI_Result(ti, res.first, res.second);
+}
+
 /**
  * sc_base_tournaments() - return a list of tournaments
  *
@@ -1211,7 +1371,7 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 	    "import_nodup",    "inUse",           "isReadOnly",      "list",            "memory",          "numGames",        "open",
 	    "piecetrack",      "player_elo",      "slot",            "sortcache",       "stats",
 	    "strip",           "switch",          "taglist",         "tournaments",     "type",
-	    "gamesummary",
+	    "gamesummary",     "tagvalues",       "tagreplace",
 	    nullptr
 	};
 	enum {
@@ -1222,7 +1382,7 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 	    BASE_IMPORT_NODUP, BASE_INUSE,        BASE_ISREADONLY,   BASE_LIST,         BASE_MEMORY,       BASE_NUMGAMES,     BASE_OPEN,
 	    BASE_PTRACK,       BASE_PLAYER_ELO,   BASE_SLOT,         BASE_SORTCACHE,    BASE_STATS,
 	    BASE_STRIP,        BASE_SWITCH,       BASE_TAGLIST,      BASE_TOURNAMENTS,  BASE_TYPE,
-	    BASE_GAMESUMMARY
+	    BASE_GAMESUMMARY,  BASE_TAGVALUES,    BASE_TAGREPLACE
 	};
 
 	if (argc <= 1) return UI_Result(ti, ERROR_BadArg, "Usage: sc_base <cmd>");
@@ -1329,6 +1489,12 @@ UI_res_t sc_base (UI_extra_t cd, UI_handle_t ti, int argc, const char ** argv)
 
 	case BASE_TAGLIST:
 		return sc_base_taglist(*dbase, ti);
+
+	case BASE_TAGVALUES:
+		return sc_base_tagvalues(*dbase, ti, argc, argv);
+
+	case BASE_TAGREPLACE:
+		return sc_base_tagreplace(*dbase, ti, argc, argv);
 
 	case BASE_TOURNAMENTS:
 		return sc_base_tournaments (dbase, ti, argc, argv);
