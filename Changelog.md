@@ -12,6 +12,16 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.5.01 - 30 December 2026
+- **A list of annotators in Header Search.** The **...** button beside the **Tag** fields lists every annotator with their number of games, and how many of those have written comments. Click a number to find those games, or select several spellings of a name and press **Replace** to correct them throughout the database (this has no undo). It works for other extra tags too. — thanks to @whelanh ([#802](https://github.com/whelanh/scidCommunity/pull/802), [#806](https://github.com/whelanh/scidCommunity/pull/806); see the *Searches* help page and [Discussion #801](https://github.com/whelanh/scidCommunity/discussions/801)).
+- **ECO codes with their number of games.** The **...** button beside the ECO fields in Header Search now opens a table of the codes, openings and game counts, in place of the fixed list of ranges. Click a number to find its games, or select several codes for a range. — thanks to @whelanh ([#806](https://github.com/whelanh/scidCommunity/pull/806)).
+- **No more duplicate games when importing on Windows.** An import that added more than a few new games stopped recognising those already in the database and added them again. — thanks to @whelanh ([#803](https://github.com/whelanh/scidCommunity/pull/803); see [issue #649](https://github.com/whelanh/scidCommunity/issues/649)).
+- **Finished games leave the Your Turn and Waiting lists** in **Play on LSS** and **Play on ICCF**; their results are still saved. — thanks to @whelanh ([#799](https://github.com/whelanh/scidCommunity/pull/799)).
+- **Menus close when you switch to another program** on Linux, instead of staying on top of it. — thanks to @whelanh ([#800](https://github.com/whelanh/scidCommunity/pull/800); fixes [#798](https://github.com/whelanh/scidCommunity/issues/798)).
+- Updated translations.
+- Behind the scenes: updated Copr and Flatpak package data.
+
+---
 ## 5.1.5.00 - 28 December 2026
 - **Opening Builder: an opening file from the position on the board.** **Tools > Opening Builder** adds to the open game the lines worth studying: one move for your side, the replies you are likely to meet, and comments that say why a move is there. Choose your colour, how much to cover, your opponents' average Elo and a style (Main lines, Trending, Sidelines, Sharp, Gambits or Solid); the moves come from a reference database, with an optional opening book and Lichess cloud evaluations. One Undo takes the whole build back. — thanks to @TBergh98 ([#795](https://github.com/whelanh/scidCommunity/pull/795); see [docs/opening-builder.md](docs/opening-builder.md) and the *Opening Builder* help page).
 - **Merge Game in lets you choose the game.** After you pick the database, a window lists its games, with a search field and a preview of the result; nothing changes until **OK**. You can also merge two games of the same database. — thanks to @TBergh98 ([#784](https://github.com/whelanh/scidCommunity/pull/784)).
