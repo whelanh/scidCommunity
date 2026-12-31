@@ -1451,9 +1451,35 @@ translate S ReviewVerifierOff {Desactivado (sin verificación)}
 translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
 # ====== TODO To be translated ======
-translate S ReviewGoodLabels {Label best, excellent and good moves}
+translate S ReviewReplaceMarks {Replace conflicting marks and assessments}
 # ====== TODO To be translated ======
-translate S ReviewBookLabels {Label book moves}
+translate S ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate S ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate S ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
 translate S ReviewCloudAdopted {%s from the cloud}

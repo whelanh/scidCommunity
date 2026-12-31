@@ -134,14 +134,13 @@ proc ::reviewui::buttons {state} {
 # dialog shows them read-only from the preset, beside Threads and Hash. Nor is the
 # cloud pre-pass switch here: it moved to the engine configuration, where a
 # browsing preset and a verdict preset can answer differently.
-variable ::reviewui::SETTING_KEYS {var_lines var_cp good_labels book_labels move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
+variable ::reviewui::SETTING_KEYS {var_lines var_cp replace_marks move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
 
 # The review setting a dialog row edits, and the label it shows.
 variable ::reviewui::SETTING_LABELS {
     var_lines         ReviewVarLines
     var_cp            ReviewVarCp
-    good_labels       ReviewGoodLabels
-    book_labels       ReviewBookLabels
+    replace_marks     ReviewReplaceMarks
     move_comment_wait ReviewMoveWait
     diagram           Diagram
     opening_errors    FindOpeningErrors
@@ -151,9 +150,65 @@ variable ::reviewui::SETTING_LABELS {
     verifier          ReviewVerifier
 }
 
+# The Labels tab's eleven checkboxes, in the dialog's row order: the ladder's
+# labels followed by the three position facts and the book. Each flag is the
+# setting that decides whether that label's word is written into a comment.
+variable ::reviewui::LABEL_KEYS {
+    write_best write_excellent write_good write_inaccuracy write_mistake
+    write_blunder write_brilliant write_great write_miss write_forced
+    write_book
+}
+
+# The MoveLabel* key a checkbox shows as its text, and the muted one-line
+# description beside it.
+variable ::reviewui::LABEL_TEXTS {
+    write_best        MoveLabelBest
+    write_excellent   MoveLabelExcellent
+    write_good        MoveLabelGood
+    write_inaccuracy  MoveLabelInaccuracy
+    write_mistake     MoveLabelMistake
+    write_blunder     MoveLabelBlunder
+    write_brilliant   MoveLabelBrilliant
+    write_great       MoveLabelGreat
+    write_miss        MoveLabelMiss
+    write_forced      MoveLabelForced
+    write_book        MoveLabelBook
+}
+variable ::reviewui::LABEL_DESCRIPTIONS {
+    write_best        ReviewLabelDescBest
+    write_excellent   ReviewLabelDescExcellent
+    write_good        ReviewLabelDescGood
+    write_inaccuracy  ReviewLabelDescInaccuracy
+    write_mistake     ReviewLabelDescMistake
+    write_blunder     ReviewLabelDescBlunder
+    write_brilliant   ReviewLabelDescBrilliant
+    write_great       ReviewLabelDescGreat
+    write_miss        ReviewLabelDescMiss
+    write_forced      ReviewLabelDescForced
+    write_book        ReviewLabelDescBook
+}
+
 proc ::reviewui::settingKeys {} {
     variable ::reviewui::SETTING_KEYS
     return $::reviewui::SETTING_KEYS
+}
+
+proc ::reviewui::labelKeys {} {
+    variable ::reviewui::LABEL_KEYS
+    return $::reviewui::LABEL_KEYS
+}
+
+# A label checkbox's text (the label word itself) and its muted description.
+proc ::reviewui::labelText {key} {
+    variable ::reviewui::LABEL_TEXTS
+    if {![dict exists $::reviewui::LABEL_TEXTS $key]} { return "" }
+    return [::reviewui::tr [dict get $::reviewui::LABEL_TEXTS $key]]
+}
+
+proc ::reviewui::labelDesc {key} {
+    variable ::reviewui::LABEL_DESCRIPTIONS
+    if {![dict exists $::reviewui::LABEL_DESCRIPTIONS $key]} { return "" }
+    return [::reviewui::tr [dict get $::reviewui::LABEL_DESCRIPTIONS $key]]
 }
 
 proc ::reviewui::settingLabel {key} {
@@ -162,10 +217,11 @@ proc ::reviewui::settingLabel {key} {
     return [::reviewui::tr [dict get $::reviewui::SETTING_LABELS $key]]
 }
 
-# What the dialog opens with.
+# What the dialog opens with: the Review tab's rows and the Labels tab's
+# checkboxes.
 proc ::reviewui::settings {} {
     set out [dict create]
-    foreach key [::reviewui::settingKeys] {
+    foreach key [concat [::reviewui::settingKeys] [::reviewui::labelKeys]] {
         dict set out $key [::review::get $key]
     }
     return $out
@@ -178,7 +234,7 @@ proc ::reviewui::settings {} {
 # in dialog order; "" means the whole edit landed.
 proc ::reviewui::applySettings {values} {
     set why {}
-    foreach key [::reviewui::settingKeys] {
+    foreach key [concat [::reviewui::settingKeys] [::reviewui::labelKeys]] {
         if {![dict exists $values $key]} { continue }
         if {$key eq "verifier"} {
             set reason [::review::setValue verifier \
@@ -459,8 +515,7 @@ proc ::reviewui::moveCommentPly {map here} {
 variable ::reviewui::SETTING_RANGES {
     var_lines         {0 5}
     var_cp            {0 500}
-    good_labels       {0 1}
-    book_labels       {0 1}
+    replace_marks     {0 1}
     move_comment_wait {0 1}
     diagram           {0 1}
     opening_errors    {0 1}
@@ -471,6 +526,7 @@ variable ::reviewui::SETTING_RANGES {
 
 proc ::reviewui::settingRange {key {mpv ""}} {
     variable ::reviewui::SETTING_RANGES
+    if {[lsearch -exact [::reviewui::labelKeys] $key] >= 0} { return {0 1} }
     if {![dict exists $::reviewui::SETTING_RANGES $key]} { return "" }
     set range [dict get $::reviewui::SETTING_RANGES $key]
     # var_lines is capped by mpv, so its box has to follow mpv or it offers a

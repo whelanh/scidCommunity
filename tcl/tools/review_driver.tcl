@@ -1162,7 +1162,8 @@ proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAft
     return $out
 }
 
-# One move's verdict, as a dict: `label`, `eval_cp`, the two figures the label
+# One move's verdict, as a dict: `label`, `base` (the ladder's own grade before
+# refine, for the missed-chance fallback word), `eval_cp`, the two figures the label
 # ladder used (`before` = the best line's score at the position before the move,
 # `after` = the score of the position the move reached - the same figure as
 # `eval_cp`, from the mover's side), and `isBest`.
@@ -1248,7 +1249,8 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
         catch { set mover [dict get $sides $before] }
         set eval_cp [expr {$mover eq "b" ? -$shown : $shown}]
     }
-    set label [::movelabels::label $cp1 $judged $isBest]
+    set base [::movelabels::label $cp1 $judged $isBest]
+    set label $base
     # The refinement layer: the ladder above reads one score pair, and these read
     # what the move did as well - a reply with no choice, a book move, a sound
     # sacrifice, the only move that keeps the game, a win thrown away. Every
@@ -1300,7 +1302,7 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
             if {$mine ne "" && $theirs ne "" && $theirs < $mine} { set label $want }
         }
     }
-    return [dict create label $label \
+    return [dict create label $label base $base \
         eval_cp $eval_cp before $cp1 after $judged isBest $isBest]
 }
 
@@ -1326,7 +1328,7 @@ proc ::reviewdriver::labelRank {label} {
     return ""
 }
 
-# ply -> {label eval_cp} for every move the pass can judge, from the results of
+# ply -> {label base eval_cp} for every move the pass can judge, from the results of
 # the positions it searched.
 #
 # For move `ply` the reference position is `ply - 1`: its best line gives the
@@ -1356,7 +1358,7 @@ proc ::reviewdriver::verdicts {map results {bookEnd 0}} {
     for {set ply 1} {$ply <= $plies} {incr ply} {
         set v [::reviewdriver::judge $map $results $sides $ply $ctx]
         if {$v eq ""} { continue }
-        dict set out $ply [list [dict get $v label] [dict get $v eval_cp]]
+        dict set out $ply [list [dict get $v label] [dict get $v base] [dict get $v eval_cp]]
     }
     return $out
 }
@@ -2127,28 +2129,11 @@ proc ::reviewdriver::proseDone {token {cancelled 0}} {
 # A writeMove refusal is collected and the next move is still written: writeMove
 # leaves the game where it found it on every path, so one refusal cannot corrupt
 # the rest.
-# Take off what the previous review wrote on the move at `ply` beside the
-# comment tokens: the NAG its label implies, and the diagram it put on the move
-# before. A mark the user put there is kept unless it is the same symbol this
-# review wrote - the label token is what says the mark was ours.
-proc ::reviewdriver::clearMarks {ply} {
-    set old ""
-    # sc_move answers OK even when the ply is past the end (MoveToPly stops at
-    # the last move), so the location has to be checked: a plan made before the
-    # game was shortened must not clear marks off a different move.
-    if {[catch { sc_move ply $ply }]} { return }
-    if {[catch { sc_pos location } loc] || $loc != $ply} { return }
-    catch { set old [::review::labelOfComment [sc_pos getComment]] }
-    if {$old eq ""} { return }
-    set nag [::review::nagForLabel $old]
-    if {$nag ne ""} { catch { ::review::dropNag $nag } }
-    # The assessment was the old score's; the new verdict replaces it.
-    catch { ::review::dropAssessment }
-    if {$old eq "mistake" || $old eq "blunder"} {
-        catch { ::review::setDiagram $ply 0 }
-    }
-    return
-}
+#
+# Nothing is cleared wholesale any more: the writer writes only what this pass
+# has to say. A mark or assessment already on a move the review is about to
+# write is replaced only when replace_marks is on (::review::applyMarks), and a
+# move the pass writes nothing on keeps whatever it carried.
 
 # How many marks the move before `ply` can still take, and whether it already
 # carries the diagram. D belongs on the move before the verdict's - the position
@@ -2224,11 +2209,55 @@ proc ::reviewdriver::writeResults {p results} {
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results $bookEnd]
     set sides [::reviewdriver::sides $map]
+    # A whole-game pass is the only one that owns the game's tags. Move Comment
+    # names one ply (report 0), and the Game List batch hands the writer a
+    # hand-built pass without `report`, so the plan is the fallback: a plan that
+    # covers every ply is a whole-game pass. An explicit report 0 stays 0.
+    set hasReport [dict exists $p report]
+    set isReport 0
+    if {$hasReport} { catch { set isReport [dict get $p report] } }
+    set wholeGame $isReport
+    if {!$hasReport} {
+        set mapPlies 0
+        catch { set mapPlies [dict get $map plies] }
+        set planPlies 0
+        catch { set planPlies [llength [dict get $p plan]] }
+        if {$mapPlies > 0 && $planPlies >= $mapPlies} { set wholeGame 1 }
+    }
+    # The position assessment is decoupled from the move mark and written only
+    # where the position's band changes (::review::assessmentChanges). A game
+    # starts from the equal band; Move Comment names one move, so its start is
+    # the band of the position before that move - the single-move case of the
+    # same rule. Book and unscored moves are absent from `scores`, so the last
+    # band carries over.
+    set scores {}
+    foreach ply [dict get $p plan] {
+        if {$ply <= $bookEnd} { continue }
+        if {![dict exists $verdicts $ply]} { continue }
+        lassign [dict get $verdicts $ply] label base eval_cp
+        lappend scores [list $ply $eval_cp]
+    }
+    set startBand "="
+    if {!$wholeGame && [llength [dict get $p plan]] == 1} {
+        set only [lindex [dict get $p plan] 0]
+        set cpBefore ""
+        catch {
+            set cpBefore [::reviewdriver::lineScore \
+                [dict get [dict get $results [expr {$only - 1}]] 1]]
+        }
+        if {$cpBefore ne ""} {
+            set mover ""
+            catch { set mover [dict get $sides [expr {$only - 1}]] }
+            set whiteCp [expr {$mover eq "b" ? -$cpBefore : $cpBefore}]
+            set startBand [::review::assessmentNag $whiteCp]
+            if {$startBand eq ""} { set startBand "=" }
+        }
+    }
+    set assessPlan [::review::assessmentChanges $scores $startBand]
     foreach ply [dict get $p plan] {
         if {$ply <= $bookEnd} {
             # In the book: theory, not a verdict. No [%eval] and no variation,
             # because there was no search behind either.
-            ::reviewdriver::clearMarks $ply
             catch { sc_move ply $ply }
             set err [::review::writeMove $ply book "" {} $engineName]
             if {$err eq ""} {
@@ -2242,13 +2271,8 @@ proc ::reviewdriver::writeResults {p results} {
         # A ply with no verdict was not measured: leave the previous review's
         # comment and marks exactly as they were rather than half-clearing it.
         if {![dict exists $verdicts $ply]} { continue }
-        # The previous verdict's marks are ours to replace; the comment tokens
-        # go with writeMove below.
-        ::reviewdriver::clearMarks $ply
-        # clearMarks may have moved to the move before this one to take off a
-        # diagram; put the cursor back so the write and its marks land here.
         catch { sc_move ply $ply }
-        lassign [dict get $verdicts $ply] label eval_cp
+        lassign [dict get $verdicts $ply] label base eval_cp
         # Only a move the label says could have been better carries a line: a
         # best/excellent/good move's "variation" would be the next-best line,
         # which is not an improvement and only fills the game.
@@ -2256,7 +2280,7 @@ proc ::reviewdriver::writeResults {p results} {
         if {[::review::variationWanted $label]} {
             set lines [::reviewdriver::lines $results [expr {$ply - 1}] $mpv]
         }
-        set err [::review::writeMove $ply $label $eval_cp $lines $engineName]
+        set err [::review::writeMove $ply $label $eval_cp $lines $engineName $base]
         # writeMove writes the comment before it tries the variations. A refused
         # variation returns an error but leaves the verdict comment behind, and
         # that comment must still get the marks it promises.
@@ -2281,7 +2305,11 @@ proc ::reviewdriver::writeResults {p results} {
             # diagram refused for want of the slot) cannot happen.
             set marks [::review::markSet $label $eval_cp]
             set nag [dict get $marks nag]
-            set assess [dict get $marks assess]
+            # The assessment this move was planned, when its band changed; ""
+            # when the band held, so the move carries no assessment of its own.
+            set assess ""
+            catch { set assess [dict get $assessPlan $ply] }
+            set marks [dict create nag $nag assess $assess]
             set diagramFirst 0
             if {$assess ne "" && $diagram} {
                 set room [::reviewdriver::predecessorRoom $ply]
@@ -2315,6 +2343,7 @@ proc ::reviewdriver::writeResults {p results} {
                 -errorVar markFail \
                 -where "ply $ply" \
                 -reserve $diagramFirst \
+                -marks $marks \
                 -diagram $placeDiagram \
                 -diagramCheck $checkDiagram \
                 -onMove [list sc_move ply $ply] \
@@ -2339,21 +2368,6 @@ proc ::reviewdriver::writeResults {p results} {
             incr failed
             lappend errors $err
         }
-    }
-    # A whole-game pass is the only one that owns the game's tags. Move Comment
-    # names one ply (report 0), and the Game List batch hands the writer a
-    # hand-built pass without `report`, so the plan is the fallback: a plan that
-    # covers every ply is a whole-game pass. An explicit report 0 stays 0.
-    set hasReport [dict exists $p report]
-    set isReport 0
-    if {$hasReport} { catch { set isReport [dict get $p report] } }
-    set wholeGame $isReport
-    if {!$hasReport} {
-        set mapPlies 0
-        catch { set mapPlies [dict get $map plies] }
-        set planPlies 0
-        catch { set planPlies [llength [dict get $p plan]] }
-        if {$mapPlies > 0 && $planPlies >= $mapPlies} { set wholeGame 1 }
     }
     # The opening-errors entry is Review Settings' own: write it from the same
     # helper the annotate pass uses, at the ply the opening book ended.
@@ -2436,22 +2450,30 @@ proc ::reviewdriver::writeLine {p results} {
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results]
+    # The line's assessment policy: the same band-change rule as the main line,
+    # over the line's scored nodes in line order, starting from the equal band.
+    set scores {}
+    foreach i [dict get $p plan] {
+        if {![dict exists $verdicts $i]} { continue }
+        lassign [dict get $verdicts $i] label base eval_cp
+        lappend scores [list $i $eval_cp]
+    }
+    set assessPlan [::review::assessmentChanges $scores "="]
     foreach i [dict get $p plan] {
         # A node with no verdict was not measured: leave the previous review's
         # comment and marks exactly as they were rather than half-clearing it.
         if {![dict exists $verdicts $i]} { continue }
-        # The previous verdict's marks on this node are ours to replace; the
-        # comment tokens go with writeNode. clearMarksAt reads the label from the
-        # map, so an unlabelled node costs no walk.
-        catch { ::review::clearMarksAt $map $i }
-        lassign [dict get $verdicts $i] label eval_cp
+        lassign [dict get $verdicts $i] label base eval_cp
         # Only a move the label says could have been better carries a line: a
         # best/excellent/good move's "variation" would be the next-best line.
         set lines {}
         if {[::review::variationWanted $label]} {
             set lines [::reviewdriver::lines $results [expr {$i - 1}] $mpv]
         }
-        set err [::review::writeNode $map $i $label $eval_cp $lines $engineName]
+        set assess ""
+        catch { set assess [dict get $assessPlan $i] }
+        set marks [dict create nag [::review::nagForLabel $label] assess $assess]
+        set err [::review::writeNode $map $i $label $eval_cp $lines $engineName $base $marks]
         if {$err eq ""} {
             incr written
             continue

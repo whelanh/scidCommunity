@@ -1395,9 +1395,35 @@ translate V ReviewVerifierOff {כבוי (ללא אימות)}
 translate V ReviewVarLines {וריאציות לכתיבה}
 translate V ReviewVarCp {מרווח וריאציות (cp)}
 # ====== TODO To be translated ======
-translate V ReviewGoodLabels {Label best, excellent and good moves}
+translate V ReviewReplaceMarks {Replace conflicting marks and assessments}
 # ====== TODO To be translated ======
-translate V ReviewBookLabels {Label book moves}
+translate V ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate V ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate V ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate V ReviewMoveWait {המתן לעומק הסקירה}
 translate V ReviewMovetime {מגבלת זמן (ms)}
 translate V ReviewCloudAdopted {%s from the cloud}

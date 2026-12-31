@@ -1434,9 +1434,35 @@ translate D ReviewVerifierOff {Aus (keine Prüfung)}
 translate D ReviewVarLines {Zu schreibende Varianten}
 translate D ReviewVarCp {Variantenabstand (cp)}
 # ====== TODO To be translated ======
-translate D ReviewGoodLabels {Label best, excellent and good moves}
+translate D ReviewReplaceMarks {Replace conflicting marks and assessments}
 # ====== TODO To be translated ======
-translate D ReviewBookLabels {Label book moves}
+translate D ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate D ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate D ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate D ReviewMoveWait {Auf die Prüfungstiefe warten}
 translate D ReviewMovetime {Zeitlimit (ms)}
 translate D ReviewCloudAdopted {%s from the cloud}

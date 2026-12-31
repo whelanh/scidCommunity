@@ -1394,9 +1394,35 @@ translate Z ReviewVerifierOff {Imezimwa (hakuna uthibitisho)}
 translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
 # ====== TODO To be translated ======
-translate Z ReviewGoodLabels {Label best, excellent and good moves}
+translate Z ReviewReplaceMarks {Replace conflicting marks and assessments}
 # ====== TODO To be translated ======
-translate Z ReviewBookLabels {Label book moves}
+translate Z ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate Z ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate Z ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
 translate Z ReviewCloudAdopted {%s from the cloud}

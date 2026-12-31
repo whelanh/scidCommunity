@@ -259,6 +259,42 @@ set ::informant(+=) 1.0
 checkEq "the thresholds are the user's" [::review::scoreToNag 0.8] "="
 unset -nocomplain ::informant(+=)
 
+# The band-change policy over a game's scored moves: nothing while the band
+# stays equal, the first non-equal band at the move that tips the balance, no
+# repeat while the band holds, and a return to equal writes "=".
+set plan [::review::assessmentChanges \
+    {{1 10} {2 30} {3 60} {4 200} {5 190} {6 400} {7 ""} {8 -60} {9 10}}]
+checkEq "no assessment while the band stays equal" [dict exists $plan 1] 0
+checkEq "not on the second equal move either" [dict exists $plan 2] 0
+checkEq "the first non-equal band is at the move that tips it" \
+    [dict get $plan 3] +=
+checkEq "a change of band is written on the move it changes" \
+    [dict get $plan 4] +/-
+checkEq "the band is not repeated while it holds" [dict exists $plan 5] 0
+checkEq "the next change is written too" [dict get $plan 6] +--
+checkEq "an unscored move is skipped" [dict exists $plan 7] 0
+checkEq "a return to a band writes it" [dict get $plan 8] =+
+checkEq "a return to equal writes =" [dict get $plan 9] =
+# The single commented move is the same rule with the band before the move as
+# its start: nothing when the band did not change, the new band when it did.
+checkEq "a level move writes no assessment" \
+    [::review::assessmentChanges {{4 10}} =] {}
+checkEq "the tipping move writes its band" \
+    [::review::assessmentChanges {{4 160}} =] {4 +/-}
+checkEq "with the before band as start, a match writes nothing" \
+    [::review::assessmentChanges {{4 160}} +/-] {}
+checkEq "and a change back to equal writes =" \
+    [::review::assessmentChanges {{4 10}} +/-] {4 =}
+checkEq "a move on its own is judged from the equal band" \
+    [::review::assessmentOnChange 160] +/-
+checkEq "and a level one writes nothing on its own" \
+    [::review::assessmentOnChange 20] ""
+# A quiet label's markSet carries the band too: the assessment is decoupled.
+set ms [::review::markSet best 300]
+checkEq "a quiet best move carries no move mark" [dict get $ms nag] ""
+checkEq "but its band is there for the writer to plan with" \
+    [dict get $ms assess] +-
+
 puts "which lines become variations"
 
 ::review::reset
@@ -372,63 +408,83 @@ checkEq "a re-review leaves one verdict and one score" \
 
 puts "which labels are written into the game file"
 
-# A word for every judged move buries the marks that matter, so the two
-# switches that name the common ones can be turned off. The [%eval] stays:
-# ::seed::score reads the first one it finds and the graph depends on it.
+# One checkbox per label on the Labels tab, all on by default: today's game
+# file. The review computes every label exactly as the ladder did; the boxes
+# choose only which word is written.
 ::review::reset
-checkEq "best, excellent and good labels are on by default" \
-    [::review::get good_labels] 1
-checkEq "book labels are on by default" [::review::get book_labels] 1
-checkEq "book labels are written while they are on" \
-    [::review::commentText book ""] {[book]}
-
-checkEq "turning the good labels off is accepted" \
-    [::review::setValue good_labels 0] ""
-checkEq "a good move keeps only its evaluation" \
-    [::review::commentText good 20] {[%eval +0.20]}
-checkEq "a best move too" [::review::commentText best 150] {[%eval +1.50]}
-checkEq "an excellent move too" [::review::commentText excellent -40] {[%eval -0.40]}
+foreach label {best excellent good inaccuracy mistake blunder brilliant great miss forced book} {
+    checkEq "the word for $label is written by default" [::review::get write_$label] 1
+    checkEq "$label writes its word" [::review::commentText $label 20] \
+        "\[[::movelabels::text $label]\] \[%eval +0.20\]"
+}
+checkEq "a book move writes its word" [::review::commentText book ""] {[book]}
 # Nothing to write is nothing written: no empty brackets, no empty span.
+::review::setValue write_good 0
 checkEq "a quiet move with no evaluation writes nothing" \
     [::review::commentText good ""] ""
 checkEq "and no span wrapper is left around nothing" \
     [::commentcolors::wrapReview [::review::commentText good ""]] ""
-# The rest of the ladder keeps its word whatever the switches say.
-checkEq "a blunder keeps its word" \
-    [::review::commentText blunder -120] {[blunder] [%eval -1.20]}
-checkEq "an inaccuracy keeps its word" \
-    [::review::commentText inaccuracy -50] {[inaccuracy] [%eval -0.50]}
-checkEq "a brilliant move keeps its word" \
-    [::review::commentText brilliant 30] {[brilliant] [%eval +0.30]}
-checkEq "a great move keeps its word" \
-    [::review::commentText great 80] {[great] [%eval +0.80]}
-checkEq "a mistake keeps its word" \
-    [::review::commentText mistake -80] {[mistake] [%eval -0.80]}
-checkEq "a missed win keeps its word" \
-    [::review::commentText miss 100] {[miss] [%eval +1.00]}
-checkEq "a forced move keeps its word" \
-    [::review::commentText forced 10] {[forced] [%eval +0.10]}
-checkEq "a book move keeps its word while good labels are off" \
-    [::review::commentText book ""] {[book]}
+::review::reset
 
-checkEq "turning the book labels off is accepted" \
-    [::review::setValue book_labels 0] ""
-checkEq "a book move writes nothing at all" \
+# Brilliant, great and forced require the engine's top move, so their ladder
+# grade is best: with their own box off the word falls back to Best.
+::review::setValue write_brilliant 0
+checkEq "a brilliant move falls back to best" \
+    [::review::commentText brilliant 30] {[best] [%eval +0.30]}
+::review::setValue write_great 0
+checkEq "great falls back to best too" [::review::commentText great 80] \
+    {[best] [%eval +0.80]}
+::review::setValue write_forced 0
+checkEq "and forced" [::review::commentText forced 10] {[best] [%eval +0.10]}
+::review::setValue write_best 0
+checkEq "with best off as well a forced move writes no word" \
+    [::review::commentText forced 10] {[%eval +0.10]}
+checkEq "and a quiet one writes nothing at all" \
+    [::review::commentText forced ""] ""
+::review::reset
+
+# Missed chance falls back to its base ladder grade: whichever of Inaccuracy,
+# Mistake or Blunder the ladder gave before refine returned miss.
+::review::setValue write_miss 0
+checkEq "a missed chance falls back to its base grade" \
+    [::review::commentText miss 100 mistake] {[mistake] [%eval +1.00]}
+::review::setValue write_mistake 0
+checkEq "with that box off too it writes no word" \
+    [::review::commentText miss 100 mistake] {[%eval +1.00]}
+checkEq "and another base grade still writes" \
+    [::review::commentText miss 100 blunder] {[blunder] [%eval +1.00]}
+::review::setValue write_miss 1
+checkEq "with miss back on it wins over the base grade" \
+    [::review::commentText miss 100 blunder] {[miss] [%eval +1.00]}
+::review::reset
+
+# Book has no fallback: book moves are never searched, so there is no base
+# grade to fall back to.
+::review::setValue write_book 0
+checkEq "with its box off a book move writes nothing" \
     [::review::commentText book ""] ""
-checkEq "a book move with an evaluation keeps only the evaluation" \
+checkEq "and keeps only an evaluation if one is there" \
     [::review::commentText book 20] {[%eval +0.20]}
-checkEq "a blunder still keeps its word with book labels off" \
-    [::review::commentText blunder -120] {[blunder] [%eval -1.20]}
+::review::reset
 
-# A re-review has to replace what the last one wrote, whichever way the
-# toggles were flipped in between: the old word never stacks, and turning a
-# toggle off takes the word it wrote away.
+# The chains themselves.
+checkEq "the chain of a brilliant move" [::review::labelChain brilliant] \
+    {brilliant best}
+checkEq "the chain of a great move" [::review::labelChain great] {great best}
+checkEq "the chain of a forced move" [::review::labelChain forced] {forced best}
+checkEq "the chain of a missed chance" \
+    [::review::labelChain miss inaccuracy] {miss inaccuracy}
+checkEq "of an ordinary label" [::review::labelChain blunder] blunder
+checkEq "and of a book move" [::review::labelChain book] book
+
+# A re-review has to replace what the last one wrote, whichever way the boxes
+# were flipped in between: the old word never stacks.
 ::review::reset
 set written [::review::mergeComment {} [::review::commentText good 20]]
 checkEq "the first review writes the word and the score" \
     $written {[good] [%eval +0.20]}
-::review::setValue good_labels 0
-checkEq "turning good labels off removes the old word and keeps the score" \
+::review::setValue write_good 0
+checkEq "turning the good box off removes the old word and keeps the score" \
     [::review::mergeComment \
         [::review::stripReviewTokens "A fine move. $written"] \
         [::review::commentText good 20]] \
@@ -438,34 +494,38 @@ checkEq "a quiet move keeps the reader's prose and adds nothing" \
         [::review::stripReviewTokens {A fine move. [good] [%eval +0.20]}] \
         [::review::commentText good ""]] \
     {A fine move.}
-::review::setValue good_labels 1
+::review::setValue write_good 1
 checkEq "turning it back on puts the word back without stacking" \
     [::review::mergeComment \
         [::review::stripReviewTokens {A fine move. [%eval +0.20]}] \
         [::review::commentText good 20]] \
     {A fine move. [good] [%eval +0.20]}
-::review::setValue book_labels 0
-checkEq "turning book labels off removes the old book word" \
+::review::setValue write_book 0
+checkEq "turning the book box off removes the old book word" \
     [::review::mergeComment \
         [::review::stripReviewTokens {[book]}] \
         [::review::commentText book ""]] ""
 
-# The switches are ordinary flags: only 0 or 1 is taken, and a refusal keeps
-# the value the setting already had.
-checkEq "good_labels refuses anything but 0 or 1" \
-    [::review::setValue good_labels 2] {good_labels is 0 or 1}
-checkEq "and keeps the value it had" [::review::get good_labels] 1
-checkEq "book_labels refuses anything but 0 or 1" \
-    [::review::setValue book_labels -1] {book_labels is 0 or 1}
-checkEq "and keeps the value it had" [::review::get book_labels] 0
-checkEq "a value that is not a number is refused too" \
-    [::review::setValue good_labels many] {good_labels must be a whole number}
-set ::reviewopt(good_labels) 5
-set ::reviewopt(book_labels) -2
+# The eleven label boxes and the Replace option are ordinary flags: only 0 or 1
+# is taken, and a refusal keeps the value the setting already had.
+::review::reset
+::review::setValue write_miss 0
+checkEq "a label flag refuses anything but 0 or 1" \
+    [::review::setValue write_miss 2] {write_miss is 0 or 1}
+checkEq "and keeps the value it had" [::review::get write_miss] 0
+checkEq "a non-number is refused too" \
+    [::review::setValue write_miss many] {write_miss must be a whole number}
+checkEq "the replace option is on by default" [::review::get replace_marks] 1
+checkEq "it refuses anything but 0 or 1" \
+    [::review::setValue replace_marks 2] {replace_marks is 0 or 1}
+checkEq "and is kept when refused" [::review::get replace_marks] 1
+set ::reviewopt(write_book) 5
+set ::reviewopt(replace_marks) -2
 set ::review::S [dict create]
-checkEq "a saved good_labels above 1 is on, not invalid" \
-    [::review::get good_labels] 1
-checkEq "a saved book_labels below 0 is on too" [::review::get book_labels] 1
+checkEq "a saved label flag above 1 is on, not invalid" \
+    [::review::get write_book] 1
+checkEq "a saved replace flag below 0 is on too" \
+    [::review::get replace_marks] 1
 array unset ::reviewopt
 ::review::reset
 
@@ -1023,7 +1083,7 @@ check "and the game is left where it was" [expr {[sc_pos location] == 5}]
 # its word turned off leaves the comment exactly as the reader wrote it, and a
 # book move with book labels off gets no comment and no empty span.
 ::review::reset
-::review::setValue good_labels 0
+::review::setValue write_good 0
 fakeBoard {m1 m2 m3 pvBest m5 m6 m7 m8 m9 m10}
 fakeGoto 5
 fakeSet [fakeAtPly 4] comment "Existing note."
@@ -1045,14 +1105,14 @@ fakeGoto 5
 fakeSet [fakeAtPly 4] comment ""
 checkEq "the first pass writes the word and the score" \
     [::review::writeMove 4 good 20 {}] {}
-::review::setValue good_labels 0
+::review::setValue write_good 0
 checkEq "the second pass takes the word off" \
     [::review::writeMove 4 good 20 {}] {}
 checkEq "and the move carries one score and no word" \
     [fakeGet [fakeAtPly 4] comment] \
     [::commentcolors::wrapReview {[%eval +0.20]}]
 ::review::reset
-::review::setValue book_labels 0
+::review::setValue write_book 0
 fakeBoard {m1}
 fakeGoto 1
 fakeSet [fakeAtPly 1] comment ""
@@ -1462,8 +1522,6 @@ checkEq "a verdict followed by coach prose is a verdict" \
     [dict get [dict get $map nodes] 6 hasVerdict] 1
 checkEq "and its label is read" \
     [::review::labelOfComment [fakeGet [lindex $var 2] comment]] blunder
-checkEq "so the old mark is cleared" [::review::clearMarksAt $map 6] 1
-checkEq "and the mark is gone" [fakeGet [lindex $var 2] nags] {}
 fakeSet [lindex $var 2] comment \
     "A note. \[mistake\] \[%eval -0.60\]\n\[Phase middlegame\] figures"
 set map [::review::currentLineMap]
@@ -1621,23 +1679,9 @@ set ::fakeCur $keepCur
 fakeSet [fakeAtPly 5] nags $keepNags
 checkEq "leaving nothing" [fakeGet [lindex $var 1] nags] {}
 
-# clearMarksAt takes off what a previous verdict wrote on that node and nothing
-# else: the NAG its label implies, the assessment, and the diagram before it -
-# the same boundary ::reviewdriver::clearMarks keeps on the main line.
-fakeSet [lindex $var 1] comment "Keep this \[blunder\] \[%eval -1.20\]"
-fakeSet [lindex $var 1] nags {??}
-fakeSet [lindex $var 2] nags {D}
-fakeSet [lindex $var 0] nags {D}
-fakeSet [lindex $var 0] comment "A note of the user's."
-set map [::review::currentLineMap]
-checkEq "the previous verdict's marks are cleared" [::review::clearMarksAt $map 5] 1
-checkEq "the NAG the label implies is gone" [fakeGet [lindex $var 1] nags] {}
-checkEq "the diagram on the move before is gone" [fakeGet [lindex $var 0] nags] {}
-checkEq "a diagram that marks the move after it is left alone" \
-    [fakeGet [lindex $var 2] nags] {D}
-checkEq "and the user's own note is not a verdict to clear" \
-    [::review::clearMarksAt $map 4] 0
-checkEq "the user's note is still there" [fakeGet [lindex $var 0] comment] "A note of the user's."
+# clearMarksAt is gone: nothing is cleared wholesale on a re-review, only a
+# conflicting mark is replaced when replace_marks is on. The verdict word in a
+# comment is still read to tell a labelled node from an unlabelled one.
 
 puts "writing one node"
 
@@ -1801,12 +1845,23 @@ checkEq "the label's NAG is on the node" [fakeGet [lindex $var 2] nags] {?? =+}
 checkEq "the diagram is on the move before" [fakeGet [lindex $var 1] nags] {D}
 checkEq "not on the main-line move of the same ply" [fakeGet [fakeAtPly 5] nags] {}
 checkEq "and the cursor is where it was found" [fakeWhere] $before
-# A move that already carries a mark of its own keeps it: AddNag would replace
-# it in place, and the assessment goes beside it.
+# A move that already carries the same mark keeps it (no conflict), and the
+# word box does not touch the mark: with Brilliant off the comment carries the
+# fallback word and the move still carries !!.
 fakeSet [lindex $var 0] nags {!}
 set map [::review::currentLineMap]
 ::review::writeNode $map 4 great 20 {}
-checkEq "a user's own mark is not overwritten" [fakeGet [lindex $var 0] nags] {! =}
+checkEq "a mark the review also writes is left in place" [fakeGet [lindex $var 0] nags] {!}
+fakeSet [lindex $var 1] nags {}
+::review::setValue write_brilliant 0
+set map [::review::currentLineMap]
+::review::writeNode $map 5 brilliant 30 {}
+checkEq "with the word box off the move mark is still written" \
+    [fakeGet [lindex $var 1] nags] {!!}
+check "and the word falls back to the chain's next box" \
+    [string match {*\[best\] \[%eval +0.30\]*} [fakeGet [lindex $var 1] comment]] \
+    [fakeGet [lindex $var 1] comment]
+::review::setValue write_brilliant 1
 # With the diagram switch off the verdict is written without a diagram: the mark
 # belongs to the whole-game layer that ::reviewdriver gates, not to the verdict.
 ::review::setValue diagram 0
@@ -1873,8 +1928,9 @@ checkEq "the reserved diagram keeps its place" \
     [markOrder] {{ord diagram} {ord onMove} {nag add ??}}
 checkEq "and the assessment is the mark that stepped aside" \
     [lindex $reasons 0] {ply 4: the diagram took the last mark, =+ left out}
-# A mark the user put on the move is theirs: AddNag would replace it in place,
-# so the helper writes the assessment beside it and leaves the mark alone.
+# A mark the user put on the move is replaced by default (replace_marks on):
+# AddNag replaces the first move mark in place, and the review's ?? takes its
+# place beside the assessment.
 ::review::reset
 fakeBoard {e2e4 e7e5 g1f3 b8c6}
 fakeCursorAt [fakeAtPly 4]
@@ -1882,11 +1938,65 @@ fakeSet [fakeAtPly 4] nags {!?}
 set ::calls {}
 set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
     -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
-checkEq "a mark the user put there is not replaced" [markOrder] \
-    {{ord diagram} {ord onMove} {nag add =+}}
-checkEq "and the assessment is written beside it" \
+checkEq "a conflicting mark is replaced by default" [markOrder] \
+    {{ord diagram} {ord onMove} {nag add ??} {nag add =+}}
+checkEq "and the mark is the review's" [fakeGet [fakeAtPly 4] nags] {?? =+}
+checkEq "with nothing to report" $reasons {}
+# With the option off the existing mark is left alone and nothing is written
+# for the move mark; the assessment is still written.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {!?}
+::review::setValue replace_marks 0
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 1 -where "ply 4" \
+    -diagram ::ord::diagram -diagramCheck ::ord::check -onMove ::ord::onMove]
+checkEq "a mark the user put there is not replaced with the option off" \
+    [markOrder] {{ord diagram} {ord onMove} {nag add =+}}
+checkEq "and the existing mark is kept beside the assessment" \
     [fakeGet [fakeAtPly 4] nags] {!? =+}
 checkEq "with nothing to report" $reasons {}
+::review::reset
+# The same symbol already there is no conflict: nothing to do, either way.
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {??}
+::review::setValue replace_marks 0
+set ::calls {}
+set reasons [::review::applyMarks blunder -120 0 -where "ply 4" \
+    -onMove ::ord::onMove]
+checkEq "the same mark is already there and nothing is added for it" \
+    [fakeGet [fakeAtPly 4] nags] {?? =+}
+checkEq "with nothing to report" $reasons {}
+# An assessment already on the move: replaced with the option on, kept with it
+# off, and the same symbol is no conflict.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {+-}
+::review::applyMarks blunder -120 0 -where "ply 4" -onMove ::ord::onMove
+checkEq "a conflicting assessment is replaced by default" \
+    [fakeGet [fakeAtPly 4] nags] {?? =+}
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+fakeSet [fakeAtPly 4] nags {+-}
+::review::setValue replace_marks 0
+set reasons [::review::applyMarks blunder -120 0 -where "ply 4" \
+    -onMove ::ord::onMove]
+checkEq "an assessment already there is kept with the option off" \
+    [fakeGet [fakeAtPly 4] nags] {+- ??}
+checkEq "the move mark alone was written" $reasons {}
+# No symbol of that kind: written regardless of the option.
+::review::reset
+fakeBoard {e2e4 e7e5 g1f3 b8c6}
+fakeCursorAt [fakeAtPly 4]
+::review::setValue replace_marks 0
+::review::applyMarks blunder -120 0 -where "ply 4" -onMove ::ord::onMove
+checkEq "with nothing of that kind on the move both are written" \
+    [fakeGet [fakeAtPly 4] nags] {?? =+}
+::review::reset
 
 # A variation of the game's first move: the position before index 1 is the root,
 # which no index of the map addresses and the walk never visits.

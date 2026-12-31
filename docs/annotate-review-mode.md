@@ -137,13 +137,13 @@ no dialog are the ones that survive in `review_annotate.tcl`:
 **Batch games and opening errors.** The Game List's **Batch annotate** keeps its
 parallel pipe search and calls `::reviewdriver::writeResults` per finished game,
 so it writes the engine-window review's annotations with Review Settings —
-label, `[%eval]`, the label's NAG, the position assessment on marked moves, `D`
-and variations — and, when those switches are saved on, the same `opBlunder`
-entry and `T`/`****D` exercise marks. There are no separate batch checkboxes:
-both paths read `opening_errors`, `opening_window` and `tactical_exercises` from
-Review Settings. The two label switches (`good_labels`, `book_labels`) govern
-the batch as they do Game Review, since both write through
-`::review::commentText`.
+label, `[%eval]`, the label's NAG, the position assessment where the band
+changes, `D` and variations — and, when those switches are saved on, the same
+`opBlunder` entry and `T`/`****D` exercise marks. There are no separate batch
+checkboxes: both paths read `opening_errors`, `opening_window` and
+`tactical_exercises` from Review Settings. The **Labels** tab's per-word
+checkboxes govern the batch as they do Game Review, since both write through
+`::review::commentText`; they choose only the word and leave the marks alone.
 
 A batch position can end its search with no scored line at all, which under a
 time cap is the likeliest way a move goes unjudged. Such a ply is written with no
@@ -188,7 +188,8 @@ last mark it asked for, never the one the rest was planned around. The annotate
 pass, while it existed, handed it the two marks its own ladders decided rather than
 a label: its move mark was the Informant drop ladder (a two-pawn drop is `??` even
 where the review's word for the move is `[Mistake]`), and it assessed moves that
-carry no mark at all, which the engine window's review does not. The exercise's
+carry no mark at all, which the engine window's review now does too when the
+position's band changes. The exercise's
 flag and its `****D` comment are written last, after the helper.
 
 The classic annotator in `analysis.tcl` — the pipeline the parity gate drove,

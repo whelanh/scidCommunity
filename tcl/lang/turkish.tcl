@@ -1398,9 +1398,35 @@ translate T ReviewVerifierOff {Kapalı (doğrulama yok)}
 translate T ReviewVarLines {Yazılacak varyantlar}
 translate T ReviewVarCp {Varyant aralığı (cp)}
 # ====== TODO To be translated ======
-translate T ReviewGoodLabels {Label best, excellent and good moves}
+translate T ReviewReplaceMarks {Replace conflicting marks and assessments}
 # ====== TODO To be translated ======
-translate T ReviewBookLabels {Label book moves}
+translate T ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate T ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate T ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate T ReviewMoveWait {İnceleme derinliğini bekle}
 translate T ReviewMovetime {Süre sınırı (ms)}
 translate T ReviewCloudAdopted {%s from the cloud}

@@ -29,39 +29,54 @@ the best line the score graph has already collected.
 
 Press **Game Review** and the pass searches every position of the line the
 cursor is on at the review's depth, showing `Reviewing position n of m` in the
-button bar, and then writes the verdicts into the game: a label and a `[%eval]`
-on each move's
-comment, the NAG the label implies (`??`, `?`, `?!`, `!`, `!!`, or none for
-best/excellent/good/book), a position assessment from the same score on the
-moves the review marks (`=`, `+=`, `+/-`, `+-`, `+--` and the Black half `=+`,
-`-/+`, `-+`, `--+`), a `D` diagram marker on the move before each mistake and
-blunder when the Diagram setting is on (a verdict on the first move has no move
-before it, so no diagram), and at each mistake, blunder and missed win the
-engine's preferred move as a variation, up to `var_lines` of them. When **Find
-opening errors** is on, the pass also appends the `opBlunder <move> (<side>)`
-entry to the game's Annotator tag at the move where the opening book ended,
-provided that move is inside the **Opening moves** window. When **Mark tactical
-exercises** is on, it writes the classic `T` game flag and the
-`****D<difficulty> <before>-><after>` comment through
-`::reviewannotate::markExercise`. Both switches are off until Review Settings
-saves them on. A best,
-excellent or good move gets no variation: the only line left to show would be
-the second-best move, which is not an improvement. Running it again replaces the
-review's own marks — `writeMove` strips its comment tokens, and the NAG matching
-the previous label and its diagram are replaced — while the user's prose and any
-mark the user put there are left alone (Scid keeps one move mark per move, so a
-move that already carries one keeps it and the review's label goes without). The
-one case that cannot be told apart is a user mark that is the *same symbol* the
-label implies - `??` on a move the review also calls a blunder. It is then
-treated as the review's mark and replaced on a later run. The position
-assessment is the review's own slot and comes only with a mark: on a move the
-review marks, its assessment is replaced by the one the current score implies,
-including one the classic annotator or the user put there, because it has to
-agree with the `[%eval]` beside it. A quiet move gets no assessment, and any
-assessment already on it is taken off, so a first and a second pass agree and the
-symbols point at the moves worth looking at. The same holds for a
-`D` on the move before a mistake or blunder: it is treated as the review's
-whether or not the review wrote it, because a NAG carries no owner.
+button bar, and then writes the verdicts into the game: a label word and a
+`[%eval]` on each move's comment, the move mark the label implies (`??`, `?`,
+`?!`, `!`, `!!`, or none for best/excellent/good/book), a position assessment
+(`=`, `+=`, `+/-`, `+-`, `+--` and the Black half `=+`, `-/+`, `-+`, `--+`), a
+`D` diagram marker on the move before each mistake and blunder when the Diagram
+setting is on (a verdict on the first move has no move before it, so no
+diagram), and at each mistake, blunder and missed win the engine's preferred
+move as a variation, up to `var_lines` of them. When **Find opening errors** is
+on, the pass also appends the `opBlunder <move> (<side>)` entry to the game's
+Annotator tag at the move where the opening book ended, provided that move is
+inside the **Opening moves** window. When **Mark tactical exercises** is on, it
+writes the classic `T` game flag and the `****D<difficulty> <before>-><after>`
+comment through `::reviewannotate::markExercise`. Both switches are off until
+Review Settings saves them on. A best, excellent or good move gets no variation:
+the only line left to show would be the second-best move, which is not an
+improvement.
+
+**The move mark and the diagram are unconditional.** The move mark is written
+whenever the verdict carries one, whatever the Labels tab says; the boxes only
+choose which word is written. A move that already carries a move mark is
+replaced by the review's when **Replace conflicting marks and assessments** is
+on (the default — a manual `?!` on a move the review calls a blunder becomes
+`??`) and keeps its own when it is off; the same symbol already there is no
+conflict, and a move with none is written either way.
+
+**The position assessment is decoupled from the move mark and written on
+change.** The pass starts from the equal band (`=`) as the last assessment; it
+computes each scored move's band from the `[%eval]` the verdict carries and
+writes the band only where it differs from the last one written. Nothing is
+written while the band stays equal, so the first assessment appears at the move
+that first tips the balance; afterwards a new assessment appears only at the
+move where the band changes — including back to `=` when the game returns to
+equal. A quiet move can carry an assessment, and a marked move may carry none.
+An assessment already on a move is replaced by the band's symbol when
+**Replace conflicting marks and assessments** is on and kept when it is off.
+Move Comment is the single-move case of the same rule: it writes the after-move
+band iff it differs from the band of the position before the move. A line
+review applies the policy over the line's scored moves.
+
+**No wholesale clearing.** A re-review writes only what the new pass has to
+say: `writeMove` strips its comment tokens and writes the new word and
+`[%eval]`, and nothing is removed from any move the pass writes nothing on — an
+old mark, assessment or diagram stays. A move whose verdict flips to a
+mark-less label keeps its old move mark unless the new verdict writes a
+conflicting mark and the option is on. `hasVerdict` (a label word in the
+comment) is unchanged. The user's prose and any mark the review does not
+conflict with are left alone.
+
 Game Review writes a move's marks in one order, most important first — the `D`
 diagram, the move mark, the assessment, then the exercise flag — so a move that
 arrives already full (Scid holds seven) loses the last mark it asked for rather
@@ -70,23 +85,22 @@ reported as a warning beside the pass, never as a failed move: the label, the
 `[%eval]` and the variations are in the game either way.
 The board is back where the user left it when the pass ends.
 
-Two switches keep the common words out of the game file; the review itself
-still uses the full ladder, and the report and the coach read `::review::results`
-rather than the comment. With **Label best, excellent and good moves**
-(`good_labels`) off, a best, excellent or good move is left with only its
-`[%eval]`, and a quiet move with no evaluation gets no text at all - no empty
-brackets and no empty span - so the reader's prose and any coach line stay
-exactly as they were. The `[%eval]` always stays, because `::seed::score` reads
-the first one it finds and the evaluation graph depends on it. With **Label book
-moves** (`book_labels`) off, a book move gets no comment (today `[Book]` is its
-only comment, and it has no evaluation) and its marks are cleared as before.
-Both are on by default, and both govern every write through
-`::review::commentText`: Game Review, the batch annotator and the single-move
-**Move Comment** alike. The other labels (`brilliant`, `great`, `miss`,
-`forced`, `inaccuracy`, `mistake`, `blunder`) keep their words either way, and
-a re-review strips the old word in every language whatever the switches now
-say, so turning one off takes its word away and turning it back on replaces
-the verdict rather than stacking a second.
+**The Labels tab chooses the words.** Eleven checkboxes — Best, Excellent,
+Good, Inaccuracy, Mistake, Blunder, Brilliant, Great, Missed chance, Forced,
+Book — all on by default, govern the words written by `::review::commentText`:
+Game Review, the batch annotator and the single-move **Move Comment** alike.
+The review still computes the full ladder label; a box off hides only the word,
+and the chain falls back: Brilliant, Great and Forced to Best; Missed chance to
+its base ladder grade (Inaccuracy, Mistake or Blunder, whichever
+`::movelabels::label` gave before `refine` returned `miss` — the base grade
+travels in the verdict record); Book has no fallback. If none of the chain's
+boxes is ticked no word is written. The `[%eval]` always stays, because
+`::seed::score` reads the first one it finds and the evaluation graph depends on
+it, and a move whose word and evaluation are both empty gets no text at all,
+so the reader's prose and any coach line stay exactly as they were. A re-review
+strips the old word in every language whatever the boxes now say, so turning
+one off takes its word away and turning it back on replaces the verdict rather
+than stacking a second.
 
 **The line the cursor is on.** On the main line the press is what it always was:
 `::review::mainLineMap` of `sc_game UCI_mainLine`, the whole game, the report,
@@ -277,26 +291,27 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** is a window with two tabs: **Review** opens eleven rows
-(the last is the verifier engine), and **Coach** holds the coach's model configuration (see
-"The coach's prose" below). Lines, depth and the time cap are not among the Review
+**Review Settings** is a window with three tabs: **Review** opens the review's
+rows (the last is the verifier engine), **Labels** holds one checkbox per
+verdict word, and **Coach** holds the coach's model configuration (see "The
+coach's prose" below). Lines, depth and the time cap are not among the Review
 rows: they are the engine preset's, and the note under the fields says which
 numbers the pass will use. The window remembers where and at what size it was
 left, clamped to the screen, and holds no grab. It is one window across every
 engine window: opening Review Settings from another engine window raises the
 existing dialog rather than building a second editor over the shared settings.
 
-One OK/Cancel row serves both tabs: OK checks the coach fields, applies the
-review rows and writes the options file, staying open with the reason on its own
-line if anything is refused; Cancel closes and puts the coach values back as
-they were when the window opened, so neither tab's edit is kept.
+One OK/Cancel row serves all three tabs: OK checks the coach fields, applies the
+review rows and the label boxes, and writes the options file, staying open with
+the reason on its own line if anything is refused; Cancel closes and puts the
+review and coach values back as they were when the window opened, so neither
+tab's edit is kept.
 
 | Row | Setting | Range |
 | --- | --- | --- |
 | Variations to write | `var_lines` | 0–5; never more than the preset's `MultiPV` (default 1) |
 | Variation margin (cp) | `var_cp` | 0–500 |
-| Label best, excellent and good moves | `good_labels` | 0–1 (default 1) |
-| Label book moves | `book_labels` | 0–1 (default 1) |
+| Replace conflicting marks and assessments | `replace_marks` | 0–1 (default 1) |
 | Wait for the review depth | `move_comment_wait` | 0–1 |
 | Diagram | `diagram` | 0–1 |
 | Find opening errors | `opening_errors` | 0–1 |
@@ -304,6 +319,29 @@ they were when the window opened, so neither tab's edit is kept.
 | Mark tactical exercises | `tactical_exercises` | 0–1 |
 | Coach prose | `coach` | 0–1 |
 | Verifier engine | `verifier` | `Off (no verification)`, or the name of an engine preset |
+
+The **Labels** tab holds one checkbox per word the review may write — in ladder
+order **Best**, **Excellent**, **Good**, **Inaccuracy**, **Mistake**,
+**Blunder**, **Brilliant**, **Great**, **Missed chance**, **Forced**, **Book**
+(`write_best`, `write_excellent`, `write_good`, `write_inaccuracy`,
+`write_mistake`, `write_blunder`, `write_brilliant`, `write_great`,
+`write_miss`, `write_forced`, `write_book`), all on by default — each with a
+muted one-line description beside it, and an intro line saying that the boxes
+choose only the words in the move comments; `[%eval]` is always written and the
+board marks are not changed. A label whose box is off falls back to the next
+word in its chain (Brilliant/Great/Forced → Best, Missed chance → its base
+grade) and writes no word when none is ticked; Book has no fallback. The two
+group switches `good_labels` and `book_labels` were replaced by these eleven.
+
+**Replace conflicting marks and assessments** (`replace_marks`, default on):
+when the review is about to write a move mark or an assessment on a move that
+already carries one of that kind, it replaces that symbol with the review's
+when on, and leaves the existing symbol and writes nothing for that mark or
+assessment when off. The same symbol already there is no conflict; a move with
+none is written either way. The comment word and `[%eval]` are not governed by
+the option: they are always rewritten as before. A re-review no longer clears
+marks or assessments wholesale: a move the pass writes nothing on keeps what it
+had.
 
 The **Cloud pre-pass** switch is not here: it belongs to the engine configuration,
 where a 100 ms browsing preset can leave it off and a depth-18 verdict preset can
@@ -1426,13 +1464,13 @@ plain-text form.
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tests/tcl/game_review.tcl` | 427 checks: the review's settings and their refusals (including the two label switches `good_labels` and `book_labels`: on by default, only 0 or 1 accepted, a saved value clamped like the other flags), the limits a pass searches under, where the pass starts, the positions it searches, the line map and the cursor, which verdicts carry a variation, the comment a move carries and which labels are written into the game file (the word kept or dropped for each label, `[%eval]` always kept, nothing written for a quiet move, a re-review replacing or removing the old word in both `mergeComment` and `writeMove`), and `writeMove` against the stub board |
-| `tests/tcl/review_settings_dialog.tcl` | 152 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review and Coach tabs; the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes (the two label switches among them, named for what they write and open ticked), the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, a failed options write rolls the Review values back and keeps the dialog open, opening it from a second engine window raises the one dialog, an opening normalises a saved effort for display while Cancel restores its exact saved spelling, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
+| `tests/tcl/game_review.tcl` | 469 checks: the review's settings and their refusals (the eleven per-label word boxes and `replace_marks`: on by default, only 0 or 1 accepted, a saved value clamped like the other flags), the limits a pass searches under, where the pass starts, the positions it searches, the line map and the cursor, which verdicts carry a variation, the comment a move carries and which labels are written into the game file (the fallback chain per label, `[%eval]` always kept, nothing written for a quiet move, a re-review replacing the old word in both `mergeComment` and `writeMove`), the band-change assessment policy (`assessmentChanges`: no repeat while the band holds, the first non-equal at the tipping move, a return to equal writes `=`), the Replace option on/off for a mark and for an assessment, marks written with the word hidden, and `writeMove`/`writeNode` against the stub board |
+| `tests/tcl/review_settings_dialog.tcl` | 206 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review, Labels and Coach tabs; the Labels tab has the intro line and eleven ticked checkboxes in ladder order with their descriptions, the Review tab has the Replace checkbox row 3 (the two retired group switches gone); the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes (Replace among them, named for what it does and open ticked), the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review, Labels and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, a failed options write rolls the Review values back and keeps the dialog open, opening it from a second engine window raises the one dialog, an opening normalises a saved effort for display while Cancel restores its exact saved spelling, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
 | `tests/tcl/engine_review_options_tk.tcl` | 68 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
-| `tests/tcl/review_ui.tcl` | 254 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the two label switches on by default in the dialog's row order, the key set |
+| `tests/tcl/review_ui.tcl` | 322 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the Review rows and the eleven Labels checkboxes (flag names, label words, descriptions, all on by default, Replace on by default), the key set every maintained language file carries |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
-| `tests/tcl/review_driver.tcl` | 722 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 1 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
+| `tests/tcl/review_driver.tcl` | 749 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 1 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row (no wholesale clearing: marks the second pass writes nothing on stay), the Replace option on and off over a user's move mark, the band-change assessment policy over a game (first non-equal at a quiet tipping move, nothing while the band holds, `=` on a return to equal), Move Comment's before/after-band rule, and a blunder word hidden while its mark and assessment still land, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
 | `tests/tcl/review_cloud.tcl` | 169 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |
