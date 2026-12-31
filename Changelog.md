@@ -12,6 +12,18 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.5.02 - 31 December 2026
+- **Windows open faster.** The Tree, Book and Preferences windows appear at once and fill in afterwards, and opening a window no longer makes the whole program redraw first, which could take seconds on Windows. — thanks to @Triquetra ([#807](https://github.com/whelanh/scidCommunity/pull/807)).
+- **A Game List window closes with its database** instead of switching to another one, unless it is docked and the only one open; it then shows the clipbase. Opening a database as a tree no longer opens an extra Game List window. — thanks to @Triquetra ([#807](https://github.com/whelanh/scidCommunity/pull/807); see the *Game List* help page).
+- **Review progress goes idle** when you close the engine window, or stop or replace its engine, during a **Rapid annotate** run. — thanks to @Triquetra ([#807](https://github.com/whelanh/scidCommunity/pull/807)).
+- **Graphs follow the theme.** The rating, filter, time, score, ECO and tree graphs are now readable on dark themes. — thanks to @ukscid ([#809](https://github.com/whelanh/scidCommunity/pull/809)) and @whelanh ([#811](https://github.com/whelanh/scidCommunity/pull/811)).
+- **The web interface shows more of a game.** Arrows and coloured squares saved in comments appear on the board, and a graph of the evaluations and clock times takes you to the move you click. — thanks to @aacero ([#808](https://github.com/whelanh/scidCommunity/pull/808)).
+- **Undo, redo and reload in the web interface.** Ctrl+Z and Ctrl+Y undo and redo your edits, **Reload** discards them, and refreshing the page returns to the same database, game and move. — thanks to @aacero ([#808](https://github.com/whelanh/scidCommunity/pull/808)).
+- **Threats and other good moves in the web interface.** A **Threat** button shows what your opponent threatens as a red arrow, and in Quiz mode the new **Alts** switch has the engine give credit for strong moves other than the game's. — thanks to @aacero ([#810](https://github.com/whelanh/scidCommunity/pull/810)).
+- Updated Polish translation — thanks to @Szustan.
+- Behind the scenes: updated Copr and Flatpak package data.
+
+---
 ## 5.1.5.01 - 30 December 2026
 - **A list of annotators in Header Search.** The **...** button beside the **Tag** fields lists every annotator with their number of games, and how many of those have written comments. Click a number to find those games, or select several spellings of a name and press **Replace** to correct them throughout the database (this has no undo). It works for other extra tags too. — thanks to @whelanh ([#802](https://github.com/whelanh/scidCommunity/pull/802), [#806](https://github.com/whelanh/scidCommunity/pull/806); see the *Searches* help page and [Discussion #801](https://github.com/whelanh/scidCommunity/discussions/801)).
 - **ECO codes with their number of games.** The **...** button beside the ECO fields in Header Search now opens a table of the codes, openings and game counts, in place of the fixed list of ranges. Click a number to find its games, or select several codes for a range. — thanks to @whelanh ([#806](https://github.com/whelanh/scidCommunity/pull/806)).
