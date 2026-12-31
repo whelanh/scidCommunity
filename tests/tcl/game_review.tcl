@@ -402,6 +402,12 @@ checkEq "a brilliant move keeps its word" \
     [::review::commentText brilliant 30] {[brilliant] [%eval +0.30]}
 checkEq "a great move keeps its word" \
     [::review::commentText great 80] {[great] [%eval +0.80]}
+checkEq "a mistake keeps its word" \
+    [::review::commentText mistake -80] {[mistake] [%eval -0.80]}
+checkEq "a missed win keeps its word" \
+    [::review::commentText miss 100] {[miss] [%eval +1.00]}
+checkEq "a forced move keeps its word" \
+    [::review::commentText forced 10] {[forced] [%eval +0.10]}
 checkEq "a book move keeps its word while good labels are off" \
     [::review::commentText book ""] {[book]}
 
@@ -1030,6 +1036,21 @@ checkEq "a move with an evaluation writes only the score" \
 checkEq "the comment carries the score and not the word" \
     [fakeGet [fakeAtPly 4] comment] \
     "Existing note. [::commentcolors::wrapReview {[%eval +0.20]}]"
+
+# A re-review with the switch flipped replaces the word the first pass wrote:
+# the writer's own strip and merge, not just the helpers called directly.
+::review::reset
+fakeBoard {m1 m2 m3 pvBest m5 m6 m7 m8 m9 m10}
+fakeGoto 5
+fakeSet [fakeAtPly 4] comment ""
+checkEq "the first pass writes the word and the score" \
+    [::review::writeMove 4 good 20 {}] {}
+::review::setValue good_labels 0
+checkEq "the second pass takes the word off" \
+    [::review::writeMove 4 good 20 {}] {}
+checkEq "and the move carries one score and no word" \
+    [fakeGet [fakeAtPly 4] comment] \
+    [::commentcolors::wrapReview {[%eval +0.20]}]
 ::review::reset
 ::review::setValue book_labels 0
 fakeBoard {m1}

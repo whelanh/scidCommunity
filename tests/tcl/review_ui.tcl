@@ -290,12 +290,13 @@ checkEq "an empty state is idle" [::reviewui::statusText {}] ""
 
 puts "what the settings dialog holds"
 
-# The dialog owns eleven settings. Threads, Hash, Lines (MultiPV), Depth and the
-# time cap are not among them: they belong to the engine preset (#382, and its
-# Limits), and a second place to hold them was the second copy the pass then had
-# to choose between. The dialog shows them, read-only, from the preset. Nor is
-# the cloud pre-pass switch: it moved to the engine configuration, where a
-# browsing preset and a verdict preset can answer differently.
+# The dialog owns the rows ::reviewui::settingKeys lists. Threads, Hash, Lines
+# (MultiPV), Depth and the time cap are not among them: they belong to the engine
+# preset (#382, and its Limits), and a second place to hold them was the second
+# copy the pass then had to choose between. The dialog shows them, read-only,
+# from the preset. Nor is the cloud pre-pass switch: it moved to the engine
+# configuration, where a browsing preset and a verdict preset can answer
+# differently.
 ::review::reset
 set s [::reviewui::settings]
 checkEq "eleven rows, in the dialog's order, none of them the engine's" [dict keys $s] \
