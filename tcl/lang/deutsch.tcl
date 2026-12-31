@@ -1433,6 +1433,10 @@ translate D ReviewVerifier {Prüf-Engine}
 translate D ReviewVerifierOff {Aus (keine Prüfung)}
 translate D ReviewVarLines {Zu schreibende Varianten}
 translate D ReviewVarCp {Variantenabstand (cp)}
+# ====== TODO To be translated ======
+translate D ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate D ReviewBookLabels {Label book moves}
 translate D ReviewMoveWait {Auf die Prüfungstiefe warten}
 translate D ReviewMovetime {Zeitlimit (ms)}
 translate D ReviewCloudAdopted {%s from the cloud}

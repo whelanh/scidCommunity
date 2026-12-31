@@ -134,12 +134,14 @@ proc ::reviewui::buttons {state} {
 # dialog shows them read-only from the preset, beside Threads and Hash. Nor is the
 # cloud pre-pass switch here: it moved to the engine configuration, where a
 # browsing preset and a verdict preset can answer differently.
-variable ::reviewui::SETTING_KEYS {var_lines var_cp move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
+variable ::reviewui::SETTING_KEYS {var_lines var_cp good_labels book_labels move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
 
 # The review setting a dialog row edits, and the label it shows.
 variable ::reviewui::SETTING_LABELS {
     var_lines         ReviewVarLines
     var_cp            ReviewVarCp
+    good_labels       ReviewGoodLabels
+    book_labels       ReviewBookLabels
     move_comment_wait ReviewMoveWait
     diagram           Diagram
     opening_errors    FindOpeningErrors
@@ -457,6 +459,8 @@ proc ::reviewui::moveCommentPly {map here} {
 variable ::reviewui::SETTING_RANGES {
     var_lines         {0 5}
     var_cp            {0 500}
+    good_labels       {0 1}
+    book_labels       {0 1}
     move_comment_wait {0 1}
     diagram           {0 1}
     opening_errors    {0 1}

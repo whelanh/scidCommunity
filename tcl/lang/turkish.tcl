@@ -1397,6 +1397,10 @@ translate T ReviewVerifier {Doğrulama motoru}
 translate T ReviewVerifierOff {Kapalı (doğrulama yok)}
 translate T ReviewVarLines {Yazılacak varyantlar}
 translate T ReviewVarCp {Varyant aralığı (cp)}
+# ====== TODO To be translated ======
+translate T ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate T ReviewBookLabels {Label book moves}
 translate T ReviewMoveWait {İnceleme derinliğini bekle}
 translate T ReviewMovetime {Süre sınırı (ms)}
 translate T ReviewCloudAdopted {%s from the cloud}

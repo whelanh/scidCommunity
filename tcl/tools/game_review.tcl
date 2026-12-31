@@ -33,6 +33,8 @@ namespace eval ::review {
     variable DEFAULTS {
         var_lines 1
         var_cp 0
+        good_labels 1
+        book_labels 1
         move_comment_wait 1
         diagram 1
         opening_errors 0
@@ -138,7 +140,7 @@ proc ::review::saved {} {
     }
     # The flags are on or off, and setValue takes only 0 or 1: a file that says 2
     # must not open the dialog on a value pressing OK would refuse.
-    foreach flag {move_comment_wait skip_book diagram opening_errors tactical_exercises coach} {
+    foreach flag {good_labels book_labels move_comment_wait skip_book diagram opening_errors tactical_exercises coach} {
         if {[dict get $S $flag] != 0} { dict set S $flag 1 }
     }
     ::review::retireGlobals
@@ -258,6 +260,12 @@ proc ::review::setValue {key value} {
         }
         var_cp {
             if {$value < 0} { return "var_cp cannot be negative" }
+        }
+        good_labels {
+            if {$value < 0 || $value > 1} { return "good_labels is 0 or 1" }
+        }
+        book_labels {
+            if {$value < 0 || $value > 1} { return "book_labels is 0 or 1" }
         }
         move_comment_wait {
             if {$value < 0 || $value > 1} { return "move_comment_wait is 0 or 1" }
@@ -1591,10 +1599,24 @@ proc ::review::applyMarks {label eval_cp diagram args} {
 }
 
 # The comment a move carries: our label, then the evaluation as [%eval] so the
-# graph and other tools read it back.
+# graph and other tools read it back. The good_labels and book_labels settings
+# leave those common words out of the game file: a word on every judged move
+# buries the marks that matter. The [%eval] stays either way - ::seed::score
+# reads the first one it finds and the graph depends on it - and nothing is
+# written for a move that has neither.
 proc ::review::commentText {label eval_cp} {
-    set txt "\[[::movelabels::text $label]\]"
-    if {$eval_cp ne ""} { append txt " " "\[%eval [::seed::label $eval_cp]\]" }
+    set worded 1
+    if {$label eq "book"} {
+        set worded [::review::get book_labels]
+    } elseif {$label in {best excellent good}} {
+        set worded [::review::get good_labels]
+    }
+    set txt ""
+    if {$worded} { set txt "\[[::movelabels::text $label]\]" }
+    if {$eval_cp ne ""} {
+        if {$txt ne ""} { append txt " " }
+        append txt "\[%eval [::seed::label $eval_cp]\]"
+    }
     return $txt
 }
 

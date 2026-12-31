@@ -1406,6 +1406,10 @@ translate B ReviewVerifier {Motor de verificação}
 translate B ReviewVerifierOff {Desativado (sem verificação)}
 translate B ReviewVarLines {Variantes a escrever}
 translate B ReviewVarCp {Margem das variantes (cp)}
+# ====== TODO To be translated ======
+translate B ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate B ReviewBookLabels {Label book moves}
 translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
 translate B ReviewCloudAdopted {%s from the cloud}

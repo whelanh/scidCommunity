@@ -1433,6 +1433,8 @@ translate E ReviewVerifier {Verifier engine}
 translate E ReviewVerifierOff {Off (no verification)}
 translate E ReviewVarLines {Variations to write}
 translate E ReviewVarCp {Variation margin (cp)}
+translate E ReviewGoodLabels {Label best, excellent and good moves}
+translate E ReviewBookLabels {Label book moves}
 translate E ReviewMoveWait {Wait for the review depth}
 translate E ReviewMovetime {Time cap (ms)}
 translate E ReviewCloudAdopted {%s from the cloud}

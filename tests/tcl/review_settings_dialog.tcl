@@ -61,6 +61,8 @@ array set ::TR {
     Cancel                {Cancel}
     ReviewFromPreset      {%s (from engine preset)}
     ReviewMovetime        {Time cap (ms)}
+    ReviewGoodLabels      {Label best, excellent and good moves}
+    ReviewBookLabels      {Label book moves}
 }
 proc ::button_image {args} { return "" }
 proc isHyprlandSession {} { return 0 }
@@ -191,7 +193,7 @@ checkEq "the first tab is Review" [$w.nb tab $w.nb.review -text] {Review}
 checkEq "the second tab is Coach" [$w.nb tab $w.nb.coach -text] {Coach}
 set rv $w.nb.review
 set coach $w.nb.coach
-foreach key {var_lines var_cp move_comment_wait diagram \
+foreach key {var_lines var_cp good_labels book_labels move_comment_wait diagram \
         opening_errors opening_window tactical_exercises coach} {
     check "the $key row is there" [winfo exists $rv.v$key]
 }
@@ -204,9 +206,18 @@ check "the dialog says where the pass's numbers come from" \
     [expr {[winfo exists $rv.preset] && [$rv.preset cget -text] ne ""}]
 # An on/off setting is a checkbox, not a number box that holds 0 or 1: the value
 # a user edits here is a switch, and a spinbox beside "Coach prose" offers "2".
-foreach key {move_comment_wait diagram opening_errors tactical_exercises coach} {
+foreach key {good_labels book_labels move_comment_wait diagram opening_errors tactical_exercises coach} {
     checkEq "the $key row is a checkbox" [winfo class $rv.v$key] TCheckbutton
 }
+# The two label switches are named for what they write, and open ticked:
+# today's game file until the user turns one off.
+checkEq "the good labels row is named for its words" \
+    [$rv.lgood_labels cget -text] {Label best, excellent and good moves:}
+checkEq "the book labels row is named for its word" \
+    [$rv.lbook_labels cget -text] {Label book moves:}
+checkEq "and both open ticked" \
+    [list $::enginewin::reviewsetting(1,good_labels) $::enginewin::reviewsetting(1,book_labels)] \
+    {1 1}
 # The cloud pre-pass switch is NOT here any more: it belongs to the engine
 # configuration, beside Threads and MultiPV, so a browsing preset and a verdict
 # preset can answer differently. A row left behind would edit a setting the pass

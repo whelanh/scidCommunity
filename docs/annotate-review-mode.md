@@ -141,7 +141,9 @@ label, `[%eval]`, the label's NAG, the position assessment on marked moves, `D`
 and variations — and, when those switches are saved on, the same `opBlunder`
 entry and `T`/`****D` exercise marks. There are no separate batch checkboxes:
 both paths read `opening_errors`, `opening_window` and `tactical_exercises` from
-Review Settings.
+Review Settings. The two label switches (`good_labels`, `book_labels`) govern
+the batch as they do Game Review, since both write through
+`::review::commentText`.
 
 A batch position can end its search with no scored line at all, which under a
 time cap is the likeliest way a move goes unjudged. Such a ply is written with no

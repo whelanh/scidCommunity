@@ -1434,6 +1434,10 @@ translate k ReviewVerifier {검증 엔진}
 translate k ReviewVerifierOff {끄 (검증 없음)}
 translate k ReviewVarLines {기록할 변화}
 translate k ReviewVarCp {변화 폭 (cp)}
+# ====== TODO To be translated ======
+translate k ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate k ReviewBookLabels {Label book moves}
 translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
 translate k ReviewCloudAdopted {%s from the cloud}

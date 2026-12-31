@@ -1394,6 +1394,10 @@ translate Q ReviewVerifier {Перевіряльний движок}
 translate Q ReviewVerifierOff {Вимкнено (без перевірки)}
 translate Q ReviewVarLines {Варіанти для запису}
 translate Q ReviewVarCp {Поріг варіантів (cp)}
+# ====== TODO To be translated ======
+translate Q ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate Q ReviewBookLabels {Label book moves}
 translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
 translate Q ReviewCloudAdopted {%s from the cloud}

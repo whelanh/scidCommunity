@@ -1432,6 +1432,10 @@ translate U ReviewVerifier {Vahvistusmoottori}
 translate U ReviewVerifierOff {Pois (ei vahvistusta)}
 translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
+# ====== TODO To be translated ======
+translate U ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate U ReviewBookLabels {Label book moves}
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
 translate U ReviewCloudAdopted {%s from the cloud}

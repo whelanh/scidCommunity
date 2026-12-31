@@ -1434,6 +1434,10 @@ translate A ReviewVerifier {検証エンジン}
 translate A ReviewVerifierOff {オフ（検証なし）}
 translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
+# ====== TODO To be translated ======
+translate A ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate A ReviewBookLabels {Label book moves}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
 translate A ReviewCloudAdopted {%s from the cloud}

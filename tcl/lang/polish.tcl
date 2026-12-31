@@ -1433,6 +1433,10 @@ translate P ReviewVerifier {Silnik weryfikujący}
 translate P ReviewVerifierOff {Wyłączony (bez weryfikacji)}
 translate P ReviewVarLines {Warianty do zapisania}
 translate P ReviewVarCp {Różnica ocen wariantów (cp)}
+# ====== TODO To be translated ======
+translate P ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate P ReviewBookLabels {Label book moves}
 translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analizy}
 translate P ReviewMovetime {Limit czasu (ms)}
 translate P ReviewCloudAdopted {%s z chmury}

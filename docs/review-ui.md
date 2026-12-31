@@ -70,6 +70,24 @@ reported as a warning beside the pass, never as a failed move: the label, the
 `[%eval]` and the variations are in the game either way.
 The board is back where the user left it when the pass ends.
 
+Two switches keep the common words out of the game file; the review itself
+still uses the full ladder, and the report and the coach read `::review::results`
+rather than the comment. With **Label best, excellent and good moves**
+(`good_labels`) off, a best, excellent or good move is left with only its
+`[%eval]`, and a quiet move with no evaluation gets no text at all - no empty
+brackets and no empty span - so the reader's prose and any coach line stay
+exactly as they were. The `[%eval]` always stays, because `::seed::score` reads
+the first one it finds and the evaluation graph depends on it. With **Label book
+moves** (`book_labels`) off, a book move gets no comment (today `[Book]` is its
+only comment, and it has no evaluation) and its marks are cleared as before.
+Both are on by default, and both govern every write through
+`::review::commentText`: Game Review, the batch annotator and the single-move
+**Move Comment** alike. The other labels (`brilliant`, `great`, `miss`,
+`forced`, `inaccuracy`, `mistake`, `blunder`) keep their words either way, and
+a re-review strips the old word in every language whatever the switches now
+say, so turning one off takes its word away and turning it back on replaces
+the verdict rather than stacking a second.
+
 **The line the cursor is on.** On the main line the press is what it always was:
 `::review::mainLineMap` of `sc_game UCI_mainLine`, the whole game, the report,
 the Annotator tag, the opening marks and the coach as before. Inside a variation
@@ -259,8 +277,8 @@ did not mean.
 
 ## Review Settings
 
-**Review Settings** is a window with two tabs: **Review** opens nine rows and
-the verifier engine, and **Coach** holds the coach's model configuration (see
+**Review Settings** is a window with two tabs: **Review** opens eleven rows
+(the last is the verifier engine), and **Coach** holds the coach's model configuration (see
 "The coach's prose" below). Lines, depth and the time cap are not among the Review
 rows: they are the engine preset's, and the note under the fields says which
 numbers the pass will use. The window remembers where and at what size it was
@@ -277,6 +295,8 @@ they were when the window opened, so neither tab's edit is kept.
 | --- | --- | --- |
 | Variations to write | `var_lines` | 0–5; never more than the preset's `MultiPV` (default 1) |
 | Variation margin (cp) | `var_cp` | 0–500 |
+| Label best, excellent and good moves | `good_labels` | 0–1 (default 1) |
+| Label book moves | `book_labels` | 0–1 (default 1) |
 | Wait for the review depth | `move_comment_wait` | 0–1 |
 | Diagram | `diagram` | 0–1 |
 | Find opening errors | `opening_errors` | 0–1 |
@@ -1406,9 +1426,9 @@ plain-text form.
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
 | `tcl/windows/engine.tcl` | the review icons, the status line, the settings dialog (guarded glue), and `::enginewin::threat` (the window's preset) |
-| `tests/tcl/review_settings_dialog.tcl` | 145 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review and Coach tabs; the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes, the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, a failed options write rolls the Review values back and keeps the dialog open, opening it from a second engine window raises the one dialog, an opening normalises a saved effort for display while Cancel restores its exact saved spelling, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
+| `tests/tcl/review_settings_dialog.tcl` | 152 checks: under Tk: the dialog builds through `::win::createDialog` with geometry memory (a remembered geometry is clamped to the screen, reopening restores the size and place it was left, and a docked engine window does not make the dialog under its name look docked), holds no grab, and is a notebook with Review and Coach tabs; the Review tab has OK/Cancel, stores what is typed, refuses a bad value, the variation box follows `mpv`, the read-only note under the fields carries the pass's threads, hash, lines, depth and cap from the preset — a preset reserving 64 threads and 110000 MB is shown as the pass's 1 / 2048 MB share — with no row for Lines, Depth or the time cap and no setting of those names in the dialog's list, a save made through the Limits writer is what the next open's note reads, the on/off rows are checkboxes (the two label switches among them, named for what they write and open ticked), the cloud pre-pass row is GONE (it belongs to the engine configuration now; neither `::review::defaults` nor the dialog's label map carries the key), the opening finder and exercise rows are saved and the opening window is refused outside 10–20; the Coach tab holds the preset row, provider selector, total time limit and give-up-after-no-reply fields with their own labels and hints, and the provider sections with their model and effort controls; OK saves the review and coach settings and writes the options file once, a refused coach value keeps the window open with its reason and writes nothing, Cancel puts the coach values back and saves nothing, a failed options write rolls the Review values back and keeps the dialog open, opening it from a second engine window raises the one dialog, an opening normalises a saved effort for display while Cancel restores its exact saved spelling, no separate coach window opens, `::auto_comment::openSettings` opens Review Settings, and the window is painted with the theme's background |
 | `tests/tcl/engine_review_options_tk.tcl` | 68 checks: under Tk, the engine options panel: the review's row is drawn after the engine's own options with its translated label, a handshake carries a config's value across instead of wiping it, ticking the switch stores it in element 8 and sends the engine nothing, `::enginecfg::save` writes `{cloud_eval false}` into engines.dat and writes nothing for a switch left on, a reopen with a fresh handshake still shows it off, two configs keep two answers, "Reset Options" puts it back on without a SetOptions for it and repaints the row — turning the Reset button off when nothing is left away from its default — and a click on the switch itself settles that button and the label's changed-mark both ways |
-| `tests/tcl/review_ui.tcl` | 240 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the key set |
+| `tests/tcl/review_ui.tcl` | 254 checks: the call a press makes, the status line (including the coach's counts), the button states, the dialog round trip, the precedence table through the dialog, the preset's read-only note, the verifier row's Off word and refused preset name, which move a comment judges, the move-comment depth, the two label switches on by default in the dialog's row order, the key set |
 | `tests/tcl/review_marks.tcl` | 54 checks: the two marks the review writer asks for - the T flag, the difficulty ladder and the "****D" comment on a puzzle's move, the Annotator tag's opening entry at the ply the book ended, the window Review Settings asks for, a quote escaping the tag, a re-run replacing rather than stacking, and a pass that never left the book writing nothing |
 | `tests/tcl/review_toolbar.tcl` | 43 checks: the five review icons use `::icon::` names and exist in icons_light and icons_dark at 24×24, the whole engine toolbar uses `::icon::` images, the labels are tooltips rather than text, the stop icon is gridded only while a pass runs, a visible divider separates the review group from Config, the dark-theme cache matches `::icon::` names, and the threat button exists only when its command does and not in an embedded PGN viewer |
 | `tests/tcl/review_driver.tcl` | 722 checks: the pass against a stub engine, the note Review Settings prints is `::review::effective`'s own numbers (a big preset shown as the pass's 1 / 2048 MB share, the source named) with no lines/depth/cap copy left in the review's defaults or the dialog's setting list and the threads and hash in the note being the ones `configure` sent, the line the cursor is on (its map, the pass over it, the node the verdict lands on, the whole-game layers staying off it, and Move Comment's index), the four Go shapes the precedence table produces, a capped run, two reviews of the same game in a row, the engine window's hand-off to it, the completion hook, the engine name on an exported variation and in the Annotator tag, the cloud pre-pass switch read from the engine configuration (`::review::engineDefaults` for a config that says nothing / off / on, both spellings, `::review::effective`'s config-over-default precedence, a saved global `cloud_eval 0` from the old options format dropped rather than honoured, and the switch the pass it starts actually runs with), and the coach: started after the write, the run held open until the answers land, not started for a single move or an annotate pass, an annotate pass leaving the coach blocks alone, not holding a run open when it cannot start, and Cancel while the model is writing |
@@ -1447,7 +1467,7 @@ widget would otherwise have to decide:
 - **the one-move depth**, from `moveCommentPlan`, for a deep analysis, a shallow
   one, nothing analysed, the wait turned off, and a preset that raises the depth
   the review would use;
-- **the key set**: the thirty-two review strings are present in all 29
+- **the key set**: the thirty-seven review strings are present in all 29
   `tcl/lang/*.tcl` files, the file list is read from the tree so a new language
   file fails loudly, and the English text is the text the labels are asserted
   against.

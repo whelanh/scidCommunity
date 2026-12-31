@@ -1419,6 +1419,10 @@ translate K ReviewVerifier {Motor de verificació}
 translate K ReviewVerifierOff {Desactivat (sense verificació)}
 translate K ReviewVarLines {Variants a escriure}
 translate K ReviewVarCp {Marge de variants (cp)}
+# ====== TODO To be translated ======
+translate K ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate K ReviewBookLabels {Label book moves}
 translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
 translate K ReviewCloudAdopted {%s from the cloud}

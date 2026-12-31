@@ -1324,6 +1324,10 @@ translate d ReviewVerifier {Kontrolmotor}
 translate d ReviewVerifierOff {Fra (ingen kontrol)}
 translate d ReviewVarLines {Varianter, der skal indsættes}
 translate d ReviewVarCp {Variantmargin (centibønder)}
+# ====== TODO To be translated ======
+translate d ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate d ReviewBookLabels {Label book moves}
 translate d ReviewMoveWait {Vent, til analysedybden er nået}
 translate d ReviewMovetime {Tidsgrænse (ms)}
 translate d ReviewCloudAdopted {%s from the cloud}

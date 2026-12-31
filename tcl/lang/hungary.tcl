@@ -1401,6 +1401,10 @@ translate H ReviewVerifier {Ellenőrző motor}
 translate H ReviewVerifierOff {Kikapcsolva (nincs ellenőrzés)}
 translate H ReviewVarLines {Kiírandó változatok}
 translate H ReviewVarCp {Változat-küszöb (cp)}
+# ====== TODO To be translated ======
+translate H ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate H ReviewBookLabels {Label book moves}
 translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
 translate H ReviewCloudAdopted {%s from the cloud}

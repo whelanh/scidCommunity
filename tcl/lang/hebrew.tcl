@@ -1394,6 +1394,10 @@ translate V ReviewVerifier {מנוע אימות}
 translate V ReviewVerifierOff {כבוי (ללא אימות)}
 translate V ReviewVarLines {וריאציות לכתיבה}
 translate V ReviewVarCp {מרווח וריאציות (cp)}
+# ====== TODO To be translated ======
+translate V ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate V ReviewBookLabels {Label book moves}
 translate V ReviewMoveWait {המתן לעומק הסקירה}
 translate V ReviewMovetime {מגבלת זמן (ms)}
 translate V ReviewCloudAdopted {%s from the cloud}

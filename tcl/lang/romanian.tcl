@@ -1434,6 +1434,10 @@ translate L ReviewVerifier {Motor de verificare}
 translate L ReviewVerifierOff {Oprit (fără verificare)}
 translate L ReviewVarLines {Variante de scris}
 translate L ReviewVarCp {Marja variantelor (cp)}
+# ====== TODO To be translated ======
+translate L ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate L ReviewBookLabels {Label book moves}
 translate L ReviewMoveWait {Așteaptă adâncimea analizei}
 translate L ReviewMovetime {Limită de timp (ms)}
 translate L ReviewCloudAdopted {%s from the cloud}

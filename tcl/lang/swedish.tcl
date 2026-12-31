@@ -1404,6 +1404,10 @@ translate W ReviewVerifier {Verifieringsmotor}
 translate W ReviewVerifierOff {Av (ingen verifiering)}
 translate W ReviewVarLines {Varianter att skriva}
 translate W ReviewVarCp {Variantmarginal (cp)}
+# ====== TODO To be translated ======
+translate W ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate W ReviewBookLabels {Label book moves}
 translate W ReviewMoveWait {Vänta på granskningsdjupet}
 translate W ReviewMovetime {Tidsgräns (ms)}
 translate W ReviewCloudAdopted {%s from the cloud}

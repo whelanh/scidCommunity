@@ -1423,6 +1423,10 @@ translate N ReviewVerifier {Verificatie-engine}
 translate N ReviewVerifierOff {Uit (geen verificatie)}
 translate N ReviewVarLines {Varianten om te schrijven}
 translate N ReviewVarCp {Variantmarge (cp)}
+# ====== TODO To be translated ======
+translate N ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate N ReviewBookLabels {Label book moves}
 translate N ReviewMoveWait {Wacht op de beoordelingsdiepte}
 translate N ReviewMovetime {Tijdslimiet (ms)}
 translate N ReviewCloudAdopted {%s from the cloud}

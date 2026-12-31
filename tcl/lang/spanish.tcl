@@ -1450,6 +1450,10 @@ translate S ReviewVerifier {Motor de verificación}
 translate S ReviewVerifierOff {Desactivado (sin verificación)}
 translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
+# ====== TODO To be translated ======
+translate S ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate S ReviewBookLabels {Label book moves}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
 translate S ReviewCloudAdopted {%s from the cloud}

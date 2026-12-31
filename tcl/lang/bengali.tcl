@@ -1393,6 +1393,10 @@ translate b ReviewVerifier {যাচাইকরণ ইঞ্জিন}
 translate b ReviewVerifierOff {বন্ধ (কোনো যাচাই নেই)}
 translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো লিখতে হবে}
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
+# ====== TODO To be translated ======
+translate b ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate b ReviewBookLabels {Label book moves}
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
 translate b ReviewCloudAdopted {%s from the cloud}

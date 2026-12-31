@@ -1400,6 +1400,10 @@ translate R ReviewVerifier {Проверяющий движок}
 translate R ReviewVerifierOff {Выключено (без проверки)}
 translate R ReviewVarLines {Варианты для записи}
 translate R ReviewVarCp {Порог вариантов (cp)}
+# ====== TODO To be translated ======
+translate R ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate R ReviewBookLabels {Label book moves}
 translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
 translate R ReviewCloudAdopted {%s from the cloud}

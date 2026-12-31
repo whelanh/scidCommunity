@@ -1404,6 +1404,10 @@ translate I ReviewVerifier {Motore di verifica}
 translate I ReviewVerifierOff {Disattivato (nessuna verifica)}
 translate I ReviewVarLines {Varianti da scrivere}
 translate I ReviewVarCp {Soglia delle varianti (cp)}
+# ====== TODO To be translated ======
+translate I ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate I ReviewBookLabels {Label book moves}
 translate I ReviewMoveWait {Attendi la profondità della revisione}
 translate I ReviewMovetime {Limite di tempo (ms)}
 translate I ReviewCloudAdopted {%s from the cloud}

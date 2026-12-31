@@ -1393,6 +1393,10 @@ translate h ReviewVerifier {सत्यापन इंजिन}
 translate h ReviewVerifierOff {बंद (कोई सत्यापन नहीं)}
 translate h ReviewVarLines {लिखने के लिए वेरिएशन}
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
+# ====== TODO To be translated ======
+translate h ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate h ReviewBookLabels {Label book moves}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
 translate h ReviewCloudAdopted {%s from the cloud}

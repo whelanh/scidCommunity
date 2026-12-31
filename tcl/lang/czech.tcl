@@ -1398,6 +1398,10 @@ translate C ReviewVerifier {Ověřovací engine}
 translate C ReviewVerifierOff {Vypnuto (bez ověření)}
 translate C ReviewVarLines {Varianty k zápisu}
 translate C ReviewVarCp {Mez variant (cp)}
+# ====== TODO To be translated ======
+translate C ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate C ReviewBookLabels {Label book moves}
 translate C ReviewMoveWait {Čekat na hloubku prohlídky}
 translate C ReviewMovetime {Časový limit (ms)}
 translate C ReviewCloudAdopted {%s from the cloud}

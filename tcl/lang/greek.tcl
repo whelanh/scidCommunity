@@ -1425,6 +1425,10 @@ translate G ReviewVerifier {Μηχανή επαλήθευσης}
 translate G ReviewVerifierOff {Ανενεργό (χωρίς επαλήθευση)}
 translate G ReviewVarLines {Παραλλαγές προς εγγραφή}
 translate G ReviewVarCp {Περιθώριο παραλλαγών (cp)}
+# ====== TODO To be translated ======
+translate G ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate G ReviewBookLabels {Label book moves}
 translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου}
 translate G ReviewMovetime {Όριο χρόνου (ms)}
 translate G ReviewCloudAdopted {%s from the cloud}

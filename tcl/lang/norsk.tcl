@@ -1403,6 +1403,10 @@ translate O ReviewVerifier {Verifiseringsmotor}
 translate O ReviewVerifierOff {Av (ingen verifisering)}
 translate O ReviewVarLines {Varianter som skal skrives}
 translate O ReviewVarCp {Variantmargin (cp)}
+# ====== TODO To be translated ======
+translate O ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate O ReviewBookLabels {Label book moves}
 translate O ReviewMoveWait {Vent på vurderingsdybden}
 translate O ReviewMovetime {Tidsgrense (ms)}
 translate O ReviewCloudAdopted {%s from the cloud}

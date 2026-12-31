@@ -1402,6 +1402,10 @@ translate F ReviewVerifier {Moteur de vérification}
 translate F ReviewVerifierOff {Désactivé (aucune vérification)}
 translate F ReviewVarLines {Variantes à écrire}
 translate F ReviewVarCp {Écart des variantes (cp)}
+# ====== TODO To be translated ======
+translate F ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate F ReviewBookLabels {Label book moves}
 translate F ReviewMoveWait {Attendre la profondeur d'analyse}
 translate F ReviewMovetime {Plafond de temps (ms)}
 translate F ReviewCloudAdopted {%s du cloud}

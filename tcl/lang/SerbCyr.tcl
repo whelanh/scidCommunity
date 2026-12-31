@@ -1434,6 +1434,10 @@ translate J ReviewVerifier {Мотор за проверу}
 translate J ReviewVerifierOff {Искључено (без провере)}
 translate J ReviewVarLines {Варијанте за упис}
 translate J ReviewVarCp {Граница варијанти (cp)}
+# ====== TODO To be translated ======
+translate J ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate J ReviewBookLabels {Label book moves}
 translate J ReviewMoveWait {Чекај дубину прегледа}
 translate J ReviewMovetime {Временско ограничење (ms)}
 translate J ReviewCloudAdopted {%s from the cloud}

@@ -50,6 +50,8 @@ array set ::EN {
     ReviewSettingsTooltip   {Configure the review settings}
     ReviewVarLines          {Variations to write}
     ReviewVarCp             {Variation margin (cp)}
+    ReviewGoodLabels        {Label best, excellent and good moves}
+    ReviewBookLabels        {Label book moves}
     ReviewMoveWait          {Wait for the review depth}
     ReviewMovetime          {Time cap (ms)}
     ReviewCloudEval         {Cloud pre-pass}
@@ -92,6 +94,7 @@ set ::NEWKEYS {
     ReviewGameButton ReviewGameButtonTooltip ReviewMoveButton
     ReviewMoveButtonTooltip ReviewSettings ReviewSettingsTooltip
     ReviewVarLines ReviewVarCp
+    ReviewGoodLabels ReviewBookLabels
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
     ReviewCoach ReviewCoachProgress ReviewCoachStreamWaiting ReviewWriting ReviewTab ReviewCoachTab
@@ -287,18 +290,21 @@ checkEq "an empty state is idle" [::reviewui::statusText {}] ""
 
 puts "what the settings dialog holds"
 
-# The dialog owns nine settings. Threads, Hash, Lines (MultiPV), Depth and the time
-# cap are not among them: they belong to the engine preset (#382, and its Limits),
-# and a second place to hold them was the second copy the pass then had to choose
-# between. The dialog shows them, read-only, from the preset. Nor is the cloud
-# pre-pass switch: it moved to the engine configuration, where a browsing preset
-# and a verdict preset can answer differently.
+# The dialog owns eleven settings. Threads, Hash, Lines (MultiPV), Depth and the
+# time cap are not among them: they belong to the engine preset (#382, and its
+# Limits), and a second place to hold them was the second copy the pass then had
+# to choose between. The dialog shows them, read-only, from the preset. Nor is
+# the cloud pre-pass switch: it moved to the engine configuration, where a
+# browsing preset and a verdict preset can answer differently.
 ::review::reset
 set s [::reviewui::settings]
-checkEq "nine rows, none of them the engine's" [dict keys $s] \
-    {var_lines var_cp move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
+checkEq "eleven rows, in the dialog's order, none of them the engine's" [dict keys $s] \
+    {var_lines var_cp good_labels book_labels move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
 checkEq "a variation to write by default" [dict get $s var_lines] 1
 checkEq "the coach off unless it is asked for" [dict get $s coach] 0
+# Both label switches open on: today's game file, one untick away from quiet.
+checkEq "good move labels on by default" [dict get $s good_labels] 1
+checkEq "book move labels on by default" [dict get $s book_labels] 1
 # A retired setting is not a setting with a default of 0: the dialog must not read
 # one at all, or the pass would consult a value no row can change.
 checkEq "the pre-pass switch is gone from the dialog" \
@@ -307,7 +313,8 @@ checkEq "the pre-pass switch is gone from the dialog" \
 # written as the search produced them.
 checkEq "and no verifier engine" [dict get $s verifier] ""
 
-set good [dict create var_lines 2 var_cp 40 move_comment_wait 0 diagram 1 \
+set good [dict create var_lines 2 var_cp 40 good_labels 0 book_labels 0 \
+    move_comment_wait 0 diagram 1 \
     opening_errors 1 opening_window 15 tactical_exercises 1 coach 1 verifier ""]
 checkEq "a valid dialog is stored without complaint" [::reviewui::applySettings $good] {}
 checkEq "and reads straight back" [::reviewui::settings] $good
@@ -489,10 +496,14 @@ checkEq "its tooltip" [::reviewui::label ReviewGameButtonTooltip] \
     {Review and label every move of the current line}
 checkEq "the Move Comment button's text" [::reviewui::label ReviewMoveButton] {Move Comment}
 checkEq "the settings dialog's title" [::reviewui::label ReviewSettings] {Review Settings}
-foreach key {var_lines var_cp move_comment_wait diagram coach verifier} {
+foreach key {var_lines var_cp good_labels book_labels move_comment_wait diagram coach verifier} {
     check "the $key row has a label" \
         [expr {[::reviewui::settingLabel $key] ne "" && [::reviewui::settingLabel $key] ne $key}]
 }
+checkEq "the good labels row names its words" \
+    [::reviewui::settingLabel good_labels] {Label best, excellent and good moves}
+checkEq "the book labels row names its word" \
+    [::reviewui::settingLabel book_labels] {Label book moves}
 checkEq "an unknown row has no label" [::reviewui::settingLabel colour] ""
 
 puts "the keys every maintained language file must carry"
@@ -612,7 +623,7 @@ puts "the dialog's spin boxes"
 # A spinbox needs bounds, and they have to agree with what ::review::setValue
 # accepts: a box that offers a value the setter refuses is a dialog that cannot
 # be completed. Only the review's own settings have rows now.
-foreach key {var_lines var_cp move_comment_wait diagram coach} {
+foreach key {var_lines var_cp good_labels book_labels move_comment_wait diagram coach} {
     set range [::reviewui::settingRange $key]
     check "$key has a range" [expr {[llength $range] == 2}]
     lassign $range lo hi

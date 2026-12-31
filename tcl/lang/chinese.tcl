@@ -1371,6 +1371,10 @@ translate M ReviewVerifier {验证引擎}
 translate M ReviewVerifierOff {关闭（不验证）}
 translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
+# ====== TODO To be translated ======
+translate M ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate M ReviewBookLabels {Label book moves}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
 translate M ReviewCloudAdopted {%s from the cloud}

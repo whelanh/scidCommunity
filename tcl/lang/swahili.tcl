@@ -1393,6 +1393,10 @@ translate Z ReviewVerifier {Injini ya uthibitishaji}
 translate Z ReviewVerifierOff {Imezimwa (hakuna uthibitisho)}
 translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
+# ====== TODO To be translated ======
+translate Z ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate Z ReviewBookLabels {Label book moves}
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
 translate Z ReviewCloudAdopted {%s from the cloud}

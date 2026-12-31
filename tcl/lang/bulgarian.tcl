@@ -1434,6 +1434,10 @@ translate g ReviewVerifier {Проверяващ двигател}
 translate g ReviewVerifierOff {Изключено (без проверка)}
 translate g ReviewVarLines {Варианти за запис}
 translate g ReviewVarCp {Граница на вариантите (cp)}
+# ====== TODO To be translated ======
+translate g ReviewGoodLabels {Label best, excellent and good moves}
+# ====== TODO To be translated ======
+translate g ReviewBookLabels {Label book moves}
 translate g ReviewMoveWait {Изчакай дълбочината на прегледа}
 translate g ReviewMovetime {Ограничение на времето (ms)}
 translate g ReviewCloudAdopted {%s from the cloud}

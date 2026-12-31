@@ -370,6 +370,99 @@ checkEq "a re-review leaves one verdict and one score" \
         [::review::commentText blunder -120]] \
     {A fine move. [blunder] [%eval -1.20]}
 
+puts "which labels are written into the game file"
+
+# A word for every judged move buries the marks that matter, so the two
+# switches that name the common ones can be turned off. The [%eval] stays:
+# ::seed::score reads the first one it finds and the graph depends on it.
+::review::reset
+checkEq "best, excellent and good labels are on by default" \
+    [::review::get good_labels] 1
+checkEq "book labels are on by default" [::review::get book_labels] 1
+checkEq "book labels are written while they are on" \
+    [::review::commentText book ""] {[book]}
+
+checkEq "turning the good labels off is accepted" \
+    [::review::setValue good_labels 0] ""
+checkEq "a good move keeps only its evaluation" \
+    [::review::commentText good 20] {[%eval +0.20]}
+checkEq "a best move too" [::review::commentText best 150] {[%eval +1.50]}
+checkEq "an excellent move too" [::review::commentText excellent -40] {[%eval -0.40]}
+# Nothing to write is nothing written: no empty brackets, no empty span.
+checkEq "a quiet move with no evaluation writes nothing" \
+    [::review::commentText good ""] ""
+checkEq "and no span wrapper is left around nothing" \
+    [::commentcolors::wrapReview [::review::commentText good ""]] ""
+# The rest of the ladder keeps its word whatever the switches say.
+checkEq "a blunder keeps its word" \
+    [::review::commentText blunder -120] {[blunder] [%eval -1.20]}
+checkEq "an inaccuracy keeps its word" \
+    [::review::commentText inaccuracy -50] {[inaccuracy] [%eval -0.50]}
+checkEq "a brilliant move keeps its word" \
+    [::review::commentText brilliant 30] {[brilliant] [%eval +0.30]}
+checkEq "a great move keeps its word" \
+    [::review::commentText great 80] {[great] [%eval +0.80]}
+checkEq "a book move keeps its word while good labels are off" \
+    [::review::commentText book ""] {[book]}
+
+checkEq "turning the book labels off is accepted" \
+    [::review::setValue book_labels 0] ""
+checkEq "a book move writes nothing at all" \
+    [::review::commentText book ""] ""
+checkEq "a book move with an evaluation keeps only the evaluation" \
+    [::review::commentText book 20] {[%eval +0.20]}
+checkEq "a blunder still keeps its word with book labels off" \
+    [::review::commentText blunder -120] {[blunder] [%eval -1.20]}
+
+# A re-review has to replace what the last one wrote, whichever way the
+# toggles were flipped in between: the old word never stacks, and turning a
+# toggle off takes the word it wrote away.
+::review::reset
+set written [::review::mergeComment {} [::review::commentText good 20]]
+checkEq "the first review writes the word and the score" \
+    $written {[good] [%eval +0.20]}
+::review::setValue good_labels 0
+checkEq "turning good labels off removes the old word and keeps the score" \
+    [::review::mergeComment \
+        [::review::stripReviewTokens "A fine move. $written"] \
+        [::review::commentText good 20]] \
+    {A fine move. [%eval +0.20]}
+checkEq "a quiet move keeps the reader's prose and adds nothing" \
+    [::review::mergeComment \
+        [::review::stripReviewTokens {A fine move. [good] [%eval +0.20]}] \
+        [::review::commentText good ""]] \
+    {A fine move.}
+::review::setValue good_labels 1
+checkEq "turning it back on puts the word back without stacking" \
+    [::review::mergeComment \
+        [::review::stripReviewTokens {A fine move. [%eval +0.20]}] \
+        [::review::commentText good 20]] \
+    {A fine move. [good] [%eval +0.20]}
+::review::setValue book_labels 0
+checkEq "turning book labels off removes the old book word" \
+    [::review::mergeComment \
+        [::review::stripReviewTokens {[book]}] \
+        [::review::commentText book ""]] ""
+
+# The switches are ordinary flags: only 0 or 1 is taken, and a refusal keeps
+# the value the setting already had.
+checkEq "good_labels refuses anything but 0 or 1" \
+    [::review::setValue good_labels 2] {good_labels is 0 or 1}
+checkEq "and keeps the value it had" [::review::get good_labels] 1
+checkEq "book_labels refuses anything but 0 or 1" \
+    [::review::setValue book_labels -1] {book_labels is 0 or 1}
+checkEq "and keeps the value it had" [::review::get book_labels] 0
+checkEq "a value that is not a number is refused too" \
+    [::review::setValue good_labels many] {good_labels must be a whole number}
+set ::reviewopt(good_labels) 5
+set ::reviewopt(book_labels) -2
+set ::review::S [dict create]
+checkEq "a saved good_labels above 1 is on, not invalid" \
+    [::review::get good_labels] 1
+checkEq "a saved book_labels below 0 is on too" [::review::get book_labels] 1
+array unset ::reviewopt
+::review::reset
+
 puts "the stub board"
 
 # The sc_* layer is stubbed: the point of these checks is which calls are made,
@@ -919,6 +1012,32 @@ check "with the alternate line" [expr {[lsearch -exact $::calls {add pvAlt}] >= 
 check "and not with the line the game already played" \
     [expr {[lsearch -exact $::calls {add pvBest}] < 0}]
 check "and the game is left where it was" [expr {[sc_pos location] == 5}]
+
+# The switches govern the write itself, not just commentText: a quiet move with
+# its word turned off leaves the comment exactly as the reader wrote it, and a
+# book move with book labels off gets no comment and no empty span.
+::review::reset
+::review::setValue good_labels 0
+fakeBoard {m1 m2 m3 pvBest m5 m6 m7 m8 m9 m10}
+fakeGoto 5
+fakeSet [fakeAtPly 4] comment "Existing note."
+checkEq "a quiet move with good labels off writes nothing" \
+    [::review::writeMove 4 good "" {}] {}
+checkEq "and the reader's note is untouched, with no span around nothing" \
+    [fakeGet [fakeAtPly 4] comment] "Existing note."
+checkEq "a move with an evaluation writes only the score" \
+    [::review::writeMove 4 good 20 {}] {}
+checkEq "the comment carries the score and not the word" \
+    [fakeGet [fakeAtPly 4] comment] \
+    "Existing note. [::commentcolors::wrapReview {[%eval +0.20]}]"
+::review::reset
+::review::setValue book_labels 0
+fakeBoard {m1}
+fakeGoto 1
+fakeSet [fakeAtPly 1] comment ""
+checkEq "a book move with book labels off writes nothing" \
+    [::review::writeMove 1 book "" {}] {}
+checkEq "and leaves no comment behind" [fakeGet [fakeAtPly 1] comment] ""
 
 # A blunder: the best line is not the move played, so it is the variation.
 fakeBoard {m1 m2 m3 m5 m6}
