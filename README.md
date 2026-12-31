@@ -8,6 +8,8 @@
 
 While it maintains compatibility with the original Scid database formats, **scidCommunity** focuses on modern features like integrations with Lichess and Chess.com, user-requested improvements, and a streamlined experience for analysis and database management. **scidCommunity** is free software and is released under the GPL licence.
 
+scidCommunity runs on your own computer and does not collect usage data. [PRIVACY.md](PRIVACY.md) explains what it stores locally, what each online feature sends to third-party services, and how to delete local data and credentials.
+
 ### Key Enhancements & Features
 
 *Most recent changes:*
