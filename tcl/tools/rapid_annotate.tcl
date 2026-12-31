@@ -122,6 +122,10 @@ proc ::rapid_annotate::record {id plies depth score score_type pv} {
 # position: the graph records a line for the board the engine is analysing.
 # `done` is the positions collected so far, `total` the main line's length.
 proc ::rapid_annotate::publishProgress {id} {
+    # A Stop pauses the engine window. A line already on its way still reaches
+    # record and updates the scores, but must not reopen the rapid job that
+    # Stop ended.
+    if {[catch {::enginewin::statePaused $id} paused] == 0 && $paused} { return }
     # Rapid Annotate is the engine window's Autoscan pass. An ordinary analysis
     # also reaches record; it must not own the progress pane.
     if {[info exists ::enginewin_autorun($id)] \

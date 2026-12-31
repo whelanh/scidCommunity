@@ -1694,7 +1694,18 @@ set helpText(I,GameList) {<h1>La finestra Elenco giochi</h1>
   sono interessati ad aggiungere l'intero gioco o solo la sua fase iniziale.
   </p>
   
-  <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
+  <h3>Chiudere un database</h3>
+  <p>
+  Ogni finestra Elenco giochi mostra un solo database. Quando quel database
+  viene chiuso, la finestra si chiude con esso invece di passare ad un altro
+  database. L'unica eccezione è una finestra Elenco giochi agganciata che sia
+  l'unica finestra Elenco giochi aperta: resta aperta e mostra il clipbase,
+  così il suo posto nel layout è conservato per il prossimo database aperto.
+  Qualsiasi altra finestra Elenco giochi, agganciata o no, si chiude con il suo
+  database.
+  </p>
+  
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
 
 }
 
@@ -2581,7 +2592,9 @@ set helpText(I,Tree) {<h1>La finestra dell'albero</h1>
   </p>
   <p>
   Tieni presente che l'apertura di una base come albero dal menu File lo farà
-  blocca automaticamente il database per impostazione predefinita.
+  blocca automaticamente il database per impostazione predefinita. Aprire una
+  base come albero apre solo la finestra dell'albero, senza una finestra
+  Elenco giochi per quella base.
   </p>
   
   <h3><name Training>Formazione</name></h3>
@@ -2609,7 +2622,7 @@ set helpText(I,Tree) {<h1>La finestra dell'albero</h1>
   Dimensioni della cache. Il valore predefinito è fino a 1000 linee.
   </p>
   
-  <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
 
 }
 

@@ -355,6 +355,14 @@ jobs:
       #   tile per database, one tile when a folder file is already open, that a
       #   closed tile's click opens it, and that a long name is cut to fit.
       #
+      # tests/tcl/window_after_shown_tk.tcl
+      #   ::win::afterShown used to start a window's deferred work on a fixed 20 ms
+      #   timer. On Windows the first paint is far slower than that, so the Tree
+      #   window's fill moved its progress bar before the window was drawn. The
+      #   harness pins the rule that replaced it: the command comes from the idle
+      #   turn after the one the map starts, runs once, and not at all when the
+      #   window is destroyed first.
+      #
       # tests/tcl/searchsets_tk.tcl
       #   The Sets tab itself: a row per open set, the tab following a set that
       #   closes, and "Search this set" handing the window a selection that names
@@ -887,6 +895,11 @@ jobs:
       # tests/tcl/close_base_save_app.tcl
       #   Save on closing a database that is not the current one writes the game
       #   into that database, and the dialog names it.
+      #
+      # tests/tcl/tree_open_gamelist_app.tcl
+      #   Opening a base as tree opens the tree window only, with no game list
+      #   window for that base; closing a database closes the game list window
+      #   that showed it instead of repointing it at another database.
       #
       # tests/tcl/drag_move_app.tcl
       #   Dropping a piece to play a move the game already has must not animate it

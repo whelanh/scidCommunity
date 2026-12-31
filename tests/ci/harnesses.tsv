@@ -88,6 +88,8 @@ tcl-harnesses	tclsh	tests/tcl/study_download.tcl	Lichess and Listudy study downl
 tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs		
 tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys		
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
+tk-dialogs	wish	tests/tcl/ttk_style_once_tk.tcl	Windows open without configuring ttk styles		
+tk-dialogs	wish	tests/tcl/window_after_shown_tk.tcl	Deferred window work waits for the idle turn after the map		
 tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab		
 tk-dialogs	wish	tests/tcl/search_stack_tk.tcl	Stack strip and Edit stack dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog		
@@ -188,6 +190,7 @@ startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the re
 startup-smoke	app	tests/tcl/tree_mask_annotations_app.tcl	Tree Annotations leaves the mask alone	
 startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
 startup-smoke	app	tests/tcl/close_base_save_app.tcl	Save on closing another database		
+startup-smoke	app	tests/tcl/tree_open_gamelist_app.tcl	Opening a base as tree opens no game list; closing a base closes its list	
 startup-smoke	app	tests/tcl/book_settings_app.tcl	Book window: the gear shows and hides the settings		
 startup-smoke	app	tests/tcl/dock_menu_app.tcl	Menubar entry that docks a window back		
 startup-smoke	app	tests/tcl/menu_focus_app.tcl	Menus close when another program takes the focus		
@@ -195,3 +198,7 @@ startup-smoke	app	tests/tcl/drag_move_app.tcl	A dropped piece is not animated ag
 startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		
 startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tree and Book windows		
 startup-smoke	app	tests/tcl/comment_step_app.tcl	A comment stays with the move it was written for		
+startup-smoke	app	tests/tcl/tree_open_fill_app.tcl	Tree window maps before it searches		
+startup-smoke	app	tests/tcl/preferences_lazy_pages_app.tcl	Preferences builds a page when first shown		
+startup-smoke	app	tests/tcl/book_open_fill_app.tcl	Book window opens before its books load		
+startup-smoke	app	tests/tcl/engine_close_progress_app.tcl	Closing an engine window ends its rapid job		

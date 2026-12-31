@@ -179,32 +179,47 @@ proc scrollPanelTag {cv w} {
 # thin style without arrows whose thumb is halfway between the text and the
 # background colours, so that it shows in every theme. Native themes (vista,
 # aqua) draw their own scrollbar and keep it.
+#
+# The style itself is written once per theme and colour set: configuring a ttk
+# style while windows are on screen makes ttk invalidate every widget and
+# repaint the app, so a second panel in the same theme only takes the style.
+# The theme name is part of the key because ttk style settings are per-theme:
+# another theme with the same colours still needs its own copy of the style.
+# The colours are in the key because a theme can be re-made under the same name
+# with other colours. The <<ThemeChanged>> binding still calls this to refresh
+# on a theme change.
 proc scrollPanelStyle {cv sb} {
   set o [string totitle [$sb cget -orient]]
   set style Thin.$o.TScrollbar
   set bg [ttk::style lookup TFrame -background]
   set fg [ttk::style lookup . -foreground]
-  if {[catch {
-    set thumb #
-    foreach f [winfo rgb $cv $fg] b [winfo rgb $cv $bg] {
-      append thumb [format %02x [expr {(55 * $f + 45 * $b) / 100 / 256}]]
+  set theme ""
+  catch { set theme [ttk::style theme use] }
+  set key [list $theme $bg $fg]
+  if {![info exists ::scrollPanelStyled($o)] || $::scrollPanelStyled($o) ne $key} {
+    if {[catch {
+      set thumb #
+      foreach f [winfo rgb $cv $fg] b [winfo rgb $cv $bg] {
+        append thumb [format %02x [expr {(55 * $f + 45 * $b) / 100 / 256}]]
+      }
+    }]} { set thumb $fg }
+    if {[lsearch -exact {vista xpnative aqua winnative} $theme] >= 0} {
+      ttk::style layout $style [::scrollPanelNoArrows [ttk::style layout $o.TScrollbar]]
+    } else {
+      # Plain trough and thumb: an image-based theme's scrollbar elements keep
+      # the height of their images (12 or 15 px) whatever -width says.
+      foreach el {trough thumb} {
+        catch {ttk::style element create Thin.$o.$el from default $o.Scrollbar.$el}
+      }
+      ttk::style layout $style [list Thin.$o.trough -sticky nswe -children \
+          [list Thin.$o.thumb -expand true -sticky nswe]]
     }
-  }]} { set thumb $fg }
-  if {[lsearch -exact {vista xpnative aqua winnative} [ttk::style theme use]] >= 0} {
-    ttk::style layout $style [::scrollPanelNoArrows [ttk::style layout $o.TScrollbar]]
-  } else {
-    # Plain trough and thumb: an image-based theme's scrollbar elements keep
-    # the height of their images (12 or 15 px) whatever -width says.
-    foreach el {trough thumb} {
-      catch {ttk::style element create Thin.$o.$el from default $o.Scrollbar.$el}
-    }
-    ttk::style layout $style [list Thin.$o.trough -sticky nswe -children \
-        [list Thin.$o.thumb -expand true -sticky nswe]]
+    ttk::style configure $style -width 6 -arrowsize 6 -relief flat -borderwidth 0 \
+        -background $thumb -troughcolor $bg -bordercolor $thumb \
+        -lightcolor $thumb -darkcolor $thumb
+    ttk::style map $style -background [list active $thumb pressed $thumb]
+    set ::scrollPanelStyled($o) $key
   }
-  ttk::style configure $style -width 6 -arrowsize 6 -relief flat -borderwidth 0 \
-      -background $thumb -troughcolor $bg -bordercolor $thumb \
-      -lightcolor $thumb -darkcolor $thumb
-  ttk::style map $style -background [list active $thumb pressed $thumb]
   $sb configure -style $style
   $cv configure -background $bg
 }

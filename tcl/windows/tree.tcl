@@ -43,6 +43,10 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   set tree(base$baseNumber) $baseNumber
   set tree(status$baseNumber) ""
   set tree(stale$baseNumber) 0
+  # Whether a refresh has drawn this window's rows; see ::tree::openFill.
+  set tree(filled$baseNumber) 0
+  # Set by the reader's Stop: the deferred first fill must not search again.
+  set tree(stopped$baseNumber) 0
   set tree(order$baseNumber) "frequency"
   set tree(allgames$baseNumber) 1
   set tree(movedepth$baseNumber) $tree(moveDepth)
@@ -75,6 +79,8 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   set helpMessage($w.menu.file,2) TreeFileSetCacheSize
 
   $w.menu.file add command -label TreeFileGraph -command "::tree::graph $baseNumber 1"
+  set tree(graphMenu$baseNumber) [$w.menu.file index end]
+  $w.menu.file entryconfigure $tree(graphMenu$baseNumber) -state disabled
   set helpMessage($w.menu.file,5) TreeFileGraph
   $w.menu.file add command -label TreeFileCopy -command "::tree::menuCopyToSelection $baseNumber"
   set helpMessage($w.menu.file,7) TreeFileCopy
@@ -160,7 +166,7 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   pack $w.f -side top -expand 1 -fill both
 
   ttk::button $w.buttons.best -image tb_list -style Pad0.Small.TButton -command "::tree::best $baseNumber"
-  ttk::button $w.buttons.graph -image tb_bargraph -style Pad0.Small.TButton -command "::tree::graph $baseNumber 1"
+  ttk::button $w.buttons.graph -image tb_bargraph -style Pad0.Small.TButton -state disabled -command "::tree::graph $baseNumber 1"
   # add a button to start/stop tree refresh
   ttk::button $w.buttons.bStartStop -image tb_search_on -style Pad0.Small.TButton -command "::tree::toggleRefresh $baseNumber" ;# -relief flat
 
@@ -191,9 +197,38 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   wm minsize $w 40 5
   ::createToplevelFinalize $w
 
-  # Open the last used mask automatically when the user has asked for it.
   # A mask is shared by every tree window, so only the first tree window
-  # opens it; the others keep the mask that is already open.
+  # opens it; the others keep the mask that is already open. ::tree::openFill
+  # does that once the window is on screen.
+  set ::tree::cachesize($baseNumber) [lindex [sc_tree cacheinfo $baseNumber] 0]
+  # The tab's title and the status line name the database before the tree fills.
+  ::tree::status "" $baseNumber
+  # The filter search and the move stats the first refresh runs take seconds
+  # on a large database; run them once the window is on screen, so it is not
+  # held unmapped while they run.
+  ::win::afterShown $w [list ::tree::openFill $baseNumber]
+}
+################################################################################
+# ::tree::openFill baseNumber
+#   Fills a tree window that has just opened: opens the last-used mask when the
+#   reader asked for that, otherwise runs the first refresh. Scheduled by
+#   ::tree::make once the window is shown. A window another refresh already
+#   filled in the meantime (the position changed while it opened) is left as
+#   that refresh drew it.
+proc ::tree::openFill { baseNumber } {
+  if {![winfo exists .treeWin$baseNumber]} { return }
+  # The reader stopped the fill: leave the window as Stop left it (empty and
+  # inert) until the reader refreshes it.
+  if {$::tree(stopped$baseNumber)} { return }
+  # A refresh under way when this window mapped (a position change started
+  # one) does not know the window: it listed the windows before this one
+  # existed, so its searches will not fill it. Wait for it rather than
+  # interrupting it, then decide again: by then it may have refreshed the
+  # window, and a window that is still empty gets its fill.
+  if {[info exists ::treeFilterUpdating_]} {
+    after 50 [list ::tree::openFill $baseNumber]
+    return
+  }
   if {$::tree::mask::autoLoadMask && $::tree::mask::maskFile eq ""} {
     set lastMask [lindex $::tree::mask::recentMask 0]
     set loaded 0
@@ -202,13 +237,14 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
       # still opens, without a mask.
       set loaded [::tree::mask::open $lastMask autoLoad]
     }
-    if {!$loaded} {
+    if {!$loaded && !$::tree(filled$baseNumber)} {
       ::tree::refresh $baseNumber
     }
-  } else {
+    return
+  }
+  if {!$::tree(filled$baseNumber)} {
     ::tree::refresh $baseNumber
   }
-  set ::tree::cachesize($baseNumber) [lindex [sc_tree cacheinfo $baseNumber] 0]
 }
 ################################################################################
 proc ::tree::hideCtxtMenu { baseNumber } {
@@ -455,8 +491,11 @@ proc ::tree::listTreeBases {{base ""}} {
     foreach baseNumber $base {
         set w .treeWin$baseNumber
         if { [winfo exists $w] && $::tree(autorefresh$baseNumber) } {
+            # A fresh refresh, asked for by the reader or a position change,
+            # clears an earlier Stop.
+            set ::tree(stopped$baseNumber) 0
             $w.buttons.best configure -state disabled
-            $w.buttons.graph configure -state disabled
+            ::tree::setGraphState $w $baseNumber 0
             $w.buttons.bStartStop configure -state disabled
             $w.buttons.training configure -state disabled
             $w.buttons.allgames configure -state disabled
@@ -468,7 +507,7 @@ proc ::tree::listTreeBases {{base ""}} {
             set progress "$w.progress [lindex [grid bbox $w.statusframe] 2] 100 $::tree::searchShare"
             $w.buttons.stop configure -command "
                 ::cancelUpdateTreeFilter [list $progress]
-                ::tree::restoreButtons $w
+                ::tree::restoreButtons $w $baseNumber
             "
 
             set filter "tree"
@@ -482,14 +521,25 @@ proc ::tree::listTreeBases {{base ""}} {
     return $bases
 }
 
-proc ::tree::restoreButtons {w} {
+proc ::tree::restoreButtons {w baseNumber} {
     grid forget $w.progress
     $w.buttons.best configure -state normal
-    $w.buttons.graph configure -state normal
+    # Graph plots the rows of the last fill: it stays unavailable until the
+    # window has filled once.
+    if {$::tree(filled$baseNumber)} {
+        ::tree::setGraphState $w $baseNumber 1
+    }
     $w.buttons.bStartStop configure -state normal
     $w.buttons.training configure -state normal
     $w.buttons.allgames configure -state normal
     $w.buttons.stop configure -state disabled -command {}
+}
+
+# Enable or disable both Graph controls: the button and the File > Graph entry.
+proc ::tree::setGraphState {w baseNumber enabled} {
+    set state [expr {$enabled ? "normal" : "disabled"}]
+    $w.buttons.graph configure -state $state
+    $w.menu.file entryconfigure $::tree(graphMenu$baseNumber) -state $state
 }
 
 # Clear the training flags a cancelled refresh would otherwise leave behind.
@@ -563,11 +613,14 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
       # previous position and its moves must not be applied to the current
       # one.
       set tree(stale$baseNumber) 1
+      # Keep the stop sticky: the deferred first fill must not start a new
+      # search after it.
+      set tree(stopped$baseNumber) 1
       # The cancelled refresh will not evaluate the training reply, so drop
       # the flags instead of letting an unrelated position consume them.
       ::tree::cancelPendingTraining $baseNumber
-      ::tree::restoreButtons $w
-      $w.buttons.graph configure -state disabled
+      ::tree::restoreButtons $w $baseNumber
+      ::tree::setGraphState $w $baseNumber 0
       return
     }
     set moves [ERROR::getErrorMsg]
@@ -614,12 +667,14 @@ proc ::tree::dorefresh { baseNumber {filter "tree"}} {
     }
   }
 
-  ::tree::restoreButtons $w
+  ::tree::restoreButtons $w $baseNumber
   ::tree::status "" $baseNumber
   if { [info exists tree(nagsError$baseNumber)] } {
     ::tree::status "[tr Annotations]: $tree(nagsError$baseNumber)" $baseNumber
   }
   displayLines $baseNumber $moves
+  set ::tree(filled$baseNumber) 1
+  ::tree::setGraphState $w $baseNumber 1
 
   if {[winfo exists .treeGraph$baseNumber]} { ::tree::graph $baseNumber }
 
@@ -1413,6 +1468,8 @@ proc ::tree::graphRedraw { baseNumber } {
 proc ::tree::graph { baseNumber {bpress 0}} {
   set w .treeGraph$baseNumber
   if {! [winfo exists .treeWin$baseNumber]} { return }
+  # Before the first fill there are no rows to plot.
+  if {!$::tree(filled$baseNumber)} { return }
   # The graph plots ::tree::treeData, which still holds the previous position
   # after a cancelled refresh; its title comes from the current position.
   if {$::tree(stale$baseNumber)} { return }
