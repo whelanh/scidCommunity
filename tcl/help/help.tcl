@@ -2204,9 +2204,11 @@ set helpText(GameList) {<h1>The Game List window</h1>
   <h3>Closing a database</h3>
   <p>
   A Game List window shows one database. When that database is closed the
-  window closes with it, instead of switching to another database. The last
-  docked Game List window stays open and shows the clipbase, so that its place
-  in the layout is kept for the next database you open.
+  window closes with it, instead of switching to another database. The one
+  exception is a docked Game List window that is the only Game List window
+  open: it stays open and shows the clipbase, so that its place in the layout
+  is kept for the next database you open. Any other Game List window, docked
+  or not, closes with its database.
   </p>
   
   <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
