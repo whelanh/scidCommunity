@@ -35,7 +35,7 @@ set ::utils::graph::_options(graph) {
 }
 set ::utils::graph::_defaults(graph) \
   { -width 400 -height 300 -xtop 50 -ytop 30 -ticksize 5 -textgap 2 \
-    -xtick 5 -ytick 5 -tickcolor #404040 -font fixed -background [ttk::style lookup . -darkcolor] \
+    -xtick 5 -ytick 5 -tickcolor [ttk::style lookup . -foreground] -font fixed -background [ttk::style lookup . -darkcolor] \
       -canvas {} -hline {} -vline {} -textcolor [ttk::style lookup . -foreground] \
       -xlabels {} -ylabels {} -brect {} }
 
