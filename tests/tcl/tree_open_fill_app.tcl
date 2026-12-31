@@ -205,9 +205,9 @@ update
 set ::searched {}
 set ::tree::mask::autoLoadMask 1
 set ::tree::mask::maskFile ""
-# No usable recent mask: the auto-load attempt fails and the first fill falls
-# back to the ordinary refresh after a refresh made while the window opened has
-# already filled it. That refresh must fill the window alone.
+# No usable recent mask: the auto-load attempt fails and the first fill would
+# fall back to the ordinary refresh. A refresh made while the window opened has
+# already filled it, so that fallback must not run.
 set ::tree::mask::recentMask [list [file join $root tests data no_such_mask.stm]]
 ::tree::make $base
 ::tree::refresh $base
