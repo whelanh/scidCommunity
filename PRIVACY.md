@@ -17,11 +17,15 @@ that needs the internet, and the choices you have over both.
   or usage-tracking code. It does not sell or share personal information, and
   there are no advertising identifiers or tracking cookies.
 - Your databases, games, annotations, settings and credentials stay in files on
-  your computer. The only data that leaves your computer is data you ask
-  scidCommunity to send to a service you choose, plus a once-a-day update check
-  (described below) that carries no account information.
-- Network features are optional and are used only when you open them. The AI
-  coach is disabled by default.
+  your computer. Data leaves it only when a feature contacts a service: the
+  integrations you choose, the once-a-day update check that carries no account
+  information, and default-on Lichess cloud evaluation lookups (Engine window
+  stored evaluations, Game Review's Cloud pre-pass, Opening Builder) described
+  below.
+- Network features are used only when you open the feature that needs them.
+  Opening an Engine window, running Game Review, or using Opening Builder
+  contacts Lichess cloud evaluation by default (the review's Cloud pre-pass can
+  be switched off); the AI coach is disabled by default.
 
 ## Personal information
 
@@ -74,7 +78,17 @@ Lichess's token page, and study publishing asks for `study:read` and
   applicable, variant/multi-PV settings) to `lichess.org/api/cloud-eval` and
   `tablebase.lichess.ovh`, and request public broadcast lists, rounds and study
   files from Lichess. Evaluation data, tablebases and public broadcasts are
-  returned. Cloud evaluation and tablebase lookups need no account.
+  returned. Cloud evaluation and tablebase lookups need no account. Game Review
+  uses the cloud evaluation endpoint for its **Cloud pre-pass** by default,
+  independently of the AI coach: for uncached standard positions it sends the
+  reviewed positions (FEN) to Lichess before searching locally. Turn off
+  **Cloud pre-pass** in the Engine window's **Config** panel (the **Config**
+  button beside the engine controls) to keep reviews local. Two other features
+  query Lichess cloud evaluation by default: opening an **Engine window**
+  requests an evaluation for the current position whenever the **Stored
+  Evaluations** pane has none stored locally (the result is kept in memory for
+  that window), and **Opening Builder** sends positions (FEN) to Lichess unless
+  you clear its **Lichess cloud evaluation** checkbox.
 - **PGN Window upload buttons** send the current game to Lichess when you
   press the Lichess button: a short game opens the Lichess analysis page in
   your browser with the PGN in the URL, and a longer one is posted to
@@ -178,6 +192,14 @@ configuration directory is shown in **Help → About**. Its usual locations are:
 - macOS: `~/Library/Application Support/scidCommunity`
 - Linux: `~/.scid<version>` (for example `~/.scid5.1`)
 
+Older installations may also have the legacy layout: on Windows the `config`,
+`data`, `log` and `engines` folders next to the executable (for example
+`C:\Program Files\scidCommunity\bin`, or `%LOCALAPPDATA%\Programs\scidCommunity\bin`
+for a per-user install), and on macOS `~/.scid<version>`. Startup copies those
+folders into the current location when it is missing and leaves the legacy
+folders in place, so old settings and credentials can return on the next launch
+unless you delete both locations.
+
 Inside it:
 
 - `config\options.dat` — application settings and, when you have entered them,
@@ -215,13 +237,19 @@ scidCommunity has no online account to close and keeps no copy of your data on
 a server. Local data is retained until you delete it; nothing expires
 automatically.
 
-- **Credentials:** clear the token or API key in the dialog where you entered
-  it and save; delete `config\options.dat` (or just the relevant `token.txt`
-  file) to remove all saved tokens and passwords; or delete the whole
-  configuration directory. On Windows the uninstaller removes the program files
-  but deliberately leaves `%APPDATA%\scidCommunity` (your settings, engines and
-  data) in place — delete that folder yourself if you want the local data gone.
-  On other platforms, remove the configuration directory listed above.
+- **Credentials:** close scidCommunity first. With **Options → Auto-Save Options
+  on Exit** enabled (the default), the application rewrites `options.dat` from
+  memory when it exits. Then clear the token or API key in the dialog where you
+  entered it and save, or delete `config\options.dat` **and** both
+  `lichess_study\token.txt` and `woodpecker\token.txt` (deleting only
+  `options.dat` leaves the two token files; deleting only one token file leaves
+  the others), or delete the whole configuration directory. On Windows the
+  uninstaller removes the program files but leaves `%APPDATA%\scidCommunity`
+  (your settings, engines and data) in place — delete that folder yourself if
+  you want the local data gone. On other platforms, remove the configuration
+  directory listed above. If the legacy folders listed above exist, remove them
+  too, or startup can copy their settings and credentials back on the next
+  launch.
 - **Databases and games:** delete the files you no longer want; scidCommunity
   only changes the files you open and save.
 - **Revoking access:** delete the token in the Lichess account settings, or
@@ -238,7 +266,18 @@ automatically.
 
 - scidCommunity works offline for local database, engine and analysis
   features. Nothing is sent to a third party unless you use a network feature;
-  the only automatic request is the daily update check described above.
+  the daily update check is automatic, and Lichess cloud evaluation is contacted
+  by default by the Engine window's Stored Evaluations pane (when the position
+  is not stored), by Game Review's Cloud pre-pass, and by Opening Builder's
+  cloud evaluation option.
+- **Cloud pre-pass:** Game Review sends reviewed positions to Lichess cloud
+  evaluation by default. Turn off **Cloud pre-pass** in the Engine window's
+  **Config** panel (the **Config** button beside the engine controls) to keep a
+  review local; this is separate from the AI coach setting.
+- **Cloud evaluation lookups:** the Engine window's Stored Evaluations pane has
+  no separate switch — close the Engine window (or block the application's
+  network access) to stop those requests. Opening Builder's **Lichess cloud
+  evaluation** checkbox can be cleared to build without cloud evaluations.
 - You decide whether to enter a Lichess token, FICS/ICCF/LSS credentials or an
   LLM API key. You can clear any of them in its dialog or by deleting the local
   files, and you can revoke tokens at Lichess or your model provider at any
@@ -252,14 +291,19 @@ automatically.
 
 ## Security
 
-- Requests to internet services use HTTPS/TLS through the bundled or system
-  curl, Tcl's TLS support or Windows PowerShell, so data in transit is encrypted
-  between your computer and the service. Two exceptions are deliberate: the
-  FICS connection uses the chess server's plain TCP protocol (the optional
-  timeseal helper is a timing protocol, not transport encryption), and a local
-  model endpoint on loopback (`localhost`/`127.0.0.1`) may use plain HTTP
-  because the traffic does not leave the machine. Do not reuse an important
-  password on FICS.
+- Requests to fixed internet services use HTTPS/TLS through the bundled or
+  system curl, Tcl's TLS support or Windows PowerShell, so data in transit is
+  encrypted between your computer and the service. There are deliberate
+  exceptions: the FICS connection uses the chess server's plain TCP protocol
+  (the optional timeseal helper is a timing protocol, not transport encryption);
+  a model endpoint on loopback (`localhost`/`127.0.0.1`) may use plain HTTP; and
+  a user-configured model endpoint that is not HTTPS is contacted without
+  encryption unless an API key would be sent: the app refuses to send an API
+  key over plain HTTP to a non-loopback host. A keyless OpenAI-compatible
+  endpoint or a local Ollama-style endpoint set to a non-loopback `http://` URL
+  can therefore receive prompts unencrypted. Use HTTPS or loopback for any
+  model endpoint you do not trust, and do not reuse an important password on
+  FICS.
 - Credentials are sent only to the service they belong to: Lichess tokens to
   Lichess hosts, model keys to the selected model provider, and FICS/ICCF/LSS
   passwords to their chess servers. They are not written to application logs
