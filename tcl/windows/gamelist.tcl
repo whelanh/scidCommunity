@@ -83,14 +83,31 @@ proc ::windows::gamelist::OpenTreeBest { {base} {w} {filter "tree"} } {
 	set ::gamelistPosMask($w) 1
 }
 
+# Whether $w is a docked game list window and no other game list window is open.
+# A tree's best games list is in ::windows::gamelist::wins too, but it belongs
+# to its tree and does not count.
+proc ::windows::gamelist::isLastDocked_ {w} {
+	if {[lsearch -all -inline -glob $::windows::gamelist::wins .glistWin*] ne [list $w]} {
+		return 0
+	}
+	return [expr {[lindex [::win::isDocked $w] 0] ne ""}]
+}
+
 proc ::windows::gamelist::Refresh {{moveup 1} {wlist ""}} {
 	if {$wlist == ""} { set wlist $::windows::gamelist::wins }
 	foreach w $wlist {
 		set err [catch {sc_base inUse $::gamelistBase($w)} inUse]
 		if {$err !=0 || $inUse == 0} {
 			# The database shown here is closed: close the window rather than
-			# repoint it at another database.
-			::win::closeWindow $w
+			# repoint it at another database. The last docked list stays, on the
+			# clipbase: closing it could remove its pane from the layout, and the
+			# next database opened would land in another pane. ::windows::gamelist::Open
+			# reuses a list that shows an empty clipbase.
+			if {[::windows::gamelist::isLastDocked_ $w]} {
+				::windows::gamelist::SetBase $w $::clipbase_db
+			} else {
+				::win::closeWindow $w
+			}
 			continue
 		}
 		::windows::gamelist::update_ $w [expr {$moveup == 1}]

@@ -1698,7 +1698,9 @@ set helpText(I,GameList) {<h1>La finestra Elenco giochi</h1>
   <p>
   Ogni finestra Elenco giochi mostra un solo database. Quando quel database
   viene chiuso, la finestra si chiude con esso invece di passare ad un altro
-  database.
+  database. L'ultima finestra Elenco giochi agganciata resta aperta e mostra il
+  clipbase, così il suo posto nel layout è conservato per il prossimo database
+  aperto.
   </p>
   
   <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>

@@ -185,6 +185,30 @@ checkEq "base_a is current" [sc_base current] $a
 checkEq "base_a's list window is still the one open" $::windows::gamelist::wins $winsBefore
 
 ::file::Close $a
+checkEq "the last list window, undocked, closes too" $::windows::gamelist::wins {}
+
+puts "\nthe last docked list window keeps its pane for the next database"
+set ::windowsDock 1
+::windows::gamelist::Open $::clipbase_db
+set last [lindex $::windows::gamelist::wins 0]
+# A pane of its own, as in the default layout: it goes when its last tab does.
+::docking::move_tab_ $last [lindex [::win::isDocked $last] 0] e
+set pane [lindex [::win::isDocked $last] 0]
+checkEq "the list is alone in its pane" [$pane tabs] $last
+checkEq "::file::Open reopens base_a" [::file::Open $pathA] 0
+checkEq "the list shows base_a" [winsOn $a] $last
+update
+::file::Close $a
+checkEq "the list stays open" $::windows::gamelist::wins $last
+checkEq "it shows the clipbase" $::gamelistBase($last) $::clipbase_db
+checkEq "::file::Open opens base_b" [::file::Open $pathB] 0
+# base_b takes the handle base_a freed, so ask for the current one.
+checkEq "the same list shows base_b" [winsOn [sc_base current]] $last
+checkEq "in the same pane" [lindex [::win::isDocked $last] 0] $pane
+update
+::file::Close
+set ::windowsDock $savedDock
+
 file delete -force $dir
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
