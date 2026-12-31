@@ -2997,7 +2997,8 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   </p>
   <p>
   A review of a variation writes the moves only: the verdict word and
-  <b>[%eval]</b> in each move's comment, the NAG and assessment that come with
+  <b>[%eval]</b> in each move's comment (where a label keeps its word - see
+  <a ReviewSettings>Review Settings</a>), the NAG and assessment that come with
   them, a diagram, and the alternatives it keeps as variations. The whole-game
   parts - the <b>report</b>, the game's tags and the coach's prose - describe the
   game rather than a line, so a review of the main line is the only one that
@@ -3006,6 +3007,11 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   <p>
   Each judged move gets its verdict word and <b>[%eval]</b> in the comment, and
   the NAG the word implies (<b>?!</b>, <b>?</b>, <b>??</b>, <b>!</b>, <b>!!</b>).
+  Two switches on the <a ReviewSettings>Review Settings</a> Review tab narrow
+  this: with <b>Label best, excellent and good moves</b> off, a best, excellent
+  or good move carries only its <b>[%eval]</b>, and with <b>Label book moves</b>
+  off a book move gets no comment at all. The other labels always carry their
+  word.
   A move the review marks also gets a <b>position assessment</b> from the same
   score: <b>=</b> for a level position, <b>+=</b>, <b>+/-</b>, <b>+-</b> and
   <b>+--</b> as White's advantage grows, and the mirrored <b>=+</b>, <b>-/+</b>,
@@ -3053,7 +3059,11 @@ set helpText(ReviewMoveButton) {<h1>Engine Window: Move Comment Button</h1>
   the next move. The engine searches the position before the move and the one
   after it, because a verdict on a move needs both scores - what the move was
   worth and what it brought. The label and [%eval] are written after the move; a
-  diagram, when the move earns one, appears before it.
+  diagram, when the move earns one, appears before it. The switches on the
+  <a ReviewSettings>Review Settings</a> Review tab apply here too: with
+  <b>Label best, excellent and good moves</b> off, a best, excellent or good
+  move is written with only its <b>[%eval]</b>; with <b>Label book moves</b>
+  off, a book move gets no comment. The other labels always carry their word.
   </p>
 
   <h3>When the button is live</h3>
@@ -3106,6 +3116,14 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     keeps every line, which is how to get variations at all: a small margin such
     as 2 keeps only lines less than 2 centipawns behind the best, and the
     engine's alternatives are usually further behind than that.</li>
+  <li><b>Label best, excellent and good moves</b>: on by default. Turned off, a
+    best, excellent or good move keeps its <b>[%eval]</b> in the comment but
+    loses the word. A quiet move with no evaluation then gets no text at all, so
+    any prose or coach line already on it stays as it was. <b>[%eval]</b> is
+    always written, because the evaluation graph reads it.</li>
+  <li><b>Label book moves</b>: on by default. Turned off, a book move gets no
+    comment; its word was the only comment it had, and it has no evaluation. Its
+    marks are still cleared as before.</li>
   <li><b>Wait for the review depth</b>: whether a move comment waits for the
     review's depth instead of using the analysis already on screen - see
     <a ReviewMoveButton>Move Comment</a>.</li>
@@ -3127,6 +3145,16 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   <li><b>Verifier engine</b>: Off, or a second preset that reviews the
     Brilliant and Great labels.</li>
   </ul>
+
+  <p>
+  The two <b>Label</b> switches govern every comment the review writes into the
+  game - <a ReviewGameButton>Game Review</a>,
+  <a BatchAnnotate>Batch Annotate</a> and <a ReviewMoveButton>Move Comment</a>
+  alike - and leave the review's own verdicts, the report and the coach
+  untouched. The other labels (<b>!</b>, <b>!!</b>, <b>?!</b>, <b>?</b>,
+  <b>??</b>, brilliant, great, miss and forced) keep their words either way, and
+  a later review replaces the old word rather than stacking a second.
+  </p>
 
   <h3>The Coach tab</h3>
   <p>

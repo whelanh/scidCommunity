@@ -248,6 +248,12 @@ foreach spec $HELP_FILES {
         check "English: Review Settings lists tactical exercises" \
             [expr {[string first "Mark tactical exercises" \
                 [pageText $h ReviewSettings]] >= 0}]
+        check "English: Review Settings lists the good-label switch" \
+            [expr {[string first "Label best, excellent and good moves" \
+                [pageText $h ReviewSettings]] >= 0}]
+        check "English: Review Settings lists the book-label switch" \
+            [expr {[string first "Label book moves" \
+                [pageText $h ReviewSettings]] >= 0}]
     }
 
     interp delete $h
