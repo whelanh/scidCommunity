@@ -76,9 +76,15 @@ proc ::tools::graphs::Save {mode w} {
     append fname ".eps"
   }
 
+  # Postscript output leaves out the canvas background, so light text from a
+  # dark theme would be unreadable on paper: draw it as an item while saving.
+  $w create rectangle 0 0 [winfo width $w] [winfo height $w] \
+      -fill [$w cget -background] -outline {} -tag psbackground
+  $w lower psbackground
   if {[catch {$w postscript -file $fname -colormode $mode} result]} {
     tk_messageBox -icon info -parent $w -title "scidCommunity" -message $result
   }
+  $w delete psbackground
 }
 
 ########################################
@@ -330,9 +336,9 @@ proc ::tools::graphs::filter::Refresh {} {
 
   set ww [winfo width $w.c]
   if {$ww < 50} { set ww 50}
-  $w.c itemconfigure title -width [expr {$ww - 50} ]
+  $w.c itemconfigure title -fill [ttk::style lookup . -foreground] -width [expr {$ww - 50} ]
   $w.c coords title [expr {[winfo width $w.c] / 2}] 10
-  $w.c itemconfigure type -width [expr {$ww - 50}]
+  $w.c itemconfigure type -fill [ttk::style lookup . -foreground] -width [expr {$ww - 50}]
   $w.c coords type [expr {[winfo width $w.c] / 2}] \
       [expr {[winfo height $w.c] - 10}]
   set height [expr {[winfo height $w.c] - 80}]
@@ -341,18 +347,18 @@ proc ::tools::graphs::filter::Refresh {} {
   if {$::tools::graphs::filter::type == "elo"} {
     # Vertical lines for Elo-range graph:
     for {set i 1} {$i <=  $FilterMaxElo- $FilterMinElo} { incr i } {
-      lappend vlines [list gray80 1 at $i.5]
+      lappend vlines [list gray40 1 at $i.5]
     }
   } elseif {$::tools::graphs::filter::type == "year" || $::tools::graphs::filter::type == "winpct"} {
     # Vertical lines for Year-range graph (also used by the W/B win-% graph):
     for {set i 1} {$i <= $FilterMaxYear- $FilterMinYear} {incr i } {
-      lappend vlines [list gray80 1 at $i.5]
+      lappend vlines [list gray40 1 at $i.5]
     }
   } elseif {$::tools::graphs::filter::type == "decade"} {
     # Vertical lines for Decade graph: most are gray, but those
     # just before 1950s and 2000s are blue to make them stand out.
     for {set i 1} {$i < 10} {incr i} {
-      set vlineColor gray80
+      set vlineColor gray40
       if {$i == 4  ||  $i == 9} { set vlineColor steelBlue }
       lappend vlines [list $vlineColor 1 at $i.5]
     }
@@ -367,7 +373,7 @@ proc ::tools::graphs::filter::Refresh {} {
 
   ::utils::graph::create filter -width $width -height $height -xtop 40 -ytop 35 \
       -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
-      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040" -xmin 0 -xmax 1
+      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor [ttk::style lookup . -foreground] -xmin 0 -xmax 1
   ::utils::graph::redraw filter
   busyCursor .
   update
@@ -555,7 +561,7 @@ proc ::tools::graphs::filter::RefreshWinPct {w width height vlines} {
 
   ::utils::graph::create filter -width $width -height $height -xtop 40 -ytop 35 \
       -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
-      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040" -xmin 0 -xmax 1
+      -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor [ttk::style lookup . -foreground] -xmin 0 -xmax 1
   ::utils::graph::redraw filter
   busyCursor .
   update
@@ -612,7 +618,7 @@ proc ::tools::graphs::filter::RefreshWinPct {w width height vlines} {
   } else {
     set ytick 2
   }
-  set hlines [list [list gray80 1 each $ytick]]
+  set hlines [list [list gray40 1 each $ytick]]
 
   ::utils::graph::data filter white -color green -points 1 -lines 1 -bars 0 \
       -linewidth 2 -radius 4 -outline green -key "1-0" -coords $dlistWhite
@@ -856,7 +862,7 @@ proc ::tools::graphs::rating::Refresh {{type ""} {player ""}} {
 
   set ww [winfo width $w.c]
   if {$ww < 50} { set ww 50}
-  $w.c itemconfigure text -width [expr {$ww - 50} ]
+  $w.c itemconfigure text -fill [ttk::style lookup . -foreground] -width [expr {$ww - 50} ]
   $w.c coords text [expr {[winfo width $w.c] / 2} ] 10
   set height [expr {[winfo height $w.c] - 70} ]
   set width [expr {[winfo width $w.c] - 100} ]
@@ -1013,9 +1019,9 @@ proc ::tools::graphs::absfilter::Refresh {} {
 
   set ww [winfo width $w.c]
   if {$ww < 50} { set ww 50}
-  $w.c itemconfigure title -width [expr {$ww - 50} ]
+  $w.c itemconfigure title -fill [ttk::style lookup . -foreground] -width [expr {$ww - 50} ]
   $w.c coords title [expr {[winfo width $w.c] / 2}] 10
-  $w.c itemconfigure type -width [expr {$ww - 50}]
+  $w.c itemconfigure type -fill [ttk::style lookup . -foreground] -width [expr {$ww - 50}]
   $w.c coords type [expr {[winfo width $w.c] / 2}] \
       [expr {[winfo height $w.c] - 10}]
   set height [expr {[winfo height $w.c] - 80}]
@@ -1024,18 +1030,18 @@ proc ::tools::graphs::absfilter::Refresh {} {
   if {$::tools::graphs::absfilter::type == "elo"} {
     # Vertical lines for Elo-range graph:
     for {set i 1} {$i <=  $FilterMaxElo- $FilterMinElo} { incr i } {
-      lappend vlines [list gray80 1 at $i.5]
+      lappend vlines [list gray40 1 at $i.5]
     }
   } elseif {$::tools::graphs::absfilter::type == "year"} {
     # Vertical lines for Year-range graph:
     for {set i 1} {$i <= $FilterMaxYear- $FilterMinYear} {incr i } {
-      lappend vlines [list gray80 1 at $i.5]
+      lappend vlines [list gray40 1 at $i.5]
     }
   } elseif {$::tools::graphs::absfilter::type == "decade"} {
     # Vertical lines for Decade graph: most are gray, but those
     # just before 1950s and 2000s are blue to make them stand out.
     for {set i 1} {$i < 10} {incr i} {
-      set vlineColor gray80
+      set vlineColor gray40
       if {$i == 4  ||  $i == 9} { set vlineColor steelBlue }
       lappend vlines [list $vlineColor 1 at $i.5]
     }
@@ -1043,7 +1049,7 @@ proc ::tools::graphs::absfilter::Refresh {} {
 
   ::utils::graph::create absfilter -width $width -height $height -xtop 40 -ytop 35 \
     -ytick 1 -xtick 1 -font font_Small -canvas $w.c -textcolor [ttk::style lookup . -foreground] \
-    -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor "#404040"  -xmin 0 -xmax 1
+    -vline $vlines -background [ttk::style lookup . -darkcolor] -tickcolor [ttk::style lookup . -foreground]  -xmin 0 -xmax 1
   ::utils::graph::redraw absfilter
   busyCursor .
   update
@@ -1349,7 +1355,7 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
       -width $width -height $height \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c \
-      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor [ttk::style lookup . -foreground] \
       -xtick 1 -ytick $ytick \
       -ymin 0 \
       -hline [list [list gray40 1 each $ytick]] \
@@ -1360,7 +1366,7 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
 
   if {[llength $coordsW] > 0} {
     ::utils::graph::data tgraph white \
-        -color darkgreen -outline darkgreen \
+        -color green -outline green \
         -points 1 -lines 1 -linewidth 2 -radius 3 \
         -key {} -coords $coordsW
   }
@@ -1406,7 +1412,7 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
       -width $width2 -height $height2 \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c2 \
-      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor [ttk::style lookup . -foreground] \
       -xtick 1 -ytick $ytick2 \
       -ymin 0 \
       -hline [list [list gray40 1 each $ytick2]] \
@@ -1417,7 +1423,7 @@ proc ::tools::graphs::time::DrawClock {w coordsW coordsB white black date} {
 
   if {[llength $elapsedW] > 0} {
     ::utils::graph::data tgraph2 wbars \
-        -color darkgreen -outline black \
+        -color green -outline black \
         -points 0 -lines 0 -bars 1 \
         -barwidth 0.35 \
         -coords $elapsedW
@@ -1464,10 +1470,10 @@ proc ::tools::graphs::time::DrawEval {w scores} {
       -width $width3 -height $height3 \
       -xtop 40 -ytop 30 \
       -font font_Small -canvas $w.c3 \
-      -textcolor [ttk::style lookup . -foreground] -tickcolor #404040 \
+      -textcolor [ttk::style lookup . -foreground] -tickcolor [ttk::style lookup . -foreground] \
       -xtick 1 -ytick $ytick3 \
       -ymin [expr {-$ymax3}] -ymax $ymax3 \
-      -hline [list [list gray40 1 each $ytick3] [list black 1 at 0]] \
+      -hline [list [list gray40 1 each $ytick3] [list [ttk::style lookup . -foreground] 1 at 0]] \
       -vline {{gray60 1 each 1} {steelBlue 1 each 5}}
 
   ::utils::graph::data tgraph3 bounds -points 0 -lines 0 -bars 0 \

@@ -1445,7 +1445,8 @@ proc ::tree::graph { baseNumber {bpress 0}} {
     raise $w
   }
 
-  $w.c itemconfigure text -width [expr {[winfo width $w.c] - 50}]
+  $w.c configure -background [ttk::style lookup . -background]
+  $w.c itemconfigure text -fill [ttk::style lookup . -foreground] -width [expr {[winfo width $w.c] - 50}]
   $w.c coords text [expr {[winfo width $w.c] / 2}] 10
   set height [expr {[winfo height $w.c] - 100}]
   set width [expr {[winfo width $w.c] - 50}]
