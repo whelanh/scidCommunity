@@ -199,5 +199,25 @@ check "the window fills" [expr {$::tree(filled$base)}] "empty"
 checkEq "with one new search" [llength $::searched] 2
 checkEq "Graph is available again" [$w.buttons.graph cget -state] normal
 
+puts "\nAuto-load's fallback does not repeat a refresh that already filled the window"
+::tree::closeTree $base
+update
+set ::searched {}
+set ::tree::mask::autoLoadMask 1
+set ::tree::mask::maskFile ""
+# No usable recent mask: the auto-load attempt fails and the first fill falls
+# back to the ordinary refresh after a refresh made while the window opened has
+# already filled it. That refresh must fill the window alone.
+set ::tree::mask::recentMask [list [file join $root tests data no_such_mask.stm]]
+::tree::make $base
+::tree::refresh $base
+waitFilled
+# Let the deferred first fill come due.
+after 100 {set ::tick 1}
+vwait ::tick
+update
+check "the tree fills from that refresh" [expr {$::tree(filled$base)}] "empty"
+checkEq "one search for the window" [llength $::searched] 1
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

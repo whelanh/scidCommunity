@@ -237,7 +237,7 @@ proc ::tree::openFill { baseNumber } {
       # still opens, without a mask.
       set loaded [::tree::mask::open $lastMask autoLoad]
     }
-    if {!$loaded} {
+    if {!$loaded && !$::tree(filled$baseNumber)} {
       ::tree::refresh $baseNumber
     }
     return
