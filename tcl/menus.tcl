@@ -214,6 +214,8 @@ bind . <Control-Shift-R> { compInit }
 set m .menu.search
 menu $m
 .menu add cascade -label Search -menu $m
+$m add command -label SearchQuickFind -command ::quickfind::ui::open -accelerator "Ctrl+K"
+$m add separator
 $m add command -label SearchCurrent -command ::search::board -accelerator "Ctrl+Shift+B"
 $m add command -label SearchHeader -command ::search::header -accelerator "Ctrl+Shift+H"
 $m add command -label SearchMaterial -command ::search::material -accelerator "Ctrl+Shift+M"
@@ -358,6 +360,8 @@ $m add command -label OptionsBoardNames -command editMyPlayerNames
 $m add separator
 $m add checkbutton -label FullScreen -variable optionFullScreen \
   -command { wm attributes . -fullscreen [expr ![wm attributes . -fullscreen]] }
+$m add checkbutton -label OptionsQuickFindBar -variable ::quickfind::showTopBar \
+  -command ::quickfind::ui::applyBarVisibility
 $m add checkbutton -label OptionsWindowsDock -variable windowsDock
 $m add cascade -label OptionsWindowsSaveLayout -menu $m.savelayout
 $m add cascade -label OptionsWindowsRestoreLayout -menu $m.restorelayout
@@ -660,6 +664,12 @@ proc setLanguageMenus {} {
   ::preport::ConfigMenus
   ::tools::graphs::rating::ConfigMenus
   ::menus::engineShortcutLabels
+  if {[llength [info commands ::quickfind::invalidateIndex]]} {
+    ::quickfind::invalidateIndex
+  }
+  if {[llength [info commands ::quickfind::ui::refreshLanguage]]} {
+    ::quickfind::ui::refreshLanguage
+  }
 
   # Check for duplicate menu underline characters in this language:
   # set ::verifyMenus 1

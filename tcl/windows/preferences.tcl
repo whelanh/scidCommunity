@@ -282,6 +282,21 @@ proc ::preferences::search { t } {
     pack $t.closeAfter -side top -anchor w -pady {4 0}
 }
 
+# The Misc page: currently only the Quick Find bar placement choice.
+proc ::preferences::misc { t } {
+    namespace eval ::quickfind {}
+    if {![info exists ::quickfind::barInOwnRow]} {
+        set ::quickfind::barInOwnRow 0
+    }
+    ttk::checkbutton $t.qfOwnRow -variable ::quickfind::barInOwnRow \
+        -text [tr OptionsQuickFindOwnRow] \
+        -command ::quickfind::ui::applyBarPlacement
+    ttk::label $t.qfOwnRowDesc -text [tr OptionsQuickFindOwnRowDesc] \
+        -wraplength 380 -anchor w -justify left -font font_Small
+    pack $t.qfOwnRow -side top -anchor w
+    pack $t.qfOwnRowDesc -side top -anchor w -padx {20 0} -pady {2 0}
+}
+
 proc ::preferences::updateScrollBar { w } {
   set l [winfo reqwidth $w.f]
   set h [winfo reqheight $w.f]
@@ -330,6 +345,7 @@ proc ::preferences::Open { {toggle ""} } {
   lappend configList [tr OptionsPGNExport] ::preferences::pgnExport
   lappend configList [tr ConfigureInformant] configInformant
   lappend configList [tr OptionsFICS] configFICS
+  lappend configList [tr OptionsMisc] ::preferences::misc
   set maxlen 0
   ### create the dialogs
   foreach {m init} $configList {

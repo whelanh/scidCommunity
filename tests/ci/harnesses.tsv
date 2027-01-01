@@ -30,6 +30,7 @@ tcl-harnesses	tclsh	tests/tcl/woodpecker_core.tcl	Woodpecker core
 tcl-harnesses	tclsh	tests/tcl/woodpecker_eval.tcl	Woodpecker evaluation	
 tcl-harnesses	tclsh	tests/tcl/woodpecker_set.tcl	Woodpecker sets on disk	
 tcl-harnesses	tclsh	tests/tcl/opening_builder_core.tcl	Opening Builder core	
+tcl-harnesses	tclsh	tests/tcl/quickfind_core.tcl	Quick Find core
 tcl-harnesses	tclsh	tests/tcl/repetition_alert.tcl	Repetition alert	
 tcl-harnesses	tclsh	tests/tcl/score_seed.tcl	Score seed	
 tcl-harnesses	tclsh	tests/tcl/sound_cues.tcl	Sound cues for annotations	
@@ -90,6 +91,8 @@ tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
 tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab		
 tk-dialogs	wish	tests/tcl/search_stack_tk.tcl	Stack strip and Edit stack dialog		
+tk-dialogs	wish	tests/tcl/quickfind_gui.tcl	Quick Find bar and overlay
+tk-dialogs	wish	tests/tcl/quickfind_prefs_tk.tcl	Quick Find preferences
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog on a short display		800x480x24
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog		

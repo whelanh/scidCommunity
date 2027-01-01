@@ -2526,6 +2526,9 @@ proc redrawToolbar { args } {
         # Hide the old toolbar frame — icons live in the menu bar
         grid forget .main.tb
     }
+    if {[llength [info commands ::quickfind::ui::refreshTopBar_]]} {
+        ::quickfind::ui::refreshTopBar_
+    }
 }
 
 ##############################

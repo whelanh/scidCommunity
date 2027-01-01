@@ -200,6 +200,8 @@ proc keyboardShortcuts {w} {
 	bind $w <Control-p> ::pgn::OpenClose
 	bind $w <Control-t> ::tree::make
 	bind $w <Control-E> ::windows::eco::OpenClose
+	bind $w <Control-k> { excludeTextWidget %W; ::quickfind::ui::open }
+	bind $w <Control-space> { ::quickfind::ui::open }
 	bind $w <Control-K> ::ptrack::make
 	bind $w <Control-O> ::optable::makeReportWin
 	bind $w <Control-P> ::plist::toggle

@@ -1301,6 +1301,9 @@ proc configure_style {} {
   if {[llength [info commands configure_menus]] > 0} {
     catch { configure_menus }
   }
+  if {[llength [info commands ::quickfind::ui::styleTopBar_]] > 0} {
+    catch { ::quickfind::ui::styleTopBar_ }
+  }
   # Configure tooltips appearance
   ::tooltip::tooltip configure \
     -background [ttk::style lookup . -fieldbackground "" white] \
@@ -1574,6 +1577,8 @@ tools/lichess_tournament.tcl
 tools/chesscom.tcl
 help/help.tcl
 help/tips.tcl
+tools/quickfind_core.tcl
+tools/quickfind_ui.tcl
 keyboard.tcl
 menu_help.tcl
 menus.tcl
