@@ -59,6 +59,9 @@ namespace eval ::quickfind::ui {
     variable openTimer ""
     variable rootHooksInstalled 0
     variable palette [dict create]
+    variable fontOpts
+    array set fontOpts {}
+    variable topbarStyled ""
 }
 
 proc ::quickfind::ui::blendHex_ {c1 c2 weight1} {
@@ -154,7 +157,12 @@ proc ::quickfind::ui::resolvePalette {} {
     return $palette
 }
 
+# Derives the qf_* fonts from the application's. An unchanged font is left
+# alone: "font configure" makes Tk recompute every widget at the next idle turn,
+# and when that runs from an update inside a window's <Destroy> handler (closing
+# a tree window) Tk measures a font already freed and crashes.
 proc ::quickfind::ui::ensureFonts_ {} {
+    variable fontOpts
     set baseReg [expr {"font_Regular" in [font names] ? "font_Regular" : "TkDefaultFont"}]
     set baseSml [expr {"font_Small"   in [font names] ? "font_Small"   : $baseReg}]
 
@@ -172,10 +180,13 @@ proc ::quickfind::ui::ensureFonts_ {} {
             -weight $weight \
             -slant  [dict get $actual -slant]]
         if {$fname in [font names]} {
-            catch { font configure $fname {*}$opts }
+            if {![info exists fontOpts($fname)] || $fontOpts($fname) ne $opts} {
+                catch { font configure $fname {*}$opts }
+            }
         } else {
             catch { font create $fname {*}$opts }
         }
+        set fontOpts($fname) $opts
     }
 }
 
@@ -298,6 +309,7 @@ proc ::quickfind::ui::onEntryClick {w} {
     if {$isOpen} {
         return
     }
+    rememberFocus_
     if {$openTimer ne ""} {
         catch { after cancel $openTimer }
     }
@@ -358,9 +370,11 @@ proc ::quickfind::ui::buildBar_ {} {
     bind $bar.box.hint <Button-1> { ::quickfind::ui::open ; break }
     bind $bar.box.icon <Button-1> { ::quickfind::ui::open ; break }
 
+    # The entry is packed last so that a narrow bar shortens it, not the hint
+    # and the clear button.
     pack $bar.box.icon  -side left
-    pack $bar.box.entry -side left -fill x -expand 1 -pady 2
     pack $bar.box.hint  -side right
+    pack $bar.box.entry -side left -fill x -expand 1 -pady 2
 
     installEntryBindings_ $bar.box.entry
     bind $bar <<ThemeChanged>> {+::quickfind::ui::onThemeChanged %W}
@@ -400,14 +414,14 @@ proc ::quickfind::ui::ensureTopBarSpacer_ {} {
 
 # A flat menubutton look for the mirrored menu bar: the theme's TMenubutton
 # layout without its dropdown indicator, since a menubar entry is a label.
+# Written again only when the theme or its colours differ: configuring a style
+# makes ttk repaint every widget of the app.
 proc ::quickfind::ui::ensureTopBarStyle_ {} {
+    variable topbarStyled
     set style QuickFind.TMenubutton
     set layout ""
     catch {set layout [ttk::style layout TMenubutton]}
     regsub -all {Menubutton\.indicator\s+-side\s+\S+\s+-sticky\s+\{[^\}]*\}\s*} $layout "" layout
-    if {$layout ne ""} {
-        catch {ttk::style layout $style $layout}
-    }
     set bg [ttk::style lookup . -background]
     if {$bg eq ""} { set bg [ttk::style lookup TFrame -background "" "#ececec"] }
     set fg [ttk::style lookup . -foreground]
@@ -418,6 +432,12 @@ proc ::quickfind::ui::ensureTopBarStyle_ {} {
     set font TkMenuFont
     if {[llength [info commands font]] && "font_Menu" in [font names]} {
         set font font_Menu
+    }
+    set want [list [ttk::style theme use] $layout $bg $fg $activeBg $activeFg $disabledFg $font]
+    if {$want eq $topbarStyled} { return }
+    set topbarStyled $want
+    if {$layout ne ""} {
+        catch {ttk::style layout $style $layout}
     }
     catch {
         ttk::style configure $style \
@@ -645,6 +665,7 @@ proc ::quickfind::ui::refreshTopBar_ {} {
             set under 0
             catch {set under [.menu entrycget $i -underline]}
             set w $topbar.mb$i
+            bindMenuSteps_ $sub
             if {$img ne "" && $lbl eq ""} {
                 ttk::menubutton $w -menu $sub -image $img \
                     -style QuickFind.TMenubutton -padding {2 0}
@@ -695,6 +716,70 @@ proc ::quickfind::ui::refreshTopBar_ {} {
         packTopBarSpacer_ $anchor
     }
     applyBarVisibility
+}
+
+# The menubuttons of the mirrored menu bar that can be opened, left to right.
+proc ::quickfind::ui::topBarMenus_ {} {
+    variable topbar
+    variable topbarMode
+    if {!$topbarMode || ![winfo exists $topbar]} { return {} }
+    return [lmap w [pack slaves $topbar] {
+        if {[winfo class $w] ne "TMenubutton" || [$w instate disabled]} { continue }
+        set w
+    }]
+}
+
+# Opens a menu of the mirrored bar from the keyboard: the one whose underlined
+# letter is char, or the first for "" (F10). Tk's own traversal knows a native
+# menu bar and classic menubuttons only. Returns whether it opened one.
+proc ::quickfind::ui::traverseToMenu_ {char} {
+    foreach mb [topBarMenus_] {
+        set under [$mb cget -underline]
+        if {$char eq "" || ($under >= 0 &&
+            [string equal -nocase $char [string index [$mb cget -text] $under]])} {
+            postTopBarMenu_ $mb
+            return 1
+        }
+    }
+    return 0
+}
+
+proc ::quickfind::ui::postTopBarMenu_ {mb} {
+    ::tk::MenuUnpost {}
+    event generate $mb <<Invoke>>
+    set m [$mb cget -menu]
+    if {[winfo viewable $m]} { ::tk::MenuFirstEntry $m }
+}
+
+# Left and Right in a menu posted from the mirrored bar move to the next menu
+# along, as in a native menu bar. Returns 0 for what Tk's own Menu binding
+# handles: entering and leaving a submenu, and every key with the native bar.
+proc ::quickfind::ui::stepTopBarMenu_ {m delta} {
+    set active ""
+    catch { set active [$m type active] }
+    if {$delta > 0 && $active eq "cascade"} { return 0 }
+    set top $m
+    while {[winfo parent $top] ne ".menu"} {
+        if {$delta < 0 || $top eq "."} { return 0 }
+        set top [winfo parent $top]
+    }
+    set mbs [topBarMenus_]
+    set at [lsearch -exact [lmap mb $mbs {$mb cget -menu}] $top]
+    if {$at < 0} { return 0 }
+    postTopBarMenu_ [lindex $mbs [expr {($at + $delta) % [llength $mbs]}]]
+    return 1
+}
+
+proc ::quickfind::ui::bindMenuSteps_ {m} {
+    bind $m <Left>  { if {[::quickfind::ui::stepTopBarMenu_ %W -1]} { break } }
+    bind $m <Right> { if {[::quickfind::ui::stepTopBarMenu_ %W 1]} { break } }
+    # Tk's own <Escape> goes back to .menu, which is not on screen here.
+    if {[winfo parent $m] eq ".menu"} {
+        bind $m <Escape> { if {$::quickfind::ui::topbarMode} { ::tk::MenuUnpost %W; break } }
+    }
+    foreach child [winfo children $m] {
+        if {[winfo class $child] eq "Menu"} { bindMenuSteps_ $child }
+    }
 }
 
 proc ::quickfind::ui::buildPanel_ {} {
@@ -794,6 +879,8 @@ proc ::quickfind::ui::installRootHooks_ {} {
     }
     set rootHooksInstalled 1
     bind . <Configure> +[list ::quickfind::ui::onRootConfigure %W]
+    bind . <Alt-Key> {+ if {[::quickfind::ui::traverseToMenu_ %A]} { break } }
+    bind . <F10> {+ if {[::quickfind::ui::traverseToMenu_ ""]} { break } }
     bind all <ButtonPress-1> +[list ::quickfind::ui::onGlobalButtonPress %W]
     bind all <FocusOut> +[list ::quickfind::ui::onAnyFocusOut %W]
 }
@@ -880,14 +967,14 @@ proc ::quickfind::ui::syncClearButtons_ {} {
     set hasText [expr {$queryVar ne ""}]
     if {[winfo exists $bar.box.clear]} {
         if {$hasText} {
-            pack $bar.box.clear -side right -before $bar.box.hint
+            pack $bar.box.clear -side right -before $bar.box.entry
         } else {
             pack forget $bar.box.clear
         }
     }
     if {[winfo exists $panel.search.clear]} {
         if {$hasText} {
-            pack $panel.search.clear -side right
+            pack $panel.search.clear -side right -before $panel.search.entry
         } else {
             pack forget $panel.search.clear
         }
@@ -994,33 +1081,34 @@ proc ::quickfind::ui::stylePills_ {} {
     }
 }
 
+# Wraps the category buttons into rows. Each row is a frame of its own: in one
+# grid a wide button would widen its column in every row.
 proc ::quickfind::ui::layoutPills_ {availWidth} {
     variable panel
-    if {![winfo exists $panel.pills]} {
+    set pills $panel.pills
+    if {![winfo exists $pills]} {
         return
     }
     set maxRowW [expr {max(200, $availWidth - 16)}]
-    set row 0
-    set col 0
-    set usedW 0
-    set padX 4
-
-    foreach child [winfo children $panel.pills] {
-        grid forget $child
+    foreach child [winfo children $pills] {
+        pack forget $child
     }
-
+    set row -1
+    set usedW $maxRowW
     foreach cat [concat [list all] $::quickfind::categories] {
-        set btn $panel.pills.$cat
+        set btn $pills.$cat
         if {![winfo exists $btn]} { continue }
-        set bw [expr {[winfo reqwidth $btn] + $padX}]
-        if {$col > 0 && ($usedW + $bw) > $maxRowW} {
+        set bw [expr {[winfo reqwidth $btn] + 4}]
+        if {$usedW + $bw > $maxRowW} {
             incr row
-            set col 0
             set usedW 0
+            if {![winfo exists $pills.row$row]} { frame $pills.row$row }
+            $pills.row$row configure -background [$pills cget -background]
+            pack $pills.row$row -side top -anchor w
         }
-        grid $btn -row $row -column $col -sticky w -padx {0 4} -pady 2
+        pack $btn -in $pills.row$row -side left -padx {0 4} -pady 2
+        raise $btn
         incr usedW $bw
-        incr col
     }
 }
 
@@ -2107,7 +2195,9 @@ proc ::quickfind::ui::activateIndex {idx} {
         ::quickfind::recordUse [dict get $item id]
     }
 
-    close 0
+    # Focus goes back first: a command that opens no window would leave it in
+    # the search box, and one that does moves it itself.
+    close 1
     uplevel #0 $cmd
     return 1
 }

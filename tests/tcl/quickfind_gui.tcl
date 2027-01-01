@@ -324,13 +324,95 @@ set ::dispatched {}
 settle
 check "more than 1 item rendered" [expr {[llength $::quickfind::ui::shownItems] >= 2}]
 lassign [dict get $::quickfind::ui::itemRects 1] x1 y1 x2 y2
+set clickWant [list "tool_[string trimleft [lindex [dict get [lindex $::quickfind::ui::shownItems 1] title] end] 0]"]
 set clickX [expr {($x1 + $x2) / 2}]
 set clickY [expr {($y1 + $y2) / 2}]
 event generate $c <ButtonPress-1>   -x $clickX -y $clickY
 event generate $c <ButtonRelease-1> -x $clickX -y $clickY
 settle
-checkEq "mouse click dispatched item #1" [llength $::dispatched] 1
+checkEq "mouse click dispatched item #1" $::dispatched $clickWant
 checkEq "mouse click closed .qfpanel" [winfo ismapped .qfpanel] 0
+
+# A command that moves no focus leaves it where it was before the search.
+focus .main.board
+settle
+::quickfind::ui::open "Analysis Utility 02"
+settle
+event generate .qfbar.box.entry <Return>
+settle
+checkEq "focus is back on the board after a command" [focus] ".main.board"
+
+# The bar is narrower than its contents ask for; the clear button must fit.
+::quickfind::ui::open "Analysis"
+settle
+foreach part {clear hint} {
+    set p .qfbar.box.$part
+    check "the $part label fits in the bar" \
+        [expr {[winfo ismapped $p] && [winfo x $p] + [winfo width $p] <= [winfo width .qfbar.box]}]
+}
+set cut {}
+foreach cat [concat all $::quickfind::categories] {
+    set p .qfpanel.pills.$cat
+    if {![winfo ismapped $p] ||
+        [winfo rootx $p] + [winfo width $p] > [winfo rootx .qfpanel] + [winfo width .qfpanel]} {
+        lappend cut $cat
+    }
+}
+checkEq "every category button fits in the panel" $cut {}
+event generate .qfbar.box.clear <Button-1>
+settle
+checkEq "the clear button empties the query" [.qfbar.box.entry get] ""
+checkEq "and hides itself" [winfo ismapped .qfbar.box.clear] 0
+
+puts "\n== opening the panel restyles nothing, so Tk does not redraw the app =="
+::quickfind::ui::close 0
+rename ::font ::realFont
+set ::restyled {}
+proc ::font {args} {
+    if {[lindex $args 0] eq "configure" && [llength $args] > 2} { lappend ::restyled $args }
+    uplevel 1 [list ::realFont {*}$args]
+}
+trace add execution ::ttk::style enter {apply {{cmd op} {
+    if {[lindex $cmd 1] in {configure map layout} && [llength $cmd] > 3} { lappend ::restyled $cmd }
+}}}
+::quickfind::ui::open "Analysis"
+settle
+::quickfind::ui::close 0
+checkEq "no font or ttk style is configured" $::restyled {}
+rename ::font {}
+rename ::realFont ::font
+
+puts "\n== the mirrored menu bar answers the keyboard =="
+proc mappedMenus {} {
+    return [lmap m [winfo children .menu] {if {![winfo ismapped $m]} { continue }; set m}]
+}
+.menu entryconfigure 0 -underline 0
+.menu entryconfigure 1 -underline 0
+::quickfind::ui::refreshTopBar_
+focus -force .main.board
+settle
+# Tk knows the Alt modifier of a generated event only after a first key event.
+event generate .main.board <Key-Shift_L>
+foreach {key want} [list <Alt-t> .menu.tools <Alt-h> .menu.helpmenu \
+                        <F10> [.topbar.mb0 cget -menu]] {
+    event generate .main.board $key
+    settle
+    checkEq "$key opens $want" [mappedMenus] $want
+    event generate $want <Escape>
+    settle
+    checkEq "<Escape> closes it" [mappedMenus] {}
+    checkEq "and focus returns to the board" [focus] .main.board
+}
+event generate .main.board <Alt-t>
+settle
+event generate .menu.tools <Right>
+settle
+checkEq "<Right> moves to the next menu" [mappedMenus] .menu.helpmenu
+event generate .menu.helpmenu <Left>
+settle
+checkEq "<Left> moves back" [mappedMenus] .menu.tools
+event generate .menu.tools <Escape>
+settle
 
 # Disabled item stays non-destructive.
 set ::dispatched {}
