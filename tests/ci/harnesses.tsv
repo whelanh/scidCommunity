@@ -203,5 +203,6 @@ startup-smoke	app	tests/tcl/slow_windows_app.tcl	A step does not wait for the Tr
 startup-smoke	app	tests/tcl/comment_step_app.tcl	A comment stays with the move it was written for		
 startup-smoke	app	tests/tcl/tree_open_fill_app.tcl	Tree window maps before it searches		
 startup-smoke	app	tests/tcl/preferences_lazy_pages_app.tcl	Preferences builds a page when first shown		
+startup-smoke	app	tests/tcl/preferences_search_app.tcl	Quick Find finds the settings in Preferences		
 startup-smoke	app	tests/tcl/book_open_fill_app.tcl	Book window opens before its books load		
 startup-smoke	app	tests/tcl/engine_close_progress_app.tcl	Closing an engine window ends its rapid job		

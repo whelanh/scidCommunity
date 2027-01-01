@@ -14,7 +14,7 @@ namespace eval ::quickfind {
     variable pageRows 5
     variable suggestedLimit 6
 
-    variable categories {cmd win db chess play help}
+    variable categories {cmd win db chess play pref help}
 
     variable history {}
     variable frecency [dict create]
@@ -55,6 +55,7 @@ proc ::quickfind::categoryLabel {cat} {
         db    { return [trOr QuickFindCatDb "Databases"] }
         chess { return [trOr QuickFindCatChess "Games & ECO"] }
         play  { return [trOr QuickFindCatPlay "Play & Engines"] }
+        pref  { return [trOr QuickFindCatPref "Preferences"] }
         help  { return [trOr QuickFindCatHelp "Help"] }
         default { return $cat }
     }
@@ -67,7 +68,8 @@ proc ::quickfind::categoryTitle {cat} {
         db    { return [trOr QuickFindSecDb "Databases, Files & Bookmarks"] }
         chess { return [trOr QuickFindSecChess "Games, Players & Openings (ECO)"] }
         play  { return [trOr QuickFindSecPlay "Engines, Play & Training"] }
-        help  { return [trOr QuickFindSecHelp "Help & Settings"] }
+        pref  { return [trOr QuickFindSecPref "Preferences"] }
+        help  { return [trOr QuickFindSecHelp "Help"] }
         default { return $cat }
     }
 }
@@ -81,6 +83,7 @@ proc ::quickfind::prefixSpecs {} {
         [dict create prefix "player:" label [trOr QuickFindPrefixPlayer "player: Players"] category chess subtype player] \
         [dict create prefix "game:"   label [trOr QuickFindPrefixGame "game: Games"]    category chess subtype game] \
         [dict create prefix "eng:"    label [trOr QuickFindPrefixEng "eng: Engines"]    category play  subtype ""] \
+        [dict create prefix "pref:"   label [trOr QuickFindPrefixPref "pref: Preferences"] category pref subtype ""] \
         [dict create prefix "?"       label [trOr QuickFindPrefixHelp "? Help"]         category help  subtype ""]]
 }
 
@@ -108,7 +111,7 @@ proc ::quickfind::parseQuery {raw} {
         set prefix "?"
         set category "help"
         set rest [string trim [string range $trimmed 1 end]]
-    } elseif {[regexp -nocase {^(cmd|win|db|game|player|eco|eng|play|help):(.*)$} $trimmed -> p tail]} {
+    } elseif {[regexp -nocase {^(cmd|win|db|game|player|eco|eng|play|pref|help):(.*)$} $trimmed -> p tail]} {
         set pLow [string tolower $p]
         set prefix "${pLow}:"
         set rest [string trim $tail]
@@ -121,6 +124,7 @@ proc ::quickfind::parseQuery {raw} {
             eco    { set category "chess"; set subtype "eco" }
             eng    -
             play   { set category "play" }
+            pref   { set category "pref" }
             help   { set category "help" }
         }
     }
@@ -771,9 +775,19 @@ proc ::quickfind::recordUse {itemId} {
     return $cur
 }
 
-proc ::quickfind::invokeMenuEntry {m idx} {
+# Runs a menu entry unless it is disabled now. path lists the cascade entries
+# leading to it as {menu index} pairs: disabling a cascade leaves the entries
+# under it enabled, and the menu itself would not let the user reach them.
+proc ::quickfind::invokeMenuEntry {m idx {path {}}} {
     if {![llength [info commands winfo]] || ![winfo exists $m]} {
         return 0
+    }
+    foreach step $path {
+        lassign $step pm pidx
+        catch { ::updateMenuStates $pm }
+        if {![catch {$pm entrycget $pidx -state} st] && $st eq "disabled"} {
+            return 0
+        }
     }
     catch { ::updateMenuStates $m }
     if {![catch {$m entrycget $idx -state} st] && $st eq "disabled"} {
@@ -850,7 +864,10 @@ proc ::quickfind::menuEntryHelp_ {m idx endIdx tagOutVar} {
     return ""
 }
 
-proc ::quickfind::walkMenu_ {m crumbs outVar} {
+# Appends an item to outVar for every entry of menu m and its submenus. path is
+# as in invokeMenuEntry; parentDisabled is the reason a cascade above is
+# disabled, or "".
+proc ::quickfind::walkMenu_ {m crumbs outVar {path {}} {parentDisabled ""}} {
     upvar 1 $outVar out
     if {![winfo exists $m] || $m eq ".menu.options.language"} {
         return
@@ -874,7 +891,14 @@ proc ::quickfind::walkMenu_ {m crumbs outVar} {
             set sub ""
             catch { set sub [$m entrycget $i -menu] }
             if {$sub eq "" || $sub eq ".menu.options.language"} { continue }
-            walkMenu_ $sub [concat $crumbs [list $label]] out
+            set subDisabled $parentDisabled
+            if {$subDisabled eq "" && ![catch {$m entrycget $i -state} st] && $st eq "disabled"} {
+                set tag ""
+                menuEntryHelp_ $m $i $endIdx tag
+                set subDisabled [disabledMenuReason_ $m $tag]
+            }
+            walkMenu_ $sub [concat $crumbs [list $label]] out \
+                [concat $path [list [list $m $i]]] $subDisabled
             continue
         }
 
@@ -889,7 +913,7 @@ proc ::quickfind::walkMenu_ {m crumbs outVar} {
         set st "normal"
         catch { set st [$m entrycget $i -state] }
 
-        set disabledReason ""
+        set disabledReason $parentDisabled
         if {$st eq "disabled"} {
             set disabledReason [disabledMenuReason_ $m $tag]
         }
@@ -917,7 +941,7 @@ proc ::quickfind::walkMenu_ {m crumbs outVar} {
             subtitle $breadcrumb \
             keywords [string trim "$breadcrumb $tag $helpTxt"] \
             shortcut $acc \
-            command  [list ::quickfind::invokeMenuEntry $m $i] \
+            command  [list ::quickfind::invokeMenuEntry $m $i $path] \
             disabled $disabledReason \
             open     $isOpen]
     }
@@ -1161,9 +1185,9 @@ proc ::quickfind::collectDatabases {} {
     return $items
 }
 
-# Filters the current database via ::windows::gamelist::AweSearch (see
-# tcl/windows/gamelist.tcl:277) and opens the Game List, or falls back to the
-# ECO Browser when the current database has no games.
+# Filters the current database via ::windows::gamelist::AweSearch and shows the
+# result in a Game List, or falls back to the ECO Browser when the current
+# database has no games.
 proc ::quickfind::filterByAwe {txt} {
     set ng 0
     if {[info exists ::curr_db] && [llength [info commands sc_base]]} {
@@ -1171,13 +1195,23 @@ proc ::quickfind::filterByAwe {txt} {
     }
     if {$ng <= 0} {
         if {[llength [info commands ::windows::eco::OpenClose]]} {
-            ::windows::eco::OpenClose
+            openOrFocusWindow .ecograph [list ::windows::eco::OpenClose]
         }
         return 0
     }
     ::windows::gamelist::AweSearch $::curr_db dbfilter $txt
     ::notify::filter $::curr_db dbfilter
-    ::windows::gamelist::Open $::curr_db
+    # A list already showing this filter has the result; without the filter
+    # argument Open would give a second list a new filter holding every game.
+    if {[info exists ::windows::gamelist::wins]} {
+        foreach w $::windows::gamelist::wins {
+            if {$::gamelistBase($w) == $::curr_db && $::gamelistFilter($w) eq "dbfilter"} {
+                ::win::makeVisible $w
+                return 1
+            }
+        }
+    }
+    ::windows::gamelist::Open $::curr_db dbfilter
     return 1
 }
 
@@ -1293,7 +1327,7 @@ proc ::quickfind::collectPlayers {query} {
     if {$ng <= 0} {
         return {}
     }
-    if {[catch {sc_name plist -name $cleanQuery -size $playerFetchLimit -sort games} pdata]} {
+    if {[catch {sc_name plist -name $cleanQuery -size $playerFetchLimit -sort games -years 0} pdata]} {
         return {}
     }
 
@@ -1385,12 +1419,14 @@ proc ::quickfind::collectPlay {} {
     return $items
 }
 
-proc ::quickfind::collectHelp {} {
+# Collects the Preferences window, its pages and the settings on them, from
+# ::preferences::settings. Activating one opens its page and points it out.
+proc ::quickfind::collectPreferences {} {
     set items {}
     set prefsTitle [string trimright [trOr ConfigureScid "Preferences"] "."]
     lappend items [dict create \
-        id       "help:preferences" \
-        category "help" \
+        id       "pref:open" \
+        category "pref" \
         subtype  "" \
         title    $prefsTitle \
         subtitle [trOr Options "Options"] \
@@ -1400,10 +1436,60 @@ proc ::quickfind::collectHelp {} {
         disabled "" \
         open     0]
 
+    if {![llength [info commands ::preferences::settings]]} {
+        return $items
+    }
+    foreach {page pageWords settings} [::preferences::settings] {
+        set pageTitle [string trimright [trOr $page $page] " .:"]
+        # "Misc." is an abbreviation: its dot is part of the name.
+        if {$page eq "OptionsMisc"} { set pageTitle [trOr $page $page] }
+        lappend items [dict create \
+            id       "pref:$page" \
+            category "pref" \
+            subtype  "" \
+            title    $pageTitle \
+            subtitle $prefsTitle \
+            keywords "preferences settings options $pageWords" \
+            shortcut "" \
+            command  [list ::preferences::Show $page] \
+            disabled "" \
+            open     0]
+        foreach {labels words} $settings {
+            set names {}
+            foreach tag $labels {
+                lappend names [string trimright [trOr $tag $tag] " .:"]
+            }
+            lappend items [dict create \
+                id       "pref:$page:[join $labels :]" \
+                category "pref" \
+                subtype  "" \
+                title    [join $names ": "] \
+                subtitle "$prefsTitle > $pageTitle" \
+                keywords "preferences settings options $words" \
+                shortcut "" \
+                command  [list ::preferences::Show $page [lindex $labels end]] \
+                disabled "" \
+                open     0]
+        }
+    }
+    return $items
+}
+
+# One item per help topic, titled in the current language. A translated page
+# adds a "<language>,<topic>" key beside the English one, and the keys of a
+# language used earlier stay, so only the plain keys name topics.
+proc ::quickfind::collectHelp {} {
+    set items {}
     if {[array exists ::helpTitle]} {
         set helpSec [trOr Help "Help"]
+        set lang [expr {[info exists ::language] ? $::language : "E"}]
         foreach topic [lsort -dictionary [array names ::helpTitle]] {
+            if {[string first "," $topic] >= 0} { continue }
             set title [string trim $::helpTitle($topic)]
+            set words $title
+            if {[info exists ::helpTitle($lang,$topic)]} {
+                set title [string trim $::helpTitle($lang,$topic)]
+            }
             if {$title eq ""} { set title $topic }
             lappend items [dict create \
                 id       "help:topic:$topic" \
@@ -1411,7 +1497,7 @@ proc ::quickfind::collectHelp {} {
                 subtype  "" \
                 title    $title \
                 subtitle "$helpSec · $topic" \
-                keywords "help manual topic $topic $title" \
+                keywords "help manual topic $topic $words" \
                 shortcut [expr {$topic eq "Contents" ? "F1" : ""}] \
                 command  [list ::helpWindow $topic] \
                 disabled "" \
@@ -1429,6 +1515,7 @@ proc ::quickfind::collectTier1 {{query ""}} {
     lappend items {*}[collectDatabases]
     lappend items {*}[collectChessSync $query]
     lappend items {*}[collectPlay]
+    lappend items {*}[collectPreferences]
     lappend items {*}[collectHelp]
     return $items
 }
@@ -1482,7 +1569,7 @@ proc ::quickfind::suggestedItems {{allItems {}} {maxCount ""}} {
         win:eco
         play:mode:puzzles
         play:mode:woodpecker
-        help:preferences
+        pref:open
     } {
         if {[info exists byId($prefId)] && ![info exists used($prefId)]} {
             lappend out $byId($prefId)

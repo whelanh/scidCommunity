@@ -160,7 +160,7 @@ menuText E PlayTournament "Play Tournament..." 0 \
 
 # Search Menu:
 menuText E Search "Search" 0
-menuText E SearchQuickFind "Quick Find..." 0 {Search commands, windows, databases, openings, engines and help}
+menuText E SearchQuickFind "Quick Find..." 0 {Search commands, windows, databases, openings, engines, preferences and help}
 menuText E SearchReset "Reset Filter" 0 {Reset the filter so all games are included}
 menuText E SearchResetAll "Reset Filters in All Open Databases" 0 {Include every game in each open database's filter}
 menuText E SearchNegate "Negate Filter" 0 {Negate the filter to only include excluded games}
@@ -448,13 +448,15 @@ translate E QuickFindCatWin {Windows}
 translate E QuickFindCatDb {Databases}
 translate E QuickFindCatChess {Games & ECO}
 translate E QuickFindCatPlay {Play & Engines}
+translate E QuickFindCatPref {Preferences}
 translate E QuickFindCatHelp {Help}
 translate E QuickFindSecCmd {Commands & Menus}
 translate E QuickFindSecWin {Windows & Panes}
 translate E QuickFindSecDb {Databases, Files & Bookmarks}
 translate E QuickFindSecChess {Games, Players & Openings (ECO)}
 translate E QuickFindSecPlay {Engines, Play & Training}
-translate E QuickFindSecHelp {Help & Settings}
+translate E QuickFindSecPref {Preferences}
+translate E QuickFindSecHelp {Help}
 translate E QuickFindPrefixCmd {> Commands}
 translate E QuickFindPrefixWin {win: Windows}
 translate E QuickFindPrefixDb {db: Databases}
@@ -462,6 +464,7 @@ translate E QuickFindPrefixEco {eco: Openings}
 translate E QuickFindPrefixPlayer {player: Players}
 translate E QuickFindPrefixGame {game: Games}
 translate E QuickFindPrefixEng {eng: Engines}
+translate E QuickFindPrefixPref {pref: Preferences}
 translate E QuickFindPrefixHelp {? Help}
 translate E QuickFindViewList {List}
 translate E QuickFindViewGrid {Grid}

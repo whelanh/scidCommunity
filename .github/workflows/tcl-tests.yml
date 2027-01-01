@@ -379,8 +379,10 @@ jobs:
       #   layout restore) and in-window overlay (.qfpanel inside ., never an OS
       #   popup): auto-selected top hit, Show more (+N) expanding in-place to
       #   clamped 1/4-screen size with scrollbar (both 1280x1024 and 520x360),
-      #   List/Grid toggle, category pills, Ctrl+K preserving entry text, and
-      #   the own-row placement toggle restoring the native menubar.
+      #   List/Grid toggle, category pills, Ctrl+K preserving entry text,
+      #   the own-row placement toggle restoring the native menubar, the clear
+      #   button fitting in a narrow bar, Alt+letter, F10, arrows and Escape in
+      #   the mirrored menus, and no font or style write when the panel opens.
       #
       # tests/tcl/quickfind_prefs_tk.tcl
       #   The Misc. page of Preferences: the Quick Find own-row checkbutton and
@@ -932,6 +934,12 @@ jobs:
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again. The mouse wheel scrolls the moves
       #   and does not step through the game.
+      # tests/tcl/preferences_search_app.tcl
+      #   Quick Find's list of preferences against the real pages, so a new
+      #   checkbox cannot go unlisted; "annotate" finding the setting and
+      #   opening it; Ctrl+Space on the board; a disabled submenu; the ECO
+      #   Browser fallback; the player lookup without the year scan.
+      #
       # tests/tcl/slow_windows_app.tcl
       #   A step in a game with the Tree window open: the search waits for the
       #   end of a pause, quick steps share one, and a step stops a running one.

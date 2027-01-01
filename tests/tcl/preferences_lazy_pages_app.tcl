@@ -7,8 +7,8 @@
 #
 #   xvfb-run -a ./scidCommunity tests/tcl/preferences_lazy_pages_app.tcl
 #
-# ::preferences::Open builds every page's widgets (thirteen of them, the board
-# page the heaviest) before the window appears. Each page's widgets are now
+# ::preferences::Open builds every page's widgets (the board page the
+# heaviest) before the window appears. Each page's widgets are now
 # built the first time its row is selected: the window opens with only the
 # page on screen built, a row builds its page on selection and shows it alone,
 # selecting a page again builds nothing more, and a reopened window builds its
@@ -40,10 +40,12 @@ update idletasks
 
 set w .preferences
 set ::windowsDock 1
+set nPages [expr {[llength [::preferences::pages]] / 2}]
+set allPages [lmap {tag init} [::preferences::pages] {incr allPagesAt; expr {$allPagesAt - 1}}]
 proc pageChildren {i} { llength [winfo children $::w.c.f.$i] }
 proc pagesBuilt {} {
     set out {}
-    for {set i 0} {$i < 13} {incr i} {
+    for {set i 0} {$i < $::nPages} {incr i} {
         if {[pageChildren $i] > 0} { lappend out $i }
     }
     return $out
@@ -55,8 +57,7 @@ check "the preferences window is open" [winfo exists $w.c.f] 1
 checkEq "only the first page is built" [pagesBuilt] 0
 check "the first page is on screen" [expr {[winfo manager $w.c.f.0] ne ""}] "hidden"
 checkEq "and no other page is gridded" \
-    [lmap i {1 2 3 4 5 6 7 8 9 10 11 12} {winfo manager $w.c.f.$i}] \
-    {{} {} {} {} {} {} {} {} {} {} {} {}}
+    [lsort -unique [lmap i [lrange $allPages 1 end] {winfo manager $w.c.f.$i}]] {{}}
 
 puts "\nselecting a row builds its page and shows it alone"
 $w.options.list selection set 7
@@ -80,19 +81,19 @@ checkEq "selecting Moves again builds nothing more" [pageChildren 7] $moves
 
 puts "\nevery page builds on first selection"
 set bad {}
-for {set i 0} {$i < 13} {incr i} {
+for {set i 0} {$i < $nPages} {incr i} {
     $w.options.list selection set $i
     update
     if {[pageChildren $i] == 0 || [winfo manager $w.c.f.$i] eq ""} {
         lappend bad $i
     }
-    foreach other {0 1 2 3 4 5 6 7 8 9 10 11 12} {
+    foreach other $allPages {
         if {$other != $i && [winfo manager $w.c.f.$other] ne ""} { lappend bad "grid$i-$other" }
     }
 }
 checkEq "each row's page is built and shown when its row is selected" $bad {}
-checkEq "13 pages build on demand" [llength [pagesBuilt]] 13
-check "the last page (FICS) built its own controls" [expr {[pageChildren 12] > 0}] 0
+checkEq "all pages build on demand" [llength [pagesBuilt]] $nPages
+check "the last page built its own controls" [expr {[pageChildren [lindex $allPages end]] > 0}] 0
 
 puts "\na reopened window builds its pages afresh"
 ::win::closeWindow $w

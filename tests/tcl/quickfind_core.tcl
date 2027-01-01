@@ -351,7 +351,8 @@ proc ::windows::gamelist::AweSearch {base filter txt} {
     lappend ::aweCalls [list $base $filter $txt]
 }
 proc ::notify::filter {base filter} {}
-proc ::windows::gamelist::Open {{base ""}} {}
+set ::listOpened {}
+proc ::windows::gamelist::Open {{base ""} {filter ""}} { lappend ::listOpened [list $base $filter] }
 proc ::windows::eco::OpenClose {} { incr ::ecoOpened }
 
 set ::stubNumGames 120
@@ -398,6 +399,17 @@ checkEq "direct game search command is proper list" \
 uplevel #0 [dict get [lindex $chessItems 1] command]
 checkEq "activating ECO filters current DB via AweSearch" \
     $::aweCalls [list [list 1 dbfilter B90]]
+checkEq "the Game List opens on the filter that was searched" \
+    $::listOpened [list [list 1 dbfilter]]
+set ::windows::gamelist::wins {.glistWin1}
+set ::gamelistBase(.glistWin1) 1
+set ::gamelistFilter(.glistWin1) dbfilter
+set ::shownWin ""
+namespace eval ::win {}
+proc ::win::makeVisible {w} { set ::shownWin $w }
+::quickfind::filterByAwe "B96"
+checkEq "a list already on that filter is shown" $::shownWin .glistWin1
+checkEq "and no second list is opened" [llength $::listOpened] 1
 set ::stubNumGames 0
 ::quickfind::filterByAwe "B90"
 checkEq "activating ECO on empty DB opens ECO Browser instead" $::ecoOpened 1
@@ -417,7 +429,41 @@ check "non-UCI engine excluded from play items" [expr {"Legacy XBoard" ni $playT
 check "Woodpecker included in play items" [expr {"Woodpecker Method" in $playTitles}]
 
 set helpItems [::quickfind::collectHelp]
-checkEq "help items include Preferences + 2 help topics" [llength $helpItems] 3
+checkEq "help items are the 2 help topics" [llength $helpItems] 2
+set ::helpTitle(D,Contents) "Hilfe Inhalt"
+set ::helpTitle(F,Contents) "Sommaire"
+set savedLang [expr {[info exists ::language] ? $::language : ""}]
+set ::language D
+set helpItems [::quickfind::collectHelp]
+checkEq "translated pages add no second item" [llength $helpItems] 2
+checkEq "a topic is titled in the current language" \
+    [lmap it $helpItems {dict get $it title}] \
+    {{Hilfe Inhalt} {Chess Query Language (CQL)}}
+checkEq "and opens by its plain name" \
+    [dict get [lindex $helpItems 0] command] {::helpWindow Contents}
+if {$savedLang eq ""} { unset ::language } else { set ::language $savedLang }
+
+puts "\n== Preferences pages and settings =="
+namespace eval ::preferences {}
+checkEq "without the preferences module only the window is offered" \
+    [llength [::quickfind::collectPreferences]] 1
+proc ::preferences::settings {} {
+    return {OptionsMoves {entry} {OptionsNag {annotate} {OptionsHigh OptionsWidth} {thickness}}}
+}
+array set ::tr {OptionsMoves Moves OptionsNag "Show annotation symbols"
+    OptionsHigh "Highlight last move:" OptionsWidth Width}
+set prefItems [::quickfind::collectPreferences]
+checkEq "the window, a page and its settings" [lmap it $prefItems {dict get $it title}] \
+    {Preferences Moves {Show annotation symbols} {Highlight last move: Width}}
+checkEq "a setting says which page it is on" \
+    [dict get [lindex $prefItems 2] subtitle] "Preferences > Moves"
+checkEq "and opens that page at itself" [dict get [lindex $prefItems 3] command] \
+    {::preferences::Show OptionsMoves OptionsWidth}
+set r [::quickfind::rankAndSlice $prefItems "annotate"]
+checkEq "a setting is found by its extra words" \
+    [lmap it [dict get $r shown] {dict get $it title}] {{Show annotation symbols}}
+checkEq "pref: searches preferences only" \
+    [dict get [::quickfind::parseQuery "pref: width"] category] pref
 
 # Startup order contract in start.tcl.
 set fh [open [file join $root tcl start.tcl] r]
