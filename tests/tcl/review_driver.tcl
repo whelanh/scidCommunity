@@ -1158,8 +1158,9 @@ proc sc_pos {args} {
         addNag {
             set nag [lindex $args 1]
             set nags [nagsAt $::fakeLoc]
-            # Scid replaces the first move mark instead of appending a second,
-            # which is why a review must not write over a user's mark.
+            # Scid replaces the first move mark instead of appending a second;
+            # ::review::applyMarks writes over a user's mark only when
+            # replace_marks is on (the default), and leaves it when it is off.
             set six {! ? !! ?? !? ?!}
             if {[lsearch -exact $six $nag] >= 0} {
                 set i 0
