@@ -82,7 +82,7 @@ proc ::quickfind::prefixSpecs {} {
         [dict create prefix "eco:"    label [trOr QuickFindPrefixEco "eco: Openings"]   category chess subtype eco] \
         [dict create prefix "player:" label [trOr QuickFindPrefixPlayer "player: Players"] category chess subtype player] \
         [dict create prefix "game:"   label [trOr QuickFindPrefixGame "game: Games"]    category chess subtype game] \
-        [dict create prefix "eng:"    label [trOr QuickFindPrefixEng "eng: Engines"]    category play  subtype ""] \
+        [dict create prefix "eng:"    label [trOr QuickFindPrefixEng "eng: Engines"]    category play  subtype engine] \
         [dict create prefix "pref:"   label [trOr QuickFindPrefixPref "pref: Preferences"] category pref subtype ""] \
         [dict create prefix "?"       label [trOr QuickFindPrefixHelp "? Help"]         category help  subtype ""]]
 }
@@ -122,7 +122,7 @@ proc ::quickfind::parseQuery {raw} {
             game   { set category "chess"; set subtype "game" }
             player { set category "chess"; set subtype "player" }
             eco    { set category "chess"; set subtype "eco" }
-            eng    -
+            eng    { set category "play"; set subtype "engine" }
             play   { set category "play" }
             pref   { set category "pref" }
             help   { set category "help" }
@@ -1379,7 +1379,7 @@ proc ::quickfind::collectPlay {} {
             lappend items [dict create \
                 id       "play:engine:$name" \
                 category "play" \
-                subtype  "" \
+                subtype  "engine" \
                 title    $name \
                 subtitle [trOr QuickFindUciEngine "UCI Engine · Start analysis"] \
                 keywords "uci engine analysis $name" \

@@ -116,6 +116,20 @@ checkEq "the Misc. page opens from the search" \
 ::win::closeWindow $w
 update
 
+puts "\na window built in another language is built again"
+::preferences::Show OptionsMoves
+update
+set ::language F
+setLanguage
+::preferences::Show OptionsMoves OptionsMovesHighlightLastMoveNag
+update
+checkEq "the setting is found by its label now" \
+    [$w.c.f.$nr.marksn cget -style] Found.TCheckbutton
+set ::language E
+setLanguage
+::win::closeWindow $w
+update
+
 puts "\nCtrl+Space opens Quick Find from the board"
 set ::spaceKeys 0
 rename ::mainBoardSpaceKey ::realSpaceKey
@@ -130,6 +144,12 @@ checkEq "and the board does not play the engine's move" $::spaceKeys 0
 update
 event generate .main.board <space>
 checkEq "Space alone still does" $::spaceKeys 1
+
+::enginewin::Open 1
+update
+set tag $::enginewin::spaceTag(1)
+check "the engine window leaves Ctrl+Space to Quick Find" \
+    [string match "*::quickfind::ui::open*" [bind $tag <Control-space>]]
 
 text .note
 pack .note

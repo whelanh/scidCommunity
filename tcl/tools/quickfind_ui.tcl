@@ -744,11 +744,11 @@ proc ::quickfind::ui::traverseToMenu_ {char} {
     return 0
 }
 
-proc ::quickfind::ui::postTopBarMenu_ {mb} {
+proc ::quickfind::ui::postTopBarMenu_ {mb {activate 1}} {
     ::tk::MenuUnpost {}
     event generate $mb <<Invoke>>
     set m [$mb cget -menu]
-    if {[winfo viewable $m]} { ::tk::MenuFirstEntry $m }
+    if {$activate && [winfo viewable $m]} { ::tk::MenuFirstEntry $m }
 }
 
 # Left and Right in a menu posted from the mirrored bar move to the next menu
@@ -770,7 +770,19 @@ proc ::quickfind::ui::stepTopBarMenu_ {m delta} {
     return 1
 }
 
+# With a menu of the mirrored bar open, pointing at another heading opens that
+# one. The open menu holds the grab, so it is the one told of the motion.
+proc ::quickfind::ui::hoverTopBarMenu_ {m x y} {
+    variable topbar
+    set over [winfo containing $x $y]
+    if {![string match "$topbar.*" $over] || $over ni [topBarMenus_]} { return }
+    set posted $::tk::Priv(popup)
+    if {$posted eq "" || [$over cget -menu] eq $posted} { return }
+    postTopBarMenu_ $over 0
+}
+
 proc ::quickfind::ui::bindMenuSteps_ {m} {
+    bind $m <Motion> { ::quickfind::ui::hoverTopBarMenu_ %W %X %Y }
     bind $m <Left>  { if {[::quickfind::ui::stepTopBarMenu_ %W -1]} { break } }
     bind $m <Right> { if {[::quickfind::ui::stepTopBarMenu_ %W 1]} { break } }
     # Tk's own <Escape> goes back to .menu, which is not on screen here.
@@ -1786,6 +1798,10 @@ proc ::quickfind::ui::renderPanel_ {} {
     } elseif {!$emptyMode && $expanded && $total > $::quickfind::compactLimit} {
         pack $panel.footer.less -side right -padx {6 0}
     }
+
+    # A disabled result leaves its reason here.
+    $panel.footer.hint configure -text [::quickfind::trOr QuickFindFooterHint \
+        "\u2191\u2193 Navigate \u00b7 Enter Open \u00b7 Tab Filter \u00b7 Esc Close"]
 
     stylePills_
     layoutPills_ $targetW

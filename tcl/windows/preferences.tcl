@@ -481,6 +481,11 @@ proc ::preferences::Show { page {setting ""} } {
   set w .preferences
   set nr [lsearch -exact [dict keys [::preferences::pages]] $page]
   if {$nr < 0} { return }
+  # Built pages keep the language they were built in, and the setting is looked
+  # for by its label in the current one.
+  if {[winfo exists $w] && $::preferences::builtLanguage ne $::language} {
+    ::win::closeWindow $w
+  }
   ::preferences::Open
   $w.options.list selection set $nr
   $w.options.list see $nr
@@ -536,6 +541,7 @@ proc ::preferences::Open { {toggle ""} } {
     return
   }
 
+  set ::preferences::builtLanguage $::language
   ttk::frame $w.options
   ttk::treeview $w.options.list -columns {0} -show {} -selectmode browse
   autoscrollBars y $w.options $w.options.list

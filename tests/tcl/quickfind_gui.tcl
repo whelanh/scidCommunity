@@ -411,6 +411,15 @@ checkEq "<Right> moves to the next menu" [mappedMenus] .menu.helpmenu
 event generate .menu.helpmenu <Left>
 settle
 checkEq "<Left> moves back" [mappedMenus] .menu.tools
+set over .topbar.mb1
+event generate .menu.tools <Motion> -rootx [expr {[winfo rootx $over] + 5}] \
+    -rooty [expr {[winfo rooty $over] + 5}]
+settle
+checkEq "pointing at another heading opens its menu" [mappedMenus] .menu.helpmenu
+event generate .menu.helpmenu <Escape>
+settle
+event generate .main.board <Alt-t>
+settle
 event generate .menu.tools <Escape>
 settle
 
@@ -426,6 +435,11 @@ event generate .qfbar.box.entry <Return>
 settle
 checkEq "disabled item did NOT execute on <Return>" $::dispatched {}
 checkEq "disabled item kept .qfpanel open" [winfo ismapped .qfpanel] 1
+check "the footer says why" [string match "*Read-only" [.qfpanel.footer.hint cget -text]]
+set ::quickfind::ui::queryVar "Analysis"
+settle
+check "until the query changes" \
+    [expr {![string match "*Read-only" [.qfpanel.footer.hint cget -text]]}]
 
 # <Control-k> on .qfbar.box.entry must NOT kill text from cursor to end of line.
 .qfbar.box.entry delete 0 end

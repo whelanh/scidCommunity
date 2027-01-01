@@ -838,6 +838,8 @@ proc ::enginewin::Open { {id ""} {enginename ""} {pgnviewer 0} } {
     # inside a notebook, in which case a binding on $w would not reach the
     # widgets inside the window.
     set ::enginewin::spaceTag($id) "EnginewinSpace$id"
+    # Tk matches <space> for Ctrl+Space too, which opens Quick Find.
+    bind $::enginewin::spaceTag($id) <Control-space> { ::quickfind::ui::open; break }
     bind $::enginewin::spaceTag($id) <space> \
         "if {\[::enginewin::spaceKey $id %W\]} { break }"
     ::addBindtagToTree $w $::enginewin::spaceTag($id)

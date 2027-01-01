@@ -53,7 +53,7 @@ foreach {raw wantPfx wantCat wantSub wantQuery wantTokens} {
     "game: Carlsen 2024"   "game:"   "chess" "game"   "Carlsen 2024"   {carlsen 2024}
     "player: Kasparov"     "player:" "chess" "player" "Kasparov"       {kasparov}
     "ECO: B90 Najdorf"     "eco:"    "chess" "eco"    "B90 Najdorf"    {b90 najdorf}
-    "eng: Stockfish"       "eng:"    "play"  ""       "Stockfish"      {stockfish}
+    "eng: Stockfish"       "eng:"    "play"  "engine" "Stockfish"      {stockfish}
     "play: puzzles"        "play:"   "play"  ""       "puzzles"        {puzzles}
     "help: CQL"            "help:"   "help"  ""       "CQL"            {cql}
     "? board search"       "?"       "help"  ""       "board search"   {board search}
@@ -426,6 +426,9 @@ set playItems [::quickfind::collectPlay]
 set playTitles [lmap it $playItems {dict get $it title}]
 check "UCI engine included in play items" [expr {"Stockfish 18" in $playTitles}]
 check "non-UCI engine excluded from play items" [expr {"Legacy XBoard" ni $playTitles}]
+checkEq "eng: lists engines only" \
+    [lmap it [dict get [::quickfind::rankAndSlice $playItems "eng:"] shown] {dict get $it title}] \
+    {{Stockfish 18}}
 check "Woodpecker included in play items" [expr {"Woodpecker Method" in $playTitles}]
 
 set helpItems [::quickfind::collectHelp]
