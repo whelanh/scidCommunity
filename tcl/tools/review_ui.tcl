@@ -150,9 +150,9 @@ variable ::reviewui::SETTING_LABELS {
     verifier          ReviewVerifier
 }
 
-# The Labels tab's eleven checkboxes, in the dialog's row order: the ladder's
-# labels followed by the three position facts and the book. Each flag is the
-# setting that decides whether that label's word is written into a comment.
+# The Labels tab's checkboxes, in the dialog's row order: the ladder's labels
+# followed by the position facts and the book. Each flag is the setting that
+# decides whether that label's word is written into a comment.
 variable ::reviewui::LABEL_KEYS {
     write_best write_excellent write_good write_inaccuracy write_mistake
     write_blunder write_brilliant write_great write_miss write_forced

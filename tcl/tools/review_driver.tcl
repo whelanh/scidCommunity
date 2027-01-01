@@ -2125,16 +2125,6 @@ proc ::reviewdriver::proseDone {token {cancelled 0}} {
     if {$p ne ""} { ::reviewdriver::endRun $p 0 }
 }
 
-# Write one move at a time, ascending, from the verdicts the search produced.
-# A writeMove refusal is collected and the next move is still written: writeMove
-# leaves the game where it found it on every path, so one refusal cannot corrupt
-# the rest.
-#
-# Nothing is cleared wholesale any more: the writer writes only what this pass
-# has to say. A mark or assessment already on a move the review is about to
-# write is replaced only when replace_marks is on (::review::applyMarks), and a
-# move the pass writes nothing on keeps whatever it carried.
-
 # How many marks the move before `ply` can still take, and whether it already
 # carries the diagram. D belongs on the move before the verdict's - the position
 # the mistake was played from - so it competes for that move's slots, which that
@@ -2181,6 +2171,15 @@ proc ::reviewdriver::writeExercise {ply map results sides mpv nag} {
     return
 }
 
+# Write one move at a time, ascending, from the verdicts the search produced.
+# A writeMove refusal is collected and the next move is still written: writeMove
+# leaves the game where it found it on every path, so one refusal cannot corrupt
+# the rest.
+#
+# Nothing is cleared wholesale any more: the writer writes only what this pass
+# has to say. A mark or assessment already on a move the review is about to
+# write is replaced only when replace_marks is on (::review::applyMarks), and a
+# move the pass writes nothing on keeps whatever it carried.
 proc ::reviewdriver::writeResults {p results} {
     # A variation pass writes nodes, not the game. Everything below this line -
     # the loop, the deterministic report, the opening mark, the Annotator tag and

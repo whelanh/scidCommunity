@@ -68,9 +68,9 @@ namespace eval ::review {
     # an older version can still carry it; it is dropped (::review::retireGlobals
     # says why).
     variable RETIRED_GLOBALS {cloud_eval}
-    # The eleven label words the review may write, one flag each: Labels tab
-    # of Review Settings. The label names are the ladder's own, so the flag
-    # for a label is write_<label>.
+    # The label words the review may write, one flag each: the Labels tab of
+    # Review Settings. The label names are the ladder's own, so the flag for a
+    # label is write_<label>.
     variable WRITE_FLAGS {
         write_best write_excellent write_good write_inaccuracy write_mistake
         write_blunder write_brilliant write_great write_miss write_forced
@@ -1282,24 +1282,6 @@ proc ::review::setAssessment {nag} {
     return 1
 }
 
-# Take every assessment off the move and keep the rest.
-proc ::review::dropAssessment {} {
-    set marks [::review::assessmentNags]
-    set keep {}
-    set dropped 0
-    foreach n [::review::nags] {
-        if {[lsearch -exact $marks $n] >= 0} {
-            set dropped 1
-        } else {
-            lappend keep $n
-        }
-    }
-    if {!$dropped} { return 0 }
-    sc_pos clearNags
-    foreach n $keep { sc_pos addNag $n }
-    return 1
-}
-
 # The assessment symbols already on the move, as a list.
 proc ::review::assessmentsHere {} {
     set marks [::review::assessmentNags]
@@ -1396,10 +1378,12 @@ proc ::review::nags {} {
     return $out
 }
 
-# True when the move already carries one of the six move marks. With
-# replace_marks on (the default) the review's own mark replaces it in place;
-# with the option off a mark already there is left alone and the review writes
-# none.
+# True when the move already carries a move mark. Six symbols: the five the
+# review writes plus !? (Scid's AddNag replaces the first move mark in place,
+# so with replace_marks off an existing !? must be seen as a conflict or it
+# would be overwritten). With replace_marks on (the default) the review's own
+# mark replaces it in place; with the option off a mark already there is left
+# alone and the review writes none.
 proc ::review::hasMoveNag {} {
     foreach n {! ? !! ?? !? ?!} {
         if {[lsearch -exact [::review::nags] $n] >= 0} { return 1 }
@@ -1511,9 +1495,9 @@ proc ::review::assessmentChanges {scores {start "="}} {
 #   1. D, the diagram request - reserved and placed first. It is append-only (it
 #      never replaces a mark) and it is the one the game cannot say in words,
 #      so where the move before can give only one slot the diagram takes it.
-#   2. The move mark (!!, ??, !!, ...). A mark already on the move is replaced
-#      when replace_marks is on (the default) and left alone when it is off; the
-#      same symbol already there is no conflict and writes nothing.
+#   2. The move mark (!!, ?, ??, !, ?! ...). A mark already on the move is
+#      replaced when replace_marks is on (the default) and left alone when it
+#      is off; the same symbol already there is no conflict and writes nothing.
 #   3. The assessment (=, +-, ...) - when the writer planned one on this move
 #      and the diagram has not taken the move-before's last slot. An assessment
 #      already on the move is replaced when replace_marks is on and left alone
@@ -2164,8 +2148,8 @@ proc ::review::writeNodeVerdict {label eval_cp reserve base marks node} {
         [::commentcolors::wrapReview [commentText $label $eval_cp $base]]]
     set i [dict get $node index]
     # The marks the verdict promises, in ::review::applyMarks' one order: the
-    # move mark (a mark the user put there is theirs - AddNag replaces it in
-    # place), the assessment, and the reason when the diagram has taken the
+    # move mark (replaced in place when replace_marks is on, left alone when it
+    # is off), the assessment, and the reason when the diagram has taken the
     # last slot the move before can give. A refusal is a reason here, never an
     # exception: an exception aborts the walk.
     #
