@@ -664,14 +664,9 @@ puts "\nthe header speaks the written word"
 
 # The Labels-tab boxes choose which word a move's comment carries. The header
 # speaks the same vocabulary: the tally counts the word actually written, and a
-# key moment names its label only when that word is written. The review layer
-# holds the boxes, so it is loaded here; the moves above ran without it and
-# every word was written, which is the same header.
-source [file join $root tcl tools move_labels.tcl]
-source [file join $root tcl tools score_seed.tcl]
-source [file join $root tcl tools engine_limits.tcl]
-source [file join $root tcl tools game_review.tcl]
-::review::reset
+# key moment names its label only when that word is written. The moves are built
+# first without the review layer (every word written), then the layer is loaded:
+# with every box on its header must be the same block byte for byte.
 proc wmv {ply side cls before after loss san {base ""}} {
     return [dict create ply $ply side $side classification $cls \
         fen_before "" fen_after "" \
@@ -689,7 +684,15 @@ set wm [list \
     [wmv 32 black inaccuracy 0 -20 20 a5] \
     [wmv 41 white book "" "" 0 a3] \
     [wmv 42 black mistake 50 -100 150 Nf6]]
+set wplain [::reviewreport::headerText $wm]
+source [file join $root tcl tools move_labels.tcl]
+source [file join $root tcl tools score_seed.tcl]
+source [file join $root tcl tools engine_limits.tcl]
+source [file join $root tcl tools game_review.tcl]
+::review::reset
 set wtext [::reviewreport::headerText $wm]
+checkEq "with every box on the header is byte-identical to the classification's" \
+    $wtext $wplain
 checkEq "with every box on the tally is the classification's" \
     [regexp -inline -line {White moves: [^\n]*} $wtext] \
     {{White moves: 1 great, 1 excellent, 1 good, 1 book, 1 miss}}
@@ -747,7 +750,10 @@ checkEq "with book off book moves drop out of the tally" \
 checkEq "for Black too" \
     [regexp -inline -line {Black moves: [^\n]*} [::reviewreport::headerText $wm]] \
     {{Black moves: 2 good, 1 inaccuracy, 1 mistake}}
+# Restore the defaults so nothing leaks into the sections below (setValue saves
+# into ::reviewopt as it goes, and reset only restores the working copy).
 ::review::reset
+array unset ::reviewopt
 
 puts "\nthe block removal"
 

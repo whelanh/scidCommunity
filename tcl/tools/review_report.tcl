@@ -183,8 +183,7 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         catch { set handed [dict get $m material_handed] }
         set san ""
         catch { set san [dict get $m san] }
-        set base ""
-        catch { set base [dict get $m base] }
+        set base [moveBase $m]
         set score $delta
         lappend cands [dict create ply $ply side $side san $san \
             classification $cls base $base cp_loss $loss win_pct_delta $delta \
@@ -567,8 +566,7 @@ proc ::reviewreport::collect {p results} {
         if {[dict exists $corrections $ply]} {
             set label [dict get $corrections $ply]
         }
-        set base ""
-        catch { set base [dict get $v base] }
+        set base [moveBase $v]
         set before [dict get $v before]
         set after [dict get $v after]
         if {$before eq "" || $after eq ""} {
@@ -779,8 +777,8 @@ proc ::reviewreport::writtenLabel {label {base ""}} {
     return $label
 }
 
-# The `base` grade a collected move carries (the ladder's own grade before
-# refine, for the missed-chance fallback); "" when the move does not say.
+# The `base` grade a move carries (the ladder's own grade before refine, for
+# the missed-chance fallback); "" when the record does not say.
 proc ::reviewreport::moveBase {m} {
     set base ""
     catch { set base [dict get $m base] }
@@ -835,7 +833,7 @@ proc ::reviewreport::headerText {moves} {
         set parts {}
         foreach k $keys {
             set moment "[moveNumber [dict get $k ply]][dict get $k san]"
-            set written [writtenLabel [dict get $k classification] [dict get $k base]]
+            set written [writtenLabel [dict get $k classification] [moveBase $k]]
             if {$written ne ""} {
                 append moment " ([labelWord $written])"
             }
