@@ -1836,7 +1836,7 @@ proc ::enginewin::reviewSettings {id} {
         incr row
     }
     # Labels tab: one checkbox per word the review may write into a comment, in
-    # ladder order, each with a muted one-line description beside it. The intro
+    # ladder order, each with an italic one-line description beside it. The intro
     # line says what the boxes govern and what they leave alone.
     ttk::label $labelsTab.intro -text [::reviewui::label ReviewLabelsIntro] \
         -anchor w -justify left -wraplength 520
@@ -1848,7 +1848,7 @@ proc ::enginewin::reviewSettings {id} {
             -onvalue 1 -offvalue 0 \
             -variable ::enginewin::reviewsetting($id,$key)
         ttk::label $labelsTab.d$key -text [::reviewui::labelDesc $key] \
-            -anchor w -foreground #707070
+            -anchor w -font font_Italic
         grid $labelsTab.v$key -row $lrow -column 0 -sticky w -pady 2
         grid $labelsTab.d$key -row $lrow -column 1 -sticky w -padx {12 0} -pady 2
         incr lrow

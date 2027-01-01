@@ -246,7 +246,7 @@ checkEq "the replace row is named for what it does" \
     [$rv.lreplace_marks cget -text] {Replace conflicting marks and assessments:}
 checkEq "and opens ticked" $::enginewin::reviewsetting(1,replace_marks) 1
 # The Labels tab: an intro line and eleven checkboxes in ladder order, each with
-# a muted one-line description beside it, all ticked.
+# an italic one-line description beside it, all ticked.
 check "the Labels tab has its intro line" [winfo exists $lb.intro]
 checkEq "the intro explains what the boxes govern" [$lb.intro cget -text] \
     {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
@@ -268,6 +268,8 @@ foreach key [::reviewui::labelKeys] {
     checkEq "the Labels tab has the $key checkbox" [winfo class $lb.v$key] TCheckbutton
     checkEq "and it shows its label word" [$lb.v$key cget -text] [lindex $wantText $i]
     checkEq "the $key description sits beside it" [$lb.d$key cget -text] [lindex $wantDesc $i]
+    checkEq "the $key description is italic" [$lb.d$key cget -font] font_Italic
+    checkEq "and the $key description pins no colour" [$lb.d$key cget -foreground] {}
     checkEq "and the $key box opens ticked" $::enginewin::reviewsetting(1,$key) 1
     incr i
 }
