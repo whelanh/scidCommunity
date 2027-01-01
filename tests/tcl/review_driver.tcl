@@ -1752,6 +1752,51 @@ checkEq "the next scored move writes the pending band" [nagsAt 3] "+-"
 checkEq "and the move after it repeats nothing" [nagsAt 4] ""
 ::review::reset
 
+puts "a band change the Replace option keeps is written at the next scored move"
+
+# With the option off, an assessment already on the move is kept and nothing is
+# written for the band change; the band stays pending, so the next scored move in
+# the same band carries it rather than the review going silent on the change.
+::review::reset
+::review::setValue var_lines 0
+::review::setValue replace_marks 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeComment ""
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+dict set ::fakeNags 2 {+=}
+checkEq "the pass with the option off starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -30 cp 0 c7c5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "every move was written" [dict get $st written] 4
+checkEq "the kept assessment stays and the mark is written beside it" \
+    [nagsAt 2] {+= ??}
+check "the kept assessment is the warning" \
+    [expr {[string first {ply 2: the existing += assessment kept, +- left out} \
+        [warnText $st]] >= 0}]
+checkEq "the next scored move writes the pending band" [nagsAt 3] "+-"
+checkEq "and the move after it repeats nothing" [nagsAt 4] ""
+::review::reset
+
 puts "a mark is replaced on the move it belongs to"
 
 # The move was a blunder last time (?? and a diagram on the move before). It is
@@ -3940,6 +3985,34 @@ checkEq "with the map's own words" [dict get $counts errors] \
 checkEq "and is not a warning" [warnText $counts] ""
 rename ::review::writeNode {}
 rename ::review::writeNodeReal ::review::writeNode
+::review::reset
+
+puts "\na failed alternatives write does not hold the band back"
+
+# writeNode writes the verdict comment and its marks before it tries the
+# alternatives, so an alternatives failure costs the node its lines only: the
+# band that landed on the node is the last one written, and the next node in the
+# same band adds nothing.
+set var [lineSetup]
+set map [::review::currentLineMap]
+set lres [dict create \
+    3 [dict create 1 {20 100 cp {c7c5}}] \
+    4 [dict create 1 {20 100 cp {g1f3}}] \
+    5 [dict create 1 {20 -100 cp {d7d6}}]]
+set lp [dict create map $map plan {4 5} mpv 3 engine $runcfg lineKind variation]
+rename ::review::writeNode ::review::writeNodeReal
+set ::lineAssess {}
+proc ::review::writeNode {map index label eval_cp lines {engine ""} {base ""} {marks ""}} {
+    lappend ::lineAssess [dict get $marks assess]
+    if {$index == 4} { return [list "index 4: the alternatives could not be written"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+rename ::review::writeNode {}
+rename ::review::writeNodeReal ::review::writeNode
+checkEq "the node whose alternatives failed is the failed one" [dict get $counts failed] 1
+checkEq "the band was written once and not repeated after the alternatives failed" \
+    $::lineAssess [list "+=" ""]
 ::review::reset
 
 puts "\nGame Review inside a variation (tcl/windows/engine.tcl, tcl/tools/review_ui.tcl)"

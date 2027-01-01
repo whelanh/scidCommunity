@@ -2351,13 +2351,15 @@ proc ::reviewdriver::writeResults {p results} {
             # failed over a NAG it could not place was wrong.
             foreach e $markErr { lappend warnings $e }
             # The band advances only when its assessment is really on the move:
-            # the diagram took the move-before's last mark, or the move had no
-            # room for it - the band stays pending, so the next scored move
-            # writes it instead of the change being lost.
-            set assessLanded [expr {$assess ne "" && !$diagramFirst}]
+            # the diagram took the move-before's last mark, the option kept an
+            # assessment already there, or the move had no room for it - the band
+            # stays pending, so the next scored move writes it instead of the
+            # change being lost.
+            set assessLanded [expr {$assess ne ""}]
             if {$assessLanded} {
                 foreach why $markErr {
-                    if {[string first "no room for the $assess assessment" $why] >= 0} {
+                    if {[string first "$assess left out" $why] >= 0 ||
+                        [string first "no room for the $assess assessment" $why] >= 0} {
                         set assessLanded 0
                     }
                 }
@@ -2502,6 +2504,7 @@ proc ::reviewdriver::writeLine {p results} {
         set err [::review::writeNode $map $i $label $eval_cp $lines $engineName $base $marks]
         set stale 0
         set refused 0
+        set nodeLost 0
         if {$err eq ""} {
             incr written
         } else {
@@ -2519,12 +2522,17 @@ proc ::reviewdriver::writeLine {p results} {
             # counted failed.
             foreach why $err {
                 if {[string first "no room for the" $why] >= 0 ||
-                    [string first "took the last mark" $why] >= 0} {
+                    [string first "left out" $why] >= 0} {
                     lappend warnings $why
                     continue
                 }
                 lappend errors $why
                 set refused 1
+                # The alternatives are written after the verdict and its marks:
+                # their failure costs the node its lines, not its verdict.
+                if {[string first "the alternatives could not be written" $why] < 0} {
+                    set nodeLost 1
+                }
                 # The line is not the one the map described - an anchor
                 # renumbered under the write - so this node cannot be addressed,
                 # and neither can any node after it on the same line: nothing
@@ -2534,13 +2542,13 @@ proc ::reviewdriver::writeLine {p results} {
             if {$refused} { incr failed } else { incr written }
         }
         # The band advances only when its assessment is on the node: the diagram
-        # took the node-before's last mark, the node had no room for it, or the
-        # node itself was refused - the change stays pending for the next scored
-        # node.
-        set assessLanded [expr {$assess ne "" && !$refused}]
+        # took the node-before's last mark, the option kept an assessment already
+        # there, the node had no room for it, or the node never took its verdict -
+        # the change stays pending for the next scored node.
+        set assessLanded [expr {$assess ne "" && !$nodeLost}]
         if {$assessLanded} {
             foreach why $err {
-                if {[string first "took the last mark" $why] >= 0 ||
+                if {[string first "$assess left out" $why] >= 0 ||
                     [string first "no room for the $assess assessment" $why] >= 0} {
                     set assessLanded 0
                 }

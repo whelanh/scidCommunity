@@ -1594,6 +1594,11 @@ proc ::review::applyMarks {label eval_cp diagram args} {
             if {[lsearch -exact [nags] $assess] < 0} {
                 lappend reasons "${pre}no room for the $assess assessment"
             }
+        } elseif {!$same} {
+            # The option keeps the symbol already on the move: nothing written for
+            # the assessment, and the reason says so, so a writer knows the band
+            # change did not land here.
+            lappend reasons "${pre}the existing [lindex $existing 0] assessment kept, $assess left out"
         }
     } elseif {$assess ne "" && $o(-reserve)} {
         lappend reasons "${pre}the diagram took the last mark, $assess left out"

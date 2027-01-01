@@ -2018,7 +2018,8 @@ set reasons [::review::applyMarks blunder -120 0 -where "ply 4" \
     -onMove ::ord::onMove]
 checkEq "an assessment already there is kept with the option off" \
     [fakeGet [fakeAtPly 4] nags] {+- ??}
-checkEq "the move mark alone was written" $reasons {}
+checkEq "the move mark alone was written, and the kept assessment is the reason" \
+    $reasons {{ply 4: the existing +- assessment kept, =+ left out}}
 # No symbol of that kind: written regardless of the option.
 ::review::reset
 fakeBoard {e2e4 e7e5 g1f3 b8c6}
@@ -2041,7 +2042,8 @@ foreach amb {"~" "~="} {
         -onMove ::ord::onMove]
     checkEq "$amb already there is kept with the option off" \
         [fakeGet [fakeAtPly 4] nags] [list $amb ??]
-    checkEq "and nothing is reported" $reasons {}
+    checkEq "and the kept assessment is the reason" $reasons \
+        [list "ply 4: the existing $amb assessment kept, =+ left out"]
     ::review::reset
     fakeBoard {e2e4 e7e5 g1f3 b8c6}
     fakeCursorAt [fakeAtPly 4]
