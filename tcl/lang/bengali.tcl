@@ -1393,36 +1393,20 @@ translate b ReviewVerifier {যাচাইকরণ ইঞ্জিন}
 translate b ReviewVerifierOff {বন্ধ (কোনো যাচাই নেই)}
 translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো লিখতে হবে}
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
-# ====== TODO To be translated ======
-translate b ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate b ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate b ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate b ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate b ReviewReplaceMarks {পরস্পরবিরোধী চিহ্ন এবং মূল্যায়ন প্রতিস্থাপন করুন}
+translate b ReviewLabelsTab {লেবেল}
+translate b ReviewLabelsIntro {গেমের মুভ কমেন্টে রিভিউ কোন শব্দ লিখবে তা বেছে নেয় (গেম রিভিউ, ব্যাচের টীকা এবং মুভ কমেন্ট একইভাবে); [%eval …] সবসময় লেখা হয়; বোর্ডের চিহ্নগুলি এই বাক্সগুলির দ্বারা পরিবর্তিত হয় না।}
+translate b ReviewLabelDescBest {শীর্ষ পদক্ষেপ, ইঞ্জিনের প্রথম পছন্দ}
+translate b ReviewLabelDescExcellent {একটি স্লিপ, 2% এর কম জয়ের সুযোগ হারিয়েছে}
+translate b ReviewLabelDescGood {একটি স্লিপ, 2-5% জয়ের সুযোগ হারিয়েছে}
+translate b ReviewLabelDescInaccuracy {একটি ত্রুটি, 5-10% জয়ের সুযোগ হারিয়েছে}
+translate b ReviewLabelDescMistake {একটি ত্রুটি, 10-20% জয়ের সুযোগ হারিয়েছে}
+translate b ReviewLabelDescBlunder {একটি ত্রুটি, 20% বা তার বেশি জয়ের সুযোগ হারিয়েছে}
+translate b ReviewLabelDescBrilliant {একটি ভাল ত্যাগ, শীর্ষ পদক্ষেপ এবং ইতিমধ্যে জয়ী না}
+translate b ReviewLabelDescGreat {একমাত্র পদক্ষেপ, গেমটি রাখে বা হারানো অবস্থান সংরক্ষণ করে}
+translate b ReviewLabelDescMiss {একটি বিজয়ী সুবিধা দূরে নিক্ষিপ্ত}
+translate b ReviewLabelDescForced {একমাত্র আইনি পদক্ষেপ, অন্য কোন পদক্ষেপ খেলার যোগ্য}
+translate b ReviewLabelDescBook {একটি বই সরানো, খোলার বই অনুসরণ করে}
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
 translate b ReviewCloudAdopted {%s from the cloud}

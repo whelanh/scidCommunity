@@ -1393,36 +1393,20 @@ translate h ReviewVerifier {सत्यापन इंजिन}
 translate h ReviewVerifierOff {बंद (कोई सत्यापन नहीं)}
 translate h ReviewVarLines {लिखने के लिए वेरिएशन}
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
-# ====== TODO To be translated ======
-translate h ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate h ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate h ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate h ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate h ReviewReplaceMarks {परस्पर विरोधी अंक और मूल्यांकन बदलें}
+translate h ReviewLabelsTab {लेबल}
+translate h ReviewLabelsIntro {ये चुनते हैं कि समीक्षा गेम की चाल टिप्पणियों में कौन से शब्द लिखती है (गेम समीक्षा, बैच एनोटेट और मूव टिप्पणी समान रूप से); [%eवैल …] हमेशा लिखा जाता है; इन बक्सों से बोर्ड के निशान नहीं बदले जाते।}
+translate h ReviewLabelDescBest {शीर्ष चाल, इंजन की पहली पसंद}
+translate h ReviewLabelDescExcellent {एक चूक, 2% से कम जीतने की संभावना खो गई}
+translate h ReviewLabelDescGood {एक चूक, 2-5% जीतने का मौका खो गया}
+translate h ReviewLabelDescInaccuracy {एक त्रुटि, 5-10% जीतने का मौका खो गया}
+translate h ReviewLabelDescMistake {एक त्रुटि, 10-20% जीतने का मौका खो गया}
+translate h ReviewLabelDescBlunder {एक त्रुटि, 20% या अधिक जीतने का मौका खो गया}
+translate h ReviewLabelDescBrilliant {एक ठोस बलिदान, शीर्ष चाल और पहले से ही जीतना नहीं}
+translate h ReviewLabelDescGreat {एकमात्र चाल खेल को बनाए रखती है या खोई हुई स्थिति को बचाती है}
+translate h ReviewLabelDescMiss {एक विजयी लाभ को दूर फेंक दिया गया}
+translate h ReviewLabelDescForced {एकमात्र कानूनी कदम, कोई अन्य कदम खेलने योग्य नहीं}
+translate h ReviewLabelDescBook {एक पुस्तक चाल, आरंभिक पुस्तक का अनुसरण करती है}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
 translate h ReviewCloudAdopted {%s from the cloud}

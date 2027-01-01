@@ -1450,36 +1450,20 @@ translate S ReviewVerifier {Motor de verificación}
 translate S ReviewVerifierOff {Desactivado (sin verificación)}
 translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
-# ====== TODO To be translated ======
-translate S ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate S ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate S ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate S ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate S ReviewReplaceMarks {Reemplazar calificaciones y evaluaciones conflictivas}
+translate S ReviewLabelsTab {Etiquetas}
+translate S ReviewLabelsIntro {Estos eligen qué palabras escribe la reseña en los comentarios de movimiento del juego (Reseña del juego, anotación por lotes y comentario de movimiento por igual); [%eval…] siempre se escribe; Estas casillas no modifican las marcas del tablero.}
+translate S ReviewLabelDescBest {El movimiento superior, la primera opción del motor.}
+translate S ReviewLabelDescExcellent {un desliz, menos del 2% de posibilidades de ganar perdidas}
+translate S ReviewLabelDescGood {un desliz, se pierde entre un 2% y un 5% de posibilidades de ganar}
+translate S ReviewLabelDescInaccuracy {un error, se pierde entre un 5% y un 10% de posibilidades de ganar}
+translate S ReviewLabelDescMistake {un error, se pierde entre un 10% y un 20% de posibilidades de ganar}
+translate S ReviewLabelDescBlunder {un error, se pierde el 20% o más de posibilidades de ganar}
+translate S ReviewLabelDescBrilliant {un buen sacrificio, el mejor movimiento y aún no ganar}
+translate S ReviewLabelDescGreat {el único movimiento, mantiene el juego o salva una posición perdida}
+translate S ReviewLabelDescMiss {una ventaja ganadora desperdiciada}
+translate S ReviewLabelDescForced {el único movimiento legal, ningún otro movimiento jugable}
+translate S ReviewLabelDescBook {un movimiento de libro, sigue el libro de apertura}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
 translate S ReviewCloudAdopted {%s from the cloud}

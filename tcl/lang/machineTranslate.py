@@ -541,6 +541,66 @@ def process_all_files(script_dir):
     print("\nNote: Check the .new files for each language file.")
     print("="*70)
 
+TODO_MARKER = '# ====== TODO To be translated ======'
+ENTRY_RE = re.compile(r'^\s*(menuText|translate|helpMsg)\s+(\S+)\s+(\S+)')
+
+
+def collect_entry(lines, start):
+    """Return the lines of the entry at start, continuation lines included."""
+    entry = [lines[start]]
+    brace_count = lines[start].count('{') - lines[start].count('}')
+    j = start + 1
+    while ((brace_count > 0 or entry[-1].rstrip().endswith('\\'))
+           and j < len(lines)):
+        entry.append(lines[j])
+        brace_count += lines[j].count('{') - lines[j].count('}')
+        j += 1
+    return entry
+
+
+def load_english_entries(input_file):
+    """Return {(command, tag): entry lines} from the english.tcl beside input_file.
+
+    Empty when there is no english.tcl there; already_translated() then
+    reports nothing and every marked entry is translated.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(input_file)), 'english.tcl')
+    if not os.path.exists(path):
+        return {}
+    with open(path, 'r', encoding='utf-8') as f:
+        lines = f.readlines()
+    entries = {}
+    i = 0
+    while i < len(lines):
+        match = ENTRY_RE.match(lines[i])
+        if match and match.group(2) == 'E':
+            entry = collect_entry(lines, i)
+            entries[(match.group(1), match.group(3))] = entry
+            i += len(entry)
+        else:
+            i += 1
+    return entries
+
+
+def already_translated(entry_lines, english):
+    """True when a marked entry no longer holds the text of english.tcl.
+
+    propagatelang.tcl copies the English entry under its marker, so a marked
+    entry with other text has a marker that belonged to an entry since removed.
+    Sending it as English would damage the translation that is there.
+    """
+    match = ENTRY_RE.match(entry_lines[0])
+    if not match:
+        return False
+    source = english.get((match.group(1), match.group(3)))
+    if source is None:
+        return False
+    # The same substitution propagatelang.tcl makes on every line it copies.
+    code = f' {match.group(2)} '
+    return ([l.replace(' E ', code, 1).strip() for l in source]
+            != [l.strip() for l in entry_lines])
+
+
 def process_file(input_file, target_language, encoding, return_stats=False):
     session = CurlSession()
     output_file = input_file + '.new'
@@ -552,6 +612,7 @@ def process_file(input_file, target_language, encoding, return_stats=False):
     try:
         with open(input_file, 'r', encoding=encoding, errors='replace') as infile:
             lines = infile.readlines()
+        english = load_english_entries(input_file)
 
         with open(output_file, 'w', encoding=encoding, errors='replace') as outfile:
             
@@ -560,24 +621,27 @@ def process_file(input_file, target_language, encoding, return_stats=False):
             
             while i < len(lines):
                 line = lines[i]
+
+                if TODO_MARKER in line and i + 1 < len(lines):
+                    # Drop a marker left behind by a removed entry: one that is
+                    # followed by another marker, or by a translated entry.
+                    if TODO_MARKER in lines[i+1]:
+                        print(f"Dropping stray TODO marker on line {i+1}.")
+                        i += 1
+                        continue
+                    if already_translated(collect_entry(lines, i + 1), english):
+                        print(f"Dropping stray TODO marker on line {i+1}: the entry is "
+                              f"not the English text, keeping it as it is.")
+                        print(f"  Content: {lines[i+1].strip()}")
+                        i += 1
+                        continue
+
                 outfile.write(line)
                 
-                if '# ====== TODO To be translated ======' in line:
+                if TODO_MARKER in line:
                     if i + 1 < len(lines):
-                        next_line = lines[i+1]
-                        
                         # Collect all lines for this entry (handle multi-line)
-                        entry_lines = [next_line]
-                        brace_count = next_line.count('{') - next_line.count('}')
-                        has_backslash = next_line.rstrip().endswith('\\')
-                        
-                        # Continue collecting lines if braces aren't balanced or there's a backslash
-                        j = i + 2
-                        while (brace_count > 0 or has_backslash) and j < len(lines):
-                            entry_lines.append(lines[j])
-                            brace_count += lines[j].count('{') - lines[j].count('}')
-                            has_backslash = lines[j].rstrip().endswith('\\')
-                            j += 1
+                        entry_lines = collect_entry(lines, i + 1)
                         
                         # Join all lines for analysis
                         full_entry = ''.join(entry_lines)

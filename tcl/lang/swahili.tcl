@@ -1393,36 +1393,20 @@ translate Z ReviewVerifier {Injini ya uthibitishaji}
 translate Z ReviewVerifierOff {Imezimwa (hakuna uthibitisho)}
 translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
-# ====== TODO To be translated ======
-translate Z ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate Z ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate Z ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate Z ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate Z ReviewReplaceMarks {Badilisha alama na tathmini zinazokinzana}
+translate Z ReviewLabelsTab {Lebo}
+translate Z ReviewLabelsIntro {Hizi huchagua maneno ambayo ukaguzi huandika katika maoni ya hoja ya mchezo (Mapitio ya Mchezo, maelezo ya kundi na Hamisha Maoni sawa); %eval ...] huandikwa kila wakati; alama za ubao hazibadilishwi na masanduku haya.}
+translate Z ReviewLabelDescBest {hoja ya juu, chaguo la kwanza la injini}
+translate Z ReviewLabelDescExcellent {kuteleza, chini ya 2% nafasi ya kushinda iliyopotea}
+translate Z ReviewLabelDescGood {kuteleza, nafasi ya kushinda 2–5% imepotea}
+translate Z ReviewLabelDescInaccuracy {hitilafu, nafasi ya kushinda 5–10% imepotea}
+translate Z ReviewLabelDescMistake {hitilafu, nafasi ya kushinda 10–20% imepotea}
+translate Z ReviewLabelDescBlunder {kosa, 20% au zaidi nafasi ya kushinda imepotea}
+translate Z ReviewLabelDescBrilliant {sadaka ya sauti, hoja ya juu na si tayari kushinda}
+translate Z ReviewLabelDescGreat {hoja pekee, huweka mchezo au kuokoa nafasi iliyopotea}
+translate Z ReviewLabelDescMiss {faida ya kushinda kutupwa mbali}
+translate Z ReviewLabelDescForced {hoja pekee ya kisheria, hakuna hoja nyingine inayoweza kuchezwa}
+translate Z ReviewLabelDescBook {hoja ya kitabu, hufuata kitabu cha ufunguzi}
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
 translate Z ReviewCloudAdopted {%s from the cloud}

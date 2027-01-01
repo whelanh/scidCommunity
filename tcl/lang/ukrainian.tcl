@@ -1394,36 +1394,20 @@ translate Q ReviewVerifier {Перевіряльний движок}
 translate Q ReviewVerifierOff {Вимкнено (без перевірки)}
 translate Q ReviewVarLines {Варіанти для запису}
 translate Q ReviewVarCp {Поріг варіантів (cp)}
-# ====== TODO To be translated ======
-translate Q ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate Q ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate Q ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate Q ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate Q ReviewReplaceMarks {Замінити суперечливі бали та оцінки}
+translate Q ReviewLabelsTab {етикетки}
+translate Q ReviewLabelsIntro {Вони вибирають, які слова рецензія записує в коментарі до ходу гри (Огляд гри, групова анотація та коментар до ходу). [%eval …] записується завжди; позначки дошки не змінюються цими полями.}
+translate Q ReviewLabelDescBest {верхній хід, перший вибір двигуна}
+translate Q ReviewLabelDescExcellent {помилка, втрачений шанс на виграш менше 2%.}
+translate Q ReviewLabelDescGood {помилка, 2–5% втрачених шансів на виграш}
+translate Q ReviewLabelDescInaccuracy {помилка, 5–10% шансів на виграш втрачено}
+translate Q ReviewLabelDescMistake {помилка, втрачено 10–20% шансів на виграш}
+translate Q ReviewLabelDescBlunder {помилка, втрачено 20% або більше шансів на виграш}
+translate Q ReviewLabelDescBrilliant {здорова жертва, найкращий хід і ще не перемога}
+translate Q ReviewLabelDescGreat {єдиний хід, продовжує гру або зберігає втрачену позицію}
+translate Q ReviewLabelDescMiss {виграшна перевага викинута}
+translate Q ReviewLabelDescForced {єдиний допустимий хід, жоден інший хід не можна грати}
+translate Q ReviewLabelDescBook {хід книги слідує за першою книгою}
 translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
 translate Q ReviewCloudAdopted {%s from the cloud}

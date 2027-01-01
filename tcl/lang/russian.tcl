@@ -1400,36 +1400,20 @@ translate R ReviewVerifier {Проверяющий движок}
 translate R ReviewVerifierOff {Выключено (без проверки)}
 translate R ReviewVarLines {Варианты для записи}
 translate R ReviewVarCp {Порог вариантов (cp)}
-# ====== TODO To be translated ======
-translate R ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate R ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate R ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate R ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate R ReviewReplaceMarks {Заменить противоречивые отметки и оценки}
+translate R ReviewLabelsTab {Этикетки}
+translate R ReviewLabelsIntro {Они выбирают, какие слова обзор записывает в комментарии к ходу игры (обзор игры, пакетные аннотации и комментарии к ходу); [%eval …] всегда пишется; отметки на доске не изменяются этими квадратами.}
+translate R ReviewLabelDescBest {лучший ход, первый выбор двигателя}
+translate R ReviewLabelDescExcellent {промах, потеряно менее 2% шансов на победу}
+translate R ReviewLabelDescGood {промах, потеря 2–5% шансов на победу}
+translate R ReviewLabelDescInaccuracy {ошибка, потерян шанс на выигрыш 5–10%}
+translate R ReviewLabelDescMistake {ошибка, шанс на победу потерян 10–20%}
+translate R ReviewLabelDescBlunder {ошибка, 20% или более шансов на выигрыш утеряны}
+translate R ReviewLabelDescBrilliant {разумная жертва, верхний ход и еще не победа}
+translate R ReviewLabelDescGreat {единственный ход, сохраняет игру или сохраняет проигранную позицию}
+translate R ReviewLabelDescMiss {выигрышное преимущество выброшено}
+translate R ReviewLabelDescForced {единственный допустимый ход, другой ход невозможен}
+translate R ReviewLabelDescBook {ход книги, следует за первой книгой}
 translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
 translate R ReviewCloudAdopted {%s from the cloud}

@@ -1401,36 +1401,20 @@ translate H ReviewVerifier {Ellenőrző motor}
 translate H ReviewVerifierOff {Kikapcsolva (nincs ellenőrzés)}
 translate H ReviewVarLines {Kiírandó változatok}
 translate H ReviewVarCp {Változat-küszöb (cp)}
-# ====== TODO To be translated ======
-translate H ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate H ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate H ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate H ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate H ReviewReplaceMarks {Cserélje ki az ütköző jegyeket és értékeléseket}
+translate H ReviewLabelsTab {Címkék}
+translate H ReviewLabelsIntro {Ezek választják ki, hogy az ismertető mely szavakat írja be a játék költözési megjegyzéseibe (Játék áttekintése, kötegelt megjegyzések és megjegyzések mozgatása egyaránt); %eval …] mindig ki van írva; a tábla jeleit ezek a dobozok nem változtatják meg.}
+translate H ReviewLabelDescBest {a legfelső lépés, a motor első számú választása}
+translate H ReviewLabelDescExcellent {csúszás, kevesebb, mint 2% elvesztett nyerési esély}
+translate H ReviewLabelDescGood {csúszás, 2–5%-os nyerési esély elveszett}
+translate H ReviewLabelDescInaccuracy {hiba, 5-10% elveszett nyerési esély}
+translate H ReviewLabelDescMistake {hiba, 10-20% elveszett nyerési esély}
+translate H ReviewLabelDescBlunder {hiba, 20% vagy több nyerési esély elveszett}
+translate H ReviewLabelDescBrilliant {alapos áldozat, a legjobb lépés és még nem nyert}
+translate H ReviewLabelDescGreat {az egyetlen lépés, megtartja a játékot, vagy megment egy elvesztett pozíciót}
+translate H ReviewLabelDescMiss {győztes előnyt dobtak el}
+translate H ReviewLabelDescForced {az egyetlen legális lépés, más lépés nem játszható}
+translate H ReviewLabelDescBook {egy könyvmozdulat – követi a nyitókönyvet}
 translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
 translate H ReviewCloudAdopted {%s from the cloud}

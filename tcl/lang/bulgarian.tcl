@@ -1434,36 +1434,20 @@ translate g ReviewVerifier {Проверяващ двигател}
 translate g ReviewVerifierOff {Изключено (без проверка)}
 translate g ReviewVarLines {Варианти за запис}
 translate g ReviewVarCp {Граница на вариантите (cp)}
-# ====== TODO To be translated ======
-translate g ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate g ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate g ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate g ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate g ReviewReplaceMarks {Заменете противоречивите оценки и оценки}
+translate g ReviewLabelsTab {Етикети}
+translate g ReviewLabelsIntro {Те избират кои думи рецензията записва в коментарите за движение на играта (преглед на играта, партидно анотиране и коментар за движение по същия начин); [%eval …] винаги се записва; маркировките на дъската не се променят от тези полета.}
+translate g ReviewLabelDescBest {най-горният ход, първият избор на двигателя}
+translate g ReviewLabelDescExcellent {пропуск, по-малко от 2% загубен шанс за печалба}
+translate g ReviewLabelDescGood {пропуск, 2–5% загубен шанс за печалба}
+translate g ReviewLabelDescInaccuracy {грешка, 5–10% загубен шанс за печалба}
+translate g ReviewLabelDescMistake {грешка, загубени 10–20% шанс за печалба}
+translate g ReviewLabelDescBlunder {грешка, 20% или повече шанс за печалба}
+translate g ReviewLabelDescBrilliant {разумна жертва, най-добрият ход и все още не печели}
+translate g ReviewLabelDescGreat {единственият ход, запазва играта или спасява загубена позиция}
+translate g ReviewLabelDescMiss {изхвърлено печелившо предимство}
+translate g ReviewLabelDescForced {единственият законен ход, няма друг ход, който може да се играе}
+translate g ReviewLabelDescBook {движение на книга, следва първата книга}
 translate g ReviewMoveWait {Изчакай дълбочината на прегледа}
 translate g ReviewMovetime {Ограничение на времето (ms)}
 translate g ReviewCloudAdopted {%s from the cloud}

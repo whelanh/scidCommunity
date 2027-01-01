@@ -1425,36 +1425,20 @@ translate G ReviewVerifier {Μηχανή επαλήθευσης}
 translate G ReviewVerifierOff {Ανενεργό (χωρίς επαλήθευση)}
 translate G ReviewVarLines {Παραλλαγές προς εγγραφή}
 translate G ReviewVarCp {Περιθώριο παραλλαγών (cp)}
-# ====== TODO To be translated ======
-translate G ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate G ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate G ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate G ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate G ReviewReplaceMarks {Αντικαταστήστε αντικρουόμενα σημεία και αξιολογήσεις}
+translate G ReviewLabelsTab {Ετικέτες}
+translate G ReviewLabelsIntro {Αυτά επιλέγουν ποιες λέξεις γράφει η κριτική στα σχόλια κίνησης του παιχνιδιού (Επισκόπηση παιχνιδιού, παρτίδα σχολιασμού και Μετακίνηση σχολίου ομοίως). Το [%eval …] γράφεται πάντα. τα σημάδια του πίνακα δεν αλλάζουν από αυτά τα πλαίσια.}
+translate G ReviewLabelDescBest {η κορυφαία κίνηση, η πρώτη επιλογή του κινητήρα}
+translate G ReviewLabelDescExcellent {μια ολίσθηση, λιγότερο από 2% ευκαιρία νίκης χαμένη}
+translate G ReviewLabelDescGood {μια ολίσθηση, χαμένη ευκαιρία νίκης 2–5%.}
+translate G ReviewLabelDescInaccuracy {ένα λάθος, 5–10% χαμένη ευκαιρία νίκης}
+translate G ReviewLabelDescMistake {ένα λάθος, 10–20% χαμένη ευκαιρία νίκης}
+translate G ReviewLabelDescBlunder {ένα λάθος, 20% ή περισσότερο χαμένη ευκαιρία νίκης}
+translate G ReviewLabelDescBrilliant {θυσία ήχου, η κορυφαία κίνηση και όχι ήδη νίκη}
+translate G ReviewLabelDescGreat {η μόνη κίνηση, κρατά το παιχνίδι ή σώζει μια χαμένη θέση}
+translate G ReviewLabelDescMiss {ένα νικητήριο πλεονέκτημα πετάχτηκε μακριά}
+translate G ReviewLabelDescForced {η μόνη νόμιμη κίνηση, καμία άλλη κίνηση δεν μπορεί να παίξει}
+translate G ReviewLabelDescBook {μια κίνηση βιβλίου, ακολουθεί το βιβλίο έναρξης}
 translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου}
 translate G ReviewMovetime {Όριο χρόνου (ms)}
 translate G ReviewCloudAdopted {%s from the cloud}

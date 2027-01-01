@@ -1434,36 +1434,20 @@ translate L ReviewVerifier {Motor de verificare}
 translate L ReviewVerifierOff {Oprit (fără verificare)}
 translate L ReviewVarLines {Variante de scris}
 translate L ReviewVarCp {Marja variantelor (cp)}
-# ====== TODO To be translated ======
-translate L ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate L ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate L ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate L ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate L ReviewReplaceMarks {Înlocuiți notele și evaluările contradictorii}
+translate L ReviewLabelsTab {Etichete}
+translate L ReviewLabelsIntro {Acestea aleg ce cuvinte scrie recenzia în comentariile de mișcare ale jocului (Revizuire joc, adnotare în lot și Comentariu de mutare deopotrivă); [%eval …] este întotdeauna scris; semnele de tablă nu sunt modificate de aceste casete.}
+translate L ReviewLabelDescBest {mișcarea de sus, prima alegere a motorului}
+translate L ReviewLabelDescExcellent {un derapaj, mai puțin de 2% șanse de câștig pierdute}
+translate L ReviewLabelDescGood {o alunecare, 2–5% șanse de câștig pierdute}
+translate L ReviewLabelDescInaccuracy {o eroare, 5–10% șanse de câștig pierdute}
+translate L ReviewLabelDescMistake {o eroare, 10–20% șanse de câștig pierdute}
+translate L ReviewLabelDescBlunder {o eroare, 20% sau mai mult șanse de câștig pierdute}
+translate L ReviewLabelDescBrilliant {un sacrificiu sănătos, mișcarea de top și nu deja câștigătoare}
+translate L ReviewLabelDescGreat {singura mutare, păstrează jocul sau salvează o poziție pierdută}
+translate L ReviewLabelDescMiss {un avantaj câștigător aruncat}
+translate L ReviewLabelDescForced {singura mutare legală, nicio altă mișcare care poate fi jucată}
+translate L ReviewLabelDescBook {o mutare de carte, urmează cartea de deschidere}
 translate L ReviewMoveWait {Așteaptă adâncimea analizei}
 translate L ReviewMovetime {Limită de timp (ms)}
 translate L ReviewCloudAdopted {%s from the cloud}

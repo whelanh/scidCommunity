@@ -1434,36 +1434,20 @@ translate k ReviewVerifier {검증 엔진}
 translate k ReviewVerifierOff {끄 (검증 없음)}
 translate k ReviewVarLines {기록할 변화}
 translate k ReviewVarCp {변화 폭 (cp)}
-# ====== TODO To be translated ======
-translate k ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate k ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate k ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate k ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate k ReviewReplaceMarks {상충되는 점수 및 평가 교체}
+translate k ReviewLabelsTab {라벨}
+translate k ReviewLabelsIntro {이는 리뷰가 게임의 이동 설명(게임 리뷰, 일괄 주석 및 이동 설명 모두)에 기록할 단어를 선택합니다. [%eval …]은 항상 기록됩니다. 보드 표시는 이 상자에 의해 변경되지 않습니다.}
+translate k ReviewLabelDescBest {최고의 움직임, 엔진의 첫 번째 선택}
+translate k ReviewLabelDescExcellent {전표, 2% 미만의 승률 상실}
+translate k ReviewLabelDescGood {실수, 2~5%의 승률 상실}
+translate k ReviewLabelDescInaccuracy {오류, 5~10%의 승률 상실}
+translate k ReviewLabelDescMistake {오류, 10~20%의 승률 상실}
+translate k ReviewLabelDescBlunder {오류, 20% 이상의 당첨 확률 상실}
+translate k ReviewLabelDescBrilliant {건전한 희생, 최고의 움직임, 아직 이기지 못한 상황}
+translate k ReviewLabelDescGreat {유일한 움직임, 게임을 유지하거나 잃어버린 위치를 저장}
+translate k ReviewLabelDescMiss {승리의 이점이 사라졌다}
+translate k ReviewLabelDescForced {유일한 합법적인 움직임이며, 다른 움직임은 플레이할 수 없습니다.}
+translate k ReviewLabelDescBook {책 이동, 오프닝 책을 따릅니다.}
 translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
 translate k ReviewCloudAdopted {%s from the cloud}

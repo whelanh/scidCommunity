@@ -1324,36 +1324,20 @@ translate d ReviewVerifier {Kontrolmotor}
 translate d ReviewVerifierOff {Fra (ingen kontrol)}
 translate d ReviewVarLines {Varianter, der skal indsættes}
 translate d ReviewVarCp {Variantmargin (centibønder)}
-# ====== TODO To be translated ======
-translate d ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate d ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate d ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate d ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate d ReviewReplaceMarks {Udskift modstridende karakterer og vurderinger}
+translate d ReviewLabelsTab {Etiketter}
+translate d ReviewLabelsIntro {Disse vælger, hvilke ord anmeldelsen skriver i spillets trækkommentarer (Spilanmeldelse, batch-annotering og Flytkommentar). [%eval …] skrives altid; tavlemærkerne ændres ikke af disse kasser.}
+translate d ReviewLabelDescBest {toptræk, motorens førstevalg}
+translate d ReviewLabelDescExcellent {en slip, mindre end 2% vinder chance tabt}
+translate d ReviewLabelDescGood {en slip, 2-5 % vinderchance tabt}
+translate d ReviewLabelDescInaccuracy {en fejl, 5-10 % vinderchance tabt}
+translate d ReviewLabelDescMistake {en fejl, 10–20 % vinderchance tabt}
+translate d ReviewLabelDescBlunder {en fejl, 20% eller mere vinder chance tabt}
+translate d ReviewLabelDescBrilliant {et sundt offer, det øverste træk og ikke allerede at vinde}
+translate d ReviewLabelDescGreat {det eneste træk, holder spillet eller gemmer en tabt position}
+translate d ReviewLabelDescMiss {en vindende fordel smidt væk}
+translate d ReviewLabelDescForced {det eneste lovlige træk, intet andet træk kan spilles}
+translate d ReviewLabelDescBook {et bogtræk, følger åbningsbogen}
 translate d ReviewMoveWait {Vent, til analysedybden er nået}
 translate d ReviewMovetime {Tidsgrænse (ms)}
 translate d ReviewCloudAdopted {%s from the cloud}

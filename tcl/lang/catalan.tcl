@@ -1419,36 +1419,20 @@ translate K ReviewVerifier {Motor de verificació}
 translate K ReviewVerifierOff {Desactivat (sense verificació)}
 translate K ReviewVarLines {Variants a escriure}
 translate K ReviewVarCp {Marge de variants (cp)}
-# ====== TODO To be translated ======
-translate K ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate K ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate K ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate K ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate K ReviewReplaceMarks {Substituir notes i avaluacions contradictòries}
+translate K ReviewLabelsTab {Etiquetes}
+translate K ReviewLabelsIntro {Aquests trien quines paraules escriu la ressenya als comentaris de moviment del joc (Revisió del joc, anotació per lots i comentari de moviment per igual); [%eval …] sempre s'escriu; les marques del tauler no es modifiquen per aquestes caselles.}
+translate K ReviewLabelDescBest {el moviment superior, la primera opció del motor}
+translate K ReviewLabelDescExcellent {un lliscament, menys del 2% de possibilitats de guanyar perdudes}
+translate K ReviewLabelDescGood {un lliscament, 2-5% de possibilitats de guanyar perdudes}
+translate K ReviewLabelDescInaccuracy {un error, 5-10% de possibilitats de guanyar perdudes}
+translate K ReviewLabelDescMistake {un error, 10-20% de possibilitats de guanyar perdudes}
+translate K ReviewLabelDescBlunder {un error, 20% o més possibilitats de guanyar perdudes}
+translate K ReviewLabelDescBrilliant {un sacrifici sòlid, el moviment superior i encara no guanyar}
+translate K ReviewLabelDescGreat {l'únic moviment, manté el joc o salva una posició perduda}
+translate K ReviewLabelDescMiss {un avantatge guanyador rebutjat}
+translate K ReviewLabelDescForced {l'únic moviment legal, cap altre moviment jugable}
+translate K ReviewLabelDescBook {un moviment de llibre, segueix el llibre inicial}
 translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
 translate K ReviewCloudAdopted {%s from the cloud}

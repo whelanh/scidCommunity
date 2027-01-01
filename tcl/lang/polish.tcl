@@ -208,8 +208,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
-# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
+# EPD headless analysis: status text and the reasons the session reports.
+# The EpdEngine* strings are fragments shown after the "%s" above them.
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -396,7 +396,7 @@ translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-  
+
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
@@ -422,7 +422,7 @@ translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
- 
+
 # Game info box popup menu:
  menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
@@ -1433,36 +1433,20 @@ translate P ReviewVerifier {Silnik weryfikujący}
 translate P ReviewVerifierOff {Wyłączony (bez weryfikacji)}
 translate P ReviewVarLines {Warianty do zapisania}
 translate P ReviewVarCp {Różnica ocen wariantów (cp)}
-# ====== TODO To be translated ======
-translate P ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate P ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate P ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate P ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate P ReviewReplaceMarks {Zastąp sprzeczne oceny i oceny}
+translate P ReviewLabelsTab {Etykiety}
+translate P ReviewLabelsIntro {Wybierają one, które słowa recenzja zapisuje w komentarzach dotyczących ruchów w grze (zarówno recenzja gry, adnotacja zbiorcza i komentarz ruchu); %eval …] jest zawsze zapisywane; te pola nie zmieniają znaków planszy.}
+translate P ReviewLabelDescBest {najwyższy ruch, pierwszy wybór silnika}
+translate P ReviewLabelDescExcellent {poślizg, mniej niż 2% straconych szans na wygraną}
+translate P ReviewLabelDescGood {poślizg, 2–5% straconych szans na wygraną}
+translate P ReviewLabelDescInaccuracy {błąd, stracono 5–10% szans na wygraną}
+translate P ReviewLabelDescMistake {błąd, stracone 10–20% szans na wygraną}
+translate P ReviewLabelDescBlunder {błąd, stracono 20% lub więcej szans na wygraną}
+translate P ReviewLabelDescBrilliant {rozsądne poświęcenie, najważniejszy ruch i jeszcze nie wygrany}
+translate P ReviewLabelDescGreat {jedyny ruch, utrzymuje grę lub zapisuje utraconą pozycję}
+translate P ReviewLabelDescMiss {odrzucono zwycięską przewagę}
+translate P ReviewLabelDescForced {jedyny legalny ruch, nie można wykonać żadnego innego ruchu}
+translate P ReviewLabelDescBook {ruch książkowy, podąża za książką otwierającą}
 translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analizy}
 translate P ReviewMovetime {Limit czasu (ms)}
 translate P ReviewCloudAdopted {%s z chmury}
@@ -3069,9 +3053,7 @@ translate P DmLichessUserNone {Nie znaleziono publicznych opracowań użytkownik
 translate P DmLichessUserFound {Wczytano %d publicznych opracowań użytkownika %s.}
 translate P DmCancelCloseConfirm {Trwa pobieranie. Zatrzymać je i zamknąć menedżera pobierania?}
 }
-# end of polish.tcl
-
-
+# end of english.tcl
 
 
 ############################################################

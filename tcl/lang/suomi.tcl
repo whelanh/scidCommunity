@@ -1432,36 +1432,20 @@ translate U ReviewVerifier {Vahvistusmoottori}
 translate U ReviewVerifierOff {Pois (ei vahvistusta)}
 translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
-# ====== TODO To be translated ======
-translate U ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate U ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate U ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate U ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate U ReviewReplaceMarks {Korvaa ristiriitaiset arvosanat ja arvioinnit}
+translate U ReviewLabelsTab {Tarrat}
+translate U ReviewLabelsIntro {Nämä valitsevat, mitkä sanat arvostelu kirjoittaa pelin siirtokommentteihin (Game Review, Erämerkintä ja Siirrä kommentti). %eval …] kirjoitetaan aina; nämä laatikot eivät muuta taulun merkkejä.}
+translate U ReviewLabelDescBest {ylin liike, moottorin ensimmäinen valinta}
+translate U ReviewLabelDescExcellent {lipsahdus, alle 2 % menetetty voittomahdollisuus}
+translate U ReviewLabelDescGood {lipsahdus, menetetty 2–5 % voittomahdollisuus}
+translate U ReviewLabelDescInaccuracy {virhe, 5–10 % voittomahdollisuus menetetty}
+translate U ReviewLabelDescMistake {virhe, 10–20 % voittomahdollisuus menetetty}
+translate U ReviewLabelDescBlunder {virhe, 20 % tai enemmän voittomahdollisuus menetetty}
+translate U ReviewLabelDescBrilliant {hyvä uhraus, huippusiirto, eikä vielä voittanut}
+translate U ReviewLabelDescGreat {ainoa siirto, pitää pelin tai pelastaa menetetyn paikan}
+translate U ReviewLabelDescMiss {voittoetu heitettiin pois}
+translate U ReviewLabelDescForced {ainoa laillinen siirto, muuta siirtoa ei voi pelata}
+translate U ReviewLabelDescBook {kirjan liike, seuraa avauskirjaa}
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
 translate U ReviewCloudAdopted {%s from the cloud}

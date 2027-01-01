@@ -1434,36 +1434,20 @@ translate J ReviewVerifier {Мотор за проверу}
 translate J ReviewVerifierOff {Искључено (без провере)}
 translate J ReviewVarLines {Варијанте за упис}
 translate J ReviewVarCp {Граница варијанти (cp)}
-# ====== TODO To be translated ======
-translate J ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate J ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate J ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate J ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate J ReviewReplaceMarks {Замените конфликтне оцене и оцене}
+translate J ReviewLabelsTab {Етикете}
+translate J ReviewLabelsIntro {Овим се бирају речи које ће преглед написати у коментаре потеза у игри (преглед игре, групни коментар и коментар на покрет); [%eвал …] је увек написано; ознаке на табли се не мењају овим кутијама.}
+translate J ReviewLabelDescBest {врхунски потез, први избор мотора}
+translate J ReviewLabelDescExcellent {лапсус, мање од 2% изгубљене шансе за победу}
+translate J ReviewLabelDescGood {лапсус, изгубљена шанса за победу од 2–5%.}
+translate J ReviewLabelDescInaccuracy {грешка, изгубљена шанса за победу од 5–10%.}
+translate J ReviewLabelDescMistake {грешка, изгубљена шанса за победу од 10–20%.}
+translate J ReviewLabelDescBlunder {грешка, изгубљено 20% или више шансе за победу}
+translate J ReviewLabelDescBrilliant {здрава жртва, врхунски потез и већ не победа}
+translate J ReviewLabelDescGreat {једини потез, задржава игру или спасава изгубљену позицију}
+translate J ReviewLabelDescMiss {одбачена победничка предност}
+translate J ReviewLabelDescForced {једини легалан потез, ниједан други потез који се може играти}
+translate J ReviewLabelDescBook {потез књиге, прати почетну књигу}
 translate J ReviewMoveWait {Чекај дубину прегледа}
 translate J ReviewMovetime {Временско ограничење (ms)}
 translate J ReviewCloudAdopted {%s from the cloud}

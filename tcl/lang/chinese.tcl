@@ -1371,36 +1371,20 @@ translate M ReviewVerifier {验证引擎}
 translate M ReviewVerifierOff {关闭（不验证）}
 translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
-# ====== TODO To be translated ======
-translate M ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate M ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate M ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate M ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate M ReviewReplaceMarks {替换冲突的标记和评估}
+translate M ReviewLabelsTab {标签}
+translate M ReviewLabelsIntro {这些选择评论将哪些单词写入游戏的移动评论（游戏评论、批量注释和移动评论等）； [%eval …] 总是被写入；这些框不会改变板标记。}
+translate M ReviewLabelDescBest {顶动，引擎首选}
+translate M ReviewLabelDescExcellent {失误，失去了不到2%的获胜机会}
+translate M ReviewLabelDescGood {失误，失去 2-5% 的获胜机会}
+translate M ReviewLabelDescInaccuracy {一个错误，失去 5-10% 的获胜机会}
+translate M ReviewLabelDescMistake {一个错误，失去 10-20% 的获胜机会}
+translate M ReviewLabelDescBlunder {一个错误，失去 20% 或更多的获胜机会}
+translate M ReviewLabelDescBrilliant {合理的牺牲，顶级举措，但尚未获胜}
+translate M ReviewLabelDescGreat {唯一的举动，保持比赛或挽救失去的位置}
+translate M ReviewLabelDescMiss {失去了获胜的优势}
+translate M ReviewLabelDescForced {唯一合法的举动，没有其他可玩的举动}
+translate M ReviewLabelDescBook {一本书移动，跟随开卷}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
 translate M ReviewCloudAdopted {%s from the cloud}

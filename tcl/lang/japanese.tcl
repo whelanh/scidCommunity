@@ -1434,36 +1434,20 @@ translate A ReviewVerifier {検証エンジン}
 translate A ReviewVerifierOff {オフ（検証なし）}
 translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
-# ====== TODO To be translated ======
-translate A ReviewReplaceMarks {Replace conflicting marks and assessments}
-# ====== TODO To be translated ======
-translate A ReviewLabelsTab {Labels}
-# ====== TODO To be translated ======
-translate A ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescBest {the top move, the engine's first choice}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescGood {a slip, 2–5% winning chance lost}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescMistake {an error, 10–20% winning chance lost}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescMiss {a winning advantage thrown away}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescForced {the only legal move, no other move playable}
-# ====== TODO To be translated ======
-translate A ReviewLabelDescBook {a book move, follows the opening book}
-# ====== TODO To be translated ======
-# ====== TODO To be translated ======
+translate A ReviewReplaceMarks {矛盾するマークと評価を置き換える}
+translate A ReviewLabelsTab {ラベル}
+translate A ReviewLabelsIntro {これらは、レビューがゲームの移動コメントにどの単語を書き込むかを選択します (ゲーム レビュー、バッチ注釈、移動コメントなど)。 [%eval …] は常に書き込まれます。ボードマークはこれらのボックスによって変更されません。}
+translate A ReviewLabelDescBest {トップの動き、エンジンの第一選択}
+translate A ReviewLabelDescExcellent {スリップした場合、勝率は 2% 未満で失われます}
+translate A ReviewLabelDescGood {スリップ、2 ～ 5% の勝率が失われる}
+translate A ReviewLabelDescInaccuracy {エラー、5 ～ 10% の勝率が失われる}
+translate A ReviewLabelDescMistake {エラー、10 ～ 20% の勝率の損失}
+translate A ReviewLabelDescBlunder {エラー、20% 以上の勝率の損失}
+translate A ReviewLabelDescBrilliant {音の犠牲、トップの動き、まだ勝っていない}
+translate A ReviewLabelDescGreat {唯一の動き、ゲームを維持するか、失われたポジションを保存する}
+translate A ReviewLabelDescMiss {勝利のアドバンテージが捨てられる}
+translate A ReviewLabelDescForced {唯一の正当な手、他の手はプレイできない}
+translate A ReviewLabelDescBook {本の移動、最初の本に続きます}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
 translate A ReviewCloudAdopted {%s from the cloud}
