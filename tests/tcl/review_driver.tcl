@@ -1598,12 +1598,13 @@ set ::fakeComment ""
 set ::fakeNags {}
 set ::events {}
 set ::runProgress {}
-# The move at ply 2 already carries the user's own note and a NAG; the pass must
-# add its verdict to the comment and leave the NAG alone, and the second pass
-# must replace only the verdict. The mark is "!?" rather than the "?!" this
-# game's first pass will label the move with: a label's own mark is the review's
-# to take off again on a re-review, and a user's mark that happens to be the same
-# symbol is then indistinguishable from it.
+# The move at ply 2 already carries the user's own note and a NAG. The pass adds
+# its verdict to the comment; with Replace conflicting marks and assessments on
+# (the default) the review's ?! takes the user's !? on the first pass, and the
+# second pass replaces only the verdict. The user's mark was "!?" rather than
+# the "?!" this game's first pass labels the move with: a label's own mark is the
+# review's to take off again on a re-review, and a user's mark that happens to
+# be the same symbol is then indistinguishable from it.
 dict set ::fakeComments 2 "A fine move."
 dict set ::fakeNags 2 "!?"
 # A hand-made assessment on a move whose verdict is the best (no mark, band
