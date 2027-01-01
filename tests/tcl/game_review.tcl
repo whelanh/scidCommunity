@@ -2027,6 +2027,31 @@ fakeCursorAt [fakeAtPly 4]
 ::review::applyMarks blunder -120 0 -where "ply 4" -onMove ::ord::onMove
 checkEq "with nothing of that kind on the move both are written" \
     [fakeGet [fakeAtPly 4] nags] {?? =+}
+# The ambiguous symbols "~" (unclear) and "~=" (unclear, level) are position
+# assessments of the same kind: with the option off one already on the move is
+# kept and nothing is written for the assessment; with it on the review's band
+# replaces it rather than sitting beside it.
+foreach amb {"~" "~="} {
+    ::review::reset
+    fakeBoard {e2e4 e7e5 g1f3 b8c6}
+    fakeCursorAt [fakeAtPly 4]
+    fakeSet [fakeAtPly 4] nags [list $amb]
+    ::review::setValue replace_marks 0
+    set reasons [::review::applyMarks blunder -120 0 -where "ply 4" \
+        -onMove ::ord::onMove]
+    checkEq "$amb already there is kept with the option off" \
+        [fakeGet [fakeAtPly 4] nags] [list $amb ??]
+    checkEq "and nothing is reported" $reasons {}
+    ::review::reset
+    fakeBoard {e2e4 e7e5 g1f3 b8c6}
+    fakeCursorAt [fakeAtPly 4]
+    fakeSet [fakeAtPly 4] nags [list $amb]
+    set reasons [::review::applyMarks blunder -120 0 -where "ply 4" \
+        -onMove ::ord::onMove]
+    checkEq "$amb is replaced by the band's symbol with the option on" \
+        [fakeGet [fakeAtPly 4] nags] {?? =+}
+    checkEq "with nothing to report" $reasons {}
+}
 ::review::reset
 
 # A variation of the game's first move: the position before index 1 is the root,

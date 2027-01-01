@@ -2224,19 +2224,14 @@ proc ::reviewdriver::writeResults {p results} {
         if {$mapPlies > 0 && $planPlies >= $mapPlies} { set wholeGame 1 }
     }
     # The position assessment is decoupled from the move mark and written only
-    # where the position's band changes (::review::assessmentChanges). A game
+    # where the position's band changes from the band last written. A game
     # starts from the equal band; Move Comment names one move, so its start is
     # the band of the position before that move - the single-move case of the
-    # same rule. Book and unscored moves are absent from `scores`, so the last
-    # band carries over.
-    set scores {}
-    foreach ply [dict get $p plan] {
-        if {$ply <= $bookEnd} { continue }
-        if {![dict exists $verdicts $ply]} { continue }
-        lassign [dict get $verdicts $ply] label base eval_cp
-        lappend scores [list $ply $eval_cp]
-    }
-    set startBand "="
+    # same rule. Book and unscored moves carry the band over. The band advances
+    # only when its assessment is in the game: an assessment the diagram took
+    # the move-before's last mark from, or a comment that never landed, leaves
+    # the band pending for the next scored move rather than losing the change.
+    set lastBand "="
     if {!$wholeGame && [llength [dict get $p plan]] == 1} {
         set only [lindex [dict get $p plan] 0]
         set cpBefore ""
@@ -2248,11 +2243,10 @@ proc ::reviewdriver::writeResults {p results} {
             set mover ""
             catch { set mover [dict get $sides [expr {$only - 1}]] }
             set whiteCp [expr {$mover eq "b" ? -$cpBefore : $cpBefore}]
-            set startBand [::review::assessmentNag $whiteCp]
-            if {$startBand eq ""} { set startBand "=" }
+            set lastBand [::review::assessmentNag $whiteCp]
+            if {$lastBand eq ""} { set lastBand "=" }
         }
     }
-    set assessPlan [::review::assessmentChanges $scores $startBand]
     foreach ply [dict get $p plan] {
         if {$ply <= $bookEnd} {
             # In the book: theory, not a verdict. No [%eval] and no variation,
@@ -2304,10 +2298,12 @@ proc ::reviewdriver::writeResults {p results} {
             # diagram refused for want of the slot) cannot happen.
             set marks [::review::markSet $label $eval_cp]
             set nag [dict get $marks nag]
-            # The assessment this move was planned, when its band changed; ""
-            # when the band held, so the move carries no assessment of its own.
+            # The assessment this move's own band calls for, when it differs
+            # from the band last written; "" when the band held, so the move
+            # carries no assessment of its own.
+            set band [::review::assessmentNag $eval_cp]
             set assess ""
-            catch { set assess [dict get $assessPlan $ply] }
+            if {$band ne "" && $band ne $lastBand} { set assess $band }
             set marks [dict create nag $nag assess $assess]
             set diagramFirst 0
             if {$assess ne "" && $diagram} {
@@ -2354,6 +2350,19 @@ proc ::reviewdriver::writeResults {p results} {
             # the game, which is what the review is for; reporting the pass as
             # failed over a NAG it could not place was wrong.
             foreach e $markErr { lappend warnings $e }
+            # The band advances only when its assessment is really on the move:
+            # the diagram took the move-before's last mark, or the move had no
+            # room for it - the band stays pending, so the next scored move
+            # writes it instead of the change being lost.
+            set assessLanded [expr {$assess ne "" && !$diagramFirst}]
+            if {$assessLanded} {
+                foreach why $markErr {
+                    if {[string first "no room for the $assess assessment" $why] >= 0} {
+                        set assessLanded 0
+                    }
+                }
+            }
+            if {$assessLanded} { set lastBand $assess }
             if {$err ne "" || $markFail ne ""} {
                 # A mark the move had no room for is a warning; a writer that
                 # threw is a move this pass failed to annotate.
@@ -2449,15 +2458,30 @@ proc ::reviewdriver::writeLine {p results} {
     set engineName ""
     catch { set engineName [lindex [dict get $p engine] 0] }
     set verdicts [::reviewdriver::verdicts $map $results]
-    # The line's assessment policy: the same band-change rule as the main line,
-    # over the line's scored nodes in line order, starting from the equal band.
-    set scores {}
-    foreach i [dict get $p plan] {
-        if {![dict exists $verdicts $i]} { continue }
-        lassign [dict get $verdicts $i] label base eval_cp
-        lappend scores [list $i $eval_cp]
+    # The line's assessment policy is the main line's: the band last written,
+    # starting from the equal band - or, for a single-node Move Comment inside a
+    # variation, from the band of the position before that move, which the pass
+    # searched as index - 1. The band advances only when its assessment is in
+    # the game: one the diagram took the node-before's last mark from, or one the
+    # node had no room for, leaves the band pending for the next scored node
+    # rather than losing the change.
+    set lastBand "="
+    if {[llength [dict get $p plan]] == 1} {
+        set only [lindex [dict get $p plan] 0]
+        set cpBefore ""
+        catch {
+            set cpBefore [::reviewdriver::lineScore \
+                [dict get [dict get $results [expr {$only - 1}]] 1]]
+        }
+        if {$cpBefore ne ""} {
+            set sides [::reviewdriver::sides $map]
+            set mover ""
+            catch { set mover [dict get $sides [expr {$only - 1}]] }
+            set whiteCp [expr {$mover eq "b" ? -$cpBefore : $cpBefore}]
+            set lastBand [::review::assessmentNag $whiteCp]
+            if {$lastBand eq ""} { set lastBand "=" }
+        }
     }
-    set assessPlan [::review::assessmentChanges $scores "="]
     foreach i [dict get $p plan] {
         # A node with no verdict was not measured: leave the previous review's
         # comment and marks exactly as they were rather than half-clearing it.
@@ -2469,41 +2493,60 @@ proc ::reviewdriver::writeLine {p results} {
         if {[::review::variationWanted $label]} {
             set lines [::reviewdriver::lines $results [expr {$i - 1}] $mpv]
         }
+        # The assessment this node's own band calls for, when it differs from the
+        # band last written; "" when the band held.
+        set band [::review::assessmentNag $eval_cp]
         set assess ""
-        catch { set assess [dict get $assessPlan $i] }
+        if {$band ne "" && $band ne $lastBand} { set assess $band }
         set marks [dict create nag [::review::nagForLabel $label] assess $assess]
         set err [::review::writeNode $map $i $label $eval_cp $lines $engineName $base $marks]
-        if {$err eq ""} {
-            incr written
-            continue
-        }
-        # writeNode answers with a list of reasons: one move's verdict can land
-        # while its alternatives are refused, and each reason is kept as its own
-        # entry (the same vocabulary writeResults reports in). A reason about a
-        # mark that would not fit - "index 3: no room for the ?? mark", the
-        # assessment or the diagram - is a warning: the node's verdict comment
-        # and its [%eval] are in the game, so the node was written.
-        # "the diagram took the last mark, = left out" is the same kind of miss,
-        # chosen rather than forced: writeNode writes the marks for a line node -
-        # including the diagram on the node before, and the reservation that
-        # keeps it - and reports the assessment it left out. Anything else is a
-        # node this pass could not address, and it is counted failed.
         set stale 0
         set refused 0
-        foreach why $err {
-            if {[string first "no room for the" $why] >= 0 ||
-                [string first "took the last mark" $why] >= 0} {
-                lappend warnings $why
-                continue
+        if {$err eq ""} {
+            incr written
+        } else {
+            # writeNode answers with a list of reasons: one move's verdict can
+            # land while its alternatives are refused, and each reason is kept as
+            # its own entry (the same vocabulary writeResults reports in). A
+            # reason about a mark that would not fit - "index 3: no room for the
+            # ?? mark", the assessment or the diagram - is a warning: the node's
+            # verdict comment and its [%eval] are in the game, so the node was
+            # written. "the diagram took the last mark, = left out" is the same
+            # kind of miss, chosen rather than forced: writeNode writes the marks
+            # for a line node - including the diagram on the node before, and the
+            # reservation that keeps it - and reports the assessment it left out.
+            # Anything else is a node this pass could not address, and it is
+            # counted failed.
+            foreach why $err {
+                if {[string first "no room for the" $why] >= 0 ||
+                    [string first "took the last mark" $why] >= 0} {
+                    lappend warnings $why
+                    continue
+                }
+                lappend errors $why
+                set refused 1
+                # The line is not the one the map described - an anchor
+                # renumbered under the write - so this node cannot be addressed,
+                # and neither can any node after it on the same line: nothing
+                # further is written.
+                if {[string first "is not on this line" $why] >= 0} { set stale 1 }
             }
-            lappend errors $why
-            set refused 1
-            # The line is not the one the map described - an anchor renumbered
-            # under the write - so this node cannot be addressed, and neither can
-            # any node after it on the same line: nothing further is written.
-            if {[string first "is not on this line" $why] >= 0} { set stale 1 }
+            if {$refused} { incr failed } else { incr written }
         }
-        if {$refused} { incr failed } else { incr written }
+        # The band advances only when its assessment is on the node: the diagram
+        # took the node-before's last mark, the node had no room for it, or the
+        # node itself was refused - the change stays pending for the next scored
+        # node.
+        set assessLanded [expr {$assess ne "" && !$refused}]
+        if {$assessLanded} {
+            foreach why $err {
+                if {[string first "took the last mark" $why] >= 0 ||
+                    [string first "no room for the $assess assessment" $why] >= 0} {
+                    set assessLanded 0
+                }
+            }
+        }
+        if {$assessLanded} { set lastBand $assess }
         if {$stale} { break }
     }
     return [dict create written $written failed $failed errors $errors warnings $warnings]

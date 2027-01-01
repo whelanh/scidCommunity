@@ -1250,9 +1250,12 @@ proc ::review::assessmentNag {eval_cp} {
     return [::review::scoreToNag [expr {$eval_cp / 100.0}]]
 }
 
-# The symbols an assessment can be, for taking one off the move.
+# The symbols an assessment can be, for taking one off the move. The nine bands
+# the review writes, and the two ambiguous symbols a game may already carry -
+# "~" (unclear) and "~=" (unclear, level) - which are the same kind of position
+# assessment, so the Replace option treats them alike.
 proc ::review::assessmentNags {} {
-    return {= += +/- +- +-- =+ -/+ -+ --+}
+    return {= ~ += =+ +/- -/+ +- -+ +-- --+ ~=}
 }
 
 # Put `nag` on the move as its one assessment, keeping every other NAG. AddNag
@@ -1456,8 +1459,10 @@ proc ::review::markSet {label eval_cp} {
 
 # The assessment a move is given on its own: the band of the position after the
 # move when it differs from the equal band a game starts on. "" while the band
-# stays equal or there is no score. A pass with neighbours uses
-# ::review::assessmentChanges over the whole line instead.
+# stays equal or there is no score. A pass with neighbours carries the band
+# forward itself (::reviewdriver::writeResults and writeLine) and advances it
+# only when the assessment is really written, so a band the diagram's last mark
+# displaces stays pending for the next scored move.
 proc ::review::assessmentOnChange {eval_cp {last "="}} {
     set band [assessmentNag $eval_cp]
     if {$band eq "" || $band eq $last} { return "" }
@@ -1473,7 +1478,9 @@ proc ::review::assessmentOnChange {eval_cp {last "="}} {
 # A band is written only where it differs from the last one written, so the
 # first assessment appears at the move that first tips the balance, nothing is
 # repeated while the band holds, and a return to equal writes "=". Returns a
-# dict ply -> assessment symbol.
+# dict ply -> assessment symbol. The writers walk a pass move by move instead,
+# so a band whose assessment could not be placed stays pending; this answers the
+# same rule over a whole list at once and is what the harnesses pin it with.
 proc ::review::assessmentChanges {scores {start "="}} {
     set last $start
     set out [dict create]

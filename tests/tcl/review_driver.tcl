@@ -1606,8 +1606,9 @@ set ::runProgress {}
 # symbol is then indistinguishable from it.
 dict set ::fakeComments 2 "A fine move."
 dict set ::fakeNags 2 "!?"
-# A hand-made assessment on a move with no review label. The best verdict has
-# no mark, so it must not keep an assessment the [%eval] does not support.
+# A hand-made assessment on a move whose verdict is the best (no mark, band
+# unchanged). Nothing is cleared any more, so the quiet verdict leaves the
+# user's own assessment on the move alone.
 dict set ::fakeNags 1 "+-"
 
 checkEq "the first review starts" [::reviewdriver::run $runcfg] ""
@@ -1704,6 +1705,52 @@ catch { set diag [dict get $::fakeNags 3] }
 checkEq "and its diagram stays" $diag "D"
 checkEq "the board ends where the user left it" [list $::fakeLoc $::fakeLevel] {2 0}
 checkEq "and the driver says the restore was exact" [dict get $st restored] 1
+
+puts "a band change the diagram's last mark displaces is written at the next scored move"
+
+# The move before a blunder arrives with six marks, so its last free slot goes to
+# the diagram and the band change the blunder brings (+-) has nowhere to go. The
+# band is then pending, not lost: the next scored move in the same band carries
+# it, and a move that does not change the band repeats nothing.
+::review::reset
+::review::setValue var_lines 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeComment ""
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+dict set ::fakeNags 1 {N x RR B $158 $159}
+checkEq "the pass over a full move starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -30 cp 0 c7c5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "every move was written" [dict get $st written] 4
+checkEq "the blunder carries its mark and no assessment" [nagsAt 2] "??"
+checkEq "the diagram took the predecessor's last mark" \
+    [list [llength [nagsAt 1]] [lindex [nagsAt 1] end]] {7 D}
+check "the displaced band change is the warning" \
+    [expr {[string first {ply 2: the diagram took the last mark, +- left out} \
+        [warnText $st]] >= 0}]
+checkEq "the next scored move writes the pending band" [nagsAt 3] "+-"
+checkEq "and the move after it repeats nothing" [nagsAt 4] ""
+::review::reset
 
 puts "a mark is replaced on the move it belongs to"
 
@@ -4216,6 +4263,28 @@ checkEq "no coach prose" $::coachStarts {}
 checkEq "no opening mark" $::openingMarks {}
 checkEq "no tactical exercise" $::tacticalCalls {}
 checkEq "and no Annotator tag" $::tagWrites {}
+
+# The variation's Move Comment starts from the band of the position before the
+# node, the single-move case of the main line's rule - not from equality. Here
+# the position before is +1.00 for the mover's opponent (Black -1.00 = White
+# +1.00, band +=) and the move keeps +1.00, so the band is unchanged and no
+# assessment is written; a start from "=" would have added one.
+set var [lineSetup]
+fakeCursorAt [lindex $var 0]
+set ::sent {}
+set ::events {}
+::enginewin::reviewMove 1
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -100 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -20 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the variation Move Comment writes its verdict" \
+    [fakeGet [lindex $var 0] comment] [verdict {[best] [%eval +1.00]}]
+checkEq "and no assessment, the band unchanged from the position before" \
+    [fakeGet [lindex $var 0] nags] ""
 
 puts "\nGame Review's progress: one job, the variation's position, a finish"
 

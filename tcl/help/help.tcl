@@ -3170,8 +3170,10 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   falls back to the next word in its chain - Brilliant, Great and Forced to
   <b>Best</b>, Missed chance to its base grade (<b>Inaccuracy</b>,
   <b>Mistake</b> or <b>Blunder</b>) - and writes no word when none of them is
-  ticked; <b>Book</b> has no fallback. The review's own verdicts, the report
-  and the coach are untouched, and a later review replaces the old word rather
+  ticked; <b>Book</b> has no fallback. The review's own verdicts and the coach
+  are untouched, and the report's move tally and key moments follow the boxes
+  too - its accuracy, ACPL, performance rating and phases do not. A later
+  review replaces the old word, in the current language and English, rather
   than stacking a second.
   </p>
   <p>
@@ -3182,7 +3184,8 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   the move where the band differs from the last one written, starting from the
   equal band, so the first assessment appears where the balance first tips and
   a return to equal writes <b>=</b>. A quiet move can carry one, and a marked
-  move may carry none.
+  move may carry none. An assessment the diagram's last mark on the move before
+  displaces, or the move has no room for, is written at the next scored move.
   </p>
 
   <h3>The Coach tab</h3>
@@ -3193,9 +3196,10 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   the fields below; a preset records which key field its provider uses, never
   the key), <b>LLM Provider</b>, the two time limits, and the provider's
   endpoint, key, model, reasoning-effort and Get-key controls. One <b>OK</b> row
-  serves both tabs: OK checks the coach fields, applies the review rows and
-  writes the options file, staying open with the reason on its own line if
-  anything is refused; <b>Cancel</b> closes without keeping either tab's edit.
+  serves all three tabs: OK checks the coach fields, applies the review rows
+  and the label boxes and writes the options file, staying open with the reason
+  on its own line if anything is refused; <b>Cancel</b> closes without keeping
+  any tab's edit.
   </p>
   <p>
   The two time limits answer different questions. <b>Total time limit
