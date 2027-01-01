@@ -76,13 +76,13 @@ menuText P FileMaintName "Pisownia nazw" 0 {Narzędzia do edycji i sprawdzania p
 menuText P FileMaintNameEditor "Edytor nazw" 0 \
   {Otwórz lub zamknij okno edytora nazw}
 menuText P FileMaintNamePlayer "Sprawdź pisownię nazwisk graczy..." 11 \
-  {Sprawdź pisownię nazwisk graczy za pomocą pliku pliku sprawdzania pisowni}
+  {Sprawdź pisownię nazwisk graczy za pomocą pliku sprawdzania pisowni}
 menuText P FileMaintNameEvent "Sprawdź pisownię nazw turniejów..." 11 \
-  {Sprawdź pisownię nazw turniejów za pomocą pliku pliku sprawdzania pisowni}
+  {Sprawdź pisownię nazw turniejów za pomocą pliku sprawdzania pisowni}
 menuText P FileMaintNameSite "Sprawdź pisownię nazw miejsc..." 11 \
-  {Sprawdź pisownię nazw miejsc za pomocą pliku pliku sprawdzania pisowni}
+  {Sprawdź pisownię nazw miejsc za pomocą pliku sprawdzania pisowni}
 menuText P FileMaintNameRound "Sprawdź pisownię nazw rund..." 11 \
-  {Sprawdź pisownię nazw rund za pomocą pliku pliku sprawdzania pisowni}
+  {Sprawdź pisownię nazw rund za pomocą pliku sprawdzania pisowni}
 menuText P FileReadOnly "Tylko do odczytu..." 0 \
   {Ustaw bieżącą bazę danych jako tylko do odczytu, aby zapobiec wprowadzaniu zmian}
 menuText P FileSwitch "Przełącz bazę danych" 0 \
@@ -127,9 +127,9 @@ menuText P EditNullMove "Posunięcie zerowe" 0 {Wstaw posunięcie zerowe (pomiń
 menuText P EditSetup "Ustaw pozycję..." 0 \
   {Ustaw pozycję początkową tej partii}
 menuText P EditCopyBoard "Kopiuj pozycję jako FEN" 6 \
-  {Skopiuj bieżącą pozycję w formacie FEN do zaznaczenia tekstu (schowka)}
+  {Skopiuj aktualną pozycję w notacji FEN do schowka}
 menuText P EditPasteBoard "Wklej pozycję jako FEN" 12 \
-  {Ustaw pozycję początkową na podstawie zaznaczonego tekstu (schowka)}
+  {Ustaw pozycję początkową na podstawie tekstu ze schowka}
 menuText P ConfigureScid "Preferencje..." 0 {Konfiguruj wszystkie opcje SCID}
 
 # Game menu:
@@ -187,7 +187,7 @@ menuText P WindowsECO "Przeglądarka ECO" 0 {Otwórz lub zamknij okno przegląda
 menuText P WindowsStats "Okno statystyk" 0 \
   {Otwórz lub zamknij okno statystyk filtra}
 menuText P WindowsTree "Okno drzewa wariantów" 0 {Otwórz lub zamknij okno drzewa wariantów}
-menuText P WindowsBook "Okno książki debiutowej" 0 {Otwórz lub zamknij okno książki}
+menuText P WindowsBook "Okno książki debiutowej" 0 {Otwórz lub zamknij okno książki debiutowej}
 menuText P WindowsCorrChess "Okno gry korespondencyjnej" 0 {Otwórz lub zamknij okno szachów korespondencyjnych}
 menuText P WindowsGraph "Wykres analizy" 0 {Otwórz okno wykresu z czasami posunięć i ocenami}
 menuText P WindowsWebInterface "Interfejs WWW" 0 {Uruchom interfejs WWW i otwórz go w przeglądarce (udostępnia katalog baz danych i ostatnio używane bazy)}
@@ -208,8 +208,8 @@ translate P EpdStripOpcodes {Usuń kody operacyjne...}
 translate P EpdAnnotateTime {Sekund na pozycję}
 translate P EpdCountBestMoves {Zlicz najlepsze posunięcia}
 translate P EpdSaveLog {Zapisz wyniki do pliku}
-# EPD headless analysis: status text and the reasons the session reports.
-# The EpdEngine* strings are fragments shown after the "%s" above them.
+# Analiza EPD bez interfejsu graficznego: tekst statusu i przyczyny zgłaszane przez sesję.
+# Ciągi EpdEngine* to fragmenty wyświetlane po znajdującym się nad nimi "%s".
 translate P EpdAnalysisTitle {Analiza EPD}
 translate P EpdAnalysisRunning {Inna analiza EPD jest już uruchomiona.}
 translate P EpdAnalysisMinTime {Czas analizy musi wynosić co najmniej 1 sekundę.}
@@ -256,7 +256,7 @@ menuText P ToolsEngineTournament "Turniej silników"  0 {Rozpocznij turniej mię
 menuText P ToolsTimeAnalysis "Analiza czasu" 0 {Pokaż wykres czasu na zegarze dla bieżącej partii}
 menuText P ToolsBookTuning "Dostrajanie książki debiutowej" 0 {Dostrajanie książki debiutowej}
 menuText P ToolsCtgConvert "Konwertuj CTG na OBR..." 0 {Konwertuj książkę debiutową ChessBase w formacie CTG na format OpenBook Rich (.obr)}
-menuText P ToolsOpeningBuilder "Otwieranie Konstruktora..." 0 {Dodaj do otwartej gry, z pozycji planszy, linie repertuaru do przestudiowania}
+menuText P ToolsOpeningBuilder "Kreator repertuaru..." 0 {Dodaj do otwartej partii, od aktualnej pozycji, warianty repertuaru do nauki}
 menuText P ToolsRapidAnnotate "Adnotacje z wykresu analizy silnika" 0 {Zapisz oceny i adnotacje z wykresu analizy silnika w bieżącej partii (Ctrl+Shift+A)}
 menuText P ToolsDownloadTWIC "Pobierz partie TWIC" 0 {Pobierz najnowsze partie z The Week In Chess (TWIC)}
 menuText P ToolsConnectHardware "Podłącz urządzenie..." 8 {Jak podłączyć elektroniczną szachownicę (e-board)}
@@ -295,8 +295,8 @@ menuText P ToolsImportExportFolder "Importuj/Eksportuj katalog baz danych..." 0 
 menuText P DbImportLumbra "Importuj Lumbra Gigabase" 7 {Importuj bazę Lumbra Gigabase do nowej lub otwartej bazy      danych,  pomijając partie, które już się w niej znajdują}
 menuText P DbImportAjedrezCorr "Importuj partie korespondencyjne Ajedrez" 8 {Pobierz partie korespondencyjne z        Ajedrez    Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
 menuText P DbImportAjedrezOTB "Importuj partie turniejowe Ajedrez OTB" 16 {Pobierz partie rozegrane przy szachownicy    z Ajedrez Data do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
-menuText P DbImportMillionBase "Importuj milion baz" 7 {Pobierz MillionBase 3.45 do nowej lub otwartej bazy danych, pomijając gry, które już posiada}
-menuText P ToolsDownloadManager "Menedżer pobierania..." 0 {Pobierz silniki, silniki chmurowe, bazy danych i badania}
+menuText P DbImportMillionBase "Importuj MillionBase" 7 {Pobierz MillionBase 3.45 do nowej lub otwartej bazy danych, pomijając partie, które już się w niej znajdują}
+menuText P ToolsDownloadManager "Menedżer pobierania..." 0 {Pobierz silniki, silniki chmurowe, bazy danych i opracowania}
 menuText P FileImportRTF "Importuj partię RTF..." 0 \
   {Importuj partię z pliku RTF utworzonego przez scidCommunity}
 menuText P ToolsStartEngine1 "Uruchom silnik 1" 13  {Uruchom silnik 1}
@@ -359,7 +359,7 @@ menuText P OptionsRepetitionDialog "Okno dialogowe" 0 {Wyświetl okno dialogowe,
 translate P RepetitionTwice {Powtórzenie pozycji po raz drugi}
 translate P RepetitionThreefold {Remis — trzykrotne powtórzenie pozycji}
 menuText P OptionsMovesSpace "Dodaj spacje po nr posunięcia" 0 {Dodaj odstępy po numerze posunięcia}
-menuText P OptionsMovesEngineMoveNumbers "Przesuń liczby w oknie silnika" 0 {Pokaż numery ruchów w liniach okna silnika}
+menuText P OptionsMovesEngineMoveNumbers "Nr posunięć w oknie silnika" 0 {Pokazuj nr posunięć w wariantach wyświetlanych w oknie silnika}
 menuText P OptionsMovesLichess "Format adnotacji Lichess/ChessBase" 0 {Używaj formatu Lichess/ChessBase dla znaczników pól i strzałek}
 menuText P OptionsMovesKey "Uzupełnianie z klawiatury" 0 \
   {Włącz lub wyłącz automatyczne uzupełnianie posunięć z klawiatury}
@@ -396,12 +396,12 @@ translate P OptionsThemeOmarchy {Użyj motywu Omarchy}
 menuText P OptionsSave "Zapisz opcje" 0 "Zapisz wszystkie ustawienia do pliku $::optionsFile"
 menuText P OptionsAutoSave "Zapisz opcje przy zamykaniu" 0 \
   {Automatycznie zapisuj wszystkie opcje przy zamykaniu Scid}
-
+  
 # Help menu:
 menuText P Help "Pomoc" 0
 menuText P HelpContents "Spis treści" 0 {Pokaż stronę ze spisem treści pomocy}
 menuText P HelpIndex "Indeks" 0 {Pokaż stronę indeksu pomocy}
-menuText P HelpGuide "Skrócony przewodnik" 0 {Pokaż stronę krótkiego przewodnika}
+menuText P HelpGuide "Skrócony przewodnik" 0 {Pokaż stronę skróconego przewodnika}
 menuText P HelpHints "Wskazówki" 0 {Pokaż stronę ze wskazówkami}
 menuText P HelpContact "Dane kontaktowe" 1 {Pokaż stronę z danymi kontaktowymi}
 menuText P HelpTip "Porada dnia" 0 {Pokaż przydatną poradę dotyczącą Scid}
@@ -422,7 +422,7 @@ translate P UpdateDownloadFailed "Nie udało się pobrać aktualizacji. Spróbuj
 
 # Toolbar tooltips:
  menuText P RotateBoard "Obróć szachownicę" 0 {Obróć szachownicę}
-
+ 
 # Game info box popup menu:
  menuText P GInfoHideNext "Ukryj następne posunięcie" 0
 menuText P GInfoMaterial "Pokaż wartości materialne" 0
@@ -533,125 +533,125 @@ translate P LichessPuzzlesRated {Rankingowe}
 translate P LichessPuzzlesGame {Partia}
 translate P LichessPuzzlesNoNew {Nie znaleziono nowych zadań dla tych ustawień.\n\nSpróbuj zmienić motyw, poziom trudności lub kolor bierek.}
 # Opening Builder (tcl/tools/opening_builder_ui.tcl)
-translate P ObuilderTitle {Otwieranie Konstruktora}
-translate P ObuilderIntro {Dodaje do otwartej gry, z pozycji planszy, podstawowe linie do nauki. Baza danych gier podaje ruchy: Twoje są te, które wybierają silni gracze, przeciwnik to te, z którymi prawdopodobnie się spotkasz. Oceny silnika chmury Lichess sprawdzają je i oceniają, gdzie kończy się każda linia. Ruchy już zawarte w grze pozostają.}
+translate P ObuilderTitle {Kreator repertuaru}
+translate P ObuilderIntro {Dodaje do otwartej partii, od aktualnej pozycji, najważniejsze warianty do nauki. Posunięcia pochodzą z bazy partii: Twoje wybierają silni gracze, a posunięcia przeciwnika to te, które możesz napotkać. Oceny silnika z chmury Lichess weryfikują je i określają koniec każdego wariantu. Posunięcia z partii pozostają bez zmian.}
 translate P ObuilderRepertoire {Repertuar}
-translate P ObuilderLevel {Zasięg}
-translate P ObuilderLevelTip {Ile odpowiedzi przeciwnika obejmuje plik. Nie wybiera twoich ruchów: robi to średnie Elo i styl twoich przeciwników. Szybkie przygotowanie: kilka linijek do przejrzenia przed grą. Klub: odpowiedzi spotykały się najczęściej. Turniej: plik do nauki i gry. Encyklopedia: także rzadkie odpowiedzi. Każdy wybór wypełnia pola Zaawansowane.}
-translate P ObuilderLevelDesc_quick {Tylko główne odpowiedzi, do przejrzenia przed grą: do %s linii, %s porusza się głęboko}
-translate P ObuilderLevelDesc_club {Odpowiedzi, które spotkasz najczęściej: do %s linii, %s porusza głęboko}
-translate P ObuilderLevelDesc_tournament {Także mniej popularne odpowiedzi, dzięki którym niewielu przeciwników może Cię zaskoczyć: do %s linii, %s schodzi głęboko}
-translate P ObuilderLevelDesc_encyclopedic {Prawie wszystko, co jest odtwarzane, także rzadkie odpowiedzi: do %s linii, %s porusza się głęboko}
+translate P ObuilderLevel {Zakres}
+translate P ObuilderLevelTip {Określa, ile odpowiedzi przeciwnika uwzględnia plik. Nie decyduje o wyborze Twoich posunięć — zależy to średniego rankingu Elo przeciwników i stylu gry. Szybkie przygotowanie: kilka wariantów do przejrzenia przed partią. Klubowy: najczęściej spotykane odpowiedzi. Turniejowy: repertuar do nauki i gry. Encyklopedyczny: także rzadkie odpowiedzi. Każdy wybór ustawia opcje Zaawansowane.}
+translate P ObuilderLevelDesc_quick {Tylko główne odpowiedzi, do przejrzenia przed partią: maks. %s wariantów, głębokość %s posunięć}
+translate P ObuilderLevelDesc_club {Odpowiedzi spotykane najczęściej: maks. %s wariantów, głębokość %s posunięć}
+translate P ObuilderLevelDesc_tournament {Także rzadsze odpowiedzi, by przeciwnicy nie mogli Cię zaskoczyć: maks. %s wariantów, głębokość %s posunięć}
+translate P ObuilderLevelDesc_encyclopedic {Prawie wszystkie spotykane posunięcia, także rzadkie odpowiedzi: maks. %s wariantów, głębokość %s posunięć}
 translate P ObuilderLevel_quick {Szybkie przygotowanie}
-translate P ObuilderLevel_club {Klub}
-translate P ObuilderLevel_tournament {Turniej}
+translate P ObuilderLevel_club {Klubowy}
+translate P ObuilderLevel_tournament {Turniejowy}
 translate P ObuilderLevel_encyclopedic {Encyklopedyczny}
-translate P ObuilderCustom {Zwyczaj}
-translate P ObuilderOppElo {Średnie Elo Twoich przeciwników}
-translate P ObuilderOppEloHelp {Czy spotkasz też silniejszych graczy? Zwiększ zasięg, a nie Elo.}
-translate P ObuilderOppEloTip {Średnia ocena przeciwników, których się spodziewasz: dla jednego wydarzenia, tego wydarzenia; w przeciwnym razie przeciwników z ostatniego roku. To decyduje obie strony. Ich odpowiedzi są ważone na podstawie ostatnich gier przeciwników w promieniu 200 punktów; im mniej ich jest, tym bardziej liczy się cała baza danych. Twoje ruchy są wybierane przez graczy o co najmniej tej ocenie (od 2400 w górę: co najmniej 2400, powyżej tej liczby gier jest za mało). Pilnik radzi sobie także z silniejszymi przeciwnikami: opuszczają go rzadziej niż przeciętni. 0 = każdy przeciwnik.}
-translate P ObuilderStyle {Styl Twoich ruchów}
-translate P ObuilderStyle_main {Główne linie}
-translate P ObuilderStyleDesc_main {Ruchy, którymi grają najmocniejsi gracze}
-translate P ObuilderStyleTip_main {Przy każdym twoim ruchu ten, który jest wykonywany najczęściej w grach, w których twoja strona ma ocenę co najmniej Elo przeciwników (Zaawansowane: Minimalne Elo dla moich ruchów).}
-translate P ObuilderStyle_trending {Trendy}
-translate P ObuilderStyleDesc_trending {Co silni gracze wybierają najczęściej w ostatnich latach}
-translate P ObuilderStyleTip_trending {Ruch z największym udziałem wśród gier silnych graczy ostatnich lat (Zaawansowane: Ostatnie lata).}
-translate P ObuilderStyle_sidelines {Linie boczne}
-translate P ObuilderStyleDesc_sidelines {Mniej grane, ale rozsądne ruchy: zaskakują przeciwnika}
-translate P ObuilderStyleTip_sidelines {Posunięcie z 2-15% gier, które jest co najmniej tak samo dobre jak posunięcie główne: poprzez ocenę chmury (w granicach 0,3 najlepszego), jeśli jest jeden, w przeciwnym razie zielony lub ! /!? posunięcie książkowe, w przeciwnym razie wynik skorygowany o liczbę gier i występ jako wysoki.}
-translate P ObuilderStyle_sharp {Ostry}
-translate P ObuilderStyleDesc_sharp {Złożone pozycje i decydujące wyniki}
-translate P ObuilderStyleTip_sharp {Kilka remisów i wynik co najmniej 45%; królowie osadzeni na przeciwległych skrzydłach przemawiają na jego korzyść.}
+translate P ObuilderCustom {Własny}
+translate P ObuilderOppElo {Średni ranking Elo przeciwników}
+translate P ObuilderOppEloHelp {Spodziewasz się także silniejszych graczy? Zwiększ zakres, a nie ranking Elo.}
+translate P ObuilderOppEloTip {Średni ranking Elo spodziewanych przeciwników: w jednym turnieju , w pozostałych przypadkach — przeciwników z ostatniego roku. Wartość ta wpływa na posunięcia obu stron. Odpowiedzi przeciwników są ważone na podstawie ostatnich partii z graczami o rankingu różniącym się najwyżej o 200 punktów. Im mniej takich partii, tym większe znaczenie ma cała baza. Twoje posunięcia pochodzą z partii graczy o rankingu co najmniej równym tej wartości (od 2400 wzwyż przyjmowane jest 2400 z powodu małej liczby partii). Uwzględniani są też silniejsi przeciwnicy, którzy rzadziej odchodzą od repertuaru. 0 = wszyscy przeciwnicy.}
+translate P ObuilderStyle {Styl Twoich posunięć}
+translate P ObuilderStyle_main {Główne warianty}
+translate P ObuilderStyleDesc_main {Najczęściej wybierane posunięcia silnych graczy}
+translate P ObuilderStyleTip_main {W każdej pozycji wybierane jest posunięcie najczęściej rozgrywane w partiach, w których ranking Twojej strony wynosi co najmniej tyle, co ranking Elo przeciwników (Zaawansowane: Minimalny ranking dla moich posunięć).}
+translate P ObuilderStyle_trending {Popularne}
+translate P ObuilderStyleDesc_trending {Posunięcia najczęściej wybierane przez silnych graczy w ostatnich latach}
+translate P ObuilderStyleTip_trending {Posunięcie o największym udziale w partiach silnych graczy z ostatnich lat (Zaawansowane: Ostatnie lata).}
+translate P ObuilderStyle_sidelines {Rzadziej grane warianty}
+translate P ObuilderStyleDesc_sidelines {Rzadziej grane, ale poprawne posunięcia, które mogą zaskoczyć przeciwnika}
+translate P ObuilderStyleTip_sidelines {Posunięcie występujące w 2–15% partii, co najmniej tak dobre jak główne: według oceny z chmury (różnica nie większa niż 0,3 od najlepszego posunięcia), jeśli jest dostępna; w przeciwnym razie oznaczone na zielono lub symbolami ! / !? w książce debiutowej; a jeśli nie ma takiej oceny, na podstawie wyniku skorygowanego o liczbę partii i równie wysokiego rankingu wynikowego.}
+translate P ObuilderStyle_sharp {Ostra gra}
+translate P ObuilderStyleDesc_sharp {Skomplikowane pozycje i rozstrzygnięte wyniki}
+translate P ObuilderStyleTip_sharp {Niewiele remisów i wynik co najmniej 45%; roszady na przeciwległych skrzydłach zwiększają szanse wyboru takiego posunięcia.}
 translate P ObuilderStyle_gambits {Gambity}
-translate P ObuilderStyleDesc_gambits {Materiał przekazany w ramach inicjatywy i rozwoju}
-translate P ObuilderStyleTip_gambits {W najczęściej rozgrywanej kontynuacji twoja strona jest co najmniej pionkiem w dół w ciągu kilku półruchów; nadal musi uzyskać wynik co najmniej 42%, a przy ocenie chmur nie gorszy niż około -0,7.}
-translate P ObuilderStyle_solid {Solidny}
-translate P ObuilderStyleDesc_solid {Ciche pozycje, wymiany i niewielkie ryzyko}
+translate P ObuilderStyleDesc_gambits {Poświęcenie materiału w zamian za inicjatywę i rozwój}
+translate P ObuilderStyleTip_gambits {W najczęściej granej kontynuacji Twoja strona traci co najmniej piona w ciągu kilku półposunięć. Mimo to wynik musi wynosić co najmniej 42%, a ocena z chmury nie może być gorsza niż około -0,7.}
+translate P ObuilderStyle_solid {Solidna gra}
+translate P ObuilderStyleDesc_solid {Spokojne pozycje, wymiany i niewielkie ryzyko}
 translate P ObuilderStyleTip_solid {Wiele remisów, wynik co najmniej 48% i wymiana figur w ciągu kilku półposunięć.}
-translate P ObuilderStyleFallback {W pozycjach %s styl nie znalazł ruchu: zastosowano tam linie główne.}
+translate P ObuilderStyleFallback {W %s pozycjach nie znaleziono posunięcia pasującego do wybranego stylu. Zastosowano tam styl „Główne warianty”.}
 translate P ObuilderSources {Źródła}
-translate P ObuilderDatabase {Referencyjna baza danych}
-translate P ObuilderDatabaseTip {Gry, z których pochodzą statystyki. W pierwszej kolejności wybierana jest baza danych otwartego okna drzewa.}
-translate P ObuilderDatabaseHelp {Niezbędne: każdy ruch i procent pochodzi z gier. Im większy i nowszy, tym lepiej.}
-translate P ObuilderBook {Książka}
-translate P ObuilderBookTip {Książka OpenBook Rich (.obr) ocenia ruchy: czerwony i ? /?! te nigdy nie są wybierane, zielone i ! /!? te liczą się jako dźwięk dla Sidelines. Każda książka, również Polyglot (.bin), podaje ostatni ruch w linii, w której w bazie danych nie ma gier.}
-translate P ObuilderNoBook {Żadnej książki}
-translate P ObuilderOtherBook {Inny...}
-translate P ObuilderNoBookHint {Gry i ocena chmury decydują same. Najlepsza jest książka ChessBase .ctg, która oznacza dobre i złe ruchy (Narzędzia: Konwertuj CTG na OBR); bez niego, Elo2400.bin jest dostarczany z programem.}
-translate P ObuilderObrHint {Ruchy, które określa jako złe, nigdy nie są wybierane, te, które ocenia jako dobre, liczą się jako rozsądne odsunięcia na bok.}
-translate P ObuilderBinHint {Kończy linię, w której w bazie danych nie ma gier: Elo2400.bin z tym, co wybrali gracze powyżej 2400. Najlepsza jest książka ChessBase .ctg, która również oznacza dobre i złe ruchy: Narzędzia: Konwertuj CTG na OBR.}
-translate P ObuilderBookMove {książka}
-translate P ObuilderCloudEval {Lichess ocena chmury}
-translate P ObuilderCloudEvalHelp {Opinia silnika na temat linii bocznych, gambitów i końca każdej linii. Pozycje (FEN) są przesyłane na adres lichess.org.}
-translate P ObuilderCloudEvalTip {Za darmo i bez konta. Używany do określenia jakości linii bocznych i gambitów, symbolu oceny na końcu każdej linii oraz ostatniego ruchu, gdy w bazie danych nie ma gier. Często brakuje głębokich pozycji; bez sieci plik i tak jest budowany.}
-translate P ObuilderEvalDown {Lichess nie odpowiedział: plik został zbudowany bez oceny chmury.}
-translate P ObuilderEvalMove {ocena chmury}
-translate P ObuilderReplyStats {Napisz, jak często odtwarzana jest każda odpowiedź}
-translate P ObuilderReplyStatsHelp {Tylko wtedy, gdy przeciwnik ma więcej niż jedną odpowiedź, np.: 3.Gc4 {Sf6 52%, Gc5 43% (52919 gier)}}
-translate P ObuilderReplyStatsTip {Komentarz przed odpowiedziami informuje w skrócie, jak często gra się w każdą z nich. Liczby odpowiadają wartościom całej bazy danych w dniu kompilacji, tak jak w oknie Drzewo; kolejność jest zgodna z liniami, najpierw są odpowiedzi, najprawdopodobniej dzisiejsze, od twoich przeciwników (zobacz ich Elo): ta, która wyprzedziła odpowiedź graną częściej w przeszłości, mówi „niedawno ją wyprzedziła”. Wyłącz tę opcję, aby uzyskać czystszą notację, na przykład jeśli plik przejdzie do maski.}
-translate P ObuilderAdvanced {Zaawansowany}
+translate P ObuilderDatabase {Baza referencyjna}
+translate P ObuilderDatabaseTip {Partie, z których pochodzą statystyki. W pierwszej kolejności wybierana jest baza z otwartego okna drzewa wariantów.}
+translate P ObuilderDatabaseHelp {Niezbędna: wszystkie posunięcia i statystyki pochodzą z partii. Im większa i nowsza baza, tym lepiej.}
+translate P ObuilderBook {Książka debiutowa}
+translate P ObuilderBookTip {Książka OpenBook Rich (.obr) ocenia posunięcia: czerwone i oznaczone ? / ?! są pomijane, a zielone i oznaczone ! / !? uznawane za poprawne warianty poboczne. Każda książka, także Polyglot (.bin), pozwala zakończyć wariant posunięciem z książki, gdy w bazie brakuje partii z danej pozycji.}
+translate P ObuilderNoBook {Brak książki}
+translate P ObuilderOtherBook {Inna...}
+translate P ObuilderNoBookHint {O wyborze decydują wyłącznie partie i ocena z chmury. Najlepsza jest książka ChessBase w formacie .ctg, która oznacza dobre i złe posunięcia (Narzędzia: Konwertuj CTG na OBR). Jeśli jej nie masz, program zawiera książkę Elo2400.bin.}
+translate P ObuilderObrHint {Posunięcia oznaczone jako złe nigdy nie są wybierane, a oznaczone jako dobre są uznawane za poprawne warianty poboczne.}
+translate P ObuilderBinHint {Kończy wariant, gdy baza nie zawiera partii z danej pozycji. Elo2400.bin zawiera posunięcia graczy z rankingiem powyżej 2400. Najlepsza jest książka ChessBase .ctg, która oznacza dobre i złe posunięcia: Narzędzia: Konwertuj CTG na OBR.}
+translate P ObuilderBookMove {z książki debiutowej}
+translate P ObuilderCloudEval {Ocena z chmury Lichess}
+translate P ObuilderCloudEvalHelp {Ocena silnika na temat rzadziej granych wariantów oraz końca każdego wariantu. Pozycje (FEN) są wysyłane do lichess.org.}
+translate P ObuilderCloudEvalTip {Bezpłatna, bez konieczności posiadania konta. Służy do oceny jakości rzadziej granych wariantów, dodawania symbolu oceny na końcu wariantu oraz wyboru ostatniego posunięcia, gdy baza nie zawiera już partii z danej pozycji. Dla głębokich pozycji często brakuje ocen; bez połączenia z internetem repertuar i tak zostanie utworzony.}
+translate P ObuilderEvalDown {Lichess nie odpowiedział: repertuar utworzono bez ocen z chmury.}
+translate P ObuilderEvalMove {ocena z chmury}
+translate P ObuilderReplyStats {Zapisuj częstotliwość odpowiedzi}
+translate P ObuilderReplyStatsHelp {Tylko w pozycjach, w których przeciwnik ma więcej niż jedną odpowiedź, np.: 3.Gc4 {Sf6 52%, Gc5 43% (52919 partii)}}
+translate P ObuilderReplyStatsTip {Komentarz przed odpowiedziami pozwala sprawdzić, jak często każda z nich jest rozgrywana. Dane obejmują całą bazę w dniu tworzenia repertuaru, tak jak w oknie drzewa wariantów. Kolejność odpowiada aktualnej popularności wśród przeciwników (zob. ich ranking Elo). Jeśli rzadziej wybierana wcześniej odpowiedź stała się popularniejsza, otrzymuje opis „ostatnio częściej wybierana niż”. Wyłącz tę opcję, aby uzyskać czytelniejszą notację, np. gdy repertuar ma służyć jako maska.}
+translate P ObuilderAdvanced {Zaawansowane}
 translate P ObuilderOpt_pCutoff {Próg prawdopodobieństwa}
-translate P ObuilderOptHelp_pCutoff {Odpowiedź przeciwnika jest uwzględniana tylko wtedy, gdy osiągnie ją przynajmniej ta część partii z pozycji wyjściowej. Niższy = większy plik.}
-translate P ObuilderOptTip_pCutoff {Udział liczy się tylko z wyborów przeciwnika: Twoje własne ruchy go nie zmniejszają. Wartość szybkiego przygotowania podaje kilka krótkich linijek, Turniej to plik gracza turniejowego.}
-translate P ObuilderOpt_minGames {Minimalne gry}
-translate P ObuilderOptHelp_minGames {Odpowiedź rozegrana w mniejszej liczbie gier nie jest brana pod uwagę: zbyt mało, aby odróżnić nawyk od przypadku.}
-translate P ObuilderOptTip_minGames {Liczone w całej bazie referencyjnej. Wyjątkiem jest najczęściej rozgrywana odpowiedź: linia rozciąga się aż do minimalnej liczby gier dla Twoich ruchów.}
-translate P ObuilderOpt_minGamesMine {Minimalne gry dla twoich ruchów}
-translate P ObuilderOptHelp_minGamesMine {Jeden z twoich ruchów jest kandydatem tylko wtedy, gdy silni gracze wykonali go co najmniej tyle razy. Przy mniejszej liczbie gier linia się zatrzymuje.}
-translate P ObuilderOptTip_minGamesMine {Jeśli żaden ruch nie dotrze do niego wśród partii silnych graczy, wykorzystywane są wszystkie partie z bazy danych.}
+translate P ObuilderOptHelp_pCutoff {Odpowiedź przeciwnika jest uwzględniana tylko wtedy, gdy co najmniej taki odsetek partii z pozycji wyjściowej zawiera tę odpowiedź. Niższa wartość = większy plik.}
+translate P ObuilderOptTip_pCutoff {Odsetek uwzględnia tylko wybory przeciwnika — Twoje posunięcia go nie zmniejszają. Wartość dla szybkiego przygotowania daje kilka krótkich wariantów, a dla poziomu turniejowego — repertuar odpowiedni dla gracza turniejowego.}
+translate P ObuilderOpt_minGames {Minimalna liczba partii}
+translate P ObuilderOptHelp_minGames {Odpowiedź rozgrywana w mniejszej liczbie partii nie jest uwzględniana — partii jest zbyt mało, by odróżnić stałą tendencję od przypadku.}
+translate P ObuilderOptTip_minGames {Liczba partii w całej bazie referencyjnej. Wyjątkiem jest najczęściej rozgrywana odpowiedź: wariant jest kontynuowany aż do osiągnięcia minimalnej liczby partii wymaganej dla Twoich posunięć.}
+translate P ObuilderOpt_minGamesMine {Minimalna liczba partii dla moich posunięć}
+translate P ObuilderOptHelp_minGamesMine {Twoje posunięcie może zostać wybrane tylko wtedy, gdy silni gracze rozegrali je co najmniej tyle razy. Przy mniejszej liczbie partii wariant się kończy.}
+translate P ObuilderOptTip_minGamesMine {Jeśli żadne posunięcie nie osiągnie tego progu w partiach silnych graczy, uwzględniane są wszystkie partie z bazy.}
 translate P ObuilderOpt_maxPly {Maksymalna głębokość}
-translate P ObuilderOptHelp_maxPly {Półruchy poza pozycję wyjściową.}
-translate P ObuilderOptTip_maxPly {Linia, która zatrzymuje się w Twojej turze, nadal wykonuje Twój ruch na końcu.}
-translate P ObuilderOpt_maxLines {Maksymalne linie}
-translate P ObuilderOptHelp_maxLines {Ograniczenie liczby linii: najbardziej prawdopodobne zostają zachowane.}
-translate P ObuilderOptTip_maxLines {Linie wyrastają najpierw z najbardziej prawdopodobnej pozycji, więc czapka obcina te najrzadsze, gdziekolwiek się znajdują.}
-translate P ObuilderOpt_maxReplies {Odpowiedzi na stanowisko}
-translate P ObuilderOptHelp_maxReplies {Ile maksymalnie przeciwników odpowiada na każdą pozycję.}
-translate P ObuilderOptTip_maxReplies {Na pierwszym miejscu znajdują się najczęściej odtwarzane odpowiedzi.}
-translate P ObuilderOpt_myAlternatives {Twoje alternatywy}
-translate P ObuilderOptHelp_myAlternatives {Drugie wybory dla twojej strony, obok głównego ruchu.}
-translate P ObuilderOptTip_myAlternatives {0 = tylko jeden ruch. Alternatywa zaczyna się od prawdopodobieństwa pomnożonego przez wagę poniżej, więc jej linie są krótsze.}
+translate P ObuilderOptHelp_maxPly {Liczba półposunięć od pozycji wyjściowej.}
+translate P ObuilderOptTip_maxPly {Jeśli wariant kończy się na posunięciu Twojej strony, na jego końcu i tak zostanie dodane Twoje posunięcie.}
+translate P ObuilderOpt_maxLines {Maksymalna liczba wariantów}
+translate P ObuilderOptHelp_maxLines {Limit liczby wariantów — pozostają te o największym prawdopodobieństwie.}
+translate P ObuilderOptTip_maxLines {Warianty są rozbudowywane najpierw od pozycji o największym prawdopodobieństwie, dlatego limit odrzuca najrzadsze warianty, niezależnie od miejsca ich występowania.}
+translate P ObuilderOpt_maxReplies {Liczba odpowiedzi na pozycję}
+translate P ObuilderOptHelp_maxReplies {Maksymalna liczba odpowiedzi przeciwnika uwzględnianych w każdej pozycji.}
+translate P ObuilderOptTip_maxReplies {Najczęściej rozgrywane odpowiedzi są uwzględniane jako pierwsze.}
+translate P ObuilderOpt_myAlternatives {Alternatywy dla moich posunięć}
+translate P ObuilderOptHelp_myAlternatives {Drugie w kolejności wybory Twojej strony, dodawane obok głównego posunięcia.}
+translate P ObuilderOptTip_myAlternatives {0 = tylko jedno posunięcie. Prawdopodobieństwo alternatywnego posunięcia jest mnożone przez współczynnik podany niżej, dlatego prowadzące do niego warianty są krótsze.}
 translate P ObuilderOpt_altFactor {Waga alternatyw}
-translate P ObuilderOptHelp_altFactor {Od 0 do 1: im niższa, tym krótsze linie drugiej opcji.}
-translate P ObuilderOptTip_altFactor {Prawdopodobieństwo alternatywy to prawdopodobieństwo pozycji pomnożone przez tę wagę.}
-translate P ObuilderOpt_theoryElo {Minimalne Elo dla moich ruchów}
-translate P ObuilderOptHelp_theoryElo {Twoje ruchy są wybierane z gier graczy, którzy mają co najmniej tę ocenę. 0 = Elo twoich przeciwników.}
-translate P ObuilderOptTip_theoryElo {Wartość 0 odpowiada średniemu Elo Twoich przeciwników, aż do 2400. Wpisz liczbę, której chcesz się uczyć od silniejszych graczy niż ci, których spotykasz.}
+translate P ObuilderOptHelp_altFactor {Wartość od 0 do 1: im niższa, tym krótsze warianty z alternatywnymi posunięciami.}
+translate P ObuilderOptTip_altFactor {Prawdopodobieństwo alternatywnego posunięcia to prawdopodobieństwo pozycji pomnożone przez ten współczynnik.}
+translate P ObuilderOpt_theoryElo {Minimalny ranking Elo dla moich posunięć}
+translate P ObuilderOptHelp_theoryElo {Twoje posunięcia są wybierane z partii graczy o rankingu co najmniej równym tej wartości. 0 = ranking Elo Twoich przeciwników.}
+translate P ObuilderOptTip_theoryElo {Przy wartości 0 uwzględniany jest średni ranking Elo Twoich przeciwników, maksymalnie 2400. Podaj konkretną wartość, jeśli chcesz uczyć się od silniejszych graczy niż ci, których spotykasz.}
 translate P ObuilderOpt_trendYears {Ostatnie lata}
-translate P ObuilderOptHelp_trendYears {Ile ostatnich lat liczy się jako bieżące, dla odpowiedzi przeciwnika i dla stylu Trending.}
-translate P ObuilderOptTip_trendYears {Odliczane wstecz od bieżącego roku. Moda się zmienia: odpowiedź powszechna dwadzieścia lat temu dzisiaj może być prawie nie spotykana.}
-translate P ObuilderOpt_modelGames {Gry modelowe}
-translate P ObuilderOptHelp_modelGames {Kończy każdą linię grą, z której możesz się czegoś nauczyć, wygraną po twojej stronie (remis, w którym żadna wygrana nie jest wiele warta).}
-translate P ObuilderOptTip_modelGames {Preferowani są silni gracze, przede wszystkim po swojej stronie i przeciwko przeciwnikowi niewiele słabszemu, i to z ostatnich lat. Przegrana gra nigdy nie jest pokazywana.}
-translate P ObuilderOpt_extendMain {Kontynuuj linie}
-translate P ObuilderOptHelp_extendMain {Poniżej progu linia z najczęściej odtwarzaną odpowiedzią zamiast się zatrzymywać, biegnie dalej.}
-translate P ObuilderOpt_extendFloor {Jak daleko ciągną się linie}
-translate P ObuilderOptHelp_extendFloor {Linia przebiega poniżej progu, a jej prawdopodobieństwo wynosi co najmniej tę część progu.}
-translate P ObuilderOptTip_extendFloor {Rzadkie linie zaczynają się bliżej niego i kończą wcześniej niż główne. Wyższe = krótsze linie; 0 = do maksymalnej głębokości.}
-translate P ObuilderOptTip_extendMain {Próg następnie decyduje, gdzie rozgałęzia się plik; linie trwają przez jakiś czas, im są dłuższe, tym są bardziej prawdopodobne.}
-translate P ObuilderCriticals {Dodaj rzadkie, ale niebezpieczne odpowiedzi}
-translate P ObuilderCriticalsHelp {Pułapki, ruchy, których nie obsługuje Twoja naturalna odpowiedź, błędy do ukarania: krótka linia oznaczona jako „Tricky” lub „Błąd”}
-translate P ObuilderCriticalsTip {Pułapka (kto w nią gra, zdobywa wyniki powyżej swojej oceny), odpowiedź, w której zawodzi Twoja naturalna odpowiedź, odpowiedź z tylko jedną dobrą odpowiedzią lub błąd warty ukarania (szybkie, nieoczywiste zwycięstwo lub ostra pozycja). Dwie ostatnie wymagają oceny chmury.}
-translate P ObuilderCritTrap {Podstępne: gracze uzyskują %s Elo powyżej swojego rankingu}
-translate P ObuilderCritNatural {Trudne: naturalne %s wyniki %s%%, %s %s%%}
-translate P ObuilderCritOnly {Trudne: tylko %s trzyma}
-translate P ObuilderCritError {Błąd: ukaraj go (%s)}
-translate P ObuilderRareLevel {Rzadkie na Twoim poziomie: %s%% ostatnich gier w %s-%s, %s%% wszystkich gier}
-translate P ObuilderRareNow {Teraz rzadkie: %s%% z ostatnich gier, %s%% ze wszystkich gier}
+translate P ObuilderOptHelp_trendYears {Liczba ostatnich lat uznawanych za aktualne przy wyborze odpowiedzi przeciwnika i stosowaniu stylu Popularne.}
+translate P ObuilderOptTip_trendYears {Liczona wstecz od bieżącego roku. Popularność posunięć się zmienia: odpowiedź częsta dwadzieścia lat temu może być dziś rzadko spotykana.}
+translate P ObuilderOpt_modelGames {Partie wzorcowe}
+translate P ObuilderOptHelp_modelGames {Kończy każdy wariant partią, z której można się uczyć, wygraną przez Twoją stronę (remis, jeśli trudno znaleźć wartościową wygraną).}
+translate P ObuilderOptTip_modelGames {Preferowane są partie silnych graczy, przede wszystkim grających Twoją stroną i przeciwko niezbyt słabszemu przeciwnikowi, a także partie z ostatnich lat. Przegrana partia nigdy nie jest wyświetlana.}
+translate P ObuilderOpt_extendMain {Kontynuuj warianty}
+translate P ObuilderOptHelp_extendMain {Gdy prawdopodobieństwo spadnie poniżej progu, wariant jest kontynuowany najczęściej rozgrywaną odpowiedzią zamiast się kończyć.}
+translate P ObuilderOpt_extendFloor {Jak długo kontynuować warianty}
+translate P ObuilderOptHelp_extendFloor {Poniżej progu wariant jest kontynuowany, dopóki jego prawdopodobieństwo wynosi co najmniej tyle, ile podana tu część progu.}
+translate P ObuilderOptTip_extendFloor {Rzadkie warianty zaczynają się bliżej tego poziomu i kończą wcześniej niż główne. Wyższa wartość = krótsze warianty; 0 = kontynuacja do maksymalnej głębokości.}
+translate P ObuilderOptTip_extendMain {Próg określa wtedy miejsca rozgałęzień repertuaru. Warianty są kontynuowane przez pewien czas — tym dłużej, im większe jest ich prawdopodobieństwo.}
+translate P ObuilderCriticals {Dodaj rzadkie, ale groźne odpowiedzi}
+translate P ObuilderCriticalsHelp {Pułapki, posunięcia, na które Twoja naturalna odpowiedź nie wystarcza, oraz błędy, które warto wykorzystać: krótkie warianty oznaczone jako „Podchwytliwe” lub „Błąd”}
+translate P ObuilderCriticalsTip {Pułapka (gracze, którzy ją stosują, osiągają wyniki powyżej swojego rankingu), odpowiedź, na którą Twoja naturalna kontynuacja nie wystarcza, odpowiedź, na którą jest tylko jedno dobre posunięcie, lub błąd, który warto wykorzystać (szybka, nieoczywista wygrana albo ostra pozycja). Dwie ostatnie kategorie wymagają oceny z chmury.}
+translate P ObuilderCritTrap {Podchwytliwe: gracze stosujący to posunięcie osiągają wyniki o %s punktów Elo powyżej swojego rankingu}
+translate P ObuilderCritNatural {Podchwytliwe: naturalna odpowiedź %s daje wynik %s%%, a %s — %s%%}
+translate P ObuilderCritOnly {Podchwytliwe: tylko %s zapewnia utrzymanie pozycji}
+translate P ObuilderCritError {Błąd: wykorzystaj go (%s)}
+translate P ObuilderRareLevel {Rzadkie na Twoim poziomie: %s%% ostatnich partii w przedziale %s–%s, %s%% wszystkich partii}
+translate P ObuilderRareNow {Obecnie rzadkie: %s%% ostatnich partii, %s%% wszystkich partii}
 translate P ObuilderStyled {Styl: %s}
-translate P ObuilderRefMain {Główne linie: %s%%, %s gry}
-translate P ObuilderRefBest {Najlepszy silnik: %s, %s przed kolejnym ruchem na głębokości %s}
-translate P ObuilderRefOtb {Najlepszy wynik: uzyskuje %s%% więcej punktów, niż przewidują oceny graczy, w porównaniu z innymi ruchami (%s gry)}
-translate P ObuilderBuild {Zbudować}
+translate P ObuilderRefMain {Główne warianty: %s%%, %s partii}
+translate P ObuilderRefBest {Najlepsze posunięcie silnika: %s, przewaga %s nad kolejnym posunięciem przy głębokości %s}
+translate P ObuilderRefOtb {Najlepsze w praktyce: wynik o %s%% lepszy, niż wynikałoby z rankingów graczy, w porównaniu z innymi posunięciami (%s partii)}
+translate P ObuilderBuild {Utwórz}
 translate P ObuilderSearching {Przeszukiwanie bazy danych...}
-translate P ObuilderProgress {Pozycje: %s, linie: %s}
-translate P ObuilderCancelled {Anulowano: nic nie zostało dodane do gry}
-translate P ObuilderMoved {Plansza uległa zmianie w trakcie kompilacji: nic nie zostało dodane do gry}
-translate P ObuilderSummary {Teraz w grze: %s linie, %s ruchy, %s połowa ruchu w głąb}
-translate P ObuilderFromStart {Z pozycji wyjściowej}
-translate P ObuilderGames {%s zawody sportowe}
-translate P ObuilderAhead {niedawno przed %s}
+translate P ObuilderProgress {Pozycje: %s, warianty: %s}
+translate P ObuilderCancelled {Anulowano: nic nie zostało dodane do partii}
+translate P ObuilderMoved {Pozycja na szachownicy zmieniła się podczas tworzenia repertuaru: nic nie zostało dodane do partii}
+translate P ObuilderSummary {W partii: %s wariantów, %s posunięć, głębokość %s półposunięć}
+translate P ObuilderFromStart {Od pozycji początkowej}
+translate P ObuilderGames {%s partii}
+translate P ObuilderAhead {ostatnio częściej wybierane niż %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate P WoodpeckerTitle {Metoda Dzięcioła}
 translate P WoodpeckerColName {Zestaw}
@@ -797,7 +797,7 @@ translate P WoodpeckerRestAsk {Przerwa kończy się %s. Czy mimo to rozpocząć 
 translate P WoodpeckerUnratedShort {%d zadań nie zostało ocenionych: w ich przypadku liczy się tylko rozwiązanie.}
 translate P WoodpeckerRes1 {rozwiązane}
 translate P WoodpeckerRes2 {błędne}
-translate P WoodpeckerPaceHead {Przeciętny}
+translate P WoodpeckerPaceHead {Średnia}
 translate P WoodpeckerPacePer {na zadanie}
 translate P WoodpeckerPaceTarget {cel %s s}
 translate P WoodpeckerCardStreak {Seria}
@@ -983,14 +983,14 @@ translate P Index {Indeks}
 translate P LoadGame {Wczytaj partię}
 translate P PgnOpenInViewer {Otwórz w przeglądarce PGN}
 translate P MergeGame {Scal partię}
-translate P MergeVariation {Połącz odmianę}
-translate P MergeVariationIn {Połącz odmianę w}
+translate P MergeVariation {Dołącz wariant}
+translate P MergeVariationIn {Dołącz wariant do}
 translate P MergeGames {Scal partie}
-translate P MergeIncludeVars {Dołącz odmiany i komentarze}
-translate P MergeUpToMove {Do przeniesienia:}
-translate P MergeUnsavedGame {otwarta gra, jeszcze nie zapisana}
-translate P MergeChooseGame {Wybierz grę, z którą chcesz się połączyć, z listy.}
-translate P MergeNothingNew {Ta gra ma już wszystkie te ruchy.}
+translate P MergeIncludeVars {Dołącz warianty i komentarze}
+translate P MergeUpToMove {Do posunięcia:}
+translate P MergeUnsavedGame {otwarta, niezapisana jeszcze partia}
+translate P MergeChooseGame {Wybierz z listy partię, do której chcesz dołączyć wariant.}
+translate P MergeNothingNew {Ta partia zawiera już wszystkie te posunięcia.}
 translate P Preview {Podgląd}
 translate P Revert {Przywróć}
 translate P Rename {Zmień nazwę}
@@ -1017,7 +1017,7 @@ translate P moves {posunięcia}
 translate P all {wszystkie}
 translate P Yes {Tak}
 translate P No {Nie}
-translate P AreYouSure {Czy jesteś pewien?}
+translate P AreYouSure {Czy na pewno?}
 translate P Both {Obie}
 translate P King {Król}
 translate P Queen {Hetman}
@@ -1094,16 +1094,16 @@ translate P DbDlLumbraThenChoose {Po zakończeniu pobierania wybierz pobrany pli
 translate P DbDlLumbraWaiting {Po zakończeniu pobierania kliknij OK, a następnie wybierz pobrany plik.}
 translate P DbDlLumbraFiles {Pliki Lumbra Gigabase}
 translate P DbDlChooseFile {Wybierz pobrany plik Lumbra Gigabase}
-translate P DbImportTwicLatest {Importuj TWIC (najnowszy)}
+translate P DbImportTwicLatest {Importuj TWIC (najnowszy numer)}
 translate P DbImportTwicCurrentYear {Importuj TWIC (bieżący rok)}
-translate P DbImportTwicAll {Importuj TWIC (wszystkie wydania)}
-translate P DbDlTwicChecking {Sprawdzam najnowsze wydanie TWIC...}
-translate P DbDlTwicProgress {Pobieram TWIC #%d (%d z %d)...}
-translate P DbDlTwicUnpacking {Rozpakowywanie i łączenie TWIC #%d (%d z %d)...}
-translate P DbDlTwicMissing {Nie można pobrać %d z %d zagadnień TWIC:
+translate P DbImportTwicAll {Importuj TWIC (wszystkie numery)}
+translate P DbDlTwicChecking {Sprawdzanie najnowszego numeru TWIC...}
+translate P DbDlTwicProgress {Pobieranie TWIC nr %d (%d z %d)...}
+translate P DbDlTwicUnpacking {Rozpakowywanie i dołączanie TWIC nr %d (%d z %d)...}
+translate P DbDlTwicMissing {%d z %d numerów TWIC nie udało się pobrać:
 %s
 
-Zaimportować pobrane wydania?}
+Czy zaimportować pobrane numery?}
 
 # Import games (skip duplicates):
 translate P ImportInto {Importuj do:}
@@ -1118,13 +1118,13 @@ translate P DuplicateGame {duplikat partii}
 translate P DuplicateGames {duplikaty partii}
 translate P PgnErrorsWarnings {Błędy/ostrzeżenia PGN:}
 translate P NoPgnErrorsWarnings {bez błędów i ostrzeżeń PGN.}
-translate P NoPgnGameFound {Tekst do wklejenia nie zawiera gry PGN.}
-translate P AddGamesConfirm {Dodać %1$d gry do bazy danych „%2$s”?}
-translate P NoGameSelected {Na liście nie wybrano żadnej gry}
-translate P GameCopied {Gra skopiowana do schowka}
-translate P GamesCopied {%d gry skopiowane do schowka}
-translate P GamePasted {Gra wklejona ze schowka}
-translate P GamesPasted {%d gry wklejone ze schowka}
+translate P NoPgnGameFound {Wklejany tekst nie zawiera partii PGN.}
+translate P AddGamesConfirm {Dodać %1$d partii do bazy danych „%2$s”?}
+translate P NoGameSelected {Nie wybrano żadnej partii z listy}
+translate P GameCopied {Skopiowano partię do schowka}
+translate P GamesCopied {Skopiowano %d partii do schowka}
+translate P GamePasted {Wklejono partię ze schowka}
+translate P GamesPasted {Wklejono %d partii ze schowka}
 
 # Standard error messages:
 translate P ErrNotOpen {Ta baza danych nie jest otwarta.}
@@ -1249,7 +1249,7 @@ translate P TreeFindStalePos {Bieżąca pozycja nie odpowiada już pozycji z drz
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate P TreeTitleRow \
-  {   Posunięcie             ECO    Częstotliwość  Wynik  ŚrElo Forma  ŚrDł ŚrRok %remisów  % wygr.}
+  {  Posunięcie                  ECO     Częstotliwość  Wynik  ŚrElo Perf   ŚrDł ŚrRok %remisów  % wygr.}
 translate P TreeTotal {RAZEM}
 translate P TreeWindowTitle {Drzewo wariantów}
 translate P DoYouWantToSaveFirst {Czy chcesz najpierw zapisać?}
@@ -1445,40 +1445,40 @@ translate P ReviewWaitForDepth {Oczekiwanie na głębokość %s}
 translate P ReviewFailed {Analiza nie powiodła się: %s}
 translate P ReviewCoach {Komentarz trenera}
 translate P ReviewCoachProgress {ocena %s z %s · komentarze %s z %s}
-translate P ReviewCoachStreamWaiting {Czekam na odpowiedź...}
+translate P ReviewCoachStreamWaiting {Oczekiwanie na odpowiedź...}
 translate P ReviewWriting {Tworzenie analizy...}
 translate P ReviewCoachSettings {Ustawienia trenera...}
-translate P ReviewTab {Recenzja}
+translate P ReviewTab {Analiza}
 translate P ReviewCoachTab {Trener}
-translate P CoachRequestCeilingLabel {Całkowity limit czasu (sekundy):}
-translate P CoachRequestCeilingHint {Całe żądanie zostaje zatrzymane po upływie tego czasu, nawet jeśli nadal odpowiada. Brak limitu pozwala powolnemu modelowi zakończyć grę tak długo, jak potrzebuje.}
+translate P CoachRequestCeilingLabel {Maksymalny czas odpowiedzi (sekundy):}
+translate P CoachRequestCeilingHint {Po upływie tego czasu całe żądanie zostaje przerwane, nawet jeśli odpowiedź jest nadal generowana. Bez limitu wolny model może odpowiadać tak długo, jak potrzebuje.}
 translate P CoachCeilingNoLimit {Bez limitu}
-translate P CoachIdleTimeoutLabel {Poddaj się po braku odpowiedzi przez (minuty):}
-translate P CoachIdleTimeoutHint {Jeżeli w ciągu tylu minut nie napłyną żadne dane, żądanie zostanie zatrzymane i ponowione (0 wyłącza). Całkowity limit czasu podany powyżej może jeszcze zatrzymać nadejście odpowiedzi.}
-translate P CoachEffortLabel {Próba rozumowania:}
-translate P CoachEffortOllamaHint {Ustawienie Ollama dla tego modelu.}
-translate P CoachEffortOllamaUnreadHint {Nie udało się odczytać elementów sterujących myśleniem modelu; wartość true lub false jest wysyłana jako ustawienie myślenia Ollama.}
-translate P CoachEffortOpenAIHint {Wartości akceptowane przez ten punkt końcowy dla tego modelu. Wartość, której nie akceptuje, może zakończyć się niepowodzeniem żądania.}
-translate P CoachEffortOpenAIUnknownHint {Ten punkt końcowy nie ogłasza swoich poziomów rozumowania; są to nazwy zwyczajowe, a nie lista gwarantowana.}
-translate P CoachEffortPGSHint {Wysłano jako rozumowanie_wysiłek. domyślny model nic nie wysyła; żaden nie wyłącza myślenia tam, gdzie model to wspiera, a wyższe poziomy wymagają więcej myślenia.}
-translate P CoachEffortPGSThinkOff {Udokumentowane dla tego modelu: nie myśli domyślnie; wybierz wartość wysoką lub maksymalną, aby włączyć myślenie.}
-translate P CoachEffortPGSThinkOn {Udokumentowane dla tego modelu: myśli domyślnie; nie wybierz żadnego, aby uzyskać szybką i bezpośrednią odpowiedź.}
+translate P CoachIdleTimeoutLabel {Przerwij po braku odpowiedzi przez (minuty):}
+translate P CoachIdleTimeoutHint {Jeśli przez podaną liczbę minut nie nadejdą żadne dane, żądanie zostanie przerwane i ponowione (0 wyłącza tę opcję). Powyższy limit czasu może przerwać także odpowiedź, która nadal napływa.}
+translate P CoachEffortLabel {Intensywność rozumowania:}
+translate P CoachEffortOllamaHint {Ustawienie myślenia „think” w Ollama dla tego modelu.}
+translate P CoachEffortOllamaUnreadHint {Nie udało się odczytać ustawień myślenia modelu; wartość true lub false zostanie wysłana jako ustawienie „think” w Ollama.}
+translate P CoachEffortOpenAIHint {Wartości obsługiwane przez ten model w tym punkcie końcowym. Nieobsługiwana wartość może spowodować błąd żądania.}
+translate P CoachEffortOpenAIUnknownHint {Ten punkt końcowy nie udostępnia poziomów rozumowania; są to typowe nazwy, a nie gwarantowana lista.}
+translate P CoachEffortPGSHint {Wysyłane jako reasoning_effort. Ustawienie domyślne modelu nie wysyła żadnej wartości; none wyłącza myślenie, jeśli model to obsługuje, a wyższe poziomy wymagają głębszego namysłu.}
+translate P CoachEffortPGSThinkOff {Z dokumentacji tego modelu wynika, że domyślnie nie myśli; wybierz high lub max, aby włączyć myślenie.}
+translate P CoachEffortPGSThinkOn {Z dokumentacji tego modelu wynika, że domyślnie myśli; wybierz none, aby uzyskać szybką, bezpośrednią odpowiedź.}
 translate P CoachThinkingLevelLabel {Poziom myślenia:}
-translate P CoachThinkingBudgetLabel {Przemyślany budżet:}
-translate P CoachEffortGeminiLevelHint {Ile model może pomyśleć, zanim odpowie.}
-translate P CoachEffortGeminiBudgetHint {Żetony, które model może wydać na myślenie, lub 0, aby wyłączyć myślenie tam, gdzie model na to pozwala.}
-translate P CoachEffortDeepSeekHint {Uzasadnienie DeepSeek dotyczące tej prośby.}
-translate P CoachModelsLoading {Ładowanie modeli...}
-translate P CoachModelsNeedKey {Najpierw wprowadź klucz API, aby załadować listę modeli.}
-translate P CoachModelsNeedEndpoint {Najpierw wprowadź punkt końcowy, aby załadować listę modeli.}
-translate P CoachModelsFailed {Nie można załadować listy modeli z}
-translate P CoachPresetLabel {Ustawienie wstępne:}
+translate P CoachThinkingBudgetLabel {Limit myślenia:}
+translate P CoachEffortGeminiLevelHint {Określa, jak długo model może myśleć przed udzieleniem odpowiedzi.}
+translate P CoachEffortGeminiBudgetHint {Liczba tokenów, które model może przeznaczyć na myślenie, lub 0, aby je wyłączyć, jeśli model na to pozwala.}
+translate P CoachEffortDeepSeekHint {Poziom rozumowania DeepSeek dla tego żądania.}
+translate P CoachModelsLoading {Wczytywanie listy modeli...}
+translate P CoachModelsNeedKey {Najpierw wpisz klucz API, aby wczytać listę modeli.}
+translate P CoachModelsNeedEndpoint {Najpierw wpisz adres punktu końcowego, aby wczytać listę modeli.}
+translate P CoachModelsFailed {Nie udało się wczytać listy modeli z}
+translate P CoachPresetLabel {Zapisane ustawienia:}
 translate P CoachPresetSaveAs {Zapisz jako...}
-translate P CoachPresetUpdate {Aktualizacja}
-translate P CoachPresetDelete {Usuwać}
-translate P CoachPresetName {Nazwa ustawienia:}
-translate P CoachPresetSaveTitle {Zapisz ustawienie wstępne}
-translate P ReviewCoachNoModel {Komentarze trenera są włączone, ale nie skonfigurowano modelu. Wybierz dostawcę i model AI na karcie Coach w oknie Ustaw parametry analizy.}
+translate P CoachPresetUpdate {Aktualizuj}
+translate P CoachPresetDelete {Usuń}
+translate P CoachPresetName {Nazwa zapisanych ustawień:}
+translate P CoachPresetSaveTitle {Zapisz ustawienia}
+translate P ReviewCoachNoModel {Komentarz trenera jest włączony, ale nie skonfigurowano modelu. Wybierz dostawcę i model na karcie Trener w ustawieniach analizy.}
 translate P ReviewCoachKept {Analiza anulowana. Zachowano %s z %s komentarzy trenera.}
 translate P ReviewCoachFailed {Komentarz trenera: nie udało się uzyskać %s z %s odpowiedzi; %s zawierały komentarz. Pierwszy błąd: %s}
 translate P ReviewCoachDiscarded {Analiza została zakończona, ale komentarze trenera nie zostały zachowane, ponieważ podczas ich tworzenia otwarto inną partię.}
@@ -1545,12 +1545,12 @@ translate P EngineProtocol {Protokół komunikacji}
 translate P EngineNotation {Zapis posunięć}
 translate P EngineFlipEvaluation {Odwróć perspektywę oceny}
 translate P EngineShowLog {Pokaż dziennik komunikacji}
-translate P EboardGuideReplay {Tablica elektroniczna: powtórka z przewodnikiem}
-translate P EboardGuideReplayTip {Po wykonaniu ruchu, zaświeci się plansza, przejdź do następnego ruchu w grze}
-translate P EboardGuidePause {E-board: pauza przed kolejnym ruchem (sekundy)}
-translate P EboardGuidePauseTip {Czas pomyśleć po wykonaniu ruchu, zanim tablica zapali następny}
-translate P EboardGuidePauseAnnotated {E-board: zatrzymaj się na ruchach z adnotacjami}
-translate P EboardGuidePauseAnnotatedTip {Kiedy ruch ma komentarz lub adnotację (!!, !, !?, ?!, ?, ??), poczekaj na Naprzód, zanim zapalisz następny ruch}
+translate P EboardGuideReplay {Szachownica elektroniczna: odtwarzanie z podpowiedziami}
+translate P EboardGuideReplayTip {Po wykonaniu podświetlonego posunięcia na szachownicy przejdź do następnego posunięcia partii}
+translate P EboardGuidePause {Szachownica elektroniczna: przerwa przed następnym posunięciem (sekundy)}
+translate P EboardGuidePauseTip {Czas do namysłu po wykonaniu posunięcia, zanim szachownica podświetli następne}
+translate P EboardGuidePauseAnnotated {Szachownica elektroniczna: zatrzymuj się przy oznaczonych posunięciach}
+translate P EboardGuidePauseAnnotatedTip {Gdy posunięcie ma komentarz lub symbol oceny (!!, !, !?, ?!, ?, ??), zaczekaj na naciśnięcie przycisku Dalej, zanim podświetlisz następne posunięcie}
 translate P EngineNetworkd {Zezwalaj na połączenia zdalne}
 translate P EngineSelect {Wybierz bieżący silnik}
 translate P EngineAddLocal {Dodaj silnik lokalny}
@@ -1688,13 +1688,13 @@ translate P UserFlag {Użytkownik}
 translate P PgnContains {PGN zawiera tekst}
 translate P PgnTag {Znacznik}
 translate P TagContains {zawiera}
-translate P TagValuesTip {Wypisz wszystkie wartości tego znacznika (na przykład wszystkie adnotatory) i liczbę gier każdego z nich}
-translate P TagValuesNone {Żadna gra nie ma tagu „%s”.}
-translate P TagValuesTotal {%1$s nazwy, %2$s gry}
-translate P EcoCodesTotal {%1$s kody, %2$s gry}
+translate P TagValuesTip {Wyświetla wszystkie wartości tego tagu (np. wszystkich komentatorów) i liczbę partii dla każdej z nich}
+translate P TagValuesNone {Żadna partia nie ma tagu „%s”.}
+translate P TagValuesTotal {%1$s nazw, %2$s partii}
+translate P EcoCodesTotal {%1$s kodów, %2$s partii}
 translate P TagValuesWritten {Z tekstem}
-translate P TagValuesReplaceTip {Wybierz jedną lub więcej nazw z listy i zastąp je tą}
-translate P TagValuesConfirm {Zmień znacznik „%1$s" z %2$s gry do "%3$s„?}
+translate P TagValuesReplaceTip {Wybierz jedną lub więcej nazw z listy i zastąp je tą nazwą}
+translate P TagValuesConfirm {Zmienić tag „%1$s” w %2$s partiach na „%3$s”?}
 translate P Variant {Wariant}
 translate P Annotator {Komentator}
 translate P Cmnts {Tylko partie z adnotacjami}
@@ -2723,10 +2723,10 @@ translate P Ambiguous {Niejednoznaczne}
 translate P OptionsToolbar "Pasek narzędzi"
 translate P OptionsBoard "Szachownica"
 translate P OptionsAnalysis {Analiza}
-translate P OptionsSearch {Szukaj}
-translate P OptionsSearchKeepAbove {Umieść okna wyszukiwania nad oknem głównym}
-translate P OptionsSearchCloseAfter {Po zakończeniu wyszukiwania zamknij okno wyszukiwania}
-translate P OptionsEvalBarRange {Zakres słupków oceny}
+translate P OptionsSearch {Wyszukiwanie}
+translate P OptionsSearchKeepAbove {Utrzymuj okna wyszukiwania nad oknem głównym}
+translate P OptionsSearchCloseAfter {Zamykaj okno wyszukiwania po zakończeniu wyszukiwania}
+translate P OptionsEvalBarRange {Zakres skali oceny}
 translate P OptionsBoardSize "Rozmiar szachownicy"
 translate P OptionsBoardPieces "Styl figur"
 translate P OptionsInternationalization "Ustawienia językowe"
@@ -2766,7 +2766,7 @@ translate P TablebaseWindow {Okno baz końcówek}
 translate P TBWinMoves {--- Posunięcia wygrywające ---}
 translate P TBDrawMoves {--- Posunięcia remisujące ---}
 translate P TBLossMoves {--- Posunięcia przegrywające ---}
-translate P TBUnknownMoves {--- Nieznane ruchy ---}
+translate P TBUnknownMoves {--- Nieznane posunięcia ---}
 translate P TBNoMoves {Nie znaleziono dozwolonych posunięć.}
 translate P TBTooMany {Za dużo bierek. Baza końcówek Lichess obsługuje pozycje z maksymalnie 7 bierkami.}
 translate P TBQuerying {Wysyłanie zapytania do API Lichess...}
@@ -2775,36 +2775,36 @@ translate P TBQueryError {Nieprawidłowa odpowiedź API bazy końcówek.}
 translate P TBNotFound {Nie znaleziono pozycji w bazie końcówek lub wystąpił błąd API.}
 translate P TBCategory {Kategoria pozycji:}
 translate P TBTrainingHidden {(Tryb treningowy; wyniki są ukryte)}
-translate P TBRefresh {Odświeżać}
-translate P TBLookupTitle {Wyszukiwanie bazy tabel}
-translate P TBResultTitle {Lichess Wynik końcowy gry końcowej}
+translate P TBRefresh {Odśwież}
+translate P TBLookupTitle {Sprawdzanie w bazie końcówek}
+translate P TBResultTitle {Wynik z bazy końcówek Lichess}
 translate P TBPosition {Pozycja:}
-translate P TBBestMove {Najlepszy ruch: %s}
-translate P TBLookupFailed {Nie udało się wysłać zapytania do bazy tabel: %s}
-translate P TBEmptyResponse {Baza tabel zwróciła pustą odpowiedź.\n\nZazwyczaj oznacza to, że żądanie zostało zablokowane (proxy, zapora sieciowa lub program antywirusowy) lub połączenie sieciowe nie powiodło się. Spróbuj ponownie.}
-translate P TBUnexpectedResponse {Nieoczekiwana odpowiedź z bazy tabel:}
-translate P TBNoCategory {Nie można odczytać odpowiedzi z tabeli (brak pola kategorii):}
-translate P TBWin {Ta pozycja jest **wygrywająca** dla %s.}
-translate P TBWinDTZ {Pozycję można zdobyć w %s połowie ruchu do następnego zbicia lub ruchu pionka.}
-translate P TBWinMate {Wymuszone mata w %s półruchach.}
-translate P TBLoss {Ta pozycja **przegrywa** dla %s (wygrywa dla %s).}
-translate P TBLossDTZ {%s może wygrać w %s półruchu do następnego zbicia lub ruchu pionka.}
-translate P TBLossMate {%s ma wymuszonego mata w %s półruchach.}
-translate P TBDraw {Ta pozycja to **remis** przy doskonałej grze.}
-translate P TBCursedWin {Ta pozycja to **przeklęte zwycięstwo** dla %s.}
-translate P TBCursedWinWhy {Technicznie rzecz biorąc, wygrywając, zasada 50 ruchów zostanie osiągnięta przed konwersją, chyba że przeciwnik popełni błąd.}
-translate P TBBlessedLoss {Ta pozycja jest **błogosławioną stratą** dla %s.}
-translate P TBBlessedLossWhy {Technicznie przegrywając, %s może wymusić remis zgodnie z zasadą 50 ruchów przy doskonałej obronie.}
-translate P TBMaybeWin {Ta pozycja jest **prawdopodobną wygraną** dla %s (częściowa analiza 8-osobowa).}
-translate P TBMaybeWinWhy {Analiza tabeli jest niekompletna dla tej 8-osobowej pozycji, ale dostępne dane sugerują, że jest to pozycja zwycięska.}
-translate P TBMaybeLoss {Ta pozycja stanowi **prawdopodobną stratę** dla %s (częściowa analiza 8-osobowa).}
-translate P TBMaybeLossWhy {Analiza tabeli jest niekompletna dla tej 8-osobowej pozycji, ale dostępne dane sugerują, że pozycja jest przegrana.}
-translate P TBDistanceToConversion {Odległość do konwersji: %s pół ruchu.}
-translate P TBOutsideCoverage {Ta pozycja jest poza zasięgiem podstawy stołu.}
-translate P TBSyzygyWin {Ta pozycja jest **wygrywająca** dla %s, ale zasada 50 ruchów może pozwolić na remis.}
-translate P TBSyzygyWinWhy {Odległość podstawy stołu do następnego zbicia lub ruchu pionka jest zaokrąglana, więc nie można stwierdzić, czy wygrana nadejdzie na czas.}
-translate P TBSyzygyLoss {Ta pozycja **przegrywa** dla %s, ale zasada 50 ruchów może pozwolić na remis.}
-translate P TBSyzygyLossWhy {Odległość podstawy stołu do następnego zbicia lub ruchu pionka jest zaokrąglona, ​​więc nie można stwierdzić, czy to nastąpi %s wygrywa na czas.}
+translate P TBBestMove {Najlepsze posunięcie: %s}
+translate P TBLookupFailed {Nie udało się sprawdzić pozycji w bazie końcówek: %s}
+translate P TBEmptyResponse {Baza końcówek zwróciła pustą odpowiedź.\n\nZwykle oznacza to, że żądanie zostało zablokowane (przez serwer proxy, zaporę sieciową lub program antywirusowy) albo wystąpił problem z połączeniem internetowym. Spróbuj ponownie.}
+translate P TBUnexpectedResponse {Nieoczekiwana odpowiedź z bazy końcówek:}
+translate P TBNoCategory {Nie udało się odczytać odpowiedzi z bazy końcówek (brak pola category):}
+translate P TBWin {Ta pozycja jest **wygrana** dla %s.}
+translate P TBWinDTZ {Pozycję można wygrać w ciągu %s półposunięć do następnego bicia lub posunięcia pionem.}
+translate P TBWinMate {Wymuszony mat w %s półposunięciach.}
+translate P TBLoss {Ta pozycja jest **przegrana** dla %s (wygrana dla %s).}
+translate P TBLossDTZ {%s może wygrać w ciągu %s półposunięć do następnego bicia lub posunięcia pionem.}
+translate P TBLossMate {%s ma wymuszonego mata w %s półposunięciach.}
+translate P TBDraw {Przy najlepszej grze obu stron pozycja kończy się **remisem**.}
+translate P TBCursedWin {Ta pozycja jest **wygraną bez możliwości realizacji** dla %s.}
+translate P TBCursedWinWhy {Pozycja jest teoretycznie wygrana, ale przed jej realizacją nastąpi remis na mocy reguły 50 posunięć, chyba że przeciwnik popełni błąd.}
+translate P TBBlessedLoss {Ta pozycja jest **przegraną możliwą do uratowania** dla %s.}
+translate P TBBlessedLossWhy {Pozycja jest teoretycznie przegrana, ale przy najlepszej obronie %s może wymusić remis na mocy reguły 50 posunięć.}
+translate P TBMaybeWin {Ta pozycja jest **prawdopodobnie wygrana** dla %s (częściowa analiza pozycji ośmiobierkowej).}
+translate P TBMaybeWinWhy {Analiza tej pozycji ośmiobierkowej w bazie końcówek jest niepełna, ale dostępne dane wskazują na wygraną.}
+translate P TBMaybeLoss {Ta pozycja jest **prawdopodobnie przegrana** dla %s (częściowa analiza pozycji ośmiobierkowej).}
+translate P TBMaybeLossWhy {Analiza tej pozycji ośmiobierkowej w bazie końcówek jest niepełna, ale dostępne dane wskazują na przegraną.}
+translate P TBDistanceToConversion {Odległość do realizacji przewagi: %s półposunięć.}
+translate P TBOutsideCoverage {Ta pozycja nie jest objęta bazą końcówek.}
+translate P TBSyzygyWin {Ta pozycja jest **wygrana** dla %s, ale reguła 50 posunięć może pozwolić na remis.}
+translate P TBSyzygyWinWhy {Odległość do następnego bicia lub posunięcia pionem jest w bazie końcówek zaokrąglana, dlatego nie można ustalić, czy wygrana nastąpi przed upływem limitu.}
+translate P TBSyzygyLoss {Ta pozycja jest **przegrana** dla %s, ale reguła 50 posunięć może pozwolić na remis.}
+translate P TBSyzygyLossWhy {Odległość do następnego bicia lub posunięcia pionem jest w bazie końcówek zaokrąglana, dlatego nie można ustalić, czy %s zdąży wygrać przed upływem limitu.}
 
 # ICCF (International Correspondence Chess Federation)
 menuText P ToolsTrainICCF "Graj na ICCF" 0 {Graj na ICCF}
@@ -2958,24 +2958,24 @@ translate P MergedRemoveFromFilter {Usuń z filtra}
 # Download Manager
 translate P DmTabEngines {Silniki}
 translate P DmTabDatabases {Bazy danych}
-translate P DmTabStudies {Studia}
-translate P DmTabLocal {Lokalny}
+translate P DmTabStudies {Opracowania}
+translate P DmTabLocal {Lokalne}
 translate P DmTabCloud {Chmura}
 translate P DmTabOtherLucas {Inne (Lucas Chess)}
 translate P DmTabEndgames {Końcówki}
-translate P DmTabOpenings {Otwory}
-translate P DmTabMiddlegames {Gry środkowe}
-translate P DmTabGameCollections {Kolekcje gier}
-translate P DmTabTournaments {Gry turniejowe}
-translate P DmDetails {Bliższe dane}
-translate P DmOpenWebsite {Otwórz stronę internetową}
+translate P DmTabOpenings {Debiuty}
+translate P DmTabMiddlegames {Gra środkowa}
+translate P DmTabGameCollections {Zbiory partii}
+translate P DmTabTournaments {Partie turniejowe}
+translate P DmDetails {Szczegóły}
+translate P DmOpenWebsite {Otwórz stronę WWW}
 translate P DmFilter {Filtr}
 translate P DmShowAvailOnly {Pokaż tylko dostępne}
-translate P DmLoadLocalEngine {Załaduj silnik lokalny...}
+translate P DmLoadLocalEngine {Wczytaj silnik lokalny...}
 translate P DmOpenLocalDb {Otwórz plik lokalny...}
-translate P DmOpenLocalPgn {Otwórz lokalny PGN...}
-translate P DmCloudHint {Dodaj usługę oceny w chmurze do swojej listy silników, aby analizować pozycje bezpośrednio w oknie silnika (F2 / F3).}
-translate P DmCloudEngine {Silnik chmury}
+translate P DmOpenLocalPgn {Otwórz lokalny plik PGN...}
+translate P DmCloudHint {Dodaj usługę analizy w chmurze do listy silników, aby analizować pozycje bezpośrednio w oknie silnika (F2 / F3).}
+translate P DmCloudEngine {Silnik chmurowy}
 translate P DmColName {Nazwa}
 translate P DmColVersion {Wersja}
 translate P DmColReleaseDate {Data wydania}
@@ -2983,63 +2983,65 @@ translate P DmColOwner {Właściciel}
 translate P DmColSize {Rozmiar}
 translate P DmColSource {Źródło}
 translate P DmColStatus {Status}
-translate P DmColLucasElo {Ustawienia Lucasa ELO}
-translate P DmColProvider {Adres URL dostawcy}
+translate P DmColLucasElo {Ustawienia Elo w Lucas Chess}
+translate P DmColProvider {Adres dostawcy}
 translate P DmColType {Typ}
-translate P DmColGames {Zawody sportowe}
+translate P DmColGames {Partie}
 translate P DmColPlayers {Gracze}
 translate P DmColMethod {Metoda}
 translate P DmColTitle {Tytuł}
 translate P DmColAuthor {Autor}
 translate P DmStatusInstalled {Zainstalowany}
-translate P DmStatusAdded {W dodatku}
+translate P DmStatusAdded {Dodany}
 translate P DmStatusAvailable {Dostępny}
-translate P DmStatusUnavailable {Nie płynny}
-translate P DmInstall {Zainstalować}
+translate P DmStatusUnavailable {Niedostępny}
+translate P DmInstall {Zainstaluj}
 translate P DmReinstall {Zainstaluj ponownie}
-translate P DmRemove {Usunąć}
-translate P DmAdd {Dodać}
-translate P DmReady {Gotowy.}
-translate P DmCancelling {Zatrzymanie...}
-translate P DmSelectItemHint {Wybierz element powyżej, aby wyświetlić szczegóły i zainstalować.}
+translate P DmRemove {Usuń}
+translate P DmAdd {Dodaj}
+translate P DmReady {Gotowe.}
+translate P DmCancelling {Zatrzymywanie...}
+translate P DmSelectItemHint {Wybierz pozycję powyżej, aby wyświetlić szczegóły i ją zainstalować.}
 translate P DmBrowseLichess {Przeglądaj Lichess...}
 translate P DmBrowseListudy {Przeglądaj Listudy...}
-translate P DmDirectImport {Importuj według adresu URL/identyfikatora lub Lichess nazwy użytkownika}
-translate P DmStudyUrlLabel {Adres URL/identyfikator badania:}
-translate P DmImportUrl {Import}
-translate P DmLichessUserLabel {Lichess Użytkownik:}
-translate P DmFetchUser {Aportować}
+translate P DmDirectImport {Importuj według adresu URL / ID lub nazwy użytkownika Lichess}
+translate P DmStudyUrlLabel {Adres URL / ID opracowania:}
+translate P DmImportUrl {Importuj}
+translate P DmLichessUserLabel {Użytkownik Lichess:}
+translate P DmFetchUser {Pobierz}
 translate P DmCloudAdded {Dodano silnik chmurowy „%s”.}
-translate P DmCloudAddedMsg {Silnik chmurowy”%s" został dodany do Twojej listy silników.
+translate P DmCloudAddedMsg {Dodano silnik chmurowy „%s” do listy silników.
 
-Możesz go otworzyć z menu Narzędzia > Konfiguruj silniki lub bezpośrednio za pomocą przycisku „Otwórz okno silnika”.}
-translate P DmEngineInstalledMsg {Silnik "%s" został zainstalowany i dodany do listy silników.
-
-Lokalizacja: %s}
-translate P DmLocalEngineLoadedMsg {Załadowano lokalny silnik UCI”%s" i dodałeś go do swojej listy silników.
+Możesz go otworzyć z menu Narzędzia > Konfiguruj silniki lub klikając przycisk „Otwórz okno silnika”.}
+translate P DmEngineInstalledMsg {Zainstalowano silnik „%s” i dodano go do listy silników.
 
 Lokalizacja: %s}
-translate P DmRemoveConfirm {Usunąć "%s" z listy silników?}
-translate P DmRemoveConfirmFiles {Usunąć "%s" z listy silników?
+translate P DmLocalEngineLoadedMsg {Wczytano lokalny silnik UCI „%s” i dodano go do listy silników.
 
-Kliknij Tak, aby usunąć także pobrany folder silnika na dysku:
+Lokalizacja: %s}
+translate P DmRemoveConfirm {Usunąć „%s” z listy silników?}
+translate P DmRemoveConfirmFiles {Usunąć „%s” z listy silników?
+
+Kliknij Tak, aby usunąć również pobrany katalog silnika z dysku:
 %s
 
-Kliknij opcję Nie, aby usunąć tylko ustawienie wstępne Lista silników, lub opcję Anuluj, aby je zachować.}
+Kliknij Nie, aby usunąć tylko zapisane ustawienia silnika z listy, lub Anuluj, aby pozostawić je bez zmian.}
 translate P DmRemoved {Usunięto „%s”.}
-translate P DmRemovedFolderLeft {REMOVED "%s" z listy silników, ale nie można usunąć jego folderu (czy silnik nadal działa?). Możesz go usunąć samodzielnie:
+translate P DmRemovedFolderLeft {Usunięto „%s” z listy silników, ale nie udało się usunąć jego katalogu (czy silnik nadal działa?). Możesz usunąć go samodzielnie:
 %s}
-translate P DmInstallFailed {Nie udało się zainstalować”%s":
+translate P DmInstallFailed {Nie udało się zainstalować „%s”:
 
 %s}
-translate P DmStudyUrlEmpty {Wprowadź adres URL/identyfikator badania Lichess (np. https://lichess.org/study/ZkCxh0nB) lub adres URL badania Listudy.}
-translate P DmStudyUrlInvalid {Nierozpoznany link do badania lub identyfikator. Wklej adres URL/identyfikator badania Lichess lub adres URL badania Listudy (https://listudy.org/en/studies/...).}
-translate P DmLichessUserEmpty {Wprowadź nazwę użytkownika Lichess, aby wyświetlić listę badań publicznych.}
-translate P DmLichessUserNone {Nie znaleziono żadnych badań publicznych dla użytkownika Lichess ”%s„.}
-translate P DmLichessUserFound {Załadowano %d badania publiczne przeprowadzone przez %s.}
-translate P DmCancelCloseConfirm {Pobieranie jest aktualnie w toku. Zatrzymać i zamknąć Menedżera pobierania?}
+translate P DmStudyUrlEmpty {Wpisz adres URL / ID opracowania Lichess (np. https://lichess.org/study/ZkCxh0nB) lub adres URL opracowania Listudy.}
+translate P DmStudyUrlInvalid {Nie rozpoznano linku ani identyfikatora opracowania. Wklej adres URL / ID opracowania Lichess lub adres URL opracowania Listudy (https://listudy.org/en/studies/...).}
+translate P DmLichessUserEmpty {Wpisz nazwę użytkownika Lichess, aby wyświetlić jego publiczne opracowania.}
+translate P DmLichessUserNone {Nie znaleziono publicznych opracowań użytkownika Lichess „%s”.}
+translate P DmLichessUserFound {Wczytano %d publicznych opracowań użytkownika %s.}
+translate P DmCancelCloseConfirm {Trwa pobieranie. Zatrzymać je i zamknąć menedżera pobierania?}
 }
-# end of english.tcl
+# end of polish.tcl
+
+
 
 
 ############################################################
@@ -3086,10 +3088,10 @@ set tips(P) {
     lewym przyciskiem myszy w oknie <a Switcher>przełącznika baz danych</a>.
   }
   {
-    scidCommunity może otwierać pliki PGN, nawet jeśli są skompresowane
-    za pomocą Gzip (z rozszerzeniem .gz). Pliki PGN są otwierane tylko do odczytu.
-    Jeśli chcesz edytować plik PGN w programie scidCommunity, utwórz nową bazę danych
-    scidCommunity i skopiuj do niej partie z pliku PGN za pomocą okna
+    scidCommunity może otwierać pliki PGN, także skompresowane za pomocą Gzip
+    (z rozszerzeniem .gz). Pliki PGN są otwierane tylko do odczytu. Jeśli
+    chcesz edytować plik PGN w scidCommunity, utwórz nową bazę danych
+    scidCommunity i skopiuj do niej partie z pliku PGN za pomocą
     <a Switcher>przełącznika baz danych</a>.
   }
   {
@@ -3102,8 +3104,7 @@ set tips(P) {
     Aby szybko zaimportować własne partie z serwisów internetowych, wybierz w menu <b>Plik</b> opcję <b>Importuj moje partie z Lichess</b> lub <b>Importuj moje partie z chess.com</b>. Wystarczy wpisać nazwę użytkownika i datę początkową, aby pobrać partie wraz z pełnymi danymi.
   }
   {
-    W oknie <a GameList>listy partii</a> kliknij lewym lub prawym przyciskiem
-    myszy nagłówek kolumny, aby zmienić jej szerokość.
+    W oknie <a GameList>listy partii</a> kliknij lewym lub prawym przyciskiem myszy nagłówek kolumny, aby zmienić jej szerokość.
   }
   {
     Za pomocą okna <a PInfo>informacji o graczu</a> (otworzysz je, klikając
@@ -3151,10 +3152,7 @@ set tips(P) {
     można wyszukiwać za pomocą <a Searches Header>wyszukiwania wg nagłówka</a>.
   }
   {
-    Aby znaleźć najważniejsze partie (z udziałem wysoko notowanych przeciwników),
-    w których wystąpiła określona pozycja, otwórz okno <a Tree>drzewa wariantów</a>,
-    a następnie wyświetl listę najlepszych partii. Możesz też ograniczyć tę listę
-    do partii zakończonych określonym wynikiem.
+    Aby znaleźć najważniejsze partie (z udziałem wysoko notowanych przeciwników), w których wystąpiła dana pozycja, otwórz okno <a Tree>drzewa wariantów</a>, a następnie listę najlepszych partii. Możesz też ograniczyć tę listę do partii zakończonych określonym wynikiem.
   }
   {
     Użyj przycisku <b>Otwórz bieżącą pozycję w ChessDB</b> w <a PGN>oknie PGN</a>, aby skorzystać z baz danych w chmurze serwisu <b>ChessDB.cn</b>. Zawiera ona miliardy wcześniej przeanalizowanych pozycji i ocen silnikowych dla niemal każdego debiutu.
@@ -3193,9 +3191,7 @@ set tips(P) {
     Jeśli w partii dojdziesz do końcówki z 7 lub mniejszą liczbą bierek, kliknij przycisk <b>Sprawdź pozycję w bazie koncówek Lichess</b> w <a PGN>oknie PGN</a>, aby uzyskać dokładną analizę z baz końcówek Lichess.
   }
   {
-    Jeśli masz ważną bazę danych, której nie chcesz przypadkowo zmodyfikować,
-    po jej otwarciu wybierz z menu <b>Plik</b> opcję <b>Tylko do odczytu...</b>
-    lub zmień uprawnienia pliku, aby był dostępny tylko do odczytu.
+    Jeśli masz ważną bazę danych, której nie chcesz przypadkowo zmodyfikować, po jej otwarciu wybierz <b>Tylko do odczytu...</b> z menu <b>Plik</b> lub zmień uprawnienia plików bazy danych na tylko do odczytu.
   }
   {
     Jeśli używasz programu XBoard lub WinBoard (albo innego programu szachowego,
@@ -3239,12 +3235,14 @@ set tips(P) {
     czy często kończy się krótkimi remisami oraz jakie typowe motywy pozycyjne w niej występują.
   }
   {
-    Najczęstsze symbole oceny posunięć (!, !?, += itp.) możesz dodawać
-    do bieżącego posunięcia lub pozycji za pomocą skrótów klawiaturowych,
-    bez otwierania <a Comment>edytora komentarzy</a>. Na przykład wpisz
-    „!” i naciśnij Enter, aby dodać symbol „!”. Więcej informacji
-    znajdziesz na stronie pomocy <a Moves>Wprowadzanie posunięć szachowych</a>.
+    Najczęstsze symbole komentarza (!, !?, += itp.) można dodawać do
+    bieżącego posunięcia lub pozycji za pomocą skrótów klawiaturowych,
+    bez konieczności otwierania <a Comment>edytora komentarzy</a>.
+    Na przykład wpisz „!”, a następnie naciśnij Enter, aby dodać symbol
+    komentarza „!”. Szczegóły znajdziesz na stronie pomocy
+    <a Moves>Wprowadzanie posunięć</a>.
   }
+ 
   {
     Przeglądając debiuty w bazie danych za pomocą <a Tree>drzewa wariantów</a>,
     możesz sprawdzić, jakie wyniki przynosi dany debiut w ostatnim czasie

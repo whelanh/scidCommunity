@@ -571,6 +571,62 @@ proc ::win::makeVisible { wnd } {
 	wm deiconify $wnd_top
 }
 
+# ::win::afterShown w cmd
+#   Runs cmd, a command in the global namespace, once the window `w` is on
+#   screen: from the second idle turn that follows the toplevel's map. Work
+#   that takes seconds (a database search) run before the window maps keeps it
+#   invisible until the work ends, because the idle work Tk has queued by then,
+#   its paint of the window among it, runs first. The Map binding fires for
+#   every child that maps, so only the window itself counts. A window destroyed
+#   before then never runs cmd, and neither does a window recreated at the same
+#   path: the command belongs to the window instance that asked for it.
+proc ::win::afterShown {w cmd} {
+	if {![info exists ::win::instance_($w)]} {
+		set ::win::instance_($w) [incr ::win::instanceSeq_]
+		bind $w <Destroy> "+[list ::win::forgetInstance_ $w %W $::win::instance_($w)]"
+	}
+	set inst $::win::instance_($w)
+	bind $w <Map> [list ::win::shown_ $w %W $cmd $inst]
+	if {[winfo ismapped $w]} {
+		after idle [list ::win::shown_ $w $w $cmd $inst]
+	}
+}
+
+# ::win::forgetInstance_ w gone inst
+#   The Destroy handler afterShown adds to a window: forgets the instance token
+#   so a command still queued can tell the window was destroyed.
+proc ::win::forgetInstance_ {w gone inst} {
+	if {$gone ne $w} { return }
+	if {[info exists ::win::instance_($w)] && $::win::instance_($w) eq $inst} {
+		unset ::win::instance_($w)
+	}
+}
+
+# ::win::shown_ w mappedWidget cmd inst
+#   The Map handler behind ::win::afterShown: fires once, for the window
+#   itself. A handler left from a destroyed window does nothing, so it cannot
+#   remove the Map binding of a window recreated at the same path. cmd waits
+#   for the idle turn after the next one, so the idle work queued behind the
+#   map, the paint of the window among it, has run by then.
+proc ::win::shown_ {w mappedWidget cmd inst} {
+	if {$mappedWidget ne $w} { return }
+	if {![info exists ::win::instance_($w)] || $::win::instance_($w) ne $inst} {
+		return
+	}
+	bind $w <Map> {}
+	after idle [list after idle [list ::win::runIfExists_ $w $cmd $inst]]
+}
+
+# ::win::runIfExists_ w cmd inst
+#   Runs cmd unless the window `w` has been destroyed by then, or another
+#   window now holds its path.
+proc ::win::runIfExists_ {w cmd inst} {
+	if {[winfo exists $w] && [info exists ::win::instance_($w)] &&
+	    $::win::instance_($w) eq $inst} {
+		uplevel #0 $cmd
+	}
+}
+
 ################################################################################
 #
 #     DockingFramework

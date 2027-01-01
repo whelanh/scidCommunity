@@ -6,10 +6,16 @@
 // Windows the arguments travel as one string that the child splits again) and
 // the workdir handling, which the bundled Stockfish relies on to find its
 // network files. Started any other way it prints why on stderr and exits.
+//
+// A marker file that starts with "slow" makes "isready" take four seconds, like
+// an engine that loads a large network.
 
+#include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <thread>
 
 namespace {
 
@@ -44,13 +50,30 @@ int main(int argc, char* argv[]) {
 		return 3;
 	}
 
+	std::string marker;
+	std::ifstream(kMarkerFile) >> marker;
+
 	std::string line;
 	while (std::getline(std::cin, line)) {
 		if (!line.empty() && line.back() == '\r') line.pop_back();
 		if (line == "uci") {
 			std::cout << "id name Fake UCI engine\nuciok" << std::endl;
 		} else if (line == "isready") {
+			if (marker == "slow") {
+				std::this_thread::sleep_for(std::chrono::seconds(4));
+			}
 			std::cout << "readyok" << std::endl;
+		} else if (line.rfind("go movetime ", 0) == 0 ||
+		           line.rfind("go depth ", 0) == 0) {
+			// One-shot search answers at once. Like Stockfish, it can stop inside
+			// an aspiration window, so the last line is only a bound.
+			std::cout << "info depth 10 seldepth 14 multipv 1 score cp 31 nodes 200 nps 20000 "
+			             "time 10 pv c7c5 g1f3"
+			          << std::endl;
+			std::cout << "info depth 11 seldepth 14 multipv 1 score cp 90 lowerbound "
+			             "nodes 300 nps 20000 time 15 pv c7c5"
+			          << std::endl;
+			std::cout << "bestmove c7c5" << std::endl;
 		} else if (line.rfind("go", 0) == 0) {
 			// Black to move in the test position: Black's +31 is White's -31.
 			std::cout << "info depth 1 seldepth 2 multipv 1 score cp 31 nodes 20 nps 2000 "

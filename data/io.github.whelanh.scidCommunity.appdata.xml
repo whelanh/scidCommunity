@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.5.02" date="2026-12-31">
+      <description>
+        <p>Faster windows; graph and web enhancements</p>
+      </description>
+    </release>
  <release version="5.1.5.01" date="2026-12-30">
       <description>
         <p>New annotator and eco search features; bug fixes</p>

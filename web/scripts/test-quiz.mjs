@@ -1,18 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  DEFAULT_EVAL_BUDGET_MS,
   RANDOM_HISTORY_LIMIT,
   classifyQuizMove,
+  cpToWinPct,
   createQuizScore,
   firstReferenceChildId,
+  gradeAlternativeMove,
   isReferenceMoveNodeId,
+  makeNullMoveFen,
+  moverWinLossPct,
   pickRandomGameIndex,
   quizFeedbackLedToneFor,
   quizPositionKey,
   recordQuizOutcome,
   resolveQuizInitialNodeId,
   resolveStepGameIndex,
+  sanitizeEvalBudgetMs,
   summarizeQuizScore,
+  upgradeQuizOutcome,
 } from "../src/chess/quiz.ts";
 import { playUciMove } from "../src/chess/tree.ts";
 
@@ -141,6 +148,8 @@ test("recordQuizOutcome locks first attempt per position and summarizeQuizScore 
   let score = createQuizScore();
   assert.deepEqual(summarizeQuizScore(score), {
     correct: 0,
+    strongAlt: 0,
+    playableAlt: 0,
     hinted: 0,
     sideline: 0,
     offMainline: 0,
@@ -166,6 +175,8 @@ test("recordQuizOutcome locks first attempt per position and summarizeQuizScore 
 
   assert.deepEqual(summarizeQuizScore(score), {
     correct: 2,
+    strongAlt: 0,
+    playableAlt: 0,
     hinted: 1,
     sideline: 1,
     offMainline: 1,
@@ -249,9 +260,96 @@ test("resolveQuizInitialNodeId steps 1 ply only for multi-ply root loads when en
 
 test("quizFeedbackLedToneFor maps outcomes to Evo RGB confirmation tones", () => {
   assert.equal(quizFeedbackLedToneFor("correct"), "quiz-hit");
+  assert.equal(quizFeedbackLedToneFor("strong-alt"), "quiz-hit");
+  assert.equal(quizFeedbackLedToneFor("playable-alt"), "quiz-miss");
   assert.equal(quizFeedbackLedToneFor("sideline"), "quiz-miss");
   assert.equal(quizFeedbackLedToneFor("off-mainline"), "quiz-miss");
   assert.equal(quizFeedbackLedToneFor("hinted"), null);
+});
+
+test("sanitizeEvalBudgetMs clamps bounds and falls back to default", () => {
+  assert.equal(sanitizeEvalBudgetMs(undefined), DEFAULT_EVAL_BUDGET_MS);
+  assert.equal(sanitizeEvalBudgetMs(null), DEFAULT_EVAL_BUDGET_MS);
+  assert.equal(sanitizeEvalBudgetMs(""), DEFAULT_EVAL_BUDGET_MS);
+  assert.equal(sanitizeEvalBudgetMs("abc"), DEFAULT_EVAL_BUDGET_MS);
+  assert.equal(sanitizeEvalBudgetMs(Number.NaN), DEFAULT_EVAL_BUDGET_MS);
+  assert.equal(sanitizeEvalBudgetMs(10), 100);
+  assert.equal(sanitizeEvalBudgetMs(99999), 5000);
+  assert.equal(sanitizeEvalBudgetMs(750.4), 750);
+  assert.equal(sanitizeEvalBudgetMs("1000"), 1000);
+});
+
+test("cpToWinPct, moverWinLossPct, and gradeAlternativeMove grade multi-solution moves", () => {
+  assert.equal(cpToWinPct(0), 50);
+  assert.ok(cpToWinPct(300) > 70 && cpToWinPct(300) < 80);
+  assert.ok(cpToWinPct(-300) > 20 && cpToWinPct(-300) < 30);
+  assert.equal(cpToWinPct(undefined, 3), 100);
+  assert.equal(cpToWinPct(undefined, -3), 0);
+
+  // Equal move for White loses ~0%
+  assert.equal(moverWinLossPct({ scoreCp: 100 }, { scoreCp: 100 }, true), 0);
+  // Stronger move than mainline yields negative loss
+  assert.ok(moverWinLossPct({ scoreCp: 0 }, { scoreCp: 200 }, true) < 0);
+  // Black moving: White going from -100 to +100 is a big loss for Black
+  assert.ok(moverWinLossPct({ scoreCp: -100 }, { scoreCp: 100 }, false) > 15);
+  // Black finding a stronger move: White going from 0 to -200 is negative loss for Black
+  assert.ok(moverWinLossPct({ scoreCp: 0 }, { scoreCp: -200 }, false) < 0);
+  // scoreMate === 0 in a post-move FEN means the mover just delivered checkmate (100% win)
+  assert.equal(moverWinLossPct({ scoreMate: 0 }, { scoreMate: 0 }, false), 0);
+  assert.equal(moverWinLossPct({ scoreMate: 0 }, { scoreMate: 0 }, true), 0);
+  assert.equal(moverWinLossPct({ scoreMate: 0 }, { scoreCp: 0 }, false), 50);
+  assert.equal(moverWinLossPct({ scoreMate: 0 }, { scoreCp: 0 }, true), 50);
+
+  assert.equal(gradeAlternativeMove(-2), "strong-alt");
+  assert.equal(gradeAlternativeMove(3), "strong-alt");
+  assert.equal(gradeAlternativeMove(3.1), "playable-alt");
+  assert.equal(gradeAlternativeMove(8), "playable-alt");
+  assert.equal(gradeAlternativeMove(8.1), "off-mainline");
+});
+
+test("upgradeQuizOutcome upgrades only off-mainline and credits strong-alt in summary", () => {
+  let score = createQuizScore();
+  score = recordQuizOutcome(score, "n1", "off-mainline", 10);
+  score = recordQuizOutcome(score, "n2", "off-mainline", 20);
+  score = recordQuizOutcome(score, "n3", "sideline", 30);
+  score = recordQuizOutcome(score, "n4", "correct", 40);
+
+  // A retry with a different attemptId must NOT upgrade the first attempt
+  assert.equal(upgradeQuizOutcome(score, "n1", "strong-alt", 99), score);
+  // Upgrading off-mainline -> strong-alt and playable-alt works for owning attemptId
+  score = upgradeQuizOutcome(score, "n1", "strong-alt", 10);
+  score = upgradeQuizOutcome(score, "n2", "playable-alt", 20);
+  // Non-off-mainline outcomes are untouched
+  assert.equal(upgradeQuizOutcome(score, "n3", "strong-alt", 30), score);
+  assert.equal(upgradeQuizOutcome(score, "n1", "playable-alt", 10), score);
+
+  assert.deepEqual(summarizeQuizScore(score), {
+    correct: 1,
+    strongAlt: 1,
+    playableAlt: 1,
+    hinted: 0,
+    sideline: 1,
+    offMainline: 0,
+    attempts: 4,
+    accuracyPct: 50,
+  });
+});
+
+test("makeNullMoveFen flips side to move, clears en passant, and rejects check or malformed FEN", () => {
+  assert.equal(
+    makeNullMoveFen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"),
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2"
+  );
+  assert.equal(
+    makeNullMoveFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 1 1"
+  );
+  assert.equal(
+    makeNullMoveFen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", true),
+    null
+  );
+  assert.equal(makeNullMoveFen("not a fen"), null);
+  assert.equal(makeNullMoveFen("8/8/8/8/8/8/8/8 x - - 0 1"), null);
 });
 
 test("quizPositionKey scopes scores across DB games and custom epochs without collisions", () => {

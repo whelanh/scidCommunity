@@ -35,8 +35,8 @@ set ::utils::graph::_options(graph) {
 }
 set ::utils::graph::_defaults(graph) \
   { -width 400 -height 300 -xtop 50 -ytop 30 -ticksize 5 -textgap 2 \
-    -xtick 5 -ytick 5 -tickcolor black -font fixed -background white \
-      -canvas {} -hline {} -vline {} -textcolor black \
+    -xtick 5 -ytick 5 -tickcolor [ttk::style lookup . -foreground] -font fixed -background [ttk::style lookup . -darkcolor] \
+      -canvas {} -hline {} -vline {} -textcolor [ttk::style lookup . -foreground] \
       -xlabels {} -ylabels {} -brect {} }
 
 # Data options, specific to each data set within a graph:
