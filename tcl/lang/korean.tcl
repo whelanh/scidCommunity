@@ -1434,6 +1434,36 @@ translate k ReviewVerifier {검증 엔진}
 translate k ReviewVerifierOff {끄 (검증 없음)}
 translate k ReviewVarLines {기록할 변화}
 translate k ReviewVarCp {변화 폭 (cp)}
+# ====== TODO To be translated ======
+translate k ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate k ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate k ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate k ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
 translate k ReviewCloudAdopted {%s from the cloud}

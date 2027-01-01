@@ -1729,8 +1729,9 @@ proc ::enginewin::reviewRefreshAll {} {
     }
 }
 
-# The settings dialog: the five settings the pass's own decisions read on a
-# Review tab, and the coach's model configuration on a Coach tab beside it.
+# The settings dialog: the review rows on a Review tab, the per-label word
+# checkboxes on a Labels tab, and the coach's model configuration on a Coach tab.
+# One OK/Cancel serves all three.
 #
 # Threads and Hash are deliberately not here. They belong to the engine preset
 # (#382) and are set from the window's own controls; the dialog shows what the
@@ -1777,15 +1778,18 @@ proc ::enginewin::reviewSettings {id} {
     grid rowconfigure $w 0 -weight 1
     grid columnconfigure $w 0 -weight 1
     set reviewTab $w.nb.review
+    set labelsTab $w.nb.labels
     set coachTab $w.nb.coach
     ttk::frame $reviewTab -padding 10
+    ttk::frame $labelsTab -padding 10
     ttk::frame $coachTab
     $w.nb add $reviewTab -text [::reviewui::label ReviewTab]
+    $w.nb add $labelsTab -text [::reviewui::label ReviewLabelsTab]
     $w.nb add $coachTab -text [::reviewui::label ReviewCoachTab]
     set row 0
     foreach key [::reviewui::settingKeys] {
         set value [::review::get $key]
-        if {[lsearch -exact {move_comment_wait diagram opening_errors tactical_exercises coach} $key] >= 0} {
+        if {[lsearch -exact {replace_marks move_comment_wait diagram opening_errors tactical_exercises coach} $key] >= 0} {
             # On/off settings are a checkbox, not a number box holding 0 or 1: a
             # spinbox beside "Coach prose" offers "2", which the setter refuses.
             set ::enginewin::reviewsetting($id,$key) $value
@@ -1831,6 +1835,24 @@ proc ::enginewin::reviewSettings {id} {
         grid $reviewTab.preset -row $row -column 0 -columnspan 2 -sticky w -pady {8 0}
         incr row
     }
+    # Labels tab: one checkbox per word the review may write into a comment, in
+    # ladder order, each with an italic one-line description beside it. The intro
+    # line says what the boxes govern and what they leave alone.
+    ttk::label $labelsTab.intro -text [::reviewui::label ReviewLabelsIntro] \
+        -anchor w -justify left -wraplength 520
+    grid $labelsTab.intro -row 0 -column 0 -columnspan 2 -sticky w -pady {0 8}
+    set lrow 1
+    foreach key [::reviewui::labelKeys] {
+        set ::enginewin::reviewsetting($id,$key) [::review::get $key]
+        ttk::checkbutton $labelsTab.v$key -text [::reviewui::labelText $key] \
+            -onvalue 1 -offvalue 0 \
+            -variable ::enginewin::reviewsetting($id,$key)
+        ttk::label $labelsTab.d$key -text [::reviewui::labelDesc $key] \
+            -anchor w -font font_Italic
+        grid $labelsTab.v$key -row $lrow -column 0 -sticky w -pady 2
+        grid $labelsTab.d$key -row $lrow -column 1 -sticky w -padx {12 0} -pady 2
+        incr lrow
+    }
     # Coach tab: the model configuration, built by the module that owns it.
     set ::enginewin::reviewcoachsnap($id) {}
     if {[llength [info commands ::auto_comment::buildSettings]]} {
@@ -1868,7 +1890,7 @@ proc ::enginewin::reviewSettings {id} {
 proc ::enginewin::reviewValuesSnapshot {} {
     set vals [dict create]
     if {[llength [info commands ::reviewui::settingKeys]] == 0} { return $vals }
-    foreach key [::reviewui::settingKeys] {
+    foreach key [concat [::reviewui::settingKeys] [::reviewui::labelKeys]] {
         catch { dict set vals $key [::review::get $key] }
     }
     return $vals
@@ -1924,7 +1946,7 @@ proc ::enginewin::reviewSettingsApply {id w} {
         }
     }
     set values [dict create]
-    foreach key [::reviewui::settingKeys] {
+    foreach key [concat [::reviewui::settingKeys] [::reviewui::labelKeys]] {
         if {[info exists ::enginewin::reviewsetting($id,$key)]} {
             dict set values $key $::enginewin::reviewsetting($id,$key)
         }

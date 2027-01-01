@@ -1393,6 +1393,36 @@ translate b ReviewVerifier {যাচাইকরণ ইঞ্জিন}
 translate b ReviewVerifierOff {বন্ধ (কোনো যাচাই নেই)}
 translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো লিখতে হবে}
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
+# ====== TODO To be translated ======
+translate b ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate b ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate b ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate b ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
 translate b ReviewCloudAdopted {%s from the cloud}

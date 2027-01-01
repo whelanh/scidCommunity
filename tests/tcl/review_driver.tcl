@@ -642,7 +642,7 @@ checkEq "every move whose reference position was searched has a verdict" \
     [dict keys $verd] {1 2 3 4}
 # The move the engine preferred is best; the [%eval] is the successor's own
 # search (-40: Black to move there, +40 for Black), not the root line's +30.
-checkEq "the move the engine preferred is best" [dict get $verd 1] {best -40}
+checkEq "the move the engine preferred is best" [dict get $verd 1] {best best -40}
 # Ranked second by the engine, and this is the row the owner's game was built
 # from: the root scored e7e5 at +25 for Black (a 15cp drop from its best line,
 # which the old rule read as excellent) while the search of the position the move
@@ -650,12 +650,12 @@ checkEq "the move the engine preferred is best" [dict get $verd 1] {best -40}
 # the one the comment's [%eval] prints beside it - so the reader and the ladder
 # cannot be looking at two different pairs.
 checkEq "a ranked move is judged by the successor the comment prints" \
-    [dict get $verd 2] {inaccuracy 50}
+    [dict get $verd 2] {inaccuracy inaccuracy 50}
 # Nowhere in the MultiPV window: the searched successor answers too, negated
 # because the side to move there is the opponent.
 checkEq "a move outside the window falls back to its successor" \
-    [dict get $verd 3] {excellent 120}
-checkEq "a big drop past the window is a blunder" [dict get $verd 4] {blunder 800}
+    [dict get $verd 3] {excellent excellent 120}
+checkEq "a big drop past the window is a blunder" [dict get $verd 4] {blunder blunder 800}
 
 # The invariant the owner keeps testing, stated as itself: a move whose successor
 # search rates it ABOVE the root's best line cannot carry a loss label, whatever
@@ -668,7 +668,7 @@ set impRes [dict create \
         2 {20 100 cp {e2e4 e7e5}}] \
     1 [dict create 1 {20 -320 cp {e7e5 g1f3}}]]
 checkEq "a move better than the engine's own line is not a loss" \
-    [dict get [::reviewdriver::verdicts $impMap $impRes] 1] {excellent 320}
+    [dict get [::reviewdriver::verdicts $impMap $impRes] 1] {excellent excellent 320}
 
 puts "a won position read as a won position"
 
@@ -690,7 +690,7 @@ proc verdictOf {rootLine succLine played} {
     set res [dict create 0 [dict create 1 $rootLine] 1 [dict create 1 $succLine]]
     set ply 1
     set v [dict get [::reviewdriver::verdicts $map $res] $ply]
-    lassign $v label eval_cp
+    lassign $v label base eval_cp
     return [list $label $eval_cp [::seed::label $eval_cp]]
 }
 lassign [verdictOf {22 17 mate {d2d4 e7e5}} {22 -8229 cp {e7e5 g1f3}} e2e4] \
@@ -748,7 +748,7 @@ checkEq "the null move gets no verdict" [dict keys $nverd] {1 3}
 # The header says who moves next, so the comment after a null move still carries
 # White's point of view rather than a ply-parity guess.
 checkEq "and the move after it is still judged from the right side" \
-    [dict get $nverd 3] {best -15}
+    [dict get $nverd 3] {best best -15}
 
 puts "a game that starts with Black to move"
 set fmap [::review::mainLineMap [list \
@@ -757,7 +757,7 @@ set fres [dict create \
     0 [dict create 1 {20 120 cp {e8d8}}] \
     1 [dict create 1 {20 60 cp {e1e2}}]]
 checkEq {[%eval] is White's point of view, not the ply's parity} \
-    [dict get [::reviewdriver::verdicts $fmap $fres] 1] {best 60}
+    [dict get [::reviewdriver::verdicts $fmap $fres] 1] {best best 60}
 
 puts "the refinement layer: forced, book, brilliant, great and miss"
 
@@ -774,7 +774,7 @@ set forceRes [dict create \
     0 [dict create 1 {20 0 cp {a8a7}}] \
     1 [dict create 1 {20 500 cp {b1b2}}]]
 checkEq "a sole legal move is forced, not a blunder" \
-    [dict get [::reviewdriver::verdicts $forceMap $forceRes] 1] {forced 500}
+    [dict get [::reviewdriver::verdicts $forceMap $forceRes] 1] {forced best 500}
 # With three legal moves the same loss is the move's own: nothing is forced.
 set looseMap [::review::mainLineMap [list \
     {position fen k7/8/8/8/8/8/8/7K b - - 0 1 moves} a8b8]]
@@ -782,18 +782,18 @@ set looseRes [dict create \
     0 [dict create 1 {20 0 cp {a8a7}}] \
     1 [dict create 1 {20 500 cp {h1g2}}]]
 checkEq "one of three legal moves is not forced" \
-    [dict get [::reviewdriver::verdicts $looseMap $looseRes] 1] {blunder 500}
+    [dict get [::reviewdriver::verdicts $looseMap $looseRes] 1] {blunder blunder 500}
 
 # The book is the review's own answer, and it is the book END: a pass that left
 # the book at ply 2 has its third move judged even though the ladder's own ply
 # window (12) would still call it theory. With no book at all the opening is
 # judged rather than labelled, because a caller with no book has no book.
 checkEq "a move inside the book is book, not a verdict" \
-    [dict get [::reviewdriver::verdicts $vmap $vres 2] 1] {book -40}
+    [dict get [::reviewdriver::verdicts $vmap $vres 2] 1] {book best -40}
 checkEq "a move past the book end is judged, not called book" \
-    [dict get [::reviewdriver::verdicts $vmap $vres 2] 3] {excellent 120}
+    [dict get [::reviewdriver::verdicts $vmap $vres 2] 3] {excellent excellent 120}
 checkEq "a blunder inside the book keeps its name" \
-    [dict get [::reviewdriver::verdicts $vmap $vres 2] 4] {blunder 800}
+    [dict get [::reviewdriver::verdicts $vmap $vres 2] 4] {blunder blunder 800}
 
 # A sound sacrifice is brilliant: the piece comes back two or more, the engine
 # chose the move, and the line does not simply trade straight back. The sacrifice
@@ -804,7 +804,7 @@ set sacRes [dict create \
     0 [dict create 1 {20 20 cp {f3e5 c6e5}}] \
     1 [dict create 1 {20 -10 cp {c6e5}}]]
 checkEq "a sound sacrifice is brilliant" \
-    [dict get [::reviewdriver::verdicts $sacMap $sacRes] 1] {brilliant 10}
+    [dict get [::reviewdriver::verdicts $sacMap $sacRes] 1] {brilliant best 10}
 # A line that takes the piece back at once is a trade, and the label is the
 # ladder's own (best): the sacrifice was never one.
 set tradeMap [::review::mainLineMap [list \
@@ -813,7 +813,7 @@ set tradeRes [dict create \
     0 [dict create 1 {20 20 cp {f3e5 d5e4}}] \
     1 [dict create 1 {20 -10 cp {d5e4 f3e5}}]]
 checkEq "a trade is not a sacrifice" \
-    [dict get [::reviewdriver::verdicts $tradeMap $tradeRes] 1] {best 10}
+    [dict get [::reviewdriver::verdicts $tradeMap $tradeRes] 1] {best best 10}
 
 # The only move that keeps the game: the gap between the best and the second line
 # is the claim, so it takes two lines to make it.
@@ -824,7 +824,7 @@ set gapRes [dict create \
         2 {20 -180 cp {d2d4 d7d5}}] \
     1 [dict create 1 {20 -20 cp {e7e5 g1f3}}]]
 checkEq "the only move that keeps the game is great" \
-    [dict get [::reviewdriver::verdicts $gapMap $gapRes] 1] {great 20}
+    [dict get [::reviewdriver::verdicts $gapMap $gapRes] 1] {great best 20}
 # The same move with a one-line reply: the gap to a second line is unknown, so the
 # claim cannot be made. This is the ChessDB case, and nothing may invent the line.
 set oneMap [::review::mainLineMap [list {position startpos moves} e2e4]]
@@ -832,7 +832,7 @@ set oneRes [dict create \
     0 [dict create 1 {20 30 cp {e2e4 e7e5}}] \
     1 [dict create 1 {20 -20 cp {e7e5 g1f3}}]]
 checkEq "a one-line reply cannot earn great" \
-    [dict get [::reviewdriver::verdicts $oneMap $oneRes] 1] {best 20}
+    [dict get [::reviewdriver::verdicts $oneMap $oneRes] 1] {best best 20}
 
 # A win given away is a miss, not a blunder: the move had the game and no longer
 # has it. d2d4 throws away +2.00 for +0.20.
@@ -841,13 +841,13 @@ set missRes [dict create \
     0 [dict create 1 {20 200 cp {e2e4 e7e5}}] \
     1 [dict create 1 {20 -20 cp {e7e5 g1f3}}]]
 checkEq "a thrown-away win is a miss" \
-    [dict get [::reviewdriver::verdicts $missMap $missRes] 1] {miss 20}
+    [dict get [::reviewdriver::verdicts $missMap $missRes] 1] {miss mistake 20}
 
 # The verifier still only ever moves a label down: a brilliant the second engine
 # withdrew is best, and refine cannot put it back.
 set corrected [dict merge $sacRes [dict create corrections [dict create 1 best]]]
 checkEq "a verifier's correction still only moves a refined label down" \
-    [dict get [::reviewdriver::verdicts $sacMap $corrected] 1] {best 10}
+    [dict get [::reviewdriver::verdicts $sacMap $corrected] 1] {best best 10}
 
 puts "what the refinement is given, and what it is not given"
 
@@ -1158,8 +1158,9 @@ proc sc_pos {args} {
         addNag {
             set nag [lindex $args 1]
             set nags [nagsAt $::fakeLoc]
-            # Scid replaces the first move mark instead of appending a second,
-            # which is why a review must not write over a user's mark.
+            # Scid replaces the first move mark instead of appending a second;
+            # ::review::applyMarks writes over a user's mark only when
+            # replace_marks is on (the default), and leaves it when it is off.
             set six {! ? !! ?? !? ?!}
             if {[lsearch -exact $six $nag] >= 0} {
                 set i 0
@@ -1598,16 +1599,18 @@ set ::fakeComment ""
 set ::fakeNags {}
 set ::events {}
 set ::runProgress {}
-# The move at ply 2 already carries the user's own note and a NAG; the pass must
-# add its verdict to the comment and leave the NAG alone, and the second pass
-# must replace only the verdict. The mark is "!?" rather than the "?!" this
-# game's first pass will label the move with: a label's own mark is the review's
-# to take off again on a re-review, and a user's mark that happens to be the same
-# symbol is then indistinguishable from it.
+# The move at ply 2 already carries the user's own note and a NAG. The pass adds
+# its verdict to the comment; with Replace conflicting marks and assessments on
+# (the default) the review's ?! takes the user's !? on the first pass, and the
+# second pass replaces only the verdict. The user's mark was "!?" rather than
+# the "?!" this game's first pass labels the move with: a label's own mark is the
+# review's to take off again on a re-review, and a user's mark that happens to
+# be the same symbol is then indistinguishable from it.
 dict set ::fakeComments 2 "A fine move."
 dict set ::fakeNags 2 "!?"
-# A hand-made assessment on a move with no review label. The best verdict has
-# no mark, so it must not keep an assessment the [%eval] does not support.
+# A hand-made assessment on a move whose verdict is the best (no mark, band
+# unchanged). Nothing is cleared any more, so the quiet verdict leaves the
+# user's own assessment on the move alone.
 dict set ::fakeNags 1 "+-"
 
 checkEq "the first review starts" [::reviewdriver::run $runcfg] ""
@@ -1631,14 +1634,12 @@ checkEq "the first review wrote every move" \
     [dict get [::reviewdriver::status] written] 4
 checkEq "and left the user's own note in front of its verdict" \
     [dict get $::fakeComments 2] "A fine move. [verdict {[inaccuracy] [%eval +0.50]}]"
-# The user's own mark is left alone and the verdict appends its assessment beside
-# it: hasMoveNag sees the "!?" already there, so the label's "?!" is withheld
-# rather than stacked on top of it, and what the write adds is the "+=" the score
-# implies. Two marks from two authorities, neither overwriting the other.
-checkEq "the user's mark stays beside the verdict's assessment" \
-    [nagsAt 2] "!? +="
-checkEq "a quiet verdict takes off an assessment it cannot support" \
-    [nagsAt 1] ""
+# The position assessment follows the band change, so ply 2 (the first move
+# that leaves the equal band) gets += while ply 1 keeps its own assessment.
+checkEq "the move that tips the balance carries its assessment" \
+    [nagsAt 2] "?! +="
+checkEq "a quiet verdict leaves an assessment on the move alone" \
+    [nagsAt 1] "+-"
 # Only the blunder (ply 4) gets a variation: the best and excellent moves have
 # no better move to show, so their next-best line is not inserted.
 checkEq "only the blunder's better move is in the game" \
@@ -1677,7 +1678,7 @@ checkEq "one verdict and one score per move" \
     [regexp -all {\[%eval [^\]]*\]} [dict get $::fakeComments 1]] 1
 checkEq "the user's note and the new verdict, in that order" \
     [dict get $::fakeComments 2] "A fine move. [verdict {[best] [%eval +0.06]}]"
-checkEq "the user's mark survived both runs" [nagsAt 2] "!?"
+checkEq "the marks nothing was written on survive both runs" [nagsAt 2] "?! +="
 checkEq "a second review does not stack the same Annotator entry" \
     [regexp -all {Stockfish} $::fakeExtra] 1
 checkEq "a finished review regenerates the game text" \
@@ -1694,18 +1695,109 @@ set asked {}
 foreach e $::events {
     if {[lindex $e 0] eq "pos"} { lappend asked [lindex $e 1] }
 }
-checkEq "the board calls are reads, the comment, the marks and the cursor" \
-    [lsort -unique $asked] {addNag clearNags fen getComment getNags location setComment}
-# The second run's verdicts are all best: the blunder's mark and its diagram
-# were taken off rather than left beside a new verdict.
+checkEq "the second pass writes only comments, no marks" \
+    [lsort -unique $asked] {fen getComment location setComment}
+# The second run's verdicts are all best: no mark is written for them and
+# nothing is taken off the moves either, so what the first pass wrote stays.
 set leftover ""
 catch { set leftover [dict get $::fakeNags 4] }
-checkEq "the old blunder mark and its assessment are gone" $leftover ""
+checkEq "nothing is taken off the blunder move on a re-review" $leftover "?? +--"
 set diag ""
 catch { set diag [dict get $::fakeNags 3] }
-checkEq "and its diagram is gone" $diag ""
+checkEq "and its diagram stays" $diag "D"
 checkEq "the board ends where the user left it" [list $::fakeLoc $::fakeLevel] {2 0}
 checkEq "and the driver says the restore was exact" [dict get $st restored] 1
+
+puts "a band change the diagram's last mark displaces is written at the next scored move"
+
+# The move before a blunder arrives with six marks, so its last free slot goes to
+# the diagram and the band change the blunder brings (+-) has nowhere to go. The
+# band is then pending, not lost: the next scored move in the same band carries
+# it, and a move that does not change the band repeats nothing.
+::review::reset
+::review::setValue var_lines 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeComment ""
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+dict set ::fakeNags 1 {N x RR B $158 $159}
+checkEq "the pass over a full move starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -30 cp 0 c7c5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "every move was written" [dict get $st written] 4
+checkEq "the blunder carries its mark and no assessment" [nagsAt 2] "??"
+checkEq "the diagram took the predecessor's last mark" \
+    [list [llength [nagsAt 1]] [lindex [nagsAt 1] end]] {7 D}
+check "the displaced band change is the warning" \
+    [expr {[string first {ply 2: the diagram took the last mark, +- left out} \
+        [warnText $st]] >= 0}]
+checkEq "the next scored move writes the pending band" [nagsAt 3] "+-"
+checkEq "and the move after it repeats nothing" [nagsAt 4] ""
+::review::reset
+
+puts "a band change the Replace option keeps is written at the next scored move"
+
+# With the option off, an assessment already on the move is kept and nothing is
+# written for the band change; the band stays pending, so the next scored move in
+# the same band carries it rather than the review going silent on the change.
+::review::reset
+::review::setValue var_lines 0
+::review::setValue replace_marks 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeComment ""
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+dict set ::fakeNags 2 {+=}
+checkEq "the pass with the option off starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -30 cp 0 c7c5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d2d4 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 320 cp 0 d7d5}
+feedEvent InfoBestMove {}
+pump
+set st [::reviewdriver::status]
+checkEq "every move was written" [dict get $st written] 4
+checkEq "the kept assessment stays and the mark is written beside it" \
+    [nagsAt 2] {+= ??}
+check "the kept assessment is the warning" \
+    [expr {[string first {ply 2: the existing += assessment kept, +- left out} \
+        [warnText $st]] >= 0}]
+checkEq "the next scored move writes the pending band" [nagsAt 3] "+-"
+checkEq "and the move after it repeats nothing" [nagsAt 4] ""
+::review::reset
 
 puts "a mark is replaced on the move it belongs to"
 
@@ -1744,11 +1836,11 @@ checkEq "the old blunder mark is replaced by the mistake's" [nagsAt 4] "? +-"
 checkEq "and the diagram has not moved" [nagsAt 3] "D"
 ::review::reset
 
-puts "a user's own move mark is not replaced"
+puts "a conflicting user move mark is replaced by default"
 
-# Scid's AddNag replaces the first move mark, so the review must not write its
-# own over one the user put there. The label still lands; the mark stays the
-# user's.
+# With Replace conflicting marks and assessments on (the default), Scid's
+# AddNag replaces the first move mark in place, so the review's ?? takes the
+# place of the user's !? and the label still lands.
 ::review::reset
 set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
 set ::fakeLen 4
@@ -1775,7 +1867,40 @@ feedEvent InfoBestMove {}
 feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
 feedEvent InfoBestMove {}
 pump
-checkEq "the user's mark is untouched" [nagsAt 4] "!? +--"
+checkEq "the existing mark is replaced by the review's" [nagsAt 4] "?? +--"
+check "and the review's label still landed" \
+    [expr {[string first {[blunder]} [dict get $::fakeComments 4]] >= 0}]
+# With the Replace option off the user's mark is left alone and the review
+# writes no move mark on that move; its label and assessment still land.
+::review::reset
+::review::setValue replace_marks 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+dict set ::fakeNags 4 "!?"
+checkEq "the pass runs over the user's mark with the option off" \
+    [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 d2d4}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 c2c4}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -120 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 800 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the user's mark is kept with the option off" [nagsAt 4] "!? +--"
 check "and the review's label still landed" \
     [expr {[string first {[blunder]} [dict get $::fakeComments 4]] >= 0}]
 ::review::reset
@@ -1971,6 +2096,132 @@ check "the comment still landed" \
     [expr {[string first {[blunder]} [dict get $::fakeComments 4]] >= 0}]
 ::review::reset
 
+puts "the assessment follows the band change over the game"
+
+# A game that starts level, tips at move 3 (a quiet move), holds the band at
+# move 4, returns to equal at move 5 and holds it at move 6. The assessment is
+# written only where the band changes: += at ply 3 and = at ply 5, nowhere
+# else. The quiet move carries the first one.
+::review::reset
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6 f1b5 a7a6]
+set ::fakeLen 6
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+checkEq "the band-change pass starts" [::reviewdriver::run $runcfg] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e2e4 e7e5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 20 cp 0 d2d4}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -10 cp 0 c7c5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 30 cp 0 e7e5 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -55 cp 0 g1f3 b8c6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 55 cp 0 b8c6 g1f3}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -5 cp 0 f1b5 a7a6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 5 cp 0 a7a6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the band-change pass wrote every move" \
+    [dict get [::reviewdriver::status] written] 6
+checkEq "no assessment while the band is equal" [nagsAt 1] ""
+checkEq "nor on the second equal move" [nagsAt 2] ""
+checkEq "the quiet move that tips the balance carries the first assessment" \
+    [nagsAt 3] "+="
+checkEq "no assessment on the move that holds the band" [nagsAt 4] ""
+checkEq "a return to equal writes =" [nagsAt 5] "="
+checkEq "and the band is not repeated after it" [nagsAt 6] ""
+::review::reset
+
+puts "Move Comment writes the assessment only when the band changed"
+
+# One move is the same band-change rule with the position before it as the
+# start: when the band is unchanged nothing is written on the move, and when it
+# changes the after-move band is written.
+::review::reset
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+checkEq "a one-move pass starts" [::reviewdriver::run $runcfg -plies {4}] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 20 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 10 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+checkEq "a move whose band did not change writes no assessment" [nagsAt 4] ""
+::review::reset
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+checkEq "a one-move pass over a band change starts" \
+    [::reviewdriver::run $runcfg -plies {4}] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 600 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -100 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+check "a band change on the move writes the after-move band (=+)" \
+    [expr {[lsearch -exact [nagsAt 4] =+] >= 0}]
+# With the blunder word switched off, the mark and the assessment are still
+# written: the Labels tab boxes hide only the word.
+::review::reset
+::review::setValue write_blunder 0
+set ::fakeMainLine [list {position startpos moves} e2e4 e7e5 g1f3 b8c6]
+set ::fakeLen 4
+set ::fakeLoc 2
+set ::fakeLevel 0
+set ::fakeNums {}
+set ::fakeExit {}
+set ::fakeVars {}
+set ::fakeComments {}
+set ::fakeNags {}
+set ::events {}
+set ::runProgress {}
+checkEq "a pass with the blunder word off starts" \
+    [::reviewdriver::run $runcfg -plies {4}] ""
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 600 cp 0 e7e6}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -100 cp 0 g8f6}
+feedEvent InfoBestMove {}
+pump
+check "the word is hidden but the move mark is still written" \
+    [expr {[lsearch -exact [nagsAt 4] ??] >= 0}] 
+check "and the assessment is still written" \
+    [expr {[lsearch -exact [nagsAt 4] =+] >= 0}]
+check "the comment carries the evaluation and no word" \
+    [expr {[string first {[blunder]} [dict get $::fakeComments 4]] < 0 \
+        && [string first {[%eval} [dict get $::fakeComments 4]] >= 0}] 
+::review::reset
+
 puts "a label word in the user's prose is not a verdict"
 
 # Only a trailing [Label] (or [Label] [%eval ...]) is ours. Users write
@@ -1983,7 +2234,6 @@ set ::fakeComments [dict create 4 {My [Blunder] note.}]
 set ::fakeNags [dict create 4 "??" 3 "D"]
 checkEq "the prose label is not read as a verdict" \
     [::review::labelOfComment {My [Blunder] note.}] ""
-::reviewdriver::clearMarks 4
 checkEq "so the mark stays" [nagsAt 4] "??"
 checkEq "and the diagram stays" [nagsAt 3] "D"
 checkEq "a trailing label is read" \
@@ -1993,7 +2243,7 @@ checkEq "a wrapped trailing label is read" \
 checkEq "a wrapped prose label is still not a verdict" \
     [::review::labelOfComment [verdict {My [Blunder] note.}]] ""
 # The coach's phase heading is "[Opening phase]" now; a verdict followed by it
-# is still the move's verdict, or clearMarks leaves the old mark behind.
+# is still the move's verdict.
 checkEq "a verdict followed by a phase block is still read" \
     [::review::labelOfComment "A fine move. \[Blunder\]\n\n\[Opening phase\] moves 1-10 - accuracy W 90.0% B 80.0%."] blunder
 
@@ -2002,7 +2252,7 @@ puts "a refused variation still leaves a marked comment"
 # writeMove writes the comment first and can then fail on a variation. The
 # comment is in the game and must not be left promising a mark it did not get.
 rename ::review::writeMove ::review::writeMoveSaved
-proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
+proc ::review::writeMove {ply label eval_cp lines {engine ""} {base ""}} {
     sc_move ply $ply
     sc_pos setComment "\[$label\] \[%eval 0.00\]"
     return [list "the variation move d2d4 was rejected"]
@@ -2041,7 +2291,6 @@ set ::fakeLoc 3
 set ::fakeLevel 0
 set ::fakeComments [dict create 3 {[Blunder] [%eval +8.00]}]
 set ::fakeNags [dict create 3 "??" 2 "D"]
-::reviewdriver::clearMarks 4
 checkEq "the comment on the last move is untouched" \
     [dict get $::fakeComments 3] {[Blunder] [%eval +8.00]}
 checkEq "and its mark" [nagsAt 3] "??"
@@ -3018,7 +3267,7 @@ set ::fakeVars {}
 set ::fakeNags {}
 set ::events {}
 rename ::review::writeMove ::review::writeMoveRefused
-proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
+proc ::review::writeMove {ply label eval_cp lines {engine ""} {base ""}} {
     # Only the blunder is refused: the other moves are written for real, so the
     # count says one failure and not four.
     if {$ply == 4} { return "ply 4: the verdict was refused by the board" }
@@ -3708,7 +3957,7 @@ set lp [dict create map $map plan {4 5} mpv 3 engine $runcfg lineKind variation]
 puts "\na line reason that is not a mark miss is a failed node"
 
 rename ::review::writeNode ::review::writeNodeReal
-proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+proc ::review::writeNode {map index label eval_cp lines {engine ""} {base ""} {marks ""}} {
     if {$index == 5} { return [list "index 5: the alternatives could not be written"] }
     return ""
 }
@@ -3725,7 +3974,7 @@ puts "\na line that is not on this line still stops the write"
 # fails and nothing after it on the same line is written - five is never asked
 # for, which is what `stale` means here.
 set ::writeNodeSeen {}
-proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+proc ::review::writeNode {map index label eval_cp lines {engine ""} {base ""} {marks ""}} {
     lappend ::writeNodeSeen $index
     if {$index == 4} { return [list "index 4 is not on this line"] }
     return ""
@@ -3738,6 +3987,34 @@ checkEq "with the map's own words" [dict get $counts errors] \
 checkEq "and is not a warning" [warnText $counts] ""
 rename ::review::writeNode {}
 rename ::review::writeNodeReal ::review::writeNode
+::review::reset
+
+puts "\na failed alternatives write does not hold the band back"
+
+# writeNode writes the verdict comment and its marks before it tries the
+# alternatives, so an alternatives failure costs the node its lines only: the
+# band that landed on the node is the last one written, and the next node in the
+# same band adds nothing.
+set var [lineSetup]
+set map [::review::currentLineMap]
+set lres [dict create \
+    3 [dict create 1 {20 100 cp {c7c5}}] \
+    4 [dict create 1 {20 100 cp {g1f3}}] \
+    5 [dict create 1 {20 -100 cp {d7d6}}]]
+set lp [dict create map $map plan {4 5} mpv 3 engine $runcfg lineKind variation]
+rename ::review::writeNode ::review::writeNodeReal
+set ::lineAssess {}
+proc ::review::writeNode {map index label eval_cp lines {engine ""} {base ""} {marks ""}} {
+    lappend ::lineAssess [dict get $marks assess]
+    if {$index == 4} { return [list "index 4: the alternatives could not be written"] }
+    return ""
+}
+set counts [::reviewdriver::writeLine $lp $lres]
+rename ::review::writeNode {}
+rename ::review::writeNodeReal ::review::writeNode
+checkEq "the node whose alternatives failed is the failed one" [dict get $counts failed] 1
+checkEq "the band was written once and not repeated after the alternatives failed" \
+    $::lineAssess [list "+=" ""]
 ::review::reset
 
 puts "\nGame Review inside a variation (tcl/windows/engine.tcl, tcl/tools/review_ui.tcl)"
@@ -4061,6 +4338,28 @@ checkEq "no coach prose" $::coachStarts {}
 checkEq "no opening mark" $::openingMarks {}
 checkEq "no tactical exercise" $::tacticalCalls {}
 checkEq "and no Annotator tag" $::tagWrites {}
+
+# The variation's Move Comment starts from the band of the position before the
+# node, the single-move case of the main line's rule - not from equality. Here
+# the position before is +1.00 for the mover's opponent (Black -1.00 = White
+# +1.00, band +=) and the move keeps +1.00, so the band is unchanged and no
+# assessment is written; a start from "=" would have added one.
+set var [lineSetup]
+fakeCursorAt [lindex $var 0]
+set ::sent {}
+set ::events {}
+::enginewin::reviewMove 1
+feedEvent InfoConfig {Threads 8 Hash 256 MultiPV 3}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 -100 cp 0 c7c5}
+feedEvent InfoPV {2 20 22 900 300 0 0 120 -20 cp 0 d7d5}
+feedEvent InfoBestMove {}
+feedEvent InfoPV {1 20 22 900 300 0 0 120 100 cp 0 b8c6}
+feedEvent InfoBestMove {}
+pump
+checkEq "the variation Move Comment writes its verdict" \
+    [fakeGet [lindex $var 0] comment] [verdict {[best] [%eval +1.00]}]
+checkEq "and no assessment, the band unchanged from the position before" \
+    [fakeGet [lindex $var 0] nags] ""
 
 puts "\nGame Review's progress: one job, the variation's position, a finish"
 

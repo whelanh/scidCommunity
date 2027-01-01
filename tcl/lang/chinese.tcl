@@ -1371,6 +1371,36 @@ translate M ReviewVerifier {验证引擎}
 translate M ReviewVerifierOff {关闭（不验证）}
 translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
+# ====== TODO To be translated ======
+translate M ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate M ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate M ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate M ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
 translate M ReviewCloudAdopted {%s from the cloud}

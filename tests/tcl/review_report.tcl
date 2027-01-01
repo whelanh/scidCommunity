@@ -660,6 +660,101 @@ checkEq "the block is identical when one game carries a rating" \
 checkEq "the block is identical when both games carry a rating" \
     [::reviewreport::headerText $both] $text
 
+puts "\nthe header speaks the written word"
+
+# The Labels-tab boxes choose which word a move's comment carries. The header
+# speaks the same vocabulary: the tally counts the word actually written, and a
+# key moment names its label only when that word is written. The moves are built
+# first without the review layer (every word written), then the layer is loaded:
+# with every box on its header must be the same block byte for byte.
+proc wmv {ply side cls before after loss san {base ""}} {
+    return [dict create ply $ply side $side classification $cls \
+        fen_before "" fen_after "" \
+        eval_before_white $before eval_after_white $after cp_loss $loss \
+        san $san base $base]
+}
+set wm [list \
+    [wmv 1  white great 100 100 0 e4 best] \
+    [wmv 2  black good 100 100 0 e5] \
+    [wmv 9  white good 20 20 0 Nf3] \
+    [wmv 10 black good 50 50 0 Nf6] \
+    [wmv 21 white miss 100 -300 400 Qh5 mistake] \
+    [wmv 22 black book "" "" 0 a6] \
+    [wmv 31 white excellent 0 0 0 d4] \
+    [wmv 32 black inaccuracy 0 -20 20 a5] \
+    [wmv 41 white book "" "" 0 a3] \
+    [wmv 42 black mistake 50 -100 150 Nf6]]
+set wplain [::reviewreport::headerText $wm]
+source [file join $root tcl tools move_labels.tcl]
+source [file join $root tcl tools score_seed.tcl]
+source [file join $root tcl tools engine_limits.tcl]
+source [file join $root tcl tools game_review.tcl]
+::review::reset
+set wtext [::reviewreport::headerText $wm]
+checkEq "with every box on the header is byte-identical to the classification's" \
+    $wtext $wplain
+checkEq "with every box on the tally is the classification's" \
+    [regexp -inline -line {White moves: [^\n]*} $wtext] \
+    {{White moves: 1 great, 1 excellent, 1 good, 1 book, 1 miss}}
+checkEq "and Black's the same" \
+    [regexp -inline -line {Black moves: [^\n]*} $wtext] \
+    {{Black moves: 2 good, 1 book, 1 inaccuracy, 1 mistake}}
+checkEq "the key moments name the classification's word" \
+    [regexp -inline -line {Key moments: [^\n]*} $wtext] \
+    {{Key moments: 1.e4 (great); 11.Qh5 (miss); 16...a5 (inaccuracy); 21...Nf6 (mistake)}}
+
+# A box turned off removes its word from the tally.
+::review::setValue write_good 0
+checkEq "with good off its moves drop out of the tally" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 great, 1 excellent, 1 book, 1 miss}}
+checkEq "for Black too" \
+    [regexp -inline -line {Black moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{Black moves: 1 book, 1 inaccuracy, 1 mistake}}
+::review::setValue write_excellent 0
+checkEq "with excellent off too its moves drop out" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 great, 1 book, 1 miss}}
+::review::reset
+
+# A label with a fallback counts under the word it falls back to.
+::review::setValue write_great 0
+checkEq "with great off a great move counts under best" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 best, 1 excellent, 1 good, 1 book, 1 miss}}
+checkEq "and its key moment reads (best)" \
+    [regexp -inline -line {Key moments: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{Key moments: 1.e4 (best); 11.Qh5 (miss); 16...a5 (inaccuracy); 21...Nf6 (mistake)}}
+::review::setValue write_best 0
+checkEq "with best off too it is counted nowhere" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 excellent, 1 good, 1 book, 1 miss}}
+checkEq "and its key moment has no parenthetical" \
+    [regexp -inline -line {Key moments: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{Key moments: 1.e4; 11.Qh5 (miss); 16...a5 (inaccuracy); 21...Nf6 (mistake)}}
+::review::reset
+
+::review::setValue write_miss 0
+checkEq "with miss off a missed chance counts under its base grade" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 great, 1 excellent, 1 good, 1 book, 1 mistake}}
+checkEq "and its key moment names the base grade" \
+    [regexp -inline -line {Key moments: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{Key moments: 1.e4 (great); 11.Qh5 (mistake); 16...a5 (inaccuracy); 21...Nf6 (mistake)}}
+::review::reset
+
+::review::setValue write_book 0
+checkEq "with book off book moves drop out of the tally" \
+    [regexp -inline -line {White moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{White moves: 1 great, 1 excellent, 1 good, 1 miss}}
+checkEq "for Black too" \
+    [regexp -inline -line {Black moves: [^\n]*} [::reviewreport::headerText $wm]] \
+    {{Black moves: 2 good, 1 inaccuracy, 1 mistake}}
+# Restore the defaults so nothing leaks into the sections below (setValue saves
+# into ::reviewopt as it goes, and reset only restores the working copy).
+::review::reset
+array unset ::reviewopt
+
 puts "\nthe block removal"
 
 # The block is the marker line and the indented lines under it, and nothing

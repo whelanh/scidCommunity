@@ -1403,6 +1403,36 @@ translate O ReviewVerifier {Verifiseringsmotor}
 translate O ReviewVerifierOff {Av (ingen verifisering)}
 translate O ReviewVarLines {Varianter som skal skrives}
 translate O ReviewVarCp {Variantmargin (cp)}
+# ====== TODO To be translated ======
+translate O ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate O ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate O ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate O ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate O ReviewMoveWait {Vent på vurderingsdybden}
 translate O ReviewMovetime {Tidsgrense (ms)}
 translate O ReviewCloudAdopted {%s from the cloud}

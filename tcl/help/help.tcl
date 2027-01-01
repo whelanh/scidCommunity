@@ -2997,7 +2997,8 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   </p>
   <p>
   A review of a variation writes the moves only: the verdict word and
-  <b>[%eval]</b> in each move's comment, the NAG and assessment that come with
+  <b>[%eval]</b> in each move's comment (where a label keeps its word - see
+  <a ReviewSettings>Review Settings</a>), the NAG and assessment that come with
   them, a diagram, and the alternatives it keeps as variations. The whole-game
   parts - the <b>report</b>, the game's tags and the coach's prose - describe the
   game rather than a line, so a review of the main line is the only one that
@@ -3005,13 +3006,28 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   </p>
   <p>
   Each judged move gets its verdict word and <b>[%eval]</b> in the comment, and
-  the NAG the word implies (<b>?!</b>, <b>?</b>, <b>??</b>, <b>!</b>, <b>!!</b>).
-  A move the review marks also gets a <b>position assessment</b> from the same
-  score: <b>=</b> for a level position, <b>+=</b>, <b>+/-</b>, <b>+-</b> and
-  <b>+--</b> as White's advantage grows, and the mirrored <b>=+</b>, <b>-/+</b>,
-  <b>-+</b> and <b>--+</b> for Black's. A quiet move with no mark gets none - and
-  any assessment already there is taken off - so the assessment points at the
-  moments worth looking at and always agrees with the <b>[%eval]</b> beside it.
+  the move mark the label implies (<b>?!</b>, <b>?</b>, <b>??</b>, <b>!</b>,
+  <b>!!</b>) whatever the <b>Labels</b> tab of <a ReviewSettings>Review
+  Settings</a> says: the boxes choose which words are written and never change
+  the marks. A word whose box is off falls back to the next word in its chain -
+  Brilliant, Great and Forced to <b>Best</b>, Missed chance to its base grade
+  (Inaccuracy, Mistake or Blunder) - and writes no word when none of them is
+  ticked; <b>[%eval]</b> is always written.
+  The position assessment (<b>=</b> for a level position, <b>+=</b>, <b>+/-</b>,
+  <b>+-</b> and <b>+--</b> as White's advantage grows, and the mirrored
+  <b>=+</b>, <b>-/+</b>, <b>-+</b> and <b>--+</b> for Black's) is decoupled from
+  the move mark and written where the position's band changes: nothing while
+  the band holds, the first non-equal band at the move that first tips the
+  balance, and <b>=</b> when the game returns to equal. A quiet move can carry
+  an assessment, and a marked move may carry none.
+  </p>
+  <p>
+  A re-review writes only what the new pass has to say: it replaces a
+  conflicting mark or assessment on a move it writes when <b>Replace
+  conflicting marks and assessments</b> is on in <a ReviewSettings>Review
+  Settings</a> (the default), keeps an existing one when it is off, and never
+  clears a move the pass does not write on. The comment word and
+  <b>[%eval]</b> are always rewritten.
   </p>
   <p>
   While it runs, the window shows <b>Reviewing position N of M</b> with a
@@ -3053,7 +3069,12 @@ set helpText(ReviewMoveButton) {<h1>Engine Window: Move Comment Button</h1>
   the next move. The engine searches the position before the move and the one
   after it, because a verdict on a move needs both scores - what the move was
   worth and what it brought. The label and [%eval] are written after the move; a
-  diagram, when the move earns one, appears before it.
+  diagram, when the move earns one, appears before it. The <b>Labels</b> tab of
+  <a ReviewSettings>Review Settings</a> chooses which words are written, here as
+  everywhere: a label whose box is off falls back to the next word in its chain
+  or writes none at all. The move mark and the diagram are unaffected by the
+  boxes, and the position assessment is written on the move when the position's
+  band changed from the position before it.
   </p>
 
   <h3>When the button is live</h3>
@@ -3106,6 +3127,14 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     keeps every line, which is how to get variations at all: a small margin such
     as 2 keeps only lines less than 2 centipawns behind the best, and the
     engine's alternatives are usually further behind than that.</li>
+  <li><b>Replace conflicting marks and assessments</b>: on by default. When the
+    review is about to write a move mark or a position assessment on a move
+    that already carries one of that kind, the review's symbol replaces it
+    (a manual <b>?!</b> on a move the review calls a blunder becomes <b>??</b>).
+    Turned off, the existing symbol is kept and nothing is written for that
+    mark or assessment on that move. The same symbol already there is no
+    conflict, and a move with none is written either way. The comment word and
+    <b>[%eval]</b> are always rewritten.</li>
   <li><b>Wait for the review depth</b>: whether a move comment waits for the
     review's depth instead of using the analysis already on screen - see
     <a ReviewMoveButton>Move Comment</a>.</li>
@@ -3128,16 +3157,49 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     Brilliant and Great labels.</li>
   </ul>
 
+  <p>
+  The <b>Labels</b> tab carries one checkbox per verdict word, in ladder order:
+  <b>Best</b>, <b>Excellent</b>, <b>Good</b>, <b>Inaccuracy</b>,
+  <b>Mistake</b>, <b>Blunder</b>, <b>Brilliant</b>, <b>Great</b>,
+  <b>Missed chance</b>, <b>Forced</b> and <b>Book</b>, all on by default, each
+  with a one-line description of what the word means. The boxes choose only the
+  words the review writes into the game's move comments -
+  <a ReviewGameButton>Game Review</a>, <a BatchAnnotate>Batch Annotate</a> and
+  <a ReviewMoveButton>Move Comment</a> alike; <b>[%eval]</b> is always written
+  and the board marks are not changed by these boxes. A label whose box is off
+  falls back to the next word in its chain - Brilliant, Great and Forced to
+  <b>Best</b>, Missed chance to its base grade (<b>Inaccuracy</b>,
+  <b>Mistake</b> or <b>Blunder</b>) - and writes no word when none of them is
+  ticked; <b>Book</b> has no fallback. The review's own verdicts and the coach
+  are untouched, and the report's move tally and key moments follow the boxes
+  too - its accuracy, ACPL, performance rating and phases do not. A later
+  review replaces the old word, in the current language and English, rather
+  than stacking a second.
+  </p>
+  <p>
+  A move's mark (<b>!!</b>, <b>!</b>, <b>?!</b>, <b>?</b>, <b>??</b>) and the
+  diagram are written whenever the verdict carries them, whatever the boxes say.
+  The position assessment (<b>=</b>, <b>+=</b>, <b>+/-</b>, <b>+-</b>,
+  <b>+--</b> and the Black mirror) follows the position's band: it is written on
+  the move where the band differs from the last one written, starting from the
+  equal band, so the first assessment appears where the balance first tips and
+  a return to equal writes <b>=</b>. A quiet move can carry one, and a marked
+  move may carry none. An assessment the diagram's last mark on the move before
+  displaces, or the move has no room for, is written at the next scored move.
+  </p>
+
   <h3>The Coach tab</h3>
   <p>
-  The window has two tabs: <b>Review</b> holds the rows above, and <b>Coach</b>
+  The window has three tabs: <b>Review</b> holds the rows above, <b>Labels</b>
+  holds the per-word checkboxes, and <b>Coach</b>
   holds the model configuration: a <b>Preset</b> row at the top (a saved set of
   the fields below; a preset records which key field its provider uses, never
   the key), <b>LLM Provider</b>, the two time limits, and the provider's
   endpoint, key, model, reasoning-effort and Get-key controls. One <b>OK</b> row
-  serves both tabs: OK checks the coach fields, applies the review rows and
-  writes the options file, staying open with the reason on its own line if
-  anything is refused; <b>Cancel</b> closes without keeping either tab's edit.
+  serves all three tabs: OK checks the coach fields, applies the review rows
+  and the label boxes and writes the options file, staying open with the reason
+  on its own line if anything is refused; <b>Cancel</b> closes without keeping
+  any tab's edit.
   </p>
   <p>
   The two time limits answer different questions. <b>Total time limit

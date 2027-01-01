@@ -56,11 +56,36 @@ proc tr {tag args} {
 array set ::TR {
     ReviewSettings        {Review Settings}
     ReviewTab             {Review}
+    ReviewLabelsTab       {Labels}
+    ReviewLabelsIntro     {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
     ReviewCoachTab        {Coach}
     OK                    {OK}
     Cancel                {Cancel}
     ReviewFromPreset      {%s (from engine preset)}
     ReviewMovetime        {Time cap (ms)}
+    ReviewReplaceMarks    {Replace conflicting marks and assessments}
+    MoveLabelBest         {Best}
+    MoveLabelExcellent    {Excellent}
+    MoveLabelGood         {Good}
+    MoveLabelInaccuracy   {Inaccuracy}
+    MoveLabelMistake      {Mistake}
+    MoveLabelBlunder      {Blunder}
+    MoveLabelBrilliant    {Brilliant}
+    MoveLabelGreat        {Great}
+    MoveLabelMiss         {Missed chance}
+    MoveLabelForced       {Forced}
+    MoveLabelBook         {Book}
+    ReviewLabelDescBest     {the top move, the engine's first choice}
+    ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+    ReviewLabelDescGood     {a slip, 2–5% winning chance lost}
+    ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+    ReviewLabelDescMistake  {an error, 10–20% winning chance lost}
+    ReviewLabelDescBlunder  {an error, 20% or more winning chance lost}
+    ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+    ReviewLabelDescGreat    {the only move, keeps the game or saves a lost position}
+    ReviewLabelDescMiss     {a winning advantage thrown away}
+    ReviewLabelDescForced   {the only legal move, no other move playable}
+    ReviewLabelDescBook     {a book move, follows the opening book}
 }
 proc ::button_image {args} { return "" }
 proc isHyprlandSession {} { return 0 }
@@ -183,17 +208,22 @@ checkEq "and the dialog still remembers its geometry" $::winGeometry($w) [wm geo
 destroy .docksim
 unset -nocomplain ::docking::tbs(.docksim)
 
-# The notebook has the two tabs: the review rows on Review, the coach
-# configuration on Coach.
-puts "\nthe two tabs"
-checkEq "the window is a notebook with two tabs" [llength [$w.nb tabs]] 2
+# The notebook has the three tabs: the review rows on Review, the per-label
+# word checkboxes on Labels, the coach configuration on Coach.
+puts "\nthe three tabs"
+checkEq "the window is a notebook with three tabs" [llength [$w.nb tabs]] 3
 checkEq "the first tab is Review" [$w.nb tab $w.nb.review -text] {Review}
-checkEq "the second tab is Coach" [$w.nb tab $w.nb.coach -text] {Coach}
+checkEq "the second tab is Labels" [$w.nb tab $w.nb.labels -text] {Labels}
+checkEq "the third tab is Coach" [$w.nb tab $w.nb.coach -text] {Coach}
 set rv $w.nb.review
+set lb $w.nb.labels
 set coach $w.nb.coach
-foreach key {var_lines var_cp move_comment_wait diagram \
+foreach key {var_lines var_cp replace_marks move_comment_wait diagram \
         opening_errors opening_window tactical_exercises coach} {
     check "the $key row is there" [winfo exists $rv.v$key]
+}
+foreach gone {good_labels book_labels} {
+    check "the $gone row is gone" [expr {![winfo exists $rv.v$gone]}]
 }
 # Lines, Depth and the time cap are the engine preset's now: the dialog has no row
 # for them, and the read-only note under the fields is where they appear.
@@ -204,9 +234,47 @@ check "the dialog says where the pass's numbers come from" \
     [expr {[winfo exists $rv.preset] && [$rv.preset cget -text] ne ""}]
 # An on/off setting is a checkbox, not a number box that holds 0 or 1: the value
 # a user edits here is a switch, and a spinbox beside "Coach prose" offers "2".
-foreach key {move_comment_wait diagram opening_errors tactical_exercises coach} {
+foreach key {replace_marks move_comment_wait diagram opening_errors tactical_exercises coach} {
     checkEq "the $key row is a checkbox" [winfo class $rv.v$key] TCheckbutton
 }
+# The Replace checkbox sits directly after Variation margin and before Wait for
+# the review depth, and opens ticked.
+checkEq "the replace row is row 3, after the variation margin" \
+    [lsearch -exact [::reviewui::settingKeys] replace_marks] \
+    [expr {[lsearch -exact [::reviewui::settingKeys] var_cp] + 1}]
+checkEq "the replace row is named for what it does" \
+    [$rv.lreplace_marks cget -text] {Replace conflicting marks and assessments:}
+checkEq "and opens ticked" $::enginewin::reviewsetting(1,replace_marks) 1
+# The Labels tab: an intro line and eleven checkboxes in ladder order, each with
+# an italic one-line description beside it, all ticked.
+check "the Labels tab has its intro line" [winfo exists $lb.intro]
+checkEq "the intro explains what the boxes govern" [$lb.intro cget -text] \
+    {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+set wantText {Best Excellent Good Inaccuracy Mistake Blunder Brilliant Great {Missed chance} Forced Book}
+set wantDesc [list \
+    {the top move, the engine's first choice} \
+    {a slip, less than 2% winning chance lost} \
+    {a slip, 2–5% winning chance lost} \
+    {an error, 5–10% winning chance lost} \
+    {an error, 10–20% winning chance lost} \
+    {an error, 20% or more winning chance lost} \
+    {a sound sacrifice, the top move and not already winning} \
+    {the only move, keeps the game or saves a lost position} \
+    {a winning advantage thrown away} \
+    {the only legal move, no other move playable} \
+    {a book move, follows the opening book}]
+set i 0
+foreach key [::reviewui::labelKeys] {
+    checkEq "the Labels tab has the $key checkbox" [winfo class $lb.v$key] TCheckbutton
+    checkEq "and it shows its label word" [$lb.v$key cget -text] [lindex $wantText $i]
+    checkEq "the $key description sits beside it" [$lb.d$key cget -text] [lindex $wantDesc $i]
+    checkEq "the $key description is italic" [$lb.d$key cget -font] font_Italic
+    checkEq "and the $key description pins no colour" [$lb.d$key cget -foreground] {}
+    checkEq "and the $key box opens ticked" $::enginewin::reviewsetting(1,$key) 1
+    incr i
+}
+checkEq "the Labels tab has no extra rows" \
+    [llength [grid slaves $lb]] [expr {1 + 2 * [llength [::reviewui::labelKeys]]}]
 # The cloud pre-pass switch is NOT here any more: it belongs to the engine
 # configuration, beside Threads and MultiPV, so a browsing preset and a verdict
 # preset can answer differently. A row left behind would edit a setting the pass
@@ -266,6 +334,8 @@ puts "\nOK saves the review and coach settings"
 set ::savedCount 0
 set ::enginewin::reviewsetting(1,var_lines) 2
 set ::enginewin::reviewsetting(1,var_cp) 40
+set ::enginewin::reviewsetting(1,replace_marks) 0
+set ::enginewin::reviewsetting(1,write_forced) 0
 set ::auto_comment::provider openai
 set ::auto_comment::openaiUrl "https://coach.example/v1"
 set ::auto_comment::openaiModel "coach-model"
@@ -277,6 +347,8 @@ checkEq "the dialog is gone" [winfo exists $w] 0
 checkEq "the options file was written once" $::savedCount 1
 checkEq "var_lines is stored" $::reviewopt(var_lines) 2
 checkEq "and so is var_cp" $::reviewopt(var_cp) 40
+checkEq "the replace option is stored" $::reviewopt(replace_marks) 0
+checkEq "and a Labels tab box is stored too" $::reviewopt(write_forced) 0
 checkEq "the coach provider is stored" $::auto_comment::provider openai
 checkEq "the coach endpoint is stored" $::auto_comment::openaiUrl "https://coach.example/v1"
 checkEq "the coach model is stored" $::auto_comment::openaiModel "coach-model"
@@ -285,6 +357,9 @@ checkEq "the reply timeout is stored in minutes" $::auto_comment::idleTimeout 7
 # A fresh start reads the saved option, which is what the next session sees.
 set ::review::S [dict create]
 checkEq "and a fresh start reads the review value back" [::review::get var_lines] 2
+checkEq "and the label box" [::review::get write_forced] 0
+::review::setValue replace_marks 1
+::review::setValue write_forced 1
 # The options writer emits every variable options.store registered: the coach
 # fields are present in that registry, not only in the dialog's live variables.
 check "the coach total time limit is registered with the options writer" \
@@ -305,6 +380,8 @@ update
 set ::savedCount 0
 set ::enginewin::reviewsetting(1,var_cp) 99
 set ::enginewin::reviewsetting(1,coach) 1
+set ::enginewin::reviewsetting(1,replace_marks) 0
+set ::enginewin::reviewsetting(1,write_book) 0
 $w2.nb.coach.content.provider set [::auto_comment::providerLabel gemini]
 event generate $w2.nb.coach.content.provider <<ComboboxSelected>>
 update
@@ -314,6 +391,12 @@ $w2.b.cancel invoke
 checkEq "Cancel closes the window" [winfo exists $w2] 0
 checkEq "Cancel writes nothing" $::savedCount 0
 checkEq "the stored review setting is unchanged" $::reviewopt(var_cp) 40
+checkEq "nor was the replace option stored" $::reviewopt(replace_marks) 1
+checkEq "and the Labels tab box is put back" [::review::get write_book] 1
+checkEq "the Labels tab checkbox shows the saved value on the next open" 1 \
+    [expr {[set wNext [::enginewin::reviewSettings 1]] ne "" ? [set ::enginewin::reviewsetting(1,write_book)] : 0}]
+destroy $wNext
+update
 check "the coach provider is put back" \
     [expr {$::auto_comment::provider eq "openai"}] $::auto_comment::provider
 checkEq "the coach key is put back" $::auto_comment::openaiKey "original-key"

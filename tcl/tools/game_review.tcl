@@ -33,6 +33,18 @@ namespace eval ::review {
     variable DEFAULTS {
         var_lines 1
         var_cp 0
+        replace_marks 1
+        write_best 1
+        write_excellent 1
+        write_good 1
+        write_inaccuracy 1
+        write_mistake 1
+        write_blunder 1
+        write_brilliant 1
+        write_great 1
+        write_miss 1
+        write_forced 1
+        write_book 1
         move_comment_wait 1
         diagram 1
         opening_errors 0
@@ -56,6 +68,14 @@ namespace eval ::review {
     # an older version can still carry it; it is dropped (::review::retireGlobals
     # says why).
     variable RETIRED_GLOBALS {cloud_eval}
+    # The label words the review may write, one flag each: the Labels tab of
+    # Review Settings. The label names are the ladder's own, so the flag for a
+    # label is write_<label>.
+    variable WRITE_FLAGS {
+        write_best write_excellent write_good write_inaccuracy write_mistake
+        write_blunder write_brilliant write_great write_miss write_forced
+        write_book
+    }
     variable S [dict create]
     variable MAX_MPV 5
     # The depth a pass searches when the engine preset states none. Not a setting
@@ -138,7 +158,9 @@ proc ::review::saved {} {
     }
     # The flags are on or off, and setValue takes only 0 or 1: a file that says 2
     # must not open the dialog on a value pressing OK would refuse.
-    foreach flag {move_comment_wait skip_book diagram opening_errors tactical_exercises coach} {
+    variable WRITE_FLAGS
+    foreach flag [concat {replace_marks move_comment_wait skip_book diagram \
+            opening_errors tactical_exercises coach} $WRITE_FLAGS] {
         if {[dict get $S $flag] != 0} { dict set S $flag 1 }
     }
     ::review::retireGlobals
@@ -259,6 +281,9 @@ proc ::review::setValue {key value} {
         var_cp {
             if {$value < 0} { return "var_cp cannot be negative" }
         }
+        replace_marks {
+            if {$value < 0 || $value > 1} { return "replace_marks is 0 or 1" }
+        }
         move_comment_wait {
             if {$value < 0 || $value > 1} { return "move_comment_wait is 0 or 1" }
         }
@@ -288,7 +313,11 @@ proc ::review::setValue {key value} {
         skip_book {
             if {$value < 0 || $value > 1} { return "skip_book is 0 or 1" }
         }
-        default { return "unknown setting: $key" }
+        default {
+            variable WRITE_FLAGS
+            if {$key ni $WRITE_FLAGS} { return "unknown setting: $key" }
+            if {$value < 0 || $value > 1} { return "$key is 0 or 1" }
+        }
     }
     dict set S $key $value
     # var_lines runs into the preset's MultiPV at the point of use
@@ -1093,53 +1122,6 @@ proc ::review::diagramNode {on node} {
     return
 }
 
-# Node-local ::reviewdriver::clearMarks: take off what a previous verdict wrote
-# on the move at `index` - the NAG its label implies, the assessment, and the
-# diagram it put on the move before. The label is read from the map, so the
-# caller does not have to walk the line to find out what was there. Returns 1
-# when a mark of a previous verdict was actually removed, 0 when there was none
-# or the line could not be walked.
-proc ::review::clearMarksAt {map index} {
-    if {![string is integer -strict $index] || $index < 1} { return 0 }
-    set node ""
-    catch { set node [dict get [dict get $map nodes] $index] }
-    if {$node eq ""} { return 0 }
-    set old [labelOfComment [dict get $node comment]]
-    if {$old eq ""} { return 0 }
-    # D sits on the move before, so one walk covers both nodes.
-    set want [list $index]
-    set at 0
-    if {($old eq "mistake" || $old eq "blunder") && $index >= 2} {
-        set at [expr {$index - 1}]
-        lappend want $at
-    }
-    variable atResult
-    set atResult 0
-    set r {}
-    catch { set r [visitLine $map $want [list ::review::marksNode $index $at]] }
-    if {![dict exists $r restored] || [dict get $r restored] != 1} { return 0 }
-    return $atResult
-}
-
-# The body clearMarksAt walks with: the verdict's own marks off the move, and
-# the diagram off the move before it. `index` and `at` are the two nodes, passed
-# in rather than remembered: the body runs with the cursor on one node at a time
-# and the line's own index says which.
-proc ::review::marksNode {index at node} {
-    variable atResult
-    set i [dict get $node index]
-    if {$i == $index} {
-        set old [labelOfComment [dict get $node comment]]
-        if {$old eq ""} { return }
-        set nag [nagForLabel $old]
-        if {$nag ne "" && [dropNag $nag]} { set atResult 1 }
-        if {[dropAssessment]} { set atResult 1 }
-    } elseif {$at != 0 && $i == $at} {
-        if {[dropNag D]} { set atResult 1 }
-    }
-    return
-}
-
 # How many marks the move before `index` can still take, and whether it already
 # carries the diagram. D is not `index`'s own mark: it belongs on the move
 # before, where the mistake was played from, so it competes for that move's
@@ -1268,9 +1250,12 @@ proc ::review::assessmentNag {eval_cp} {
     return [::review::scoreToNag [expr {$eval_cp / 100.0}]]
 }
 
-# The symbols an assessment can be, for taking one off the move.
+# The symbols an assessment can be, for taking one off the move. The nine bands
+# the review writes, and the two ambiguous symbols a game may already carry -
+# "~" (unclear) and "~=" (unclear, level) - which are the same kind of position
+# assessment, so the Replace option treats them alike.
 proc ::review::assessmentNags {} {
-    return {= += +/- +- +-- =+ -/+ -+ --+}
+    return {= ~ += =+ +/- -/+ +- -+ +-- --+ ~=}
 }
 
 # Put `nag` on the move as its one assessment, keeping every other NAG. AddNag
@@ -1300,28 +1285,19 @@ proc ::review::setAssessment {nag} {
     return 1
 }
 
-# Take every assessment off the move and keep the rest. A review replaces its
-# own verdict with this before writing the new score's assessment.
-proc ::review::dropAssessment {} {
+# The assessment symbols already on the move, as a list.
+proc ::review::assessmentsHere {} {
     set marks [::review::assessmentNags]
-    set keep {}
-    set dropped 0
+    set out {}
     foreach n [::review::nags] {
-        if {[lsearch -exact $marks $n] >= 0} {
-            set dropped 1
-        } else {
-            lappend keep $n
-        }
+        if {[lsearch -exact $marks $n] >= 0} { lappend out $n }
     }
-    if {!$dropped} { return 0 }
-    sc_pos clearNags
-    foreach n $keep { sc_pos addNag $n }
-    return 1
+    return $out
 }
 
 # The label a comment already carries, in the current language or in English, or
-# "" when it carries none. Used to replace the previous review's mark rather
-# than stack a second one.
+# "" when it carries none. The review still reads it to know whether a node was
+# labelled at all (hasVerdict); it no longer removes marks by it.
 proc ::review::labelOfComment {comment} {
     # Our token is at the end of the comment - [Label] or [Label] [%eval ...] -
     # because writeMove appends it to whatever was there. A label word in the
@@ -1405,12 +1381,12 @@ proc ::review::nags {} {
     return $out
 }
 
-# True when the move already carries one of the six move marks. Scid's AddNag
-# REPLACES the first move mark rather than appending, so the review must not
-# write its own over one the user put there; only the mark the previous review
-# wrote (which clearMarks takes off) is replaced. A user mark that is the same
-# symbol the label implies cannot be told from ours: it is kept on the first run
-# and replaced by a later one.
+# True when the move already carries a move mark. Six symbols: the five the
+# review writes plus !? (Scid's AddNag replaces the first move mark in place,
+# so with replace_marks off an existing !? must be seen as a conflict or it
+# would be overwritten). With replace_marks on (the default) the review's own
+# mark replaces it in place; with the option off a mark already there is left
+# alone and the review writes none.
 proc ::review::hasMoveNag {} {
     foreach n {! ? !! ?? !? ?!} {
         if {[lsearch -exact [::review::nags] $n] >= 0} { return 1 }
@@ -1464,21 +1440,60 @@ proc ::review::hasDiagram {ply} {
 
 # ── the write order, in one place ───────────────────────────────────────────
 #
-# The two marks a verdict carries, decided before either is written:
+# The two marks a verdict carries:
 #
 #   nag     the move mark the label implies ("" for best/good/excellent)
-#   assess  the position assessment, from the same score the [%eval] shows
-#           ("" when the pass had no score, so a mark cannot disagree with the
-#           number in the comment); a quiet verdict carries none
+#   assess  the position assessment the writer planned for this move: a band
+#           that differs from the last one written, from the same score the
+#           [%eval] shows ("" when the band did not change or the pass had no
+#           score). Decoupled from the move mark: a quiet move may carry an
+#           assessment and a marked move may carry none.
 #
 # A writer that has to plan around the marks - to know which slot the diagram
 # takes, or whether the exercise applies - asks this instead of re-deriving
 # them, so the mapping from verdict to marks exists once.
 proc ::review::markSet {label eval_cp} {
     set nag [nagForLabel $label]
-    set assess ""
-    if {$nag ne ""} { set assess [assessmentNag $eval_cp] }
-    return [dict create nag $nag assess $assess]
+    return [dict create nag $nag assess [assessmentOnChange $eval_cp]]
+}
+
+# The assessment a move is given on its own: the band of the position after the
+# move when it differs from the equal band a game starts on. "" while the band
+# stays equal or there is no score. A pass with neighbours carries the band
+# forward itself (::reviewdriver::writeResults and writeLine) and advances it
+# only when the assessment is really written, so a band the diagram's last mark
+# displaces stays pending for the next scored move.
+proc ::review::assessmentOnChange {eval_cp {last "="}} {
+    set band [assessmentNag $eval_cp]
+    if {$band eq "" || $band eq $last} { return "" }
+    return $band
+}
+
+# The assessment to write on each scored move of a game, in game order.
+#
+# `scores` is an ordered list of {ply eval_cp} - the scored moves only, so a
+# book or unscored move is simply absent and the last band carries over.
+# `start` is the last assessment before the first scored move: the equal band
+# "=" for a game, or the band of the position before a single commented move.
+# A band is written only where it differs from the last one written, so the
+# first assessment appears at the move that first tips the balance, nothing is
+# repeated while the band holds, and a return to equal writes "=". Returns a
+# dict ply -> assessment symbol. The writers walk a pass move by move instead,
+# so a band whose assessment could not be placed stays pending; this answers the
+# same rule over a whole list at once and is what the harnesses pin it with.
+proc ::review::assessmentChanges {scores {start "="}} {
+    set last $start
+    set out [dict create]
+    foreach pair $scores {
+        lassign $pair ply eval_cp
+        set band [assessmentNag $eval_cp]
+        if {$band eq ""} { continue }
+        if {$band ne $last} {
+            dict set out $ply $band
+            set last $band
+        }
+    }
+    return $out
 }
 
 # ::review::applyMarks is the single implementation of the order a review writes
@@ -1487,12 +1502,13 @@ proc ::review::markSet {label eval_cp} {
 #   1. D, the diagram request - reserved and placed first. It is append-only (it
 #      never replaces a mark) and it is the one the game cannot say in words,
 #      so where the move before can give only one slot the diagram takes it.
-#   2. The move mark (!!, ??, !?, ...) - only when the move carries none of its
-#      own: AddNag replaces the first move mark in place, so a mark the user put
-#      there is never overwritten (::review::hasMoveNag).
-#   3. The assessment (=, +-, ...) - or nothing, when the diagram has taken the
-#      move-before's last slot; an assessment already on the move is then taken
-#      off, so a second run agrees with the first.
+#   2. The move mark (!!, ?, ??, !, ?! ...). A mark already on the move is
+#      replaced when replace_marks is on (the default) and left alone when it
+#      is off; the same symbol already there is no conflict and writes nothing.
+#   3. The assessment (=, +-, ...) - when the writer planned one on this move
+#      and the diagram has not taken the move-before's last slot. An assessment
+#      already on the move is replaced when replace_marks is on and left alone
+#      when it is off; nothing is ever taken off a move.
 #   4. The exercise nag - last, and a no-op when it would repeat the move mark
 #      already placed: its own writer finds the symbol there and adds only the
 #      flag and the difficulty comment.
@@ -1541,8 +1557,11 @@ proc ::review::applyMarks {label eval_cp diagram args} {
     if {![dict size $marks]} { set marks [markSet $label $eval_cp] }
     set nag [dict get $marks nag]
     set assess [dict get $marks assess]
-    set writeNag [expr {$nag ne "" && ![hasMoveNag]}]
-    set writeAssess [expr {$assess ne "" && !$o(-reserve)}]
+    # Whether a mark already on the move is replaced by the review's, or left
+    # alone: the Replace conflicting marks and assessments setting, on by
+    # default. A harness without the review layer gets the default.
+    set replace 1
+    catch { set replace [::review::get replace_marks] }
     # 1. The diagram, first and append-only.
     if {$diagram && $o(-diagram) ne ""} {
         catch { {*}$o(-diagram) }
@@ -1555,23 +1574,34 @@ proc ::review::applyMarks {label eval_cp diagram args} {
     }
     if {$o(-onMove) ne ""} { catch { {*}$o(-onMove) } }
     # 2. The move mark.
-    if {$writeNag} {
-        catch { addNagIfAbsent $nag }
-        if {[lsearch -exact [nags] $nag] < 0} {
-            lappend reasons "${pre}no room for the $nag mark"
+    if {$nag ne ""} {
+        if {![hasMoveNag] || $replace} {
+            catch { addNagIfAbsent $nag }
+            if {[lsearch -exact [nags] $nag] < 0} {
+                lappend reasons "${pre}no room for the $nag mark"
+            }
         }
     }
-    # 3. The assessment, or nothing where the diagram has the last slot.
-    if {$writeAssess} {
-        catch { setAssessment $assess }
-        if {[lsearch -exact [nags] $assess] < 0} {
-            lappend reasons "${pre}no room for the $assess assessment"
+    # 3. The assessment the writer planned for this move, or nothing when the
+    # band did not change. An assessment already on the move is replaced only
+    # when replace_marks is on - and the same symbol is no conflict at all.
+    # Nothing is taken off a move.
+    if {$assess ne "" && !$o(-reserve)} {
+        set existing [assessmentsHere]
+        set same [expr {[llength $existing] == 1 && [lindex $existing 0] eq $assess}]
+        if {!$same && (![llength $existing] || $replace)} {
+            catch { setAssessment $assess }
+            if {[lsearch -exact [nags] $assess] < 0} {
+                lappend reasons "${pre}no room for the $assess assessment"
+            }
+        } elseif {!$same} {
+            # The option keeps the symbol already on the move: nothing written for
+            # the assessment, and the reason says so, so a writer knows the band
+            # change did not land here.
+            lappend reasons "${pre}the existing [lindex $existing 0] assessment kept, $assess left out"
         }
-    } else {
-        catch { dropAssessment }
-        if {$assess ne ""} {
-            lappend reasons "${pre}the diagram took the last mark, $assess left out"
-        }
+    } elseif {$assess ne "" && $o(-reserve)} {
+        lappend reasons "${pre}the diagram took the last mark, $assess left out"
     }
     # 4. The exercise, last. A writer that throws is a failure, not a mark the
     # move had no room for, so it goes to the caller's own error list when one
@@ -1590,11 +1620,66 @@ proc ::review::applyMarks {label eval_cp diagram args} {
     return $reasons
 }
 
-# The comment a move carries: our label, then the evaluation as [%eval] so the
-# graph and other tools read it back.
-proc ::review::commentText {label eval_cp} {
-    set txt "\[[::movelabels::text $label]\]"
-    if {$eval_cp ne ""} { append txt " " "\[%eval [::seed::label $eval_cp]\]" }
+# The labels whose word may stand in for `label`, most specific first. The
+# review computes every label exactly as the ladder did; the Labels tab's boxes
+# choose only which word is written, so a hidden label falls back to the next
+# word in its chain and, when none is ticked, writes no word at all:
+#
+#   brilliant, great, forced  the top move's own grade, Best
+#   miss                     its base ladder grade (Inaccuracy, Mistake or
+#                            Blunder, whichever the ladder gave before refine
+#                            returned miss)
+#   book                     nothing - a book move is never searched, so it
+#                            has no base grade
+#   every other label        itself
+proc ::review::labelChain {label {base ""}} {
+    switch -- $label {
+        brilliant { return {brilliant best} }
+        great     { return {great best} }
+        forced    { return {forced best} }
+        miss      { return [expr {$base ne "" ? [list miss $base] : {miss}}] }
+        book      { return {book} }
+    }
+    return [list $label]
+}
+
+# Whether the review writes a label's word into a comment: its box on the
+# Labels tab. A harness with no review layer writes it.
+proc ::review::writesWord {label} {
+    if {[catch { ::review::get write_$label } on]} { return 1 }
+    return $on
+}
+
+# The label whose word the boxes actually write: the first candidate in the
+# label's chain whose box is on, or "" when every box in the chain is off.
+# The report reads this too, so the header's tally and key moments count and
+# name the word the move's own comment carries.
+proc ::review::writtenLabel {label {base ""}} {
+    foreach cand [labelChain $label $base] {
+        if {[writesWord $cand]} { return $cand }
+    }
+    return ""
+}
+
+# The word a label's chain picks, or "" when every box in the chain is off.
+proc ::review::commentWord {label {base ""}} {
+    set cand [writtenLabel $label $base]
+    if {$cand eq ""} { return "" }
+    return "\[[::movelabels::text $cand]\]"
+}
+
+# The comment a move carries: the word the label's chain picks, then the
+# evaluation as [%eval] so the graph and other tools read it back. The Labels
+# tab's boxes leave the chosen word out of the game file: a word on every judged
+# move buries the marks that matter. The [%eval] stays either way - ::seed::score
+# reads the first one it finds and the graph depends on it - and nothing is
+# written for a move that has neither.
+proc ::review::commentText {label eval_cp {base ""}} {
+    set txt [commentWord $label $base]
+    if {$eval_cp ne ""} {
+        if {$txt ne ""} { append txt " " }
+        append txt "\[%eval [::seed::label $eval_cp]\]"
+    }
     return $txt
 }
 
@@ -1850,7 +1935,9 @@ proc ::review::mergeComment {existing new} {
 # Nothing else in the game is touched: the move's own comment is merged, the
 # variations branch from the position before it, and the game is left where it
 # was found. Returns "" or the reason nothing was written.
-proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
+# The writeMove signature: `base` is the ladder's own grade before refine, used
+# only by the missed-chance fallback word (::review::labelChain).
+proc ::review::writeMove {ply label eval_cp lines {engine ""} {base ""}} {
     # No `return` inside the catch body: Tcl turns it into TCL_RETURN, the catch
     # reports a failure and the handler would undo a write that succeeded.
     set out ""
@@ -1873,7 +1960,7 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
             catch {
                 set played [playedMove [mainLineMap [sc_game UCI_mainLine]] $ply]
             }
-            set want [::commentcolors::wrapReview [commentText $label $eval_cp]]
+            set want [::commentcolors::wrapReview [commentText $label $eval_cp $base]]
             sc_pos setComment [mergeComment \
                 [stripReviewTokens [sc_pos getComment]] $want]
             # The variations already at the position BEFORE the move, by their
@@ -1976,15 +2063,16 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
 #            takes them, best first
 #   engine   the engine's name for the alternatives' own comment
 #
-# Nothing is cleared and nothing is decided here that belongs to the caller: the
-# previous verdict's marks are ::review::clearMarksAt's, and whether a variation
-# is wanted at all is ::review::variationWanted's.
+# `base` and `marks` are the verdict's ladder grade and the {nag assess} set the
+# writer planned (::review::markSet decides when `marks` is empty); nothing is
+# cleared here and nothing is decided here that belongs to the caller - whether
+# a variation is wanted at all is ::review::variationWanted's.
 #
 # The cursor is left where it was found on every path, refusals included, and the
 # game is never pushed or copied. Returns "" or the reasons nothing, or not
 # everything, was written - a refused alternative is a reason, not a failure of
 # the verdict, exactly as writeMove reports it.
-proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
+proc ::review::writeNode {map index label eval_cp lines {engine ""} {base ""} {marks ""}} {
     variable nodeReasons
     set nodeReasons {}
     set out ""
@@ -2023,7 +2111,7 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
     set exact 1
     if {[catch {
         set r [visitLine $map [list $index] \
-            [list ::review::writeNodeVerdict $label $eval_cp $reserve]]
+            [list ::review::writeNodeVerdict $label $eval_cp $reserve $base $marks]]
     } err]} {
         lappend out "index $index: $err"
         set exact 0
@@ -2070,7 +2158,7 @@ proc ::review::writeNode {map index label eval_cp lines {engine ""}} {
 # and ::review::diagramTakesLastSlot decided it): the assessment then stays off
 # this node, and the reason says so in the driver's own words so a reader sees a
 # choice rather than a full move.
-proc ::review::writeNodeVerdict {label eval_cp reserve node} {
+proc ::review::writeNodeVerdict {label eval_cp reserve base marks node} {
     variable nodeReasons
     # stripReviewTokens is the review's own strip: it takes our label, in the
     # language it was written in, and the [%eval] beside it, and keeps the
@@ -2079,11 +2167,11 @@ proc ::review::writeNodeVerdict {label eval_cp reserve node} {
     # here.
     sc_pos setComment [mergeComment \
         [stripReviewTokens [sc_pos getComment]] \
-        [::commentcolors::wrapReview [commentText $label $eval_cp]]]
+        [::commentcolors::wrapReview [commentText $label $eval_cp $base]]]
     set i [dict get $node index]
     # The marks the verdict promises, in ::review::applyMarks' one order: the
-    # move mark (a mark the user put there is theirs - AddNag replaces it in
-    # place), the assessment, and the reason when the diagram has taken the
+    # move mark (replaced in place when replace_marks is on, left alone when it
+    # is off), the assessment, and the reason when the diagram has taken the
     # last slot the move before can give. A refusal is a reason here, never an
     # exception: an exception aborts the walk.
     #
@@ -2092,7 +2180,7 @@ proc ::review::writeNodeVerdict {label eval_cp reserve node} {
     # landed exactly where the map says. `reserve` says the reservation was made
     # for it, which is what keeps the assessment off this node.
     foreach why [applyMarks $label $eval_cp 0 \
-        -where "index $i" -reserve $reserve] {
+        -where "index $i" -reserve $reserve -marks $marks] {
         lappend nodeReasons $why
     }
     return

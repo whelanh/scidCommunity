@@ -1394,6 +1394,36 @@ translate Q ReviewVerifier {Перевіряльний движок}
 translate Q ReviewVerifierOff {Вимкнено (без перевірки)}
 translate Q ReviewVarLines {Варіанти для запису}
 translate Q ReviewVarCp {Поріг варіантів (cp)}
+# ====== TODO To be translated ======
+translate Q ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate Q ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate Q ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate Q ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
 translate Q ReviewCloudAdopted {%s from the cloud}

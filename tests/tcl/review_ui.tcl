@@ -50,6 +50,31 @@ array set ::EN {
     ReviewSettingsTooltip   {Configure the review settings}
     ReviewVarLines          {Variations to write}
     ReviewVarCp             {Variation margin (cp)}
+    ReviewReplaceMarks      {Replace conflicting marks and assessments}
+    ReviewLabelsTab         {Labels}
+    ReviewLabelsIntro       {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+    ReviewLabelDescBest     {the top move, the engine's first choice}
+    ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+    ReviewLabelDescGood     {a slip, 2–5% winning chance lost}
+    ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+    ReviewLabelDescMistake  {an error, 10–20% winning chance lost}
+    ReviewLabelDescBlunder  {an error, 20% or more winning chance lost}
+    ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+    ReviewLabelDescGreat    {the only move, keeps the game or saves a lost position}
+    ReviewLabelDescMiss     {a winning advantage thrown away}
+    ReviewLabelDescForced   {the only legal move, no other move playable}
+    ReviewLabelDescBook     {a book move, follows the opening book}
+    MoveLabelBest           {Best}
+    MoveLabelExcellent      {Excellent}
+    MoveLabelGood           {Good}
+    MoveLabelInaccuracy     {Inaccuracy}
+    MoveLabelMistake        {Mistake}
+    MoveLabelBlunder        {Blunder}
+    MoveLabelBrilliant      {Brilliant}
+    MoveLabelGreat          {Great}
+    MoveLabelMiss           {Missed chance}
+    MoveLabelForced         {Forced}
+    MoveLabelBook           {Book}
     ReviewMoveWait          {Wait for the review depth}
     ReviewMovetime          {Time cap (ms)}
     ReviewCloudEval         {Cloud pre-pass}
@@ -92,6 +117,14 @@ set ::NEWKEYS {
     ReviewGameButton ReviewGameButtonTooltip ReviewMoveButton
     ReviewMoveButtonTooltip ReviewSettings ReviewSettingsTooltip
     ReviewVarLines ReviewVarCp
+    ReviewReplaceMarks ReviewLabelsTab ReviewLabelsIntro
+    ReviewLabelDescBest ReviewLabelDescExcellent ReviewLabelDescGood
+    ReviewLabelDescInaccuracy ReviewLabelDescMistake ReviewLabelDescBlunder
+    ReviewLabelDescBrilliant ReviewLabelDescGreat ReviewLabelDescMiss
+    ReviewLabelDescForced ReviewLabelDescBook
+    MoveLabelBest MoveLabelExcellent MoveLabelGood MoveLabelInaccuracy
+    MoveLabelMistake MoveLabelBlunder MoveLabelBrilliant MoveLabelGreat
+    MoveLabelMiss MoveLabelForced MoveLabelBook
     ReviewMoveWait ReviewMovetime ReviewFromPreset ReviewProgress
     ReviewWaitForDepth ReviewFailed ReviewCloudEval
     ReviewCoach ReviewCoachProgress ReviewCoachStreamWaiting ReviewWriting ReviewTab ReviewCoachTab
@@ -287,28 +320,39 @@ checkEq "an empty state is idle" [::reviewui::statusText {}] ""
 
 puts "what the settings dialog holds"
 
-# The dialog owns nine settings. Threads, Hash, Lines (MultiPV), Depth and the time
-# cap are not among them: they belong to the engine preset (#382, and its Limits),
-# and a second place to hold them was the second copy the pass then had to choose
-# between. The dialog shows them, read-only, from the preset. Nor is the cloud
-# pre-pass switch: it moved to the engine configuration, where a browsing preset
-# and a verdict preset can answer differently.
+# The dialog owns the rows ::reviewui::settingKeys lists. Threads, Hash, Lines
+# (MultiPV), Depth and the time cap are not among them: they belong to the engine
+# preset (#382, and its Limits), and a second place to hold them was the second
+# copy the pass then had to choose between. The dialog shows them, read-only,
+# from the preset. Nor is the cloud pre-pass switch: it moved to the engine
+# configuration, where a browsing preset and a verdict preset can answer
+# differently.
 ::review::reset
 set s [::reviewui::settings]
-checkEq "nine rows, none of them the engine's" [dict keys $s] \
-    {var_lines var_cp move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier}
+checkEq "every Review row and Labels checkbox, in the dialog's order" [dict keys $s] \
+    {var_lines var_cp replace_marks move_comment_wait diagram opening_errors opening_window tactical_exercises coach verifier write_best write_excellent write_good write_inaccuracy write_mistake write_blunder write_brilliant write_great write_miss write_forced write_book}
 checkEq "a variation to write by default" [dict get $s var_lines] 1
 checkEq "the coach off unless it is asked for" [dict get $s coach] 0
+# The Replace option opens on: a conflicting mark is replaced by default.
+checkEq "replacing conflicting marks on by default" [dict get $s replace_marks] 1
+# Every label word opens on: today's game file, one untick away from quiet.
+foreach key [::reviewui::labelKeys] {
+    checkEq "$key on by default" [dict get $s $key] 1
+}
 # A retired setting is not a setting with a default of 0: the dialog must not read
 # one at all, or the pass would consult a value no row can change.
 checkEq "the pre-pass switch is gone from the dialog" \
     [dict exists $s cloud_eval] 0
+checkEq "the retired group switches are gone too" \
+    [list [dict exists $s good_labels] [dict exists $s book_labels]] {0 0}
 # The verifier is off by default: today's behaviour exactly, and the labels are
 # written as the search produced them.
 checkEq "and no verifier engine" [dict get $s verifier] ""
 
-set good [dict create var_lines 2 var_cp 40 move_comment_wait 0 diagram 1 \
+set good [dict create var_lines 2 var_cp 40 replace_marks 0 \
+    move_comment_wait 0 diagram 1 \
     opening_errors 1 opening_window 15 tactical_exercises 1 coach 1 verifier ""]
+foreach key [::reviewui::labelKeys] { dict set good $key 0 }
 checkEq "a valid dialog is stored without complaint" [::reviewui::applySettings $good] {}
 checkEq "and reads straight back" [::reviewui::settings] $good
 checkEq "the variation count is stored as the review's own option" \
@@ -489,11 +533,43 @@ checkEq "its tooltip" [::reviewui::label ReviewGameButtonTooltip] \
     {Review and label every move of the current line}
 checkEq "the Move Comment button's text" [::reviewui::label ReviewMoveButton] {Move Comment}
 checkEq "the settings dialog's title" [::reviewui::label ReviewSettings] {Review Settings}
-foreach key {var_lines var_cp move_comment_wait diagram coach verifier} {
+foreach key {var_lines var_cp replace_marks move_comment_wait diagram coach verifier} {
     check "the $key row has a label" \
         [expr {[::reviewui::settingLabel $key] ne "" && [::reviewui::settingLabel $key] ne $key}]
 }
+checkEq "the replace row names what it does" \
+    [::reviewui::settingLabel replace_marks] {Replace conflicting marks and assessments}
+checkEq "the retired group switches have no label" \
+    [list [::reviewui::settingLabel good_labels] [::reviewui::settingLabel book_labels]] [list "" ""]
 checkEq "an unknown row has no label" [::reviewui::settingLabel colour] ""
+# The Labels tab: eleven rows in ladder order, each a label word with a muted
+# description beside it.
+checkEq "the Labels tab lists eleven flags in ladder order" [join [::reviewui::labelKeys]] \
+    {write_best write_excellent write_good write_inaccuracy write_mistake write_blunder write_brilliant write_great write_miss write_forced write_book}
+set wantText {Best Excellent Good Inaccuracy Mistake Blunder Brilliant Great {Missed chance} Forced Book}
+set gotText {}
+set gotDesc {}
+foreach key [::reviewui::labelKeys] {
+    lappend gotText [::reviewui::labelText $key]
+    lappend gotDesc [::reviewui::labelDesc $key]
+}
+checkEq "each checkbox is named by its label word" $gotText $wantText
+checkEq "each row has its description" $gotDesc [list \
+    {the top move, the engine's first choice} \
+    {a slip, less than 2% winning chance lost} \
+    {a slip, 2–5% winning chance lost} \
+    {an error, 5–10% winning chance lost} \
+    {an error, 10–20% winning chance lost} \
+    {an error, 20% or more winning chance lost} \
+    {a sound sacrifice, the top move and not already winning} \
+    {the only move, keeps the game or saves a lost position} \
+    {a winning advantage thrown away} \
+    {the only legal move, no other move playable} \
+    {a book move, follows the opening book}]
+checkEq "the Labels tab is named" [::reviewui::label ReviewLabelsTab] {Labels}
+checkEq "and its intro says what the boxes govern" \
+    [::reviewui::label ReviewLabelsIntro] \
+    {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
 
 puts "the keys every maintained language file must carry"
 
@@ -612,7 +688,7 @@ puts "the dialog's spin boxes"
 # A spinbox needs bounds, and they have to agree with what ::review::setValue
 # accepts: a box that offers a value the setter refuses is a dialog that cannot
 # be completed. Only the review's own settings have rows now.
-foreach key {var_lines var_cp move_comment_wait diagram coach} {
+foreach key [concat {var_lines var_cp replace_marks move_comment_wait diagram coach} [::reviewui::labelKeys]] {
     set range [::reviewui::settingRange $key]
     check "$key has a range" [expr {[llength $range] == 2}]
     lassign $range lo hi

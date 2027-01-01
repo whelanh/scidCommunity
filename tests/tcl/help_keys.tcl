@@ -248,6 +248,23 @@ foreach spec $HELP_FILES {
         check "English: Review Settings lists tactical exercises" \
             [expr {[string first "Mark tactical exercises" \
                 [pageText $h ReviewSettings]] >= 0}]
+        check "English: Review Settings lists the Replace option" \
+            [expr {[string first "Replace conflicting marks and assessments" \
+                [pageText $h ReviewSettings]] >= 0}]
+        check "English: Review Settings describes the Labels tab" \
+            [expr {[string first "per-word checkboxes" \
+                [pageText $h ReviewSettings]] >= 0 \
+                && [string first "Missed chance" [pageText $h ReviewSettings]] >= 0 \
+                && [string first "board marks are not changed" \
+                    [pageText $h ReviewSettings]] >= 0}]
+        check "English: Review Settings drops the retired group switch names" \
+            [expr {[string first "Label best, excellent and good moves" \
+                [pageText $h ReviewSettings]] < 0 \
+                && [string first "Label book moves" \
+                    [pageText $h ReviewSettings]] < 0}]
+        check "English: the Game Review page states the band-change assessment" \
+            [expr {[string first "where the position's band changes" \
+                [pageText $h ReviewGameButton]] >= 0}]
     }
 
     interp delete $h

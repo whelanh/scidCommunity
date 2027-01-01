@@ -1432,6 +1432,36 @@ translate U ReviewVerifier {Vahvistusmoottori}
 translate U ReviewVerifierOff {Pois (ei vahvistusta)}
 translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
+# ====== TODO To be translated ======
+translate U ReviewReplaceMarks {Replace conflicting marks and assessments}
+# ====== TODO To be translated ======
+translate U ReviewLabelsTab {Labels}
+# ====== TODO To be translated ======
+translate U ReviewLabelsIntro {These choose which words the review writes into the game's move comments (Game Review, batch annotate and Move Comment alike); [%eval …] is always written; the board marks are not changed by these boxes.}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescBest {the top move, the engine's first choice}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescExcellent {a slip, less than 2% winning chance lost}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescGood {a slip, 2–5% winning chance lost}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescInaccuracy {an error, 5–10% winning chance lost}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescMistake {an error, 10–20% winning chance lost}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescBlunder {an error, 20% or more winning chance lost}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescBrilliant {a sound sacrifice, the top move and not already winning}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescGreat {the only move, keeps the game or saves a lost position}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescMiss {a winning advantage thrown away}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescForced {the only legal move, no other move playable}
+# ====== TODO To be translated ======
+translate U ReviewLabelDescBook {a book move, follows the opening book}
+# ====== TODO To be translated ======
+# ====== TODO To be translated ======
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
 translate U ReviewCloudAdopted {%s from the cloud}
