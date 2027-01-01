@@ -183,9 +183,11 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         catch { set handed [dict get $m material_handed] }
         set san ""
         catch { set san [dict get $m san] }
+        set base ""
+        catch { set base [dict get $m base] }
         set score $delta
         lappend cands [dict create ply $ply side $side san $san \
-            classification $cls cp_loss $loss win_pct_delta $delta \
+            classification $cls base $base cp_loss $loss win_pct_delta $delta \
             material_handed $handed score $score]
     }
     set sorted [lsort -command {apply {{a b} {
@@ -555,7 +557,7 @@ proc ::reviewreport::collect {p results} {
         if {$ply <= $bookEnd} {
             lappend moves [dict create ply $ply side $side san $san played $played \
                 fen_before $fen_before fen_after $fen_after \
-                classification book cp_loss 0 eval_before_white "" eval_after_white ""]
+                classification book base "" cp_loss 0 eval_before_white "" eval_after_white ""]
             continue
         }
         if {![dict exists $verdicts $ply]} { continue }
@@ -565,6 +567,8 @@ proc ::reviewreport::collect {p results} {
         if {[dict exists $corrections $ply]} {
             set label [dict get $corrections $ply]
         }
+        set base ""
+        catch { set base [dict get $v base] }
         set before [dict get $v before]
         set after [dict get $v after]
         if {$before eq "" || $after eq ""} {
@@ -625,7 +629,7 @@ proc ::reviewreport::collect {p results} {
         }
         lappend moves [dict create ply $ply side $side san $san played $played \
             fen_before $fen_before fen_after $fen_after \
-            classification $label cp_loss $loss \
+            classification $label base $base cp_loss $loss \
             eval_before_white $eb eval_after_white $ea eval_successor_white $succ_w \
             eval_before_cp $eb \
             eval_after_cp $ea player_before $pb player_after $pa \
@@ -650,7 +654,10 @@ proc ::reviewreport::sideSummary {moves side} {
             set isBook [expr {[lsearch -exact {book forced} $cls] >= 0}]
             if {!$isBook} { lappend cps [expr {min(300, max(0, $before - $after))}] }
         }
-        if {$cls ne ""} { dict incr tally $cls }
+        if {$cls ne ""} {
+            set written [writtenLabel $cls [moveBase $m]]
+            if {$written ne ""} { dict incr tally $written }
+        }
     }
     # The game's own figure, not this side's moves on their own: the chart
     # beside the report reads the whole game's series, so the report does too.
@@ -761,6 +768,25 @@ proc ::reviewreport::labelWord {label} {
     return $label
 }
 
+# The label whose word the move's own comment carries - the review's
+# written-word chain (::review::writtenLabel) with its Labels-tab boxes - or ""
+# when no word is written. A harness with no review layer writes every word,
+# which is the classification itself.
+proc ::reviewreport::writtenLabel {label {base ""}} {
+    if {[llength [info commands ::review::writtenLabel]]} {
+        return [::review::writtenLabel $label $base]
+    }
+    return $label
+}
+
+# The `base` grade a collected move carries (the ladder's own grade before
+# refine, for the missed-chance fallback); "" when the move does not say.
+proc ::reviewreport::moveBase {m} {
+    set base ""
+    catch { set base [dict get $m base] }
+    return $base
+}
+
 # Text as a regular-expression literal: a marker is matched as text, and a
 # translated one may carry a character a regex would read as syntax.
 proc ::reviewreport::escape {text} {
@@ -808,7 +834,12 @@ proc ::reviewreport::headerText {moves} {
     if {[llength $keys]} {
         set parts {}
         foreach k $keys {
-            lappend parts "[moveNumber [dict get $k ply]][dict get $k san] ([labelWord [dict get $k classification]])"
+            set moment "[moveNumber [dict get $k ply]][dict get $k san]"
+            set written [writtenLabel [dict get $k classification] [dict get $k base]]
+            if {$written ne ""} {
+                append moment " ([labelWord $written])"
+            }
+            lappend parts $moment
         }
         append out "\n  " [format [phrase ReviewReportKeyMoments {Key moments: %s}] \
             [join $parts {; }]]

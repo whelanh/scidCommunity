@@ -1638,12 +1638,22 @@ proc ::review::writesWord {label} {
     return $on
 }
 
-# The word a label's chain picks, or "" when every box in the chain is off.
-proc ::review::commentWord {label {base ""}} {
+# The label whose word the boxes actually write: the first candidate in the
+# label's chain whose box is on, or "" when every box in the chain is off.
+# The report reads this too, so the header's tally and key moments count and
+# name the word the move's own comment carries.
+proc ::review::writtenLabel {label {base ""}} {
     foreach cand [labelChain $label $base] {
-        if {[writesWord $cand]} { return "\[[::movelabels::text $cand]\]" }
+        if {[writesWord $cand]} { return $cand }
     }
     return ""
+}
+
+# The word a label's chain picks, or "" when every box in the chain is off.
+proc ::review::commentWord {label {base ""}} {
+    set cand [writtenLabel $label $base]
+    if {$cand eq ""} { return "" }
+    return "\[[::movelabels::text $cand]\]"
 }
 
 # The comment a move carries: the word the label's chain picks, then the

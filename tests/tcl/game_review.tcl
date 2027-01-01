@@ -477,6 +477,37 @@ checkEq "the chain of a missed chance" \
 checkEq "of an ordinary label" [::review::labelChain blunder] blunder
 checkEq "and of a book move" [::review::labelChain book] book
 
+# The label whose word the boxes actually write: the first box in the chain
+# that is on, or "" when none is. commentWord is this same choice in brackets,
+# so the report and the moves cannot disagree.
+::review::reset
+checkEq "the written label of a great move is great" \
+    [::review::writtenLabel great] great
+checkEq "of a miss it is miss" [::review::writtenLabel miss mistake] miss
+checkEq "of an ordinary label its own" [::review::writtenLabel blunder] blunder
+::review::setValue write_great 0
+checkEq "with great off a great move writes best" \
+    [::review::writtenLabel great] best
+::review::setValue write_best 0
+checkEq "with best off too there is no written word" \
+    [::review::writtenLabel great] ""
+checkEq "and commentWord agrees: no brackets at all" \
+    [::review::commentWord great] ""
+::review::reset
+::review::setValue write_miss 0
+checkEq "a miss with its box off writes its base grade" \
+    [::review::writtenLabel miss mistake] mistake
+checkEq "commentWord agrees on the base word" \
+    [::review::commentWord miss mistake] {[mistake]}
+::review::setValue write_mistake 0
+checkEq "and with the base grade off too, none" \
+    [::review::writtenLabel miss mistake] ""
+::review::reset
+::review::setValue write_book 0
+checkEq "a book move with its box off writes nothing" \
+    [::review::writtenLabel book] ""
+::review::reset
+
 # A re-review has to replace what the last one wrote, whichever way the boxes
 # were flipped in between: the old word never stacks.
 ::review::reset
