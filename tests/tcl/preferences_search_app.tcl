@@ -192,6 +192,7 @@ check "it opens" [winfo exists .ecograph]
 ::quickfind::filterByAwe B90
 update
 check "and stays open the second time" [winfo exists .ecograph]
+checkEq "on the chosen code" $::windows::eco::code B90
 
 puts "\nthe player lookup without years"
 set base [sc_base create MEMORY qf_players]

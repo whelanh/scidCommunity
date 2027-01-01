@@ -353,7 +353,7 @@ proc ::windows::gamelist::AweSearch {base filter txt} {
 proc ::notify::filter {base filter} {}
 set ::listOpened {}
 proc ::windows::gamelist::Open {{base ""} {filter ""}} { lappend ::listOpened [list $base $filter] }
-proc ::windows::eco::OpenClose {} { incr ::ecoOpened }
+proc ::windows::eco::Refresh {code} { incr ::ecoOpened; set ::ecoCode $code }
 
 set ::stubNumGames 120
 proc sc_base {sub args} {
@@ -413,6 +413,7 @@ checkEq "and no second list is opened" [llength $::listOpened] 1
 set ::stubNumGames 0
 ::quickfind::filterByAwe "B90"
 checkEq "activating ECO on empty DB opens ECO Browser instead" $::ecoOpened 1
+checkEq "on the chosen code" $::ecoCode B90
 set ::stubNumGames 120
 
 set playerItems [::quickfind::collectPlayers "Car"]

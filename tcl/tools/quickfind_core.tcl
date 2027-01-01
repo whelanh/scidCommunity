@@ -1194,8 +1194,9 @@ proc ::quickfind::filterByAwe {txt} {
         catch { set ng [sc_base numGames $::curr_db] }
     }
     if {$ng <= 0} {
-        if {[llength [info commands ::windows::eco::OpenClose]]} {
-            openOrFocusWindow .ecograph [list ::windows::eco::OpenClose]
+        if {[llength [info commands ::windows::eco::Refresh]]} {
+            ::windows::eco::Refresh $txt
+            openOrFocusWindow .ecograph {}
         }
         return 0
     }
