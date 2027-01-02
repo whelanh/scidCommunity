@@ -23,6 +23,15 @@ proc ::preferences::Style {} {
   }
   catch {font create ::preferences::hlFont -size 14 -weight bold}
   catch {ttk::style configure HighlightLastMove.TLabel -font ::preferences::hlFont}
+  # The colour ::preferences::Show points a setting out with.
+  catch {
+    lassign [winfo rgb . [ttk::style lookup . -background {} white]] r g b
+    set accent [expr {$r + $g + $b < 98304 ? "#6cb6ff" : "#1b5fd1"}]
+    foreach class {TLabel TButton TCheckbutton TRadiobutton} {
+      ttk::style configure Found.$class -foreground $accent
+      ttk::style map Found.$class -foreground [list active $accent]
+    }
+  }
   set ::preferences::styled_ $theme
 }
 catch { ::preferences::Style }
@@ -38,6 +47,9 @@ option add *preferences*n.number*Menu.font font_Fixed 100
 ### Switch to a new selected preferences dialog from the list
 proc ::preferences::replaceConfig { nr w } {
   if {$nr eq ""} { return }
+  # Already on screen: the list's selection event follows a page shown by
+  # ::preferences::Show, and must not undo its scrolling.
+  if {[info exists ::preferences::aktConfig] && $::preferences::aktConfig eq "$w.f.$nr"} { return }
   if {[info exists ::preferences::aktConfig]} {
     grid forget $::preferences::aktConfig
   }
@@ -314,10 +326,212 @@ proc ::preferences::search { t } {
     pack $t.closeAfter -side top -anchor w -pady {4 0}
 }
 
+# The Misc page: the settings that belong to no other page.
+proc ::preferences::misc { t } {
+    namespace eval ::quickfind {}
+    if {![info exists ::quickfind::barInOwnRow]} {
+        set ::quickfind::barInOwnRow 0
+    }
+    ttk::checkbutton $t.qfOwnRow -variable ::quickfind::barInOwnRow \
+        -text [tr OptionsQuickFindOwnRow] \
+        -command ::quickfind::ui::applyBarPlacement
+    ttk::label $t.qfOwnRowDesc -text [tr OptionsQuickFindOwnRowDesc] \
+        -wraplength 380 -anchor w -justify left -font font_Small
+    pack $t.qfOwnRow -side top -anchor w
+    pack $t.qfOwnRowDesc -side top -anchor w -padx {20 0} -pady {2 0}
+}
+
 proc ::preferences::updateScrollBar { w } {
   set l [winfo reqwidth $w.f]
   set h [winfo reqheight $w.f]
   $w configure -scrollregion [list 0 0 $l $h] -width $l -height $h
+}
+
+# ::preferences::pages
+#   The pages of the window in list order: label tag and builder of each.
+proc ::preferences::pages {} {
+  return {
+    OptionsBoard                chooseBoardColors
+    OptionsAnalysis             ::preferences::analysis
+    OptionsFonts                ::preferences::fonts
+    OptionsToolbar              ConfigToolbar
+    OptionsInternationalization ::preferences::internationalization
+    OptionsRecent               ::recentFiles::configure
+    OptionsSounds               ::utils::sound::OptionsDialog
+    OptionsMoves                ::preferences::moves
+    OptionsGamelist             ::preferences::gamelist
+    OptionsSearch               ::preferences::search
+    OptionsPGNExport            ::preferences::pgnExport
+    ConfigureInformant          configInformant
+    OptionsFICS                 configFICS
+    OptionsMisc                 ::preferences::misc
+  }
+}
+
+# ::preferences::settings
+#   What Quick Find finds in the window: for each page its label tag, more
+#   words to find it by, and its settings as pairs of label tags and more words.
+#   The last tag is the label ::preferences::Show looks for on the page; those
+#   before it say what a short label is about. A list rather than a scan of the
+#   widgets, because a page has none until it is shown.
+#   tests/tcl/preferences_search_app.tcl compares it with the real pages.
+proc ::preferences::settings {} {
+  return {
+    OptionsBoard {colors theme texture preset coordinates border width} {
+      OptionsBoardPieces {chess set figures}
+      OptionsBoardSize {resize auto}
+      LightSquares {board color white}
+      DarkSquares {board color black}
+      SelectedSquares {board color highlight}
+      SuggestedSquares {board color best}
+      SaveCurrentColors {board theme preset}
+    }
+    OptionsAnalysis {engine evaluation} {
+      OptionsEvalBarRange {engine pawns scale}
+    }
+    OptionsFonts {text size typeface} {
+      {OptionsFonts OptionsFontsRegular} {text size}
+      {OptionsFonts OptionsFontsMenu} {text size}
+      {OptionsFonts OptionsFontsSmall} {text size}
+      {OptionsFonts OptionsFontsTiny} {text size}
+      {OptionsFonts OptionsFontsFixed} {text size monospace}
+    }
+    OptionsToolbar {buttons icons} {}
+    OptionsInternationalization {language locale} {
+      OptionsMovesTranslatePieces {language letters notation}
+      OptionsNumbers {decimal thousands separator locale}
+    }
+    OptionsRecent {history} {
+      RecentFilesMenu {}
+      RecentFilesExtra {}
+    }
+    OptionsSounds {audio volume mute} {
+      SoundsTheme {audio}
+      SoundsMoveSoundOnly {audio mute}
+      SoundsAnnounceNew {audio speak}
+      SoundsAnnounceForward {audio speak}
+      SoundsAnnounceBack {audio speak takeback}
+      SoundsAnnotationCues {audio annotate nag}
+    }
+    OptionsMoves {} {
+      OptionsMovesAnimate {speed milliseconds}
+      OptionsMovesCoord {keyboard typing}
+      OptionsMovesKey {typing autocomplete}
+      OptionsMovesSuggest {best hint}
+      OptionsShowVarPopup {popup}
+      OptionsRepetitionAlert {draw threefold}
+      {OptionsRepetitionAlert OptionsRepetitionOff} {draw threefold}
+      {OptionsRepetitionAlert OptionsRepetitionBanner} {draw threefold}
+      {OptionsRepetitionAlert OptionsRepetitionDialog} {draw threefold popup}
+      OptionsMovesSpace {pgn notation}
+      OptionsMovesEngineMoveNumbers {analysis pv}
+      OptionsMovesDelay {speed seconds}
+      OptionsMovesLichess {annotate pgn export}
+      OptionsMovesGlossOfDanger {threat attack color}
+      OptionsMovesTreeDepth {opening explorer}
+      OptionsMovesHighlightLastMove {}
+      {OptionsMovesHighlightLastMove OptionsMovesHighlightLastMoveDisplay} {}
+      {OptionsMovesHighlightLastMove OptionsMovesHighlightLastMoveArrow} {}
+      {OptionsMovesHighlightLastMove OptionsMovesHighlightLastMoveWidth} {thickness line}
+      {OptionsMovesHighlightLastMove ColorMarker} {line}
+      OptionsMovesHighlightLastMoveNag {annotate nag glyph hide board}
+      OptionsMovesHighlightLastMoveEval {annotate nag glyph hide board}
+      OptionsMovesShowVarArrows {}
+      OptionsMovesShowEngineVariationArrows {analysis}
+      OptionsMovesEnginePvLength {analysis variation}
+      OptionsMovesEngineHistory {analysis}
+    }
+    OptionsGamelist {} {
+      OptionsGlistWheelRows {mouse scroll speed}
+    }
+    OptionsSearch {} {
+      OptionsSearchKeepAbove {on top}
+      OptionsSearchCloseAfter {}
+    }
+    OptionsPGNExport {tags} {
+      {OptionsPGNExport OptionsTagOrderIntro} {order}
+      OptionsTagOrderSort {order pgn export}
+      OptionsExportEol {crlf lf newline pgn export}
+    }
+    ConfigureInformant {annotate blunder mistake nag threshold} {
+      {ConfigureInformant Informant!?} {!?}
+      {ConfigureInformant Informant?!} {?! inaccuracy}
+      {ConfigureInformant Informant?} {? mistake}
+      {ConfigureInformant Informant??} {??}
+      {ConfigureInformant Informant+=} {+=}
+      {ConfigureInformant Informant+/-} {+/-}
+      {ConfigureInformant Informant+-} {+-}
+      {ConfigureInformant Informant+--} {+--}
+    }
+    OptionsFICS {internet server} {
+      {OptionsFICS FICSTerminalColor} {console background}
+      {OptionsFICS FICSTextColor} {console foreground}
+    }
+    OptionsMisc {miscellaneous} {
+      OptionsQuickFindOwnRow {search toolbar}
+    }
+  }
+}
+
+# ::preferences::Show page ?setting?
+#   Opens the window on the page with label tag `page`; with `setting`, also
+#   scrolls to the control with that label tag, points it out for a moment and,
+#   when it takes the keyboard, focuses it.
+proc ::preferences::Show { page {setting ""} } {
+  set w .preferences
+  set nr [lsearch -exact [dict keys [::preferences::pages]] $page]
+  if {$nr < 0} { return }
+  # Built pages keep the language they were built in, and the setting is looked
+  # for by its label in the current one.
+  if {[winfo exists $w] && $::preferences::builtLanguage ne $::language} {
+    ::win::closeWindow $w
+  }
+  ::preferences::Open
+  $w.options.list selection set $nr
+  $w.options.list see $nr
+  ::preferences::replaceConfig $nr $w.c
+  focus $w.options.list
+  if {$setting eq ""} { return }
+  set found [::preferences::findLabel $w.c.f.$nr [tr $setting]]
+  if {$found eq ""} { return }
+  update idletasks
+  if {![winfo exists $found]} { return }
+
+  set top [expr {[winfo rooty $found] - [winfo rooty $w.c.f]}]
+  set pageH [winfo height $w.c.f]
+  set viewH [winfo height $w.c]
+  if {$pageH > $viewH} {
+    $w.c yview moveto [expr {double($top - $viewH / 3) / $pageH}]
+  }
+  if {[winfo class $found] ne "TLabel"} { focus $found }
+  set style [$found cget -style]
+  if {![string match "Found.*" $style]} {
+    $found configure -style Found.[winfo class $found]
+    after 3000 [list ::preferences::unmark $found $style]
+  }
+}
+
+proc ::preferences::unmark { widget style } {
+  if {[winfo exists $widget]} { $widget configure -style $style }
+}
+
+# ::preferences::findLabel w label
+#   The widget in the tree of `w` whose text is `label`, or "". Some pages add
+#   a colon and a sample, or a second line, after the label.
+proc ::preferences::findLabel { w label } {
+  set label [string trimright $label " :"]
+  foreach child [winfo children $w] {
+    if {[winfo class $child] in {TLabel TButton TCheckbutton TRadiobutton}} {
+      set text [lindex [split [$child cget -text] "\n"] 0]
+      if {[string trimright $text " :"] eq $label ||
+          [string first "$label: " $text] == 0} {
+        return $child
+      }
+    }
+    set found [::preferences::findLabel $child $label]
+    if {$found ne ""} { return $found }
+  }
+  return ""
 }
 
 proc ::preferences::Open { {toggle ""} } {
@@ -327,6 +541,7 @@ proc ::preferences::Open { {toggle ""} } {
     return
   }
 
+  set ::preferences::builtLanguage $::language
   ttk::frame $w.options
   ttk::treeview $w.options.list -columns {0} -show {} -selectmode browse
   autoscrollBars y $w.options $w.options.list
@@ -346,27 +561,13 @@ proc ::preferences::Open { {toggle ""} } {
   grid rowconfigure $w 0 -weight 1
   grid columnconfigure $w 1 -weight 1
 
-  ### Add all preference dialogs to this list. Add for every dialog: textlabel proc
   set idx 0
-  set configList {}
-  lappend configList [tr OptionsBoard] chooseBoardColors
-  lappend configList [tr OptionsAnalysis] ::preferences::analysis
-  lappend configList [tr OptionsFonts] ::preferences::fonts
-  lappend configList [tr OptionsToolbar] ConfigToolbar
-  lappend configList [tr OptionsInternationalization] ::preferences::internationalization
-  lappend configList [tr OptionsRecent] ::recentFiles::configure
-  lappend configList [tr OptionsSounds] ::utils::sound::OptionsDialog
-  lappend configList [tr OptionsMoves] ::preferences::moves
-  lappend configList [tr OptionsGamelist] ::preferences::gamelist
-  lappend configList [tr OptionsSearch] ::preferences::search
-  lappend configList [tr OptionsPGNExport] ::preferences::pgnExport
-  lappend configList [tr ConfigureInformant] configInformant
-  lappend configList [tr OptionsFICS] configFICS
   set maxlen 0
   ### create the page frames; each page's widgets are built when it is first shown
   unset -nocomplain ::preferences::pageInit
   unset -nocomplain ::preferences::pageBuilt
-  foreach {m init} $configList {
+  foreach {tag init} [::preferences::pages] {
+    set m [tr $tag]
     $w.options.list insert {} end -id $idx -values [list $m]
     set mlen [font measure font_Regular $m]
     if { $maxlen < $mlen } { set maxlen $mlen }

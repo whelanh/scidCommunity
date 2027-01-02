@@ -140,6 +140,12 @@ jobs:
       #   Opening Builder: the probability cutoff, best-first expansion under the
       #   line cap, transpositions and the order the moves are written in.
       #
+      # tests/tcl/quickfind_core.tcl
+      #   Quick Find core: scoped prefixes, multi-token relevance + frecency
+      #   scoring and title highlight spans, compact-limit category
+      #   anti-flooding vs expanded full list, 1D/2D moveSelection, and list-only
+      #   state persistence without eval.
+      #
       # tests/tcl/repetition_alert.tcl
       #   Repetition presentation: off/banner/dialog must not change the count,
       #   and the Finish Game and autoplay passes must stay silent.
@@ -367,6 +373,21 @@ jobs:
       #   The Sets tab itself: a row per open set, the tab following a set that
       #   closes, and "Search this set" handing the window a selection that names
       #   both the databases and the set.
+      #
+      # tests/tcl/quickfind_gui.tcl
+      #   The Quick Find bar (embedded in the X11 topbar after Help, surviving
+      #   layout restore) and in-window overlay (.qfpanel inside ., never an OS
+      #   popup): auto-selected top hit, Show more (+N) expanding in-place to
+      #   clamped 1/4-screen size with scrollbar (both 1280x1024 and 520x360),
+      #   List/Grid toggle, category pills, Ctrl+K preserving entry text,
+      #   the own-row placement toggle restoring the native menubar, the clear
+      #   button fitting in a narrow bar, Alt+letter, F10, arrows and Escape in
+      #   the mirrored menus, and no font or style write when the panel opens.
+      #
+      # tests/tcl/quickfind_prefs_tk.tcl
+      #   The Misc. page of Preferences: the Quick Find own-row checkbutton and
+      #   its description, its default and live apply wiring, and the page's
+      #   place in the preferences list.
       #
       # tests/tcl/player_names_dialog_tk.tcl
       #   My Player Names: a fixed 440-high window cut off the OK row as soon as a
@@ -913,6 +934,12 @@ jobs:
       #   The gear of the Book window shows and hides its settings panel,
       #   docked, undocked and docked again. The mouse wheel scrolls the moves
       #   and does not step through the game.
+      # tests/tcl/preferences_search_app.tcl
+      #   Quick Find's list of preferences against the real pages, so a new
+      #   checkbox cannot go unlisted; "annotate" finding the setting and
+      #   opening it; Ctrl+Space on the board; a disabled submenu; the ECO
+      #   Browser fallback; the player lookup without the year scan.
+      #
       # tests/tcl/slow_windows_app.tcl
       #   A step in a game with the Tree window open: the search waits for the
       #   end of a pause, quick steps share one, and a step stops a running one.

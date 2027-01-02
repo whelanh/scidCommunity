@@ -200,6 +200,8 @@ proc keyboardShortcuts {w} {
 	bind $w <Control-p> ::pgn::OpenClose
 	bind $w <Control-t> ::tree::make
 	bind $w <Control-E> ::windows::eco::OpenClose
+	bind $w <Control-k> { excludeTextWidget %W; ::quickfind::ui::open }
+	bind $w <Control-space> { excludeTextWidget %W; ::quickfind::ui::open }
 	bind $w <Control-K> ::ptrack::make
 	bind $w <Control-O> ::optable::makeReportWin
 	bind $w <Control-P> ::plist::toggle
@@ -347,6 +349,10 @@ proc spaceTriggersEngineMove {w} {
 # reaches the toplevel instead. This plays the move of the board's engine, or
 # of the engine window the mouse pointer is over.
 bind all <space> { if {[::spacePlayGlobal]} { break } }
+
+# Tk also matches <space> for Ctrl+Space, so without a binding of its own here
+# the board would play the engine's move before Quick Find saw the key.
+bind MainBoardKeys <Control-space> { ::quickfind::ui::open; break }
 
 # Editable fields keep the spacebar for typing; in every other case <space>
 # plays the engine move (see ::spacePlayGlobal). Read-only displays count as

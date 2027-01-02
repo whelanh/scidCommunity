@@ -160,6 +160,7 @@ menuText E PlayTournament "Play Tournament..." 0 \
 
 # Search Menu:
 menuText E Search "Search" 0
+menuText E SearchQuickFind "Quick Find..." 0 {Search commands, windows, databases, openings, engines, preferences and help}
 menuText E SearchReset "Reset Filter" 0 {Reset the filter so all games are included}
 menuText E SearchResetAll "Reset Filters in All Open Databases" 0 {Include every game in each open database's filter}
 menuText E SearchNegate "Negate Filter" 0 {Negate the filter to only include excluded games}
@@ -376,6 +377,7 @@ menuText E OptionsWindows "Windows" 0 {Window options}
 menuText E OptionsSounds "Sounds" 2 {Configure move announcement sounds}
 menuText E OptionsResources "Resources..." 0 {Choose resource files and folders}
 menuText E OptionsWindowsDock "Dock windows" 0 {Dock windows (needs restart)}
+menuText E OptionsQuickFindBar "Show Quick Find Bar" 5 {Show or hide the Quick Find search bar at the top of the main window}
 menuText E OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 menuText E OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
 menuText E OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -439,6 +441,60 @@ menuText E GInfoMark "(Un)Mark This Game" 4
 menuText E GInfoInformant "Configure informant values" 0
 
 # General buttons:
+translate E QuickFindShortcutHint {Ctrl+K}
+translate E QuickFindCatAll {All}
+translate E QuickFindCatCmd {Commands}
+translate E QuickFindCatWin {Windows}
+translate E QuickFindCatDb {Databases}
+translate E QuickFindCatChess {Games & ECO}
+translate E QuickFindCatPlay {Play & Engines}
+translate E QuickFindCatPref {Preferences}
+translate E QuickFindCatHelp {Help}
+translate E QuickFindSecCmd {Commands & Menus}
+translate E QuickFindSecWin {Windows & Panes}
+translate E QuickFindSecDb {Databases, Files & Bookmarks}
+translate E QuickFindSecChess {Games, Players & Openings (ECO)}
+translate E QuickFindSecPlay {Engines, Play & Training}
+translate E QuickFindSecPref {Preferences}
+translate E QuickFindSecHelp {Help}
+translate E QuickFindPrefixCmd {> Commands}
+translate E QuickFindPrefixWin {win: Windows}
+translate E QuickFindPrefixDb {db: Databases}
+translate E QuickFindPrefixEco {eco: Openings}
+translate E QuickFindPrefixPlayer {player: Players}
+translate E QuickFindPrefixGame {game: Games}
+translate E QuickFindPrefixEng {eng: Engines}
+translate E QuickFindPrefixPref {pref: Preferences}
+translate E QuickFindPrefixHelp {? Help}
+translate E QuickFindViewList {List}
+translate E QuickFindViewGrid {Grid}
+translate E QuickFindShowMore {Show more (+%d)}
+translate E QuickFindShowLess {Show less}
+translate E QuickFindSuggested {Suggested}
+translate E QuickFindScopedPrefixes {Scoped Prefixes}
+translate E QuickFindRecentSearches {Recent Searches}
+translate E QuickFindClearHistory {Clear}
+translate E QuickFindNoHistory {No recent searches}
+translate E QuickFindNoResults {No matching items}
+translate E QuickFindCountAll {%d results}
+translate E QuickFindCountTop {Top %d of %d}
+translate E QuickFindEmptyHint {No matches found. Try another keyword or switch category.}
+translate E QuickFindFooterHint {↑↓ Navigate · Enter Open · Tab Filter · Esc Close}
+translate E QuickFindBadgeOpen {Open}
+translate E QuickFindFocusWindow {Focus or show}
+translate E QuickFindOpenWindow {Open window}
+translate E QuickFindActive {Active}
+translate E QuickFindSearchGamesFmt {Search Games in Current Database: %s}
+translate E QuickFindSearchGamesSub {Filter current database & open Game List}
+translate E QuickFindUciEngine {UCI Engine · Start analysis}
+translate E QuickFindReasonPlayMode {Play mode}
+translate E QuickFindReasonNotRunning {Not running}
+translate E QuickFindReasonClipbase {Clipbase}
+translate E QuickFindReasonReadOnly {Read-only}
+translate E QuickFindReasonNoGame {No game loaded}
+translate E QuickFindReasonEmptyDb {Empty database}
+translate E QuickFindReasonUnavailable {Unavailable}
+
 translate E LichessOpenExplore {Lichess OpenExplore}
 translate E LichessTitle {Lichess Opening Explorer}
 translate E LichessApiTokenReq {Lichess API Token (required):}
@@ -2740,6 +2796,9 @@ translate E OptionsAnalysis {Analysis}
 translate E OptionsSearch {Search}
 translate E OptionsSearchKeepAbove {Keep search windows above the main window}
 translate E OptionsSearchCloseAfter {Close a search window after a search}
+translate E OptionsMisc {Misc.}
+translate E OptionsQuickFindOwnRow {Place Quick Find bar on its own row}
+translate E OptionsQuickFindOwnRowDesc {Show the Quick Find search bar on a separate row below the menu bar instead of beside Help in the top bar.}
 translate E OptionsEvalBarRange {Evaluation Bar Range}
 translate E OptionsBoardSize "Board size"
 translate E OptionsBoardPieces "Piece Style"

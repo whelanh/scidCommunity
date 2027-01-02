@@ -630,6 +630,7 @@ proc scidConfigFile {type} {
     optrainer "optrainer.dat"
     resolvers "resolvers.dat"
     treecache "treecache.dat"
+    quickfind "quickfind.dat"
   } {
     if { $type == $cfgtype } {
       return [file nativename [file join $scidConfigDir $fname]]

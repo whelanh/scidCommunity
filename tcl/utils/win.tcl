@@ -1341,11 +1341,14 @@ proc ::docking::layout_restore { slot } {
   }
 
   # closeAll
+  if {[llength [info commands ::quickfind::ui::close]]} {
+    ::quickfind::ui::close 0
+  }
   foreach wnd [::win::getWindows] {
     ::win::closeWindow $wnd
   }
   foreach wnd [winfo children .] {
-    if { [winfo class $wnd] ne "Menu" } {
+    if { [winfo class $wnd] ne "Menu" && $wnd ni {.topbar .qfbar .qfpanel} } {
       destroy $wnd
     }
   }
@@ -1376,6 +1379,10 @@ proc ::docking::layout_restore { slot } {
         wm attributes $wnd -zoomed
       }
     }
+  }
+
+  if {[llength [info commands ::quickfind::ui::ensureMounted]]} {
+    ::quickfind::ui::ensureMounted
   }
 
   # Restore paned windows' sash positions

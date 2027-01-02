@@ -1515,6 +1515,9 @@ setMenu . .menu
 keyboardShortcuts .
 
 ::docking::layout_restore 1
+if {[llength [info commands ::quickfind::ui::ensureMounted]]} {
+  ::quickfind::ui::ensureMounted
+}
 
 # An empty layout slot 1 is seeded at exit (::docking::layout_seed_slot1, called
 # from the options save), so slot 1 stops following whatever the last session

@@ -7554,6 +7554,9 @@ int sc_name_match(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // sc_name_plist:
 //   Returns a list of play data matching selected criteria.
+//   The years of a player's first and last game take a pass over every game of
+//   the database; "-years 0" skips it and returns 0 for both. Sorting by
+//   oldest or newest needs them, so it ignores the option.
 struct PlayerActivity {
   dateT firstDate;
   dateT lastDate;
@@ -7627,7 +7630,7 @@ int sc_name_plist(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
   static const char *options[] = {"-name",     "-minElo",   "-maxElo",
                                   "-minGames", "-maxGames", "-size",
-                                  "-sort",     nullptr};
+                                  "-sort",     "-years",    nullptr};
   enum {
     OPT_NAME,
     OPT_MINELO,
@@ -7635,7 +7638,8 @@ int sc_name_plist(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     OPT_MINGAMES,
     OPT_MAXGAMES,
     OPT_SIZE,
-    OPT_SORT
+    OPT_SORT,
+    OPT_YEARS
   };
 
   // Valid sort types:
@@ -7644,6 +7648,7 @@ int sc_name_plist(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   enum { SORT_ELO, SORT_GAMES, SORT_OLDEST, SORT_NEWEST, SORT_NAME };
 
   int sortMode = SORT_NAME;
+  bool years = true;
 
   // Read parameters in pairs:
   int arg = 2;
@@ -7673,6 +7678,9 @@ int sc_name_plist(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
       break;
     case OPT_SORT:
       sortMode = strUniqueMatch(value, sortModes);
+      break;
+    case OPT_YEARS:
+      years = strGetBoolean(value);
       break;
     default:
       return InvalidCommand(ti, "sc_name plist", options);
@@ -7705,8 +7713,10 @@ int sc_name_plist(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
     plist.push_back(id);
   }
 
+  if (sortMode == SORT_OLDEST || sortMode == SORT_NEWEST)
+    years = true;
   std::vector<PlayerActivity> activity(nPlayers);
-  for (gamenumT gnum = 0, n = dbase->numGames(); gnum < n; gnum++) {
+  for (gamenumT gnum = 0, n = years ? dbase->numGames() : 0; gnum < n; gnum++) {
     const IndexEntry *ie = dbase->getIndexEntry(gnum);
     dateT date = ie->GetDate();
     if (date_GetYear(date) > 0) {

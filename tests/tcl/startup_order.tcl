@@ -99,5 +99,19 @@ foreach f {
         "at $at, end.tcl at $endAt"
 }
 
+# menus.tcl creates the Options menu's Quick Find checkbutton with a variable
+# that must already exist, or Tk sets it to 0 once a saved options file has
+# created the ::quickfind namespace. The Quick Find files therefore load before
+# menus.tcl, and the core before its UI.
+set qfCoreAt [lsearch -exact $files "tools/quickfind_core.tcl"]
+set qfUiAt [lsearch -exact $files "tools/quickfind_ui.tcl"]
+set menusAt [lsearch -exact $files "menus.tcl"]
+check "quickfind_core.tcl is sourced" [expr {$qfCoreAt >= 0}]
+check "quickfind_ui.tcl is sourced after quickfind_core.tcl" \
+    [expr {$qfCoreAt >= 0 && $qfUiAt > $qfCoreAt}]
+check "quickfind_ui.tcl sets its defaults before menus.tcl binds them" \
+    [expr {$qfUiAt >= 0 && $menusAt >= 0 && $qfUiAt < $menusAt}] \
+    "quickfind at $qfUiAt, menus at $menusAt"
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
