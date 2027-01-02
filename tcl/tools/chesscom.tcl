@@ -14,13 +14,15 @@
 namespace eval ::chesscom {
   variable downloading 0
   variable tempDir ""
-  variable username ""
-  variable startYear ""
-  variable startMonth ""
-  variable stripComments 0
   variable dialogWin ""
   variable progressValue 0
 }
+
+# The fields of the import dialog, saved with the options.
+options.store ::chesscom::username ""
+options.store ::chesscom::startYear ""
+options.store ::chesscom::startMonth ""
+options.store ::chesscom::stripComments 0
 
 # ::chesscom::importGames
 #   Prompt for username and start year
