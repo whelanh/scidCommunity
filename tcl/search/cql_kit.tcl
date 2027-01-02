@@ -194,10 +194,10 @@ set ::search::cqlKitList {
       Check          {btm check} {}
     }
     CQLPlayers {
-      EloBoth        {elo white %r 4000 elo black %r 4000} {2000 2200 2400 2500 2600}
-      EloSide        {elo white %r 4000} {2000 2200 2400 2500 2600}
+      EloBoth        {elo white %r 4095 elo black %r 4095} {2000 2200 2400 2500 2600}
+      EloSide        {elo white %r 4095} {2000 2200 2400 2500 2600}
       EloSideBelow   {elo white 0 %r} {2000 2200 2300 2400}
-      EloOpponent    {elo black %r 4000} {2000 2200 2400 2500 2600}
+      EloOpponent    {elo black %r 4095} {2000 2200 2400 2500 2600}
       YearFrom       {year %r 3000} {1980 1990 2000 2010 2020}
       YearTo         {year 0 %r} {1980 1990 2000 2010 2020}
     }

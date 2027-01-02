@@ -75,7 +75,7 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     searchPosition $f {}
     set side [dict get $params color]
     set elo [::obuilder::myElo $params]
-    set tf [headerFilter theory [list -[expr {$side eq "w" ? "welo" : "belo"}] "$elo 4000"]]
+    set tf [headerFilter theory [list -[expr {$side eq "w" ? "welo" : "belo"}] "$elo [sc_info limit elo]"]]
     set years [expr {[dict exists $params trendYears] ? [dict get $params trendYears] : 5}]
     set rf [sc_filter new $base]
     dict set S(sets) recent $rf
@@ -92,7 +92,7 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
         lappend crit -$opp "[expr {max(1, $elo - $span)}] [expr {$elo + $span}]"
     }
     headerFilter current $crit
-    headerFilter strong [list -$opp "[dict get $params strongElo] 4000"]
+    headerFilter strong [list -$opp "[dict get $params strongElo] [sc_info limit elo]"]
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }

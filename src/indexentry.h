@@ -33,7 +33,7 @@ using idNumberT = uint32_t; // Should be idNameT
 // in the array, and the next 8 bytes contain up to 16 half-byte entries.
 const uint HPSIG_SIZE = 9;
 
-const eloT MAX_ELO = 4000; // Since we store Elo Ratings in 12 bits
+const eloT MAX_ELO = (1 << 12) - 1; // Since we store Elo Ratings in 12 bits
 
 const byte CUSTOM_FLAG_MASK[] = { 1, 1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 5 };
 

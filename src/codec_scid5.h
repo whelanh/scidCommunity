@@ -72,9 +72,9 @@
 // - 32 bits - site ID (reference to the Namebase)
 // -  1 bit  - 0 = standard chess; 1 = chess960
 // - 31 bits - round ID (reference to the Namebase)
-// - 12 bits - white elo (max 4000)
+// - 12 bits - white elo (max 4095)
 // - 20 bits - game's date (max 2047-12-31)
-// - 12 bits - black's elo (max 4000)
+// - 12 bits - black's elo (max 4095)
 // - 20 bits - events's date (max 2047-12-31)
 // - 10 bits - half moves (ply) count (max 1023)
 // - 22 bits - flags*

@@ -319,11 +319,11 @@ proc ::windows::gamelist::AweInit {} {
 	set awe_min(-gnum) {0}
 	set awe_max(-gnum) {999999999}
 	set awe_min(-welo) {0}
-	set awe_max(-welo) {3999}
+	set awe_max(-welo) [sc_info limit elo]
 	set awe_min(-belo) {0}
-	set awe_max(-belo) {3999}
+	set awe_max(-belo) [sc_info limit elo]
 	set awe_min(-elo)  {0}
-	set awe_max(-elo)  {3999}
+	set awe_max(-elo)  [sc_info limit elo]
 	set awe_min(-eco)  {A00}
 	set awe_max(-eco)  {E99z4}
 	set awe_min(-date) {0000.00.00}
@@ -338,9 +338,9 @@ proc ::windows::gamelist::AweInit {} {
 	lappend ranged [list "-date" \
 	  {(?:1[89](?!00)\d\d|20(?!00)\d\d)} \
 	]
-	# elo: 4digits between 1000 3999 or 0
+	# elo: 4digits from 1000 to [sc_info limit elo], or 0
 	lappend ranged [list "-elo" \
-	  {(?:(?:[123]\d\d\d)|0)} \
+	  {(?:(?:[123]\d\d\d|40[0-8]\d|409[0-5])|0)} \
 	]
 	# game number: all digits
 	lappend ranged [list "-gnum" \

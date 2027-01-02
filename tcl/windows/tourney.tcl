@@ -5,10 +5,11 @@
 namespace eval ::tourney {}
 
 foreach {n v} {start 0000.00.00 end 2047.12.31 minPlayers 2 maxPlayers 999 \
-                 minGames 1 maxGames 9999 minElo 0 maxElo 4000 sort Date \
+                 minGames 1 maxGames 9999 minElo 0 sort Date \
                  country "" site "" event "" player "" size 50} {
   set ::tourney::$n $v
 }
+set ::tourney::maxElo [sc_info limit elo]
 
 set tourneyWin 0
 
@@ -343,7 +344,7 @@ proc ::tourney::getSearchOptions {} {
     }
     if {$::tourney::minElo ne "" || $::tourney::maxElo ne ""} {
         set mine 0
-        set maxe 4000
+        set maxe [sc_info limit elo]
         if {$::tourney::minElo ne ""} {
             set mine $::tourney::minElo
         }
