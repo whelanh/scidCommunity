@@ -2425,6 +2425,10 @@ set helpText(ImportLichess) {<h1>Import my Lichess</h1>
   <li><b>Start month</b>: The month to begin downloading from (1-12)</li>
   </ul>
   </p>
+  <p>
+  What you enter is saved with the options, so the fields are already filled in
+  the next time.
+  </p>
   
   <p>
   scidCommunity will download all your games from the specified start date through
@@ -2453,7 +2457,7 @@ set helpText(ImportLichess) {<h1>Import my Lichess</h1>
   curl, wget, PowerShell (Windows), or Tcl TLS support.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, January 2027)</footer></p>
 }
 
 ####################
@@ -2474,6 +2478,10 @@ set helpText(ImportChessCom) {<h1>Import my chess.com</h1>
   <li><b>Start year</b>: The year to begin downloading games from (YYYY format)</li>
   <li><b>Start month</b>: The month to begin downloading from (1-12)</li>
   </ul>
+  </p>
+  <p>
+  What you enter is saved with the options, so the fields are already filled in
+  the next time.
   </p>
   
   <p>
@@ -2510,7 +2518,7 @@ set helpText(ImportChessCom) {<h1>Import my chess.com</h1>
   and does not require authentication.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, January 2027)</footer></p>
 }
 
 ####################

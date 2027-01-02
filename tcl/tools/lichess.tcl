@@ -13,13 +13,13 @@
 namespace eval ::lichess {
   variable downloading 0
   variable tempDir ""
-  variable username ""
-  variable startYear ""
-  variable startMonth ""
-  variable stripComments 0
 }
 
-# Persisted options (saved to options.dat via Options > Save Options and on exit)
+# The fields of the import dialog, saved with the options.
+options.store ::lichess::username ""
+options.store ::lichess::startYear ""
+options.store ::lichess::startMonth ""
+options.store ::lichess::stripComments 0
 options.store ::lichess::apiToken ""
 # Remember the token loaded from options.dat so we only rewrite the options
 # file when the user actually enters a new one.

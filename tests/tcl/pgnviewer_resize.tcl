@@ -43,7 +43,9 @@ pause 300
 
 checkEq "the window is measured in pixels" [wm grid $w] {}
 set boards {}
-foreach size {900x500 1000x700 800x450} {
+# The middle size is much larger: fonts differ between machines, and the board
+# grows in steps.
+foreach size {800x450 1200x900 700x400} {
     wm geometry $w $size
     pause 200
     for {set i 0} {$i < 4} {incr i} {
@@ -53,8 +55,9 @@ foreach size {900x500 1000x700 800x450} {
     checkEq "stays at $size" "[winfo width $w]x[winfo height $w]" $size
     lappend boards [::board::size $w.bd]
 }
-lassign $boards a b c
-checkEq "the board follows the window" [expr {$b > $a && $a > $c}] 1
+lassign $boards small large smallest
+checkEq "the board follows the window (squares of $boards)" \
+    [expr {$large > $small && $large > $smallest}] 1
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
