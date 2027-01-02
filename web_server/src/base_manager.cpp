@@ -533,17 +533,17 @@ nlohmann::json BaseManager::searchHeader(int baseId,
 	}
 	if (q.eloMin > 0 || q.eloMax > 0) {
 		int lo = q.eloMin > 0 ? q.eloMin : 0;
-		int hi = q.eloMax > 0 ? q.eloMax : 4000;
+		int hi = q.eloMax > 0 ? q.eloMax : MAX_ELO;
 		addArg("-elo", std::to_string(lo) + " " + std::to_string(hi));
 	}
 	if (q.weloMin > 0 || q.weloMax > 0) {
 		int lo = q.weloMin > 0 ? q.weloMin : 0;
-		int hi = q.weloMax > 0 ? q.weloMax : 4000;
+		int hi = q.weloMax > 0 ? q.weloMax : MAX_ELO;
 		addArg("-welo", std::to_string(lo) + " " + std::to_string(hi));
 	}
 	if (q.beloMin > 0 || q.beloMax > 0) {
 		int lo = q.beloMin > 0 ? q.beloMin : 0;
-		int hi = q.beloMax > 0 ? q.beloMax : 4000;
+		int hi = q.beloMax > 0 ? q.beloMax : MAX_ELO;
 		addArg("-belo", std::to_string(lo) + " " + std::to_string(hi));
 	}
 	if (!q.ecoMin.empty() || !q.ecoMax.empty()) {

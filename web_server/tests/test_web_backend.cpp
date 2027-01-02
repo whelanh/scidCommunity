@@ -542,6 +542,37 @@ TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
 	fs::remove_all(dir, cleanupEc);
 }
 
+// A minimum rating with no maximum reaches the highest rating a base can hold.
+TEST(SearchRatings, OpenEndedMinimumReachesTheLimit) {
+	auto dir = makeTempDir("search_ratings");
+	{
+		std::ofstream pgn(dir / "engines.pgn");
+		for (int elo : {2850, 4000, int(MAX_ELO)}) {
+			pgn << "[White \"Engine\"]\n[Black \"Other\"]\n"
+			    << "[WhiteElo \"" << elo << "\"]\n[BlackElo \"" << elo
+			    << "\"]\n\n1. e4 *\n\n";
+		}
+	}
+	scidweb::ServerConfig cfg;
+	cfg.dbDirs = {dir};
+	scidweb::BaseManager mgr(cfg);
+	std::string err;
+	int status = 0;
+	auto opened = mgr.openBase("engines.pgn", err, status);
+	ASSERT_FALSE(opened.is_null()) << err;
+	for (auto field : {&scidweb::HeaderSearchQuery::eloMin,
+	                   &scidweb::HeaderSearchQuery::weloMin,
+	                   &scidweb::HeaderSearchQuery::beloMin}) {
+		scidweb::HeaderSearchQuery q;
+		q.*field = 2900;
+		auto found = mgr.searchHeader(opened["baseId"], "r", q, err, status);
+		ASSERT_FALSE(found.is_null()) << err;
+		EXPECT_EQ(found["matched"], 2);
+	}
+	std::error_code cleanupEc;
+	fs::remove_all(dir, cleanupEc);
+}
+
 TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	auto dir = makeTempDir("http_security");
 	{
