@@ -110,6 +110,10 @@ for pattern, repl in [(r"(?m)^pkgver=.*$", f"pkgver={version}"),
         sys.exit(f"PKGBUILD: expected one line matching {pattern}, found {n}")
 if "scid-web-frontend-${pkgver}.tar.gz" not in s:
     sys.exit("PKGBUILD has no scid-web-frontend source; add the scid-web lines first")
+# The version compiled into the program: with a fixed one, the update check
+# offers the installed release as new (issue #824).
+if not re.search(r'(?m)^\s*export SCIDCOMMUNITY_VERSION="?\$(pkgver|\{pkgver\})"?\s*$', s):
+    sys.exit('PKGBUILD: build() must have export SCIDCOMMUNITY_VERSION="$pkgver"')
 # Sources: the commit archive (SKIP), then the frontend tarball.
 s, n = re.subn(r"(?m)^sha256sums=\([^)]*\)",
                f"sha256sums=('SKIP'\n            '{sha}')", s)
