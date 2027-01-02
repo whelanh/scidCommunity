@@ -432,8 +432,11 @@ namespace eval ::pgnviewer {
         pack $w.bd -in $w.l -side left -padx 0 -pady 0 -expand yes
 
         autoscrollText y $w.t $w.t.text Treeview
+        # No -setgrid: on Windows a gridded window changes size whenever its
+        # contents ask for another size, so the board following a resize
+        # (autosize) would resize the window again.
         $w.t.text configure -wrap word -state normal -tabs {1c right 2c 4c} \
-            -width 64 -height 12 -font font_Small -setgrid 1
+            -width 64 -height 12 -font font_Small
         $w.t.text tag configure right -justify right
         ::pgnviewer::ScoreGraph $w $n
         $w.p add $w.t -weight 1
