@@ -12,6 +12,18 @@ A scidCommunity version has three numbers and a build number, for example **5.1.
 The latest downloads are on the [Releases page](https://github.com/whelanh/scidCommunity/releases).
 
 ---
+## 5.1.5.03 - 2 January 2027
+- **Quick Find: search the whole program from one box.** Press Ctrl+K or Ctrl+Space, or type in the new search field at the top of the main window, to find commands, windows, databases, games, players, openings, engines, preferences and help pages, and open them from the keyboard. Results can be limited to one category and shown as a list or a grid. **Show Quick Find Bar** in the **Options** menu hides the field. — thanks to @GAC-Machine ([#815](https://github.com/whelanh/scidCommunity/pull/815)).
+- **Choose the words Game Review writes.** **Review Settings** has a **Labels** tab with a checkbox for each word, such as Best, Good or Book; move marks and evaluations are written as before. — thanks to @Triquetra ([#817](https://github.com/whelanh/scidCommunity/pull/817); see [docs/review-ui.md](docs/review-ui.md)).
+- **Fewer position symbols in a review.** An assessment such as `+=` is now written only where the balance of the game changes. The new **Replace conflicting marks and assessments** option, on by default, decides whether the review's symbols replace yours on the same move; the others are no longer removed. — thanks to @Triquetra ([#817](https://github.com/whelanh/scidCommunity/pull/817)).
+- **Ratings up to 4095.** Imports and searches stopped at 4000, and the game list's search box at 3999. Games imported earlier with a higher rating must be imported again to show it. — thanks to @whelanh ([#820](https://github.com/whelanh/scidCommunity/pull/820); see [Discussion #818](https://github.com/whelanh/scidCommunity/discussions/818)).
+- **Import my Lichess and Import my chess.com remember what you entered**, also after a restart. — thanks to @whelanh ([#822](https://github.com/whelanh/scidCommunity/pull/822); see [Discussion #819](https://github.com/whelanh/scidCommunity/discussions/819)).
+- **The PGN Viewer keeps the size you give it** on Windows, instead of jumping to another one. — thanks to @whelanh ([#821](https://github.com/whelanh/scidCommunity/pull/821); see [issue #805](https://github.com/whelanh/scidCommunity/issues/805)).
+- **Privacy policy.** [PRIVACY.md](PRIVACY.md) says what the program stores on your computer and what each online feature sends. — thanks to @Triquetra ([#812](https://github.com/whelanh/scidCommunity/pull/812)).
+- Updated translations.
+- Behind the scenes: updated Copr and Flatpak package data.
+
+---
 ## 5.1.5.02 - 31 December 2026
 - **Windows open faster.** The Tree, Book and Preferences windows appear at once and fill in afterwards, and opening a window no longer makes the whole program redraw first, which could take seconds on Windows. — thanks to @Triquetra ([#807](https://github.com/whelanh/scidCommunity/pull/807)).
 - **A Game List window closes with its database** instead of switching to another one, unless it is docked and the only one open; it then shows the clipbase. Opening a database as a tree no longer opens an extra Game List window. — thanks to @Triquetra ([#807](https://github.com/whelanh/scidCommunity/pull/807); see the *Game List* help page).
