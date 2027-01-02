@@ -159,8 +159,9 @@ proc ::menuHelp::hide {{w ""}} {
 # Installs the hover handlers on one menu (and, through translateMenuLabels,
 # on every submenu). %W is passed as-is: on Windows a menubar menu can report
 # a Tk-internal name like ".#menu.#menu#file", which select() maps back.
+set ::menuCancelId 0
 proc ::menuHelp::bindMenu {m} {
-    bind $m <<MenuSelect>> { ::menuHelp::select %W }
+    bind $m <<MenuSelect>> { ::menuHelp::hide; after cancel $::menuCancelId; set ::menuCancelId [after 1100 ::menuHelp::select %W] }
     bind $m <<MenuUnpost>> { ::menuHelp::hide %W }
     # Tk 8.6 has no <<MenuUnpost>> event; closing a menu unmaps it.
     bind $m <Unmap> { ::menuHelp::hide %W }
