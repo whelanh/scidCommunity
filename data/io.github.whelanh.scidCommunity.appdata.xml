@@ -79,6 +79,11 @@
   <content_rating type="oars-1.0" />
 
   <releases>
+ <release version="5.1.5.03" date="2027-01-02">
+      <description>
+        <p>New Quick Search feature; Game Review and other refinements</p>
+      </description>
+    </release>
  <release version="5.1.5.02" date="2026-12-31">
       <description>
         <p>Faster windows; graph and web enhancements</p>
