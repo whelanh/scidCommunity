@@ -161,6 +161,7 @@ menuText A PlayTournament "トーナメントをプレイ..." 0 \
 
 # Search Menu:
 menuText A Search "検索" 0
+menuText A SearchQuickFind "クイック検索..." 0 {検索コマンド、ウィンドウ、データベース、オープニング、エンジン、環境設定、ヘルプ}
 menuText A SearchReset "フィルターをリセット" 0 {すべてのゲームが含まれるようにフィルターをリセットします}
 menuText A SearchResetAll "開いているすべてのデータベースのフィルターをリセット" 0 {開いている各データベースのフィルターにすべてのゲームを含めます}
 menuText A SearchNegate "ネゲートフィルター" 0 {フィルタを無効にして、除外されたゲームのみを含めます}
@@ -377,6 +378,7 @@ menuText A OptionsWindows "窓" 0 {ウィンドウのオプション}
 menuText A OptionsSounds "音" 2 {移動アナウンス音を設定する}
 menuText A OptionsResources "リソース..." 0 {リソース ファイルとフォルダーを選択する}
 menuText A OptionsWindowsDock "ドックウィンドウ" 0 {ウィンドウをドックします (再起動が必要です)}
+menuText A OptionsQuickFindBar "クイック検索バーを表示" 5 {メイン ウィンドウの上部にあるクイック検索検索バーを表示または非表示にします。}
 menuText A OptionsWindowsSaveLayout "レイアウトの保存" 0 {レイアウトの保存}
 menuText A OptionsWindowsRestoreLayout "レイアウトを復元する" 0 {レイアウトを復元する}
 menuText A OptionsResetGeometry "ウィンドウのジオメトリをリセット" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -440,6 +442,60 @@ menuText A GInfoMark "このゲームにマークを付ける(外す)" 4
 menuText A GInfoInformant "インフォーマントの値を構成する" 0
 
 # General buttons:
+translate A QuickFindShortcutHint {Ctrl+K}
+translate A QuickFindCatAll {全て}
+translate A QuickFindCatCmd {コマンド}
+translate A QuickFindCatWin {窓}
+translate A QuickFindCatDb {データベース}
+translate A QuickFindCatChess {ゲームとエコ}
+translate A QuickFindCatPlay {プレイ＆エンジン}
+translate A QuickFindCatPref {設定}
+translate A QuickFindCatHelp {ヘルプ}
+translate A QuickFindSecCmd {コマンドとメニュー}
+translate A QuickFindSecWin {窓と窓枠}
+translate A QuickFindSecDb {データベース、ファイル、ブックマーク}
+translate A QuickFindSecChess {ゲーム、選手、オープニング (ECO)}
+translate A QuickFindSecPlay {エンジン、遊び、トレーニング}
+translate A QuickFindSecPref {設定}
+translate A QuickFindSecHelp {ヘルプ}
+translate A QuickFindPrefixCmd {> コマンド}
+translate A QuickFindPrefixWin {勝利: Windows}
+translate A QuickFindPrefixDb {db: データベース}
+translate A QuickFindPrefixEco {エコ: 開口部}
+translate A QuickFindPrefixPlayer {プレイヤー: プレイヤー}
+translate A QuickFindPrefixGame {ゲーム: ゲーム}
+translate A QuickFindPrefixEng {eng: エンジン}
+translate A QuickFindPrefixPref {pref: 設定}
+translate A QuickFindPrefixHelp {?ヘルプ}
+translate A QuickFindViewList {リスト}
+translate A QuickFindViewGrid {グリッド}
+translate A QuickFindShowMore {もっと見る (+%d)}
+translate A QuickFindShowLess {表示を少なくする}
+translate A QuickFindSuggested {提案された}
+translate A QuickFindScopedPrefixes {スコープ付きプレフィックス}
+translate A QuickFindRecentSearches {最近の検索}
+translate A QuickFindClearHistory {クリア}
+translate A QuickFindNoHistory {最近の検索はありません}
+translate A QuickFindNoResults {一致するアイテムはありません}
+translate A QuickFindCountAll {%d の結果}
+translate A QuickFindCountTop {トップ %d の %d}
+translate A QuickFindEmptyHint {一致するものが見つかりませんでした。別のキーワードを試すか、カテゴリを切り替えてください。}
+translate A QuickFindFooterHint {↑↓ ナビゲート · Enter Open · Tab Filter · Esc Close}
+translate A QuickFindBadgeOpen {開ける}
+translate A QuickFindFocusWindow {集中するか見せるか}
+translate A QuickFindOpenWindow {開いた窓}
+translate A QuickFindActive {アクティブ}
+translate A QuickFindSearchGamesFmt {現在のデータベース内のゲームを検索: %s}
+translate A QuickFindSearchGamesSub {現在のデータベースをフィルタリングしてゲームリストを開く}
+translate A QuickFindUciEngine {UCIエンジン・解析開始}
+translate A QuickFindReasonPlayMode {プレイモード}
+translate A QuickFindReasonNotRunning {稼働していない}
+translate A QuickFindReasonClipbase {クリップベース}
+translate A QuickFindReasonReadOnly {読み取り専用}
+translate A QuickFindReasonNoGame {ゲームがロードされていません}
+translate A QuickFindReasonEmptyDb {空のデータベース}
+translate A QuickFindReasonUnavailable {利用不可}
+
 translate A LichessOpenExplore {リチェス OpenExplore}
 translate A LichessTitle {Lichess オープニングエクスプローラー}
 translate A LichessApiTokenReq {Lichess API トークン (必須):}
@@ -2727,6 +2783,9 @@ translate A OptionsAnalysis {分析}
 translate A OptionsSearch {検索}
 translate A OptionsSearchKeepAbove {検索ウィンドウをメイン ウィンドウの上に配置する}
 translate A OptionsSearchCloseAfter {検索後に検索ウィンドウを閉じる}
+translate A OptionsMisc {その他}
+translate A OptionsQuickFindOwnRow {クイック検索バーを独自の行に配置する}
+translate A OptionsQuickFindOwnRowDesc {クイック検索検索バーを、上部バーのヘルプの横ではなく、メニュー バーの下の別の行に表示します。}
 translate A OptionsEvalBarRange {評価バーの範囲}
 translate A OptionsBoardSize "基板サイズ"
 translate A OptionsBoardPieces "ピーススタイル"

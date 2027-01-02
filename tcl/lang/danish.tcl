@@ -79,6 +79,7 @@ menuText d PlayTournament "Spil motorturnering..." 5 {Lad skakmotorer spille en 
 
 # Search Menu:
 menuText d Search "Søg" 0
+menuText d SearchQuickFind "Hurtigt søgning..." 0 {Søgekommandoer, vinduer, databaser, åbninger, motorer, præferencer og hjælp}
 menuText d SearchReset "Nulstil filter" 0 {Vis alle partier igen}
 menuText d SearchResetAll "Nulstil filtre i alle åbne databaser" 0 {Inkluder hvert spil i hver åbne databases filter}
 menuText d SearchNegate "Vend filteret om" 0 {Vis de partier, som filteret hidtil har udeladt}
@@ -273,6 +274,7 @@ menuText d OptionsWindows {Vinduer} 0 {Vinduesindstillinger}
 menuText d OptionsSounds {Lyde} 0 {Indstil lyde til oplæsning af træk}
 menuText d OptionsResources "Ressourcer..." 0 {Vælg ressourcefiler og mapper}
 menuText d OptionsWindowsDock "Fastgør vinduer" 5 {Fastgør vinduer i hovedvinduet (kræver genstart)}
+menuText d OptionsQuickFindBar "Vis linjen med hurtig søgning" 5 {Vis eller skjul Søg hurtigt-søgelinjen øverst i hovedvinduet}
 menuText d OptionsWindowsSaveLayout "Gem vindueslayout" 4 {Gem den aktuelle placering af vinduerne}
 menuText d OptionsWindowsRestoreLayout "Gendan vindueslayout" 2 {Gendan en gemt placering af vinduerne}
 menuText d OptionsResetGeometry "Nulstil vinduesgeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -337,6 +339,60 @@ menuText d GInfoMark {Skift markering for partiet} 6
 menuText d GInfoInformant {Indstil grænser for vurderingssymboler} 0
 
 # General buttons:
+translate d QuickFindShortcutHint {Ctrl+K}
+translate d QuickFindCatAll {Alle}
+translate d QuickFindCatCmd {Kommandoer}
+translate d QuickFindCatWin {Windows}
+translate d QuickFindCatDb {Databaser}
+translate d QuickFindCatChess {Spil & ØKO}
+translate d QuickFindCatPlay {Leg og motorer}
+translate d QuickFindCatPref {Præferencer}
+translate d QuickFindCatHelp {Hjælp}
+translate d QuickFindSecCmd {Kommandoer og menuer}
+translate d QuickFindSecWin {Vinduer og ruder}
+translate d QuickFindSecDb {Databaser, filer og bogmærker}
+translate d QuickFindSecChess {Spil, spillere og åbninger (ECO)}
+translate d QuickFindSecPlay {Motorer, Leg & Træning}
+translate d QuickFindSecPref {Præferencer}
+translate d QuickFindSecHelp {Hjælp}
+translate d QuickFindPrefixCmd {> Kommandoer}
+translate d QuickFindPrefixWin {vinde: Windows}
+translate d QuickFindPrefixDb {db: Databaser}
+translate d QuickFindPrefixEco {øko: Åbninger}
+translate d QuickFindPrefixPlayer {spiller: Spillere}
+translate d QuickFindPrefixGame {spil: Spil}
+translate d QuickFindPrefixEng {eng: Motorer}
+translate d QuickFindPrefixPref {præference: Præferencer}
+translate d QuickFindPrefixHelp {? Hjælp}
+translate d QuickFindViewList {Liste}
+translate d QuickFindViewGrid {Gitter}
+translate d QuickFindShowMore {Vis mere (+%d)}
+translate d QuickFindShowLess {Vis mindre}
+translate d QuickFindSuggested {Foreslået}
+translate d QuickFindScopedPrefixes {Omfangspræfikser}
+translate d QuickFindRecentSearches {Seneste søgninger}
+translate d QuickFindClearHistory {Klar}
+translate d QuickFindNoHistory {Ingen seneste søgninger}
+translate d QuickFindNoResults {Ingen matchende varer}
+translate d QuickFindCountAll {%d resultater}
+translate d QuickFindCountTop {Top %d af %d}
+translate d QuickFindEmptyHint {Ingen resultater fundet. Prøv et andet søgeord, eller skift kategori.}
+translate d QuickFindFooterHint {↑↓ Naviger · Enter Åbn · Fanefilter · Esc Luk}
+translate d QuickFindBadgeOpen {Åben}
+translate d QuickFindFocusWindow {Fokuser eller vis}
+translate d QuickFindOpenWindow {Åbn vindue}
+translate d QuickFindActive {Aktiv}
+translate d QuickFindSearchGamesFmt {Søg efter spil i den aktuelle database: %s}
+translate d QuickFindSearchGamesSub {Filtrer den aktuelle database og åbn spilliste}
+translate d QuickFindUciEngine {UCI Engine · Start analyse}
+translate d QuickFindReasonPlayMode {Afspilningstilstand}
+translate d QuickFindReasonNotRunning {Løber ikke}
+translate d QuickFindReasonClipbase {Clipbase}
+translate d QuickFindReasonReadOnly {Skrivebeskyttet}
+translate d QuickFindReasonNoGame {Intet spil indlæst}
+translate d QuickFindReasonEmptyDb {Tom database}
+translate d QuickFindReasonUnavailable {Ikke tilgængelig}
+
 translate d LichessOpenExplore {Lichess-åbningstræ}
 translate d LichessTitle {Lichess' åbningsdatabase}
 translate d LichessApiTokenReq {Lichess-API-token (påkrævet):}
@@ -2628,6 +2684,9 @@ translate d OptionsAnalysis {Analyse}
 translate d OptionsSearch {Søge}
 translate d OptionsSearchKeepAbove {Hold søgevinduer over hovedvinduet}
 translate d OptionsSearchCloseAfter {Luk et søgevindue efter en søgning}
+translate d OptionsMisc {Diverse}
+translate d OptionsQuickFindOwnRow {Placer Quick Find-bjælken på sin egen række}
+translate d OptionsQuickFindOwnRowDesc {Vis hurtigsøgningslinjen på en separat række under menulinjen i stedet for ved siden af ​​Hjælp i den øverste linje.}
 translate d OptionsEvalBarRange {Evaluering Bar Range}
 translate d OptionsBoardSize {Brætstørrelse}
 translate d OptionsBoardPieces {Brikstil}

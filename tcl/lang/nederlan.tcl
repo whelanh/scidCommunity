@@ -132,6 +132,7 @@ menuText N PlayTournament "Toernooi spelen..." 0 \
 
 # Search Menu:
 menuText N Search "Selecteren" 0
+menuText N SearchQuickFind "Snel zoeken..." 0 {Zoekopdrachten, vensters, databases, openingen, zoekmachines, voorkeuren en hulp}
 menuText N SearchReset "Alle partijen" 0 \
   {Reset filter en toon alle partijen}
 menuText N SearchResetAll "Reset filters in alle geopende databases" 0 {Neem elk spel op in het filter van elke open database}
@@ -362,6 +363,7 @@ menuText N OptionsWindows "Vensters" 0 {Venster opties}
 menuText N OptionsSounds "Geluiden" 2 {Configureer zet aankondigingsgeluiden} ;
 menuText N OptionsResources "Bronnen..." 0 {Kies bronbestanden en -mappen}
 menuText N OptionsWindowsDock "Veranker de vensters" 0 {Veranker de vensters}
+menuText N OptionsQuickFindBar "Toon snelzoekbalk" 5 {Toon of verberg de zoekbalk Snel zoeken bovenaan het hoofdvenster}
 menuText N OptionsWindowsSaveLayout "Opmaak opslaan" 0 {Opmaak opslaan}
 menuText N OptionsWindowsRestoreLayout "Opmaak herstellen" 0 {Opmaak herstellen}
 menuText N OptionsResetGeometry "Venstergeometrie opnieuw instellen" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -428,6 +430,60 @@ menuText N GInfoMark "Partij markeren/niet markeren" 7
 menuText N GInfoInformant "Configureer informant waarden" 0
 
 # General buttons:
+translate N QuickFindShortcutHint {Ctrl+K}
+translate N QuickFindCatAll {Alle}
+translate N QuickFindCatCmd {Commando's}
+translate N QuickFindCatWin {Ramen}
+translate N QuickFindCatDb {Databases}
+translate N QuickFindCatChess {Spellen & ECO}
+translate N QuickFindCatPlay {Spelen en motoren}
+translate N QuickFindCatPref {Voorkeuren}
+translate N QuickFindCatHelp {Hulp}
+translate N QuickFindSecCmd {Commando's en menu's}
+translate N QuickFindSecWin {Ramen en ruiten}
+translate N QuickFindSecDb {Databases, bestanden en bladwijzers}
+translate N QuickFindSecChess {Spellen, spelers en openingen (ECO)}
+translate N QuickFindSecPlay {Motoren, spelen en trainen}
+translate N QuickFindSecPref {Voorkeuren}
+translate N QuickFindSecHelp {Hulp}
+translate N QuickFindPrefixCmd {> Commando's}
+translate N QuickFindPrefixWin {winnen: Windows}
+translate N QuickFindPrefixDb {db: Databases}
+translate N QuickFindPrefixEco {eco: Openingen}
+translate N QuickFindPrefixPlayer {speler: Spelers}
+translate N QuickFindPrefixGame {spel: Spellen}
+translate N QuickFindPrefixEng {nld: Motoren}
+translate N QuickFindPrefixPref {voorkeur: Voorkeuren}
+translate N QuickFindPrefixHelp {? Hulp}
+translate N QuickFindViewList {Lijst}
+translate N QuickFindViewGrid {Rooster}
+translate N QuickFindShowMore {Meer weergeven (+%d)}
+translate N QuickFindShowLess {Laat minder zien}
+translate N QuickFindSuggested {Voorgesteld}
+translate N QuickFindScopedPrefixes {Bereikte voorvoegsels}
+translate N QuickFindRecentSearches {Recente zoekopdrachten}
+translate N QuickFindClearHistory {Duidelijk}
+translate N QuickFindNoHistory {Geen recente zoekopdrachten}
+translate N QuickFindNoResults {Geen overeenkomende artikelen}
+translate N QuickFindCountAll {%d resultaten}
+translate N QuickFindCountTop {Top %d van %d}
+translate N QuickFindEmptyHint {Geen overeenkomsten gevonden. Probeer een ander trefwoord of verander van categorie.}
+translate N QuickFindFooterHint {↑↓ Navigeren · Enter Openen · Tabbladfilter · Esc Sluiten}
+translate N QuickFindBadgeOpen {Open}
+translate N QuickFindFocusWindow {Focus of toon}
+translate N QuickFindOpenWindow {Open raam}
+translate N QuickFindActive {Actief}
+translate N QuickFindSearchGamesFmt {Zoek games in de huidige database: %s}
+translate N QuickFindSearchGamesSub {Filter de huidige database en open de spellijst}
+translate N QuickFindUciEngine {UCI Engine · Start de analyse}
+translate N QuickFindReasonPlayMode {Speelmodus}
+translate N QuickFindReasonNotRunning {Niet actief}
+translate N QuickFindReasonClipbase {Clipbasis}
+translate N QuickFindReasonReadOnly {Alleen-lezen}
+translate N QuickFindReasonNoGame {Geen spel geladen}
+translate N QuickFindReasonEmptyDb {Lege database}
+translate N QuickFindReasonUnavailable {Niet beschikbaar}
+
 translate N LichessOpenExplore {Lichess OpenExplore}
 translate N LichessTitle {Lichess Openingsverkenner}
 translate N LichessApiTokenReq {Lichess API-token (vereist):}
@@ -2733,6 +2789,9 @@ translate N OptionsAnalysis {Analyse}
 translate N OptionsSearch {Zoekopdracht}
 translate N OptionsSearchKeepAbove {Houd zoekvensters boven het hoofdvenster}
 translate N OptionsSearchCloseAfter {Sluit een zoekvenster na een zoekopdracht}
+translate N OptionsMisc {Diversen}
+translate N OptionsQuickFindOwnRow {Plaats de snelzoekbalk op zijn eigen rij}
+translate N OptionsQuickFindOwnRowDesc {Toon de zoekbalk Snel zoeken op een aparte rij onder de menubalk in plaats van naast Help in de bovenste balk.}
 translate N OptionsEvalBarRange {Evaluatiebalkbereik}
 translate N OptionsBoardSize "Grootte van bord"
 translate N OptionsBoardPieces "Bord Stukken Stijl"

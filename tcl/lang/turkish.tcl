@@ -124,6 +124,7 @@ menuText T PlayTournament "Turnuva Oyna..." 0 \
 
 # Search Menu:
 menuText T Search "Aramak" 0
+menuText T SearchQuickFind "Hızlı Bul..." 0 {Komutları, pencereleri, veritabanlarını, açıklıkları, motorları, tercihleri ​​ve yardımı arayın}
 menuText T SearchReset "Filtreyi Sıfırla" 0 {Tüm oyunların dahil edilmesi için filtreyi sıfırlayın}
 menuText T SearchResetAll "Tüm Açık Veritabanlarında Filtreleri Sıfırla" 0 {Her oyunu her açık veritabanının filtresine dahil et}
 menuText T SearchNegate "Filtreyi Reddet" 0 {Yalnızca hariç tutulan oyunları içerecek şekilde filtreyi reddedin}
@@ -340,6 +341,7 @@ menuText T OptionsWindows "Windows" 0 {Pencere seçenekleri}
 menuText T OptionsSounds "Sesler" 2 {Taşıma duyurusu seslerini yapılandırma}
 menuText T OptionsResources "Kaynaklar..." 0 {Kaynak dosyalarını ve klasörlerini seçin}
 menuText T OptionsWindowsDock "Pencereleri yerleştirme" 0 {Pencereleri yerleştirme (yeniden başlatılması gerekiyor)}
+menuText T OptionsQuickFindBar "Hızlı Bul Çubuğunu Göster" 5 {Ana pencerenin üst kısmındaki Hızlı Bul arama çubuğunu gösterin veya gizleyin}
 menuText T OptionsWindowsSaveLayout "Düzeni kaydet" 0 {Düzeni kaydet}
 menuText T OptionsWindowsRestoreLayout "Düzeni geri yükle" 0 {Düzeni geri yükle}
 menuText T OptionsResetGeometry "Pencere Geometrisini Sıfırla" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -403,6 +405,60 @@ menuText T GInfoMark "Bu Oyunu İşaretle (Kaldır)" 4
 menuText T GInfoInformant "Bilgilendirici değerlerini yapılandırma" 0
 
 # General buttons:
+translate T QuickFindShortcutHint {Ctrl+K}
+translate T QuickFindCatAll {Tüm}
+translate T QuickFindCatCmd {Komutlar}
+translate T QuickFindCatWin {Windows}
+translate T QuickFindCatDb {Veritabanları}
+translate T QuickFindCatChess {Oyunlar ve EKO}
+translate T QuickFindCatPlay {Oyun ve Motorlar}
+translate T QuickFindCatPref {Tercihler}
+translate T QuickFindCatHelp {Yardım}
+translate T QuickFindSecCmd {Komutlar ve Menüler}
+translate T QuickFindSecWin {Pencereler ve Bölmeler}
+translate T QuickFindSecDb {Veritabanları, Dosyalar ve Yer İmleri}
+translate T QuickFindSecChess {Oyunlar, Oyuncular ve Açılışlar (ECO)}
+translate T QuickFindSecPlay {Motorlar, Oyun ve Eğitim}
+translate T QuickFindSecPref {Tercihler}
+translate T QuickFindSecHelp {Yardım}
+translate T QuickFindPrefixCmd {> Komutlar}
+translate T QuickFindPrefixWin {kazanmak: Windows}
+translate T QuickFindPrefixDb {db: Veritabanları}
+translate T QuickFindPrefixEco {eko: Açılışlar}
+translate T QuickFindPrefixPlayer {oyuncu: Oyuncular}
+translate T QuickFindPrefixGame {oyun: Oyunlar}
+translate T QuickFindPrefixEng {tur: Motorlar}
+translate T QuickFindPrefixPref {tercih: Tercihler}
+translate T QuickFindPrefixHelp {? Yardım}
+translate T QuickFindViewList {Liste}
+translate T QuickFindViewGrid {Izgara}
+translate T QuickFindShowMore {Daha fazlasını göster (+%d)}
+translate T QuickFindShowLess {Daha az göster}
+translate T QuickFindSuggested {Önerilen}
+translate T QuickFindScopedPrefixes {Kapsamlı Önekler}
+translate T QuickFindRecentSearches {Son Aramalar}
+translate T QuickFindClearHistory {Temizlemek}
+translate T QuickFindNoHistory {Yeni arama yok}
+translate T QuickFindNoResults {Eşleşen öğe yok}
+translate T QuickFindCountAll {%d sonuçlar}
+translate T QuickFindCountTop {Tepe %d ile ilgili %d}
+translate T QuickFindEmptyHint {Eşleşme bulunamadı. Başka bir anahtar kelime deneyin veya kategoriyi değiştirin.}
+translate T QuickFindFooterHint {↑↓ Gezin · Giriş Aç · Sekme Filtresi · Esc Kapat}
+translate T QuickFindBadgeOpen {Açık}
+translate T QuickFindFocusWindow {Odaklan veya göster}
+translate T QuickFindOpenWindow {Pencereyi aç}
+translate T QuickFindActive {Aktif}
+translate T QuickFindSearchGamesFmt {Mevcut Veritabanında Oyun Ara: %s}
+translate T QuickFindSearchGamesSub {Mevcut veritabanını filtreleyin ve Oyun Listesini açın}
+translate T QuickFindUciEngine {UCI Motoru · Analizi başlat}
+translate T QuickFindReasonPlayMode {Oynatma modu}
+translate T QuickFindReasonNotRunning {Çalışmıyor}
+translate T QuickFindReasonClipbase {Klip tabanı}
+translate T QuickFindReasonReadOnly {Salt okunur}
+translate T QuickFindReasonNoGame {Oyun yüklenmedi}
+translate T QuickFindReasonEmptyDb {Veritabanını boşalt}
+translate T QuickFindReasonUnavailable {Kullanılamıyor}
+
 translate T LichessOpenExplore {Lichess OpenExplore}
 translate T LichessTitle {Lichess Açılış Gezgini}
 translate T LichessApiTokenReq {Lichess API Jetonu (gerekli):}
@@ -2690,6 +2746,9 @@ translate T OptionsAnalysis {Analiz}
 translate T OptionsSearch {Aramak}
 translate T OptionsSearchKeepAbove {Arama pencerelerini ana pencerenin üstünde tutun}
 translate T OptionsSearchCloseAfter {Aramadan sonra arama penceresini kapatma}
+translate T OptionsMisc {Çeşitli}
+translate T OptionsQuickFindOwnRow {Hızlı Bul çubuğunu kendi satırına yerleştirin}
+translate T OptionsQuickFindOwnRowDesc {Hızlı Bul arama çubuğunu, üst çubuktaki Yardım'ın yanında değil, menü çubuğunun altında ayrı bir satırda gösterin.}
 translate T OptionsEvalBarRange {Değerlendirme Çubuğu Aralığı}
 translate T OptionsBoardSize "Tahta boyutu"
 translate T OptionsBoardPieces "Parça Stili"

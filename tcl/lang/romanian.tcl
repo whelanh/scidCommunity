@@ -161,6 +161,7 @@ menuText L PlayTournament "Joacă turneul..." 0 \
 
 # Search Menu:
 menuText L Search "Căutare" 0
+menuText L SearchQuickFind "Găsire rapidă..." 0 {Căutați comenzi, ferestre, baze de date, deschideri, motoare, preferințe și ajutor}
 menuText L SearchReset "Resetați filtrul" 0 {Resetați filtrul astfel încât toate jocurile să fie incluse}
 menuText L SearchResetAll "Resetați filtrele în toate bazele de date deschise" 0 {Includeți fiecare joc în filtrul fiecărei baze de date deschise}
 menuText L SearchNegate "Negați filtrul" 0 {Anulați filtrul pentru a include numai jocurile excluse}
@@ -377,6 +378,7 @@ menuText L OptionsWindows "Windows" 0 {Opțiuni de fereastră}
 menuText L OptionsSounds "Sunete" 2 {Configurați sunetele anunțului de mutare}
 menuText L OptionsResources "Resurse..." 0 {Alegeți fișierele de resurse și folderele}
 menuText L OptionsWindowsDock "Ferestre de andocare" 0 {Ferestre de andocare (trebuie repornită)}
+menuText L OptionsQuickFindBar "Afișați bara de căutare rapidă" 5 {Afișați sau ascundeți bara de căutare Quick Find din partea de sus a ferestrei principale}
 menuText L OptionsWindowsSaveLayout "Salvați aspectul" 0 {Salvați aspectul}
 menuText L OptionsWindowsRestoreLayout "Restaurați aspectul" 0 {Restaurați aspectul}
 menuText L OptionsResetGeometry "Resetați geometria ferestrei" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -440,6 +442,60 @@ menuText L GInfoMark "(Anulați) marcați acest joc" 4
 menuText L GInfoInformant "Configurați valorile informatorilor" 0
 
 # General buttons:
+translate L QuickFindShortcutHint {Ctrl+K}
+translate L QuickFindCatAll {Toate}
+translate L QuickFindCatCmd {Comenzi}
+translate L QuickFindCatWin {Windows}
+translate L QuickFindCatDb {Baze de date}
+translate L QuickFindCatChess {Jocuri și ECO}
+translate L QuickFindCatPlay {Play & Motoare}
+translate L QuickFindCatPref {Preferințe}
+translate L QuickFindCatHelp {Ajutor}
+translate L QuickFindSecCmd {Comenzi și meniuri}
+translate L QuickFindSecWin {Ferestre și panouri}
+translate L QuickFindSecDb {Baze de date, fișiere și marcaje}
+translate L QuickFindSecChess {Jocuri, jucători și deschideri (ECO)}
+translate L QuickFindSecPlay {Motoare, joc și antrenament}
+translate L QuickFindSecPref {Preferințe}
+translate L QuickFindSecHelp {Ajutor}
+translate L QuickFindPrefixCmd {> Comenzi}
+translate L QuickFindPrefixWin {câștig: Windows}
+translate L QuickFindPrefixDb {db: Baze de date}
+translate L QuickFindPrefixEco {eco: Deschideri}
+translate L QuickFindPrefixPlayer {jucător: Jucători}
+translate L QuickFindPrefixGame {joc: Jocuri}
+translate L QuickFindPrefixEng {ing: Motoare}
+translate L QuickFindPrefixPref {prefer: Preferințe}
+translate L QuickFindPrefixHelp {? Ajutor}
+translate L QuickFindViewList {Listă}
+translate L QuickFindViewGrid {Grilă}
+translate L QuickFindShowMore {Afișați mai multe (+%d)}
+translate L QuickFindShowLess {Arată mai puțin}
+translate L QuickFindSuggested {Sugerat}
+translate L QuickFindScopedPrefixes {Prefixe definite}
+translate L QuickFindRecentSearches {Căutări recente}
+translate L QuickFindClearHistory {Clar}
+translate L QuickFindNoHistory {Fără căutări recente}
+translate L QuickFindNoResults {Nu există articole care se potrivesc}
+translate L QuickFindCountAll {%d rezultate}
+translate L QuickFindCountTop {Top %d de %d}
+translate L QuickFindEmptyHint {Nu s-au găsit potriviri. Încercați alt cuvânt cheie sau schimbați categoria.}
+translate L QuickFindFooterHint {↑↓ Navigați · Introduceți Deschidere · Filtru filă · Esc Închidere}
+translate L QuickFindBadgeOpen {Deschide}
+translate L QuickFindFocusWindow {Focalizează sau arată}
+translate L QuickFindOpenWindow {Deschide fereastra}
+translate L QuickFindActive {Activ}
+translate L QuickFindSearchGamesFmt {Căutați jocuri în baza de date actuală: %s}
+translate L QuickFindSearchGamesSub {Filtrați baza de date curentă și deschideți Lista de jocuri}
+translate L QuickFindUciEngine {Motor UCI · Porniți analiza}
+translate L QuickFindReasonPlayMode {Modul de redare}
+translate L QuickFindReasonNotRunning {Nu alerga}
+translate L QuickFindReasonClipbase {Clipbase}
+translate L QuickFindReasonReadOnly {Numai citire}
+translate L QuickFindReasonNoGame {Niciun joc încărcat}
+translate L QuickFindReasonEmptyDb {Baza de date goală}
+translate L QuickFindReasonUnavailable {Indisponibil}
+
 translate L LichessOpenExplore {Lichess OpenExplore}
 translate L LichessTitle {Lichess Opening Explorer}
 translate L LichessApiTokenReq {Token API Lichess (obligatoriu):}
@@ -2727,6 +2783,9 @@ translate L OptionsAnalysis {Analiză}
 translate L OptionsSearch {Căutare}
 translate L OptionsSearchKeepAbove {Păstrați ferestrele de căutare deasupra ferestrei principale}
 translate L OptionsSearchCloseAfter {Închideți o fereastră de căutare după o căutare}
+translate L OptionsMisc {Diverse}
+translate L OptionsQuickFindOwnRow {Plasați bara de căutare rapidă pe propriul rând}
+translate L OptionsQuickFindOwnRowDesc {Afișați bara de căutare rapidă pe un rând separat de sub bara de meniu în loc de lângă Ajutor în bara de sus.}
 translate L OptionsEvalBarRange {Gama bară de evaluare}
 translate L OptionsBoardSize "Dimensiunea plăcii"
 translate L OptionsBoardPieces "Stil Piesa"

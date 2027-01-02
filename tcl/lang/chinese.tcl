@@ -102,6 +102,7 @@ menuText M PlayTournament "参加锦标赛..." 0 \
 
 # Search Menu:
 menuText M Search "搜索" 0
+menuText M SearchQuickFind "快速查找..." 0 {搜索命令、窗口、数据库、空缺、引擎、首选项和帮助}
 menuText M SearchReset "重置过滤器" 0 {重置过滤器以包含所有游戏}
 menuText M SearchResetAll "重置所有打开数据库中的过滤器" 0 {将每个游戏包含在每个打开的数据库的过滤器中}
 menuText M SearchNegate "反转过滤器" 0 {反转过滤器，仅包含被排除的游戏}
@@ -314,6 +315,7 @@ menuText M OptionsWindows "窗口" 0 {窗口选项}
 menuText M OptionsSounds "声音" 2 {配置着法提示音}
 menuText M OptionsResources "资源..." 0 {选择资源文件和文件夹}
 menuText M OptionsWindowsDock "停靠窗口" 0 {停靠窗口（需要重启）}
+menuText M OptionsQuickFindBar "显示快速查找栏" 5 {显示或隐藏主窗口顶部的快速查找搜索栏}
 menuText M OptionsWindowsSaveLayout "保存布局" 0 {保存布局}
 menuText M OptionsWindowsRestoreLayout "恢复布局" 0 {恢复布局}
 menuText M OptionsResetGeometry "重置窗口几何形状" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -377,6 +379,60 @@ menuText M GInfoMark "(Un)Mark This Game" 4
 menuText M GInfoInformant "Configure informant values" 0
 
 # General buttons:
+translate M QuickFindShortcutHint {Ctrl+K}
+translate M QuickFindCatAll {全部}
+translate M QuickFindCatCmd {命令}
+translate M QuickFindCatWin {视窗}
+translate M QuickFindCatDb {数据库}
+translate M QuickFindCatChess {游戏与生态}
+translate M QuickFindCatPlay {游戏与引擎}
+translate M QuickFindCatPref {偏好设置}
+translate M QuickFindCatHelp {帮助}
+translate M QuickFindSecCmd {命令和菜单}
+translate M QuickFindSecWin {窗户和窗格}
+translate M QuickFindSecDb {数据库、文件和书签}
+translate M QuickFindSecChess {比赛、球员和空缺 (ECO)}
+translate M QuickFindSecPlay {引擎、游戏和训练}
+translate M QuickFindSecPref {偏好设置}
+translate M QuickFindSecHelp {帮助}
+translate M QuickFindPrefixCmd {> 命令}
+translate M QuickFindPrefixWin {获胜：Windows}
+translate M QuickFindPrefixDb {db：数据库}
+translate M QuickFindPrefixEco {生态：开口}
+translate M QuickFindPrefixPlayer {球员：球员}
+translate M QuickFindPrefixGame {游戏： 游戏}
+translate M QuickFindPrefixEng {工程：发动机}
+translate M QuickFindPrefixPref {偏好：偏好设置}
+translate M QuickFindPrefixHelp {？帮助}
+translate M QuickFindViewList {列表}
+translate M QuickFindViewGrid {网格}
+translate M QuickFindShowMore {显示更多 (+%d)}
+translate M QuickFindShowLess {显示较少}
+translate M QuickFindSuggested {建议}
+translate M QuickFindScopedPrefixes {范围前缀}
+translate M QuickFindRecentSearches {最近的搜索}
+translate M QuickFindClearHistory {清除}
+translate M QuickFindNoHistory {没有最近的搜索}
+translate M QuickFindNoResults {没有匹配的项目}
+translate M QuickFindCountAll {%d 结果}
+translate M QuickFindCountTop {顶部 %d 的 %d}
+translate M QuickFindEmptyHint {未找到匹配项。尝试其他关键字或切换类别。}
+translate M QuickFindFooterHint {↑↓ 导航 · Enter 打开 · 选项卡筛选 · Esc 关闭}
+translate M QuickFindBadgeOpen {打开}
+translate M QuickFindFocusWindow {聚焦或展示}
+translate M QuickFindOpenWindow {打开窗户}
+translate M QuickFindActive {积极的}
+translate M QuickFindSearchGamesFmt {在当前数据库中搜索游戏：%s}
+translate M QuickFindSearchGamesSub {过滤当前数据库并打开游戏列表}
+translate M QuickFindUciEngine {UCI 发动机 · 开始分析}
+translate M QuickFindReasonPlayMode {播放模式}
+translate M QuickFindReasonNotRunning {未运行}
+translate M QuickFindReasonClipbase {剪辑库}
+translate M QuickFindReasonReadOnly {只读}
+translate M QuickFindReasonNoGame {没有加载游戏}
+translate M QuickFindReasonEmptyDb {空数据库}
+translate M QuickFindReasonUnavailable {不可用}
+
 translate M LichessOpenExplore {Lichess 开放探索}
 translate M LichessTitle {Lichess 开放资源管理器}
 translate M LichessApiTokenReq {Lichess API 令牌（必需）：}
@@ -2664,6 +2720,9 @@ translate M OptionsAnalysis {分析}
 translate M OptionsSearch {搜索}
 translate M OptionsSearchKeepAbove {将搜索窗口保持在主窗口上方}
 translate M OptionsSearchCloseAfter {搜索后关闭搜索窗口}
+translate M OptionsMisc {杂项。}
+translate M OptionsQuickFindOwnRow {将快速查找栏放在自己的行上}
+translate M OptionsQuickFindOwnRowDesc {在菜单栏下方的单独行上显示快速查找搜索栏，而不是在顶部栏中的“帮助”旁边。}
 translate M OptionsEvalBarRange {评估栏范围}
 translate M OptionsBoardSize "板尺寸"
 translate M OptionsBoardPieces "作品风格"

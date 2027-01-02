@@ -120,6 +120,7 @@ menuText b PlayTournament "টুর্নামেন্ট খেলুন..."
 
 # Search Menu:
 menuText b Search "অনুসন্ধান করুন" 0
+menuText b SearchQuickFind "দ্রুত খুঁজুন..." 0 {অনুসন্ধান কমান্ড, উইন্ডোজ, ডাটাবেস, খোলা, ইঞ্জিন, পছন্দ এবং সাহায্য}
 menuText b SearchReset "ফিল্টার রিসেট করুন" 0 {ফিল্টার রিসেট করুন যাতে সমস্ত গেম অন্তর্ভুক্ত করা হয়}
 menuText b SearchResetAll "সমস্ত খোলা ডেটাবেসে ফিল্টার রিসেট করুন" 0 {প্রতিটি খোলা ডাটাবেসের ফিল্টারে প্রতিটি গেম অন্তর্ভুক্ত করুন}
 menuText b SearchNegate "নেগেট ফিল্টার" 0 {শুধুমাত্র বাদ দেওয়া গেমগুলিকে অন্তর্ভুক্ত করতে ফিল্টারটি বাতিল করুন৷}
@@ -336,6 +337,7 @@ menuText b OptionsWindows "উইন্ডোজ" 0 {উইন্ডো বি�
 menuText b OptionsSounds "শব্দ" 2 {সরানো ঘোষণার শব্দ কনফিগার করুন}
 menuText b OptionsResources "সম্পদ..." 0 {সম্পদ ফাইল এবং ফোল্ডার নির্বাচন করুন}
 menuText b OptionsWindowsDock "ডক জানালা" 0 {ডক উইন্ডোজ (পুনরায় চালু করতে হবে)}
+menuText b OptionsQuickFindBar "কুইক ফাইন্ড বার দেখান" 5 {প্রধান উইন্ডোর শীর্ষে কুইক ফাইন্ড সার্চ বার দেখান বা লুকান}
 menuText b OptionsWindowsSaveLayout "বিন্যাস সংরক্ষণ করুন" 0 {বিন্যাস সংরক্ষণ করুন}
 menuText b OptionsWindowsRestoreLayout "লেআউট পুনরুদ্ধার করুন" 0 {লেআউট পুনরুদ্ধার করুন}
 menuText b OptionsResetGeometry "উইন্ডো জ্যামিতি রিসেট করুন" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -399,6 +401,60 @@ menuText b GInfoMark "(আন)এই গেমটিকে চিহ্নিত
 menuText b GInfoInformant "তথ্যদাতা মান কনফিগার করুন" 0
 
 # General buttons:
+translate b QuickFindShortcutHint {Ctrl+K}
+translate b QuickFindCatAll {সব}
+translate b QuickFindCatCmd {কমান্ড}
+translate b QuickFindCatWin {উইন্ডোজ}
+translate b QuickFindCatDb {ডাটাবেস}
+translate b QuickFindCatChess {গেমস এবং ইকো}
+translate b QuickFindCatPlay {প্লে এবং ইঞ্জিন}
+translate b QuickFindCatPref {পছন্দসমূহ}
+translate b QuickFindCatHelp {সাহায্য}
+translate b QuickFindSecCmd {কমান্ড এবং মেনু}
+translate b QuickFindSecWin {উইন্ডোজ এবং প্যানেস}
+translate b QuickFindSecDb {ডাটাবেস, ফাইল এবং বুকমার্ক}
+translate b QuickFindSecChess {গেমস, প্লেয়ার এবং ওপেনিংস (ECO)}
+translate b QuickFindSecPlay {ইঞ্জিন, খেলা এবং প্রশিক্ষণ}
+translate b QuickFindSecPref {পছন্দসমূহ}
+translate b QuickFindSecHelp {সাহায্য}
+translate b QuickFindPrefixCmd {> কমান্ড}
+translate b QuickFindPrefixWin {জয়: উইন্ডোজ}
+translate b QuickFindPrefixDb {db: ডাটাবেস}
+translate b QuickFindPrefixEco {eco: খোলা}
+translate b QuickFindPrefixPlayer {player: খেলোয়াড়}
+translate b QuickFindPrefixGame {খেলা: গেম}
+translate b QuickFindPrefixEng {eng: ইঞ্জিন}
+translate b QuickFindPrefixPref {pref: পছন্দ}
+translate b QuickFindPrefixHelp {? সাহায্য}
+translate b QuickFindViewList {তালিকা}
+translate b QuickFindViewGrid {গ্রিড}
+translate b QuickFindShowMore {আরও দেখান (+%d)}
+translate b QuickFindShowLess {কম দেখান}
+translate b QuickFindSuggested {প্রস্তাবিত}
+translate b QuickFindScopedPrefixes {স্কোপড উপসর্গ}
+translate b QuickFindRecentSearches {সাম্প্রতিক অনুসন্ধান}
+translate b QuickFindClearHistory {পরিষ্কার}
+translate b QuickFindNoHistory {কোন সাম্প্রতিক অনুসন্ধান}
+translate b QuickFindNoResults {কোন মিল আইটেম}
+translate b QuickFindCountAll {%d ফলাফল}
+translate b QuickFindCountTop {শীর্ষ %d এর %d}
+translate b QuickFindEmptyHint {কোন মিল পাওয়া যায়নি. অন্য কীওয়ার্ড চেষ্টা করুন বা বিভাগ পরিবর্তন করুন।}
+translate b QuickFindFooterHint {↑↓ নেভিগেট করুন · খুলুন · ট্যাব ফিল্টার · Esc বন্ধ করুন}
+translate b QuickFindBadgeOpen {খোলা}
+translate b QuickFindFocusWindow {ফোকাস বা প্রদর্শন}
+translate b QuickFindOpenWindow {খোলা জানালা}
+translate b QuickFindActive {সক্রিয়}
+translate b QuickFindSearchGamesFmt {বর্তমান ডাটাবেসে গেম খুঁজুন: %s}
+translate b QuickFindSearchGamesSub {বর্তমান ডাটাবেস ফিল্টার করুন এবং গেমের তালিকা খুলুন}
+translate b QuickFindUciEngine {UCI ইঞ্জিন · বিশ্লেষণ শুরু করুন}
+translate b QuickFindReasonPlayMode {প্লে মোড}
+translate b QuickFindReasonNotRunning {চলছে না}
+translate b QuickFindReasonClipbase {ক্লিপবেস}
+translate b QuickFindReasonReadOnly {শুধুমাত্র পঠনযোগ্য}
+translate b QuickFindReasonNoGame {কোন খেলা লোড}
+translate b QuickFindReasonEmptyDb {খালি ডাটাবেস}
+translate b QuickFindReasonUnavailable {অনুপলব্ধ}
+
 translate b LichessOpenExplore {Lichess OpenExplore}
 translate b LichessTitle {লিচেস ওপেনিং এক্সপ্লোরার}
 translate b LichessApiTokenReq {Lichess API টোকেন (প্রয়োজনীয়):}
@@ -2686,6 +2742,9 @@ translate b OptionsAnalysis {বিশ্লেষণ}
 translate b OptionsSearch {অনুসন্ধান করুন}
 translate b OptionsSearchKeepAbove {সার্চ উইন্ডোগুলিকে প্রধান উইন্ডোর উপরে রাখুন}
 translate b OptionsSearchCloseAfter {অনুসন্ধানের পরে একটি অনুসন্ধান উইন্ডো বন্ধ করুন}
+translate b OptionsMisc {বিবিধ}
+translate b OptionsQuickFindOwnRow {নিজের সারিতে কুইক ফাইন্ড বার রাখুন}
+translate b OptionsQuickFindOwnRowDesc {উপরের বারে সাহায্যের পাশের পরিবর্তে মেনু বারের নীচে একটি পৃথক সারিতে দ্রুত খুঁজুন অনুসন্ধান বারটি দেখান।}
 translate b OptionsEvalBarRange {মূল্যায়ন বার পরিসীমা}
 translate b OptionsBoardSize "বোর্ডের আকার"
 translate b OptionsBoardPieces "টুকরা শৈলী"

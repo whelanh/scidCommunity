@@ -152,6 +152,7 @@ menuText G PlayTournament "Παίξτε Τουρνουά..." 0 \
 
 # Search Menu:
 menuText G Search "Αναζήτηση" 0
+menuText G SearchQuickFind "Γρήγορη εύρεση..." 0 {Εντολές αναζήτησης, παράθυρα, βάσεις δεδομένων, ανοίγματα, μηχανές, προτιμήσεις και βοήθεια}
 menuText G SearchReset "Μηδενισμός φίλτρων" 0 {Μηδενίστε τα φίλτρα ώστε να συμπεριληφθούν όλες οι παρτίδες}
 menuText G SearchResetAll "Επαναφορά φίλτρων σε όλες τις ανοιχτές βάσεις δεδομένων" 0 {Συμπεριλάβετε κάθε παιχνίδι στο φίλτρο κάθε ανοιχτής βάσης δεδομένων}
 menuText G SearchNegate "Αναίρεση φίλτρου" 0 {Αναιρέστε το φίλτρο ώστε να συμπεριληφθούν μόνο εξαιρεταίες παρτίδες}
@@ -368,6 +369,7 @@ menuText G OptionsWindows "Παράθυρα" 0 {Επιλογές παραθύρ�
 menuText G OptionsSounds "Ήχοι" 2 {Ρυθμίστε τους ήχους αναγγελίας κίνησης}
 menuText G OptionsResources "Πόροι..." 0 {Επιλέξτε αρχεία πόρων και φακέλους}
 menuText G OptionsWindowsDock "Προσκόληση παραθύρων" 0 {Προσκολήστε τα παράθυρα (χρειάζεται επανεκκίνηση)}
+menuText G OptionsQuickFindBar "Εμφάνιση γραμμής γρήγορης εύρεσης" 5 {Εμφάνιση ή απόκρυψη της γραμμής αναζήτησης Γρήγορης εύρεσης στο επάνω μέρος του κύριου παραθύρου}
 menuText G OptionsWindowsSaveLayout "Αποθήκευση διάταξης" 0 {Αποθηκεύστε την διάταξη των παραθύρων}
 menuText G OptionsWindowsRestoreLayout "Αποκατάσταση διάταξης" 0 {Αποκαταστήστε προηγούμενη διάταξη παραθύρων}
 menuText G OptionsResetGeometry "Επαναφορά γεωμετρίας παραθύρου" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -431,6 +433,60 @@ menuText G GInfoMark "(Μη-)Σημείωση αυτής της παρτίδας
 menuText G GInfoInformant "Ρύθμιση τιμών πληροφορίας" 0
 
 # General buttons:
+translate G QuickFindShortcutHint {Ctrl+K}
+translate G QuickFindCatAll {Ολοι}
+translate G QuickFindCatCmd {Εντολές}
+translate G QuickFindCatWin {Windows}
+translate G QuickFindCatDb {Βάσεις δεδομένων}
+translate G QuickFindCatChess {Παιχνίδια & ECO}
+translate G QuickFindCatPlay {Παιχνίδι & Μηχανές}
+translate G QuickFindCatPref {Προτιμήσεις}
+translate G QuickFindCatHelp {Βοήθεια}
+translate G QuickFindSecCmd {Εντολές & Μενού}
+translate G QuickFindSecWin {Παράθυρα & Παράθυρα}
+translate G QuickFindSecDb {Βάσεις δεδομένων, Αρχεία & Σελιδοδείκτες}
+translate G QuickFindSecChess {Παιχνίδια, παίκτες και ανοίγματα (ECO)}
+translate G QuickFindSecPlay {Κινητήρες, παιχνίδι & προπόνηση}
+translate G QuickFindSecPref {Προτιμήσεις}
+translate G QuickFindSecHelp {Βοήθεια}
+translate G QuickFindPrefixCmd {> Εντολές}
+translate G QuickFindPrefixWin {νίκη: Windows}
+translate G QuickFindPrefixDb {db: Βάσεις δεδομένων}
+translate G QuickFindPrefixEco {eco: Ανοίγματα}
+translate G QuickFindPrefixPlayer {παίκτης: Παίκτες}
+translate G QuickFindPrefixGame {παιχνίδι: Παιχνίδια}
+translate G QuickFindPrefixEng {eng: Κινητήρες}
+translate G QuickFindPrefixPref {pref: Προτιμήσεις}
+translate G QuickFindPrefixHelp {? Βοήθεια}
+translate G QuickFindViewList {Λίστα}
+translate G QuickFindViewGrid {Πλέγμα}
+translate G QuickFindShowMore {Εμφάνιση περισσότερων (+%d)}
+translate G QuickFindShowLess {Δείξτε λιγότερα}
+translate G QuickFindSuggested {Προτεινόμενα}
+translate G QuickFindScopedPrefixes {Προθέματα εμβέλειας}
+translate G QuickFindRecentSearches {Πρόσφατες αναζητήσεις}
+translate G QuickFindClearHistory {Σαφής}
+translate G QuickFindNoHistory {Δεν υπάρχουν πρόσφατες αναζητήσεις}
+translate G QuickFindNoResults {Δεν υπάρχουν στοιχεία που να ταιριάζουν}
+translate G QuickFindCountAll {%d αποτελέσματα}
+translate G QuickFindCountTop {Κορυφαία %d από %d}
+translate G QuickFindEmptyHint {Δεν βρέθηκαν αντιστοιχίες. Δοκιμάστε άλλη λέξη-κλειδί ή αλλαγή κατηγορίας.}
+translate G QuickFindFooterHint {↑↓ Πλοήγηση · Εισαγωγή Άνοιγμα · Φίλτρο καρτέλας · Esc Κλείσιμο}
+translate G QuickFindBadgeOpen {Ανοιχτό}
+translate G QuickFindFocusWindow {Εστίαση ή προβολή}
+translate G QuickFindOpenWindow {Ανοίξτε το παράθυρο}
+translate G QuickFindActive {Ενεργός}
+translate G QuickFindSearchGamesFmt {Αναζήτηση παιχνιδιών στην τρέχουσα βάση δεδομένων: %s}
+translate G QuickFindSearchGamesSub {Φιλτράρετε την τρέχουσα βάση δεδομένων και ανοίξτε τη Λίστα παιχνιδιών}
+translate G QuickFindUciEngine {Κινητήρας UCI · Έναρξη ανάλυσης}
+translate G QuickFindReasonPlayMode {Λειτουργία αναπαραγωγής}
+translate G QuickFindReasonNotRunning {Δεν τρέχει}
+translate G QuickFindReasonClipbase {Clipbase}
+translate G QuickFindReasonReadOnly {Μόνο για ανάγνωση}
+translate G QuickFindReasonNoGame {Δεν έχει φορτωθεί παιχνίδι}
+translate G QuickFindReasonEmptyDb {Κενή βάση δεδομένων}
+translate G QuickFindReasonUnavailable {Δυσεύρετος}
+
 translate G LichessOpenExplore {Lichess Άνοιγμα Εξερευνητή}
 translate G LichessTitle {Εξερευνητής Ανοιγμάτων Lichess}
 translate G LichessApiTokenReq {Token Lichess API (απαιτείται):}
@@ -2735,6 +2791,9 @@ translate G OptionsAnalysis {Ανάλυση}
 translate G OptionsSearch {Ερευνα}
 translate G OptionsSearchKeepAbove {Διατηρήστε τα παράθυρα αναζήτησης πάνω από το κύριο παράθυρο}
 translate G OptionsSearchCloseAfter {Κλείστε ένα παράθυρο αναζήτησης μετά από μια αναζήτηση}
+translate G OptionsMisc {Διάφορα.}
+translate G OptionsQuickFindOwnRow {Τοποθετήστε τη γραμμή γρήγορης εύρεσης στη δική της σειρά}
+translate G OptionsQuickFindOwnRowDesc {Εμφάνιση της γραμμής αναζήτησης Γρήγορης εύρεσης σε ξεχωριστή σειρά κάτω από τη γραμμή μενού αντί δίπλα στη Βοήθεια στην επάνω γραμμή.}
 translate G OptionsEvalBarRange {Εύρος ράβδων αξιολόγησης}
 translate G OptionsBoardSize "Μέγεθος"
 translate G OptionsBoardPieces "Είδος κομματιών"

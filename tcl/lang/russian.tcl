@@ -127,6 +127,7 @@ menuText R PlayTournament "Играть в турнир..." 0 \
 
 # Search Menu:
 menuText R Search "Поиск" 1
+menuText R SearchQuickFind "Быстрый поиск..." 0 {Команды поиска, окна, базы данных, проемы, механизмы, настройки и помощь}
 menuText R SearchReset "Сбросить фильтр" 0 {Сбросить фильтр, теперь все партии включены}
 menuText R SearchResetAll "Сбросить фильтры во всех открытых базах данных" 0 {Включить каждую игру в фильтр каждой открытой базы данных.}
 menuText R SearchNegate "Инвертировать фильтр" 0 {Обратить фильтр, включить только исключённые партии}
@@ -343,6 +344,7 @@ menuText R OptionsWindows "Окна" 0 {Установки окон}
 menuText R OptionsSounds "Звуки" 2 {Настройки звука оповещения о ходе}
 menuText R OptionsResources "Ресурсы..." 0 {Выбрать ресурсные каталоги и файлы}
 menuText R OptionsWindowsDock "Закрепить окна" 0 {Закрепить окна}
+menuText R OptionsQuickFindBar "Показать панель быстрого поиска" 5 {Показать или скрыть панель быстрого поиска в верхней части главного окна.}
 menuText R OptionsWindowsSaveLayout "Сохранить расположение" 0 {Сохранить расположение}
 menuText R OptionsWindowsRestoreLayout "Восстановить расположение" 0 {Восстановить расположение}
 menuText R OptionsResetGeometry "Сбросить геометрию окна" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -406,6 +408,60 @@ menuText R GInfoMark "(Снять отметку) отметить эту пар
 menuText R GInfoInformant "Настройка значений подсказчика" 0
 
 # General buttons:
+translate R QuickFindShortcutHint {Ctrl+К}
+translate R QuickFindCatAll {Все}
+translate R QuickFindCatCmd {Команды}
+translate R QuickFindCatWin {Окна}
+translate R QuickFindCatDb {Базы данных}
+translate R QuickFindCatChess {Игры и ЭКО}
+translate R QuickFindCatPlay {Игра и движки}
+translate R QuickFindCatPref {Предпочтения}
+translate R QuickFindCatHelp {Помощь}
+translate R QuickFindSecCmd {Команды и меню}
+translate R QuickFindSecWin {Окна и панели}
+translate R QuickFindSecDb {Базы данных, файлы и закладки}
+translate R QuickFindSecChess {Игры, игроки и дебюты (ECO)}
+translate R QuickFindSecPlay {Двигатели, игра и обучение}
+translate R QuickFindSecPref {Предпочтения}
+translate R QuickFindSecHelp {Помощь}
+translate R QuickFindPrefixCmd {> Команды}
+translate R QuickFindPrefixWin {победа: Windows}
+translate R QuickFindPrefixDb {БД: Базы данных}
+translate R QuickFindPrefixEco {эко: Открытия}
+translate R QuickFindPrefixPlayer {игрок: Игроки}
+translate R QuickFindPrefixGame {игра: Игры}
+translate R QuickFindPrefixEng {рус: Двигатели}
+translate R QuickFindPrefixPref {преф: Настройки}
+translate R QuickFindPrefixHelp {? Помощь}
+translate R QuickFindViewList {Список}
+translate R QuickFindViewGrid {Сетка}
+translate R QuickFindShowMore {Показать больше (+%d)}
+translate R QuickFindShowLess {Показать меньше}
+translate R QuickFindSuggested {Предложенный}
+translate R QuickFindScopedPrefixes {Префиксы с ограниченной областью действия}
+translate R QuickFindRecentSearches {Недавние поиски}
+translate R QuickFindClearHistory {Прозрачный}
+translate R QuickFindNoHistory {Нет недавних поисков}
+translate R QuickFindNoResults {Нет подходящих товаров}
+translate R QuickFindCountAll {%d результаты}
+translate R QuickFindCountTop {Лучшие %d из %d}
+translate R QuickFindEmptyHint {Совпадений не найдено. Попробуйте другое ключевое слово или смените категорию.}
+translate R QuickFindFooterHint {↑↓ Навигация · Ввод Открыть · Фильтр вкладок · Esc Закрыть}
+translate R QuickFindBadgeOpen {Открыть}
+translate R QuickFindFocusWindow {Сосредоточьтесь или покажите}
+translate R QuickFindOpenWindow {Открыть окно}
+translate R QuickFindActive {Активный}
+translate R QuickFindSearchGamesFmt {Поиск игр в текущей базе данных: %s}
+translate R QuickFindSearchGamesSub {Отфильтровать текущую базу данных и открыть список игр}
+translate R QuickFindUciEngine {UCI Engine · Начать анализ}
+translate R QuickFindReasonPlayMode {Режим игры}
+translate R QuickFindReasonNotRunning {Не работает}
+translate R QuickFindReasonClipbase {База клипов}
+translate R QuickFindReasonReadOnly {Только чтение}
+translate R QuickFindReasonNoGame {Игра не загружена}
+translate R QuickFindReasonEmptyDb {Пустая база данных}
+translate R QuickFindReasonUnavailable {Недоступно}
+
 translate R LichessOpenExplore {Личесс OpenExplore}
 translate R LichessTitle {Обозреватель дебютов Lichess}
 translate R LichessApiTokenReq {Токен Lichess API (обязательно):}
@@ -2710,6 +2766,9 @@ translate R OptionsAnalysis {Анализ}
 translate R OptionsSearch {Поиск}
 translate R OptionsSearchKeepAbove {Держите окна поиска над главным окном.}
 translate R OptionsSearchCloseAfter {Закрыть окно поиска после поиска}
+translate R OptionsMisc {Разное.}
+translate R OptionsQuickFindOwnRow {Разместить панель быстрого поиска в отдельной строке}
+translate R OptionsQuickFindOwnRowDesc {Показывать панель быстрого поиска в отдельной строке под строкой меню, а не рядом со справкой на верхней панели.}
 translate R OptionsEvalBarRange {Диапазон оценочной шкалы}
 translate R OptionsBoardSize "Размер доски"
 translate R OptionsBoardPieces "Стиль фигур"

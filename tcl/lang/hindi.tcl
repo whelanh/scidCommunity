@@ -120,6 +120,7 @@ menuText h PlayTournament "टूर्नामेंट खेलें..." 0 
 
 # Search Menu:
 menuText h Search "खोज" 0
+menuText h SearchQuickFind "त्वरित खोज..." 0 {कमांड, विंडो, डेटाबेस, ओपनिंग, इंजन, प्राथमिकताएं और सहायता खोजें}
 menuText h SearchReset "फ़िल्टर रीसेट करें" 0 {फ़िल्टर को रीसेट करें ताकि सभी गेम शामिल हो जाएं}
 menuText h SearchResetAll "सभी खुले डेटाबेस में फ़िल्टर रीसेट करें" 0 {प्रत्येक खुले डेटाबेस के फ़िल्टर में प्रत्येक गेम को शामिल करें}
 menuText h SearchNegate "नकारात्मक फ़िल्टर" 0 {केवल बहिष्कृत खेलों को शामिल करने के लिए फ़िल्टर को अस्वीकार करें}
@@ -336,6 +337,7 @@ menuText h OptionsWindows "खिड़कियाँ" 0 {विंडो व�
 menuText h OptionsSounds "ध्वनि" 2 {चाल घोषणा ध्वनियाँ कॉन्फ़िगर करें}
 menuText h OptionsResources "संसाधन..." 0 {संसाधन फ़ाइलें और फ़ोल्डर चुनें}
 menuText h OptionsWindowsDock "डॉक खिड़कियाँ" 0 {डॉक विंडोज़ (पुनः आरंभ करने की आवश्यकता है)}
+menuText h OptionsQuickFindBar "त्वरित खोज बार दिखाएँ" 5 {मुख्य विंडो के शीर्ष पर त्वरित खोज खोज बार दिखाएँ या छिपाएँ}
 menuText h OptionsWindowsSaveLayout "लेआउट सहेजें" 0 {लेआउट सहेजें}
 menuText h OptionsWindowsRestoreLayout "लेआउट पुनर्स्थापित करें" 0 {लेआउट पुनर्स्थापित करें}
 menuText h OptionsResetGeometry "विंडो ज्योमेट्री रीसेट करें" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -399,6 +401,60 @@ menuText h GInfoMark "(अन)इस गेम को चिह्नित क�
 menuText h GInfoInformant "मुखबिर मान कॉन्फ़िगर करें" 0
 
 # General buttons:
+translate h QuickFindShortcutHint {Ctrl+K}
+translate h QuickFindCatAll {सभी}
+translate h QuickFindCatCmd {आदेश}
+translate h QuickFindCatWin {खिड़कियाँ}
+translate h QuickFindCatDb {डेटाबेस}
+translate h QuickFindCatChess {खेल और ईसीओ}
+translate h QuickFindCatPlay {खेलें और इंजन}
+translate h QuickFindCatPref {प्राथमिकताएँ}
+translate h QuickFindCatHelp {मदद}
+translate h QuickFindSecCmd {आदेश और मेनू}
+translate h QuickFindSecWin {खिड़कियाँ और शीशे}
+translate h QuickFindSecDb {डेटाबेस, फ़ाइलें और बुकमार्क}
+translate h QuickFindSecChess {खेल, खिलाड़ी और उद्घाटन (ईसीओ)}
+translate h QuickFindSecPlay {इंजन, खेल और प्रशिक्षण}
+translate h QuickFindSecPref {प्राथमिकताएँ}
+translate h QuickFindSecHelp {मदद}
+translate h QuickFindPrefixCmd {> आदेश}
+translate h QuickFindPrefixWin {जीतो: खिड़कियाँ}
+translate h QuickFindPrefixDb {डीबी: डेटाबेस}
+translate h QuickFindPrefixEco {इको: उद्घाटन}
+translate h QuickFindPrefixPlayer {खिलाड़ी: खिलाड़ी}
+translate h QuickFindPrefixGame {खेल: खेल}
+translate h QuickFindPrefixEng {इंजी: इंजन}
+translate h QuickFindPrefixPref {प्रीफ़: प्राथमिकताएँ}
+translate h QuickFindPrefixHelp {? मदद}
+translate h QuickFindViewList {सूची}
+translate h QuickFindViewGrid {ग्रिड}
+translate h QuickFindShowMore {और दिखाएँ (+%d)}
+translate h QuickFindShowLess {कम दिखाओ}
+translate h QuickFindSuggested {सुझाव दिया}
+translate h QuickFindScopedPrefixes {स्कोप्ड उपसर्ग}
+translate h QuickFindRecentSearches {हाल की खोजें}
+translate h QuickFindClearHistory {स्पष्ट}
+translate h QuickFindNoHistory {कोई हालिया खोज नहीं}
+translate h QuickFindNoResults {कोई मेल खाने वाला आइटम नहीं}
+translate h QuickFindCountAll {%d परिणाम}
+translate h QuickFindCountTop {शीर्ष %d का %d}
+translate h QuickFindEmptyHint {कोई मेल नहीं मिले। कोई अन्य कीवर्ड आज़माएँ या श्रेणी बदलें।}
+translate h QuickFindFooterHint {↑↓ नेविगेट करें · ओपन दर्ज करें · टैब फ़िल्टर · ईएससी बंद करें}
+translate h QuickFindBadgeOpen {खुला}
+translate h QuickFindFocusWindow {फोकस या दिखाओ}
+translate h QuickFindOpenWindow {खुली खिड़की}
+translate h QuickFindActive {सक्रिय}
+translate h QuickFindSearchGamesFmt {वर्तमान डेटाबेस में गेम खोजें: %s}
+translate h QuickFindSearchGamesSub {वर्तमान डेटाबेस को फ़िल्टर करें और गेम सूची खोलें}
+translate h QuickFindUciEngine {यूसीआई इंजन · विश्लेषण प्रारंभ करें}
+translate h QuickFindReasonPlayMode {प्ले मोड}
+translate h QuickFindReasonNotRunning {नहीं चल रहा है}
+translate h QuickFindReasonClipbase {क्लिपबेस}
+translate h QuickFindReasonReadOnly {केवल पढ़ने के लिए}
+translate h QuickFindReasonNoGame {कोई गेम लोड नहीं किया गया}
+translate h QuickFindReasonEmptyDb {खाली डेटाबेस}
+translate h QuickFindReasonUnavailable {अनुपलब्ध}
+
 translate h LichessOpenExplore {लाइकेस ओपनएक्सप्लोर}
 translate h LichessTitle {लाइकेस ओपनिंग एक्सप्लोरर}
 translate h LichessApiTokenReq {लाइकेस एपीआई टोकन (आवश्यक):}
@@ -2686,6 +2742,9 @@ translate h OptionsAnalysis {विश्लेषण}
 translate h OptionsSearch {खोज}
 translate h OptionsSearchKeepAbove {खोज विंडो को मुख्य विंडो के ऊपर रखें}
 translate h OptionsSearchCloseAfter {खोज के बाद खोज विंडो बंद करें}
+translate h OptionsMisc {विविध.}
+translate h OptionsQuickFindOwnRow {त्वरित खोज बार को उसकी अपनी पंक्ति पर रखें}
+translate h OptionsQuickFindOwnRowDesc {त्वरित खोज खोज बार को शीर्ष बार में सहायता के बजाय मेनू बार के नीचे एक अलग पंक्ति में दिखाएं।}
 translate h OptionsEvalBarRange {मूल्यांकन बार रेंज}
 translate h OptionsBoardSize "बोर्ड का आकार"
 translate h OptionsBoardPieces "टुकड़ा शैली"

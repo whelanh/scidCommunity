@@ -128,6 +128,7 @@ menuText K PlayTournament "Juga al torneig..." 0 \
 
 # Search Menu:
 menuText K Search "Cercar" 0
+menuText K SearchQuickFind "Cerca ràpida..." 0 {Cerca ordres, finestres, bases de dades, obertures, motors, preferències i ajuda}
 menuText K SearchReset "Netejar el filtre" 0 \
   {Retorna el filtre a l'estat per defecte per a incloure-hi totes les partides}
 menuText K SearchResetAll "Restableix els filtres a totes les bases de dades obertes" 0 {Inclou tots els jocs al filtre de cada base de dades oberta}
@@ -355,6 +356,7 @@ menuText K OptionsWindows "Finestres" 0 {Opcions de finestra}
 menuText K OptionsSounds "Sons" 2 {Configura el so d'anunci de les jugades}
 menuText K OptionsResources "Recursos..." 0 {Tria carpetes i fitxers de recursos}
 menuText K OptionsWindowsDock "Bloqueja finestres" 0 {Bloqueja i agrupa finestres}
+menuText K OptionsQuickFindBar "Mostra la barra de cerca ràpida" 5 {Mostra o amaga la barra de cerca de cerca ràpida a la part superior de la finestra principal}
 menuText K OptionsWindowsSaveLayout "Desar disposició" 0 {Desar disposició}
 menuText K OptionsWindowsRestoreLayout "Restaurar disposició" 0 {Restaurar disposició}
 menuText K OptionsResetGeometry "Restableix la geometria de la finestra" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -422,6 +424,60 @@ menuText K GInfoMark "(No)Marcar aquesta partida" 4
 menuText K GInfoInformant "Configurar valors d'informació" 0
 
 # General buttons:
+translate K QuickFindShortcutHint {Ctrl+K}
+translate K QuickFindCatAll {Tots}
+translate K QuickFindCatCmd {Ordres}
+translate K QuickFindCatWin {Windows}
+translate K QuickFindCatDb {Bases de dades}
+translate K QuickFindCatChess {Jocs i ECO}
+translate K QuickFindCatPlay {Play & Motors}
+translate K QuickFindCatPref {Preferències}
+translate K QuickFindCatHelp {Ajuda}
+translate K QuickFindSecCmd {Ordres i menús}
+translate K QuickFindSecWin {Finestres i panells}
+translate K QuickFindSecDb {Bases de dades, fitxers i adreces d'interès}
+translate K QuickFindSecChess {Jocs, jugadors i obertures (ECO)}
+translate K QuickFindSecPlay {Motors, joc i entrenament}
+translate K QuickFindSecPref {Preferències}
+translate K QuickFindSecHelp {Ajuda}
+translate K QuickFindPrefixCmd {> Ordres}
+translate K QuickFindPrefixWin {guanyar: Windows}
+translate K QuickFindPrefixDb {db: bases de dades}
+translate K QuickFindPrefixEco {eco: Obertures}
+translate K QuickFindPrefixPlayer {jugador: jugadors}
+translate K QuickFindPrefixGame {Joc: Jocs}
+translate K QuickFindPrefixEng {eng: motors}
+translate K QuickFindPrefixPref {pref: Preferències}
+translate K QuickFindPrefixHelp {? Ajuda}
+translate K QuickFindViewList {Llista}
+translate K QuickFindViewGrid {Quadrícula}
+translate K QuickFindShowMore {Mostra més (+%d)}
+translate K QuickFindShowLess {Mostra menys}
+translate K QuickFindSuggested {Suggerit}
+translate K QuickFindScopedPrefixes {Prefixos d'abast}
+translate K QuickFindRecentSearches {Cerques recents}
+translate K QuickFindClearHistory {Clar}
+translate K QuickFindNoHistory {No hi ha cerques recents}
+translate K QuickFindNoResults {No hi ha elements coincidents}
+translate K QuickFindCountAll {%d resultats}
+translate K QuickFindCountTop {%d superior de %d}
+translate K QuickFindEmptyHint {No s'han trobat coincidències. Proveu una altra paraula clau o canvieu de categoria.}
+translate K QuickFindFooterHint {↑↓ Navega · Introdueix Obre · Filtre de pestanyes · Esc Tanca}
+translate K QuickFindBadgeOpen {Obert}
+translate K QuickFindFocusWindow {Focus o espectacle}
+translate K QuickFindOpenWindow {Obre la finestra}
+translate K QuickFindActive {Actius}
+translate K QuickFindSearchGamesFmt {Cerca jocs a la base de dades actual: %s}
+translate K QuickFindSearchGamesSub {Filtra la base de dades actual i obriu la llista de jocs}
+translate K QuickFindUciEngine {Motor UCI · Anàlisi d'inici}
+translate K QuickFindReasonPlayMode {Mode de reproducció}
+translate K QuickFindReasonNotRunning {No corrent}
+translate K QuickFindReasonClipbase {Clipbase}
+translate K QuickFindReasonReadOnly {Només lectura}
+translate K QuickFindReasonNoGame {No s'ha carregat cap joc}
+translate K QuickFindReasonEmptyDb {Base de dades buida}
+translate K QuickFindReasonUnavailable {No disponible}
+
 translate K LichessOpenExplore {Lichess OpenExplore}
 translate K LichessTitle {Lichess Opening Explorer}
 translate K LichessApiTokenReq {Token de l'API Lichess (obligatori):}
@@ -2730,6 +2786,9 @@ translate K OptionsAnalysis {Anàlisi}
 translate K OptionsSearch {Cerca}
 translate K OptionsSearchKeepAbove {Manteniu les finestres de cerca a sobre de la finestra principal}
 translate K OptionsSearchCloseAfter {Tanqueu una finestra de cerca després d'una cerca}
+translate K OptionsMisc {Misc.}
+translate K OptionsQuickFindOwnRow {Col·loqueu la barra de cerca ràpida a la seva pròpia fila}
+translate K OptionsQuickFindOwnRowDesc {Mostra la barra de cerca de cerca ràpida en una fila separada a sota de la barra de menús en comptes d'ajudar a la barra superior.}
 translate K OptionsEvalBarRange {Interval de la barra d'avaluació}
 translate K OptionsBoardSize "Tamany de l'escaquer"
 translate K OptionsBoardPieces "Estil de peces"

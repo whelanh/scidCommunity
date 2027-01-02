@@ -121,6 +121,7 @@ menuText Q PlayTournament "Грати в турнір..." 0 \
 
 # Search Menu:
 menuText Q Search "Пошук" 0
+menuText Q SearchQuickFind "Швидкий пошук..." 0 {Команди пошуку, вікна, бази даних, отвори, механізми, налаштування та довідка}
 menuText Q SearchReset "Скинути фільтр" 0 {Скиньте фільтр, щоб включити всі ігри}
 menuText Q SearchResetAll "Скидання фільтрів у всіх відкритих базах даних" 0 {Включайте кожну гру у фільтр кожної відкритої бази даних}
 menuText Q SearchNegate "Скасувати фільтр" 0 {Відмініть фільтр, щоб включити лише виключені ігри}
@@ -337,6 +338,7 @@ menuText Q OptionsWindows "вікна" 0 {Параметри вікна}
 menuText Q OptionsSounds "Звуки" 2 {Налаштувати звуки сповіщень про рух}
 menuText Q OptionsResources "Ресурси..." 0 {Виберіть файли ресурсів і папки}
 menuText Q OptionsWindowsDock "Док-вікна" 0 {Закріпити вікна (потрібно перезапустити)}
+menuText Q OptionsQuickFindBar "Показати панель швидкого пошуку" 5 {Показати або приховати рядок швидкого пошуку у верхній частині головного вікна}
 menuText Q OptionsWindowsSaveLayout "Зберегти макет" 0 {Зберегти макет}
 menuText Q OptionsWindowsRestoreLayout "Відновити макет" 0 {Відновити макет}
 menuText Q OptionsResetGeometry "Скинути геометрію вікна" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -400,6 +402,60 @@ menuText Q GInfoMark "(Зняти) позначку цієї гри" 4
 menuText Q GInfoInformant "Налаштувати значення інформатора" 0
 
 # General buttons:
+translate Q QuickFindShortcutHint {Ctrl+K}
+translate Q QuickFindCatAll {всі}
+translate Q QuickFindCatCmd {Команди}
+translate Q QuickFindCatWin {вікна}
+translate Q QuickFindCatDb {Бази даних}
+translate Q QuickFindCatChess {Ігри та ЕКО}
+translate Q QuickFindCatPlay {Гра й двигуни}
+translate Q QuickFindCatPref {Уподобання}
+translate Q QuickFindCatHelp {Довідка}
+translate Q QuickFindSecCmd {Команди та меню}
+translate Q QuickFindSecWin {Вікна та панелі}
+translate Q QuickFindSecDb {Бази даних, файли та закладки}
+translate Q QuickFindSecChess {Ігри, гравці та відкриття (ECO)}
+translate Q QuickFindSecPlay {Двигуни, гра та тренування}
+translate Q QuickFindSecPref {Уподобання}
+translate Q QuickFindSecHelp {Довідка}
+translate Q QuickFindPrefixCmd {> Команди}
+translate Q QuickFindPrefixWin {перемога: Windows}
+translate Q QuickFindPrefixDb {db: Бази даних}
+translate Q QuickFindPrefixEco {еко: Відкриття}
+translate Q QuickFindPrefixPlayer {гравець: Гравці}
+translate Q QuickFindPrefixGame {гра: Ігри}
+translate Q QuickFindPrefixEng {eng: Двигуни}
+translate Q QuickFindPrefixPref {pref: Налаштування}
+translate Q QuickFindPrefixHelp {? Довідка}
+translate Q QuickFindViewList {Список}
+translate Q QuickFindViewGrid {Сітка}
+translate Q QuickFindShowMore {Показати більше (+%d)}
+translate Q QuickFindShowLess {Показувати менше}
+translate Q QuickFindSuggested {Запропоновано}
+translate Q QuickFindScopedPrefixes {Префікси з областю видимості}
+translate Q QuickFindRecentSearches {Останні пошуки}
+translate Q QuickFindClearHistory {ясно}
+translate Q QuickFindNoHistory {Немає останніх пошуків}
+translate Q QuickFindNoResults {Немає відповідних елементів}
+translate Q QuickFindCountAll {%d результати}
+translate Q QuickFindCountTop {Верхній %d з %d}
+translate Q QuickFindEmptyHint {Збігів не знайдено. Спробуйте інше ключове слово або змініть категорію.}
+translate Q QuickFindFooterHint {↑↓ Навігація · Введіть Відкрити · Фільтр вкладок · Esc Закрити}
+translate Q QuickFindBadgeOpen {ВІДЧИНЕНО}
+translate Q QuickFindFocusWindow {Зосередьтеся або покажіть}
+translate Q QuickFindOpenWindow {Відкрите вікно}
+translate Q QuickFindActive {Активний}
+translate Q QuickFindSearchGamesFmt {Пошук ігор у поточній базі даних: %s}
+translate Q QuickFindSearchGamesSub {Відфільтрувати поточну базу даних і відкрити список ігор}
+translate Q QuickFindUciEngine {UCI Engine · Розпочати аналіз}
+translate Q QuickFindReasonPlayMode {Режим відтворення}
+translate Q QuickFindReasonNotRunning {Не працює}
+translate Q QuickFindReasonClipbase {Кліпбаза}
+translate Q QuickFindReasonReadOnly {Тільки для читання}
+translate Q QuickFindReasonNoGame {Гра не завантажена}
+translate Q QuickFindReasonEmptyDb {Порожня база даних}
+translate Q QuickFindReasonUnavailable {Недоступний}
+
 translate Q LichessOpenExplore {Lichess OpenExplore}
 translate Q LichessTitle {Lichess Opening Explorer}
 translate Q LichessApiTokenReq {Маркер Lichess API (обов’язково):}
@@ -2687,6 +2743,9 @@ translate Q OptionsAnalysis {Аналіз}
 translate Q OptionsSearch {Пошук}
 translate Q OptionsSearchKeepAbove {Тримайте вікна пошуку над головним вікном}
 translate Q OptionsSearchCloseAfter {Закрийте вікно пошуку після пошуку}
+translate Q OptionsMisc {Різне}
+translate Q OptionsQuickFindOwnRow {Розмістіть панель швидкого пошуку в окремому рядку}
+translate Q OptionsQuickFindOwnRowDesc {Показувати панель пошуку швидкого пошуку в окремому рядку під панеллю меню замість Довідка у верхній панелі.}
 translate Q OptionsEvalBarRange {Діапазон шкали оцінки}
 translate Q OptionsBoardSize "Розмір дошки"
 translate Q OptionsBoardPieces "Стиль твору"

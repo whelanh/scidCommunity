@@ -161,6 +161,7 @@ menuText k PlayTournament "토너먼트 플레이..." 0 \
 
 # Search Menu:
 menuText k Search "찾다" 0
+menuText k SearchQuickFind "빠른 찾기..." 0 {검색 명령, 창, 데이터베이스, 개구부, 엔진, 기본 설정 및 도움말}
 menuText k SearchReset "필터 부분" 0 {모든 게임이 포함되어 있는지 확인하세요.}
 menuText k SearchResetAll "열려 있는 모든 데이터베이스에서 필터 재설정" 0 {각 공개 데이터베이스의 필터에 모든 게임을 포함합니다.}
 menuText k SearchNegate "낚시 분야" 0 {제외된 게임만을 포함하여 낚시를 재개하세요.}
@@ -377,6 +378,7 @@ menuText k OptionsWindows "다루다" 0 {창옵션}
 menuText k OptionsSounds "소리" 2 {이동 알림음 구성}
 menuText k OptionsResources "됐습니다..." 0 {파일 및 폴더 선택}
 menuText k OptionsWindowsDock "우창" 0 {Dock Window(다시 시작해야 함)}
+menuText k OptionsQuickFindBar "빠른 찾기 표시줄 표시" 5 {기본 창 상단에 빠른 찾기 검색 표시줄 표시 또는 숨기기}
 menuText k OptionsWindowsSaveLayout "저장하여" 0 {저장하여}
 menuText k OptionsWindowsRestoreLayout "대체" 0 {대체}
 menuText k OptionsResetGeometry "창 형상 재설정" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -440,6 +442,60 @@ menuText k GInfoMark "(Un)이 게임을 표시하세요" 4
 menuText k GInfoInformant "제보자 값 구성" 0
 
 # General buttons:
+translate k QuickFindShortcutHint {Ctrl+K}
+translate k QuickFindCatAll {모두}
+translate k QuickFindCatCmd {명령}
+translate k QuickFindCatWin {윈도우}
+translate k QuickFindCatDb {데이터베이스}
+translate k QuickFindCatChess {게임 및 에코}
+translate k QuickFindCatPlay {플레이 & 엔진}
+translate k QuickFindCatPref {환경설정}
+translate k QuickFindCatHelp {돕다}
+translate k QuickFindSecCmd {명령 및 메뉴}
+translate k QuickFindSecWin {창 및 창}
+translate k QuickFindSecDb {데이터베이스, 파일 및 북마크}
+translate k QuickFindSecChess {게임, 플레이어 및 오프닝(ECO)}
+translate k QuickFindSecPlay {엔진, 플레이 및 훈련}
+translate k QuickFindSecPref {환경설정}
+translate k QuickFindSecHelp {돕다}
+translate k QuickFindPrefixCmd {> 명령}
+translate k QuickFindPrefixWin {승리: 윈도우}
+translate k QuickFindPrefixDb {db: 데이터베이스}
+translate k QuickFindPrefixEco {에코: 오프닝}
+translate k QuickFindPrefixPlayer {플레이어: 플레이어}
+translate k QuickFindPrefixGame {게임: 게임}
+translate k QuickFindPrefixEng {영어: 엔진}
+translate k QuickFindPrefixPref {pref: 환경설정}
+translate k QuickFindPrefixHelp {? 돕다}
+translate k QuickFindViewList {목록}
+translate k QuickFindViewGrid {그리드}
+translate k QuickFindShowMore {더보기 (+%d)}
+translate k QuickFindShowLess {간략히 보기}
+translate k QuickFindSuggested {제안}
+translate k QuickFindScopedPrefixes {범위가 지정된 접두사}
+translate k QuickFindRecentSearches {최근 검색}
+translate k QuickFindClearHistory {분명한}
+translate k QuickFindNoHistory {최근 검색어가 없습니다}
+translate k QuickFindNoResults {일치하는 항목이 없습니다.}
+translate k QuickFindCountAll {%d 결과}
+translate k QuickFindCountTop {맨 위 %d ~의 %d}
+translate k QuickFindEmptyHint {일치하는 항목이 없습니다. 다른 키워드를 사용하거나 카테고리를 전환하세요.}
+translate k QuickFindFooterHint {↑↓ 탐색 · Enter 열기 · 탭 필터 · Esc 닫기}
+translate k QuickFindBadgeOpen {열려 있는}
+translate k QuickFindFocusWindow {초점을 맞추거나 보여주세요}
+translate k QuickFindOpenWindow {창 열기}
+translate k QuickFindActive {활동적인}
+translate k QuickFindSearchGamesFmt {현재 데이터베이스에서 게임 검색: %s}
+translate k QuickFindSearchGamesSub {현재 데이터베이스 필터링 및 게임 목록 열기}
+translate k QuickFindUciEngine {UCI 엔진 · 분석 시작}
+translate k QuickFindReasonPlayMode {플레이 모드}
+translate k QuickFindReasonNotRunning {실행되지 않음}
+translate k QuickFindReasonClipbase {클립베이스}
+translate k QuickFindReasonReadOnly {읽기 전용}
+translate k QuickFindReasonNoGame {로드된 게임 없음}
+translate k QuickFindReasonEmptyDb {빈 데이터베이스}
+translate k QuickFindReasonUnavailable {없는}
+
 translate k LichessOpenExplore {Lichess Open탐색}
 translate k LichessTitle {Lichess 오프닝 탐색기}
 translate k LichessApiTokenReq {Lichess API 토큰(필수):}
@@ -2727,6 +2783,9 @@ translate k OptionsAnalysis {분석}
 translate k OptionsSearch {찾다}
 translate k OptionsSearchKeepAbove {검색 창을 기본 창 위에 유지}
 translate k OptionsSearchCloseAfter {검색 후 검색창 닫기}
+translate k OptionsMisc {기타}
+translate k OptionsQuickFindOwnRow {빠른 찾기 막대를 별도의 행에 배치}
+translate k OptionsQuickFindOwnRowDesc {상단 표시줄의 도움말 옆이 아닌 메뉴 표시줄 아래 별도의 행에 빠른 찾기 검색 표시줄을 표시합니다.}
 translate k OptionsEvalBarRange {평가 막대 범위}
 translate k OptionsBoardSize "보드 크기"
 translate k OptionsBoardPieces "조각 스타일"

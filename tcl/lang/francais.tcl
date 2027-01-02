@@ -125,6 +125,7 @@ menuText F PlayTournament "Jouer au tournoi..." 0 \
 
 # Search Menu:
 menuText F Search "Rechercher" 0
+menuText F SearchQuickFind "Recherche rapide..." 0 {Commandes de recherche, fenêtres, bases de données, ouvertures, moteurs, préférences et aide}
 menuText F SearchReset "Réinitialiser le filtre" 0 \
   {Remettre à zéro le filtre (inclure toutes les parties)}
 menuText F SearchResetAll "Réinitialiser les filtres dans toutes les bases de données ouvertes" 0 {Inclure chaque partie dans le filtre de chaque base de données ouverte}
@@ -350,6 +351,7 @@ menuText F OptionsWindows "Fenêtres" 0 {Options des fenêtres}
 menuText F OptionsSounds "Sons" 2 {Configurer l'annonce des sonore des coups}
 menuText F OptionsResources "Ressources..." 0 {Choisir les fichiers et dossiers de ressources}
 menuText F OptionsWindowsDock "Fenêtres groupées" 0 {Fenêtres groupées (nécessite un redémarrage)}
+menuText F OptionsQuickFindBar "Afficher la barre de recherche rapide" 5 {Afficher ou masquer la barre de recherche rapide en haut de la fenêtre principale}
 menuText F OptionsWindowsSaveLayout "Enregistrer disposition" 0 {Enregistrer disposition}
 menuText F OptionsWindowsRestoreLayout "Restaurer disposition" 0 {Restaurer disposition}
 menuText F OptionsResetGeometry "Réinitialiser la géométrie de la fenêtre" 0 {Oublier la position et la taille sauvegardée pour chaque fenêtre et remettre les fenêtres ouvertes à la taille adaptée à leur contenu.}
@@ -415,6 +417,60 @@ menuText F GInfoMark "(Dé)Marquer cette partie" 4
 menuText F GInfoInformant "Configurer les valeurs de notation" 0
 
 # General buttons:
+translate F QuickFindShortcutHint {Ctrl+K}
+translate F QuickFindCatAll {Tous}
+translate F QuickFindCatCmd {Commandes}
+translate F QuickFindCatWin {Fenêtres}
+translate F QuickFindCatDb {Bases de données}
+translate F QuickFindCatChess {Jeux et ECO}
+translate F QuickFindCatPlay {Jeux et moteurs}
+translate F QuickFindCatPref {Préférences}
+translate F QuickFindCatHelp {Aide}
+translate F QuickFindSecCmd {Commandes et menus}
+translate F QuickFindSecWin {Fenêtres et volets}
+translate F QuickFindSecDb {Bases de données, fichiers et signets}
+translate F QuickFindSecChess {Jeux, joueurs et ouvertures (ECO)}
+translate F QuickFindSecPlay {Moteurs, jeux et entraînement}
+translate F QuickFindSecPref {Préférences}
+translate F QuickFindSecHelp {Aide}
+translate F QuickFindPrefixCmd {> Commandes}
+translate F QuickFindPrefixWin {gagner : Windows}
+translate F QuickFindPrefixDb {base de données : bases de données}
+translate F QuickFindPrefixEco {éco : Ouvertures}
+translate F QuickFindPrefixPlayer {joueur : joueurs}
+translate F QuickFindPrefixGame {jeu : Jeux}
+translate F QuickFindPrefixEng {fr: Moteurs}
+translate F QuickFindPrefixPref {préf: Préférences}
+translate F QuickFindPrefixHelp {? Aide}
+translate F QuickFindViewList {Liste}
+translate F QuickFindViewGrid {Grille}
+translate F QuickFindShowMore {Afficher plus (+%d)}
+translate F QuickFindShowLess {Afficher moins}
+translate F QuickFindSuggested {Suggéré}
+translate F QuickFindScopedPrefixes {Préfixes étendus}
+translate F QuickFindRecentSearches {Recherches récentes}
+translate F QuickFindClearHistory {Clair}
+translate F QuickFindNoHistory {Aucune recherche récente}
+translate F QuickFindNoResults {Aucun élément correspondant}
+translate F QuickFindCountAll {%d résultats}
+translate F QuickFindCountTop {%d supérieur de %d}
+translate F QuickFindEmptyHint {Aucune correspondance trouvée. Essayez un autre mot-clé ou changez de catégorie.}
+translate F QuickFindFooterHint {↑↓ Naviguer · Entrer Ouvrir · Filtre à onglets · Échap Fermer}
+translate F QuickFindBadgeOpen {Ouvrir}
+translate F QuickFindFocusWindow {Concentrez-vous ou montrez}
+translate F QuickFindOpenWindow {Ouvrir la fenêtre}
+translate F QuickFindActive {Actif}
+translate F QuickFindSearchGamesFmt {Rechercher des jeux dans la base de données actuelle : %s}
+translate F QuickFindSearchGamesSub {Filtrer la base de données actuelle et ouvrir la liste des jeux}
+translate F QuickFindUciEngine {Moteur UCI · Démarrer l'analyse}
+translate F QuickFindReasonPlayMode {Mode de lecture}
+translate F QuickFindReasonNotRunning {Ne fonctionne pas}
+translate F QuickFindReasonClipbase {Base de clip}
+translate F QuickFindReasonReadOnly {Lecture seule}
+translate F QuickFindReasonNoGame {Aucun jeu chargé}
+translate F QuickFindReasonEmptyDb {Base de données vide}
+translate F QuickFindReasonUnavailable {Indisponible}
+
 translate F LichessOpenExplore {Lichess OpenExplore}
 translate F LichessTitle {Explorateur d'ouverture de Lichess}
 translate F LichessApiTokenReq {Jeton API Lichess (obligatoire) :}
@@ -2688,6 +2744,9 @@ translate F OptionsAnalysis {Analyse}
 translate F OptionsSearch {Recherche}
 translate F OptionsSearchKeepAbove {Gardez les fenêtres de recherche au-dessus de la fenêtre principale}
 translate F OptionsSearchCloseAfter {Fermer une fenêtre de recherche après une recherche}
+translate F OptionsMisc {Divers.}
+translate F OptionsQuickFindOwnRow {Placer la barre de recherche rapide sur sa propre ligne}
+translate F OptionsQuickFindOwnRowDesc {Affichez la barre de recherche rapide sur une ligne distincte sous la barre de menus plutôt qu'à côté de l'aide dans la barre supérieure.}
 translate F OptionsEvalBarRange {Plage de barres d'évaluation}
 translate F OptionsBoardSize "Taille d'échiquier"
 translate F OptionsBoardPieces "Style des pièces"

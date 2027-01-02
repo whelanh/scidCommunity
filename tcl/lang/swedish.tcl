@@ -126,6 +126,7 @@ menuText W PlayTournament "Spela turnering..." 0 \
 
 # Search Menu:
 menuText W Search "Sök" 0
+menuText W SearchQuickFind "Snabbsökning..." 0 {Sökkommandon, fönster, databaser, öppningar, motorer, inställningar och hjälp}
 menuText W SearchReset "Återställ sökfilter" 0 {Återställ sökfiltret så att alla partiet ingår}
 menuText W SearchResetAll "Återställ filter i alla öppna databaser" 0 {Inkludera varje spel i varje öppen databas filter}
 menuText W SearchNegate "Omvänt filter" 0 {Ta med partier som utesluts av filtret}
@@ -345,6 +346,7 @@ menuText W OptionsWindows "Fönster" 1 {Fönsteralternativ}
 menuText W OptionsSounds "Ljud" 2 {Konfigurera ljud för att annonsera drag}
 menuText W OptionsResources "Resurser..." 0 {Välj resursfiler och mappar}
 menuText W OptionsWindowsDock "Dockningsfönster" 0 {Dockningsfönster}
+menuText W OptionsQuickFindBar "Visa snabbsökningsfältet" 5 {Visa eller dölj snabbsökningsfältet högst upp i huvudfönstret}
 menuText W OptionsWindowsSaveLayout "Spara layout" 0 {Sparar layout}
 menuText W OptionsWindowsRestoreLayout "Återställ layout" 0 {Återställer layout}
 menuText W OptionsResetGeometry "Återställ fönstergeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -410,6 +412,60 @@ menuText W GInfoMark "(Av-)Markera detta parti" 5
 menuText W GInfoInformant "Konfigurera Informant-parametrar" 0
 
 # General buttons:
+translate W QuickFindShortcutHint {Ctrl+K}
+translate W QuickFindCatAll {Alla}
+translate W QuickFindCatCmd {Kommandon}
+translate W QuickFindCatWin {Windows}
+translate W QuickFindCatDb {Databaser}
+translate W QuickFindCatChess {Spel & ECO}
+translate W QuickFindCatPlay {Lek & motorer}
+translate W QuickFindCatPref {Inställningar}
+translate W QuickFindCatHelp {Hjälp}
+translate W QuickFindSecCmd {Kommandon och menyer}
+translate W QuickFindSecWin {Fönster och rutor}
+translate W QuickFindSecDb {Databaser, filer och bokmärken}
+translate W QuickFindSecChess {Spel, spelare och öppningar (ECO)}
+translate W QuickFindSecPlay {Motorer, lek & träning}
+translate W QuickFindSecPref {Inställningar}
+translate W QuickFindSecHelp {Hjälp}
+translate W QuickFindPrefixCmd {> Kommandon}
+translate W QuickFindPrefixWin {vinna: Windows}
+translate W QuickFindPrefixDb {db: Databaser}
+translate W QuickFindPrefixEco {eco: Öppningar}
+translate W QuickFindPrefixPlayer {spelare: Spelare}
+translate W QuickFindPrefixGame {spel: Spel}
+translate W QuickFindPrefixEng {sv: Motorer}
+translate W QuickFindPrefixPref {pref: Inställningar}
+translate W QuickFindPrefixHelp {? Hjälp}
+translate W QuickFindViewList {Lista}
+translate W QuickFindViewGrid {Rutnät}
+translate W QuickFindShowMore {Visa mer (+%d)}
+translate W QuickFindShowLess {Visa mindre}
+translate W QuickFindSuggested {Föreslog}
+translate W QuickFindScopedPrefixes {Avgränsade prefix}
+translate W QuickFindRecentSearches {Senaste sökningar}
+translate W QuickFindClearHistory {Rensa}
+translate W QuickFindNoHistory {Inga senaste sökningar}
+translate W QuickFindNoResults {Inga matchande föremål}
+translate W QuickFindCountAll {%d resultat}
+translate W QuickFindCountTop {Topp %d av %d}
+translate W QuickFindEmptyHint {Inga matchningar hittades. Försök med ett annat sökord eller byt kategori.}
+translate W QuickFindFooterHint {↑↓ Navigera · Enter Öppna · Flikfilter · Esc Stäng}
+translate W QuickFindBadgeOpen {Öppna}
+translate W QuickFindFocusWindow {Fokusera eller visa}
+translate W QuickFindOpenWindow {Öppna fönstret}
+translate W QuickFindActive {Aktiv}
+translate W QuickFindSearchGamesFmt {Sök efter spel i aktuell databas: %s}
+translate W QuickFindSearchGamesSub {Filtrera aktuell databas och öppna spellistan}
+translate W QuickFindUciEngine {UCI Engine · Starta analys}
+translate W QuickFindReasonPlayMode {Spelläge}
+translate W QuickFindReasonNotRunning {Springer inte}
+translate W QuickFindReasonClipbase {Clipbase}
+translate W QuickFindReasonReadOnly {Skrivskyddad}
+translate W QuickFindReasonNoGame {Inget spel laddat}
+translate W QuickFindReasonEmptyDb {Tom databas}
+translate W QuickFindReasonUnavailable {Inte tillgänglig}
+
 translate W LichessOpenExplore {Lichess OpenExplore}
 translate W LichessTitle {Lichess öppnar Explorer}
 translate W LichessApiTokenReq {Lichess API-token (krävs):}
@@ -2714,6 +2770,9 @@ translate W OptionsAnalysis {Analys}
 translate W OptionsSearch {Söka}
 translate W OptionsSearchKeepAbove {Håll sökfönster ovanför huvudfönstret}
 translate W OptionsSearchCloseAfter {Stäng ett sökfönster efter en sökning}
+translate W OptionsMisc {Övrigt}
+translate W OptionsQuickFindOwnRow {Placera snabbsökningsfältet på sin egen rad}
+translate W OptionsQuickFindOwnRowDesc {Visa snabbsökningsfältet på en separat rad under menyraden istället för bredvid Hjälp i den översta raden.}
 translate W OptionsEvalBarRange {Utvärdering Bar Range}
 translate W OptionsBoardSize "Brädstorlek"
 translate W OptionsBoardPieces "Pjäsutseende"

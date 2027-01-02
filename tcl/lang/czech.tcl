@@ -123,6 +123,7 @@ menuText C PlayTournament "Hrát turnaj..." 0 \
 
 # Search Menu:
 menuText C Search "Hledat" 0
+menuText C SearchQuickFind "Rychlé hledání..." 0 {Hledat příkazy, okna, databáze, otvory, motory, předvolby a nápovědu}
 menuText C SearchReset "Vyistit filtr" 0 {Vyistit filtr - vybrny budou vechny partie}
 menuText C SearchResetAll "Resetovat filtry ve všech otevřených databázích" 0 {Zahrňte každou hru do filtru každé otevřené databáze}
 menuText C SearchNegate "Negace filtru" 0 {Negace filtru -  vybrny budou pouze partie vyat pedchzejcm filtrem}
@@ -338,6 +339,7 @@ menuText C OptionsWindows "Okna" 0 {Volby oken}
 menuText C OptionsSounds "Zvuky" 2 {Konfigurovat zvuky oznamujc tah}
 menuText C OptionsResources "Zdroje..." 0 {Vyberte zdrojov soubory a sloky}
 menuText C OptionsWindowsDock "Zaparkovat okna" 0 {Zaparkovat okna}
+menuText C OptionsQuickFindBar "Zobrazit panel rychlého hledání" 5 {Zobrazit nebo skrýt vyhledávací panel Rychlé hledání v horní části hlavního okna}
 menuText C OptionsWindowsSaveLayout "Uloit rozloen" 0 {Uloit rozloen}
 menuText C OptionsWindowsRestoreLayout "Obnovit rozloen" 0 {Obnovit rozloen}
 menuText C OptionsResetGeometry "Obnovit geometrii okna" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -403,6 +405,60 @@ menuText C GInfoMark "Oznait/Odznait tuto partii" 0
 menuText C GInfoInformant "Konfigurovat informtorov hodnoty" 0
 
 # General buttons:
+translate C QuickFindShortcutHint {Ctrl+K}
+translate C QuickFindCatAll {Vše}
+translate C QuickFindCatCmd {Příkazy}
+translate C QuickFindCatWin {Windows}
+translate C QuickFindCatDb {Databáze}
+translate C QuickFindCatChess {Hry a EKO}
+translate C QuickFindCatPlay {Play & Engines}
+translate C QuickFindCatPref {Předvolby}
+translate C QuickFindCatHelp {Pomoc}
+translate C QuickFindSecCmd {Příkazy a nabídky}
+translate C QuickFindSecWin {Okna a panely}
+translate C QuickFindSecDb {Databáze, soubory a záložky}
+translate C QuickFindSecChess {Hry, hráči a zahájení (ECO)}
+translate C QuickFindSecPlay {Motory, hry a školení}
+translate C QuickFindSecPref {Předvolby}
+translate C QuickFindSecHelp {Pomoc}
+translate C QuickFindPrefixCmd {> Příkazy}
+translate C QuickFindPrefixWin {výhra: Windows}
+translate C QuickFindPrefixDb {db: Databáze}
+translate C QuickFindPrefixEco {eco: Otvory}
+translate C QuickFindPrefixPlayer {hráč: Hráči}
+translate C QuickFindPrefixGame {hra: Hry}
+translate C QuickFindPrefixEng {eng: Motory}
+translate C QuickFindPrefixPref {pref: Předvolby}
+translate C QuickFindPrefixHelp {? Pomoc}
+translate C QuickFindViewList {Seznam}
+translate C QuickFindViewGrid {Mřížka}
+translate C QuickFindShowMore {Zobrazit více (+%d)}
+translate C QuickFindShowLess {Ukažte méně}
+translate C QuickFindSuggested {Doporučeno}
+translate C QuickFindScopedPrefixes {Předpony s rozsahem}
+translate C QuickFindRecentSearches {Nedávná vyhledávání}
+translate C QuickFindClearHistory {Jasný}
+translate C QuickFindNoHistory {Žádné nedávné vyhledávání}
+translate C QuickFindNoResults {Žádné odpovídající položky}
+translate C QuickFindCountAll {%d výsledky}
+translate C QuickFindCountTop {Prvních %d z %d}
+translate C QuickFindEmptyHint {Nebyly nalezeny žádné shody. Zkuste jiné klíčové slovo nebo změňte kategorii.}
+translate C QuickFindFooterHint {↑↓ Navigace · Enter Otevřít · Filtr záložek · Esc Zavřít}
+translate C QuickFindBadgeOpen {OTEVŘENO}
+translate C QuickFindFocusWindow {Zaměřte se nebo ukažte}
+translate C QuickFindOpenWindow {Otevřete okno}
+translate C QuickFindActive {Aktivní}
+translate C QuickFindSearchGamesFmt {Hledat hry v aktuální databázi: %s}
+translate C QuickFindSearchGamesSub {Filtrujte aktuální databázi a otevřete seznam her}
+translate C QuickFindUciEngine {UCI Engine · Start analýzy}
+translate C QuickFindReasonPlayMode {Režim přehrávání}
+translate C QuickFindReasonNotRunning {Neběží}
+translate C QuickFindReasonClipbase {Clipbase}
+translate C QuickFindReasonReadOnly {Pouze pro čtení}
+translate C QuickFindReasonNoGame {Žádná hra načtena}
+translate C QuickFindReasonEmptyDb {Prázdná databáze}
+translate C QuickFindReasonUnavailable {Není k dispozici}
+
 translate C LichessOpenExplore {Lichess OpenExplore}
 translate C LichessTitle {Lichess Otevření Průzkumníka}
 translate C LichessApiTokenReq {Lichess API Token (vyžadováno):}
@@ -2708,6 +2764,9 @@ translate C OptionsAnalysis {Analýza}
 translate C OptionsSearch {Vyhledávání}
 translate C OptionsSearchKeepAbove {Ponechejte okna vyhledávání nad hlavním oknem}
 translate C OptionsSearchCloseAfter {Po vyhledávání zavřete vyhledávací okno}
+translate C OptionsMisc {Různé}
+translate C OptionsQuickFindOwnRow {Umístěte panel Rychlé hledání na vlastní řádek}
+translate C OptionsQuickFindOwnRowDesc {Zobrazit vyhledávací lištu Rychlé hledání na samostatném řádku pod lištou nabídky místo vedle nápovědy v horní liště.}
 translate C OptionsEvalBarRange {Rozsah hodnoticích sloupců}
 translate C OptionsBoardSize "Velikost achovnice"
 translate C OptionsBoardPieces "Styl figur"

@@ -161,6 +161,7 @@ menuText J PlayTournament "Играј турнир..." 0 \
 
 # Search Menu:
 menuText J Search "Тражи" 0
+menuText J SearchQuickFind "Брзо проналажење..." 0 {Команде за претрагу, прозори, базе података, отвори, машине, подешавања и помоћ}
 menuText J SearchReset "Ресетујте филтер" 0 {Ресетујте филтер тако да су све игре укључене}
 menuText J SearchResetAll "Ресетујте филтере у свим отвореним базама података" 0 {Укључите сваку игру у филтер сваке отворене базе података}
 menuText J SearchNegate "Негати филтер" 0 {Негирајте филтер да бисте укључили само искључене игре}
@@ -377,6 +378,7 @@ menuText J OptionsWindows "Виндовс" 0 {Опције прозора}
 menuText J OptionsSounds "Звуци" 2 {Конфигуришите звукове најаве кретања}
 menuText J OptionsResources "Ресурси..." 0 {Изаберите датотеке и фасцикле ресурса}
 menuText J OptionsWindowsDock "Прикључите прозоре" 0 {Укључите прозоре (потребно је поново покренути)}
+menuText J OptionsQuickFindBar "Прикажи траку за брзо тражење" 5 {Прикажите или сакријте траку за претрагу за брзу претрагу на врху главног прозора}
 menuText J OptionsWindowsSaveLayout "Сачувај изглед" 0 {Сачувај изглед}
 menuText J OptionsWindowsRestoreLayout "Врати изглед" 0 {Врати изглед}
 menuText J OptionsResetGeometry "Ресетујте геометрију прозора" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -440,6 +442,60 @@ menuText J GInfoMark "(Уни)маркирај ову игру" 4
 menuText J GInfoInformant "Конфигуришите вредности информатора" 0
 
 # General buttons:
+translate J QuickFindShortcutHint {Цтрл+К}
+translate J QuickFindCatAll {Све}
+translate J QuickFindCatCmd {Команде}
+translate J QuickFindCatWin {Виндовс}
+translate J QuickFindCatDb {Базе података}
+translate J QuickFindCatChess {Игре и ЕКО}
+translate J QuickFindCatPlay {Плаи & Енгинес}
+translate J QuickFindCatPref {Преференцес}
+translate J QuickFindCatHelp {Помоћ}
+translate J QuickFindSecCmd {Команде и менији}
+translate J QuickFindSecWin {Прозори и окна}
+translate J QuickFindSecDb {Базе података, датотеке и обележивачи}
+translate J QuickFindSecChess {Игре, играчи и отварања (ЕЦО)}
+translate J QuickFindSecPlay {Мотори, игра и тренинг}
+translate J QuickFindSecPref {Преференцес}
+translate J QuickFindSecHelp {Помоћ}
+translate J QuickFindPrefixCmd {> Команде}
+translate J QuickFindPrefixWin {победа: Виндовс}
+translate J QuickFindPrefixDb {дб: Базе података}
+translate J QuickFindPrefixEco {еко: Отварања}
+translate J QuickFindPrefixPlayer {играч: Играчи}
+translate J QuickFindPrefixGame {игра: Игре}
+translate J QuickFindPrefixEng {енг: Мотори}
+translate J QuickFindPrefixPref {преф: Преференце}
+translate J QuickFindPrefixHelp {? Помоћ}
+translate J QuickFindViewList {Лист}
+translate J QuickFindViewGrid {Грид}
+translate J QuickFindShowMore {Прикажи још (+%d)}
+translate J QuickFindShowLess {Прикажи мање}
+translate J QuickFindSuggested {Предложено}
+translate J QuickFindScopedPrefixes {Префикси у опсегу}
+translate J QuickFindRecentSearches {Недавне претраге}
+translate J QuickFindClearHistory {Јасно}
+translate J QuickFindNoHistory {Нема недавних претрага}
+translate J QuickFindNoResults {Нема одговарајућих ставки}
+translate J QuickFindCountAll {%d резултате}
+translate J QuickFindCountTop {Врх %d оф %d}
+translate J QuickFindEmptyHint {Нема пронађених подударања. Пробајте другу кључну реч или промените категорију.}
+translate J QuickFindFooterHint {↑↓ Навигација · Ентер Опен · Таб Филтер · Есц Цлосе}
+translate J QuickFindBadgeOpen {Отвори}
+translate J QuickFindFocusWindow {Фокусирајте се или покажите}
+translate J QuickFindOpenWindow {Отвори прозор}
+translate J QuickFindActive {Ацтиве}
+translate J QuickFindSearchGamesFmt {Претражи игре у тренутној бази података: %s}
+translate J QuickFindSearchGamesSub {Филтрирајте тренутну базу података и отворите листу игара}
+translate J QuickFindUciEngine {УЦИ Енгине · Покрени анализу}
+translate J QuickFindReasonPlayMode {Режим репродукције}
+translate J QuickFindReasonNotRunning {Не трчи}
+translate J QuickFindReasonClipbase {Цлипбасе}
+translate J QuickFindReasonReadOnly {Само за читање}
+translate J QuickFindReasonNoGame {Нема учитане игре}
+translate J QuickFindReasonEmptyDb {Празна база података}
+translate J QuickFindReasonUnavailable {Недоступно}
+
 translate J LichessOpenExplore {Лицхесс ОпенЕкплоре}
 translate J LichessTitle {Лицхесс Опенинг Екплорер}
 translate J LichessApiTokenReq {Лицхесс АПИ токен (обавезно):}
@@ -2727,6 +2783,9 @@ translate J OptionsAnalysis {Анализа}
 translate J OptionsSearch {Тражи}
 translate J OptionsSearchKeepAbove {Држите прозоре за претрагу изнад главног прозора}
 translate J OptionsSearchCloseAfter {Затворите прозор за претрагу након претраге}
+translate J OptionsMisc {Мисц.}
+translate J OptionsQuickFindOwnRow {Поставите траку за брзо тражење у сопствени ред}
+translate J OptionsQuickFindOwnRowDesc {Прикажи траку за претрагу за брзо тражење у посебном реду испод траке менија уместо поред Помоћ у горњој траци.}
 translate J OptionsEvalBarRange {Распон траке за евалуацију}
 translate J OptionsBoardSize "Величина плоче"
 translate J OptionsBoardPieces "Пиеце Стиле"

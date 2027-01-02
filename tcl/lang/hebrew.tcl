@@ -121,6 +121,7 @@ menuText V PlayTournament "לשחק טורניר..." 0 \
 
 # Search Menu:
 menuText V Search "לְחַפֵּשׂ" 0
+menuText V SearchQuickFind "חיפוש מהיר..." 0 {פקודות חיפוש, חלונות, מסדי נתונים, פתחים, מנועים, העדפות ועזרה}
 menuText V SearchReset "אפס מסנן" 0 {אפס את המסנן כך שכל המשחקים ייכללו}
 menuText V SearchResetAll "אפס מסננים בכל מסדי הנתונים הפתוחים" 0 {כלול כל משחק במסנן של כל מסד נתונים פתוח}
 menuText V SearchNegate "שלילת מסנן" 0 {שלל את המסנן כך שיכלול רק משחקים שלא נכללו}
@@ -337,6 +338,7 @@ menuText V OptionsWindows "חלונות" 0 {אפשרויות חלון}
 menuText V OptionsSounds "צלילים" 2 {הגדר את צלילי הכרזה על העברה}
 menuText V OptionsResources "אֶמְצָעִי..." 0 {בחר קבצי משאבים ותיקיות}
 menuText V OptionsWindowsDock "חלונות עגינה" 0 {עגינה חלונות (צריך הפעלה מחדש)}
+menuText V OptionsQuickFindBar "הצג סרגל חיפוש מהיר" 5 {הצג או הסתר את שורת החיפוש 'חיפוש מהיר' בחלק העליון של החלון הראשי}
 menuText V OptionsWindowsSaveLayout "שמור פריסה" 0 {שמור פריסה}
 menuText V OptionsWindowsRestoreLayout "שחזר פריסה" 0 {שחזר פריסה}
 menuText V OptionsResetGeometry "אפס את גיאומטריית החלון" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -400,6 +402,60 @@ menuText V GInfoMark "(בטל) סמן את המשחק הזה" 4
 menuText V GInfoInformant "הגדר ערכי מודיע" 0
 
 # General buttons:
+translate V QuickFindShortcutHint {Ctrl+K}
+translate V QuickFindCatAll {כֹּל}
+translate V QuickFindCatCmd {פקודות}
+translate V QuickFindCatWin {חלונות}
+translate V QuickFindCatDb {מאגרי מידע}
+translate V QuickFindCatChess {משחקים & ECO}
+translate V QuickFindCatPlay {משחק ומנועים}
+translate V QuickFindCatPref {העדפות}
+translate V QuickFindCatHelp {עֶזרָה}
+translate V QuickFindSecCmd {פקודות ותפריטים}
+translate V QuickFindSecWin {חלונות וחלונות}
+translate V QuickFindSecDb {מסדי נתונים, קבצים וסימניות}
+translate V QuickFindSecChess {משחקים, שחקנים ופתיחות (ECO)}
+translate V QuickFindSecPlay {מנועים, משחק והדרכה}
+translate V QuickFindSecPref {העדפות}
+translate V QuickFindSecHelp {עֶזרָה}
+translate V QuickFindPrefixCmd {> פקודות}
+translate V QuickFindPrefixWin {win: Windows}
+translate V QuickFindPrefixDb {db: מסדי נתונים}
+translate V QuickFindPrefixEco {eco: פתחים}
+translate V QuickFindPrefixPlayer {שחקן: שחקנים}
+translate V QuickFindPrefixGame {משחק: משחקים}
+translate V QuickFindPrefixEng {מה: מנועים}
+translate V QuickFindPrefixPref {העדפות: העדפות}
+translate V QuickFindPrefixHelp {? עֶזרָה}
+translate V QuickFindViewList {רְשִׁימָה}
+translate V QuickFindViewGrid {רֶשֶׁת}
+translate V QuickFindShowMore {הצג עוד (+%d)}
+translate V QuickFindShowLess {הצג פחות}
+translate V QuickFindSuggested {מוּצָע}
+translate V QuickFindScopedPrefixes {קידומות בהיקף}
+translate V QuickFindRecentSearches {חיפושים אחרונים}
+translate V QuickFindClearHistory {בָּרוּר}
+translate V QuickFindNoHistory {אין חיפושים אחרונים}
+translate V QuickFindNoResults {אין פריטים תואמים}
+translate V QuickFindCountAll {%d תוצאות}
+translate V QuickFindCountTop {%d מובילים של %d}
+translate V QuickFindEmptyHint {לא נמצאו התאמות. נסה מילת מפתח אחרת או החלף קטגוריה.}
+translate V QuickFindFooterHint {↑↓ ניווט · Enter Open · מסנן כרטיסיות · Esc Close}
+translate V QuickFindBadgeOpen {לִפְתוֹחַ}
+translate V QuickFindFocusWindow {התמקד או הצג}
+translate V QuickFindOpenWindow {פתח חלון}
+translate V QuickFindActive {פָּעִיל}
+translate V QuickFindSearchGamesFmt {חפש משחקים במסד הנתונים הנוכחי: %s}
+translate V QuickFindSearchGamesSub {סנן את מסד הנתונים הנוכחי ופתח את רשימת המשחקים}
+translate V QuickFindUciEngine {UCI Engine · ניתוח התחל}
+translate V QuickFindReasonPlayMode {מצב הפעלה}
+translate V QuickFindReasonNotRunning {לא רץ}
+translate V QuickFindReasonClipbase {בסיס קליפ}
+translate V QuickFindReasonReadOnly {לקריאה בלבד}
+translate V QuickFindReasonNoGame {לא נטען משחק}
+translate V QuickFindReasonEmptyDb {מסד נתונים ריק}
+translate V QuickFindReasonUnavailable {לא זמין}
+
 translate V LichessOpenExplore {ליצ'ס OpenExplore}
 translate V LichessTitle {ליצ'ס פתיחת סייר}
 translate V LichessApiTokenReq {אסימון API של Lichess (נדרש):}
@@ -2687,6 +2743,9 @@ translate V OptionsAnalysis {אָנָלִיזָה}
 translate V OptionsSearch {לְחַפֵּשׂ}
 translate V OptionsSearchKeepAbove {השאר חלונות חיפוש מעל החלון הראשי}
 translate V OptionsSearchCloseAfter {סגור חלון חיפוש לאחר חיפוש}
+translate V OptionsMisc {שונות}
+translate V OptionsQuickFindOwnRow {מקם סרגל חיפוש מהיר בשורה משלו}
+translate V OptionsQuickFindOwnRowDesc {הצג את שורת החיפוש 'חיפוש מהיר' בשורה נפרדת מתחת לשורת התפריטים במקום לצד עזרה בסרגל העליון.}
 translate V OptionsEvalBarRange {טווח סרגל הערכה}
 translate V OptionsBoardSize "גודל לוח"
 translate V OptionsBoardPieces "סגנון חתיכה"

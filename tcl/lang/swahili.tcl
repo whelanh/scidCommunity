@@ -120,6 +120,7 @@ menuText Z PlayTournament "Cheza Mashindano..." 0 \
 
 # Search Menu:
 menuText Z Search "Tafuta" 0
+menuText Z SearchQuickFind "Utafutaji wa Haraka..." 0 {Tafuta amri, madirisha, hifadhidata, fursa, injini, mapendeleo na usaidizi}
 menuText Z SearchReset "Weka upya Kichujio" 0 {Weka upya kichujio ili michezo yote ijumuishwe}
 menuText Z SearchResetAll "Weka upya Vichujio katika Hifadhidata Zote Zilizofunguliwa" 0 {Jumuisha kila mchezo kwenye kichujio cha kila hifadhidata}
 menuText Z SearchNegate "Punguza Kichujio" 0 {Punguza kichujio ili kujumuisha michezo isiyojumuishwa pekee}
@@ -336,6 +337,7 @@ menuText Z OptionsWindows "Windows" 0 {Chaguzi za dirisha}
 menuText Z OptionsSounds "Sauti" 2 {Sanidi sauti za tangazo la kusonga}
 menuText Z OptionsResources "Rasilimali..." 0 {Chagua faili za rasilimali na folda}
 menuText Z OptionsWindowsDock "Dirisha la kizimbani" 0 {Madirisha ya kituo (inahitaji kuanza tena)}
+menuText Z OptionsQuickFindBar "Onyesha Upau wa Kupata Haraka" 5 {Onyesha au ufiche upau wa utafutaji wa Tafuta Haraka juu ya dirisha kuu}
 menuText Z OptionsWindowsSaveLayout "Hifadhi mpangilio" 0 {Hifadhi mpangilio}
 menuText Z OptionsWindowsRestoreLayout "Rejesha mpangilio" 0 {Rejesha mpangilio}
 menuText Z OptionsResetGeometry "Weka upya Jiometri ya Dirisha" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -399,6 +401,60 @@ menuText Z GInfoMark "(Un)Weka Mchezo Huu" 4
 menuText Z GInfoInformant "Sanidi maadili ya mtoa habari" 0
 
 # General buttons:
+translate Z QuickFindShortcutHint {Ctrl+K}
+translate Z QuickFindCatAll {Wote}
+translate Z QuickFindCatCmd {Amri}
+translate Z QuickFindCatWin {Windows}
+translate Z QuickFindCatDb {Hifadhidata}
+translate Z QuickFindCatChess {Michezo na ECO}
+translate Z QuickFindCatPlay {Cheza na Injini}
+translate Z QuickFindCatPref {Mapendeleo}
+translate Z QuickFindCatHelp {Msaada}
+translate Z QuickFindSecCmd {Amri na Menyu}
+translate Z QuickFindSecWin {Windows & Paneli}
+translate Z QuickFindSecDb {Hifadhidata, Faili na Alamisho}
+translate Z QuickFindSecChess {Michezo, Wachezaji na Ufunguzi (ECO)}
+translate Z QuickFindSecPlay {Injini, Cheza na Mafunzo}
+translate Z QuickFindSecPref {Mapendeleo}
+translate Z QuickFindSecHelp {Msaada}
+translate Z QuickFindPrefixCmd {> Amri}
+translate Z QuickFindPrefixWin {kushinda: Windows}
+translate Z QuickFindPrefixDb {db: Hifadhidata}
+translate Z QuickFindPrefixEco {eco: Ufunguzi}
+translate Z QuickFindPrefixPlayer {mchezaji: Wachezaji}
+translate Z QuickFindPrefixGame {mchezo: Michezo}
+translate Z QuickFindPrefixEng {Kiingereza: Injini}
+translate Z QuickFindPrefixPref {Pref: Mapendeleo}
+translate Z QuickFindPrefixHelp {? Msaada}
+translate Z QuickFindViewList {Orodha}
+translate Z QuickFindViewGrid {Gridi}
+translate Z QuickFindShowMore {Onyesha zaidi (+%d)}
+translate Z QuickFindShowLess {Onyesha kidogo}
+translate Z QuickFindSuggested {Imependekezwa}
+translate Z QuickFindScopedPrefixes {Viambishi awali}
+translate Z QuickFindRecentSearches {Utafutaji wa Hivi Karibuni}
+translate Z QuickFindClearHistory {Wazi}
+translate Z QuickFindNoHistory {Hakuna utafutaji wa hivi majuzi}
+translate Z QuickFindNoResults {Hakuna vipengee vinavyolingana}
+translate Z QuickFindCountAll {%d matokeo}
+translate Z QuickFindCountTop {Juu %d ya %d}
+translate Z QuickFindEmptyHint {Hakuna zinazolingana zilizopatikana. Jaribu neno kuu lingine au ubadili kategoria.}
+translate Z QuickFindFooterHint {↑↓ Abiri · Ingiza Wazi · Kichujio cha Kichupo · Esc Funga}
+translate Z QuickFindBadgeOpen {Fungua}
+translate Z QuickFindFocusWindow {Kuzingatia au kuonyesha}
+translate Z QuickFindOpenWindow {Fungua dirisha}
+translate Z QuickFindActive {Inayotumika}
+translate Z QuickFindSearchGamesFmt {Tafuta Michezo katika Hifadhidata ya Sasa: ​​%s}
+translate Z QuickFindSearchGamesSub {Chuja hifadhidata ya sasa na ufungue Orodha ya Michezo}
+translate Z QuickFindUciEngine {Injini ya UCI · Anza uchanganuzi}
+translate Z QuickFindReasonPlayMode {Hali ya kucheza}
+translate Z QuickFindReasonNotRunning {Sio kukimbia}
+translate Z QuickFindReasonClipbase {Clipbase}
+translate Z QuickFindReasonReadOnly {Kusoma pekee}
+translate Z QuickFindReasonNoGame {Hakuna mchezo uliopakiwa}
+translate Z QuickFindReasonEmptyDb {Hifadhidata tupu}
+translate Z QuickFindReasonUnavailable {Haipatikani}
+
 translate Z LichessOpenExplore {Lichess OpenExplore}
 translate Z LichessTitle {Lichess Ufunguzi Explorer}
 translate Z LichessApiTokenReq {Ishara ya API ya Lichess (inahitajika):}
@@ -2686,6 +2742,9 @@ translate Z OptionsAnalysis {Uchambuzi}
 translate Z OptionsSearch {Tafuta}
 translate Z OptionsSearchKeepAbove {Weka madirisha ya utafutaji juu ya dirisha kuu}
 translate Z OptionsSearchCloseAfter {Funga dirisha la utafutaji baada ya utafutaji}
+translate Z OptionsMisc {Nyingine.}
+translate Z OptionsQuickFindOwnRow {Weka upau wa Tafuta Haraka kwenye safu mlalo yake yenyewe}
+translate Z OptionsQuickFindOwnRowDesc {Onyesha upau wa utafutaji wa Upataji Haraka kwenye safu mlalo tofauti chini ya upau wa menyu badala ya kando ya Usaidizi katika upau wa juu.}
 translate Z OptionsEvalBarRange {Safu ya Upau wa Tathmini}
 translate Z OptionsBoardSize "Ukubwa wa bodi"
 translate Z OptionsBoardPieces "Mtindo wa kipande"

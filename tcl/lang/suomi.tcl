@@ -159,6 +159,7 @@ menuText U PlayTournament "Pelaa turnausta..." 0 \
 
 # Search Menu:
 menuText U Search "Etsi" 0
+menuText U SearchQuickFind "Pikahaku..." 0 {Hae komennot, ikkunat, tietokannat, aukot, moottorit, asetukset ja ohje}
 menuText U SearchReset "Alusta suodatin" 0 {Näytä kaikki pelit, nollaa suodatin}
 menuText U SearchResetAll "Palauta kaikkien avoimien tietokantojen suodattimet" 0 {Sisällytä jokainen peli jokaisen avoimen tietokannan suodattimeen}
 menuText U SearchNegate "Käänteinen suodatin" 0 {Suodatin näyttää aiemmin poissuodatetut pelit}
@@ -375,6 +376,7 @@ menuText U OptionsWindows "Ikkunat" 0 {Ikkunoiden asetukset}
 menuText U OptionsSounds "Äänet" 0 {Muokaa siirtoilmoitusääniä}
 menuText U OptionsResources "Resurssit..." 0 {Valitse resurssitiedostot ja kansiot}
 menuText U OptionsWindowsDock "Telakoi ikkunat" 0 {Telakoi irti olevat ikkunat (vaatii uudelleenkäynnistyksen)}
+menuText U OptionsQuickFindBar "Näytä pikahakupalkki" 5 {Näytä tai piilota pikahakupalkki pääikkunan yläosassa}
 menuText U OptionsWindowsSaveLayout "Tallenna layout" 0 {Tallenna nimelle ikkunoiden ja työkalupalkkien sijainti}
 menuText U OptionsWindowsRestoreLayout "Palauta layout" 0 {Palauta tallennettu layout}
 menuText U OptionsResetGeometry "Nollaa ikkunan geometria" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -438,6 +440,60 @@ menuText U GInfoMark "Merkitse peli (kumoa)" 3
 menuText U GInfoInformant "Informant-asetukset" 5
 
 # General buttons:
+translate U QuickFindShortcutHint {Ctrl+K}
+translate U QuickFindCatAll {Kaikki}
+translate U QuickFindCatCmd {komennot}
+translate U QuickFindCatWin {Windows}
+translate U QuickFindCatDb {Tietokannat}
+translate U QuickFindCatChess {Pelit & ECO}
+translate U QuickFindCatPlay {Play & Engines}
+translate U QuickFindCatPref {Asetukset}
+translate U QuickFindCatHelp {Auttaa}
+translate U QuickFindSecCmd {Komennot ja valikot}
+translate U QuickFindSecWin {Ikkunat ja ikkunat}
+translate U QuickFindSecDb {Tietokannat, tiedostot ja kirjanmerkit}
+translate U QuickFindSecChess {Pelit, pelaajat ja avaukset (ECO)}
+translate U QuickFindSecPlay {Moottorit, leikki ja harjoittelu}
+translate U QuickFindSecPref {Asetukset}
+translate U QuickFindSecHelp {Auttaa}
+translate U QuickFindPrefixCmd {> komennot}
+translate U QuickFindPrefixWin {voitto: Windows}
+translate U QuickFindPrefixDb {db: Tietokannat}
+translate U QuickFindPrefixEco {eko: Avoimet}
+translate U QuickFindPrefixPlayer {pelaaja: Pelaajat}
+translate U QuickFindPrefixGame {peli: Pelit}
+translate U QuickFindPrefixEng {eng: Moottorit}
+translate U QuickFindPrefixPref {pref: Asetukset}
+translate U QuickFindPrefixHelp {? Auttaa}
+translate U QuickFindViewList {Lista}
+translate U QuickFindViewGrid {Ruudukko}
+translate U QuickFindShowMore {Näytä lisää (+%d)}
+translate U QuickFindShowLess {Näytä vähemmän}
+translate U QuickFindSuggested {Ehdotettu}
+translate U QuickFindScopedPrefixes {Rajatut etuliitteet}
+translate U QuickFindRecentSearches {Viimeaikaiset haut}
+translate U QuickFindClearHistory {Selkeä}
+translate U QuickFindNoHistory {Ei viimeaikaisia ​​hakuja}
+translate U QuickFindNoResults {Ei vastaavia kohteita}
+translate U QuickFindCountAll {%d tuloksia}
+translate U QuickFindCountTop {Ylös %d / %d}
+translate U QuickFindEmptyHint {Ei osumia. Kokeile toista avainsanaa tai vaihda luokkaa.}
+translate U QuickFindFooterHint {↑↓ Navigoi · Enter Avaa · Välilehtisuodatin · Esc Sulje}
+translate U QuickFindBadgeOpen {Avata}
+translate U QuickFindFocusWindow {Keskity tai näytä}
+translate U QuickFindOpenWindow {Avaa ikkuna}
+translate U QuickFindActive {Aktiivinen}
+translate U QuickFindSearchGamesFmt {Hae pelejä nykyisestä tietokannasta: %s}
+translate U QuickFindSearchGamesSub {Suodata nykyinen tietokanta ja avaa peliluettelo}
+translate U QuickFindUciEngine {UCI-moottori · Aloita analyysi}
+translate U QuickFindReasonPlayMode {Toistotila}
+translate U QuickFindReasonNotRunning {Ei juosta}
+translate U QuickFindReasonClipbase {Clipbase}
+translate U QuickFindReasonReadOnly {Vain luku}
+translate U QuickFindReasonNoGame {Peliä ei ladattu}
+translate U QuickFindReasonEmptyDb {Tyhjä tietokanta}
+translate U QuickFindReasonUnavailable {Ei saatavilla}
+
 translate U LichessOpenExplore {Lichess OpenExplore}
 translate U LichessTitle {Lichess Opening Explorer}
 translate U LichessApiTokenReq {Lichess API Token (pakollinen):}
@@ -2739,6 +2795,9 @@ translate U OptionsAnalysis {Analyysi}
 translate U OptionsSearch {Haku}
 translate U OptionsSearchKeepAbove {Pidä hakuikkunat pääikkunan yläpuolella}
 translate U OptionsSearchCloseAfter {Sulje hakuikkuna haun jälkeen}
+translate U OptionsMisc {Muut}
+translate U OptionsQuickFindOwnRow {Aseta pikahakupalkki omalle rivilleen}
+translate U OptionsQuickFindOwnRowDesc {Näytä Pikahaku-hakupalkki erillisellä rivillä valikkopalkin alapuolella yläpalkin Ohje-kohdan sijaan.}
 translate U OptionsEvalBarRange {Arviointipalkin alue}
 translate U OptionsBoardSize "Koko"
 translate U OptionsBoardPieces "Nappulat"

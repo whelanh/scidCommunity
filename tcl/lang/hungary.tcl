@@ -123,6 +123,7 @@ menuText H PlayTournament "Játssz versenyt..." 0 \
 
 # Search Menu:
 menuText H Search "Keresés" 0
+menuText H SearchQuickFind "Gyors keresés..." 0 {Parancsok, ablakok, adatbázisok, nyílások, motorok, beállítások és súgó keresése}
 menuText H SearchReset "Szûrõ törlése" 6 {Alaphelyzetbe hozza a szûrõt, hogy az összes játszma benne legyen.}
 menuText H SearchResetAll "Állítsa vissza a szűrőket az összes nyílt adatbázisban" 0 {Tartalmazzon minden játékot minden nyitott adatbázis szűrőjében}
 menuText H SearchNegate "Szûrõ negálása" 6 {Negálja a szûrõt, hogy csak a kizárt játszmák legyenek benne.}
@@ -342,6 +343,7 @@ menuText H OptionsWindows "Ablakok" 0 {Ablakbeállítások}
 menuText H OptionsSounds "Hangok" 3 {Lépéseket bejelentõ hangok definiálása}
 menuText H OptionsResources "Erõforrás..." 0 {Válasszon erõforrásfájlokat és mappákat}
 menuText H OptionsWindowsDock "Ablakok helyhez rögzítése" 8 {Dock windows}
+menuText H OptionsQuickFindBar "Gyorskereső sáv megjelenítése" 5 {A Gyorskeresés keresősáv megjelenítése vagy elrejtése a főablak tetején}
 menuText H OptionsWindowsSaveLayout "Elrendezés mentése" 11 {Ablakelrendezés mentése}
 menuText H OptionsWindowsRestoreLayout "Elrendezés visszaállítása" 11 {Ablakelrendezés visszaállítása}
 menuText H OptionsResetGeometry "Állítsa vissza az ablak geometriáját" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -407,6 +409,60 @@ menuText H GInfoMark "Megjelöli ezt a játszmát/megszünteti a jelölést." 0
 menuText H GInfoInformant "Tájékoztató értékek határainak beállítása" 0
 
 # General buttons:
+translate H QuickFindShortcutHint {Ctrl+K}
+translate H QuickFindCatAll {Minden}
+translate H QuickFindCatCmd {Parancsok}
+translate H QuickFindCatWin {Windows}
+translate H QuickFindCatDb {Adatbázisok}
+translate H QuickFindCatChess {Játékok és ECO}
+translate H QuickFindCatPlay {Play & Engines}
+translate H QuickFindCatPref {Preferences}
+translate H QuickFindCatHelp {Segítség}
+translate H QuickFindSecCmd {Parancsok és menük}
+translate H QuickFindSecWin {Windows és ablaktáblák}
+translate H QuickFindSecDb {Adatbázisok, fájlok és könyvjelzők}
+translate H QuickFindSecChess {Játékok, játékosok és nyitások (ECO)}
+translate H QuickFindSecPlay {Motorok, játék és edzés}
+translate H QuickFindSecPref {Preferences}
+translate H QuickFindSecHelp {Segítség}
+translate H QuickFindPrefixCmd {> Parancsok}
+translate H QuickFindPrefixWin {win: Windows}
+translate H QuickFindPrefixDb {db: Adatbázisok}
+translate H QuickFindPrefixEco {eco: Nyitások}
+translate H QuickFindPrefixPlayer {játékos: Játékosok}
+translate H QuickFindPrefixGame {játék: Játékok}
+translate H QuickFindPrefixEng {hun: Motorok}
+translate H QuickFindPrefixPref {pref: Preferences}
+translate H QuickFindPrefixHelp {? Segítség}
+translate H QuickFindViewList {Lista}
+translate H QuickFindViewGrid {Rács}
+translate H QuickFindShowMore {Továbbiak megjelenítése (+%d)}
+translate H QuickFindShowLess {Mutass kevesebbet}
+translate H QuickFindSuggested {Javasolt}
+translate H QuickFindScopedPrefixes {Hatáskörű előtagok}
+translate H QuickFindRecentSearches {Legutóbbi keresések}
+translate H QuickFindClearHistory {Világos}
+translate H QuickFindNoHistory {Nincsenek legutóbbi keresések}
+translate H QuickFindNoResults {Nincsenek megfelelő elemek}
+translate H QuickFindCountAll {%d eredmények}
+translate H QuickFindCountTop {Top %d a %d}
+translate H QuickFindEmptyHint {Nincs találat. Próbálkozzon másik kulcsszóval, vagy váltson kategóriát.}
+translate H QuickFindFooterHint {↑↓ Navigálás · Enter Open · Tab Filter · Esc Close}
+translate H QuickFindBadgeOpen {Nyitott}
+translate H QuickFindFocusWindow {Fókusz vagy mutasd}
+translate H QuickFindOpenWindow {Nyissa meg az ablakot}
+translate H QuickFindActive {Aktív}
+translate H QuickFindSearchGamesFmt {Játékok keresése a jelenlegi adatbázisban: %s}
+translate H QuickFindSearchGamesSub {Az aktuális adatbázis szűrése és a játéklista megnyitása}
+translate H QuickFindUciEngine {UCI motor · Indítsa el az elemzést}
+translate H QuickFindReasonPlayMode {Lejátszási mód}
+translate H QuickFindReasonNotRunning {Nem fut}
+translate H QuickFindReasonClipbase {Klipbázis}
+translate H QuickFindReasonReadOnly {Csak olvasható}
+translate H QuickFindReasonNoGame {Nincs játék betöltve}
+translate H QuickFindReasonEmptyDb {Üres adatbázis}
+translate H QuickFindReasonUnavailable {Nem elérhető}
+
 translate H LichessOpenExplore {Lichess OpenExplore}
 translate H LichessTitle {Lichess Opening Explorer}
 translate H LichessApiTokenReq {Lichess API token (kötelező):}
@@ -2709,6 +2765,9 @@ translate H OptionsAnalysis {Elemzés}
 translate H OptionsSearch {Keresés}
 translate H OptionsSearchKeepAbove {Tartsa a keresőablakokat a főablak felett}
 translate H OptionsSearchCloseAfter {Keresés után zárjon be egy keresőablakot}
+translate H OptionsMisc {Egyéb}
+translate H OptionsQuickFindOwnRow {Helyezze a Gyorskereső sávot a saját sorába}
+translate H OptionsQuickFindOwnRowDesc {Jelenítse meg a Gyorskeresés keresősávot egy külön sorban a menüsor alatt, a felső sáv Súgó mellett.}
 translate H OptionsEvalBarRange {Értékelési sáv tartomány}
 translate H OptionsBoardSize "Táblaméret"
 translate H OptionsBoardPieces "Figurák stílusa"

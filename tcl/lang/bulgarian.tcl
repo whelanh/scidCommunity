@@ -161,6 +161,7 @@ menuText g PlayTournament "Играйте турнир..." 0 \
 
 # Search Menu:
 menuText g Search "Търсене" 0
+menuText g SearchQuickFind "Бързо намиране..." 0 {Команди за търсене, прозорци, бази данни, отвори, машини, предпочитания и помощ}
 menuText g SearchReset "Нулиране на филтъра" 0 {Нулирайте филтъра, така че всички игри да бъдат включени}
 menuText g SearchResetAll "Нулиране на филтри във всички отворени бази данни" 0 {Включете всяка игра във филтъра на всяка отворена база данни}
 menuText g SearchNegate "Филтър за отхвърляне" 0 {Отхвърлете филтъра, за да включите само изключени игри}
@@ -377,6 +378,7 @@ menuText g OptionsWindows "Windows" 0 {Опции за прозорци}
 menuText g OptionsSounds "Звуци" 2 {Конфигуриране на звуци за известяване на движение}
 menuText g OptionsResources "ресурси..." 0 {Изберете файлове и папки с ресурси}
 menuText g OptionsWindowsDock "Докинг прозорци" 0 {Док прозорци (необходимо е рестартиране)}
+menuText g OptionsQuickFindBar "Показване на лентата за бързо намиране" 5 {Показване или скриване на лентата за търсене за бързо намиране в горната част на главния прозорец}
 menuText g OptionsWindowsSaveLayout "Запазване на оформлението" 0 {Запазване на оформлението}
 menuText g OptionsWindowsRestoreLayout "Възстановяване на оформлението" 0 {Възстановяване на оформлението}
 menuText g OptionsResetGeometry "Нулиране на геометрията на прозореца" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
@@ -440,6 +442,60 @@ menuText g GInfoMark "(От)маркиране на тази игра" 4
 menuText g GInfoInformant "Конфигурирайте стойностите на информатора" 0
 
 # General buttons:
+translate g QuickFindShortcutHint {Ctrl+K}
+translate g QuickFindCatAll {Всички}
+translate g QuickFindCatCmd {Команди}
+translate g QuickFindCatWin {Windows}
+translate g QuickFindCatDb {Бази данни}
+translate g QuickFindCatChess {Игри и ЕКО}
+translate g QuickFindCatPlay {Игра и двигатели}
+translate g QuickFindCatPref {Предпочитания}
+translate g QuickFindCatHelp {Помощ}
+translate g QuickFindSecCmd {Команди и менюта}
+translate g QuickFindSecWin {Прозорци и панели}
+translate g QuickFindSecDb {Бази данни, файлове и отметки}
+translate g QuickFindSecChess {Игри, играчи и откривания (ECO)}
+translate g QuickFindSecPlay {Двигатели, игра и обучение}
+translate g QuickFindSecPref {Предпочитания}
+translate g QuickFindSecHelp {Помощ}
+translate g QuickFindPrefixCmd {> Команди}
+translate g QuickFindPrefixWin {победа: Windows}
+translate g QuickFindPrefixDb {db: Бази данни}
+translate g QuickFindPrefixEco {еко: Отвори}
+translate g QuickFindPrefixPlayer {играч: Играчи}
+translate g QuickFindPrefixGame {игра: Игри}
+translate g QuickFindPrefixEng {англ. Двигатели}
+translate g QuickFindPrefixPref {pref: Предпочитания}
+translate g QuickFindPrefixHelp {? Помощ}
+translate g QuickFindViewList {списък}
+translate g QuickFindViewGrid {Решетка}
+translate g QuickFindShowMore {Покажи още (+%d)}
+translate g QuickFindShowLess {Покажи по-малко}
+translate g QuickFindSuggested {Предложено}
+translate g QuickFindScopedPrefixes {Префикси с обхват}
+translate g QuickFindRecentSearches {Последни търсения}
+translate g QuickFindClearHistory {ясно}
+translate g QuickFindNoHistory {Няма скорошни търсения}
+translate g QuickFindNoResults {Няма съответстващи елементи}
+translate g QuickFindCountAll {%d резултати}
+translate g QuickFindCountTop {Най-горе %d от %d}
+translate g QuickFindEmptyHint {Няма намерени съвпадения. Опитайте друга ключова дума или сменете категорията.}
+translate g QuickFindFooterHint {↑↓ Навигиране · Въведете Отваряне · Филтър на раздели · Esc Затваряне}
+translate g QuickFindBadgeOpen {Отворете}
+translate g QuickFindFocusWindow {Фокус или шоу}
+translate g QuickFindOpenWindow {отворен прозорец}
+translate g QuickFindActive {Активен}
+translate g QuickFindSearchGamesFmt {Търсете игри в текущата база данни: %s}
+translate g QuickFindSearchGamesSub {Филтрирайте текущата база данни и отворете списъка с игри}
+translate g QuickFindUciEngine {UCI Engine · Стартиране на анализ}
+translate g QuickFindReasonPlayMode {Режим на игра}
+translate g QuickFindReasonNotRunning {Не работи}
+translate g QuickFindReasonClipbase {Clipbase}
+translate g QuickFindReasonReadOnly {Само за четене}
+translate g QuickFindReasonNoGame {Няма заредена игра}
+translate g QuickFindReasonEmptyDb {Празна база данни}
+translate g QuickFindReasonUnavailable {Недостъпен}
+
 translate g LichessOpenExplore {Lichess OpenExplore}
 translate g LichessTitle {Lichess Opening Explorer}
 translate g LichessApiTokenReq {Lichess API Token (задължително):}
@@ -2727,6 +2783,9 @@ translate g OptionsAnalysis {Анализ}
 translate g OptionsSearch {Търсене}
 translate g OptionsSearchKeepAbove {Дръжте прозорците за търсене над главния прозорец}
 translate g OptionsSearchCloseAfter {Затворете прозорец за търсене след търсене}
+translate g OptionsMisc {Разни}
+translate g OptionsQuickFindOwnRow {Поставете лентата за бързо намиране на отделен ред}
+translate g OptionsQuickFindOwnRowDesc {Показване на лентата за търсене за бързо намиране на отделен ред под лентата с менюта вместо до Помощ в горната лента.}
 translate g OptionsEvalBarRange {Диапазон на лентата за оценка}
 translate g OptionsBoardSize "Размер на дъската"
 translate g OptionsBoardPieces "Стил на парчета"
